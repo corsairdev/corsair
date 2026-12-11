@@ -1,0 +1,288 @@
+---
+title: "Amika API: Snapshots"
+sidebarTitle: "Snapshots"
+description: "Amika API reference for Snapshots: 5 `amika.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amika API reference](/plugins/amika/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`snapshots.create`
+
+Starts capturing a snapshot of a running rig (sandbox_ref names it). mode scrub_and_delete (default) removes injected secrets and deletes the source rig; full keeps both. Answers 202; poll snapshots.get for status.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amika.api.snapshots.create({
+	name: 'app-base',
+	sandbox_ref: 'dev-rig',
+	mode: 'scrub_and_delete',
+	description: 'web-app with deps installed',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | No | Source sandbox, by id. |
+| `sandbox_name` | `string` | No | Source sandbox, by name. |
+| `sandbox_ref` | `string` | No | Source sandbox, by id or name; rejected if both match. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `mode` | `scrub_and_delete \| full` | No | scrub_and_delete (default): remove Amika-injected secrets (credential files + injected env vars) from the sandbox, capture the snapshot from the clean filesystem, then delete the source sandbox. full: capture everything as-is — including secrets — and keep the sandbox running. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `snapshot` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `host_id` | `string \| null \| null` | No | — |
+| `cloud_account_id` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `source_sandbox_id` | `string \| null \| null` | No | — |
+| `source_sandbox_name` | `string \| null \| null` | No | — |
+| `repository_id` | `string \| null \| null` | No | — |
+| `repository_url` | `string \| null \| null` | No | — |
+| `base_snapshot` | `string \| null \| null` | No | — |
+| `sandbox_preset` | `string \| null \| null` | No | — |
+| `sandbox_size` | `string \| null \| null` | No | — |
+| `capture_mode` | `string \| null \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `error_message` | `string \| null \| null` | No | — |
+| `created_at` | `string \| string \| null` | No | — |
+| `updated_at` | `string \| string \| null` | No | — |
+| `daytona` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="daytona full type">
+
+```text
+{
+  name?: string | null,
+  state?: string | null,
+  imageName?: string | null,
+  cpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  createdAt?: string | string | null,
+  updatedAt?: string | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`snapshots.delete`
+
+Deletes a snapshot by name (default) or id. Rigs can no longer boot from it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amika.api.snapshots.delete({ ref: 'app-base' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref` | `string` | Yes | Snapshot reference: its fully-qualified name (default) or row id. Use the `by` query param to choose. |
+| `by` | `name \| id \| ref \| name_or_id` | No | How to interpret the reference: name (default), id, or ref/name_or_id (matches either; rejects ambiguity). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amika accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`snapshots.get`
+
+Reads one snapshot by name (default) or id: status, source rig and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.snapshots.get({ ref: 'app-base' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref` | `string` | Yes | Snapshot reference: its fully-qualified name (default) or row id. Use the `by` query param to choose. |
+| `by` | `name \| id \| ref \| name_or_id` | No | How to interpret the reference: name (default), id, or ref/name_or_id (matches either; rejects ambiguity). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `snapshot` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `host_id` | `string \| null \| null` | No | — |
+| `cloud_account_id` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `source_sandbox_id` | `string \| null \| null` | No | — |
+| `source_sandbox_name` | `string \| null \| null` | No | — |
+| `repository_id` | `string \| null \| null` | No | — |
+| `repository_url` | `string \| null \| null` | No | — |
+| `base_snapshot` | `string \| null \| null` | No | — |
+| `sandbox_preset` | `string \| null \| null` | No | — |
+| `sandbox_size` | `string \| null \| null` | No | — |
+| `capture_mode` | `string \| null \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `error_message` | `string \| null \| null` | No | — |
+| `created_at` | `string \| string \| null` | No | — |
+| `updated_at` | `string \| string \| null` | No | — |
+| `daytona` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="daytona full type">
+
+```text
+{
+  name?: string | null,
+  state?: string | null,
+  imageName?: string | null,
+  cpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  createdAt?: string | string | null,
+  updatedAt?: string | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`snapshots.list`
+
+Lists snapshots captured from rigs (reusable base images new rigs can boot from).
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.snapshots.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository_id` | `string` | No | If set, only return snapshots taken from sandboxes attached to this repository. |
+| `source_sandbox_id` | `string` | No | If set, only return snapshots captured from this sandbox, by sandbox id. An id that names no sandbox returns an empty list. |
+| `source_sandbox_name` | `string` | No | If set, only return snapshots captured from this sandbox, by sandbox name. 404 when no sandbox has the name. |
+| `source_sandbox_ref` | `string` | No | If set, only return snapshots captured from this sandbox, by id or name. 404 when neither matches; 409 `resource_ref_ambiguous` when the value is one sandbox's id and another's name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  snapshot?: string | null,
+  provider?: string | null,
+  host_id?: string | null | null,
+  cloud_account_id?: string | null | null,
+  description?: string | null | null,
+  source_sandbox_id?: string | null | null,
+  source_sandbox_name?: string | null | null,
+  repository_id?: string | null | null,
+  repository_url?: string | null | null,
+  base_snapshot?: string | null | null,
+  sandbox_preset?: string | null | null,
+  sandbox_size?: string | null | null,
+  capture_mode?: string | null | null,
+  state?: string | null,
+  error_message?: string | null | null,
+  created_at?: string | string | null,
+  updated_at?: string | string | null,
+  daytona?: {
+    name?: string | null,
+    state?: string | null,
+    imageName?: string | null,
+    cpu?: number | null,
+    memory?: number | null,
+    disk?: number | null,
+    createdAt?: string | string | null,
+    updatedAt?: string | string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewScrub
+
+`snapshots.previewScrub`
+
+Previews which injected secrets a scrub_and_delete snapshot of a rig would remove.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.snapshots.previewScrub({ sandbox: 'dev-rig' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox` | `string` | No | The sandbox whose injected secrets would be scrubbed. |
+| `by` | `name \| id \| ref \| name_or_id` | No | How to interpret `sandbox`: name (default), id, or ref/name_or_id (matches either; rejects ambiguity). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `string[] \| null` | No | — |
+| `restored_files` | `string[] \| null` | No | — |
+| `env_vars` | `string[] \| null` | No | — |
+
+
+
+---
+

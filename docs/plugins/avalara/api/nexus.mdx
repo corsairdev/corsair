@@ -1,0 +1,1161 @@
+---
+title: "Avalara API: Nexus"
+sidebarTitle: "Nexus"
+description: "Avalara API reference for Nexus: 15 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`nexus.create`
+
+Creates one or more new nexus declarations attached to this company. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. To create a nexus declaration for your company, you must first call the Definitions API `definitions.listNexus` to obtain a list of Avalara-defined nexus. Once you have determined which nexus you wish to declare, you should customize only the user-selectable fields in this object. Needs approval: nexus decides where AvaTax charges tax on every future transaction ("a place where your company is legally obligated to collect and remit transactional taxes"; AvaTax asks you to seek advice from your accountant or lawyer before declaring it).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.nexus.create({
+	companyId: 1,
+	items: [{
+		companyId: 0,
+		country: 'US',
+		region: 'CA',
+		jurisdictionTypeId: 'State',
+		jurisCode: '06',
+		jurisName: 'CALIFORNIA',
+		nexusTypeId: 'SalesOrSellersUseTax',
+		hasLocalNexus: true,
+		hasPermanentEstablishment: true,
+		taxTypeGroup: 'SalesAndUse',
+		nexusTaxTypeGroup: 'SalesAndUse',
+		isSellerImporterOfRecord: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this nexus. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  companyId?: number,
+  country: string,
+  region: string,
+  jurisTypeId?: STA | CTY | CIT | STJ | CNT,
+  jurisdictionTypeId: Country | State | County | City | Special,
+  jurisCode: string,
+  jurisName: string,
+  effectiveDate?: string,
+  endDate?: string,
+  nexusTypeId?: None | SalesOrSellersUseTax | SalesTax | SSTVolunteer | SSTNonVolunteer | SellersUseTax,
+  sourcing?: Mixed | Destination | Origin,
+  hasLocalNexus?: boolean,
+  localNexusTypeId?: Selected | StateAdministered | All,
+  hasPermanentEstablishment?: boolean,
+  taxId?: string,
+  taxTypeGroup?: string,
+  nexusTaxTypeGroup?: string,
+  taxAuthorityId?: number,
+  isSellerImporterOfRecord?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  country?: string | null,
+  region?: string | null,
+  jurisTypeId?: string | null,
+  jurisdictionTypeId?: string | null,
+  jurisCode?: string | null,
+  jurisName?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  shortName?: string | null,
+  signatureCode?: string | null,
+  stateAssignedNo?: string | null,
+  nexusTypeId?: string | null,
+  sourcing?: string | null,
+  hasLocalNexus?: boolean | null,
+  localNexusTypeId?: string | null,
+  hasPermanentEstablishment?: boolean | null,
+  taxId?: string | null,
+  streamlinedSalesTax?: boolean | null,
+  isSSTActive?: boolean | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  taxTypeGroup?: string | null,
+  nexusTaxTypeGroup?: string | null,
+  taxAuthorityId?: number | null,
+  isSellerImporterOfRecord?: boolean | null,
+  taxName?: string | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null,
+    unit?: string | null,
+    nexusId?: number | null
+  }[] | null,
+  taxableNexus?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createParameters
+
+`nexus.createParameters`
+
+Add parameters to the nexus. Some tax calculation and reporting are different depending on the properties of the nexus, such as isRemoteSeller. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a nexus will be used by default in tax calculation but will not show on the transaction line referencing the nexus. A parameter specified on a transaction line will override a nexus parameter if they share the same parameter name. To see available parameters for this item, call `/api/v2/definitions/parameters?filter=attributeType eq Nexus` Some parameters are only available for use if you have subscribed to specific AvaTax services. Needs approval: these are tax-affecting properties AvaTax uses by default in every future tax calculation for the record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.nexus.createParameters({
+	companyId: 1,
+	nexusId: 1,
+	items: [{ name: 'IsRemoteSeller', value: 'true' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this nexus parameter. |
+| `nexusId` | `number` | Yes | The nexus id. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  value: string,
+  unit?: string,
+  nexusId?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  unit?: string | null,
+  nexusId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## declareByAddress
+
+`nexus.declareByAddress`
+
+This call is intended to simplify adding all applicable nexus to a company, for an address or addresses. Calling this API declares nexus for this company, for the list of addresses provided, for the date range provided. You may also use this API to extend effective date on an already-declared nexus. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. Needs approval: nexus decides where AvaTax charges tax on every future transaction ("a place where your company is legally obligated to collect and remit transactional taxes"; AvaTax asks you to seek advice from your accountant or lawyer before declaring it).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.nexus.declareByAddress({
+	companyId: 1,
+	items: [{
+		effectiveDate: '2018-01-01T00:00:00',
+		endDate: '2020-12-31T00:00:00',
+		line1: '2000 Main Street',
+		city: 'Irvine',
+		region: 'CA',
+		country: 'US',
+		postalCode: '92614',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that will own this nexus. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  effectiveDate?: string,
+  endDate?: string,
+  taxTypeGroup?: string,
+  nexusTaxTypeGroup?: string,
+  line1?: string,
+  textCase?: Default | Upper | Mixed,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  region?: string,
+  country?: string,
+  postalCode?: string,
+  latitude?: number,
+  longitude?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  address?: {
+    effectiveDate?: string | null,
+    endDate?: string | null,
+    taxTypeGroup?: string | null,
+    nexusTaxTypeGroup?: string | null,
+    line1?: string | null,
+    textCase?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    region?: string | null,
+    country?: string | null,
+    postalCode?: string | null,
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  declaredNexus?: {
+    id?: number | null,
+    companyId?: number | null,
+    country?: string | null,
+    region?: string | null,
+    jurisTypeId?: string | null,
+    jurisdictionTypeId?: string | null,
+    jurisCode?: string | null,
+    jurisName?: string | null,
+    effectiveDate?: string | null,
+    endDate?: string | null,
+    shortName?: string | null,
+    signatureCode?: string | null,
+    stateAssignedNo?: string | null,
+    nexusTypeId?: string | null,
+    sourcing?: string | null,
+    hasLocalNexus?: boolean | null,
+    localNexusTypeId?: string | null,
+    hasPermanentEstablishment?: boolean | null,
+    taxId?: string | null,
+    streamlinedSalesTax?: boolean | null,
+    isSSTActive?: boolean | null,
+    createdDate?: string | null,
+    createdUserId?: number | null,
+    modifiedDate?: string | null,
+    modifiedUserId?: number | null,
+    taxTypeGroup?: string | null,
+    nexusTaxTypeGroup?: string | null,
+    taxAuthorityId?: number | null,
+    isSellerImporterOfRecord?: boolean | null,
+    taxName?: string | null,
+    parameters?: {
+      id?: number | null,
+      name?: string | null,
+      value?: string | null,
+      unit?: string | null,
+      nexusId?: number | null
+    }[] | null,
+    taxableNexus?: boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`nexus.delete`
+
+Marks the existing nexus object at this URL as deleted. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. Please note that nexus changes may not take effect immediately and you should plan to update your nexus settings in advance of calculating tax for a location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.nexus.delete({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this nexus. |
+| `id` | `number` | Yes | The ID of the nexus you wish to delete. |
+| `cascadeDelete` | `boolean` | No | If true, deletes all the child nexus if they exist along with parent nexus |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteParameter
+
+`nexus.deleteParameter`
+
+Delete a single nexus parameter. Some tax calculation and reporting are different depending on the properties of the nexus, such as isRemoteSeller. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a nexus will be used by default in tax calculation but will not show on the transaction line referencing the nexus. A parameter specified on a transaction line will override a nexus parameter if they share the same parameter name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.nexus.deleteParameter({ companyId: 1, nexusId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id |
+| `nexusId` | `number` | Yes | The nexus id |
+| `id` | `number` | Yes | The parameter id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteParameters
+
+`nexus.deleteParameters`
+
+Delete all the parameters for a given nexus. Some tax calculation and reporting are different depending on the properties of the nexus, such as isRemoteSeller. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a nexus will be used by default in tax calculation but will not show on the transaction line referencing the nexus. A parameter specified on a transaction line will override a nexus parameter if they share the same parameter name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.nexus.deleteParameters({ companyId: 1, nexusId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this nexus. |
+| `nexusId` | `number` | Yes | The ID of the nexus you wish to delete the parameters. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`nexus.get`
+
+Get the nexus object identified by this URL. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. You may specify one or more of the following values in the 'include' parameter to fetch additional nested data, using commas to separate multiple values: The `localNexusTypeId` field can be null. Treat null as `Selected`, the same as the Tax Calculation Service does. * Parameters
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.nexus.get({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this nexus object |
+| `id` | `number` | Yes | The primary key of this nexus |
+| `include` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this declaration of nexus. This field is defined automatically when you declare nexus. You do not need to provide a value for this field. |
+| `companyId` | `number \| null` | No | The unique ID number of the company that declared nexus. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `country` | `string \| null` | No | Name or ISO 3166 code identifying the country in which this company declared nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `region` | `string \| null` | No | Name or ISO 3166 code identifying the region within the country. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `jurisTypeId` | `string \| null` | No | DEPRECATED - Date: 12/20/2017, Version: 18.1, Message: Please use jurisdictionTypeId instead. The jurisdiction type of the jurisdiction in which this company declared nexus. |
+| `jurisdictionTypeId` | `string \| null` | No | The type of the jurisdiction in which this company declared nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `jurisCode` | `string \| null` | No | The code identifying the jurisdiction in which this company declared nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `jurisName` | `string \| null` | No | The common name of the jurisdiction in which this company declared nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `effectiveDate` | `string \| null` | No | The date when this nexus began. If not known, set to null. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `endDate` | `string \| null` | No | If this nexus will end or has ended on a specific date, set this to the date when this nexus ends. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `shortName` | `string \| null` | No | The short name of the jurisdiction. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `signatureCode` | `string \| null` | No | The signature code of the boundary region as defined by Avalara. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `stateAssignedNo` | `string \| null` | No | The state assigned number of this jurisdiction. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `nexusTypeId` | `string \| null` | No | The type of nexus that this company is declaring. If you are voluntarily declaring nexus in a jurisdiction, you should select `SalesOrSellersUseTax` for your nexus type option. This option allows you to calculate tax correctly whether you are selling in-state or shipping from an out-of-state location. If you are legally obligated to declare nexus due to physical presence or other sufficient nexus, you should select `SalesTax`. This indicates that, as a legal requirement, your company must always collect and remit full sales tax in this jurisdiction. If the state has designated your company as a Sellers Use Tax collector, select `SellersUseTax`. This forces Use Tax collection (taxSubTypeId=U) on all transactions in that jurisdiction regardless of whether the sale is intrastate or interstate. If you are participating in the Streamlined Sales Tax program, your SST administrator will select nexus settings for you in all SST jurisdictions. Do not select any SST options by yourself. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `sourcing` | `string \| null` | No | Indicates whether this nexus is defined as origin or destination nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `hasLocalNexus` | `boolean \| null` | No | True if you are also declaring local nexus within this jurisdiction. Many U.S. states have options for declaring nexus in local jurisdictions as well as within the state. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `localNexusTypeId` | `string \| null` | No | If you are declaring local nexus within this jurisdiction, this indicates whether you are declaring only a specified list of local jurisdictions, all state-administered local jurisdictions, or all local jurisdictions. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `hasPermanentEstablishment` | `boolean \| null` | No | Set this value to true if your company has a permanent establishment within this jurisdiction. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `taxId` | `string \| null` | No | Optional - the tax identification number under which you declared nexus. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `streamlinedSalesTax` | `boolean \| null` | No | DEPRECATED - Date: 4/29/2017, Version: 19.4, Message: Please use isSSTActive instead. For the United States, this flag indicates whether this particular nexus falls within a U.S. State that participates in the Streamlined Sales Tax program. For countries other than the US, this flag is null. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `isSSTActive` | `boolean \| null` | No | For the United States, this flag indicates whether this particular nexus falls within a U.S. State that participates in the Streamlined Sales Tax program and if the account associated with the Nexus has an active AvaTaxCsp subscription. For countries other than the US, this flag is null. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `createdDate` | `string \| null` | No | The date when this record was created. This field is defined automatically when you declare nexus. You do not need to provide a value for this field. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. This field is defined automatically when you declare nexus. You do not need to provide a value for this field. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. This field is defined automatically when you declare nexus. You do not need to provide a value for this field. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. This field is defined automatically when you declare nexus. You do not need to provide a value for this field. |
+| `taxTypeGroup` | `string \| null` | No | The type group of nexus that this company is declaring Use [ListTaxTypeGroups](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListTaxTypeGroups/) API for a list of nexus tax type groups. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. NOTE: This optional field will trigger nexus subtype lookup when populated. When using make sure TaxTypeGroup matches corresponding NexusTaxTypeGroup |
+| `nexusTaxTypeGroup` | `string \| null` | No | The type of nexus that this company is declaring.Replaces NexusTypeId. Use [ListNexusTaxTypeGroups](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListNexusTaxTypeGroups/) API for a list of nexus tax type groups. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `taxAuthorityId` | `number \| null` | No | A unique ID number of the tax authority that is associated with this nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `isSellerImporterOfRecord` | `boolean \| null` | No | For nexus declarations at the country level, specifies whether this company is considered the importer of record in this nexus region. Some taxes only apply if the seller is the importer of record for a product. In cases where companies are working together to ship products, there may be mutual agreement as to which company is the entity designated as importer of record. The importer of record will then be the company designated to pay taxes marked as being obligated to the importer of record. Set this value to `true` to consider your company as the importer of record and collect these taxes. Leave this value as false or null and taxes will be calculated as if your company is not the importer of record. This value may also be set during each transaction API call. See `CreateTransaction()` for more information. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `taxName` | `string \| null` | No | A description of corresponding tax type applied to the nexus. When a custom nexus is created, it'll have to be matched to a system nexus to be validated successfully. The matched system nexus has a field to describe the tax type applied to it, that field will be copied over to the nexus that is being created. This field is defined by Avalara. Its main purpose is to give a simple description of the tax type associated with the nexus so users have a better understanding of the nexus when it is displayed. |
+| `parameters` | `object[] \| null` | No | List of nexus parameters. |
+| `taxableNexus` | `boolean \| null` | No | Shows if system nexus records are associated with tax collection |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  unit?: string | null,
+  nexusId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByFormCode
+
+`nexus.getByFormCode`
+
+Retrieves a list of nexus related to a tax form. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. This API is intended to provide useful information when examining a tax form. If you are about to begin filing a tax form, you may want to know whether you have declared nexus in all the jurisdictions related to that tax form in order to better understand how the form will be filled out.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.nexus.getByFormCode({ companyId: 1, formCode: 'WAEXCISE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this nexus object |
+| `formCode` | `string` | Yes | The form code that we are looking up the nexus for |
+| `include` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formCode` | `string \| null` | No | The code of the tax form that was requested |
+| `companyId` | `number \| null` | No | The company ID of the company that was used to load the companyNexus array. If this value is null, no company data was loaded. |
+| `nexusDefinitions` | `object[] \| null` | No | A list of all Avalara-defined nexus that are relevant to this tax form |
+| `companyNexus` | `object[] \| null` | No | A list of all currently-defined company nexus that are related to this tax form |
+
+<AccordionGroup>
+<Accordion title="nexusDefinitions full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  country?: string | null,
+  region?: string | null,
+  jurisTypeId?: string | null,
+  jurisdictionTypeId?: string | null,
+  jurisCode?: string | null,
+  jurisName?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  shortName?: string | null,
+  signatureCode?: string | null,
+  stateAssignedNo?: string | null,
+  nexusTypeId?: string | null,
+  sourcing?: string | null,
+  hasLocalNexus?: boolean | null,
+  localNexusTypeId?: string | null,
+  hasPermanentEstablishment?: boolean | null,
+  taxId?: string | null,
+  streamlinedSalesTax?: boolean | null,
+  isSSTActive?: boolean | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  taxTypeGroup?: string | null,
+  nexusTaxTypeGroup?: string | null,
+  taxAuthorityId?: number | null,
+  isSellerImporterOfRecord?: boolean | null,
+  taxName?: string | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null,
+    unit?: string | null,
+    nexusId?: number | null
+  }[] | null,
+  taxableNexus?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="companyNexus full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  country?: string | null,
+  region?: string | null,
+  jurisTypeId?: string | null,
+  jurisdictionTypeId?: string | null,
+  jurisCode?: string | null,
+  jurisName?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  shortName?: string | null,
+  signatureCode?: string | null,
+  stateAssignedNo?: string | null,
+  nexusTypeId?: string | null,
+  sourcing?: string | null,
+  hasLocalNexus?: boolean | null,
+  localNexusTypeId?: string | null,
+  hasPermanentEstablishment?: boolean | null,
+  taxId?: string | null,
+  streamlinedSalesTax?: boolean | null,
+  isSSTActive?: boolean | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  taxTypeGroup?: string | null,
+  nexusTaxTypeGroup?: string | null,
+  taxAuthorityId?: number | null,
+  isSellerImporterOfRecord?: boolean | null,
+  taxName?: string | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null,
+    unit?: string | null,
+    nexusId?: number | null
+  }[] | null,
+  taxableNexus?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getParameter
+
+`nexus.getParameter`
+
+Retrieve a single nexus parameter. Some tax calculation and reporting are different depending on the properties of the nexus, such as isRemoteSeller.In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a nexus will be used by default in tax calculation but will not show on the transaction line referencing the nexus. A parameter specified on a transaction line will override a nexus parameter if they share the same parameter name.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.nexus.getParameter({ companyId: 1, nexusId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id |
+| `nexusId` | `number` | Yes | The nexus id |
+| `id` | `number` | Yes | The parameter id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The id of the parameter. |
+| `name` | `string \| null` | No | The parameter's name. |
+| `value` | `string \| null` | No | The value for the parameter. |
+| `unit` | `string \| null` | No | The unit of measurement code for the parameter. |
+| `nexusId` | `number \| null` | No | The nexus id |
+
+
+
+---
+
+## list
+
+`nexus.list`
+
+List all nexus objects defined for this company. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. You may specify one or more of the following values in the 'include' parameter to fetch additional nested data, using commas to separate multiple values: The `localNexusTypeId` field can be null. Treat null as `Selected`, the same as the Tax Calculation Service does. * Parameters
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.nexus.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns these nexus objects |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* streamlinedSalesTax, isSSTActive, taxTypeGroup, taxAuthorityId, taxName, parameters |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  country?: string | null,
+  region?: string | null,
+  jurisTypeId?: string | null,
+  jurisdictionTypeId?: string | null,
+  jurisCode?: string | null,
+  jurisName?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  shortName?: string | null,
+  signatureCode?: string | null,
+  stateAssignedNo?: string | null,
+  nexusTypeId?: string | null,
+  sourcing?: string | null,
+  hasLocalNexus?: boolean | null,
+  localNexusTypeId?: string | null,
+  hasPermanentEstablishment?: boolean | null,
+  taxId?: string | null,
+  streamlinedSalesTax?: boolean | null,
+  isSSTActive?: boolean | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  taxTypeGroup?: string | null,
+  nexusTaxTypeGroup?: string | null,
+  taxAuthorityId?: number | null,
+  isSellerImporterOfRecord?: boolean | null,
+  taxName?: string | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null,
+    unit?: string | null,
+    nexusId?: number | null
+  }[] | null,
+  taxableNexus?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`nexus.listAll`
+
+Get multiple nexus objects across all companies. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. You may specify one or more of the following values in the 'include' parameter to fetch additional nested data, using commas to separate multiple values: The `localNexusTypeId` field can be null. Treat null as `Selected`, the same as the Tax Calculation Service does. * Parameters
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.nexus.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* streamlinedSalesTax, isSSTActive, taxTypeGroup, taxAuthorityId, taxName, parameters |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  country?: string | null,
+  region?: string | null,
+  jurisTypeId?: string | null,
+  jurisdictionTypeId?: string | null,
+  jurisCode?: string | null,
+  jurisName?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  shortName?: string | null,
+  signatureCode?: string | null,
+  stateAssignedNo?: string | null,
+  nexusTypeId?: string | null,
+  sourcing?: string | null,
+  hasLocalNexus?: boolean | null,
+  localNexusTypeId?: string | null,
+  hasPermanentEstablishment?: boolean | null,
+  taxId?: string | null,
+  streamlinedSalesTax?: boolean | null,
+  isSSTActive?: boolean | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  taxTypeGroup?: string | null,
+  nexusTaxTypeGroup?: string | null,
+  taxAuthorityId?: number | null,
+  isSellerImporterOfRecord?: boolean | null,
+  taxName?: string | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null,
+    unit?: string | null,
+    nexusId?: number | null
+  }[] | null,
+  taxableNexus?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTaxTypeGroup
+
+`nexus.listByTaxTypeGroup`
+
+List all nexus objects defined for this company filtered by TaxTypeGroup. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. You may specify one or more of the following values in the 'include' parameter to fetch additional nested data, using commas to separate multiple values: * Parameters
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.nexus.listByTaxTypeGroup({ companyId: 1, taxTypeGroup: 'SalesAndUse' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns these nexus objects |
+| `taxTypeGroup` | `string` | Yes | Name of TaxTypeGroup to filter by |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* streamlinedSalesTax, isSSTActive, taxTypeGroup, taxAuthorityId, taxName, parameters |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  country?: string | null,
+  region?: string | null,
+  jurisTypeId?: string | null,
+  jurisdictionTypeId?: string | null,
+  jurisCode?: string | null,
+  jurisName?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  shortName?: string | null,
+  signatureCode?: string | null,
+  stateAssignedNo?: string | null,
+  nexusTypeId?: string | null,
+  sourcing?: string | null,
+  hasLocalNexus?: boolean | null,
+  localNexusTypeId?: string | null,
+  hasPermanentEstablishment?: boolean | null,
+  taxId?: string | null,
+  streamlinedSalesTax?: boolean | null,
+  isSSTActive?: boolean | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  taxTypeGroup?: string | null,
+  nexusTaxTypeGroup?: string | null,
+  taxAuthorityId?: number | null,
+  isSellerImporterOfRecord?: boolean | null,
+  taxName?: string | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null,
+    unit?: string | null,
+    nexusId?: number | null
+  }[] | null,
+  taxableNexus?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listParameters
+
+`nexus.listParameters`
+
+List parameters for a nexus. Some tax calculation and reporting are different depending on the properties of the nexus, such as isRemoteSeller. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a nexus will be used by default in tax calculation but will not show on the transaction line referencing the nexus. A parameter specified on a transaction line will override a nexus parameter if they share the same parameter name.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.nexus.listParameters({ companyId: 1, nexusId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id |
+| `nexusId` | `number` | Yes | The nexus id |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* name, unit |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  unit?: string | null,
+  nexusId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`nexus.update`
+
+Replace the existing nexus declaration object at this URL with an updated object. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. To create a nexus declaration for your company, you must first call the Definitions API `definitions.listNexus` to obtain a list of Avalara-defined nexus. Once you have determined which nexus you wish to declare, you should customize only the user-selectable fields in this object. Needs approval: nexus decides where AvaTax charges tax on every future transaction ("a place where your company is legally obligated to collect and remit transactional taxes"; AvaTax asks you to seek advice from your accountant or lawyer before declaring it). Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `shortName`, `signatureCode`, `stateAssignedNo`, `streamlinedSalesTax`, `isSSTActive`, `createdDate`, `createdUserId`, `modifiedDate`, `modifiedUserId`, `taxName`, `parameters` and `taxableNexus`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.nexus.update({
+	companyId: 1,
+	id: 1,
+	country: 'US',
+	region: 'CA',
+	jurisdictionTypeId: 'State',
+	jurisCode: '06',
+	jurisName: 'CALIFORNIA',
+	nexusTypeId: 'SalesOrSellersUseTax',
+	hasLocalNexus: true,
+	hasPermanentEstablishment: true,
+	taxTypeGroup: 'SalesAndUse',
+	nexusTaxTypeGroup: 'SalesAndUse',
+	isSellerImporterOfRecord: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that this nexus belongs to. |
+| `id` | `number` | Yes | The ID of the nexus you wish to update |
+| `country` | `string` | Yes | Name or ISO 3166 code identifying the country in which this company declared nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `region` | `string` | Yes | Name or ISO 3166 code identifying the region within the country. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `jurisTypeId` | `STA \| CTY \| CIT \| STJ \| CNT` | No | DEPRECATED - Date: 12/20/2017, Version: 18.1, Message: Please use jurisdictionTypeId instead. The jurisdiction type of the jurisdiction in which this company declared nexus. |
+| `jurisdictionTypeId` | `Country \| State \| County \| City \| Special` | Yes | The type of the jurisdiction in which this company declared nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `jurisCode` | `string` | Yes | The code identifying the jurisdiction in which this company declared nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `jurisName` | `string` | Yes | The common name of the jurisdiction in which this company declared nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `effectiveDate` | `string \| null` | No | The date when this nexus began. If not known, set to null. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `endDate` | `string` | No | If this nexus will end or has ended on a specific date, set this to the date when this nexus ends. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `nexusTypeId` | `None \| SalesOrSellersUseTax \| SalesTax \| SSTVolunteer \| SSTNonVolunteer \| SellersUseTax` | No | The type of nexus that this company is declaring. If you are voluntarily declaring nexus in a jurisdiction, you should select `SalesOrSellersUseTax` for your nexus type option. This option allows you to calculate tax correctly whether you are selling in-state or shipping from an out-of-state location. If you are legally obligated to declare nexus due to physical presence or other sufficient nexus, you should select `SalesTax`. This indicates that, as a legal requirement, your company must always collect and remit full sales tax in this jurisdiction. If the state has designated your company as a Sellers Use Tax collector, select `SellersUseTax`. This forces Use Tax collection (taxSubTypeId=U) on all transactions in that jurisdiction regardless of whether the sale is intrastate or interstate. If you are participating in the Streamlined Sales Tax program, your SST administrator will select nexus settings for you in all SST jurisdictions. Do not select any SST options by yourself. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `sourcing` | `Mixed \| Destination \| Origin` | No | Indicates whether this nexus is defined as origin or destination nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `hasLocalNexus` | `boolean` | No | True if you are also declaring local nexus within this jurisdiction. Many U.S. states have options for declaring nexus in local jurisdictions as well as within the state. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `localNexusTypeId` | `Selected \| StateAdministered \| All` | No | If you are declaring local nexus within this jurisdiction, this indicates whether you are declaring only a specified list of local jurisdictions, all state-administered local jurisdictions, or all local jurisdictions. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `hasPermanentEstablishment` | `boolean` | No | Set this value to true if your company has a permanent establishment within this jurisdiction. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `taxId` | `string` | No | Optional - the tax identification number under which you declared nexus. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `taxTypeGroup` | `string` | No | The type group of nexus that this company is declaring Use [ListTaxTypeGroups](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListTaxTypeGroups/) API for a list of nexus tax type groups. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. NOTE: This optional field will trigger nexus subtype lookup when populated. When using make sure TaxTypeGroup matches corresponding NexusTaxTypeGroup |
+| `nexusTaxTypeGroup` | `string` | No | The type of nexus that this company is declaring.Replaces NexusTypeId. Use [ListNexusTaxTypeGroups](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListNexusTaxTypeGroups/) API for a list of nexus tax type groups. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `taxAuthorityId` | `number` | No | A unique ID number of the tax authority that is associated with this nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `isSellerImporterOfRecord` | `boolean` | No | For nexus declarations at the country level, specifies whether this company is considered the importer of record in this nexus region. Some taxes only apply if the seller is the importer of record for a product. In cases where companies are working together to ship products, there may be mutual agreement as to which company is the entity designated as importer of record. The importer of record will then be the company designated to pay taxes marked as being obligated to the importer of record. Set this value to `true` to consider your company as the importer of record and collect these taxes. Leave this value as false or null and taxes will be calculated as if your company is not the importer of record. This value may also be set during each transaction API call. See `CreateTransaction()` for more information. This field is user-selectable and should be provided when creating or updating a nexus object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this declaration of nexus. This field is defined automatically when you declare nexus. You do not need to provide a value for this field. |
+| `companyId` | `number \| null` | No | The unique ID number of the company that declared nexus. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `country` | `string \| null` | No | Name or ISO 3166 code identifying the country in which this company declared nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `region` | `string \| null` | No | Name or ISO 3166 code identifying the region within the country. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `jurisTypeId` | `string \| null` | No | DEPRECATED - Date: 12/20/2017, Version: 18.1, Message: Please use jurisdictionTypeId instead. The jurisdiction type of the jurisdiction in which this company declared nexus. |
+| `jurisdictionTypeId` | `string \| null` | No | The type of the jurisdiction in which this company declared nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `jurisCode` | `string \| null` | No | The code identifying the jurisdiction in which this company declared nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `jurisName` | `string \| null` | No | The common name of the jurisdiction in which this company declared nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `effectiveDate` | `string \| null` | No | The date when this nexus began. If not known, set to null. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `endDate` | `string \| null` | No | If this nexus will end or has ended on a specific date, set this to the date when this nexus ends. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `shortName` | `string \| null` | No | The short name of the jurisdiction. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `signatureCode` | `string \| null` | No | The signature code of the boundary region as defined by Avalara. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `stateAssignedNo` | `string \| null` | No | The state assigned number of this jurisdiction. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `nexusTypeId` | `string \| null` | No | The type of nexus that this company is declaring. If you are voluntarily declaring nexus in a jurisdiction, you should select `SalesOrSellersUseTax` for your nexus type option. This option allows you to calculate tax correctly whether you are selling in-state or shipping from an out-of-state location. If you are legally obligated to declare nexus due to physical presence or other sufficient nexus, you should select `SalesTax`. This indicates that, as a legal requirement, your company must always collect and remit full sales tax in this jurisdiction. If the state has designated your company as a Sellers Use Tax collector, select `SellersUseTax`. This forces Use Tax collection (taxSubTypeId=U) on all transactions in that jurisdiction regardless of whether the sale is intrastate or interstate. If you are participating in the Streamlined Sales Tax program, your SST administrator will select nexus settings for you in all SST jurisdictions. Do not select any SST options by yourself. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `sourcing` | `string \| null` | No | Indicates whether this nexus is defined as origin or destination nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `hasLocalNexus` | `boolean \| null` | No | True if you are also declaring local nexus within this jurisdiction. Many U.S. states have options for declaring nexus in local jurisdictions as well as within the state. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `localNexusTypeId` | `string \| null` | No | If you are declaring local nexus within this jurisdiction, this indicates whether you are declaring only a specified list of local jurisdictions, all state-administered local jurisdictions, or all local jurisdictions. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `hasPermanentEstablishment` | `boolean \| null` | No | Set this value to true if your company has a permanent establishment within this jurisdiction. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `taxId` | `string \| null` | No | Optional - the tax identification number under which you declared nexus. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `streamlinedSalesTax` | `boolean \| null` | No | DEPRECATED - Date: 4/29/2017, Version: 19.4, Message: Please use isSSTActive instead. For the United States, this flag indicates whether this particular nexus falls within a U.S. State that participates in the Streamlined Sales Tax program. For countries other than the US, this flag is null. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `isSSTActive` | `boolean \| null` | No | For the United States, this flag indicates whether this particular nexus falls within a U.S. State that participates in the Streamlined Sales Tax program and if the account associated with the Nexus has an active AvaTaxCsp subscription. For countries other than the US, this flag is null. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `createdDate` | `string \| null` | No | The date when this record was created. This field is defined automatically when you declare nexus. You do not need to provide a value for this field. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. This field is defined automatically when you declare nexus. You do not need to provide a value for this field. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. This field is defined automatically when you declare nexus. You do not need to provide a value for this field. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. This field is defined automatically when you declare nexus. You do not need to provide a value for this field. |
+| `taxTypeGroup` | `string \| null` | No | The type group of nexus that this company is declaring Use [ListTaxTypeGroups](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListTaxTypeGroups/) API for a list of nexus tax type groups. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. NOTE: This optional field will trigger nexus subtype lookup when populated. When using make sure TaxTypeGroup matches corresponding NexusTaxTypeGroup |
+| `nexusTaxTypeGroup` | `string \| null` | No | The type of nexus that this company is declaring.Replaces NexusTypeId. Use [ListNexusTaxTypeGroups](https://developer.avalara.com/api-reference/avatax/rest/v2/methods/Definitions/ListNexusTaxTypeGroups/) API for a list of nexus tax type groups. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `taxAuthorityId` | `number \| null` | No | A unique ID number of the tax authority that is associated with this nexus. This field is defined by Avalara. All Avalara-defined fields must match an Avalara-defined nexus object found by calling `ListNexus`. |
+| `isSellerImporterOfRecord` | `boolean \| null` | No | For nexus declarations at the country level, specifies whether this company is considered the importer of record in this nexus region. Some taxes only apply if the seller is the importer of record for a product. In cases where companies are working together to ship products, there may be mutual agreement as to which company is the entity designated as importer of record. The importer of record will then be the company designated to pay taxes marked as being obligated to the importer of record. Set this value to `true` to consider your company as the importer of record and collect these taxes. Leave this value as false or null and taxes will be calculated as if your company is not the importer of record. This value may also be set during each transaction API call. See `CreateTransaction()` for more information. This field is user-selectable and should be provided when creating or updating a nexus object. |
+| `taxName` | `string \| null` | No | A description of corresponding tax type applied to the nexus. When a custom nexus is created, it'll have to be matched to a system nexus to be validated successfully. The matched system nexus has a field to describe the tax type applied to it, that field will be copied over to the nexus that is being created. This field is defined by Avalara. Its main purpose is to give a simple description of the tax type associated with the nexus so users have a better understanding of the nexus when it is displayed. |
+| `parameters` | `object[] \| null` | No | List of nexus parameters. |
+| `taxableNexus` | `boolean \| null` | No | Shows if system nexus records are associated with tax collection |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  unit?: string | null,
+  nexusId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateParameter
+
+`nexus.updateParameter`
+
+Update a nexus parameter. Some tax calculation and reporting are different depending on the properties of the nexus, such as isRemoteSeller. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a nexus will be used in tax calculation based on the locationcode and parameter value provided to the transaction. A parameter specified on a transaction line will override a nexus parameter if they share the same parameter name. Needs approval: these are tax-affecting properties AvaTax uses by default in every future tax calculation for the record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.nexus.updateParameter({
+	companyId: 1,
+	nexusId: 1,
+	id: 1,
+	name: 'IsRemoteSeller',
+	value: 'true',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id. |
+| `nexusId` | `number` | Yes | The nexus id |
+| `id` | `number` | Yes | The nexus parameter id |
+| `name` | `string` | Yes | The parameter's name. |
+| `value` | `string` | Yes | The value for the parameter. |
+| `unit` | `string` | No | The unit of measurement code for the parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The id of the parameter. |
+| `name` | `string \| null` | No | The parameter's name. |
+| `value` | `string \| null` | No | The value for the parameter. |
+| `unit` | `string \| null` | No | The unit of measurement code for the parameter. |
+| `nexusId` | `number \| null` | No | The nexus id |
+
+
+
+---
+

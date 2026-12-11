@@ -1,0 +1,487 @@
+---
+title: "Zoho Cliq API: Threads"
+sidebarTitle: "Threads"
+description: "Zoho Cliq API reference for Threads: 11 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFollowersTo
+
+`threads.addFollowersTo`
+
+Add followers to a thread.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.threads.addFollowersTo({
+	thread_chat_id: '53719000002124012',
+	user_ids: ['53719000002124012'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_chat_id` | `string` | Yes | Chat ID of the thread for which the list of followers needs to be added To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank"&gt;THREAD_CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `user_ids` | `string[]` | Yes | List of user IDs to add as followers to the thread.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt;&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## getDetails
+
+`threads.getDetails`
+
+Retrieve thread details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.threads.getDetails({ thread_chat_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_chat_id` | `string` | Yes | The unique identifier of the thread chat. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  chat_id?: string | null,
+  parent_chat_id?: string | null,
+  thread_message_id?: string | null,
+  title?: string | null,
+  follower_count?: number | null,
+  is_follower?: boolean | null,
+  thread_state?: string | null,
+  parent_message_sender?: string | null,
+  last_message_information?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFollowers
+
+`threads.getFollowers`
+
+Get thread followers.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.threads.getFollowers({ thread_chat_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_chat_id` | `string` | Yes | Chat ID of the thread for which the list of followers needs to be retrieved To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank"&gt;THREAD_CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `fields` | `string` | No | Comma-separated list of additional fields to include in the response.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;6&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of users following the thread. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  email_id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMainMessage
+
+`threads.getMainMessage`
+
+Get main message of a thread.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.threads.getMainMessage({ thread_chat_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_chat_id` | `string` | Yes | The CHAT_ID of the thread whose main (original) message is to be retrieved To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank"&gt;THREAD_CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `fields` | `string` | No | Comma-separated list of message properties to return. Use it to get specific message properties alone, for example to update an interactive message.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;native_widget&lt;/code&gt;: Returns the native widget properties of the message.&lt;/li&gt; &lt;li&gt;&lt;code&gt;read_status&lt;/code&gt;: Returns the read status of the message.&lt;/li&gt; &lt;li&gt;&lt;code&gt;delete_information&lt;/code&gt;: Returns the deletion information of the message.&lt;/li&gt; &lt;li&gt;&lt;code&gt;read_status_presence&lt;/code&gt;: Returns the read status of the message with the presence of the readers.&lt;/li&gt; &lt;li&gt;&lt;code&gt;ocr&lt;/code&gt;: Returns the text extracted from the images in the message.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent_resource_id` | `string \| null` | No | Resource ID of the parent entity. |
+| `sender` | `object \| null` | No | Information about the sender of the message. |
+| `mentions` | `object[] \| null` | No | — |
+| `thread_information` | `object \| null` | No | Additional thread information. |
+| `id` | `string \| null` | No | — |
+| `time` | `string \| null` | No | — |
+| `thread_state_information` | `object \| null` | No | State information of the thread. |
+| `type` | `string \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `is_pinned` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mentions full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="thread_information full type">
+
+```text
+{
+  thread_message_id?: string | null,
+  title?: string | null,
+  follower_count?: number | null,
+  message_count?: number | null,
+  chat_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thread_state_information full type">
+
+```text
+{
+  thread_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNonFollowers
+
+`threads.getNonFollowers`
+
+Get non-followers of a thread.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.threads.getNonFollowers({ thread_chat_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_chat_id` | `string` | Yes | Chat ID of the thread for which the list of non-followers needs to be retrieved To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank"&gt;THREAD_CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `fields` | `string` | No | Comma-separated list of additional fields to include in the response.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;6&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of users following the thread. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  email_id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## joinFollow
+
+`threads.joinFollow`
+
+Join (follow) a thread.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.threads.joinFollow({ thread_chat_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_chat_id` | `string` | Yes | CHAT ID of the thread to which the authenticated user should be added as a follower To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank"&gt;THREAD_CHAT_ID&lt;/a&gt; in the Glossary page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## leaveUnfollow
+
+`threads.leaveUnfollow`
+
+Leave (unfollow) a thread.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.threads.leaveUnfollow({ thread_chat_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_chat_id` | `string` | Yes | CHAT ID of the thread to which the authenticated user should be removed as a follower To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank"&gt;THREAD_CHAT_ID&lt;/a&gt; in the Glossary page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`threads.list`
+
+List threads in a chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.threads.list({ parent_chat_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent_chat_id` | `string` | Yes | Chat ID of the parent chat of the threads. |
+| `limit` | `number` | No | Maximum number of threads to return. |
+| `next_token` | `string` | No | Token from the previous response to fetch the next page of results.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+| `sync_token` | `string` | No | Token from the previous response to fetch the latest threads.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; characters |
+| `state` | `followed \| not_followed \| all` | No | State of the threads to fetch. |
+| `type` | `open \| closed` | No | Type of the threads to fetch. |
+| `next_search_token` | `string` | No | Token from the previous search response to fetch more search results.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+| `search_key` | `string` | No | Search key matched against thread titles and the messages inside the threads. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFollowersFrom
+
+`threads.removeFollowersFrom`
+
+Remove followers from a thread.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.threads.removeFollowersFrom({
+	thread_chat_id: '53719000002124012',
+	user_ids: ['53719000002124012'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_chat_id` | `string` | Yes | Chat ID of the thread for which the list of followers needs to be removed To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank"&gt;THREAD_CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `user_ids` | `string[]` | Yes | List of user IDs to remove from followers of the thread.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt;&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendMessageToExisting
+
+`threads.sendMessageToExisting`
+
+Send a message to an existing thread.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocliq.api.threads.sendMessageToExisting({ thread_chat_id: '53719000002124012', text: 'Planning starts at 10.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_chat_id` | `string` | Yes | Chat ID of the thread where the message should be sent. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank"&gt;THREAD_CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `bot_unique_name` | `string` | No | Use this parameter to send a message in a thread as a bot. Note that the bot should already be a participant in the channel. |
+| `text` | `string` | Yes | Text to post in the thread. Minimum length: 1 character. Maximum length: 5000 characters. For formatting options, see &lt;a href="/cliq/help/restapi/v3/messageformat/#overview" target="_blank"&gt;Message Formatting&lt;/a&gt;. |
+| `reply_to` | `string` | No | Optional. Message ID to reply to within the thread. |
+| `post_in_parent` | `boolean` | No | Optional. If true, posts the message in the parent chat as well. |
+| `sync_message` | `boolean` | No | Optional. If true, posts the message synchronously and returns the message ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | ID of the created thread message. |
+
+
+
+---
+
+## updateState
+
+`threads.updateState`
+
+Update the state of a thread.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.threads.updateState({ thread_chat_id: '53719000002124012', action: 'close' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_chat_id` | `string` | Yes | CHAT ID of the thread whose state is to be updated (closed or reopened). To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank"&gt;THREAD_CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `bot_unique_name` | `string` | No | To use when the action is to be performed by a bot that is already a participant in the channel. |
+| `appkey` | `string` | No | Must be provided if the specified bot is from an extension. This parameter is to be used along with bot_unique_name.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+| `action` | `string` | Yes | Action to update the thread state.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;reopen - Reopen a closed thread.&lt;/li&gt; &lt;li&gt;close - Close an open thread to prevent new messages from being added.&lt;/li&gt; &lt;li&gt;follow - Follow the thread to receive notifications for new messages.&lt;/li&gt; &lt;li&gt;unfollow - Unfollow the thread to stop receiving notifications for new messages.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+

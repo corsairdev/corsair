@@ -1,0 +1,209 @@
+---
+title: "Axiom API: Views"
+sidebarTitle: "Views"
+description: "Axiom API reference for Views: 5 `axiom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Axiom API reference](/plugins/axiom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`views.create`
+
+Creates a view, a named APL query that you can query like a dataset.
+
+**Risk:** `write`
+
+```ts
+await corsair.axiom.api.views.create({ name: 'checkout_errors', aplQuery: '[\'http-logs\'] | where route startswith \'/checkout\' and status >= 500', description: 'Server errors on checkout routes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aplQuery` | `string` | Yes | APL query that defines the view |
+| `datasets` | `string[]` | No | Datasets the view queries. Axiom derives this from `aplQuery` and ignores it in requests. |
+| `description` | `string` | No | — |
+| `edgeDeployment` | `string` | No | Region of the source datasets; ignored in requests |
+| `edgeDeploymentUrl` | `string` | No | URL of the edge deployment; ignored in requests |
+| `name` | `string` | Yes | Name of the view. Use it as the view ID and to query the view like a dataset. |
+| `sharedByOrg` | `string` | No | ID of the org that shared this resource, if it's shared |
+| `sharedByOrgName` | `string` | No | The name of the org that shared this resource, if it's shared |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aplQuery` | `string \| null` | No | APL query that defines the view |
+| `datasets` | `string[] \| null` | No | Datasets the view queries. Axiom derives this from `aplQuery` and ignores it in requests. |
+| `description` | `string \| null` | No | — |
+| `edgeDeployment` | `string \| null` | No | Region of the source datasets; ignored in requests |
+| `edgeDeploymentUrl` | `string \| null` | No | URL of the edge deployment; ignored in requests |
+| `name` | `string \| null` | No | Name of the view. Use it as the view ID and to query the view like a dataset. |
+| `sharedByOrg` | `string \| null` | No | ID of the org that shared this resource, if it's shared |
+| `sharedByOrgName` | `string \| null` | No | The name of the org that shared this resource, if it's shared |
+
+
+
+---
+
+## delete
+
+`views.delete`
+
+Deletes a view by its name.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.axiom.api.views.delete({ id: 'checkout_errors' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Name of the view |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Axiom accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`views.get`
+
+Retrieves a view by its name.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.views.get({ id: 'checkout_errors' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Name of the view |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aplQuery` | `string \| null` | No | APL query that defines the view |
+| `datasets` | `string[] \| null` | No | Datasets the view queries. Axiom derives this from `aplQuery` and ignores it in requests. |
+| `description` | `string \| null` | No | — |
+| `edgeDeployment` | `string \| null` | No | Region of the source datasets; ignored in requests |
+| `edgeDeploymentUrl` | `string \| null` | No | URL of the edge deployment; ignored in requests |
+| `name` | `string \| null` | No | Name of the view. Use it as the view ID and to query the view like a dataset. |
+| `sharedByOrg` | `string \| null` | No | ID of the org that shared this resource, if it's shared |
+| `sharedByOrgName` | `string \| null` | No | The name of the org that shared this resource, if it's shared |
+
+
+
+---
+
+## list
+
+`views.list`
+
+Lists the views in the organization, including views shared with it by other organizations.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.views.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  aplQuery?: string | null,
+  datasets?: string[] | null,
+  description?: string | null,
+  edgeDeployment?: string | null,
+  edgeDeploymentUrl?: string | null,
+  name?: string | null,
+  sharedByOrg?: string | null,
+  sharedByOrgName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`views.update`
+
+Replaces the `aplQuery` and `description` of a view, identified by its name.
+
+**Risk:** `write`
+
+```ts
+await corsair.axiom.api.views.update({
+	id: 'checkout_errors',
+	name: 'checkout_errors',
+	aplQuery: '[\'http-logs\'] | where route startswith \'/checkout\' and status >= 400',
+	description: 'Client and server errors on checkout routes',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Name of the view |
+| `aplQuery` | `string` | Yes | APL query that defines the view |
+| `datasets` | `string[]` | No | Datasets the view queries. Axiom derives this from `aplQuery` and ignores it in requests. |
+| `description` | `string` | No | — |
+| `edgeDeployment` | `string` | No | Region of the source datasets; ignored in requests |
+| `edgeDeploymentUrl` | `string` | No | URL of the edge deployment; ignored in requests |
+| `name` | `string` | Yes | Name of the view. Use it as the view ID and to query the view like a dataset. |
+| `sharedByOrg` | `string` | No | ID of the org that shared this resource, if it's shared |
+| `sharedByOrgName` | `string` | No | The name of the org that shared this resource, if it's shared |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aplQuery` | `string \| null` | No | APL query that defines the view |
+| `datasets` | `string[] \| null` | No | Datasets the view queries. Axiom derives this from `aplQuery` and ignores it in requests. |
+| `description` | `string \| null` | No | — |
+| `edgeDeployment` | `string \| null` | No | Region of the source datasets; ignored in requests |
+| `edgeDeploymentUrl` | `string \| null` | No | URL of the edge deployment; ignored in requests |
+| `name` | `string \| null` | No | Name of the view. Use it as the view ID and to query the view like a dataset. |
+| `sharedByOrg` | `string \| null` | No | ID of the org that shared this resource, if it's shared |
+| `sharedByOrgName` | `string \| null` | No | The name of the org that shared this resource, if it's shared |
+
+
+
+---
+

@@ -1,0 +1,1113 @@
+---
+title: "SignNow API: Crm"
+sidebarTitle: "Crm"
+description: "SignNow API reference for Crm: 19 `signnow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SignNow API reference](/plugins/signnow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## contacts.create
+
+`crm.contacts.create`
+
+Create CRM contact (POST /v2/crm/contacts).
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.crm.contacts.create({ email: 'recipient@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The new contact email address. |
+| `phone` | `object` | No | Object that holds details of the phone number. |
+| `address` | `object` | No | Object that holds details about the contact address. |
+| `company` | `object` | No | Object that holds details about the company that this contact represents. |
+| `last_name` | `string` | No | The new contact last name. Maximum 128 characters. |
+| `first_name` | `string` | No | The new contact first name. Maximum 128 characters. |
+| `description` | `string` | No | Contact description. Maximum 408 characters. |
+
+<AccordionGroup>
+<Accordion title="phone full type">
+
+```text
+{
+  number?: string,
+  country_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  city?: string,
+  state?: string,
+  street?: string,
+  country?: string,
+  zip_code?: string,
+  apartment?: string
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name?: string,
+  job_title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created contact. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contacts.delete
+
+`crm.contacts.delete`
+
+Remove a CRM contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.crm.contacts.delete({ contact_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `any` | Yes | The ID of the CRM contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## contacts.get
+
+`crm.contacts.get`
+
+Get CRM contact info.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.crm.contacts.get({ contact_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `any` | Yes | The ID of the CRM contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contact details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  meta?: {
+    created_at?: number | null,
+    updated_at?: number | null,
+    interacted_at?: number | null
+  } | null,
+  email?: string | null,
+  phone?: {
+    number?: string | null,
+    country_code?: string | null
+  } | null,
+  address?: {
+    city?: string | null,
+    state?: string | null,
+    street?: string | null,
+    country?: string | null,
+    zip_code?: string | null,
+    apartment?: string | null
+  } | null,
+  company?: {
+    name?: string | null,
+    job_title?: string | null
+  } | null,
+  last_name?: string | null,
+  first_name?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contacts.import
+
+`crm.contacts.import`
+
+Import CRM contacts in bulk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.crm.contacts.import({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	'mapping[email]': 'ada@northwind.test',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | CSV file to import. Maximum size: 5 MB. Maximum rows: 3000 (excluding header). |
+| `duplicates` | `string` | No | Duplicate handling strategy. Allowed values: `skip`, `replace`. If omitted, the request returns `409 Conflict` when contacts with matching emails already exist. |
+| `mapping[email]` | `string` | Yes | Maps the contact email to a CSV column. The value is the column header name in your CSV. Required. Email values in the column must be valid and cannot end with `@no.reply`. Example value: `Email`. |
+| `mapping[first_name]` | `string` | No | Maps the contact first name to a CSV column. The value is the column header name. Maximum 128 characters. Example value: `First Name`. |
+| `mapping[last_name]` | `string` | No | Maps the contact last name to a CSV column. The value is the column header name. Maximum 128 characters. Example value: `Last Name`. |
+| `mapping[description]` | `string` | No | Maps the contact description to a CSV column. The value is the column header name. Maximum 408 characters. Example value: `Description`. |
+| `mapping[phone]` | `string` | No | Maps the contact phone number to a CSV column. The value is the column header name. Phone values must contain 10–15 digits; country code is auto-detected from the format. Example value: `Phone`. |
+| `mapping[company][name]` | `string` | No | Maps the company name to a CSV column. The value is the column header name. Maximum 128 characters. Example value: `Company Name`. |
+| `mapping[company][job_title]` | `string` | No | Maps the contact job title to a CSV column. The value is the column header name. Maximum 128 characters. Example value: `Job Title`. |
+| `mapping[address][country]` | `string` | No | Maps the contact country to a CSV column. The value is the column header name. Country values must use ISO 2-character codes. Required when `mapping[address][zip_code]` is provided. Example value: `Country`. |
+| `mapping[address][street]` | `string` | No | Maps the street address to a CSV column. The value is the column header name. Maximum 255 characters. Example value: `Street Address`. |
+| `mapping[address][apartment]` | `string` | No | Maps the apartment / unit to a CSV column. The value is the column header name. Maximum 255 characters. Example value: `Apartment`. |
+| `mapping[address][city]` | `string` | No | Maps the city to a CSV column. The value is the column header name. Maximum 128 characters. Example value: `City`. |
+| `mapping[address][state]` | `string` | No | Maps the state to a CSV column. The value is the column header name. United States only. Maximum 128 characters. Example value: `State`. |
+| `mapping[address][zip_code]` | `string` | No | Maps the zip code to a CSV column. The value is the column header name. Maximum 10 characters. Requires `mapping[address][country]` to be provided. Example value: `ZIP Code`. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Results of the import. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  failed?: {
+    rows?: number[] | null,
+    count?: number | null
+  } | null,
+  created?: number | null,
+  created_partial?: {
+    rows?: number[] | null,
+    count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contacts.list
+
+`crm.contacts.list`
+
+Get the list of CRM contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.crm.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `any` | No | Default value: `sort[last_interaction_at] = 'desc'`. Allowed values: `asc` - ascending order.; `desc` - descending order. |
+| `per_page` | `any` | No | How many search items to view per page. Allowed values: positive integers from 1 to 100. |
+| `page` | `any` | No | How many pages to fit the results in. Allowed values: any positive integer starting from 1. |
+| `filters` | `string` | No | JSON-encoded SignNow filter array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of contacts. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  meta?: {
+    created_at?: number | null,
+    updated_at?: number | null,
+    interacted_at?: number | null
+  } | null,
+  email?: string | null,
+  phone?: {
+    number?: string | null,
+    country_code?: string | null
+  } | null,
+  address?: {
+    city?: string | null,
+    state?: string | null,
+    street?: string | null,
+    country?: string | null,
+    zip_code?: string | null,
+    apartment?: string | null
+  } | null,
+  company?: {
+    name?: string | null,
+    job_title?: string | null
+  } | null,
+  last_name?: string | null,
+  first_name?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: Record<string, string> | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contacts.update
+
+`crm.contacts.update`
+
+Update a CRM contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.crm.contacts.update({ contact_id: '328caaff-08d6-4461-bd52-bb2fbd556420', email: 'recipient@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `any` | Yes | The ID of the CRM contact. |
+| `email` | `string` | Yes | The new contact email address. |
+| `phone` | `object` | No | Object that holds details of the phone number. |
+| `address` | `object` | No | Object that holds details about the contact address. |
+| `company` | `object` | No | Object that holds details about the company that this contact represents. |
+| `last_name` | `string` | No | The new contact last name. Maximum 128 characters. |
+| `first_name` | `string` | No | The new contact first name. Maximum 128 characters. |
+| `description` | `string` | No | Contact description. Maximum 408 characters. |
+
+<AccordionGroup>
+<Accordion title="phone full type">
+
+```text
+{
+  number?: string,
+  country_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  city?: string,
+  state?: string,
+  street?: string,
+  country?: string,
+  zip_code?: string,
+  apartment?: string
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name?: string,
+  job_title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## contactsGroups.list
+
+`crm.contactsGroups.list`
+
+Get contact groups list by contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.crm.contactsGroups.list({ contact_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `any` | Yes | Contact ID. |
+| `per_page` | `any` | No | How many search items to view per page. Allowed values: positive integers from 1 to 100. |
+| `page` | `any` | No | How many pages to fit the results in. Allowed values: any positive integer starting from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of contact groups. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: Record<string, string> | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contactsUsers.delete
+
+`crm.contactsUsers.delete`
+
+Revoke access to shared contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.crm.contactsUsers.delete({ user_id: '328caaff-08d6-4461-bd52-bb2fbd556420', contact_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `any` | Yes | The user ID to revoke access from. |
+| `contact_id` | `any` | Yes | The shared CRM Contact ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## contactsUsers.get
+
+`crm.contactsUsers.get`
+
+Get users by contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.crm.contactsUsers.get({ contact_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `any` | Yes | ID of the CRM contact. |
+| `per_page` | `any` | No | How many search items to view per page. Allowed values: positive integers from 1 to 100. |
+| `page` | `any` | No | How many pages to fit the results in. Allowed values: any positive integer starting from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of users. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  contacts?: {
+    data?: {
+      id?: string | null,
+      meta?: {
+        created_at?: number | null,
+        updated_at?: number | null,
+        interacted_at?: number | null
+      } | null,
+      email?: string | null,
+      phone?: {
+        number?: string | null,
+        country_code?: string | null
+      } | null,
+      address?: {
+        city?: string | null,
+        state?: string | null,
+        street?: string | null,
+        country?: string | null,
+        zip_code?: string | null,
+        apartment?: string | null
+      } | null,
+      company?: {
+        name?: string | null,
+        job_title?: string | null
+      } | null,
+      last_name?: string | null,
+      first_name?: string | null,
+      description?: string | null
+    } | null
+  } | null,
+  permission?: {
+    created_at?: number | null,
+    permission?: string | null,
+    updated_at?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: Record<string, string> | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contactsUsers.update
+
+`crm.contactsUsers.update`
+
+Share contact with other users.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.crm.contactsUsers.update({
+	contact_id: '328caaff-08d6-4461-bd52-bb2fbd556420',
+	data: [{ email: 'recipient@northwind.test', permission: 'Quarterly planning' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `any` | Yes | ID of the CRM contact. |
+| `data` | `object[]` | Yes | The object that holds contact items to be shared. Maximum 100 items. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email: string,
+  permission: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Result for each user in the request. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  item?: number | null,
+  email?: string | null,
+  permission?: string | null,
+  requires_upsell?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.create
+
+`crm.groups.create`
+
+Create contact group.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.crm.groups.create({ name: 'Sales Agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The new contact group name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created contact group. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.delete
+
+`crm.groups.delete`
+
+Remove contact group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.crm.groups.delete({ group_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `any` | Yes | ID of the contact group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## groups.get
+
+`crm.groups.get`
+
+Get contact group (GET /v2/crm/groups/&#123;group_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.crm.groups.get({ group_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `any` | Yes | ID of the contact group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contact group details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  contacts_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.list
+
+`crm.groups.list`
+
+Get the list of groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.crm.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `any` | No | How many search items to view per page. Allowed values: positive integers from 1 to 100. |
+| `page` | `any` | No | How many pages to fit the results in. Allowed values: any positive integer starting from 1. |
+| `filters` | `string` | No | JSON-encoded SignNow filter array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of contact groups. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: Record<string, string> | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.update
+
+`crm.groups.update`
+
+Update contact group.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.crm.groups.update({ group_id: '3cd9758f093545089954894be9da90af210741b0', name: 'Sales Agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `any` | Yes | ID of the contact group. |
+| `name` | `string` | Yes | The updated group name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## groupsContacts.delete
+
+`crm.groupsContacts.delete`
+
+Remove contact from group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.crm.groupsContacts.delete({ contact_id: '328caaff-08d6-4461-bd52-bb2fbd556420', group_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `any` | Yes | ID of the contact. |
+| `group_id` | `any` | Yes | ID of the contact group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## groupsContacts.get
+
+`crm.groupsContacts.get`
+
+Get contacts from group.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.crm.groupsContacts.get({ group_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `any` | Yes | ID of the group. |
+| `sort` | `any` | No | Format: `sort[last_interaction_at]="desc"`. Allowed values: `asc` for ascending order, `desc` for descending order. |
+| `per_page` | `any` | No | How many search items to view per page. Allowed values: positive integers from 1 to 100. |
+| `page` | `any` | No | How many pages to fit the results in. Allowed values: any positive integer starting from 1. |
+| `filter` | `string` | No | JSON-encoded SignNow filter array. |
+| `filters` | `string` | No | JSON-encoded SignNow filter array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of contacts. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  meta?: {
+    created_at?: number | null,
+    updated_at?: number | null,
+    interacted_at?: number | null
+  } | null,
+  email?: string | null,
+  phone?: {
+    number?: string | null,
+    country_code?: string | null
+  } | null,
+  address?: {
+    city?: string | null,
+    state?: string | null,
+    street?: string | null,
+    country?: string | null,
+    zip_code?: string | null,
+    apartment?: string | null
+  } | null,
+  company?: {
+    name?: string | null,
+    job_title?: string | null
+  } | null,
+  last_name?: string | null,
+  first_name?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: Record<string, string> | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groupsContacts.update
+
+`crm.groupsContacts.update`
+
+Add contact to group.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.crm.groupsContacts.update({ contact_id: '328caaff-08d6-4461-bd52-bb2fbd556420', group_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `any` | Yes | ID of the contact. |
+| `group_id` | `any` | Yes | ID of the contact group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.list
+
+`crm.users.list`
+
+Get the list of CRM users.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.crm.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `any` | No | How many search items to view per page. Allowed values: positive integers from 1 to 100. |
+| `page` | `any` | No | How many pages to fit the results in. Allowed values: any positive integer starting from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of users. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  contact_name?: {
+    last_name?: string | null,
+    first_name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: Record<string, string> | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

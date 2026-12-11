@@ -1,0 +1,170 @@
+---
+title: "Procore API: Submittal Responses"
+sidebarTitle: "Submittal Responses"
+description: "Procore API reference for Submittal Responses: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`submittalResponses.create`
+
+Create Submittal Response. Create a Submittal Response for the specified Project. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.submittalResponses.create({
+	project_id: 6778,
+	submittal_response: { name: 'Approved', considered: 'approved' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `submittal_response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="submittal_response full type">
+
+```text
+{
+  name: string,
+  considered: approved | approved as noted | for record only | forwarded for review | pending | rejected | revise and resubmit | submitted | void
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `considered` | `string \| number \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`submittalResponses.list`
+
+List Submittal Responses for the specified Project Takes `project_id`; optional `page`, `per_page`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittalResponses.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  considered?: string | number | null,
+  id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`submittalResponses.update`
+
+Update Submittal Response. Update the name of a Submittal Response for the specified Project. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.submittalResponses.update({
+	company_id: '8',
+	project_id: '6778',
+	id: '778340',
+	submittal_response: { name: 'Approved' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | Submittal Response ID |
+| `submittal_response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="submittal_response full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  considered?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

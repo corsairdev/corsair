@@ -1,0 +1,478 @@
+---
+title: "Bland AI API: Outcomes"
+sidebarTitle: "Outcomes"
+description: "Bland AI API reference for Outcomes: 8 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`outcomes.create`
+
+Create an outcome script for your organization. An outcome is a JavaScript script that reads a finished call or SMS conversation and returns structured data. The API calls outcomes dispositions. Pass outcome IDs in `disposition_ids` on Send Call (https://docs.bland.ai/api-v1/post/calls) or Send SMS (https://docs.bland.ai/api-v1/post/sms-send), and they run when the conversation ends. See Outcomes (https://docs.bland.ai/tutorials/outcomes) for how they work. Outcomes are available on enterprise plans. Creating, updating, deleting and running an outcome requires the Owner, Admin or Operator role. Dispositions on V2 agents are a separate feature with their own endpoints (https://docs.bland.ai/api-v2/get/agents-id-dispositions).
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.outcomes.create({ name: 'appointment_outcome', script: 'export default {\n  async fetch(request) {\n    const call = await request.json();\n    return Response.json({\n      booked: call.summary?.includes("booked") ?? false,\n      minutes: call.call_length,\n    });\n  },\n};\n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A name for the outcome. 1 to 100 characters, letters and underscores only (for example, `appointment_outcome`). |
+| `script` | `string` | Yes | The JavaScript source, up to 200,000 characters. The script exports a `fetch` handler, reads the call from the request body and returns a JSON response: The request body is the same JSON that [Call Details](https://docs.bland.ai/api-v1/get/calls-id) returns for that call. Scripts can't make network calls: a script that uses `fetch()`, `XMLHttpRequest` or `WebSocket` is rejected with a 400. |
+| `metadata` | `object` | No | Any key-value data you want stored with the outcome. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The new outcome. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, otherwise an array of error objects. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  name?: string | null,
+  metadata?: {
+  } | null,
+  snippet_id?: string | null,
+  snippet_version?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`outcomes.delete`
+
+Delete an outcome. A deleted outcome stops running and no longer appears in List Outcomes (https://docs.bland.ai/api-v1/get/dispositions).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.outcomes.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The outcome ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, otherwise an array of error objects. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`outcomes.get`
+
+Get an outcome and its current script.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.outcomes.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The outcome ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The outcome. It has the same fields as [Create Outcome](https://docs.bland.ai/api-v1/post/dispositions) returns, plus `script`. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, otherwise an array of error objects. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  script?: string | null | null,
+  id?: string | null,
+  org_id?: string | null,
+  name?: string | null,
+  metadata?: {
+  } | null,
+  snippet_id?: string | null,
+  snippet_version?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`outcomes.getRun`
+
+Get one saved run of an outcome.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.outcomes.getRun({ id: 'doc_8f2k1x9q', run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The outcome ID. |
+| `run_id` | `string` | Yes | The run ID, from [List Outcome Runs](https://docs.bland.ai/api-v1/get/dispositions-id-run). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The run. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, otherwise an array of error objects. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  disposition_id?: string | null,
+  conversation_id?: string | null,
+  reference_type?: string | null,
+  snippet_version?: number | null | null,
+  status?: string | null,
+  result?: {
+    booked?: boolean | null,
+    minutes?: number | null
+  } | null,
+  console?: {
+    logs?: any[] | null,
+    truncated?: boolean | null
+  } | null | null,
+  error?: string | null | null,
+  exec_time?: number | null | null,
+  input?: {
+    call_id?: string | null,
+    call_length?: number | null
+  } | null | null,
+  created_at?: string | null,
+  finished_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`outcomes.list`
+
+List your organization's outcomes. Returns your outcomes, newest first. Deleted outcomes aren't included.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.outcomes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page to return, starting at 1. |
+| `limit` | `number` | No | Outcomes per page, from 1 to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, otherwise an array of error objects. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dispositions?: {
+    id?: string | null,
+    org_id?: string | null,
+    name?: string | null,
+    metadata?: {
+    } | null,
+    snippet_id?: string | null,
+    snippet_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  pagination?: {
+    page?: number | null,
+    limit?: number | null,
+    total?: number | null,
+    total_pages?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`outcomes.listRuns`
+
+List the saved runs of an outcome. Returns the outcome's runs, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.outcomes.listRuns({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The outcome ID. |
+| `page` | `number` | No | The page to return, starting at 1. |
+| `limit` | `number` | No | Runs per page, from 1 to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, otherwise an array of error objects. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  runs?: {
+    id?: string | null,
+    org_id?: string | null,
+    disposition_id?: string | null,
+    conversation_id?: string | null,
+    reference_type?: string | null,
+    snippet_version?: number | null,
+    status?: string | null,
+    result?: {
+      booked?: boolean | null,
+      minutes?: number | null
+    } | null,
+    console?: {
+      logs?: any[] | null,
+      truncated?: boolean | null
+    } | null,
+    error?: any | null | null,
+    exec_time?: number | null,
+    input?: {
+      call_id?: string | null,
+      call_length?: number | null
+    } | null,
+    created_at?: string | null,
+    finished_at?: string | null
+  }[] | null,
+  pagination?: {
+    page?: number | null,
+    limit?: number | null,
+    total?: number | null,
+    total_pages?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`outcomes.run`
+
+Run an outcome on one call or SMS conversation. Runs the outcome's current script on a single conversation and returns the result. Use it to test a script, or to re-run an outcome on a past call. To run it on more conversations, send one request per conversation. Each run is saved, so you can read it back later with List Outcome Runs (https://docs.bland.ai/api-v1/get/dispositions-id-run).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.outcomes.run({ id: 'doc_8f2k1x9q', conversation_id: '58c7606b-0f77-44ea-a35d-ee6e6c93dc85', reference_type: 'CALL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The outcome ID. |
+| `conversation_id` | `string` | Yes | The call ID or SMS conversation ID to run the outcome on. |
+| `reference_type` | `string` | Yes | One of `CALL`, `CALL_TEST`, `PATHWAY` or `PERSONA`. Use `CALL_TEST` to mark the run as a test. The other values save the run as `CALL`, or as `SMS` for an SMS conversation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The run result. `null` when no call or SMS conversation with that ID exists in your organization. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, otherwise an array of error objects. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  disposition_id?: string | null,
+  snippet_version?: number | null | null,
+  status?: string | null,
+  result?: {
+    booked?: boolean | null,
+    minutes?: number | null
+  } | null,
+  error?: string | null | null,
+  exec_time?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`outcomes.update`
+
+Rename an outcome, replace its script or change its metadata. Send only the fields you want to change. Updating `script` saves a new version and increases `snippet_version` by 1. Runs after that use the new version.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.outcomes.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The outcome ID. |
+| `name` | `string` | No | A new name. 1 to 100 characters, letters and underscores only. |
+| `script` | `string` | No | The new JavaScript source, up to 200,000 characters. It follows the same rules as [Create Outcome](https://docs.bland.ai/api-v1/post/dispositions). |
+| `metadata` | `object` | No | Replaces the stored metadata. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated outcome, with the same fields as [Create Outcome](https://docs.bland.ai/api-v1/post/dispositions) returns. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, otherwise an array of error objects. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  name?: string | null,
+  metadata?: {
+  } | null,
+  snippet_id?: string | null,
+  snippet_version?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

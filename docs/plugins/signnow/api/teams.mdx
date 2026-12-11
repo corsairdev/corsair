@@ -1,0 +1,698 @@
+---
+title: "SignNow API: Teams"
+sidebarTitle: "Teams"
+description: "SignNow API reference for Teams: 17 `signnow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SignNow API reference](/plugins/signnow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## admin.create
+
+`teams.admin.create`
+
+Grant admin permissions.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.teams.admin.create({ team_id: '328caaff-08d6-4461-bd52-bb2fbd556420', email: 'recipient@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `any` | Yes | ID of the team. |
+| `email` | `string` | Yes | Email address of the team member to grant admin permissions to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## admin.delete
+
+`teams.admin.delete`
+
+Cancel admin permissions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.teams.admin.delete({ team_id: '328caaff-08d6-4461-bd52-bb2fbd556420', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downgrade_only` | `any` | No | If true, the user remains a member of the team and keeps access to shared folders. |
+| `team_id` | `any` | Yes | ID of the team. |
+| `user_id` | `any` | Yes | ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## admins.get
+
+`teams.admins.get`
+
+Get team admins (GET /v2/teams/&#123;team_id&#125;/admins).
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.teams.admins.get({ team_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `any` | Yes | ID of the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Team admins. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: number | null,
+  email?: string | null,
+  created?: number | null,
+  primary?: boolean | null,
+  updated?: number | null,
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: Record<string, string> | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`teams.create`
+
+Create a team (POST /team).
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.teams.create({ name: 'Sales Agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the team. Up to `80` characters. |
+| `type` | `string` | No | Team type: `VIEWABLE` or `SHAREABLE`. Default: `VIEWABLE`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the created team. |
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Delete team (DELETE /team/&#123;team_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.teams.delete({ team_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `any` | Yes | ID of the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## getTeam
+
+`teams.getTeam`
+
+Get team (GET /team/&#123;team_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.teams.getTeam({ team_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `any` | Yes | ID of the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the team. |
+| `name` | `string \| null` | No | Name of the team. |
+| `type` | `string \| null` | No | Team type: `VIEWABLE` or `SHAREABLE`. |
+| `active` | `boolean \| null` | No | Whether the team is active. |
+| `created` | `string \| null` | No | Unix timestamp of when the team was created, as a string. |
+| `members` | `object[] \| null` | No | Team members. |
+| `updated` | `string \| null` | No | Unix timestamp of the last update, as a string. |
+| `settings` | `object[] \| null` | No | Team settings. |
+| `generic_name` | `string \| null` | No | Generic sender name of the team. |
+| `workspace_id` | `string \| null` | No | ID of the workspace the team belongs to. `null` if the team is not linked to a workspace. |
+| `generic_email` | `string \| null` | No | Generic email address of the team. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  emails?: string[] | null,
+  status?: string | null,
+  billing?: number | null,
+  primary?: boolean | null,
+  full_name?: string | null,
+  avatar_url?: string | null,
+  can_admin_view?: boolean | null,
+  document_access?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  value?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUserSTeams
+
+`teams.getUserSTeams`
+
+Get user's teams (GET /v2/teams).
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.teams.getUserSTeams({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of teams. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  type?: string | null,
+  active?: number | null,
+  created?: number | null,
+  workspace_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+    }[] | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.get
+
+`teams.members.get`
+
+Get team members (GET /v2/teams/&#123;team_id&#125;/members).
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.teams.members.get({ team_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `with_declined_requests` | `any` | No | Include users that declined an invitation to join the team. |
+| `team_id` | `any` | Yes | ID of the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of members. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  emails?: string[] | null,
+  status?: string | null,
+  billing?: number | null,
+  primary?: boolean | null,
+  full_name?: string | null,
+  avatar_url?: string | null,
+  invited_by?: string | null,
+  request_uid?: string | null,
+  request_role?: string | null,
+  can_admin_view?: boolean | null,
+  document_access?: number | null,
+  request_updated?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## request.create
+
+`teams.request.create`
+
+Invite user to a team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.teams.request.create({
+	team_id: '328caaff-08d6-4461-bd52-bb2fbd556420',
+	emails: ['recipient@northwind.test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `any` | Yes | ID of the team. |
+| `emails` | `string[]` | Yes | Email addresses of the users to invite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_requests` | `object[] \| null` | No | Invite results. |
+
+<AccordionGroup>
+<Accordion title="team_requests full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## request.get
+
+`teams.request.get`
+
+Get team invite (GET /team/&#123;request_id&#125;/request).
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.teams.request.get({ request_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `any` | Yes | ID of the team invite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string \| null` | No | Role the user gets in the team, for example `user`. |
+| `team_id` | `string \| null` | No | ID of the team. |
+| `team_name` | `string \| null` | No | Name of the team. |
+| `request_id` | `string \| null` | No | ID of the team invite. |
+| `request_status` | `string \| null` | No | Status of the invite: `waiting`, `approved`, `declined`, `denied`, or `unknown`. |
+
+
+
+---
+
+## request.updateAcceptOrDeclineInvitationToATeam
+
+`teams.request.updateAcceptOrDeclineInvitationToATeam`
+
+Accept or decline invitation to a team.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.teams.request.updateAcceptOrDeclineInvitationToATeam({ request_id: '328caaff-08d6-4461-bd52-bb2fbd556420', accept: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `any` | Yes | ID of the team invite. |
+| `accept` | `boolean` | Yes | `true` to accept the invite, `false` to decline it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## request.updateTeamInviteStatus
+
+`teams.request.updateTeamInviteStatus`
+
+Update team invite status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.teams.request.updateTeamInviteStatus({ request_id: '328caaff-08d6-4461-bd52-bb2fbd556420', request_status: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `any` | Yes | ID of the invite to join the team. |
+| `request_status` | `string` | Yes | The updated status of the invite request. Possible values: `denied`, `declined`, `approved`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## sharedDocumentFolder.create
+
+`teams.sharedDocumentFolder.create`
+
+Enable Documents folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.teams.sharedDocumentFolder.create({ team_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `any` | Yes | ID of the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the team Documents folder. |
+
+
+
+---
+
+## sharedDocumentFolder.delete
+
+`teams.sharedDocumentFolder.delete`
+
+Disable Documents folder.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.teams.sharedDocumentFolder.delete({ team_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `any` | Yes | ID of the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## transferownership.create
+
+`teams.transferownership.create`
+
+Change team primary admin.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.teams.transferownership.create({ team_id: '328caaff-08d6-4461-bd52-bb2fbd556420', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `any` | Yes | ID of the team. |
+| `user_id` | `any` | Yes | ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Rename team (PUT /team/&#123;team_id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.teams.update({ team_id: '328caaff-08d6-4461-bd52-bb2fbd556420', name: 'Sales Agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `any` | Yes | ID of the team. |
+| `name` | `string` | Yes | New name of the team. Up to `80` characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the team. |
+
+
+
+---
+
+## user.delete
+
+`teams.user.delete`
+
+Delete user from team.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.teams.user.delete({ team_id: '328caaff-08d6-4461-bd52-bb2fbd556420', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `any` | Yes | ID of the team. |
+| `user_id` | `any` | Yes | ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+

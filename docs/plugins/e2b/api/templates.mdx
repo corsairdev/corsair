@@ -1,0 +1,722 @@
+---
+title: "E2B API: Templates"
+sidebarTitle: "Templates"
+description: "E2B API reference for Templates: 11 `e2b.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [E2B API reference](/plugins/e2b/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`templates.create`
+
+Create template (v3)
+
+**Risk:** `write`
+
+```ts
+await corsair.e2b.api.templates.create({"headers":{"idempotencyKey":"test"},"body":{}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `headers` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  idempotencyKey?: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  tags?: string[],
+  alias?: string,
+  teamID?: string,
+  cpuCount?: number,
+  maxCpuCount?: number,
+  memoryMB?: number,
+  minFreeDiskMb?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateID` | `string` | Yes | — |
+| `buildID` | `string` | Yes | — |
+| `public` | `boolean` | Yes | — |
+| `names` | `string[]` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `aliases` | `string[]` | Yes | — |
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Delete template
+
+**Risk:** `destructive`
+
+```ts
+await corsair.e2b.api.templates.delete({"path":{"templateID":"test"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  templateID: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`templates.get`
+
+Get template
+
+**Risk:** `read`
+
+```ts
+await corsair.e2b.api.templates.get({"path":{"templateID":"test"},"query":{"nextToken":"test","limit":100}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+Returns the template and its build page, including nextToken from X-Next-Token; pass it as query.nextToken to continue.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  templateID: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  nextToken?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  templateID: string,
+  buildID: string,
+  cpuCount: number | 0,
+  maxCpuCount?: number,
+  memoryMB: number | 0,
+  diskSizeMB: number,
+  public: boolean,
+  aliases: string[],
+  names: string[],
+  createdAt: string,
+  updatedAt: string,
+  createdBy: {
+    id: string,
+    email: string | null
+  } | null,
+  lastSpawnedAt: string | null,
+  spawnCount: number,
+  buildCount: number,
+  envdVersion: string,
+  buildStatus: building | waiting | ready | error | uploaded | string,
+  isDefault?: boolean,
+  description?: string
+}& {
+  builds: {
+    buildID: string,
+    status: building | waiting | ready | error | uploaded | string,
+    createdAt: string,
+    updatedAt: string,
+    finishedAt?: string,
+    cpuCount: number,
+    maxCpuCount?: number,
+    memoryMB: number,
+    diskSizeMB?: number,
+    envdVersion?: string
+  }[],
+  nextToken?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBuildLogs
+
+`templates.getBuildLogs`
+
+Get build logs
+
+**Risk:** `read`
+
+```ts
+await corsair.e2b.api.templates.getBuildLogs({"path":{"templateID":"test","buildID":"test"},"query":{"cursor":0,"limit":100,"direction":"forward","level":"test","source":"temporary"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  templateID: string,
+  buildID: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: number,
+  limit?: number,
+  direction?: forward | backward,
+  level?: string,
+  source?: temporary | persistent
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  timestamp: string,
+  message: string,
+  level: string,
+  step?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBuildStatus
+
+`templates.getBuildStatus`
+
+Get build status
+
+**Risk:** `read`
+
+```ts
+await corsair.e2b.api.templates.getBuildStatus({"path":{"templateID":"test","buildID":"test"},"query":{"logsOffset":0,"limit":100,"level":"test"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  templateID: string,
+  buildID: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  logsOffset?: number,
+  limit?: number,
+  level?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `string[]` | Yes | — |
+| `logEntries` | `object[]` | Yes | — |
+| `templateID` | `string` | Yes | — |
+| `buildID` | `string` | Yes | — |
+| `status` | `building \| waiting \| ready \| error \| uploaded \| string` | Yes | — |
+| `reason` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="logEntries full type">
+
+```text
+{
+  timestamp: string,
+  message: string,
+  level: string,
+  step?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reason full type">
+
+```text
+{
+  message: string,
+  step?: string,
+  logEntries?: {
+    timestamp: string,
+    message: string,
+    level: string,
+    step?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBuildUploadLink
+
+`templates.getBuildUploadLink`
+
+Get build upload link
+
+**Risk:** `read`
+
+```ts
+await corsair.e2b.api.templates.getBuildUploadLink({"path":{"templateID":"test","hash":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+Returns an upload URL and headers for a template build file. Treat the response as a short-lived capability; avoid logging it.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  templateID: string,
+  hash: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `present` | `boolean` | Yes | — |
+| `url` | `string` | No | — |
+| `headers` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByAlias
+
+`templates.getByAlias`
+
+Get template by alias
+
+**Risk:** `read`
+
+```ts
+await corsair.e2b.api.templates.getByAlias({"path":{"alias":"test"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  alias: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateID` | `string` | Yes | — |
+| `public` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`templates.list`
+
+List templates (v2)
+
+**Risk:** `read`
+
+```ts
+await corsair.e2b.api.templates.list({"query":{"teamID":"test","nextToken":"test","limit":100}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+Returns `{ items, nextToken? }`; pass X-Next-Token as query.nextToken to continue.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  teamID?: string,
+  nextToken?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextToken` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  templateID: string,
+  buildID: string,
+  cpuCount: number | 0,
+  maxCpuCount?: number,
+  memoryMB: number | 0,
+  diskSizeMB: number,
+  public: boolean,
+  aliases: string[],
+  names: string[],
+  createdAt: string,
+  updatedAt: string,
+  createdBy: {
+    id: string,
+    email: string | null
+  } | null,
+  lastSpawnedAt: string | null,
+  spawnCount: number,
+  buildCount: number,
+  envdVersion: string,
+  buildStatus: building | waiting | ready | error | uploaded | string,
+  isDefault?: boolean,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDefault
+
+`templates.listDefault`
+
+List default templates
+
+**Risk:** `read`
+
+```ts
+await corsair.e2b.api.templates.listDefault({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  templateID: string,
+  buildID: string,
+  cpuCount: number | 0,
+  maxCpuCount?: number,
+  memoryMB: number | 0,
+  diskSizeMB: number,
+  public: boolean,
+  aliases: string[],
+  names: string[],
+  createdAt: string,
+  updatedAt: string,
+  createdBy: {
+    id: string,
+    email: string | null
+  } | null,
+  lastSpawnedAt: string | null,
+  spawnCount: number,
+  buildCount: number,
+  envdVersion: string,
+  buildStatus: building | waiting | ready | error | uploaded | string,
+  isDefault?: boolean,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startBuild
+
+`templates.startBuild`
+
+Start build (v2)
+
+**Risk:** `write`
+
+```ts
+await corsair.e2b.api.templates.startBuild({"path":{"templateID":"test","buildID":"test"},"headers":{"idempotencyKey":"test"},"body":{}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `headers` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  templateID: string,
+  buildID: string
+}
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  idempotencyKey?: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  fromImage?: string,
+  fromTemplate?: string,
+  fromImageRegistry?: {
+    type: aws,
+    awsAccessKeyId: string,
+    awsSecretAccessKey: string,
+    awsRegion: string
+  } | {
+    type: gcp,
+    serviceAccountJson: string
+  } | {
+    type: registry,
+    username: string,
+    password: string
+  },
+  force?: boolean,
+  steps?: {
+    type: string,
+    args?: string[],
+    filesHash?: string,
+    force?: boolean
+  }[],
+  startCmd?: string,
+  readyCmd?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `void`
+
+
+---
+
+## update
+
+`templates.update`
+
+Update template (v2)
+
+**Risk:** `write`
+
+```ts
+await corsair.e2b.api.templates.update({"path":{"templateID":"test"},"body":{}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  templateID: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  public?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[]` | Yes | — |
+
+
+
+---
+

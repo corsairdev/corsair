@@ -1,0 +1,889 @@
+---
+title: "Squarespace API: Products"
+sidebarTitle: "Products"
+description: "Squarespace API reference for Products: 5 `squarespace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Squarespace API reference](/plugins/squarespace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Create product. Squarespace POST /v2/commerce/products.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.products.create({
+	storePageId: 'example-store-page',
+	type: 'PHYSICAL',
+	name: 'Canvas Tote',
+	variants: [{
+		sku: 'TOTE-001',
+		pricing: {
+			basePrice: { currency: 'USD', value: 18 },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+| `isVisible` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `storePageId` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `type` | `string` | No | — |
+| `urlSlug` | `string` | No | — |
+| `variants` | `object[]` | No | — |
+| `variantAttributes` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  pricing?: {
+    basePrice?: {
+      currency?: string,
+      value?: number
+    }
+  },
+  sku?: string
+}[] | {
+  attributes?: Record<string, string>,
+  gtin?: string,
+  mpn?: string,
+  pricing?: {
+    basePrice?: {
+      currency?: string,
+      value?: number
+    },
+    onSale?: boolean,
+    salePrice?: {
+      currency?: string,
+      value?: number
+    }
+  },
+  shippingMeasurements?: {
+    dimensions?: {
+      height?: number,
+      length?: number,
+      unit?: CENTIMETER | INCH,
+      width?: number
+    },
+    weight?: {
+      unit?: KILOGRAM | POUND,
+      value?: number
+    }
+  },
+  sku?: string,
+  stock?: {
+    quantity?: number,
+    unlimited?: boolean
+  }
+}[] | {
+  attributes?: Record<string, string>,
+  pricing?: {
+    basePrice?: {
+      currency?: string,
+      value?: number
+    },
+    onSale?: boolean,
+    salePrice?: {
+      currency?: string,
+      value?: number
+    }
+  },
+  sku?: string,
+  stock?: {
+    quantity?: number,
+    unlimited?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdOn` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `isVisible` | `boolean \| null` | No | — |
+| `modifiedOn` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `seoOptions` | `object \| null` | No | Options for search engine optimization. |
+| `storePageId` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `urlSlug` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  altText?: string | null,
+  availableFormats?: string[] | null,
+  id?: string | null,
+  orderIndex?: number | null,
+  originalSize?: {
+  } | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="seoOptions full type">
+
+```text
+{
+  description?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete specified product. Squarespace DELETE /v2/commerce/products/&#123;productId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.products.delete({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get products. Squarespace GET /v2/commerce/products/&#123;productIdCsvs&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.products.get({ productIdCsvs: 'northwind-productidcsvs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productIdCsvs` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+(
+  {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    digitalGood?: {
+      filename?: string | null,
+      id?: string | null
+    } | null,
+    pricing?: {
+      basePrice?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      onSale?: boolean | null,
+      salePrice?: {
+        currency?: string | null,
+        value?: number | null
+      } | null
+    } | null
+  } | {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    variants?: {
+      id?: string | null,
+      image?: {
+        altText?: string | null,
+        availableFormats?: string[] | null,
+        id?: string | null,
+        orderIndex?: number | null,
+        originalSize?: {
+        } | null,
+        url?: string | null
+      } | null,
+      pricing?: {
+        basePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      sku?: string | null
+    }[] | null
+  } | {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    variantAttributes?: string[] | null,
+    variants?: {
+      attributes?: Record<string, string> | null,
+      gtin?: string | null,
+      id?: string | null,
+      image?: {
+        altText?: string | null,
+        availableFormats?: string[] | null,
+        id?: string | null,
+        orderIndex?: number | null,
+        originalSize?: {
+        } | null,
+        url?: string | null
+      } | null,
+      mpn?: string | null,
+      pricing?: {
+        basePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        onSale?: boolean | null,
+        salePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      shippingMeasurements?: {
+        dimensions?: {
+          height?: number | null,
+          length?: number | null,
+          unit?: string | null,
+          width?: number | null
+        } | null,
+        weight?: {
+          unit?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      sku?: string | null,
+      stock?: {
+        quantity?: number | null,
+        unlimited?: boolean | null
+      } | null
+    }[] | null
+  } | {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    variantAttributes?: string[] | null,
+    variants?: {
+      attributes?: Record<string, string> | null,
+      id?: string | null,
+      image?: {
+        altText?: string | null,
+        availableFormats?: string[] | null,
+        id?: string | null,
+        orderIndex?: number | null,
+        originalSize?: {
+        } | null,
+        url?: string | null
+      } | null,
+      pricing?: {
+        basePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        onSale?: boolean | null,
+        salePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      sku?: string | null,
+      stock?: {
+        quantity?: number | null,
+        unlimited?: boolean | null
+      } | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+List products. Squarespace GET /v2/commerce/products.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.products.list({ cursor: 'example-cursor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modifiedAfter` | `string` | No | — |
+| `modifiedBefore` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `query` | `string` | No | — |
+| `type` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null,
+  nextPageUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+(
+  {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    digitalGood?: {
+      filename?: string | null,
+      id?: string | null
+    } | null,
+    pricing?: {
+      basePrice?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      onSale?: boolean | null,
+      salePrice?: {
+        currency?: string | null,
+        value?: number | null
+      } | null
+    } | null
+  } | {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    variants?: {
+      id?: string | null,
+      image?: {
+        altText?: string | null,
+        availableFormats?: string[] | null,
+        id?: string | null,
+        orderIndex?: number | null,
+        originalSize?: {
+        } | null,
+        url?: string | null
+      } | null,
+      pricing?: {
+        basePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      sku?: string | null
+    }[] | null
+  } | {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    variantAttributes?: string[] | null,
+    variants?: {
+      attributes?: Record<string, string> | null,
+      gtin?: string | null,
+      id?: string | null,
+      image?: {
+        altText?: string | null,
+        availableFormats?: string[] | null,
+        id?: string | null,
+        orderIndex?: number | null,
+        originalSize?: {
+        } | null,
+        url?: string | null
+      } | null,
+      mpn?: string | null,
+      pricing?: {
+        basePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        onSale?: boolean | null,
+        salePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      shippingMeasurements?: {
+        dimensions?: {
+          height?: number | null,
+          length?: number | null,
+          unit?: string | null,
+          width?: number | null
+        } | null,
+        weight?: {
+          unit?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      sku?: string | null,
+      stock?: {
+        quantity?: number | null,
+        unlimited?: boolean | null
+      } | null
+    }[] | null
+  } | {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    variantAttributes?: string[] | null,
+    variants?: {
+      attributes?: Record<string, string> | null,
+      id?: string | null,
+      image?: {
+        altText?: string | null,
+        availableFormats?: string[] | null,
+        id?: string | null,
+        orderIndex?: number | null,
+        originalSize?: {
+        } | null,
+        url?: string | null
+      } | null,
+      pricing?: {
+        basePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        onSale?: boolean | null,
+        salePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      sku?: string | null,
+      stock?: {
+        quantity?: number | null,
+        unlimited?: boolean | null
+      } | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Update product. Squarespace POST /v2/commerce/products/&#123;productId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.products.update({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `description` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+| `isVisible` | `object` | No | — |
+| `name` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+| `pricing` | `object` | No | Pricing data for the product. |
+| `productAttributeNames` | `object` | No | Optional; list of event topics that trigger a webhook notification. Possible values include: extension.uninstall, order.create, order.update. |
+| `seoData` | `object` | No | Options for search engine optimization. |
+| `tags` | `object` | No | Optional; list of event topics that trigger a webhook notification. Possible values include: extension.uninstall, order.create, order.update. |
+| `urlSlug` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+
+<AccordionGroup>
+<Accordion title="description full type">
+
+```text
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="isVisible full type">
+
+```text
+{
+  present?: boolean,
+  value?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  present?: boolean,
+  value?: {
+    basePrice?: {
+      present?: boolean,
+      value?: {
+        currency?: string,
+        value?: number
+      }
+    },
+    onSale?: {
+      present?: boolean,
+      value?: boolean
+    },
+    salePrice?: {
+      present?: boolean,
+      value?: {
+        currency?: string,
+        value?: number
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="productAttributeNames full type">
+
+```text
+{
+  present?: boolean,
+  value?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="seoData full type">
+
+```text
+{
+  present?: boolean,
+  value?: {
+    description?: string,
+    title?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  present?: boolean,
+  value?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="urlSlug full type">
+
+```text
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdOn` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `isVisible` | `boolean \| null` | No | — |
+| `modifiedOn` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `seoOptions` | `object \| null` | No | Options for search engine optimization. |
+| `storePageId` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `urlSlug` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  altText?: string | null,
+  availableFormats?: string[] | null,
+  id?: string | null,
+  orderIndex?: number | null,
+  originalSize?: {
+  } | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="seoOptions full type">
+
+```text
+{
+  description?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

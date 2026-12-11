@@ -1,0 +1,419 @@
+---
+title: "Langfuse API: Skills"
+sidebarTitle: "Skills"
+description: "Langfuse API reference for Skills: 7 `langfuse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`skills.create`
+
+Create skill version.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.skills.create({
+	files: [{ path: 'checkout/shipping', content: 'The answer cites the shipping policy.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+| `commitMessage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(
+  {
+    path: string,
+    content: string
+  } | {
+    path: string,
+    sha256Hash: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `frontmatter` | `any \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `labels` | `string[] \| null` | No | — |
+| `commitMessage` | `string \| null \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: string | null,
+  path?: string | null,
+  blobId?: string | null,
+  sha256Hash?: string | null,
+  contentType?: string | null,
+  contentLength?: number | null,
+  content?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## filesContent.get
+
+`skills.filesContent.get`
+
+Read a batch of text contents by canonical base64-encoded SHA-256 hashes.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.skills.filesContent.get({ sha256Hashes: '47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sha256Hashes` | `string` | Yes | Comma-separated list of one to 50 canonical base64-encoded SHA-256 hashes from skill file manifests. URL-encode the value, including +, /, and = characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sha256Hash?: string | null,
+  content?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`skills.get`
+
+Resolve a skill's metadata and file manifest by version or label.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.skills.get({ skillName: 'shipping-policy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skillName` | `string` | Yes | — |
+| `version` | `number \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `includeContent` | `boolean \| null` | No | Include UTF-8 text content in each file. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `frontmatter` | `any \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `labels` | `string[] \| null` | No | — |
+| `commitMessage` | `string \| null \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: string | null,
+  path?: string | null,
+  blobId?: string | null,
+  sha256Hash?: string | null,
+  contentType?: string | null,
+  contentLength?: number | null,
+  content?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`skills.list`
+
+List skills with metadata and timestamps from their latest version, shared tags, and the version assigned to production when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.skills.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Filter by exact skill name. |
+| `search` | `string \| null` | No | Case-insensitive search across skill names and latest-version descriptions. |
+| `tag` | `string \| null` | No | Filter by a shared skill tag. |
+| `page` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `fromUpdatedAt` | `string \| null` | No | Include skills whose latest version was updated at or after this timestamp. |
+| `toUpdatedAt` | `string \| null` | No | Include skills whose latest version was updated before this timestamp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  latestVersion?: number | null,
+  latestVersionCreatedAt?: string | null,
+  latestVersionLastUpdatedAt?: string | null,
+  productionVersion?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`skills.update`
+
+Replace the shared tags across all versions of a skill.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.skills.update({
+	skillName: 'shipping-policy',
+	tags: ['checkout'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skillName` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | The complete set of tags to apply to every version of the skill. Pass an empty list to clear all tags. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `frontmatter` | `any \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `labels` | `string[] \| null` | No | — |
+| `commitMessage` | `string \| null \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: string | null,
+  path?: string | null,
+  blobId?: string | null,
+  sha256Hash?: string | null,
+  contentType?: string | null,
+  contentLength?: number | null,
+  content?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.delete
+
+`skills.versions.delete`
+
+Delete one immutable skill version.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.skills.versions.delete({ skillName: 'shipping-policy', skillVersion: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skillName` | `string` | Yes | — |
+| `skillVersion` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## versions.update
+
+`skills.versions.update`
+
+Replace the labels on a skill version and atomically move them from other versions.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.skills.versions.update({
+	skillName: 'shipping-policy',
+	skillVersion: 1,
+	labels: ['production'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skillName` | `string` | Yes | — |
+| `skillVersion` | `number` | Yes | — |
+| `labels` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `frontmatter` | `any \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `labels` | `string[] \| null` | No | — |
+| `commitMessage` | `string \| null \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: string | null,
+  path?: string | null,
+  blobId?: string | null,
+  sha256Hash?: string | null,
+  contentType?: string | null,
+  contentLength?: number | null,
+  content?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

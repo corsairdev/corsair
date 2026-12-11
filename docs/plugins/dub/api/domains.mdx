@@ -1,0 +1,312 @@
+---
+title: "Dub API: Domains"
+sidebarTitle: "Domains"
+description: "Dub API reference for Domains: 6 `dub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dub API reference](/plugins/dub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkStatus
+
+`domains.checkStatus`
+
+Check the availability of one or more domains: check if a domain name is available for purchase. You can check multiple domains at once.
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.domains.checkStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `string \| string[]` | Yes | The domains to search. We only support .link domains for now. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  domain?: string | null,
+  available?: boolean | null,
+  premium?: boolean | null,
+  prices?: {
+    registration?: number | null,
+    renewal?: number | null
+  } | null,
+  price?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`domains.create`
+
+Add a domain to the workspace; it still needs DNS verification in the dashboard
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.domains.create({ slug: 'acme.link' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+| `expiredUrl` | `string \| null` | No | — |
+| `notFoundUrl` | `string \| null` | No | — |
+| `archived` | `boolean` | No | — |
+| `placeholder` | `string \| null` | No | — |
+| `logo` | `string \| string \| null` | No | — |
+| `assetLinks` | `string \| null` | No | — |
+| `appleAppSiteAssociation` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `verified` | `boolean \| null` | No | — |
+| `primary` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `placeholder` | `string \| null` | No | — |
+| `expiredUrl` | `string \| null` | No | — |
+| `notFoundUrl` | `string \| null` | No | — |
+| `logo` | `string \| null` | No | — |
+| `assetLinks` | `string \| null` | No | — |
+| `appleAppSiteAssociation` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `registeredDomain` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="registeredDomain full type">
+
+```text
+{
+  id?: string | null,
+  autoRenewalDisabledAt?: string | null,
+  createdAt?: string | null,
+  expiresAt?: string | null,
+  renewalFee?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`domains.delete`
+
+Permanently delete a domain; its links stop resolving and analytics are not restored on recreate
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dub.api.domains.delete({ slug: 'acme.link' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The domain name to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`domains.list`
+
+List the workspace domains with search and page paging
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.domains.list({ archived: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | No | — |
+| `search` | `string` | No | — |
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | Yes | — |
+| `pageSize` | `number` | Yes | — |
+| `nextPage` | `number \| null` | Yes | The next page while this one came back full; null once it came back short. A full last page leads to one empty page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  slug?: string | null,
+  verified?: boolean | null,
+  primary?: boolean | null,
+  archived?: boolean | null,
+  placeholder?: string | null,
+  expiredUrl?: string | null,
+  notFoundUrl?: string | null,
+  logo?: string | null,
+  assetLinks?: string | null,
+  appleAppSiteAssociation?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  registeredDomain?: {
+    id?: string | null,
+    autoRenewalDisabledAt?: string | null,
+    createdAt?: string | null,
+    expiresAt?: string | null,
+    renewalFee?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## register
+
+`domains.register`
+
+Register a domain: register a domain for the authenticated workspace. Only available for Enterprise Plans. (claims a .link domain for the workspace)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dub.api.domains.register({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The domain to claim. We only support .link domains for now. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `expiration` | `number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`domains.update`
+
+Update a domain or rename it with newSlug; redirects and branding are editable here
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.domains.update({ slug: 'acme.link', newSlug: 'acme.io' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The current domain name to update. |
+| `newSlug` | `string` | No | A new domain name, to rename the domain. |
+| `expiredUrl` | `string \| null` | No | — |
+| `notFoundUrl` | `string \| null` | No | — |
+| `archived` | `boolean` | No | — |
+| `placeholder` | `string \| null` | No | — |
+| `logo` | `string \| string \| null` | No | — |
+| `assetLinks` | `string \| null` | No | — |
+| `appleAppSiteAssociation` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `verified` | `boolean \| null` | No | — |
+| `primary` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `placeholder` | `string \| null` | No | — |
+| `expiredUrl` | `string \| null` | No | — |
+| `notFoundUrl` | `string \| null` | No | — |
+| `logo` | `string \| null` | No | — |
+| `assetLinks` | `string \| null` | No | — |
+| `appleAppSiteAssociation` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `registeredDomain` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="registeredDomain full type">
+
+```text
+{
+  id?: string | null,
+  autoRenewalDisabledAt?: string | null,
+  createdAt?: string | null,
+  expiresAt?: string | null,
+  renewalFee?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

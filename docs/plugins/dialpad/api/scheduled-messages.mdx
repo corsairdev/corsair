@@ -1,0 +1,370 @@
+---
+title: "Dialpad API: Scheduled Messages"
+sidebarTitle: "Scheduled Messages"
+description: "Dialpad API reference for Scheduled Messages: 6 `dialpad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dialpad API reference](/plugins/dialpad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scheduled_messages.create`
+
+Schedule -- Create. Creates a new scheduled message that will be sent at the specified time. Messages can be sent to multiple phone numbers OR to a Dialpad channel. Supports both SMS (text only) and MMS (text with media attachments). Rate limit: 1200 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.scheduled_messages.create({ body: {"start_date":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel_hashtag?: string | null,
+  from_number?: string | null,
+  is_bulk?: boolean | null,
+  media?: string | null,
+  start_date: number | string,
+  text?: string | null,
+  timezone?: string | null,
+  to_numbers?: string[] | null,
+  user_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_hashtag` | `string \| null` | No | — |
+| `created_date` | `number \| string \| null` | No | — |
+| `from_number` | `string \| null` | No | — |
+| `media` | `string \| null` | No | — |
+| `schedule_id` | `string \| null` | No | — |
+| `scheduled_time` | `number \| string \| null` | No | — |
+| `status` | `active \| deleted \| sent \| string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `to_numbers` | `string[] \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`scheduled_messages.delete`
+
+Schedule -- Delete. Deletes (cancels) a scheduled message. The message will not be sent. Rate limit: 1200 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.scheduled_messages.delete({ path: {"id":"sample-value"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  user_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `schedule_id` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`scheduled_messages.get`
+
+Schedule -- Get. Gets a single scheduled message by ID. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.scheduled_messages.get({ path: {"id":"sample-value"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  user_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_hashtag` | `string \| null` | No | — |
+| `created_date` | `number \| string \| null` | No | — |
+| `from_number` | `string \| null` | No | — |
+| `media` | `string \| null` | No | — |
+| `schedule_id` | `string \| null` | No | — |
+| `scheduled_time` | `number \| string \| null` | No | — |
+| `status` | `active \| deleted \| sent \| string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `to_numbers` | `string[] \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`scheduled_messages.list`
+
+Schedule -- List. Lists all active scheduled messages for the authenticated user. Only active (pending) schedules are returned. Deleted or sent schedules are not included. Results can be paginated using the cursor parameter. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.scheduled_messages.list({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number | string,
+  user_id?: number | string,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `schedules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedules full type">
+
+```text
+{
+  channel_hashtag?: string | null,
+  created_date?: number | string | null,
+  from_number?: string | null,
+  media?: string | null,
+  schedule_id?: string | null,
+  scheduled_time?: number | string | null,
+  status?: active | deleted | sent | string | null,
+  text?: string | null,
+  timezone?: string | null,
+  to_numbers?: string[] | null,
+  user_id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send_now
+
+`scheduled_messages.send_now`
+
+Schedule -- Send Now. Immediately sends a scheduled message and deletes the schedule. This is useful for testing or when you want to send a scheduled message before its scheduled time. Rate limit: 1200 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.scheduled_messages.send_now({ path: {"id":"sample-value"}, body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  user_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `schedule_id` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`scheduled_messages.update`
+
+Schedule -- Update. Updates an existing scheduled message. Supports partial updates. Only the fields provided in the request will be updated. Fields not provided will retain their existing values. This follows PATCH semantics. Rate limit: 1200 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.scheduled_messages.update({ path: {"id":"sample-value"}, body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  channel_hashtag?: string | null,
+  from_number?: string | null,
+  media?: string | null,
+  start_date?: number | string | null,
+  text?: string | null,
+  timezone?: string | null,
+  to_numbers?: string[] | null,
+  user_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_hashtag` | `string \| null` | No | — |
+| `created_date` | `number \| string \| null` | No | — |
+| `from_number` | `string \| null` | No | — |
+| `media` | `string \| null` | No | — |
+| `schedule_id` | `string \| null` | No | — |
+| `scheduled_time` | `number \| string \| null` | No | — |
+| `status` | `active \| deleted \| sent \| string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `to_numbers` | `string[] \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+
+
+
+---
+

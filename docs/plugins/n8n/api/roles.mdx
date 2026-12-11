@@ -1,0 +1,250 @@
+---
+title: "n8n API: Roles"
+sidebarTitle: "Roles"
+description: "n8n API reference for Roles: 5 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Create a custom role. Creates a custom role. Set roleType to global for an instance-wide role or project for a project role. Requires one of these API key scopes: role:manage, role:manageProject. Needs a licence with feat:customRoles (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.roles.create({
+	displayName: 'example',
+	roleType: 'project',
+	scopes: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `displayName` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `roleType` | `project \| global` | Yes | — |
+| `scopes` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `systemRole` | `boolean \| null` | No | — |
+| `roleType` | `string \| null` | No | — |
+| `scopes` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Delete a custom role. Deletes a custom role. System roles cannot be deleted. A role with users assigned cannot be deleted unless reassignRoleSlug is set to move those users to another role first. Requires one of these API key scopes: role:manage, role:manageProject. Needs a licence with feat:customRoles (Business or Enterprise plans): without it n8n answers 403. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.roles.delete({ roleSlug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleSlug` | `string` | Yes | The slug of the role. |
+| `reassignRoleSlug` | `global:admin \| global:member \| global:chatUser \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `systemRole` | `boolean \| null` | No | — |
+| `roleType` | `string \| null` | No | — |
+| `scopes` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`roles.get`
+
+Retrieve a role. Returns a single role with its scopes. Set withUsageCount to include how many users and projects use the role. Requires the role:read API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.roles.get({ roleSlug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleSlug` | `string` | Yes | The slug of the role. |
+| `withUsageCount` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `systemRole` | `boolean \| null` | No | — |
+| `roleType` | `string \| null` | No | — |
+| `scopes` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `licensed` | `boolean \| null` | No | — |
+| `usedByUsers` | `number \| null` | No | — |
+| `usedByProjects` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`roles.list`
+
+Retrieve all roles. Returns all roles grouped by type (global and project). Set withUsageCount to include how many users and projects use each role. Requires the role:list API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.roles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `withUsageCount` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global` | `object[] \| null` | No | — |
+| `project` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="global full type">
+
+```text
+{
+  slug?: string | null,
+  displayName?: string | null,
+  description?: string | null | null,
+  systemRole?: boolean | null,
+  roleType?: string | null,
+  scopes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  licensed?: boolean | null,
+  usedByUsers?: number | null,
+  usedByProjects?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  slug?: string | null,
+  displayName?: string | null,
+  description?: string | null | null,
+  systemRole?: boolean | null,
+  roleType?: string | null,
+  scopes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  licensed?: boolean | null,
+  usedByUsers?: number | null,
+  usedByProjects?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`roles.update`
+
+Update a custom role. Replaces a custom role's display name, description, and scopes. System roles cannot be updated. Requires one of these API key scopes: role:manage, role:manageProject. Needs a licence with feat:customRoles (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.roles.update({
+	roleSlug: 'example',
+	displayName: 'example',
+	description: 'example',
+	scopes: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleSlug` | `string` | Yes | The slug of the role. |
+| `displayName` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `scopes` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `systemRole` | `boolean \| null` | No | — |
+| `roleType` | `string \| null` | No | — |
+| `scopes` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+

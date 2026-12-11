@@ -1,0 +1,216 @@
+---
+title: "MX Technologies API: Widgets"
+sidebarTitle: "Widgets"
+description: "MX Technologies API reference for Widgets: 2 `mxtechnologies.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MX Technologies API reference](/plugins/mxtechnologies/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOauthAuthorizationUrl
+
+`widgets.createOauthAuthorizationUrl`
+
+Create OAuth Authorization URL: POST /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/oauth/authorization_url
+
+**Risk:** `write`
+
+```ts
+await corsair.mxtechnologies.api.widgets.createOauthAuthorizationUrl({path:{member_identifier:"MBR-00000000-0000-0000-0000-000000000001",user_identifier:"USR-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+POST /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/oauth/authorization_url. Create OAuth Authorization URL.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/widgets/create-oauth-authorization-url.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  member_identifier: string,
+  user_identifier: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  data_request?: {
+    products: (account_verification | identity_verification | transactions | transaction_history | statements | investments | rewards)[]
+  },
+  oauth?: {
+    client_redirect_url?: string,
+    enable_app2app?: boolean,
+    referral_source?: string,
+    ui_message_webview_url_scheme?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oauth` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="oauth full type">
+
+```text
+{
+  is_oauth: boolean | null,
+  authorization_url?: string | null,
+  self: string,
+  member?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    name: string | null,
+    self: string
+  },
+  user?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    self: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestWidgetURL
+
+`widgets.requestWidgetURL`
+
+Request widget URL: POST /users/&#123;user_identifier&#125;/widget_urls
+
+**Risk:** `write`
+
+```ts
+await corsair.mxtechnologies.api.widgets.requestWidgetURL({path:{user_identifier:"USR-00000000-0000-0000-0000-000000000001"},body:{widget_url:{widget_type:"connect_widget",color_scheme:"light",current_institution_code:"mxbank",data_request:{products:["transactions"]},disable_background_agg:false,disable_institution_search:false,enable_app2app:false,iso_country_code:["US","CA"],is_mobile_webview:false,oauth_referral_source:"BROWSER",style:{font_name:"Roboto"},target_origin_referrer:"https://yoursite.com",use_cases:["PFM"]}}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `headers` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+POST /users/&#123;user_identifier&#125;/widget_urls. Request widget URL. Webhook-only X-CALLBACK-PAYLOAD is omitted. Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/widgets/request-widget-url.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_identifier: string
+}
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  Accept-Language?: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  widget_url: {
+    additional_product_option?: account_verification | transactions,
+    client_redirect_url?: string,
+    color_scheme?: light | browser | dark | null,
+    connections_use_case_filter?: boolean,
+    current_institution_code?: string | null,
+    current_institution_guid?: string,
+    current_member_guid?: string | null,
+    current_microdeposit_guid?: string,
+    data_request?: {
+      products: (account_verification | identity_verification | transactions | transaction_history | statements | investments | rewards)[]
+    },
+    deep_link_params?: {
+      account_guids?: string[],
+      date_range?: {
+        from?: string,
+        to?: string
+      },
+      launch_integration?: string,
+      view?: string,
+      widget?: string
+    },
+    disable_background_agg?: boolean,
+    disable_institution_search?: boolean | null,
+    enable_app2app?: boolean,
+    include_identity?: boolean,
+    include_transactions?: boolean,
+    insight_guid?: string | null,
+    iso_country_code?: string[],
+    is_mobile_webview?: boolean,
+    microwidget_instance_id?: string | null,
+    locale?: string,
+    mode?: string,
+    oauth_referral_source?: string,
+    style?: {
+      font_name: string
+    },
+    target_origin_referrer?: string | null,
+    ui_message_webview_url_scheme?: string,
+    update_credentials?: boolean,
+    use_cases?: (MONEY_MOVEMENT | PFM)[],
+    widget_type: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget_url` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="widget_url full type">
+
+```text
+{
+  type: accounts_widget | mini_accounts_widget | actionable_integration_widget | budgets_widget | mini_budgets_widget | cash_flow_widget | mini_cash_flow_widget | connect_widget | connections_widget | debts_widget | finstrong_widget | mini_finstrong_widget | goals_widget | help_widget | master_widget | money_dashboard_widget | net_worth_widget | mini_net_worth_widget | notifications_settings_widget | recurringtransactions_widget | mini_recurringtransactions_widget | settings_widget | spending_widget | mini_spending_widget | spending_plan_widget | mini_spending_plan_widget | transaction_rules_widget | transactions_widget | trends_widget | mini_trends_widget | null,
+  url: string | null,
+  user_id: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

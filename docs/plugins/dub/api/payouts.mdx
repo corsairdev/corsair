@@ -1,0 +1,88 @@
+---
+title: "Dub API: Payouts"
+sidebarTitle: "Payouts"
+description: "Dub API reference for Payouts: 1 `dub.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Dub API reference](/plugins/dub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`payouts.list`
+
+List all payouts: retrieve a paginated list of payouts for your partner program.
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.payouts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `pending \| processing \| processed \| sent \| completed \| failed \| canceled` | No | Filter the list of payouts by their corresponding status. |
+| `partnerId` | `string` | No | Filter the list of payouts by the associated partner. When specified, takes precedence over `tenantId`. |
+| `tenantId` | `string` | No | Filter the list of payouts by the associated partner's `tenantId` (their unique ID within your database). |
+| `invoiceId` | `string` | No | Filter the list of payouts by invoice ID (the unique ID of the invoice you receive for each batch payout you process on Dub). Pending payouts will not have an invoice ID. |
+| `groupId` | `string` | No | Filter the list of payouts by the associated partner group. Supports advanced filtering: single value, multiple values (comma-separated), or exclusion (prefix with `-`). Examples: `group_abc`,… |
+| `partnerTagId` | `string` | No | Filter the list of payouts by the associated partner tag. Supports advanced filtering: single value, multiple values (comma-separated), or exclusion (prefix with `-`). Examples: `ptag_abc`,… |
+| `sortBy` | `amount \| initiatedAt \| paidAt` | No | The field to sort the list of payouts by. |
+| `sortOrder` | `asc \| desc` | No | The sort order for the list of payouts. |
+| `page` | `number` | No | The page number for pagination. The first page is `1`. |
+| `pageSize` | `number` | No | The number of items per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  invoiceId?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  status?: string | null,
+  description?: string | null,
+  periodStart?: string | null,
+  periodEnd?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  initiatedAt?: string | null,
+  paidAt?: string | null,
+  failureReason?: string | null,
+  mode?: string | null,
+  method?: string | null,
+  traceId?: string | null,
+  partner?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    image?: string | null,
+    defaultPayoutMethod?: string | null,
+    payoutsEnabledAt?: string | null,
+    country?: string | null,
+    networkStatus?: string | null,
+    groupId?: string | null,
+    tenantId?: string | null
+  } | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    image?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

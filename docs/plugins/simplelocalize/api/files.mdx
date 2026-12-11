@@ -1,0 +1,198 @@
+---
+title: "SimpleLocalize API: Files"
+sidebarTitle: "Files"
+description: "SimpleLocalize API reference for Files: 3 `simplelocalize.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SimpleLocalize API reference](/plugins/simplelocalize/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`files.export`
+
+Exports translations in downloadFormat and returns download links (one file, or one per language or namespace with downloadOptions SPLIT_BY_LANGUAGES or SPLIT_BY_NAMESPACES), filtered by languageKeys, tags, namespace or customerId. Other options include INCLUDE_DESCRIPTIONS, ONLY_NOT_TRANSLATED and ONLY_TRANSLATED. Limited to 60 requests a minute per project.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.files.export({
+	downloadFormat: 'single-language-json',
+	downloadOptions: ['SPLIT_BY_LANGUAGES'],
+	languageKeys: ['de', 'fr'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloadFormat` | `android \| android-strings \| android-xml \| csv-translations \| tsv \| excel \| java-properties \| localizable-xcstrings \| localizable-strings \| localizable-strings-dict \| po-pot \| php-array \| string-resources \| simplelocalize-json \| single-language-json \| multi-language-json \| javascript \| module-exports \| yaml \| qt-linguist \| resx` | No | — |
+| `downloadOptions` | `(SPLIT_BY_LANGUAGES \| SPLIT_BY_NAMESPACES \| INCLUDE_DESCRIPTIONS \| ONLY_NOT_TRANSLATED \| ONLY_TRANSLATED \| WRITE_NESTED \| ESCAPE_NEW_LINES \| ESCAPE_SINGLE_QUOTES \| ZIP_FILES \| SHEETS_AS_NAMESPACES \| MULTI_LANGUAGE \| LANGUAGES_NESTED)[]` | No | — |
+| `languageKeys` | `string[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `languageOrder` | `string[]` | No | — |
+| `customerId` | `string` | No | — |
+| `namespace` | `string` | No | — |
+| `sort` | `DEFAULT \| NEWEST_KEYS_FIRST \| NEWEST_KEYS_LAST \| NAMESPACES \| IMPORT_ORDER` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  files?: {
+    url?: string | null,
+    namespace?: string | null,
+    language?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`files.import`
+
+Imports a translation file (multipart field file) in uploadFormat (e.g. single-language-json, multi-language-json, yaml, android-strings, localizable-xcstrings, java-properties). languageKey names the language for single-language formats; namespace, tags and customerId apply to what's imported. importOptions: REPLACE_TRANSLATION_IF_FOUND overwrites existing translations, PUBLISH_AFTER_IMPORT publishes to Translation Hosting at once. Returns counts of keys and translations found and changed. Limited to 60 requests a minute per project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.files.import({
+	uploadFormat: 'single-language-json',
+	languageKey: 'de',
+	file: { base64: 'eyJjaGVja291dC5wYXlfYnV0dG9uIjogIkpldHp0IGJlemFobGVuIn0=', filename: 'de.json', contentType: 'application/json' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadFormat` | `android \| android-strings \| android-xml \| csv-translations \| tsv \| excel \| java-properties \| localizable-xcstrings \| localizable-strings \| localizable-strings-dict \| po-pot \| php-array \| string-resources \| simplelocalize-json \| single-language-json \| multi-language-json \| javascript \| module-exports \| yaml \| qt-linguist \| resx` | Yes | — |
+| `importOptions` | `(PUBLISH_AFTER_IMPORT \| REPLACE_TRANSLATION_IF_FOUND \| TRIM_LEADING_TRAILING_SPACES \| UNESCAPE_NEW_LINES \| UNESCAPE_SINGLE_QUOTES \| SHEETS_AS_NAMESPACES \| MULTI_LANGUAGE \| LANGUAGES_NESTED)[]` | No | — |
+| `languageKey` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `namespace` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `file` | `string \| object \| custom` | Yes | The translation file to import. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  numberOfKeysFound?: number | null,
+  numberOfUniqueKeysFound?: number | null,
+  foundLanguages?: {
+    key?: string | null,
+    name?: string | null,
+    isDefault?: boolean | null,
+    order?: number | null,
+    flag?: string | null,
+    access?: string | null,
+    translationProvider?: string | null,
+    providerLanguage?: string | null,
+    sourceLanguage?: string | null,
+    deeplFormality?: string | null,
+    isLocked?: boolean | null,
+    attributes?: Record<string, any> | null,
+    context?: string | null,
+    fallbackLanguage?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFormats
+
+`files.listFormats`
+
+Lists the file formats SimpleLocalize imports and exports (the uploadFormat and downloadFormat values), with their options. SimpleLocalize answers it without a token, but the plugin still needs a connected account: it sends the project API key like every other call.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.files.listFormats({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fileFormats?: {
+    value?: string | null,
+    multiLanguageSupport?: boolean | null,
+    deprecated?: boolean | null,
+    beta?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

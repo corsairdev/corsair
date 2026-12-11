@@ -1,0 +1,1192 @@
+---
+title: "Bird API: Email Inbox Insights"
+sidebarTitle: "Email Inbox Insights"
+description: "Bird API reference for Email Inbox Insights: 12 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSeedTest
+
+`emailInboxInsights.createSeedTest`
+
+Register a seed test and get its addresses.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailInboxInsights.createSeedTest({
+	sending_domain: 'mail.acme.com',
+	list_type: 'private',
+	engagement_profile: 'all',
+	regions: ['us-east-1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `sending_domain` | `string` | Yes | The sending domain the test measures: one of the workspace's verified sending domains, exactly as it appears there. |
+| `list_type` | `string` | Yes | Which pool of seed addresses a test uses. Which pools an account can use depends on what has been provisioned for it, so read the usable set from the seed-test options rather than assuming these are the only values. |
+| `engagement_profile` | `string` | Yes | Which engagement behaviour the seed addresses simulate. `all` mixes engaged and dormant seeds, which is what makes an engagement split measurable; single-cohort profiles exist too, and the usable set comes from the seed-test options rather than from this list. |
+| `regions` | `string[]` | Yes | Region names exactly as returned by the seed-test configuration. |
+| `label` | `string` | No | A name attached to this registration. It is not returned in seed-test history. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registration_id` | `string \| null` | No | Identifies this registration. It is not the identifier the seed-test list reports for the resulting test. It is here so a registration can be quoted in a support conversation, and so a client can tell two registrations apart. To read the results, find the test in the seed-test list for this domain. |
+| `seed_addresses` | `object[] \| null` | No | Every address to include in the tested send. Copy them into the send's recipients; results are measured from mail these addresses receive. |
+| `seed_count` | `number \| null` | No | How many seed addresses the test issued. |
+| `expires_at` | `string \| null` | No | When the test expires if no seed mail has arrived. An expired test never produces results, and the allowance it spent is not returned, so send before this time. |
+
+<AccordionGroup>
+<Accordion title="seed_addresses full type">
+
+```text
+{
+  address?: string | null,
+  mailbox_provider?: string | null,
+  region?: string | null,
+  engaging?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAuthentication
+
+`emailInboxInsights.getAuthentication`
+
+Get email authentication standing for a sending domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboxInsights.getAuthentication({ sending_domain: 'mail.acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sending_domain` | `string` | Yes | The sending domain to report on: one of the workspace's verified sending domains, exactly as it appears there. A domain that is not verified in this workspace answers not-found. |
+| `from` | `string` | No | First UTC day of the period, inclusive, in YYYY-MM-DD: the same window convention as the email statistics endpoints. Defaults to 30 days before `to`. It may be at most 30 days before `to`, which is also the default, so a request naming neither date is already at the limit. Asking for more answers `422`: the page pairs these figures with Bird's own per-provider sending statistics, and those are kept for 30 days, so a longer period could only describe two different spans side by side. |
+| `to` | `string` | No | Last UTC day of the period, inclusive, in YYYY-MM-DD. Defaults to today. |
+| `compare` | `previous_period` | No | Set to `previous_period` to include the immediately preceding window of equal length in the same response, so deltas need no second request. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Which resource this response is, echoed for self-description. |
+| `domain` | `string \| null` | No | The sending domain the figures describe. |
+| `measurement` | `object \| null` | No | How the figures in this response were measured, so a number is self-describing in a screenshot or a bug report. |
+| `generated_at` | `string \| null` | No | When these figures were computed. The measurement service's own stamp where it publishes one; on the resources Bird derives from daily rates it has none to publish, and this is when Bird computed them. |
+| `freshness` | `object \| null` | No | How current the figures are. Freshness differs per resource (authentication data can lag a day or more while blocklist lookups are near real time), so any "as of" label binds from this field, never from a fixed string. |
+| `cached_at` | `string \| null` | No | Present when the response was served from a short-lived copy rather than fetched for this request: when that copy was fetched. |
+| `window` | `object \| null` | No | The period every figure in the response covers: whole UTC calendar days, inclusive on both ends. The same window convention the email statistics endpoints use, so figures from the two sources describe the same days and can be combined without adjustment. |
+| `compared_to` | `object \| null` | No | The prior equal-length period the delta figures compare against. Present only when the request asked for a comparison. |
+| `spf` | `object \| null` | No | One authentication check's pass rate over the period. |
+| `dkim` | `object \| null` | No | One authentication check's pass rate over the period. |
+| `dmarc` | `object \| null` | No | The domain's DMARC standing over the period. |
+| `sources` | `object \| null` | No | Every system observed sending as this domain, with how each authenticates. This is the table that shows who else sends under the domain's name. |
+
+<AccordionGroup>
+<Accordion title="measurement full type">
+
+```text
+{
+  sources?: string[] | null,
+  weighting?: {
+    weight_set_id?: string | null,
+    source?: string | null | null,
+    basis?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="freshness full type">
+
+```text
+{
+  as_of?: string | null | null,
+  lag_hint?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="window full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  group_by?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compared_to full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spf full type">
+
+```text
+{
+  pass_rate_percent?: number | null | null,
+  delta_pts?: number | null,
+  source?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dkim full type">
+
+```text
+{
+  pass_rate_percent?: number | null | null,
+  delta_pts?: number | null,
+  source?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dmarc full type">
+
+```text
+{
+  aligned_rate_percent?: number | null | null,
+  policy?: string | null | null,
+  ready_for_reject?: boolean | null | null,
+  readiness_reasons?: string[] | null | null,
+  delta_pts?: number | null,
+  source?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  items?: {
+    name?: string | null,
+    category?: string | null | null,
+    volume?: number | null,
+    spf_aligned_rate_percent?: number | null | null,
+    dkim_aligned_rate_percent?: number | null | null,
+    dmarc_pass_rate_percent?: number | null | null,
+    verdict?: string | null,
+    qualifies_for_readiness?: boolean | null
+  }[] | null,
+  latest_data_date?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBlocklists
+
+`emailInboxInsights.getBlocklists`
+
+Check whether a sending domain's infrastructure is blocklisted.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboxInsights.getBlocklists({ sending_domain: 'mail.acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sending_domain` | `string` | Yes | The sending domain to check: one of the workspace's verified sending domains, exactly as it appears there. Inspect the returned targets and their statuses for lookup coverage. A domain that is not verified in this workspace answers not-found. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Which resource this response is, echoed for self-description. |
+| `domain` | `string \| null` | No | The sending domain the figures describe. |
+| `measurement` | `object \| null` | No | How the figures in this response were measured, so a number is self-describing in a screenshot or a bug report. |
+| `generated_at` | `string \| null` | No | When these figures were computed. The measurement service's own stamp where it publishes one; on the resources Bird derives from daily rates it has none to publish, and this is when Bird computed them. |
+| `freshness` | `object \| null` | No | How current the figures are. Freshness differs per resource (authentication data can lag a day or more while blocklist lookups are near real time), so any "as of" label binds from this field, never from a fixed string. |
+| `cached_at` | `string \| null` | No | Present when the response was served from a short-lived copy rather than fetched for this request: when that copy was fetched. |
+| `active_count` | `number \| null \| null` | No | Number of successfully checked targets reported with an active listing. A target on three blocklists counts once. Null when the lookup service supplies no count; do not treat null as zero. Zero does not establish that the domain or its IPs were checked. Inspect `targets` and each target's `status` for lookup coverage, including partial failures. |
+| `targets` | `object[] \| null` | No | Returned sending IP or domain lookup results, including failed lookups. An empty array does not establish that the domain or its IPs are clear. |
+
+<AccordionGroup>
+<Accordion title="measurement full type">
+
+```text
+{
+  sources?: string[] | null,
+  weighting?: {
+    weight_set_id?: string | null,
+    source?: string | null | null,
+    basis?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="freshness full type">
+
+```text
+{
+  as_of?: string | null | null,
+  lag_hint?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  target?: string | null,
+  target_type?: string | null | null,
+  is_listed?: boolean | null,
+  status?: string | null,
+  checked_at?: string | null | null,
+  listings?: {
+    is_active?: boolean | null,
+    reason_code?: string | null | null,
+    provider?: string | null,
+    reason?: string | null | null,
+    first_detected?: string | null,
+    last_detected?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getComplaints
+
+`emailInboxInsights.getComplaints`
+
+Get the Google-reported spam rate for a sending domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboxInsights.getComplaints({ sending_domain: 'mail.acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sending_domain` | `string` | Yes | The sending domain to report on: one of the workspace's verified sending domains, exactly as it appears there. A domain that is not verified in this workspace answers not-found. |
+| `from` | `string` | No | First UTC day of the period, inclusive, in YYYY-MM-DD: the same window convention as the email statistics endpoints. Defaults to 30 days before `to`. It may be at most 30 days before `to`, which is also the default, so a request naming neither date is already at the limit. Asking for more answers `422`: the page pairs these figures with Bird's own per-provider sending statistics, and those are kept for 30 days, so a longer period could only describe two different spans side by side. |
+| `to` | `string` | No | Last UTC day of the period, inclusive, in YYYY-MM-DD. Defaults to today. |
+| `group_by` | `day \| week \| month` | No | The bucket size a series is grouped by. Day suits the product's charts; wider grains suit long ranges. |
+| `compare` | `previous_period` | No | Set to `previous_period` to include the immediately preceding window of equal length in the same response, so deltas need no second request. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Which resource this response is, echoed for self-description. |
+| `domain` | `string \| null` | No | The sending domain the figures describe. |
+| `measurement` | `object \| null` | No | How the figures in this response were measured, so a number is self-describing in a screenshot or a bug report. |
+| `generated_at` | `string \| null` | No | When these figures were computed. The measurement service's own stamp where it publishes one; on the resources Bird derives from daily rates it has none to publish, and this is when Bird computed them. |
+| `freshness` | `object \| null` | No | How current the figures are. Freshness differs per resource (authentication data can lag a day or more while blocklist lookups are near real time), so any "as of" label binds from this field, never from a fixed string. |
+| `cached_at` | `string \| null` | No | Present when the response was served from a short-lived copy rather than fetched for this request: when that copy was fetched. |
+| `window` | `object \| null` | No | The period every figure in the response covers: whole UTC calendar days, inclusive on both ends. The same window convention the email statistics endpoints use, so figures from the two sources describe the same days and can be combined without adjustment. |
+| `compared_to` | `object \| null` | No | The prior equal-length period the delta figures compare against. Present only when the request asked for a comparison. |
+| `rate` | `object \| null` | No | The rate at which the domain's mail is reported as spam, as Google Postmaster measures it. |
+| `series` | `object \| null` | No | The complaint-rate series, at the grain named in `window.group_by`. Index by date, never by position. |
+
+<AccordionGroup>
+<Accordion title="measurement full type">
+
+```text
+{
+  sources?: string[] | null,
+  weighting?: {
+    weight_set_id?: string | null,
+    source?: string | null | null,
+    basis?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="freshness full type">
+
+```text
+{
+  as_of?: string | null | null,
+  lag_hint?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="window full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  group_by?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compared_to full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rate full type">
+
+```text
+{
+  gmail_postmaster_spam_rate_percent?: number | null | null,
+  delta_pts?: number | null,
+  peak?: {
+    date?: string | null,
+    value_percent?: number | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="series full type">
+
+```text
+{
+  items?: {
+    date?: string | null,
+    gmail_postmaster_spam_rate_percent?: number | null | null
+  }[] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDomains
+
+`emailInboxInsights.getDomains`
+
+List sending domains and their Inbox Insights status.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboxInsights.getDomains({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sending_domain` | `string` | No | Exact sending domain to return. Matching is case-insensitive. |
+| `search` | `string` | No | Substring match against the sending domain (case-insensitive). |
+| `sort` | `domain` | No | Field used to sort owned domains. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One entry per verified domain in this page, whether or not it is switched on. A domain that has not been verified does not appear, because verification is what proves the domain is yours to report on. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain?: string | null,
+  monitored?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIndustryBenchmark
+
+`emailInboxInsights.getIndustryBenchmark`
+
+Get the industry placement benchmark for a sending domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboxInsights.getIndustryBenchmark({ sending_domain: 'mail.acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sending_domain` | `string` | Yes | The sending domain whose industry to benchmark: one of the workspace's verified sending domains, exactly as it appears there. A domain that is not verified in this workspace answers not-found. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Which resource this response is, echoed for self-description. |
+| `domain` | `string \| null` | No | The sending domain the figures describe. |
+| `measurement` | `object \| null` | No | How the figures in this response were measured, so a number is self-describing in a screenshot or a bug report. |
+| `generated_at` | `string \| null` | No | When these figures were computed. The measurement service's own stamp where it publishes one; on the resources Bird derives from daily rates it has none to publish, and this is when Bird computed them. |
+| `freshness` | `object \| null` | No | How current the figures are. Freshness differs per resource (authentication data can lag a day or more while blocklist lookups are near real time), so any "as of" label binds from this field, never from a fixed string. |
+| `cached_at` | `string \| null` | No | Present when the response was served from a short-lived copy rather than fetched for this request: when that copy was fetched. |
+| `industry` | `object \| null` | No | The cohort the median describes, or null when the domain is not classified into an industry. This description already names that as a `no_data` cause and a normal state for a young cohort, so it needs a representation: without one the only way to report an unclassified domain is a cohort with a blank name. |
+| `median_inbox_rate_percent` | `number \| null \| null` | No | The industry's median inbox rate, as a percentage. |
+| `window_days` | `number \| null` | No | How many days the cohort figure covers. Reported rather than assumed because the period is the one the nightly computation produced, not one the caller chose, so a label built from a requested window would be wrong. Absent when the computation does not report it, in which case a label must not name a period at all. |
+| `cohort_size` | `number \| null \| null` | No | How many measured senders the median was computed across. |
+| `status` | `string \| null` | No | Whether a section of the response carries figures, and when it does not, why. `ok` means the section is populated. `no_data` means the measurement ran and observed nothing to report for this domain in the period. `not_configured` means the section needs a setup step that has not been completed yet, such as connecting Google Postmaster Tools; treat it as an invitation to finish setup rather than a fault. `unavailable` means the figures could not be retrieved this time and the same request may well succeed on a retry; the rest of the response is unaffected. `not_applicable` means the section is meaningless for this domain in this period, so there is nothing to show or fix. A successful response never implies every section is populated; read each section's status rather than assuming figures are present. |
+
+<AccordionGroup>
+<Accordion title="measurement full type">
+
+```text
+{
+  sources?: string[] | null,
+  weighting?: {
+    weight_set_id?: string | null,
+    source?: string | null | null,
+    basis?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="freshness full type">
+
+```text
+{
+  as_of?: string | null | null,
+  lag_hint?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlacement
+
+`emailInboxInsights.getPlacement`
+
+Get inbox placement for a sending domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboxInsights.getPlacement({ sending_domain: 'mail.acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sending_domain` | `string` | Yes | The sending domain to report on: one of the workspace's verified sending domains, exactly as it appears there. A domain that is not verified in this workspace answers not-found. |
+| `from` | `string` | No | First UTC day of the period, inclusive, in YYYY-MM-DD: the same window convention as the email statistics endpoints, so figures from the two sources cover the same days. Defaults to 30 days before `to`. It may be at most 30 days before `to`, which is also the default, so a request naming neither date is already at the limit. Asking for more answers `422`: the page pairs these figures with Bird's own per-provider sending statistics, and those are kept for 30 days, so a longer period could only describe two different spans side by side. |
+| `to` | `string` | No | Last UTC day of the period, inclusive, in YYYY-MM-DD. Defaults to today. |
+| `group_by` | `day \| week \| month` | No | The bucket size a series is grouped by. Day suits the product's charts; wider grains suit long ranges. |
+| `compare` | `previous_period` | No | Set to `previous_period` to include the immediately preceding window of equal length in the same response, so deltas need no second request. |
+| `series_providers` | `string[]` | No | Providers to break the series down by, named as the provider table names them. Each named provider adds one series line; without this, the series carries the domain-wide line only. The provider table is never filtered by this parameter. |
+| `include_ip_details` | `boolean` | No | Include per-IP placement detail for the domain's sending infrastructure. Off by default; only the sending-infrastructure view needs it. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Which resource this response is, echoed for self-description. |
+| `domain` | `string \| null` | No | The sending domain the figures describe. |
+| `measurement` | `object \| null` | No | How the figures in this response were measured, so a number is self-describing in a screenshot or a bug report. |
+| `generated_at` | `string \| null` | No | When these figures were computed. The measurement service's own stamp where it publishes one; on the resources Bird derives from daily rates it has none to publish, and this is when Bird computed them. |
+| `freshness` | `object \| null` | No | How current the figures are. Freshness differs per resource (authentication data can lag a day or more while blocklist lookups are near real time), so any "as of" label binds from this field, never from a fixed string. |
+| `cached_at` | `string \| null` | No | Present when the response was served from a short-lived copy rather than fetched for this request: when that copy was fetched. |
+| `window` | `object \| null` | No | The period every figure in the response covers: whole UTC calendar days, inclusive on both ends. The same window convention the email statistics endpoints use, so figures from the two sources describe the same days and can be combined without adjustment. |
+| `compared_to` | `object \| null` | No | The prior equal-length period the delta figures compare against. Present only when the request asked for a comparison. |
+| `summary` | `object \| null` | No | The domain-wide placement figures for the period. These rates are weighted against the audience mix in `measurement.weighting`, so they can legitimately differ from any single provider row, which has no mix to weight. Rates are percentages of measured placements, never of delivered volume. |
+| `providers` | `object \| null` | No | The per-provider placement table. |
+| `series` | `object \| null` | No | The placement time series, at the grain named in `window.group_by`. The series is sparse: buckets with no measured placement are omitted rather than returned as zeros, because an invented zero would be indistinguishable from a measured one. Index by date, never by position. |
+| `gmail_tabs` | `object \| null` | No | Where the domain's Gmail-placed mail landed across Gmail's tabs. The status is `not_applicable` when the domain had no Gmail placement in the period; hide the section rather than showing an empty split. |
+| `ip_details` | `object \| null` | No | Per-IP placement detail for the domain's sending infrastructure. Returned only when the request asked for IP detail. |
+
+<AccordionGroup>
+<Accordion title="measurement full type">
+
+```text
+{
+  sources?: string[] | null,
+  weighting?: {
+    weight_set_id?: string | null,
+    source?: string | null | null,
+    basis?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="freshness full type">
+
+```text
+{
+  as_of?: string | null | null,
+  lag_hint?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="window full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  group_by?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compared_to full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  inbox_rate_percent?: number | null | null,
+  spam_rate_percent?: number | null | null,
+  missing_rate_percent?: number | null | null,
+  raw_counts?: {
+    inbox?: number | null,
+    spam?: number | null,
+    missing?: number | null,
+    measured?: number | null
+  } | null | null,
+  read_rate_percent?: number | null | null,
+  delta_pts?: {
+    inbox?: number | null,
+    spam?: number | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="providers full type">
+
+```text
+{
+  items?: {
+    mailbox_provider?: string | null,
+    inbox_rate_percent?: number | null | null,
+    spam_rate_percent?: number | null | null,
+    raw_counts?: {
+      inbox?: number | null,
+      spam?: number | null,
+      missing?: number | null,
+      measured?: number | null
+    } | null,
+    delta_pts?: number | null,
+    read_rate_percent?: number | null | null
+  }[] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="series full type">
+
+```text
+{
+  items?: {
+    date?: string | null,
+    mailbox_provider?: string | null | null,
+    inbox_rate_percent?: number | null | null,
+    spam_rate_percent?: number | null | null,
+    inbox_raw_count?: number | null,
+    spam_raw_count?: number | null
+  }[] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gmail_tabs full type">
+
+```text
+{
+  categories?: {
+    category?: string | null,
+    overall_percent?: number | null | null,
+    inbox_percent?: number | null | null,
+    spam_percent?: number | null | null
+  }[] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ip_details full type">
+
+```text
+{
+  items?: {
+    ip?: string | null,
+    inbox_rate_percent?: number | null | null,
+    raw_counts?: {
+      inbox?: number | null,
+      spam?: number | null,
+      missing?: number | null,
+      measured?: number | null
+    } | null,
+    spf_pass_rate_percent?: number | null | null,
+    dkim_pass_rate_percent?: number | null | null
+  }[] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSeedTestConfiguration
+
+`emailInboxInsights.getSeedTestConfiguration`
+
+Get the choices available for a new seed test.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboxInsights.getSeedTestConfiguration({ sending_domain: 'mail.acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sending_domain` | `string` | Yes | The sending domain a test would be registered for: one of the workspace's verified sending domains, exactly as it appears there. A domain that is not verified in this workspace answers not-found. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Which resource this response is, echoed for self-description. |
+| `domain` | `string \| null` | No | The sending domain these choices apply to. |
+| `list_types` | `object[] \| null` | No | The seed pools, each flagged with whether the account can use it. |
+| `regions` | `object[] \| null` | No | The regions seeds can be placed in. Objects rather than bare strings, to match the two lists beside it: the measurement reports no availability for a region today, and an object can carry one later without a second array. |
+| `engagement_profiles` | `object[] \| null` | No | The engagement behaviours the seeds can simulate, each flagged with whether the account can use it. |
+
+<AccordionGroup>
+<Accordion title="list_types full type">
+
+```text
+{
+  value?: string | null,
+  available?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="regions full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="engagement_profiles full type">
+
+```text
+{
+  value?: string | null,
+  available?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSeedTests
+
+`emailInboxInsights.getSeedTests`
+
+Get seed tests for a sending domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboxInsights.getSeedTests({ sending_domain: 'mail.acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sending_domain` | `string` | Yes | The sending domain to report on: one of the workspace's verified sending domains, exactly as it appears there. A domain that is not verified in this workspace answers not-found. |
+| `from` | `string` | No | First UTC day of the period, inclusive, in YYYY-MM-DD: the same window convention as the email statistics endpoints. Defaults to 90 days before `to`, which is the span the history view shows. It may be at most 90 days before `to`, which is also the default, so a request naming neither date is already at the limit. Asking for more answers `422`. To reach older tests, request an earlier period. |
+| `to` | `string` | No | Last UTC day of the period, inclusive, in YYYY-MM-DD. Defaults to today. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Which resource this response is, echoed for self-description. |
+| `domain` | `string \| null` | No | The sending domain the figures describe. |
+| `measurement` | `object \| null` | No | How the figures in this response were measured, so a number is self-describing in a screenshot or a bug report. |
+| `generated_at` | `string \| null` | No | When these figures were computed. The measurement service's own stamp where it publishes one; on the resources Bird derives from daily rates it has none to publish, and this is when Bird computed them. |
+| `freshness` | `object \| null` | No | How current the figures are. Freshness differs per resource (authentication data can lag a day or more while blocklist lookups are near real time), so any "as of" label binds from this field, never from a fixed string. |
+| `cached_at` | `string \| null` | No | Present when the response was served from a short-lived copy rather than fetched for this request: when that copy was fetched. |
+| `window` | `object \| null` | No | The period every figure in the response covers: whole UTC calendar days, inclusive on both ends. The same window convention the email statistics endpoints use, so figures from the two sources describe the same days and can be combined without adjustment. |
+| `compared_to` | `object \| null` | No | The prior equal-length period the delta figures compare against. Present only when the request asked for a comparison. |
+| `tests` | `object \| null` | No | The domain's seed tests over the period, newest first, up to 100 of them. The list is capped rather than paged, so `truncated` says whether older tests in the period were left out. |
+| `latest` | `object \| null` | No | One seed test with its full results. |
+| `quota` | `object \| null` | No | The organization's seed-test allowance for the current billing period. Registering a test spends one of the allowance whether or not its send goes out, and a test that expires unused does not return it. Uncertain registrations can retain allowance. |
+
+<AccordionGroup>
+<Accordion title="measurement full type">
+
+```text
+{
+  sources?: string[] | null,
+  weighting?: {
+    weight_set_id?: string | null,
+    source?: string | null | null,
+    basis?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="freshness full type">
+
+```text
+{
+  as_of?: string | null | null,
+  lag_hint?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="window full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  group_by?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compared_to full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tests full type">
+
+```text
+{
+  items?: {
+    test_id?: string | null,
+    subject?: string | null | null,
+    tested_at?: string | null | null,
+    list_type?: string | null | null,
+    engagement_profile?: string | null | null,
+    seed_count?: number | null | null,
+    inbox_rate_percent?: number | null | null,
+    domain?: string | null,
+    regions?: string[] | null | null,
+    delta_pts_vs_prior?: number | null | null
+  }[] | null,
+  truncated?: boolean | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latest full type">
+
+```text
+{
+  test_id?: string | null,
+  subject?: string | null | null,
+  tested_at?: string | null | null,
+  list_type?: string | null | null,
+  engagement_profile?: string | null | null,
+  seed_count?: number | null | null,
+  inbox_rate_percent?: number | null | null,
+  providers?: {
+    items?: {
+      mailbox_provider?: string | null,
+      inbox_rate_percent?: number | null | null,
+      spam_rate_percent?: number | null | null,
+      inbox_seeds?: number | null,
+      spam_seeds?: number | null,
+      total_seeds?: number | null,
+      gmail_category?: {
+        category?: string | null,
+        share_percent?: number | null | null
+      } | null
+    }[] | null,
+    status?: string | null
+  } | null,
+  auth?: {
+    spf_pass_rate_percent?: number | null | null,
+    dkim_pass_rate_percent?: number | null | null,
+    dmarc_aligned_rate_percent?: number | null | null,
+    status?: string | null
+  } | null,
+  engagement_split?: {
+    items?: {
+      mailbox_provider?: string | null,
+      engaged_inbox_rate_percent?: number | null | null,
+      dormant_inbox_rate_percent?: number | null | null,
+      gap_pts?: number | null | null,
+      engaged_seeds?: number | null,
+      dormant_seeds?: number | null
+    }[] | null,
+    status?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quota full type">
+
+```text
+{
+  used?: number | null,
+  limit?: number | null | null,
+  resets_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSpamTraps
+
+`emailInboxInsights.getSpamTraps`
+
+Get spam-trap hits for a sending domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboxInsights.getSpamTraps({ sending_domain: 'mail.acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sending_domain` | `string` | Yes | The sending domain to report on: one of the workspace's verified sending domains, exactly as it appears there. A domain that is not verified in this workspace answers not-found. |
+| `from` | `string` | No | First UTC day of the period, inclusive, in YYYY-MM-DD: the same window convention as the email statistics endpoints. Defaults to 30 days before `to`. It may be at most 30 days before `to`, which is also the default, so a request naming neither date is already at the limit. Asking for more answers `422`: the page pairs these figures with Bird's own per-provider sending statistics, and those are kept for 30 days, so a longer period could only describe two different spans side by side. |
+| `to` | `string` | No | Last UTC day of the period, inclusive, in YYYY-MM-DD. Defaults to today. |
+| `compare` | `previous_period` | No | Set to `previous_period` to include the immediately preceding window of equal length in the same response, so deltas need no second request. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Which resource this response is, echoed for self-description. |
+| `domain` | `string \| null` | No | The sending domain the figures describe. |
+| `measurement` | `object \| null` | No | How the figures in this response were measured, so a number is self-describing in a screenshot or a bug report. |
+| `generated_at` | `string \| null` | No | When these figures were computed. The measurement service's own stamp where it publishes one; on the resources Bird derives from daily rates it has none to publish, and this is when Bird computed them. |
+| `freshness` | `object \| null` | No | How current the figures are. Freshness differs per resource (authentication data can lag a day or more while blocklist lookups are near real time), so any "as of" label binds from this field, never from a fixed string. |
+| `cached_at` | `string \| null` | No | Present when the response was served from a short-lived copy rather than fetched for this request: when that copy was fetched. |
+| `window` | `object \| null` | No | The period every figure in the response covers: whole UTC calendar days, inclusive on both ends. The same window convention the email statistics endpoints use, so figures from the two sources describe the same days and can be combined without adjustment. |
+| `compared_to` | `object \| null` | No | The prior equal-length period the delta figures compare against. Present only when the request asked for a comparison. |
+| `total` | `number \| null` | No | Trap hits observed over the period, across every trap network. The authoritative count: `hit_rows` holds a sample of the rows behind it. |
+| `delta` | `number \| null` | No | How the hit count moved against the prior period, as a change in the number of hits rather than in percentage points. Negative is an improvement. Present only when the request asked for a comparison and the prior period had data; absence is not zero change. |
+| `by_type` | `object[] \| null` | No | Hits split by kind, one entry per kind the trap network reported. Read counts from here rather than assuming a fixed set of kinds: the set can grow, and an entry that is absent was not reported rather than being a measured zero. These sum to `total`. |
+| `by_source` | `object[] \| null` | No | Hits split by the trap network that observed them. |
+| `hit_rows` | `object \| null` | No | The individual trap hits behind the totals. A sample rather than a guaranteed complete list, and its rows do not count hits: one row is one trap address, carrying a `hit_count` for how many times that address was reached. Neither the number of rows nor the sum of `hit_count` reconstructs `total`, because that field is absent wherever the trap network does not break the figure out. Read `truncated_types` for what the measurement capped rather than inferring completeness by comparing counts. |
+
+<AccordionGroup>
+<Accordion title="measurement full type">
+
+```text
+{
+  sources?: string[] | null,
+  weighting?: {
+    weight_set_id?: string | null,
+    source?: string | null | null,
+    basis?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="freshness full type">
+
+```text
+{
+  as_of?: string | null | null,
+  lag_hint?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="window full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  group_by?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compared_to full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="by_type full type">
+
+```text
+{
+  type?: string | null,
+  hits?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="by_source full type">
+
+```text
+{
+  source?: string | null,
+  hits?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hit_rows full type">
+
+```text
+{
+  items?: {
+    first_seen?: string | null,
+    last_seen?: string | null | null,
+    ip_address?: string | null,
+    source?: string | null,
+    type?: string | null,
+    hit_count?: number | null,
+    trap_age_days?: number | null | null
+  }[] | null,
+  truncated_types?: string[] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDomain
+
+`emailInboxInsights.updateDomain`
+
+Switch Inbox Insights on or off for a sending domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.emailInboxInsights.updateDomain({ sending_domain: 'mail.acme.com', monitored: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sending_domain` | `string` | Yes | The sending domain to change, exactly as it appears in your sending domains. A domain that is not verified in this workspace answers not-found. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `monitored` | `boolean` | Yes | Whether the workspace wants this domain monitored. Enabling enrolls it with eDataSource; disabling removes only the workspace preference and preserves vendor enrollment and measurement history. Verified ownership governs report access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | The sending domain, lowercased, as it appears in your sending domains. |
+| `monitored` | `boolean \| null` | No | Whether Inbox Insights reports on this domain. Switching it off stops the reporting and keeps the measurement history, so switching it back on restores the full history rather than starting again. |
+
+
+
+---
+
+## upsertDomainMonitoring
+
+`emailInboxInsights.upsertDomainMonitoring`
+
+Switch Inbox Insights on for the workspace's main sending domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.emailInboxInsights.upsertDomainMonitoring({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outcome` | `string \| null` | No | What switching on the main sending domain did. - `enabled`: Inbox Insights is now switched on for the domain named alongside this. - `already_on`: at least one domain was already switched on, so nothing changed. - `choice_required`: the main sending domain could not be identified, most often because the workspace has several verified domains and no sending to rank them by. Ask the customer to choose. - `no_verified_domains`: the workspace has no verified sending domain, so there is nothing to report on until one is verified. |
+| `domain` | `string \| null \| null` | No | The sending domain this call switched on, lowercased. The server sends a domain with the `enabled` outcome and null with the other three, `already_on` included: that outcome says only that the workspace had already made its choice, not which domain it chose. Read the domain list for that. Check `outcome` first rather than treating a domain as present. |
+
+
+
+---
+

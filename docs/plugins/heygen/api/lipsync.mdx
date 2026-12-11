@@ -1,0 +1,286 @@
+---
+title: "HeyGen API: Lipsync"
+sidebarTitle: "Lipsync"
+description: "HeyGen API reference for Lipsync: 5 `heygen.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyGen API reference](/plugins/heygen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lipsync.create`
+
+Create a lipsync job that syncs a video to a separate audio track
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.lipsync.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video` | `object` | Yes | — |
+| `audio` | `object` | Yes | — |
+| `title` | `string` | No | — |
+| `mode` | `speed \| precision` | No | — |
+| `callback_url` | `string \| null` | No | — |
+| `callback_id` | `string \| null` | No | — |
+| `enable_caption` | `boolean` | No | — |
+| `keep_the_same_format` | `boolean \| null` | No | — |
+| `enable_dynamic_duration` | `boolean` | No | — |
+| `disable_music_track` | `boolean` | No | — |
+| `enable_speech_enhancement` | `boolean` | No | — |
+| `enable_watermark` | `boolean` | No | — |
+| `start_time` | `number \| null` | No | — |
+| `end_time` | `number \| null` | No | — |
+| `fps_mode` | `vfr \| cfr \| passthrough \| null` | No | — |
+| `folder_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="video full type">
+
+```text
+{
+  type: url,
+  url: string
+} | {
+  type: asset_id,
+  asset_id: string
+}
+```
+</Accordion>
+
+<Accordion title="audio full type">
+
+```text
+{
+  type: url,
+  url: string
+} | {
+  type: asset_id,
+  asset_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lipsync_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`lipsync.delete`
+
+Permanently delete a lipsync job and its output
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heygen.api.lipsync.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lipsync_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`lipsync.get`
+
+Retrieve the status and details of a lipsync job
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.lipsync.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lipsync_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  status: pending | running | completed | failed,
+  duration?: number | null,
+  video_url?: string | null,
+  caption_url?: string | null,
+  callback_id?: string | null,
+  created_at?: number | null,
+  failure_message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lipsync.list`
+
+Retrieve a cursor-paginated list of lipsync jobs
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.lipsync.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_token` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  status: pending | running | completed | failed,
+  duration?: number | null,
+  video_url?: string | null,
+  caption_url?: string | null,
+  callback_id?: string | null,
+  created_at?: number | null,
+  failure_message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`lipsync.update`
+
+Update the display title of a lipsync job
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.lipsync.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lipsync_id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  status: pending | running | completed | failed,
+  duration?: number | null,
+  video_url?: string | null,
+  caption_url?: string | null,
+  callback_id?: string | null,
+  created_at?: number | null,
+  failure_message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

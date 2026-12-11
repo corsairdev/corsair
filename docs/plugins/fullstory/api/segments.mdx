@@ -1,0 +1,166 @@
+---
+title: "Fullstory API: Segments"
+sidebarTitle: "Segments"
+description: "Fullstory API reference for Segments: 3 `fullstory.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fullstory API reference](/plugins/fullstory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSegmentExport
+
+`segments.createSegmentExport`
+
+Create Export (POST /segments/v1/exports).
+
+**Risk:** `write`
+
+```ts
+await corsair.fullstory.api.segments.createSegmentExport({
+	segmentId: 'everyone',
+	type: 'TYPE_EVENT',
+	format: 'FORMAT_NDJSON',
+	timeRange: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | An Id for a segment as returned from the [list segments](../list-segments) API endpoint or found in the url path of the segment. This can include built-in segment Ids such as the "everyone" segment. |
+| `type` | `TYPE_EVENT \| TYPE_INDIVIDUAL` | Yes | Which kind of data to export. `TYPE_EVENT` will export the event data for the corresponding segment and `TYPE_INDIVIDUAL` will export individuals in the segment. |
+| `format` | `FORMAT_NDJSON \| FORMAT_CSV \| FORMAT_JSON` | Yes | Determines the data format of the export. Options are `FORMAT_JSON`, `FORMAT_CSV`, and `FORMAT_NDJSON`. **Note**: If using CSV format, it is highly recommended that `fields` are also explicitly provided. Since new fields will be added as Fullstory adds more features, providing explicit fields will result in deterministic headers. For a single version of the API, fields will never be removed or renamed. |
+| `timeRange` | `object` | Yes | Restricts the exported data to the provided time range. For `TYPE_EVENT` exports, this is based on the `EventStart` time. For `TYPE_INDIVIDUAL`, only users that performed events within the provided time range are exported. **Note**: this does not have any effect on the underlying segment's time range. |
+| `segmentTimeRange` | `object` | No | If provided, this time range overrides the time range for the provided segment. |
+| `now` | `string` | No | — |
+| `timezone` | `string` | No | Timezone will be used for calculating relative dates (defaults to UTC). If provided, it must be a valid IANA timezone. |
+| `fields` | `string[]` | No | Restricts the set of fields that are included in the export. If unspecified, all fields will be exported. Custom variables (such as user and custom event properties) can also be specified. These should be specified like `user_MyUserVar_str` or `evt_MyEventVar_int`. You can also get all of these by specifying them as like: `user_*` or `evt_*`. **Note**: This is not a general glob pattern, just a special value. If unspecified or empty, the default set of fields and all custom variables will be exported. |
+| `eventDetails` | `object` | No | If the export type is `TYPE_EVENT` the `scope` field specifies "scope" of the events to be exported relative to the events matching the segment’s event filters. |
+
+<AccordionGroup>
+<Accordion title="timeRange full type">
+
+```text
+{
+  start?: string,
+  end?: string
+}
+```
+</Accordion>
+
+<Accordion title="segmentTimeRange full type">
+
+```text
+{
+  start?: string,
+  end?: string
+}
+```
+</Accordion>
+
+<Accordion title="eventDetails full type">
+
+```text
+{
+  scope?: SCOPE_EVENTS | SCOPE_INDIVIDUALS | SCOPE_SESSIONS | SCOPE_PAGES
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | OperationId can be used with the [operations API](../../operations/get-operation-status) to track the status of the export. |
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Get Segment (GET /segments/v1/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.segments.get({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the segment to be retrieved |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the segment. |
+| `name` | `string \| null` | No | The display name of the segment. |
+| `creator` | `string \| null` | No | The email associated with the Fullstory user who created the segment. |
+| `created` | `string \| null` | No | UTC RFC 3339 timestamp for when the segment was created. Will not be present for built-in segments. |
+| `url` | `string \| null` | No | URL for the corresponding segment in the Fullstory app. |
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List Segments (GET /segments/v1).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.segments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Optionally limit the number of segments returned. Defaults to 20. The max limit for a single page is 100. |
+| `paginationToken` | `string` | No | Optional pagination token for retrieving more results. List params should not change between consecutive paginated requests (limit is an exception). |
+| `creator` | `string` | No | If set, filters the returned segments by the provided creator. This should be an email associated with a Fullstory account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segments` | `object[] \| null` | No | — |
+| `nextPaginationToken` | `string \| null` | No | If present, then there are more results which can be retrieved by making another request with this token as the `pagination_token`. |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  creator?: string | null,
+  created?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

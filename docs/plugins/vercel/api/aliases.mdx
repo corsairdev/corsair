@@ -1,0 +1,290 @@
+---
+title: "Vercel API: Aliases"
+sidebarTitle: "Aliases"
+description: "Vercel API reference for Aliases: 5 `vercel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vercel API reference](/plugins/vercel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignAlias
+
+`aliases.assignAlias`
+
+Point a hostname at a deployment. If the hostname already serves another deployment it moves, so live traffic switches; the response names the old deployment so it can be moved back.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.aliases.assignAlias({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `deploymentId` | `string` | Yes | Deployment to point the alias at: id (dpl_…) or hostname. An alias id or hostname also works and resolves to its current deployment. |
+| `alias` | `string` | Yes | Hostname to assign, e.g. www.example.com or my-app.vercel.app. If another deployment holds it, it moves to this one. |
+| `redirect` | `string \| null` | No | Hostname to 307-redirect the alias to instead of serving the deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `alias` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `oldDeploymentId` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteAlias
+
+`aliases.deleteAlias`
+
+Remove an alias by id or hostname. The hostname stops serving the deployment until it is assigned again, and share links on it are lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vercel.api.aliases.deleteAlias({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `aliasId` | `string` | Yes | Alias id (uid) or alias hostname to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `aliasId` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## getAlias
+
+`aliases.getAlias`
+
+Get one alias by id or hostname: the deployment and project it points at, redirect settings and creator.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.aliases.getAlias({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrAlias` | `string` | Yes | Alias id (uid) or alias hostname, e.g. www.example.com. |
+| `projectId` | `string` | No | Return the alias only if it belongs to this project. |
+| `since` | `number` | No | Only results created after this timestamp (ms). |
+| `until` | `number` | No | Only results created before this timestamp (ms). Pass the previous page’s pagination.next to get the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `alias` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+| `deletedAt` | `number \| null` | No | — |
+| `deploymentId` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `redirect` | `string \| null` | No | — |
+| `redirectStatusCode` | `number \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `deployment` | `object \| null` | No | — |
+| `protectionBypass` | `Record<string, any> \| null` | No | — |
+| `microfrontends` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  uid?: string | null,
+  username?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deployment full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAliases
+
+`aliases.getAliases`
+
+List aliases (hostnames pointing at deployments), newest first, filtered by domain or project. Page with until = pagination.next.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.aliases.getAliases({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `since` | `number` | No | Only results created after this timestamp (ms). |
+| `until` | `number` | No | Only results created before this timestamp (ms). Pass the previous page’s pagination.next to get the next page. |
+| `domain` | `string \| string[]` | No | Only aliases on this domain, or on any of these domains (up to 20). |
+| `projectId` | `string` | No | Only aliases of this project. |
+| `rollbackDeploymentId` | `string` | No | Only the aliases that would move if production rolled back to this deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aliases` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aliases full type">
+
+```text
+{
+  uid: string,
+  alias?: string | null,
+  created?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  deletedAt?: number | null,
+  deploymentId?: string | null,
+  projectId?: string | null,
+  redirect?: string | null,
+  redirectStatusCode?: number | null,
+  creator?: {
+    uid?: string | null,
+    username?: string | null,
+    email?: string | null
+  } | null,
+  deployment?: {
+    id?: string | null,
+    url?: string | null
+  } | null,
+  protectionBypass?: Record<string, any> | null,
+  microfrontends?: Record<string, any> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number,
+  next?: number | null,
+  prev?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeploymentAliases
+
+`aliases.getDeploymentAliases`
+
+List the aliases (hostnames) currently pointing at a deployment.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.aliases.getDeploymentAliases({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `deploymentId` | `string` | Yes | Deployment id (dpl_…). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aliases` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="aliases full type">
+
+```text
+{
+  uid: string,
+  alias?: string | null,
+  created?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  deletedAt?: number | null,
+  deploymentId?: string | null,
+  projectId?: string | null,
+  redirect?: string | null,
+  redirectStatusCode?: number | null,
+  creator?: {
+    uid?: string | null,
+    username?: string | null,
+    email?: string | null
+  } | null,
+  deployment?: {
+    id?: string | null,
+    url?: string | null
+  } | null,
+  protectionBypass?: Record<string, any> | null,
+  microfrontends?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

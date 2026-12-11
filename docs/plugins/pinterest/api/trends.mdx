@@ -1,0 +1,286 @@
+---
+title: "Pinterest API: Trends"
+sidebarTitle: "Trends"
+description: "Pinterest API reference for Trends: 5 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listEditorialArticles
+
+`trends.listEditorialArticles`
+
+Get a list of published editorial articles. Translations of the editorials will be provided if available; otherwise, the default language will be English.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.trends.listEditorialArticles({ region: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `US \| GB+IE \| CA` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  board_url?: string | null,
+  description?: string | null,
+  interests?: string[] | null,
+  pins_url?: string[] | null,
+  related_keywords?: {
+    name?: string | null,
+    pct_growth_mom?: number | null
+  }[] | null,
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFeaturedTopics
+
+`trends.listFeaturedTopics`
+
+Enables advertisers to pull top five trending topics by interest and market, at full parity with the Pinterest Trends UI.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.trends.listFeaturedTopics({ region: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interest` | `ALL \| ANIMALS \| ARCHITECTURE \| ART \| BEAUTY \| DIY_AND_CRAFTS \| EDUCATION \| EVENT_PLANNING \| FASHION \| FOOD_AND_DRINKS \| GARDENING \| HEALTH \| HOME_DECOR \| PARENTING \| TRAVEL \| WEDDING` | No | — |
+| `region` | `US \| GB+IE \| CA` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  interest?: string | null,
+  market?: string | null,
+  trends?: {
+    description?: string | null,
+    id?: string | null,
+    percent_growth_mom?: number | null,
+    pins?: {
+      color?: string | null,
+      height?: number | null,
+      id?: string | null,
+      src?: string | null,
+      vertical_offset?: number | null,
+      width?: number | null
+    }[] | null,
+    related_interests?: string[] | null,
+    related_searches?: string[] | null,
+    time_series?: Record<string, number> | null,
+    title?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listKeywords
+
+`trends.listKeywords`
+
+Get the top trending search keywords among the Pinterest user audience. Trending keywords can be used to inform ad targeting, budget strategy, and creative decisions about which products and Pins will resonate with your audience. Geographic, demographic and interest-based filters are available to narrow down to the top trends among a specific audience. Multiple trend types are supported that can be used to identify newly-popular, evergreen or seasonal keywords.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.trends.listKeywords({ region: 'US', trend_type: 'growing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `US \| CA \| DE \| FR \| ES \| IT \| DE+AT+CH \| GB+IE \| IT+ES+PT+GR+MT \| PL+RO+HU+SK+CZ \| SE+DK+FI+NO \| NL+BE+LU \| AR \| BR \| CO \| MX \| MX+AR+CO+CL \| AU+NZ \| MY \| PH \| TH \| EG \| CR+DO+EC+GT+PE \| CY+CZ+GR+HU+MT+PL+RO+SK \| TR \| KR \| AE+KW+QA+OM+BH+EG+IQ+DZ \| IL+NG+PK+ZA+TR+MA` | Yes | — |
+| `trend_type` | `growing \| monthly \| yearly \| seasonal` | Yes | — |
+| `interests` | `(animals \| architecture \| art \| beauty \| childrens_fashion \| design \| diy_and_crafts \| education \| electronics \| entertainment \| event_planning \| finance \| food_and_drinks \| gardening \| health \| home_decor \| mens_fashion \| parenting \| quotes \| sport \| travel \| vehicles \| wedding \| womens_fashion)[]` | No | The list of supported interests is: - `animals` - Animals - `architecture` - Architecture - `art` - Art - `beauty` - Beauty - `childrens_fashion` - Children's Fashion - `design` - Design - `diy_and_crafts` - DIY & Crafts - `education` - Education - `electronics` - Electronics - `entertainment` - Entertainment - `event_planning` - Event Planning - `finance` - Finance - `food_and_drinks` - Food & Drink - `gardening` - Gardening - `health` - Health - `home_decor` - Home Decor - `mens_fashion` - Men's Fashion - `parenting` - Parenting - `quotes` - Quotes - `sport` - Sports - `travel` - Travel - `vehicles` - Vehicles - `wedding` - Wedding - `womens_fashion` - Women's Fashion |
+| `genders` | `(male \| female \| unknown)[]` | No | If set, filters the results to trends among users who identify with the specified gender(s). If unset, trends among all genders will be returned. The `unknown` group includes users with unspecified or customized gender profile settings. |
+| `ages` | `(18-24 \| 25-34 \| 35-44 \| 45-49 \| 50-54 \| 55-64 \| 65+)[]` | No | If set, filters the results to trends among users in the specified age range(s). If unset, trends among all age groups will be returned. |
+| `include_keywords` | `string[]` | No | — |
+| `normalize_against_group` | `boolean` | No | Governs how the resulting time series data will be normalized to a [0-100] scale. By default (`false`), the data will be normalized independently for each keyword. The peak search volume observation in *each* keyword's time series will be represented by the value 100. This is ideal for analyzing when an individual keyword is expected to peak in interest. If set to `true`, the data will be normalized as a group. The peak search volume observation across *all* keywords in the response will be represented by the value 100, and all other values scaled accordingly. Use this option when you wish to compare relative search volume between multiple keywords. |
+| `limit` | `number` | No | The maximum number of trending keywords that will be returned. Keywords are returned in trend-ranked order, so a `limit` of 50 will return the top 50 trends. |
+| `include_demographics` | `boolean` | No | Including the age and gender distribution for each keyword. By default (`false`), the response will not include demographics data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trends` | `object[] \| null` | No | The top trending keywords for the specified trend type in the requested region. Results are ordered, with the first element in the array representing the #1 top trend. |
+
+<AccordionGroup>
+<Accordion title="trends full type">
+
+```text
+{
+  demographics?: {
+    age_distribution?: {
+      age_distribution?: string | null
+    } | null | null,
+    gender_distribution?: {
+      gender_distribution?: string | null
+    } | null | null
+  } | null | null,
+  has_prediction?: boolean | null,
+  keyword?: string | null,
+  pct_growth_mom?: number | null,
+  pct_growth_wow?: number | null,
+  pct_growth_yoy?: number | null,
+  predicted_time_series?: {
+    date?: string | null
+  } | null,
+  time_series?: {
+    date?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProductCategoryDetails
+
+`trends.listProductCategoryDetails`
+
+Enables advertisers to retrieve demographic information, related pins, and trend lines for specified product categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.trends.listProductCategoryDetails({
+	product_categories: ['ACCENT_TABLES'],
+	region: 'US',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_categories` | `(ACCENT_TABLES \| ACCESSORIES \| ANKLETS \| APRONS \| AREA_RUGS \| ARMOIRES_AND_WARDROBES \| ART_AND_CRAFT_PAINTS \| ART_BRUSHES \| ARTIFICIAL_FLORA \| ARTWORK \| AUDIO \| AUDIO_ACCESSORIES \| BACKPACKS \| BAG_AND_LUGGAGE_ACCESSORIES \| BAGS_AND_LUGGAGE \| BAKEWARE \| BANDANAS \| BAR_CARTS \| BARWARE \| BASKETS \| BATH_AND_BODY \| BATH_AND_SHOWER \| BATH_MATS_AND_RUGS \| BATH_TOWELS_AND_WASHCLOTHS \| BATHROOM_ACCESSORIES \| BATHROOM_ACCESSORY_SETS \| BATHROOM_VANITIES \| BEACH_TOWELS \| BEADS_AND_JEWELRY_MAKING_SUPPLIES \| BEAUTY_SUPPLEMENTS \| BED_SHEETS \| BEDDING \| BEDROOM_VANITIES \| BEDS_AND_ACCESSORIES \| BEDS_AND_BED_FRAMES \| BELT_BAGS \| BELTS_AND_SUSPENDERS \| BENCHES \| BEVERAGES \| BIRD_SUPPLIES \| BLANKETS \| BLOUSES \| BLUSHES_AND_BRONZERS \| BODY_CARE \| BODY_JEWELRY \| BODY_MAKEUP \| BODY_MOISTURIZERS \| BODY_WASHES \| BOOKCASES_AND_STANDING_SHELVES \| BOOKENDS \| BOOKS \| BOOTS \| BRACELETS \| BRIDESMAID_DRESSES \| BROOCHES_AND_LAPEL_PINS \| BROW_MAKEUP \| BUFFETS_AND_SIDEBOARDS \| BUTTON_DOWN_SHIRTS \| CABINET_HARDWARE \| CABINETS_AND_STORAGE_FURNITURE \| CAKE_DECORATING_SUPPLIES \| CAMPING_AND_HIKING \| CANDLE_HOLDERS \| CANDLES \| CARDSTOCK_PAPERS \| CASUAL_PANTS \| CAT_SUPPLIES \| CHAIRS \| CHANDELIERS \| CHARMS_AND_PENDANTS \| CHINA_CABINETS_AND_HUTCHES \| CLOGS_AND_MULES \| CLOTH_NAPKINS \| CLOTHING \| CLOTHING_AND_CLOSET_STORAGE \| CLOTHING_SETS \| COASTERS \| COATS_AND_JACKETS \| COFFEE_AND_TEA_CUPS \| COFFEE_MAKERS_AND_ESPRESSO_MACHINES \| COLORING_BOOKS \| COMMUNICATIONS \| COMPUTER_ACCESSORIES \| COOKIE_CUTTERS \| COOKWARE \| COOKWARE_AND_BAKEWARE \| COSMETIC_AND_TOILETRY_BAGS \| COSTUMES_AND_ACCESSORIES \| CRAFT_ADHESIVES_AND_MAGNETS \| CRAFT_CUTTING_TOOLS \| CRAFT_MOLDS \| CRIBS_AND_TODDLER_BEDS \| CURTAIN_AND_DRAPE_RODS \| CURTAINS_AND_DRAPES \| CUTTING_BOARDS \| CYCLING \| DECORATIVE_BOWLS \| DECORATIVE_JARS \| DECORATIVE_TAPESTRIES \| DECORATIVE_TRAYS \| DEODORANTS_AND_ANTIPERSPIRANTS \| DESK_AND_SHELF_CLOCKS \| DESKS \| DIAPER_BAGS \| DINNERWARE \| DISHWASHERS \| DOG_SUPPLIES \| DOOR_MATS \| DRAWING_AND_PAINTING \| DRESS_PANTS \| DRESSERS \| DRESSES \| DRILLS_AND_SCREWDRIVERS \| DRINKWARE \| DUFFEL_BAGS \| DUVET_COVERS \| DVDS_AND_VIDEOS \| EARRINGS \| ELECTRONICS_ACCESSORIES \| ENGAGEMENT_AND_WEDDING_RINGS \| ENTERTAINMENT_CENTERS_AND_TV_STANDS \| ERASERS \| EYE_MAKEUP \| EYE_SHADOW \| EYELINERS \| FABRIC \| FACE_COVERINGS \| FACE_LOTIONS_AND_CREAMS \| FACE_MAKEUP \| FACIAL_CLEANSERS \| FACIAL_MOISTURIZERS \| FALSE_EYELASHES \| FIGURINES \| FIREPLACE_AND_WOOD_STOVE_ACCESSORIES \| FIREPLACES \| FISHING \| FLAGS_AND_WINDSOCKS \| FLATS \| FLATWARE \| FLOOR_LAMPS \| FLOWER_GIRL_DRESSES \| FOOD_AND_BEVERAGE_CARRIERS \| FOOD_COOKERS_AND_STEAMERS \| FOOD_ITEMS \| FOOD_MIXERS_AND_BLENDERS \| FOOD_STORAGE_CONTAINERS \| FOOD_STORAGE_SUPPLIES \| FOUNDATIONS_AND_CONCEALERS \| FOUNTAINS_AND_PONDS \| FRAGRANCE \| FURNITURE \| FURNITURE_SETS \| GAMES \| GARDENING \| GARDENING_TOOLS \| GLOVES_AND_MITTENS \| GLUES_AND_TAPES \| GROOM_AND_GROOMSMEN_SUITS \| HAIR \| HAIR_ACCESSORIES \| HAIR_CARE \| HAIR_COLOR \| HAIR_COMBS \| HAIR_PINS_CLAWS_AND_CLIPS \| HAIR_REMOVAL \| HAIR_TOOLS \| HAIR_TREATMENT \| HAIR_WREATHS \| HAND_AND_FOOT_CARE \| HAND_SOAPS_AND_SANITIZERS \| HANDBAGS \| HANDKERCHIEFS \| HARDWARE_SUPPLIES \| HATS \| HEADBOARDS_AND_FOOTBOARDS \| HEADWEAR \| HIGHLIGHTERS \| HOBBIES_AND_CREATIVE_ARTS \| HOME_ACCESSORIES \| HOME_DECOR_DECALS \| HOME_FRAGRANCE_ACCESSORIES \| HOME_FRAGRANCES \| HOME_IMPROVEMENT_TOOLS_AND_SUPPLIES \| HOSIERY \| HOUSEHOLD_APPLIANCES \| HOUSEHOLD_SUPPLIES \| INCENSE \| INDOOR_GAMES \| JEANS \| JEWELRY_AND_WATCH_ACCESSORIES \| JEWELRY_AND_WATCHES \| JEWELRY_SETS \| JUMPSUITS_AND_ROMPERS \| KEYCHAINS \| KITCHEN_AND_DINING \| KITCHEN_AND_DINING_ROOM_TABLES \| KITCHEN_APPLIANCES \| KITCHEN_KNIVES \| KITCHEN_LINENS \| KITCHEN_MATS \| KITCHEN_ORGANIZERS \| KITCHEN_TOOLS_AND_UTENSILS \| KITCHEN_TOWELS \| KNITTING_AND_CROCHET \| KNITTING_AND_CROCHET_TOOLS \| LAMP_SHADES \| LAMPS \| LANYARDS \| LAUNDRY_HAMPERS_AND_SUPPLIES \| LAWN_AND_GARDEN \| LAWN_AND_GARDEN_DECOR \| LAWN_ORNAMENTS_AND_GARDEN_SCULPTURES \| LEGGINGS \| LEOTARDS_AND_UNITARDS \| LIGHTING \| LIGHTING_ACCESSORIES \| LIGHTING_FIXTURES \| LIP_BALMS \| LIP_CARE \| LIP_MAKEUP \| LIPSTICKS_AND_LIP_GLOSSES \| MAGAZINES_AND_NEWSPAPERS \| MAGNETS \| MAKEUP \| MAKEUP_TOOLS \| MASCARAS \| MATTRESSES \| MEASURES_AND_RULERS \| MEASURING_TOOLS_AND_SENSORS \| MESSENGER_BAGS \| MIRRORS \| MUSIC_AND_SOUND_RECORDINGS \| NAIL_ART \| NAIL_ART_KIT_AND_TOOLS \| NAIL_CARE \| NAIL_POLISHES \| NAILS \| NECKLACES \| NECKTIES \| NIGHT_LIGHTS_AND_AMBIENT_LIGHTING \| NIGHTSTANDS \| NOVELTY_SIGNS \| ONE_PIECES \| ONESIES \| OTTOMANS \| OUTDOOR_FURNITURE \| OUTDOOR_FURNITURE_SETS \| OUTDOOR_GAMES \| OUTDOOR_GRILLS \| OUTDOOR_LIVING \| OUTDOOR_PLAY_EQUIPMENT \| OUTDOOR_RECREATION \| OUTDOOR_RUGS \| OUTDOOR_SEATING \| OUTDOOR_STRUCTURES \| OUTDOOR_TABLES \| OUTERWEAR \| OVENS_AND_COOKTOPS \| OVERALLS \| OXFORDS_AND_LOAFERS \| PAINT_AND_PAINT_TOOLS \| PANTS \| PAPER_CRAFTS \| PARASOLS_AND_RAIN_UMBRELLAS \| PARTY_AND_CELEBRATION \| PENDANT_LIGHTS \| PENS_AND_PENCILS \| PERFUMES_AND_COLOGNES \| PET_CARRIERS_AND_CRATES \| PET_COLLARS_AND_HARNESSES \| PET_SUPPLIES \| PHOTO_ALBUMS_AND_STORAGE \| PICTURE_FRAMES \| PILLOWCASES_AND_SHAMS \| PINBACK_BUTTONS \| PLACEMATS \| PLANTS \| PONYTAIL_HOLDERS \| POOL_AND_SPA_ACCESSORIES \| POSTERS_PRINTS_AND_VISUAL_ARTWORK \| POTS_AND_PLANTERS \| POTTERY_AND_SCULPTING \| PRIMERS_AND_MAKEUP_SETTERS \| PUMPS \| PUZZLES \| QUILTS_AND_COMFORTERS \| RAZORS_AND_SHAVING_TOOLS \| RINGS \| RUGS \| RUNNER_RUGS \| SANDALS \| SASHES \| SAWS \| SCARVES_AND_SHAWLS \| SCULPTURES_AND_STATUES \| SEASONAL_AND_HOLIDAY_DECORATIONS \| SEATING \| SERUMS_AND_ESSENCES \| SERVEWARE \| SEWING_MACHINES \| SEWING_PATTERNS \| SHAMPOO_AND_CONDITIONER \| SHOE_ACCESSORIES \| SHOES \| SHOPPING_TOTES \| SHORTS \| SHOWER_CURTAINS \| SKINCARE \| SKINCARE_MASKS_AND_PEELS \| SKIRTS \| SLEEPWEAR_AND_LOUNGEWEAR \| SLIPCOVERS_AND_CUSHIONS \| SLIPPERS \| SNEAKERS_AND_ATHLETIC_SHOES \| SOCKS_AND_TIGHTS \| SOFAS \| SPORTS_UNIFORMS \| STEMWARE \| STOCKINGS \| STORAGE_AND_ORGANIZATION \| STORAGE_CABINETS_AND_LOCKERS \| STORAGE_HOOKS_AND_RACKS \| SUITCASES \| SUITS \| SUITS_AND_SUIT_SEPARATES \| GLASSES_AND_SUNGLASSES \| SUNSCREEN \| SWEATERS_AND_CARDIGANS \| SWEATSHIRTS_AND_HOODIES \| SWIMWEAR \| T_SHIRTS \| TABLE_LAMPS \| TABLE_RUNNERS \| TABLECLOTHS \| TABLES \| TABLEWARE \| TANK_TOPS \| TANNING_OILS_AND_LOTIONS \| TEETH_WHITENING \| TEETH_WHITENING_TOOLS \| TELEPHONY \| TEXTILE_AND_SEWING \| THREAD_AND_YARN \| THROW_PILLOWS \| TIARAS \| TOILET_PAPER_HOLDERS \| TONERS_AND_ASTRINGENTS \| TOOL_STORAGE_AND_ORGANIZATION \| TOOLS \| TOPS \| TOWEL_RACKS_AND_HOLDERS \| TOYS \| TRADITIONAL_AND_CEREMONIAL_CLOTHING \| TUMBLERS_AND_WATER_BOTTLES \| UNIFORMS \| VASES \| VEHICLE_PARTS_AND_ACCESSORIES \| VEILS \| WALL_CLOCKS \| WALL_LIGHT_FIXTURES \| WALL_PAINTS \| WALL_SHELVES_AND_LEDGES \| WALLETS_AND_CARD_CASES \| WALLPAPERS \| WATCHES \| WATERING_AND_IRRIGATION \| WEDDING_CEREMONY_DECOR \| WEDDING_CLOTHING \| WEDDING_DECOR \| WEDDING_DRESS \| WEDDING_GIFTS \| WEDDING_STATIONERY \| WEDDING_TABLE_DECOR \| WIGS_AND_HAIR_EXTENSIONS \| WINDOW_BLINDS_AND_SHADES \| WINDOW_TREATMENT_ACCESSORIES \| WINDOW_TREATMENTS \| WINE_RACKS \| WOOD_BOARDS_AND_PLANKS \| WOODWORKING_MATERIALS \| WOODWORKING_PLANS \| WORK_BENCHES \| WREATHS_AND_GARLANDS)[]` | Yes | List of product categories |
+| `region` | `US \| GB+IE \| CA` | Yes | — |
+| `lookback_window` | `90 \| 180 \| 365 \| 730` | No | — |
+| `engagement_type` | `ENGAGEMENT \| OUTBOUND_CLICK \| SAVE` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  demographics?: {
+    age?: Record<string, number> | null,
+    gender?: {
+      female?: number | null,
+      male?: number | null,
+      unspecified?: number | null
+    } | null
+  } | null,
+  has_prediction?: boolean | null,
+  metrics_highlights?: {
+    engagement?: {
+      pct_change_mom?: number | null
+    } | null,
+    outbound_clicks?: {
+      pct_change_mom?: number | null
+    } | null,
+    pin_saves?: {
+      pct_change_mom?: number | null
+    } | null
+  } | null,
+  predicted_time_series?: Record<string, number> | null,
+  product_category?: string | null,
+  related_searches?: string[] | null,
+  time_series?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTrendingProductCategories
+
+`trends.listTrendingProductCategories`
+
+Get a list of growing Shopping Product Categories in ranked order allowing filtering by engagement type, vertical, age, and gender.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.trends.listTrendingProductCategories({ region: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `US \| GB+IE \| CA` | Yes | — |
+| `verticals` | `(FASHION \| HOME_DECOR \| BEAUTY)[]` | No | List of verticals to filter by |
+| `ages` | `(18-24 \| 25-34 \| 35-44 \| 45-49 \| 50-54 \| 55-64 \| 65+)[]` | No | Age to filter by. If not provided, the results will be filtered by all ages. |
+| `genders` | `(MALE \| FEMALE \| UNSPECIFIED)[]` | No | Gender to filter by, If not provided, the results will be filtered by all genders. |
+| `engagement_type` | `ENGAGEMENT \| OUTBOUND_CLICK \| SAVE` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  engagement_type?: string | null,
+  pct_change_mom?: number | null,
+  percent_relative_volume?: number | null,
+  pinterest_product_category_id?: number | null,
+  product_category?: string | null,
+  verticals?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

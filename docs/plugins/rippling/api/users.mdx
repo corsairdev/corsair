@@ -1,0 +1,228 @@
+---
+title: "Rippling API: Users"
+sidebarTitle: "Users"
+description: "Rippling API reference for Users: 2 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Retrieve a specific user. Rippling scope: users.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.users.get({ id: '5b7dcd14a4faa2cdd54cf6eb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `active` | `boolean \| null \| null` | No | Whether the user is able to access company resources, typically when they are in actively engaged with the company and not after off-boarding. |
+| `username` | `string \| null \| null` | No | The unique identifier across Rippling used by the User for direct authentication into their associated company. Globally unique. |
+| `name` | `object \| null` | No | The user's name. |
+| `display_name` | `string \| null \| null` | No | The display name of the user using either the concatenated preferred given and family name or username depending on availability. |
+| `emails` | `object[] \| null` | No | The user's email addresses. |
+| `phone_numbers` | `object[] \| null` | No | The user's phone numbers. |
+| `addresses` | `object[] \| null` | No | The user's addresses. |
+| `photos` | `object[] \| null` | No | The user's photos. |
+| `preferred_language` | `string \| null \| null` | No | The User's preferred written or spoken language in the same format of the HTTP Accept-Language header, pursuant to Section 5.3.5 of RFC7231. |
+| `locale` | `string \| null \| null` | No | The User's default location for purposes of localization of currency, date time format, or numerical representations pursuant to RFC5646. |
+| `timezone` | `string \| null \| null` | No | The User's current time zone in IANA database Olson format |
+| `number` | `string \| null \| null` | No | The permanent profile number of the user. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  formatted?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  preferred_given_name?: string | null | null,
+  preferred_family_name?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null | null,
+  type?: string | null | null,
+  display?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  value?: string | null | null,
+  type?: string | null | null,
+  display?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  type?: string | null | null,
+  formatted?: string | null | null,
+  street_address?: string | null | null,
+  locality?: string | null | null,
+  region?: string | null | null,
+  postal_code?: string | null | null,
+  country?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="photos full type">
+
+```text
+{
+  value?: string | null | null,
+  type?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+A list of users. Rippling scope: users.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_by` | `(id \| id asc \| id desc \| created_at \| created_at asc \| created_at desc \| updated_at \| updated_at asc \| updated_at desc)[]` | No | Sorts results by the listed fields. Append `asc` or `desc` to set the direction. When omitted, the endpoint's default ordering applies. |
+| `limit` | `number` | No | The maximum number of results to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | A list of redacted fields. |
+| `results` | `object[] \| null` | No | — |
+| `next_link` | `string \| null \| null` | No | A link to the next page of responses, or null if there are no more pages. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  active?: boolean | null | null,
+  username?: string | null | null,
+  name?: {
+    formatted?: string | null | null,
+    given_name?: string | null | null,
+    middle_name?: string | null | null,
+    family_name?: string | null | null,
+    preferred_given_name?: string | null | null,
+    preferred_family_name?: string | null | null
+  } | null | null,
+  display_name?: string | null | null,
+  emails?: {
+    value?: string | null | null,
+    type?: string | null | null,
+    display?: string | null | null
+  }[] | null | null,
+  phone_numbers?: {
+    value?: string | null | null,
+    type?: string | null | null,
+    display?: string | null | null
+  }[] | null | null,
+  addresses?: {
+    type?: string | null | null,
+    formatted?: string | null | null,
+    street_address?: string | null | null,
+    locality?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null
+  }[] | null | null,
+  photos?: {
+    value?: string | null | null,
+    type?: string | null | null
+  }[] | null | null,
+  preferred_language?: string | null | null,
+  locale?: string | null | null,
+  timezone?: string | null | null,
+  number?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,378 @@
+---
+title: "Linear API: Oauth Applications"
+sidebarTitle: "Oauth Applications"
+description: "Linear API reference for Oauth Applications: 8 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`oauthApplications.archive`
+
+[ALPHA] Archives an OAuth application created by the calling OAuth application.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.oauthApplications.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the OAuth application to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## codingSessionTrustedSource
+
+`oauthApplications.codingSessionTrustedSource`
+
+Returns the authenticated OAuth application's trusted-source status for Coding Sessions in the workspace. Requires an OAuth access token with the `read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.oauthApplications.codingSessionTrustedSource({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disabledReason` | `string \| null` | No | The first reason that enabled is false, or null when enabled is true. Checks run in this order: workspace availability, trusted external source availability, then application approval. |
+| `enabled` | `boolean \| null` | No | Whether Coding Sessions are available and enabled in the workspace, trusted external sources are available, and the authenticated OAuth application is trusted. A true value does not guarantee that a specific session can start. |
+
+
+
+---
+
+## create
+
+`oauthApplications.create`
+
+[ALPHA] Creates an OAuth application private to the current workspace and managed by the calling OAuth application. The caller needs workspace API management permission. Save clientSecret and any webhookSecret from the first successful response.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.oauthApplications.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The OAuth application object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  description?: string | null,
+  developer: string,
+  developerUrl?: string | null,
+  grantTypes?: (authorization_code | client_credentials)[] | null,
+  idempotencyKey?: string | null,
+  imageUrl?: string | null,
+  name: string,
+  redirectUris: string[],
+  requireTokenBinding?: boolean | null,
+  webhookResourceTypes?: (AgentSessionEvent | AppUserNotification | Attachment | Comment | Customer | CustomerNeed | Cycle | Document | Initiative | InitiativeUpdate | Issue | IssueLabel | IssueSLA | OAuthAuthorization | PermissionChange | Project | ProjectLabel | ProjectUpdate | Reaction | Release | ReleaseNote | User)[] | null,
+  webhookUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application` | `object \| null` | No | The OAuth application that was created or updated. |
+| `clientSecret` | `string \| null` | No | The client secret. Store this value securely because it cannot be retrieved later. Null when returning an existing OAuth application for an idempotency key. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `webhookSecret` | `string \| null` | No | The webhook signing secret. Null if the OAuth application does not have a webhook configured or an existing OAuth application is returned for an idempotency key. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  clientId?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  developer?: string | null,
+  developerUrl?: string | null,
+  distribution?: string | null,
+  grantTypes?: string[] | null,
+  id?: string | null,
+  imageUrl?: string | null,
+  name?: string | null,
+  redirectUris?: string[] | null,
+  requireTokenBinding?: boolean | null,
+  updatedAt?: string | null,
+  webhookEnabled?: boolean | null,
+  webhookResourceTypes?: string[] | null,
+  webhookUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`oauthApplications.get`
+
+[ALPHA] A specific OAuth application created by the calling OAuth application through the public API.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.oauthApplications.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the OAuth application to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | The client ID used during OAuth authorization flows. |
+| `createdAt` | `string \| null` | No | The time at which the OAuth application was created. |
+| `description` | `string \| null` | No | Description shown during authorization, up to 1,000 characters. Null if not set. |
+| `developer` | `string \| null` | No | Name of the developer or company that built the OAuth application. |
+| `developerUrl` | `string \| null` | No | URL of the developer's website, homepage, or documentation. |
+| `distribution` | `string \| null` | No | Distribution setting for the OAuth application. Private applications are only installable by the owning workspace. |
+| `grantTypes` | `string[] \| null` | No | OAuth grant types supported by this application. authorization_code is always included. |
+| `id` | `string \| null` | No | The application record’s UUID. Use this value as id in the management queries and mutations. It is distinct from clientId, which is used during OAuth authorization and token exchange. |
+| `imageUrl` | `string \| null` | No | Linear upload URL for the application icon. Use fileUpload first; the image is resized and made public. Null if not set. |
+| `name` | `string \| null` | No | The human-readable name of the OAuth application. |
+| `redirectUris` | `string[] \| null` | No | Allowed redirect URIs for OAuth authorization flows. |
+| `requireTokenBinding` | `boolean \| null` | No | Whether token requests for the OAuth application, including refresh token requests, must include a DPoP proof. |
+| `updatedAt` | `string \| null` | No | The time at which the OAuth application was last updated. |
+| `webhookEnabled` | `boolean \| null` | No | Whether webhook delivery is enabled for this OAuth application. |
+| `webhookResourceTypes` | `string[] \| null` | No | The event streams delivered to the application’s webhook endpoint. A nonempty list requires a webhook URL, and a supplied list replaces the previous selection. These subscriptions belong to the application; they are separate from webhooks you create manually with webhookCreate. |
+| `webhookUrl` | `string \| null` | No | Webhook URL used for delivering webhook payloads. Null if not set. |
+
+
+
+---
+
+## list
+
+`oauthApplications.list`
+
+[ALPHA] Lists unarchived applications created by the calling OAuth application in the current workspace. This is not a list of every application installed in the workspace. Requires OAuth authentication and workspace API management permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.oauthApplications.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  clientId?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  developer?: string | null,
+  developerUrl?: string | null,
+  distribution?: string | null,
+  grantTypes?: string[] | null,
+  id?: string | null,
+  imageUrl?: string | null,
+  name?: string | null,
+  redirectUris?: string[] | null,
+  requireTokenBinding?: boolean | null,
+  updatedAt?: string | null,
+  webhookEnabled?: boolean | null,
+  webhookResourceTypes?: string[] | null,
+  webhookUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rotateSecret
+
+`oauthApplications.rotateSecret`
+
+[ALPHA] Replaces the client secret for an application created by the caller and returns the new secret. Store it before discarding the response; it cannot be retrieved later. The old secret stops working at once, as does a previous secret that a planned rotation kept working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.oauthApplications.rotateSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the OAuth application for which to rotate the secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSecret` | `string \| null` | No | The new client secret. Store this value securely because it cannot be retrieved later. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## rotateWebhookSecret
+
+`oauthApplications.rotateWebhookSecret`
+
+[ALPHA] Rotates the webhook signing secret for an OAuth application created by the calling OAuth application.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.oauthApplications.rotateWebhookSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the OAuth application for which to rotate the webhook secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `webhookSecret` | `string \| null` | No | The new webhook signing secret. |
+
+
+
+---
+
+## update
+
+`oauthApplications.update`
+
+[ALPHA] Updates an unarchived application created by the calling OAuth application in this workspace. Omitted fields keep their current values.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.oauthApplications.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the OAuth application to update. |
+| `input` | `object` | Yes | A partial OAuth application object to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  description?: string | null,
+  developer?: string | null,
+  developerUrl?: string | null,
+  grantTypes?: (authorization_code | client_credentials)[] | null,
+  imageUrl?: string | null,
+  name?: string | null,
+  redirectUris?: string[] | null,
+  requireTokenBinding?: boolean | null,
+  webhookEnabled?: boolean | null,
+  webhookResourceTypes?: (AgentSessionEvent | AppUserNotification | Attachment | Comment | Customer | CustomerNeed | Cycle | Document | Initiative | InitiativeUpdate | Issue | IssueLabel | IssueSLA | OAuthAuthorization | PermissionChange | Project | ProjectLabel | ProjectUpdate | Reaction | Release | ReleaseNote | User)[] | null,
+  webhookUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application` | `object \| null` | No | The OAuth application that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  clientId?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  developer?: string | null,
+  developerUrl?: string | null,
+  distribution?: string | null,
+  grantTypes?: string[] | null,
+  id?: string | null,
+  imageUrl?: string | null,
+  name?: string | null,
+  redirectUris?: string[] | null,
+  requireTokenBinding?: boolean | null,
+  updatedAt?: string | null,
+  webhookEnabled?: boolean | null,
+  webhookResourceTypes?: string[] | null,
+  webhookUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,151 @@
+---
+title: "Procore API: Schedule Integration"
+sidebarTitle: "Schedule Integration"
+description: "Procore API reference for Schedule Integration: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadFile
+
+`scheduleIntegration.downloadFile`
+
+Download schedule file. Download the most recently uploaded schedule file.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.scheduleIntegration.downloadFile({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## listImports
+
+`scheduleIntegration.listImports`
+
+List Schedule Imports. Return a list of schedule imports for this project, most recent first.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.scheduleIntegration.listImports({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  message?: string | number | null,
+  processed_at?: string | number | null,
+  success?: boolean | null,
+  uploaded_at?: string | number | null,
+  schedule_source?: string | null,
+  uploaded_by?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  file?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    content_type?: string | number | null | null,
+    url?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadFile
+
+`scheduleIntegration.uploadFile`
+
+Upload schedule file. Upload a schedule file. Supported File Formats | Type | Source | |------|---------------------------------------------------------------| | MPP | Microsoft Project | | MPX | Microsoft Project, SureTrak | | XER | Primavera P6, Primavera Contractor | | PP | Asta Powerproject, Asta Easyplan | | XML | Formatted for Microsoft Project, e.g.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.scheduleIntegration.uploadFile({
+	project_id: 6778,
+	schedule_integration: { upload_id: '01JBD3HF2SA3JZ5AR107GTWF4E' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `schedule_integration` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedule_integration full type">
+
+```text
+{
+  file_id?: string,
+  upload_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,688 @@
+---
+title: "PlanetScale API: Service Tokens"
+sidebarTitle: "Service Tokens"
+description: "PlanetScale API reference for Service Tokens: 6 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`serviceTokens.create`
+
+Create a service token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.serviceTokens.create({ organization: 'myorg', ttl: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `name` | `string` | No | The name of the service token |
+| `ttl` | `number` | Yes | Time to live (in seconds) for the service token. The token will expire when the TTL has passed. |
+| `cidrs` | `string[]` | No | List of IP addresses or CIDR ranges that can use this service token. An empty list means unrestricted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the service token |
+| `name` | `string \| null \| null` | No | The name of the service token |
+| `cidrs` | `string[] \| null \| null` | No | List of IP addresses or CIDR ranges that can use this service token. Empty means unrestricted. |
+| `display_name` | `string \| null` | No | The display name of the service token |
+| `token` | `string \| null \| null` | No | The plaintext token. Available only after create. |
+| `plain_text_refresh_token` | `string \| null \| null` | No | The plaintext refresh token. Available only after create. |
+| `avatar_url` | `string \| null` | No | The image source for the avatar of the service token |
+| `created_at` | `string \| null` | No | When the service token was created |
+| `updated_at` | `string \| null` | No | When the service token was last updated |
+| `expires_at` | `string \| null \| null` | No | When the service token will expire |
+| `last_used_at` | `string \| null \| null` | No | When the service token was last used |
+| `last_used_ip` | `string \| null \| null` | No | The IP address from the service token's latest use |
+| `last_used_location` | `string \| null \| null` | No | The location of the service token's latest use |
+| `last_used_asn` | `number \| null \| null` | No | The autonomous system number for the service token's latest use |
+| `last_used_asn_organization` | `string \| null \| null` | No | The autonomous system organization for the service token's latest use |
+| `actor_id` | `string \| null \| null` | No | The ID of the actor on whose behalf the service token was created |
+| `actor_display_name` | `string \| null \| null` | No | The name of the actor on whose behalf the service token was created |
+| `actor_type` | `string \| null \| null` | No | The type of the actor on whose behalf the service token was created |
+| `service_token_accesses` | `object[] \| null` | No | — |
+| `oauth_accesses_by_resource` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_token_accesses full type">
+
+```text
+{
+  id?: string | null,
+  access?: string | null,
+  description?: string | null,
+  resource_name?: string | null,
+  resource_id?: string | null,
+  resource_type?: string | null,
+  resource?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="oauth_accesses_by_resource full type">
+
+```text
+{
+  database?: {
+    databases?: {
+      name?: string | null,
+      id?: string | null,
+      organization?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  organization?: {
+    organizations?: {
+      name?: string | null,
+      id?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  branch?: {
+    branches?: {
+      name?: string | null,
+      id?: string | null,
+      database?: string | null,
+      organization?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  user?: {
+    users?: {
+      name?: string | null,
+      id?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`serviceTokens.delete`
+
+Delete a service token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planetscale.api.serviceTokens.delete({ organization: 'myorg', id: '34rbgzmvgb9m' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `id` | `string` | Yes | The ID of the service token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## duplicateServiceToken
+
+`serviceTokens.duplicateServiceToken`
+
+Duplicate a service token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.serviceTokens.duplicateServiceToken({ organization: 'myorg', id: '34rbgzmvgb9m', ttl: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `id` | `string` | Yes | The ID of the service token to duplicate |
+| `name` | `string` | No | The name of the new service token |
+| `ttl` | `number` | Yes | Time to live (in seconds) for the service token. The token will expire when the TTL has passed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the service token |
+| `name` | `string \| null \| null` | No | The name of the service token |
+| `cidrs` | `string[] \| null \| null` | No | List of IP addresses or CIDR ranges that can use this service token. Empty means unrestricted. |
+| `display_name` | `string \| null` | No | The display name of the service token |
+| `token` | `string \| null \| null` | No | The plaintext token. Available only after create. |
+| `plain_text_refresh_token` | `string \| null \| null` | No | The plaintext refresh token. Available only after create. |
+| `avatar_url` | `string \| null` | No | The image source for the avatar of the service token |
+| `created_at` | `string \| null` | No | When the service token was created |
+| `updated_at` | `string \| null` | No | When the service token was last updated |
+| `expires_at` | `string \| null \| null` | No | When the service token will expire |
+| `last_used_at` | `string \| null \| null` | No | When the service token was last used |
+| `last_used_ip` | `string \| null \| null` | No | The IP address from the service token's latest use |
+| `last_used_location` | `string \| null \| null` | No | The location of the service token's latest use |
+| `last_used_asn` | `number \| null \| null` | No | The autonomous system number for the service token's latest use |
+| `last_used_asn_organization` | `string \| null \| null` | No | The autonomous system organization for the service token's latest use |
+| `actor_id` | `string \| null \| null` | No | The ID of the actor on whose behalf the service token was created |
+| `actor_display_name` | `string \| null \| null` | No | The name of the actor on whose behalf the service token was created |
+| `actor_type` | `string \| null \| null` | No | The type of the actor on whose behalf the service token was created |
+| `service_token_accesses` | `object[] \| null` | No | — |
+| `oauth_accesses_by_resource` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_token_accesses full type">
+
+```text
+{
+  id?: string | null,
+  access?: string | null,
+  description?: string | null,
+  resource_name?: string | null,
+  resource_id?: string | null,
+  resource_type?: string | null,
+  resource?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="oauth_accesses_by_resource full type">
+
+```text
+{
+  database?: {
+    databases?: {
+      name?: string | null,
+      id?: string | null,
+      organization?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  organization?: {
+    organizations?: {
+      name?: string | null,
+      id?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  branch?: {
+    branches?: {
+      name?: string | null,
+      id?: string | null,
+      database?: string | null,
+      organization?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  user?: {
+    users?: {
+      name?: string | null,
+      id?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`serviceTokens.get`
+
+Get a service token (GET /organizations/&#123;organization&#125;/service-tokens/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.serviceTokens.get({ organization: 'myorg', id: '34rbgzmvgb9m' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `id` | `string` | Yes | The ID of the service token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the service token |
+| `name` | `string \| null \| null` | No | The name of the service token |
+| `cidrs` | `string[] \| null \| null` | No | List of IP addresses or CIDR ranges that can use this service token. Empty means unrestricted. |
+| `display_name` | `string \| null` | No | The display name of the service token |
+| `token` | `string \| null \| null` | No | The plaintext token. Available only after create. |
+| `plain_text_refresh_token` | `string \| null \| null` | No | The plaintext refresh token. Available only after create. |
+| `avatar_url` | `string \| null` | No | The image source for the avatar of the service token |
+| `created_at` | `string \| null` | No | When the service token was created |
+| `updated_at` | `string \| null` | No | When the service token was last updated |
+| `expires_at` | `string \| null \| null` | No | When the service token will expire |
+| `last_used_at` | `string \| null \| null` | No | When the service token was last used |
+| `last_used_ip` | `string \| null \| null` | No | The IP address from the service token's latest use |
+| `last_used_location` | `string \| null \| null` | No | The location of the service token's latest use |
+| `last_used_asn` | `number \| null \| null` | No | The autonomous system number for the service token's latest use |
+| `last_used_asn_organization` | `string \| null \| null` | No | The autonomous system organization for the service token's latest use |
+| `actor_id` | `string \| null \| null` | No | The ID of the actor on whose behalf the service token was created |
+| `actor_display_name` | `string \| null \| null` | No | The name of the actor on whose behalf the service token was created |
+| `actor_type` | `string \| null \| null` | No | The type of the actor on whose behalf the service token was created |
+| `service_token_accesses` | `object[] \| null` | No | — |
+| `oauth_accesses_by_resource` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_token_accesses full type">
+
+```text
+{
+  id?: string | null,
+  access?: string | null,
+  description?: string | null,
+  resource_name?: string | null,
+  resource_id?: string | null,
+  resource_type?: string | null,
+  resource?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="oauth_accesses_by_resource full type">
+
+```text
+{
+  database?: {
+    databases?: {
+      name?: string | null,
+      id?: string | null,
+      organization?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  organization?: {
+    organizations?: {
+      name?: string | null,
+      id?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  branch?: {
+    branches?: {
+      name?: string | null,
+      id?: string | null,
+      database?: string | null,
+      organization?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  user?: {
+    users?: {
+      name?: string | null,
+      id?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`serviceTokens.list`
+
+List service tokens (GET /organizations/&#123;organization&#125;/service-tokens).
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.serviceTokens.list({ organization: 'myorg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `page` | `number` | No | If provided, specifies the page offset of returned results |
+| `per_page` | `number` | No | If provided, specifies the number of returned results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null` | No | The current page number |
+| `per_page` | `number \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `total_count` | `number \| null` | No | The total number of matching results |
+| `total_pages` | `number \| null` | No | The total number of pages of matching results |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  cidrs?: string[] | null | null,
+  display_name?: string | null,
+  token?: string | null | null,
+  plain_text_refresh_token?: string | null | null,
+  avatar_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null | null,
+  last_used_at?: string | null | null,
+  last_used_ip?: string | null | null,
+  last_used_location?: string | null | null,
+  last_used_asn?: number | null | null,
+  last_used_asn_organization?: string | null | null,
+  actor_id?: string | null | null,
+  actor_display_name?: string | null | null,
+  actor_type?: string | null | null,
+  service_token_accesses?: {
+    id?: string | null,
+    access?: string | null,
+    description?: string | null,
+    resource_name?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    resource?: {
+      id?: string | null,
+      name?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      deleted_at?: string | null | null
+    } | null
+  }[] | null | null,
+  oauth_accesses_by_resource?: {
+    database?: {
+      databases?: {
+        name?: string | null,
+        id?: string | null,
+        organization?: string | null,
+        url?: string | null
+      }[] | null,
+      accesses?: {
+        name?: string | null,
+        description?: string | null
+      }[] | null
+    } | null,
+    organization?: {
+      organizations?: {
+        name?: string | null,
+        id?: string | null,
+        url?: string | null
+      }[] | null,
+      accesses?: {
+        name?: string | null,
+        description?: string | null
+      }[] | null
+    } | null,
+    branch?: {
+      branches?: {
+        name?: string | null,
+        id?: string | null,
+        database?: string | null,
+        organization?: string | null,
+        url?: string | null
+      }[] | null,
+      accesses?: {
+        name?: string | null,
+        description?: string | null
+      }[] | null
+    } | null,
+    user?: {
+      users?: {
+        name?: string | null,
+        id?: string | null
+      }[] | null,
+      accesses?: {
+        name?: string | null,
+        description?: string | null
+      }[] | null
+    } | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`serviceTokens.update`
+
+Update a service token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.serviceTokens.update({ organization: 'myorg', id: '34rbgzmvgb9m' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `id` | `string` | Yes | The ID of the service token |
+| `name` | `string` | No | The name of the service token. Omit to leave the name unchanged. |
+| `ttl` | `number` | No | Seconds from now until the service token expires. Omit to leave the expiration unchanged. Must be greater than 0. |
+| `cidrs` | `string[]` | No | List of IP addresses or CIDR ranges that can use this service token. An empty list removes restrictions. Omit to leave restrictions unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the service token |
+| `name` | `string \| null \| null` | No | The name of the service token |
+| `cidrs` | `string[] \| null \| null` | No | List of IP addresses or CIDR ranges that can use this service token. Empty means unrestricted. |
+| `display_name` | `string \| null` | No | The display name of the service token |
+| `token` | `string \| null \| null` | No | The plaintext token. Available only after create. |
+| `plain_text_refresh_token` | `string \| null \| null` | No | The plaintext refresh token. Available only after create. |
+| `avatar_url` | `string \| null` | No | The image source for the avatar of the service token |
+| `created_at` | `string \| null` | No | When the service token was created |
+| `updated_at` | `string \| null` | No | When the service token was last updated |
+| `expires_at` | `string \| null \| null` | No | When the service token will expire |
+| `last_used_at` | `string \| null \| null` | No | When the service token was last used |
+| `last_used_ip` | `string \| null \| null` | No | The IP address from the service token's latest use |
+| `last_used_location` | `string \| null \| null` | No | The location of the service token's latest use |
+| `last_used_asn` | `number \| null \| null` | No | The autonomous system number for the service token's latest use |
+| `last_used_asn_organization` | `string \| null \| null` | No | The autonomous system organization for the service token's latest use |
+| `actor_id` | `string \| null \| null` | No | The ID of the actor on whose behalf the service token was created |
+| `actor_display_name` | `string \| null \| null` | No | The name of the actor on whose behalf the service token was created |
+| `actor_type` | `string \| null \| null` | No | The type of the actor on whose behalf the service token was created |
+| `service_token_accesses` | `object[] \| null` | No | — |
+| `oauth_accesses_by_resource` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_token_accesses full type">
+
+```text
+{
+  id?: string | null,
+  access?: string | null,
+  description?: string | null,
+  resource_name?: string | null,
+  resource_id?: string | null,
+  resource_type?: string | null,
+  resource?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="oauth_accesses_by_resource full type">
+
+```text
+{
+  database?: {
+    databases?: {
+      name?: string | null,
+      id?: string | null,
+      organization?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  organization?: {
+    organizations?: {
+      name?: string | null,
+      id?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  branch?: {
+    branches?: {
+      name?: string | null,
+      id?: string | null,
+      database?: string | null,
+      organization?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  user?: {
+    users?: {
+      name?: string | null,
+      id?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

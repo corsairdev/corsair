@@ -1,0 +1,112 @@
+---
+title: "Procore API: Distribution Groups"
+sidebarTitle: "Distribution Groups"
+description: "Procore API reference for Distribution Groups: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`distributionGroups.list`
+
+List Distribution Groups. Return a list of all Distribution Groups associated with a Company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.distributionGroups.list({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `with_domain_users` | `object` | No | Return list of user IDs that have permissions to view specified domain. |
+| `sort` | `name \| -name` | No | Return items with the specified sort. |
+| `view` | `extended` | No | Parameter affecting what level of detail will be returned from the endpoint. 'extended' will include the users included in each distribution group. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="with_domain_users full type">
+
+```text
+{
+  domain_id?: number,
+  provider_id?: number
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    description?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: number | string | null,
+    description?: string | number | null,
+    name?: string | number | null,
+    users?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      company_name?: string | number | null | null,
+      login?: string | number | null,
+      imageUrl?: string | number | null | null,
+      initials?: string | number | null,
+      job_title?: string | number | null | null
+    }[] | null
+  } | {
+    id?: number | string | null,
+    description?: string | number | null,
+    name?: string | number | null,
+    users?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      company_name?: string | number | null | null,
+      login?: string | number | null,
+      imageUrl?: string | number | null | null,
+      initials?: string | number | null,
+      job_title?: string | number | null | null
+    }[] | null,
+    domain_user_ids?: (number | string)[] | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

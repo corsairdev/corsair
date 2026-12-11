@@ -1,0 +1,44 @@
+---
+title: "Langfuse API: Feedback"
+sidebarTitle: "Feedback"
+description: "Langfuse API reference for Feedback: 1 `langfuse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`feedback.create`
+
+Submit explicit user-approved feedback about Langfuse skills, MCP tools, CLI, docs, or public API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langfuse.api.feedback.create({ targetType: 'skill', target: 'openai', feedback: 'Correct shipping estimate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetType` | `skill \| mcp-tool \| cli \| docs \| public-api \| other` | Yes | — |
+| `target` | `string` | Yes | The specific instance within targetType: the skill name, MCP tool name, CLI command, API endpoint path, or docs page path (e.g. 'queryMetrics', '/docs/mcp'). An identifier, not a sentence. Must be between 1 and 200 characters. |
+| `feedback` | `string` | Yes | Concise feedback text approved by the user. Must be between 1 and 3000 characters. |
+| `goal` | `string \| null` | No | Optional user-approved goal or use case they were trying to achieve. Must be between 1 and 1500 characters when provided. Do not include secrets, customer data, trace payloads, or broad unrelated context. |
+| `referenceUrl` | `string \| null` | No | Optional HTTP(S) reference URL. Langfuse stores it as text for triage and does not fetch it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Correlation ID for the submitted feedback. |
+
+
+
+---
+

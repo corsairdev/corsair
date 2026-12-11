@@ -1,0 +1,807 @@
+---
+title: "Chargebee API: Promotional Credits"
+sidebarTitle: "Promotional Credits"
+description: "Chargebee API reference for Promotional Credits: 5 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`promotionalCredits.add`
+
+Add promotional credits. This API call can be used to add promotional credits to a customer. Learn more about Promotional Credits. For example, if a customer has credits of $10, if you pass the amount as $10, then the customer's credit balance would become $20.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.promotionalCredits.add({ customer_id: 'example', description: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `customer_id` | `string` | Yes | Identifier of the customer. |
+| `amount` | `number` | No | Promotional credits amount. |
+| `amount_in_decimal` | `string` | No | Amount in decimal. |
+| `currency_code` | `string` | No | The currency code (ISO 4217 format) for promotional credit. |
+| `description` | `string` | Yes | Detailed description of this promotional credits. |
+| `credit_type` | `loyalty_credits \| referral_rewards \| general` | No | Type of promotional credits provided to customer. * general - General * referral_rewards - Referral * loyalty_credits - Loyalty Credits |
+| `reference` | `string` | No | Describes why promotional credits were provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | Represents a customer, which can be an individual or organization that subscribes to your products or services. The customer resource associates with [subscriptions](/docs/api/subscriptions/subscription-object), [card information](/docs/api/cards/card-object), and billing addresses. The customer details include their ID, name, contact information, and any [custom attributes](/docs/api/advanced-features) you'd like to associate with them. **Breaking Change**: * [**Sites**](https://www.chargebee.com/docs/2.0/sites-intro.html) **created before March 1, 2014** : [updating the card](/docs/api/cards/update-card-for-a-customer) deletes the customer's `billing_address` and `vat_number` and replaces them with values from the request. * **Sites created on or after March 1, 2014** : updating the card doesn't change the `billing_address` and `vat_number`. |
+| `promotional_credit` | `object \| null` | No | These credits can be provided to the customer for promoting the product. You can use Promotional Credits to offer referral bonuses, cash back offers and more. When a customer has promotional credits, it is automatically applied whenever a new invoice is created. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  vat_number?: string | null,
+  auto_collection?: string | null,
+  offline_payment_method?: string | null,
+  net_term_days?: number | null,
+  vat_number_validated_time?: number | null,
+  vat_number_status?: string | null,
+  allow_direct_debit?: boolean | null,
+  is_location_valid?: boolean | null,
+  created_at?: number | null,
+  created_from_ip?: string | null,
+  exemption_details?: any[] | null,
+  taxability?: string | null,
+  entity_code?: string | null,
+  exempt_number?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  locale?: string | null,
+  billing_date?: number | null,
+  billing_month?: number | null,
+  billing_date_mode?: string | null,
+  billing_day_of_week?: string | null,
+  billing_day_of_week_mode?: string | null,
+  pii_cleared?: string | null,
+  auto_close_invoices?: boolean | null,
+  channel?: string | null,
+  active_id?: string | null,
+  fraud_flag?: string | null,
+  primary_payment_source_id?: string | null,
+  backup_payment_source_id?: string | null,
+  invoice_notes?: string | null,
+  business_entity_id?: string | null,
+  preferred_currency_code?: string | null,
+  promotional_credits?: number | null,
+  unbilled_charges?: number | null,
+  refundable_credits?: number | null,
+  excess_payments?: number | null,
+  is_einvoice_enabled?: boolean | null,
+  einvoicing_method?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  registered_for_gst?: boolean | null,
+  consolidated_invoicing?: boolean | null,
+  customer_type?: string | null,
+  business_customer_without_vat_number?: boolean | null,
+  client_profile_id?: string | null,
+  use_default_hierarchy_settings?: boolean | null,
+  vat_number_prefix?: string | null,
+  entity_identifier_scheme?: string | null,
+  entity_identifier_standard?: string | null,
+  brand_id?: string | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_urls?: {
+    external_customer_id?: string | null,
+    referral_sharing_url?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    referral_campaign_id?: string | null,
+    referral_account_id?: string | null,
+    referral_external_campaign_id?: string | null,
+    referral_system?: string | null
+  }[] | null,
+  contacts?: {
+    id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    label?: string | null,
+    enabled?: boolean | null,
+    send_account_email?: boolean | null,
+    send_billing_email?: boolean | null
+  }[] | null,
+  payment_method?: {
+    type?: string | null,
+    gateway?: string | null,
+    gateway_account_id?: string | null,
+    status?: string | null,
+    reference_id?: string | null
+  } | null,
+  balances?: {
+    promotional_credits?: number | null,
+    excess_payments?: number | null,
+    refundable_credits?: number | null,
+    unbilled_charges?: number | null,
+    currency_code?: string | null,
+    business_entity_id?: string | null
+  }[] | null,
+  entity_identifiers?: {
+    id?: string | null,
+    value?: string | null,
+    scheme?: string | null,
+    standard?: string | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  relationship?: {
+    parent_id?: string | null,
+    payment_owner_id?: string | null,
+    invoice_owner_id?: string | null
+  } | null,
+  parent_account_access?: {
+    portal_edit_child_subscriptions?: string | null,
+    portal_download_child_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null,
+  child_account_access?: {
+    portal_edit_subscriptions?: string | null,
+    portal_download_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promotional_credit full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  type?: string | null,
+  amount_in_decimal?: string | null,
+  amount?: number | null,
+  currency_code?: string | null,
+  description?: string | null,
+  credit_type?: string | null,
+  reference?: string | null,
+  closing_balance?: number | null,
+  done_by?: string | null,
+  created_at?: number | null,
+  business_entity_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deduct
+
+`promotionalCredits.deduct`
+
+Deduct promotional credits. This API call can be used to deduct promotional credits for a customer. Learn more about Promotional Credits. For example, if a customer has a credit balance of $20, if you pass the amount as $5, then the customer's credit balance would become $15.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.promotionalCredits.deduct({ customer_id: 'example', description: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `customer_id` | `string` | Yes | Identifier of the customer. |
+| `amount` | `number` | No | Promotional credits amount. |
+| `amount_in_decimal` | `string` | No | Amount in decimal. |
+| `currency_code` | `string` | No | The currency code (ISO 4217 format) for promotional credit. |
+| `description` | `string` | Yes | Detailed description of this promotional credits. |
+| `credit_type` | `loyalty_credits \| referral_rewards \| general` | No | Type of promotional credits provided to customer. * general - General * referral_rewards - Referral * loyalty_credits - Loyalty Credits |
+| `reference` | `string` | No | Describes why promotional credits were provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | Represents a customer, which can be an individual or organization that subscribes to your products or services. The customer resource associates with [subscriptions](/docs/api/subscriptions/subscription-object), [card information](/docs/api/cards/card-object), and billing addresses. The customer details include their ID, name, contact information, and any [custom attributes](/docs/api/advanced-features) you'd like to associate with them. **Breaking Change**: * [**Sites**](https://www.chargebee.com/docs/2.0/sites-intro.html) **created before March 1, 2014** : [updating the card](/docs/api/cards/update-card-for-a-customer) deletes the customer's `billing_address` and `vat_number` and replaces them with values from the request. * **Sites created on or after March 1, 2014** : updating the card doesn't change the `billing_address` and `vat_number`. |
+| `promotional_credit` | `object \| null` | No | These credits can be provided to the customer for promoting the product. You can use Promotional Credits to offer referral bonuses, cash back offers and more. When a customer has promotional credits, it is automatically applied whenever a new invoice is created. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  vat_number?: string | null,
+  auto_collection?: string | null,
+  offline_payment_method?: string | null,
+  net_term_days?: number | null,
+  vat_number_validated_time?: number | null,
+  vat_number_status?: string | null,
+  allow_direct_debit?: boolean | null,
+  is_location_valid?: boolean | null,
+  created_at?: number | null,
+  created_from_ip?: string | null,
+  exemption_details?: any[] | null,
+  taxability?: string | null,
+  entity_code?: string | null,
+  exempt_number?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  locale?: string | null,
+  billing_date?: number | null,
+  billing_month?: number | null,
+  billing_date_mode?: string | null,
+  billing_day_of_week?: string | null,
+  billing_day_of_week_mode?: string | null,
+  pii_cleared?: string | null,
+  auto_close_invoices?: boolean | null,
+  channel?: string | null,
+  active_id?: string | null,
+  fraud_flag?: string | null,
+  primary_payment_source_id?: string | null,
+  backup_payment_source_id?: string | null,
+  invoice_notes?: string | null,
+  business_entity_id?: string | null,
+  preferred_currency_code?: string | null,
+  promotional_credits?: number | null,
+  unbilled_charges?: number | null,
+  refundable_credits?: number | null,
+  excess_payments?: number | null,
+  is_einvoice_enabled?: boolean | null,
+  einvoicing_method?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  registered_for_gst?: boolean | null,
+  consolidated_invoicing?: boolean | null,
+  customer_type?: string | null,
+  business_customer_without_vat_number?: boolean | null,
+  client_profile_id?: string | null,
+  use_default_hierarchy_settings?: boolean | null,
+  vat_number_prefix?: string | null,
+  entity_identifier_scheme?: string | null,
+  entity_identifier_standard?: string | null,
+  brand_id?: string | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_urls?: {
+    external_customer_id?: string | null,
+    referral_sharing_url?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    referral_campaign_id?: string | null,
+    referral_account_id?: string | null,
+    referral_external_campaign_id?: string | null,
+    referral_system?: string | null
+  }[] | null,
+  contacts?: {
+    id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    label?: string | null,
+    enabled?: boolean | null,
+    send_account_email?: boolean | null,
+    send_billing_email?: boolean | null
+  }[] | null,
+  payment_method?: {
+    type?: string | null,
+    gateway?: string | null,
+    gateway_account_id?: string | null,
+    status?: string | null,
+    reference_id?: string | null
+  } | null,
+  balances?: {
+    promotional_credits?: number | null,
+    excess_payments?: number | null,
+    refundable_credits?: number | null,
+    unbilled_charges?: number | null,
+    currency_code?: string | null,
+    business_entity_id?: string | null
+  }[] | null,
+  entity_identifiers?: {
+    id?: string | null,
+    value?: string | null,
+    scheme?: string | null,
+    standard?: string | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  relationship?: {
+    parent_id?: string | null,
+    payment_owner_id?: string | null,
+    invoice_owner_id?: string | null
+  } | null,
+  parent_account_access?: {
+    portal_edit_child_subscriptions?: string | null,
+    portal_download_child_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null,
+  child_account_access?: {
+    portal_edit_subscriptions?: string | null,
+    portal_download_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promotional_credit full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  type?: string | null,
+  amount_in_decimal?: string | null,
+  amount?: number | null,
+  currency_code?: string | null,
+  description?: string | null,
+  credit_type?: string | null,
+  reference?: string | null,
+  closing_balance?: number | null,
+  done_by?: string | null,
+  created_at?: number | null,
+  business_entity_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`promotionalCredits.get`
+
+Retrieve a promotional credit. This endpoint retrieves the promotional credit based on the promotional credit id.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.promotionalCredits.get({ accountCreditId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `accountCreditId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotional_credit` | `object \| null` | No | These credits can be provided to the customer for promoting the product. You can use Promotional Credits to offer referral bonuses, cash back offers and more. When a customer has promotional credits, it is automatically applied whenever a new invoice is created. |
+
+<AccordionGroup>
+<Accordion title="promotional_credit full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  type?: string | null,
+  amount_in_decimal?: string | null,
+  amount?: number | null,
+  currency_code?: string | null,
+  description?: string | null,
+  credit_type?: string | null,
+  reference?: string | null,
+  closing_balance?: number | null,
+  done_by?: string | null,
+  created_at?: number | null,
+  business_entity_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`promotionalCredits.list`
+
+List promotional credits. This endpoint lists the promotional credits set for a customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.promotionalCredits.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `id` | `object` | No | optional, string filter Unique reference ID provided for promotional credits. **Supported operators :** is, is_not, starts_with **Example →** *id\\[is\\] = "1bkfc8dw2o"* |
+| `created_at` | `object` | No | optional, timestamp(UTC) in seconds filter Timestamp indicating when this promotional credit resource is created. **Supported operators :** after, before, on, between **Example →** *created_at\\[on\\] = "1435054328"* |
+| `type` | `object` | No | optional, enumerated string filter Type of promotional credits. Possible values are : increment, decrement. **Supported operators :** is, is_not, in, not_in **Example →** *type\\[is\\] = "increment"* |
+| `customer_id` | `object` | No | optional, string filter Identifier of the customer. **Supported operators :** is, is_not, starts_with **Example →** *customer_id\\[is\\] = "4gkYnd21ouvW"* |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string
+}
+```
+</Accordion>
+
+<Accordion title="created_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  is?: increment | decrement,
+  is_not?: increment | decrement,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  promotional_credit?: {
+    id?: string | null,
+    customer_id?: string | null,
+    type?: string | null,
+    amount_in_decimal?: string | null,
+    amount?: number | null,
+    currency_code?: string | null,
+    description?: string | null,
+    credit_type?: string | null,
+    reference?: string | null,
+    closing_balance?: number | null,
+    done_by?: string | null,
+    created_at?: number | null,
+    business_entity_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`promotionalCredits.set`
+
+Set promotional credits. This API call can be used to set the promotional credits balance of a customer. Learn more about Promotional Credits. For example, * If a customer has a credit balance of $10 and if you would like to set the balance to $100, you could pass the amount as $100.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.promotionalCredits.set({ customer_id: 'example', description: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `customer_id` | `string` | Yes | Identifier of the customer. |
+| `amount` | `number` | No | Promotional credits amount. |
+| `amount_in_decimal` | `string` | No | Amount in decimal. |
+| `currency_code` | `string` | No | The currency code (ISO 4217 format) for promotional credit. |
+| `description` | `string` | Yes | Detailed description of this promotional credits. |
+| `credit_type` | `loyalty_credits \| referral_rewards \| general` | No | Type of promotional credits provided to customer. * general - General * referral_rewards - Referral * loyalty_credits - Loyalty Credits |
+| `reference` | `string` | No | Describes why promotional credits were provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | Represents a customer, which can be an individual or organization that subscribes to your products or services. The customer resource associates with [subscriptions](/docs/api/subscriptions/subscription-object), [card information](/docs/api/cards/card-object), and billing addresses. The customer details include their ID, name, contact information, and any [custom attributes](/docs/api/advanced-features) you'd like to associate with them. **Breaking Change**: * [**Sites**](https://www.chargebee.com/docs/2.0/sites-intro.html) **created before March 1, 2014** : [updating the card](/docs/api/cards/update-card-for-a-customer) deletes the customer's `billing_address` and `vat_number` and replaces them with values from the request. * **Sites created on or after March 1, 2014** : updating the card doesn't change the `billing_address` and `vat_number`. |
+| `promotional_credit` | `object \| null` | No | These credits can be provided to the customer for promoting the product. You can use Promotional Credits to offer referral bonuses, cash back offers and more. When a customer has promotional credits, it is automatically applied whenever a new invoice is created. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  vat_number?: string | null,
+  auto_collection?: string | null,
+  offline_payment_method?: string | null,
+  net_term_days?: number | null,
+  vat_number_validated_time?: number | null,
+  vat_number_status?: string | null,
+  allow_direct_debit?: boolean | null,
+  is_location_valid?: boolean | null,
+  created_at?: number | null,
+  created_from_ip?: string | null,
+  exemption_details?: any[] | null,
+  taxability?: string | null,
+  entity_code?: string | null,
+  exempt_number?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  locale?: string | null,
+  billing_date?: number | null,
+  billing_month?: number | null,
+  billing_date_mode?: string | null,
+  billing_day_of_week?: string | null,
+  billing_day_of_week_mode?: string | null,
+  pii_cleared?: string | null,
+  auto_close_invoices?: boolean | null,
+  channel?: string | null,
+  active_id?: string | null,
+  fraud_flag?: string | null,
+  primary_payment_source_id?: string | null,
+  backup_payment_source_id?: string | null,
+  invoice_notes?: string | null,
+  business_entity_id?: string | null,
+  preferred_currency_code?: string | null,
+  promotional_credits?: number | null,
+  unbilled_charges?: number | null,
+  refundable_credits?: number | null,
+  excess_payments?: number | null,
+  is_einvoice_enabled?: boolean | null,
+  einvoicing_method?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  registered_for_gst?: boolean | null,
+  consolidated_invoicing?: boolean | null,
+  customer_type?: string | null,
+  business_customer_without_vat_number?: boolean | null,
+  client_profile_id?: string | null,
+  use_default_hierarchy_settings?: boolean | null,
+  vat_number_prefix?: string | null,
+  entity_identifier_scheme?: string | null,
+  entity_identifier_standard?: string | null,
+  brand_id?: string | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_urls?: {
+    external_customer_id?: string | null,
+    referral_sharing_url?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    referral_campaign_id?: string | null,
+    referral_account_id?: string | null,
+    referral_external_campaign_id?: string | null,
+    referral_system?: string | null
+  }[] | null,
+  contacts?: {
+    id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    label?: string | null,
+    enabled?: boolean | null,
+    send_account_email?: boolean | null,
+    send_billing_email?: boolean | null
+  }[] | null,
+  payment_method?: {
+    type?: string | null,
+    gateway?: string | null,
+    gateway_account_id?: string | null,
+    status?: string | null,
+    reference_id?: string | null
+  } | null,
+  balances?: {
+    promotional_credits?: number | null,
+    excess_payments?: number | null,
+    refundable_credits?: number | null,
+    unbilled_charges?: number | null,
+    currency_code?: string | null,
+    business_entity_id?: string | null
+  }[] | null,
+  entity_identifiers?: {
+    id?: string | null,
+    value?: string | null,
+    scheme?: string | null,
+    standard?: string | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  relationship?: {
+    parent_id?: string | null,
+    payment_owner_id?: string | null,
+    invoice_owner_id?: string | null
+  } | null,
+  parent_account_access?: {
+    portal_edit_child_subscriptions?: string | null,
+    portal_download_child_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null,
+  child_account_access?: {
+    portal_edit_subscriptions?: string | null,
+    portal_download_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promotional_credit full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  type?: string | null,
+  amount_in_decimal?: string | null,
+  amount?: number | null,
+  currency_code?: string | null,
+  description?: string | null,
+  credit_type?: string | null,
+  reference?: string | null,
+  closing_balance?: number | null,
+  done_by?: string | null,
+  created_at?: number | null,
+  business_entity_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

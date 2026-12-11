@@ -1,0 +1,111 @@
+---
+title: "Amazon Selling Partner API: Vendor Df Sandbox"
+sidebarTitle: "Vendor Df Sandbox"
+description: "Amazon Selling Partner API reference for Vendor Df Sandbox: 2 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generateOrderScenarios
+
+`vendorDfSandbox.generateOrderScenarios`
+
+Submits a request to generate test order data for Vendor Direct Fulfillment API entities. Body: orders. Sandbox only (vendorDfSandbox API): answers only with environment sandbox; the plugin refuses it in production.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfSandbox.generateOrderScenarios({
+	orders: [{
+		sellingParty: { partyId: 'NWVEN' },
+		shipFromParty: { partyId: 'NWVEN' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[]` | No | The list of test orders requested as indicated by party identifiers. |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  sellingParty: {
+    partyId: string
+  },
+  shipFromParty: {
+    partyId: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| null` | No | A GUID (Globally Unique Identifier) assigned by Amazon to uniquely identify the transaction. |
+
+
+
+---
+
+## getOrderScenarios
+
+`vendorDfSandbox.getOrderScenarios`
+
+Returns the status of the transaction indicated by the specified transactionId. If the transaction was successful, also returns the requested test order data. Sandbox only (vendorDfSandbox API): answers only with environment sandbox; the plugin refuses it in production.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfSandbox.getOrderScenarios({ transactionId: '20190904190535-eef8cad8-418e-4ed3-ac72-789e2ee6214a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | The transaction identifier returned in the response to the generateOrderScenarios operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionStatus` | `object \| null` | No | The transaction details including the status. If the transaction was successful, also includes the requested test order data. |
+
+<AccordionGroup>
+<Accordion title="transactionStatus full type">
+
+```text
+{
+  transactionId?: string | null,
+  status?: string | null,
+  testCaseData?: {
+    scenarios?: {
+      scenarioId?: string | null,
+      orders?: {
+        orderId?: string | null
+      }[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

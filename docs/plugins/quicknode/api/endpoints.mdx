@@ -1,0 +1,2081 @@
+---
+title: "QuickNode API: Endpoints"
+sidebarTitle: "Endpoints"
+description: "QuickNode API reference for Endpoints: 44 `quicknode.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickNode API reference](/plugins/quicknode/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkAddTag
+
+`endpoints.bulkAddTag`
+
+Adds a tag (label) to several endpoints at once by id, creating the tag when it is new. Needs an admin key.
+
+**Risk:** `write`
+
+```ts
+await corsair.quicknode.api.endpoints.bulkAddTag({
+	ids: ['7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d'],
+	label: 'production',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `any[]` | Yes | An array of endpoint IDs to tag |
+| `label` | `string` | Yes | The tag label to add to the endpoints |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains the result of the bulk tag operation |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  updated_count?: number | null,
+  failed_count?: number | null,
+  results?: {
+    id?: string | null,
+    success?: boolean | null
+  }[] | null,
+  tag?: {
+    tag_id?: number | null,
+    label?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkRemoveTag
+
+`endpoints.bulkRemoveTag`
+
+Removes a tag (tag_id) from several endpoints at once by id. Needs an admin key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.endpoints.bulkRemoveTag({
+	ids: ['7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d'],
+	tag_id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `any[]` | Yes | An array of endpoint IDs to remove the tag from |
+| `tag_id` | `number` | Yes | The ID of the tag to remove from the endpoints |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains the result of the bulk tag removal |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  updated_count?: number | null,
+  failed_count?: number | null,
+  results?: {
+    id?: string | null,
+    success?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkSetStatus
+
+`endpoints.bulkSetStatus`
+
+Pauses (paused) or unpauses (active) several endpoints at once by id. A paused endpoint refuses every request; unpausing opens them to their tokens again, so this is rated destructive. Needs an admin key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.bulkSetStatus({
+	ids: ['7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d'],
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `any[]` | Yes | An array of endpoint IDs to update |
+| `status` | `active \| paused` | Yes | The status to apply. Accepted values: active, paused |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains the result of the bulk status update |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  updated_count?: number | null,
+  failed_count?: number | null,
+  results?: {
+    id?: string | null,
+    success?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`endpoints.create`
+
+Creates an endpoint for a chain and network (from chains.list). The answer holds its URLs, which carry its auth token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.create({ chain: 'ethereum', network: 'ethereum-mainnet' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain` | `string` | Yes | The chain name for which the endpoint is to be created |
+| `network` | `string` | Yes | The chain network for which the endpoint is to be created |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | Contains error information, if any |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  chain?: string | null,
+  network?: string | null,
+  http_url?: string | null,
+  wss_url?: string | null,
+  security?: {
+    options?: {
+      tokens?: boolean | null,
+      jwts?: boolean | null,
+      domainMasks?: boolean | null,
+      ips?: boolean | null,
+      hosts?: boolean | null,
+      referrers?: boolean | null,
+      validHosts?: boolean | null,
+      requestFilters?: boolean | null,
+      debugAuthErrors?: boolean | null,
+      enforceChainNetwork?: boolean | null,
+      ipCustomHeader?: boolean | null,
+      hsts?: boolean | null,
+      cors?: boolean | null
+    } | null,
+    jwts?: {
+      id?: string | null,
+      public_key?: string | null,
+      kid?: string | null,
+      name?: string | null
+    }[] | null,
+    tokens?: {
+      id?: string | null,
+      token?: string | null
+    }[] | null,
+    referrers?: {
+      id?: string | null,
+      referrer?: string | null
+    }[] | null,
+    domainMasks?: {
+      id?: string | null,
+      domain?: string | null
+    }[] | null,
+    ips?: {
+      id?: string | null,
+      ip?: string | null
+    }[] | null
+  } | null,
+  rate_limits?: {
+    rate_limit_by_ip?: boolean | null,
+    account?: number | null,
+    rps?: number | null,
+    rpm?: number | null,
+    rpd?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`endpoints.delete`
+
+Deletes an endpoint. Its URLs stop working at once, so every app that calls them fails.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.endpoints.delete({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint that you want to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | Indicates whether the endpoint was deleted |
+
+
+
+---
+
+## deleteIpHeader
+
+`endpoints.deleteIpHeader`
+
+Removes an endpoint's client IP header, so it uses the connection's IP again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.endpoints.deleteIpHeader({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean \| null` | No | Returns true when the IP custom header is successfully deleted |
+| `error` | `string \| null` | No | Contains error details if the request failed; null if successful |
+
+
+
+---
+
+## disableMultichain
+
+`endpoints.disableMultichain`
+
+Turns off multichain for an endpoint: it serves only its own network again, and the other networks' URLs stop working.
+
+**Risk:** `write`
+
+```ts
+await corsair.quicknode.api.endpoints.disableMultichain({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean \| null` | No | Returns true when multichain is successfully disabled |
+| `error` | `string \| null` | No | Contains error details if the request failed; null if successful |
+
+
+
+---
+
+## enableMultichain
+
+`endpoints.enableMultichain`
+
+Turns on multichain for an endpoint, so one endpoint serves every network its chain family supports (endpoints.getUrls then lists a URL per network). Its token then works on all of them, so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.enableMultichain({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean \| null` | No | Returns true when multichain is successfully enabled |
+| `error` | `string \| null` | No | Contains error details if the request failed; null if successful |
+
+
+
+---
+
+## get
+
+`endpoints.get`
+
+Returns an endpoint: label, chain, network, status, tags, security settings, rate limits and its HTTP and WebSocket URLs, which carry its auth token (so this read is rated destructive).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.get({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `tags` | `object[] \| null` | No | An array of tags associated with the endpoint |
+| `is_multichain` | `boolean \| null` | No | Whether the endpoint is a multichain endpoint |
+| `error` | `string \| null` | No | Contains error information, if any |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  chain?: string | null,
+  network?: string | null,
+  http_url?: string | null,
+  wss_url?: string | null,
+  security?: {
+    options?: {
+      tokens?: boolean | null,
+      jwts?: boolean | null,
+      domainMasks?: boolean | null,
+      ips?: boolean | null,
+      hosts?: boolean | null,
+      referrers?: boolean | null,
+      validHosts?: boolean | null,
+      requestFilters?: boolean | null,
+      debugAuthErrors?: boolean | null,
+      enforceChainNetwork?: boolean | null,
+      ipCustomHeader?: boolean | null,
+      hsts?: boolean | null,
+      cors?: boolean | null
+    } | null,
+    jwts?: {
+      id?: string | null,
+      public_key?: string | null,
+      kid?: string | null,
+      name?: string | null
+    }[] | null,
+    tokens?: {
+      id?: string | null,
+      token?: string | null
+    }[] | null,
+    referrers?: {
+      id?: string | null,
+      referrer?: string | null
+    }[] | null,
+    domainMasks?: {
+      id?: string | null,
+      domain?: string | null
+    }[] | null,
+    ips?: {
+      id?: string | null,
+      ip?: string | null
+    }[] | null
+  } | null,
+  status?: string | null,
+  rate_limits?: {
+    rate_limit_by_ip?: boolean | null,
+    account?: number | null,
+    rps?: number | null,
+    rpm?: number | null,
+    rpd?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: number | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getErrorSummary
+
+`endpoints.getErrorSummary`
+
+Returns an endpoint's RPC and HTTP error counts for a time range; kind narrows to rpc or http, group_by[]=method splits RPC errors by method. Give from and to (ISO 8601), or last (such as 1h or 7d) instead. Pages with limit and cursor (next_cursor from the answer, with the same filters).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.endpoints.getErrorSummary({ id: '123456', last: '1h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Numeric Admin API endpoint ID returned by GET /v0/endpoints. Do not use an endpoint UUID from a transaction record. |
+| `from` | `string` | No | ISO 8601 start time. Required together with to when last is omitted. |
+| `to` | `string` | No | ISO 8601 end time. Required together with from when last is omitted. |
+| `last` | `string` | No | Relative time window instead of from and to; for example, 1h for the last hour. |
+| `group_by[]` | `any[]` | No | Repeat this query parameter for grouping dimensions: method. Method grouping requires kind=rpc. |
+| `kind` | `string` | No | Filter errors to rpc or http. Omit to include both. Use rpc when grouping by method. |
+| `limit` | `number` | No | Positive maximum number of results per page; for example, 2. |
+| `cursor` | `string` | No | Opaque next_cursor from the previous response. Keep the same time range, filters, grouping, and limit when requesting subsequent pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data. Null when the request fails. |
+| `error` | `string \| null \| null` | No | Error message on failure; null on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  totals?: {
+    rpc_errors?: number | null,
+    http_errors?: number | null
+  } | null,
+  next_cursor?: string | null,
+  breakdown?: {
+    method?: string | null,
+    kind?: string | null,
+    count?: number | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogDetails
+
+`endpoints.getLogDetails`
+
+Returns the request and response bodies (each cut at 2 KB) of one logged call to an endpoint, by request_id from endpoints.listLogs. The logged request can carry the endpoint's token, so this read is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.getLogDetails({ id: '123456', request_id: '8b5d2f6e-3c1a-4e87-b9d0-4a7f6c2e1b58' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the endpoint. You can find this ID in the URL when viewing an endpoint in the Quicknode dashboard (e.g., https://dashboard.quicknode.com/endpoints/12345 — here, '12345' is the endpoint ID) |
+| `request_id` | `string` | Yes | The UUID of the log entry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains detailed information about a specific log entry, including the raw request that was sent and the response that was received. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  request?: string | null,
+  response?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`endpoints.getMetrics`
+
+Returns one metric of an endpoint over a period (hour, day, week or month): method calls, response statuses, response times (with percentile), metered data or credits over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.endpoints.getMetrics({ id: '123456', period: 'hour', metric: 'method_calls_over_time' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `period` | `hour \| day \| week \| month` | Yes | Specifies the time period for which the data is to be retrieved. Valid values includes - hour, day, week or month |
+| `metric` | `method_calls_over_time \| response_status_over_time \| method_call_breakdown \| response_status_breakdown \| method_response_time_max` | Yes | Specifies the type of metric to retrieve. Valid values includes - method_calls_over_time, response_status_over_time, method_call_breakdown, response_status_breakdown or method_response_time_max |
+| `percentile` | `number` | No | Required when metric is method_response_time_max. Selects the response time percentile to return. For example, 95 returns the response time at or below which 95% of observed RPC responses completed. Accepted values: integers from 1 to 100, such as 50, 95, or 99 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of data |
+| `error` | `string \| null` | No | A string containing an error message if the request to fetch the metric fails |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: any[] | null,
+  tag?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUrls
+
+`endpoints.getUrls`
+
+Returns an endpoint's HTTP and WebSocket URLs (and, for a multichain endpoint, the URL of every network). The URLs carry the endpoint's auth token, so this read is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.getUrls({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | Contains error information, if any |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  http_url?: string | null,
+  wss_url?: string | null,
+  multichain_urls?: Record<string, {
+    http_url?: string | null,
+    wss_url?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`endpoints.list`
+
+Lists the account's endpoints (RPC nodes): id, label, chain, network, status, tags and their HTTP and WebSocket URLs. The URLs carry the endpoint's auth token, so this read is rated destructive. search, networks, statuses, labels, tag_ids and tag_labels filter; pages with limit and offset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Specifies the maximum number of endpoints to retrieve in the response. The default value is set to 20 |
+| `offset` | `number` | No | Specifies the number of endpoints to skip before starting to retrieve the list |
+| `search` | `string` | No | Search endpoints by subdomain or label |
+| `sort_by` | `string` | No | Sort field. Accepted values: name, status, network, label, tags, usage, created_at. Default value: created_at |
+| `sort_direction` | `string` | No | Sort direction. Accepted values: asc, desc. Default value: ASC |
+| `networks` | `any[]` | No | Filter by network name(s) |
+| `statuses` | `any[]` | No | Filter by endpoint status. Accepted values: active, paused |
+| `labels` | `any[]` | No | Filter by endpoint label(s) |
+| `dedicated` | `boolean` | No | Filter for dedicated endpoints only |
+| `is_flat_rate` | `boolean` | No | Filter for flat rate endpoints only |
+| `tag_ids` | `number \| number[]` | No | Filter endpoints by tag IDs. Can be a single integer or an array of integers. Optional. Cannot be used together with tag_labels |
+| `tag_labels` | `string \| any[]` | No | Filter endpoints by tag labels. Can be a single string or an array of strings. Optional. Cannot be used together with tag_ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of data which contains the following fields: |
+| `pagination` | `object \| null` | No | Pagination details for the response |
+| `error` | `string \| null` | No | An error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  label?: string | null,
+  status?: string | null,
+  chain?: string | null,
+  network?: string | null,
+  is_dedicated?: boolean | null,
+  is_flat_rate?: boolean | null,
+  is_multichain?: boolean | null,
+  http_url?: string | null,
+  wss_url?: string | null,
+  tags?: {
+    tag_id?: number | null,
+    label?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`endpoints.listLogs`
+
+Lists an endpoint's request logs between from and to (ISO 8601): time, RPC method, network, HTTP method, status, error code, request id and request URL; include_details adds error details. The request URL can carry the endpoint's token, so this read is rated destructive. Pages with limit (up to 100) and next_at.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.listLogs({ id: '123456', from: '2026-12-01T00:00:00Z', to: '2026-12-08T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the endpoint. You can find this ID in the URL when viewing an endpoint in the Quicknode dashboard (e.g., https://dashboard.quicknode.com/endpoints/12345 — here, '12345' is the endpoint ID) |
+| `from` | `string` | Yes | The start timestamp encoded in ISO8601 format |
+| `to` | `string` | Yes | The end timestamp encoded in ISO8601 format |
+| `limit` | `number` | No | Number of logs (1-100, default: 20) |
+| `include_details` | `boolean` | No | Includes request/response details. The default value is set to be false |
+| `next_at` | `string` | No | Pagination token from previous response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of log entries which contains the following fields: |
+| `next_at` | `string \| null` | No | A cursor string used for pagination to fetch the next set of logs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  timestamp?: string | null,
+  method?: string | null,
+  network?: string | null,
+  http_method?: string | null,
+  status?: number | null,
+  error_code?: number | null,
+  request_id?: string | null,
+  url?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## methodRateLimits.create
+
+`endpoints.methodRateLimits.create`
+
+Limits how often some RPC methods can be called on an endpoint: methods, interval (second, minute or hour) and rate; limit_by_ip counts per client IP.
+
+**Risk:** `write`
+
+```ts
+await corsair.quicknode.api.endpoints.methodRateLimits.create({
+	id: '123456',
+	interval: 'minute',
+	methods: ['eth_getLogs'],
+	rate: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `interval` | `string` | Yes | Specifies the time interval for the rate limit; valid values include second, minute or hour |
+| `methods` | `any[]` | Yes | An array of method names to which the rate limiter applies |
+| `rate` | `number` | Yes | Specifies the maximum number of requests allowed for the specified methods within the defined interval |
+| `limit_by_ip` | `boolean` | No | Set to true to apply the rate separately to each client IP. Set to false or omit this field to apply the rate to the endpoint as a whole (the existing behavior). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  interval?: string | null,
+  methods?: any[] | null,
+  limit_by_ip?: boolean | null,
+  rate?: number | null,
+  status?: string | null,
+  created?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## methodRateLimits.delete
+
+`endpoints.methodRateLimits.delete`
+
+Deletes a per-method rate limit from an endpoint.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.endpoints.methodRateLimits.delete({ id: '123456', method_rate_limit_id: '3f9b6d21-c8e4-4a17-9b5d-2e7a0c6f4b81' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `method_rate_limit_id` | `string` | Yes | The unique identifier for the rate limiter |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string \| null` | No | A message indicating the result of the operation |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+
+
+---
+
+## methodRateLimits.list
+
+`endpoints.methodRateLimits.list`
+
+Lists an endpoint's per-method rate limits: methods, interval (second, minute or hour), rate, status and whether each counts per client IP.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.endpoints.methodRateLimits.list({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rate_limiters?: {
+    id?: string | null,
+    interval?: string | null,
+    methods?: any[] | null,
+    limit_by_ip?: boolean | null,
+    rate?: number | null,
+    status?: string | null,
+    created?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## methodRateLimits.update
+
+`endpoints.methodRateLimits.update`
+
+Changes a per-method rate limit (status, methods, rate, limit_by_ip); fields left out keep their value.
+
+**Risk:** `write`
+
+```ts
+await corsair.quicknode.api.endpoints.methodRateLimits.update({ id: '123456', method_rate_limit_id: '3f9b6d21-c8e4-4a17-9b5d-2e7a0c6f4b81', rate: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `method_rate_limit_id` | `string` | Yes | The unique identifier for the rate limiter |
+| `status` | `enabled \| disabled` | No | The current status of the rate limiter; valid values include enabled or disabled |
+| `methods` | `any[]` | No | An array of method names to which the rate limiter applies |
+| `rate` | `number` | No | Specifies the maximum number of requests allowed for the specified methods within the defined interval |
+| `limit_by_ip` | `boolean` | No | Set to true to apply the rate separately to each client IP, or false to apply it to the endpoint as a whole. Omit this field to keep the current setting. This can be the only field in the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  interval?: string | null,
+  methods?: any[] | null,
+  limit_by_ip?: boolean | null,
+  rate?: number | null,
+  status?: string | null,
+  created?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rateLimits.delete
+
+`endpoints.rateLimits.delete`
+
+Removes a rate limit you set on an endpoint (by its id from endpoints.rateLimits.get), so the plan default applies again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.endpoints.rateLimits.delete({ id: '123456', override_id: 'c2d8e5f1-6a3b-4c90-87d4-f1e9b2a6c375' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `override_id` | `string` | Yes | The unique identifier for the user-set endpoint rate limit override |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the result of the operation |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rateLimits.get
+
+`endpoints.rateLimits.get`
+
+Returns an endpoint's rate limits (requests per second, minute and day) with the source of each: the plan default or a limit you set.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.endpoints.rateLimits.get({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the endpoint rate limit configuration |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rate_limits?: {
+    bucket?: string | null,
+    rate_limit?: number | null,
+    source?: string | null,
+    id?: string | null
+  }[] | null,
+  limit_by_ip?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rateLimits.update
+
+`endpoints.rateLimits.update`
+
+Sets an endpoint's rate limits (rate_limits: rps, rpm, rpd); limits left out stay as they are. limit_by_ip applies them to each client IP.
+
+**Risk:** `write`
+
+```ts
+await corsair.quicknode.api.endpoints.rateLimits.update({
+	id: '123456',
+	rate_limits: { rps: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `rate_limits` | `object` | No | Contains the rate limit configurations that you want to update. Required unless limit_by_ip is present |
+| `limit_by_ip` | `boolean` | No | Set to true to apply the endpoint rate limits to each client IP address, or false to apply them to the endpoint as a whole. Omit to keep the current setting |
+
+<AccordionGroup>
+<Accordion title="rate_limits full type">
+
+```text
+{
+  rps?: number,
+  rpd?: number,
+  rpm?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  limits?: {
+    rps?: number | null,
+    rpd?: number | null,
+    rpm?: number | null
+  } | null,
+  limit_by_ip?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## security.createDomainMask
+
+`endpoints.security.createDomainMask`
+
+Adds a domain mask: your own domain (domain_mask) that serves the endpoint in place of its QuickNode URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.security.createDomainMask({ id: '123456', domain_mask: 'rpc.acme.dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `domain_mask` | `string` | Yes | The domain mask that you will use to mask your endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  domain_mask?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## security.createIp
+
+`endpoints.security.createIp`
+
+Adds an IP address to an endpoint's allow-list. With the list on, other IPs are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.security.createIp({ id: '123456', ip: '203.0.113.10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `ip` | `string` | Yes | The specific IP address that is allowed to access the API endpoint. Only requests originating from this IP address will be permitted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  ip?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## security.createJwt
+
+`endpoints.security.createJwt`
+
+Adds a JWT public key (public_key, kid, name) to an endpoint: requests signed with the matching private key are let in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.security.createJwt({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `public_key` | `string` | No | The public key used to verify the JWT token |
+| `kid` | `string` | No | The key identifier (KID) associated with the public key |
+| `name` | `string` | No | A human-readable name for the JWT configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  public_key?: string | null,
+  kid?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## security.createReferrer
+
+`endpoints.security.createReferrer`
+
+Adds a referrer (a site's domain) to an endpoint's allow-list. With the list on, browser requests from other sites are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.security.createReferrer({ id: '123456', referrer: 'https://app.acme.dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `referrer` | `string` | Yes | The URL or domain that is allowed to access the specific API endpoint. Only requests coming from this referrer will be permitted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  referrer?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## security.createRequestFilter
+
+`endpoints.security.createRequestFilter`
+
+Adds a method filter: only the listed RPC methods (method) can be called on the endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.security.createRequestFilter({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the endpoint |
+| `method` | `any[]` | No | An array of method names to whitelist |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains the created request filter details |
+| `error` | `string \| null` | No | Contains error details if the request failed; null if successful |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## security.createToken
+
+`endpoints.security.createToken`
+
+Creates a new auth token for an endpoint and returns it with a URL that carries it; the token is a credential, so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.security.createToken({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## security.deleteDomainMask
+
+`endpoints.security.deleteDomainMask`
+
+Removes a domain mask from an endpoint; requests through that domain stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.endpoints.security.deleteDomainMask({ id: '123456', domain_mask_id: '5b2e8c41-7d3f-4a96-b1e0-9c4d6f2a8e17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `domain_mask_id` | `string` | Yes | The specific domain mask ID that needs to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean \| null` | No | Represent successfully deleted the existing endpoint domain mask |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+
+
+---
+
+## security.deleteIp
+
+`endpoints.security.deleteIp`
+
+Removes an IP address from an endpoint's allow-list; calls from it are refused while the list is on.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.endpoints.security.deleteIp({ id: '123456', ip_id: '0e6f3a92-48c1-4d7b-a25e-1b9c7d4f8a63' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `ip_id` | `string` | Yes | The unique identifier of the endpoint IP entry that needs to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean \| null` | No | Represent successfully deleted the existing endpoint IP |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+
+
+---
+
+## security.deleteJwt
+
+`endpoints.security.deleteJwt`
+
+Removes a JWT public key from an endpoint; requests signed with its private key are refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.endpoints.security.deleteJwt({ id: '123456', jwt_id: 'a4c71e2b-9f3d-4b68-8e05-6d2f1c9b7a34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `jwt_id` | `string` | Yes | A unique identifier for the JWT which needs to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean \| null` | No | Represent successfully deleted the existing endpoint jwt |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+
+
+---
+
+## security.deleteReferrer
+
+`endpoints.security.deleteReferrer`
+
+Removes a referrer from an endpoint's allow-list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.endpoints.security.deleteReferrer({ id: '123456', referrer_id: '9e1a4c7d-2b6f-4083-a5d9-7c3e8f1b6a52' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `referrer_id` | `string` | Yes | The referrer_id which needs to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean \| null` | No | Represent successfully deleted the existing endpoint referrer |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+
+
+---
+
+## security.deleteRequestFilter
+
+`endpoints.security.deleteRequestFilter`
+
+Deletes a method filter from an endpoint.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.endpoints.security.deleteRequestFilter({ id: '123456', request_filter_id: 'd6b3f8a2-1e7c-4d59-9a04-5f2c8e7b1d96' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the endpoint |
+| `request_filter_id` | `string` | Yes | The unique identifier of the request filter to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | QuickNode accepted the call; it answered with no body. |
+
+
+
+---
+
+## security.deleteToken
+
+`endpoints.security.deleteToken`
+
+Deletes an endpoint auth token. Apps that call the endpoint with it are refused from then on.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.endpoints.security.deleteToken({ id: '123456', token_id: '9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7e6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `token_id` | `string` | Yes | The specific token id that needs to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean \| null` | No | Represent successfully deleted the existing endpoint token |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+
+
+---
+
+## security.get
+
+`endpoints.security.get`
+
+Returns an endpoint's whole security state: its auth tokens, JWT keys, allowed IPs, referrers, domain masks, method filters and options. The tokens are credentials, so this read is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.security.get({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains the security state of the endpoint |
+| `error` | `string \| null` | No | Contains error details if the request failed; null if successful |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  options?: {
+    tokens?: boolean | null,
+    referrers?: boolean | null,
+    jwts?: boolean | null,
+    ips?: boolean | null,
+    domainMasks?: boolean | null,
+    hsts?: boolean | null,
+    cors?: boolean | null,
+    responseLogging?: boolean | null,
+    requestFilters?: boolean | null,
+    ipCustomHeader?: {
+      value?: string | null
+    } | null
+  } | null,
+  tokens?: {
+    id?: string | null,
+    token?: string | null
+  }[] | null,
+  jwts?: any[] | null,
+  referrers?: any[] | null,
+  domain_masks?: any[] | null,
+  ips?: any[] | null,
+  request_filters?: {
+    id?: string | null,
+    method?: any[] | null,
+    params?: {
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## security.getOptions
+
+`endpoints.security.getOptions`
+
+Returns which security features are on for an endpoint (tokens, JWT, IP and referrer allow-lists, domain masks, method filters, CORS, HSTS and others).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.endpoints.security.getOptions({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  option?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## security.replaceRequestFilter
+
+`endpoints.security.replaceRequestFilter`
+
+Replaces the RPC methods a method filter allows on an endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.security.replaceRequestFilter({ id: '123456', request_filter_id: 'd6b3f8a2-1e7c-4d59-9a04-5f2c8e7b1d96' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the endpoint |
+| `request_filter_id` | `string` | Yes | The unique identifier of the request filter to update |
+| `method` | `any[]` | No | An array of method names to whitelist |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | QuickNode accepted the call; it answered with no body. |
+
+
+
+---
+
+## security.updateOptions
+
+`endpoints.security.updateOptions`
+
+Turns an endpoint's security features on or off (options: tokens, jwts, ips, referrers, domainMasks, cors, hsts). Turning one on can block every client that does not meet it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.security.updateOptions({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `options` | `object` | No | The options object which contains the following fields: |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  tokens?: string,
+  referrers?: string,
+  jwts?: string,
+  ips?: string,
+  domainMasks?: string,
+  hsts?: string,
+  cors?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  option?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setIpHeader
+
+`endpoints.setIpHeader`
+
+Sets the header (header_name) an endpoint reads the client IP from, for IP allow-lists and per-IP rate limits behind a proxy. The IP allow-list then trusts that header, so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.setIpHeader({ id: '123456', header_name: 'CF-Connecting-IP' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the endpoint |
+| `header_name` | `string` | Yes | The name of the IP custom header |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains the updated IP custom header details |
+| `error` | `string \| null` | No | Contains error details if the request failed; null if successful |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  header_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`endpoints.setStatus`
+
+Pauses (paused) or unpauses (active) an endpoint. A paused endpoint refuses every request; unpausing opens it to its tokens again, so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.endpoints.setStatus({ id: '123456', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the endpoint to be updated |
+| `status` | `active \| paused` | Yes | The new status to apply to the endpoint. Accepted values are 'active' and 'paused' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string \| null` | No | The updated status of the endpoint (either 'active' or 'paused') |
+| `error` | `string \| null` | No | Contains error details if the request failed; null if successful |
+
+
+
+---
+
+## tags.create
+
+`endpoints.tags.create`
+
+Adds a tag (label) to an endpoint, creating the account tag when it is new.
+
+**Risk:** `write`
+
+```ts
+await corsair.quicknode.api.endpoints.tags.create({ id: '123456', label: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `label` | `string` | Yes | The label/name for the new tag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | Contains error information, if any |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tags?: {
+    id?: number | null,
+    tag_id?: number | null,
+    account_id?: number | null,
+    label?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    endpoint_id?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tags.delete
+
+`endpoints.tags.delete`
+
+Removes a tag from an endpoint. The account tag stays (tags.delete deletes it).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.endpoints.tags.delete({ id: '123456', tag_id: '2342' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the endpoint |
+| `tag_id` | `string` | Yes | The unique identifier of the tag to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains the result of the tag deletion |
+| `error` | `string \| null` | No | Contains error details if the request failed; null if successful |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tags.list
+
+`endpoints.tags.list`
+
+Lists the tags on an endpoint: tag id and label.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.endpoints.tags.list({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | Contains error information, if any |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tags?: {
+    id?: number | null,
+    tag_id?: number | null,
+    account_id?: number | null,
+    label?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    endpoint_id?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`endpoints.update`
+
+Renames an endpoint (label).
+
+**Risk:** `write`
+
+```ts
+await corsair.quicknode.api.endpoints.update({ id: '123456', label: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier for the specific endpoint |
+| `label` | `string` | Yes | A descriptive label for the endpoint which you need to update to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean \| null` | No | Indicates whether the updation is done or not |
+| `error` | `string \| null` | No | Contains error information, if any |
+
+
+
+---
+

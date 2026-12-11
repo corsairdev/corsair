@@ -1,0 +1,281 @@
+---
+title: "SurveyMonkey API: Contact Lists"
+sidebarTitle: "Contact Lists"
+description: "SurveyMonkey API reference for Contact Lists: 7 `surveymonkey.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SurveyMonkey API reference](/plugins/surveymonkey/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`contactLists.copy`
+
+Copy a contact list, optionally under a new name
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.contactLists.copy({ contact_list_id: '1234', name: 'Newsletter copy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+
+Answers the new list. `name` defaults to a copy of the original name.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`contactLists.create`
+
+Create an empty contact list
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.contactLists.create({ name: 'Newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+Answers the created list. A list starts empty; contacts are on the account and adding them is a separate resource.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`contactLists.delete`
+
+Delete a contact list. The contacts on it stay on the account
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.surveymonkey.api.contactLists.delete({ contact_list_id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string` | Yes | — |
+
+Answers 200 with an empty body and reports `{ contact_list_id, deleted: true }`. The contacts on it stay on the account.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`contactLists.get`
+
+Read one contact list
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.contactLists.get({ contact_list_id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string` | Yes | — |
+
+Answers one contact list.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contactLists.list`
+
+List the contact lists on the account
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.contactLists.list({ per_page: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+Answers `{ data }` of contact lists on the account, 50 a page by default.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  href?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`contactLists.merge`
+
+Copy every contact from list_id into this list. list_id keeps its contacts
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.contactLists.merge({ contact_list_id: '1234', list_id: '5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string` | Yes | — |
+| `list_id` | `string` | Yes | — |
+
+Copies every contact from `list_id` into the list in the URL (`contact_list_id`) and answers that list, `{ id, name, href }`. The plugin adds `source_list_id` and `target_list_id`. `list_id` keeps its contacts.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `source_list_id` | `string` | Yes | — |
+| `target_list_id` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`contactLists.update`
+
+Rename a contact list
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.contactLists.update({ contact_list_id: '1234', name: 'Newsletter 2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+Sends PATCH with `name`, which renames the list.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+

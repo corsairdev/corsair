@@ -1,0 +1,366 @@
+---
+title: "Gitea API: Branches"
+sidebarTitle: "Branches"
+description: "Gitea API reference for Branches: 6 `gitea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gitea API reference](/plugins/gitea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`branches.create`
+
+Create a branch
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.branches.create({
+	owner: 'ada',
+	repo: 'website',
+	new_branch_name: 'feature/login',
+	old_ref_name: 'main',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `new_branch_name` | `string` | Yes | Name of the branch to create |
+| `old_branch_name` | `string` | No | Name of the old branch to create from |
+| `old_ref_name` | `string` | No | Name of the old branch/tag/commit to create from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit` | `object \| null` | No | PayloadCommit represents a commit |
+| `effective_branch_protection_name` | `string \| null` | No | EffectiveBranchProtectionName is the name of the effective branch protection rule |
+| `enable_status_check` | `boolean \| null` | No | EnableStatusCheck indicates if status checks are enabled |
+| `name` | `string \| null` | No | Name is the branch name |
+| `protected` | `boolean \| null` | No | Protected indicates if the branch is protected |
+| `required_approvals` | `number \| null` | No | RequiredApprovals is the number of required approvals for pull requests |
+| `status_check_contexts` | `string[] \| null` | No | StatusCheckContexts contains the list of required status check contexts |
+| `user_can_merge` | `boolean \| null` | No | UserCanMerge indicates if the current user can merge to this branch |
+| `user_can_push` | `boolean \| null` | No | UserCanPush indicates if the current user can push to this branch |
+
+<AccordionGroup>
+<Accordion title="commit full type">
+
+```text
+{
+  added?: string[] | null,
+  author?: {
+    email?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  committer?: {
+    email?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  id?: string | null,
+  message?: string | null,
+  modified?: string[] | null,
+  removed?: string[] | null,
+  timestamp?: string | null,
+  url?: string | null,
+  verification?: {
+    payload?: string | null,
+    reason?: string | null,
+    signature?: string | null,
+    signer?: {
+      email?: string | null,
+      name?: string | null,
+      username?: string | null
+    } | null,
+    verified?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`branches.delete`
+
+Delete a specific branch from a repository
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.branches.delete({ owner: 'ada', repo: 'website', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `branch` | `string` | Yes | branch to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`branches.get`
+
+Retrieve a specific branch from a repository, including its effective branch protection
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.branches.get({ owner: 'ada', repo: 'website', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `branch` | `string` | Yes | branch to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit` | `object \| null` | No | PayloadCommit represents a commit |
+| `effective_branch_protection_name` | `string \| null` | No | EffectiveBranchProtectionName is the name of the effective branch protection rule |
+| `enable_status_check` | `boolean \| null` | No | EnableStatusCheck indicates if status checks are enabled |
+| `name` | `string \| null` | No | Name is the branch name |
+| `protected` | `boolean \| null` | No | Protected indicates if the branch is protected |
+| `required_approvals` | `number \| null` | No | RequiredApprovals is the number of required approvals for pull requests |
+| `status_check_contexts` | `string[] \| null` | No | StatusCheckContexts contains the list of required status check contexts |
+| `user_can_merge` | `boolean \| null` | No | UserCanMerge indicates if the current user can merge to this branch |
+| `user_can_push` | `boolean \| null` | No | UserCanPush indicates if the current user can push to this branch |
+
+<AccordionGroup>
+<Accordion title="commit full type">
+
+```text
+{
+  added?: string[] | null,
+  author?: {
+    email?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  committer?: {
+    email?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  id?: string | null,
+  message?: string | null,
+  modified?: string[] | null,
+  removed?: string[] | null,
+  timestamp?: string | null,
+  url?: string | null,
+  verification?: {
+    payload?: string | null,
+    reason?: string | null,
+    signature?: string | null,
+    signer?: {
+      email?: string | null,
+      name?: string | null,
+      username?: string | null
+    } | null,
+    verified?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`branches.list`
+
+List a repository's branches with their latest commit and protection status, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.branches.list({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+| `q` | `string` | No | branch name substring to filter by |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  commit?: {
+    added?: string[] | null,
+    author?: {
+      email?: string | null,
+      name?: string | null,
+      username?: string | null
+    } | null,
+    committer?: {
+      email?: string | null,
+      name?: string | null,
+      username?: string | null
+    } | null,
+    id?: string | null,
+    message?: string | null,
+    modified?: string[] | null,
+    removed?: string[] | null,
+    timestamp?: string | null,
+    url?: string | null,
+    verification?: {
+      payload?: string | null,
+      reason?: string | null,
+      signature?: string | null,
+      signer?: {
+        email?: string | null,
+        name?: string | null,
+        username?: string | null
+      } | null,
+      verified?: boolean | null
+    } | null
+  } | null,
+  effective_branch_protection_name?: string | null,
+  enable_status_check?: boolean | null,
+  name?: string | null,
+  protected?: boolean | null,
+  required_approvals?: number | null,
+  status_check_contexts?: string[] | null,
+  user_can_merge?: boolean | null,
+  user_can_push?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`branches.rename`
+
+Rename a branch
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.branches.rename({
+	owner: 'ada',
+	repo: 'website',
+	branch: 'main',
+	name: 'website',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `branch` | `string` | Yes | name of the branch |
+| `name` | `string` | Yes | New branch name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## setCommit
+
+`branches.setCommit`
+
+Point a branch at another commit; when the new commit is not a descendant this rewrites the branch's history like a force-push
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.branches.setCommit({
+	owner: 'ada',
+	repo: 'website',
+	branch: 'main',
+	new_commit_id: '6e4269bf64d3ce786c4ca996916a43555eeddba4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `branch` | `string` | Yes | name of the branch |
+| `force` | `boolean` | No | Force update even if the change is not a fast-forward |
+| `new_commit_id` | `string` | Yes | New commit SHA (or any ref) the branch should point to |
+| `old_commit_id` | `string` | No | Expected old commit SHA of the branch; if provided it must match the current tip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+

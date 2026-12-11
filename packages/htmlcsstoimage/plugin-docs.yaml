@@ -1,0 +1,147 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from HtmlCssToImage's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: HTML/CSS to Image
+domain: htmlcsstoimage.com
+category: design
+description: "Render images, PDFs and recordings from HTML or URLs, and manage templates, assets and webhooks."
+recommendedAuth: api_key
+overviewNote: |
+  Supply the dashboard API ID and key as apiId:apiKey (or base64 of that pair). Reveal each webhook signing secret in the dashboard, then store the tenant’s signing secrets separated by spaces.
+
+  HTML/CSS to Image generates images, PDFs and recordings using image credits. This plugin caps each bulk render at ten items. Generated media follows the provider’s default URL access and retention settings. For self-hosted webhook routing, store both webhook_signature and a unique webhook_route_id for the connected account. Set the webhook query parameter corsair_webhook_id to that routing ID.
+examples:
+  read:
+    path: usage.get
+    title: Read account usage history
+    args: {}
+  write:
+    path: images.create
+    title: Render an image from HTML
+    args: {"html": "<div class=\"box\">Hello, world!</div>", "css": ".box { color: red; }"}
+apiNotes:
+  recordings.create: The actions array takes the documented recording action types and allows up to sixteen nested branch levels. See https://docs.htmlcsstoimage.com/parameters/actions/ for details.
+  recordings.createBatch: Each requested recording can use the shared default actions or supply its own action array. See https://docs.htmlcsstoimage.com/parameters/actions/ for the supported action types.
+apiExamples:
+  apiKeys.delete:
+    args: {"id": "example_key_id"}
+  apiKeys.get:
+    args: {"id": "example_key_id"}
+  apiKeys.list:
+    args: {}
+  apiKeys.update:
+    args: {"name": "Production renderer", "description": "Image generation for the website", "disabled": false, "all_future_permissions": false, "permissions": ["images:create", "images:store", "usage:read"], "id": "example_key_id"}
+  assets.delete:
+    args: {"id": "YOUR_ASSET_ID"}
+  assets.get:
+    args: {"id": "YOUR_ASSET_ID"}
+  assets.list:
+    args: {"path_prefix": "brand/", "media_type": "IMAGE"}
+  assets.replace:
+    args: {"file": {"filename": "logo.svg", "mimeType": "image/svg+xml", "base64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4="}, "id": "YOUR_ASSET_ID"}
+  assets.update:
+    args: {"asset_public": false, "id": "YOUR_ASSET_ID"}
+  assets.upload:
+    args: {"asset_path": "brand/logo.svg", "file": {"filename": "logo.svg", "mimeType": "image/svg+xml", "base64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4="}}
+  assets.usage:
+    args: {}
+  feedback.submit:
+    args: {"subject": "PDF content is clipped", "message": "The bottom of page 2 is clipped when I render my HTML as PDF. I expected the full page to appear. To reproduce, render the same HTML with format set to pdf, then png. The PNG includes all the content."}
+  images.create:
+    args: {"html": "<div class=\"box\">Hello, world!</div>", "css": ".box { color: red; }"}
+  images.createBatch:
+    args: {"default_options": {"css": "body { font-family: sans-serif; }", "device_scale": 2}, "variations": [{"html": "<div>Image 1</div>"}, {"html": "<div>Image 2</div>"}, {"html": "<div>Image 3</div>", "device_scale": 1}]}
+  images.createTemplateBatch:
+    args: {"default_options": {"template_id": "t-product-card", "template_version": 3, "format": "webp", "template_values": {"brand": {"name": "Acme", "color": "#2563eb"}, "tags": ["New"], "subtitle": "Available now"}}, "variations": [{"template_values": {"title": "First product"}}, {"template_values": {"title": "Second product", "brand": {"color": "#dc2626"}, "tags": ["Sale"], "subtitle": null}}, {"template_id": "t-promo-card", "format": "png", "template_values": {"title": "Weekend sale"}}]}
+  images.delete:
+    args: {"id": "be4c5118-fe19-462b-a49e-48cf72697a9d"}
+  images.deleteBatch:
+    args: {"ids": ["be4c5118-fe19-462b-a49e-48cf72697a9d", "a3ab2ab2-906e-4b5c-a88d-41a1c3f3779e"]}
+  images.get:
+    args: {"id": "be4c5118-fe19-462b-a49e-48cf72697a9d"}
+  images.list:
+    args: {"count": 25}
+  images.render:
+    args: {"id": "be4c5118-fe19-462b-a49e-48cf72697a9d"}
+  images.renderFormat:
+    args: {"format": "png", "width": 600, "id": "be4c5118-fe19-462b-a49e-48cf72697a9d"}
+  images.store:
+    args: {"width": 600, "id": "be4c5118-fe19-462b-a49e-48cf72697a9d"}
+  images.storeFormat:
+    args: {"width": 600, "format": "png", "id": "be4c5118-fe19-462b-a49e-48cf72697a9d"}
+  openGraph.create:
+    args: {"config_type": "html_css", "name": "Website screenshots", "base_url": "https://example.com", "disabled": false, "optimization_mode": "post_process", "extract_values": false, "default_options": {"viewport_width": 1200, "viewport_height": 630, "device_scale": 1}}
+  openGraph.delete:
+    args: {"id": "example_og_config_id"}
+  openGraph.get:
+    args: {"id": "example_og_config_id"}
+  openGraph.list:
+    args: {}
+  openGraph.update:
+    args: {"config_type": "templated", "name": "Blog social cards", "base_url": "https://example.com", "template_id": "your-template-id", "headers": {"X-Site-Token": "your-site-token"}, "additional_header_origins": ["https://www.example.com"], "template_values_mapping": [{"template_key": "headline", "fallback": "titles"}, {"template_key": "summary", "fallback": "descriptions"}], "id": "example_og_config_id"}
+  proxies.create:
+    args: {"name": "Screenshot proxy", "url": "https://proxy.example.com", "port": 8443, "disabled": false, "bypass_hosts": ["fonts.googleapis.com", "fonts.gstatic.com"]}
+  proxies.delete:
+    args: {"id": "example_proxy_id"}
+  proxies.get:
+    args: {"id": "example_proxy_id"}
+  proxies.list:
+    args: {}
+  proxies.update:
+    args: {"name": "Screenshot proxy", "url": "https://proxy.example.com", "port": 8443, "disabled": false, "bypass_hosts": ["fonts.googleapis.com", "fonts.gstatic.com"], "id": "example_proxy_id"}
+  recordings.create:
+    args: {"url": "https://example.com/", "viewport_width": 1280, "viewport_height": 720, "duration_ms": 10000, "actions": [{"type": "simple_scroll"}], "output": {"format": "mp4"}}
+  recordings.createBatch:
+    args: {"default_options": {"url": "https://example.com/", "duration_ms": 4000, "duration_mode": "fixed", "actions": [{"type": "simple_scroll"}], "viewport_width": 1280, "viewport_height": 720}, "variations": [{}, {"viewport_width": 390, "viewport_height": 844, "viewport_mobile": true}]}
+  recordings.delete:
+    args: {"id": "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b"}
+  recordings.deleteBatch:
+    args: {"ids": ["01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b", "01a1b2c4-0000-7f60-8a9b-0c1d2e3f4a5c"]}
+  recordings.get:
+    args: {"id": "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b"}
+  recordings.list:
+    args: {}
+  recordings.renderFormat:
+    args: {"id": "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b", "format": "mp4"}
+  recordings.store:
+    args: {"id": "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b"}
+  recordings.status:
+    args: {"id": "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b"}
+  storage.create:
+    args: {"name": "Production images", "disabled": false, "hcti_storage_disabled": false, "connection_info": {"provider": "aws_s3", "bucket": "your-image-bucket", "key_prefix": "renders/", "region": "us-east-1", "role_arn": "arn:aws:iam::123456789012:role/HctiImageStorage"}}
+  storage.delete:
+    args: {"id": "example_storage_id"}
+  storage.get:
+    args: {"id": "example_storage_id"}
+  storage.getAwsExternalId:
+    args: {}
+  storage.list:
+    args: {}
+  storage.update:
+    args: {"name": "Production images", "disabled": false, "hcti_storage_disabled": false, "connection_info": {"provider": "cloudflare_r2", "bucket": "your-image-bucket", "key_prefix": "renders/", "cloudflare_account_id": "0123456789abcdef0123456789abcdef", "access_key_id": "your-existing-access-key-id", "retain_secret_access_key": true}, "id": "example_storage_id"}
+  templates.create:
+    args: {"html": "<h1>{{title}}</h1>"}
+  templates.createVersion:
+    args: {"html": "<h1>{{title}}</h1>", "id": "t-product-card"}
+  templates.delete:
+    args: {"id": "t-product-card"}
+  templates.list:
+    args: {}
+  templates.listVersions:
+    args: {"id": "t-product-card"}
+  usage.get:
+    args: {}
+  webhooks.create:
+    args: {"name": "Image publishing", "url": "https://hooks.example.com/hcti", "disabled": true, "events": ["image_stored", "image_deleted"], "signing_enabled": true, "parameters": [{"location": "header", "key": "Authorization", "secret": true, "value": "receiver-token-placeholder"}, {"location": "query_parameter", "key": "environment", "value": "production"}]}
+  webhooks.delete:
+    args: {"id": "example_webhook_id"}
+  webhooks.get:
+    args: {"id": "example_webhook_id"}
+  webhooks.getEvent:
+    args: {"id": "example_event_id"}
+  webhooks.list:
+    args: {}
+  webhooks.sendTest:
+    args: {"id": "example_webhook_id"}
+  webhooks.update:
+    args: {"name": "Image publishing", "url": "https://hooks.example.com/hcti", "disabled": false, "events": ["image_stored"], "signing_enabled": true, "parameters": [{"location": "header", "key": "Authorization", "secret": true, "retain_value": true}], "id": "example_webhook_id"}

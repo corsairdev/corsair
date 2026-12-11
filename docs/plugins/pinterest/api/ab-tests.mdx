@@ -1,0 +1,331 @@
+---
+title: "Pinterest API: Ab Tests"
+sidebarTitle: "Ab Tests"
+description: "Pinterest API reference for Ab Tests: 4 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`abTests.create`
+
+Create a new ab test and an experiment according to the test version configuration. Associate the given campaigns on version groups. Accepts an array and returns per-item `{ data, exceptions }` results, matching V4: a request can partially succeed, and callers rely on the per-item `error_code` to distinguish blocking validation failures from non-blocking warnings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.abTests.create({
+	ad_account_id: '549755885175',
+	items: [{ name: 'Summer collection' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  description?: string,
+  end_date?: string,
+  name: string,
+  primary_metrics?: any[],
+  secondary_metrics?: any[],
+  start_date?: string,
+  versions?: {
+    campaign_ids?: string[],
+    description?: string,
+    name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    ad_account_id?: string | null,
+    cancel_date?: string | null | null,
+    created_by?: string | null,
+    created_time?: number | null,
+    description?: string | null,
+    end_date?: string | null,
+    id?: string | null,
+    name?: string | null,
+    primary_metrics?: any[] | null,
+    secondary_metrics?: any[] | null,
+    start_date?: string | null,
+    updated_time?: number | null,
+    version_count?: number | null,
+    versions?: {
+      campaign_ids?: string[] | null,
+      campaigns?: {
+        id?: number | null,
+        name?: string | null,
+        status?: string | null
+      }[] | null,
+      description?: string | null,
+      id?: string | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  exceptions?: {
+    code?: number | null,
+    message?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`abTests.get`
+
+Get a specific ab test given the ab test ID. Reused for external partner integrations too, rather than a dedicated endpoint -- gatedFeature dropped at the operation level so a partner's OAuth token can reach it. The handler still verifies ownership and filters drafts itself for an external caller. Rate limit: READ.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.abTests.get({ ab_test_id: '7802312354291', ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ab_test_id` | `string` | Yes | Test id of the AB test. |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | Ad Account ID of the AB test. |
+| `cancel_date` | `string \| null \| null` | No | Test cancel date. Format is YYYY-MM-DD. |
+| `created_by` | `string \| null` | No | Identifier of whoever created this AB test. |
+| `created_time` | `number \| null` | No | AB test created time. Unix timestamp in seconds. |
+| `description` | `string \| null` | No | The description of the AB test. |
+| `end_date` | `string \| null` | No | End date must be equal or greater than start date. Format is YYYY-MM-DD. |
+| `id` | `string \| null` | No | Test id of the AB test. |
+| `name` | `string \| null` | No | AB test name. |
+| `primary_metrics` | `any[] \| null` | No | Primary metric value for AB tests |
+| `secondary_metrics` | `any[] \| null` | No | Secondary metric value for AB tests |
+| `start_date` | `string \| null` | No | Start date must be equal or greater than today. Format is YYYY-MM-DD. |
+| `updated_time` | `number \| null` | No | AB test updated time. Unix timestamp in seconds. |
+| `version_count` | `number \| null` | No | Number of version groups in this AB test. |
+| `versions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  campaign_ids?: string[] | null,
+  campaigns?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null
+  }[] | null,
+  description?: string | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`abTests.list`
+
+Get all AB tests for the given ad account ID. Reused for external partner integrations too -- gatedFeature dropped at the operation level. The handler force-excludes draft rows for an external caller regardless of the requested status filter. Rate limit: READ.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.abTests.list({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  cancel_date?: string | null | null,
+  created_by?: string | null,
+  created_time?: number | null,
+  description?: string | null,
+  end_date?: string | null,
+  id?: string | null,
+  name?: string | null,
+  primary_metrics?: any[] | null,
+  secondary_metrics?: any[] | null,
+  start_date?: string | null,
+  updated_time?: number | null,
+  version_count?: number | null,
+  versions?: {
+    campaign_ids?: string[] | null,
+    campaigns?: {
+      id?: number | null,
+      name?: string | null,
+      status?: string | null
+    }[] | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`abTests.update`
+
+Update an existing ab test and, when versions change, its experiment cell / campaign associations. Setting the status to COMPLETED or CANCELLED schedules the associated experiment for deletion. Setting the status of a DRAFT test to ACTIVE publishes it: the experiment is provisioned and the full create validation runs.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.abTests.update({
+	ad_account_id: '549755885175',
+	items: [{ id: '1106385754497' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  description?: string,
+  end_date?: string,
+  id: string,
+  name?: string,
+  primary_metrics?: any[],
+  secondary_metrics?: any[],
+  start_date?: string,
+  versions?: {
+    campaign_ids?: string[],
+    description?: string,
+    name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    ad_account_id?: string | null,
+    cancel_date?: string | null | null,
+    created_by?: string | null,
+    created_time?: number | null,
+    description?: string | null,
+    end_date?: string | null,
+    id?: string | null,
+    name?: string | null,
+    primary_metrics?: any[] | null,
+    secondary_metrics?: any[] | null,
+    start_date?: string | null,
+    updated_time?: number | null,
+    version_count?: number | null,
+    versions?: {
+      campaign_ids?: string[] | null,
+      campaigns?: {
+        id?: number | null,
+        name?: string | null,
+        status?: string | null
+      }[] | null,
+      description?: string | null,
+      id?: string | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  exceptions?: {
+    code?: number | null,
+    message?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

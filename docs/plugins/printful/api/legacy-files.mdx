@@ -1,0 +1,182 @@
+---
+title: "Printful API: Legacy Files"
+sidebarTitle: "Legacy Files"
+description: "Printful API reference for Legacy Files: 3 `printful.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Printful API reference](/plugins/printful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`legacyFiles.create`
+
+Add a new file. Printful POST /files.
+
+**Risk:** `write`
+
+```ts
+await corsair.printful.api.legacyFiles.create({ url: 'https://example.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `type` | `string` | No | Role of the file |
+| `url` | `string` | Yes | Source URL where the file is downloaded from. The use of .ai .psd and .tiff files have been depreciated, if your application uses these file types or accepts these types from users you will need to add validation. |
+| `options` | `object[]` | No | Array of additional options for this file [See examples](#tag/Common/Options) |
+| `filename` | `string` | No | File name |
+| `visible` | `boolean` | No | Show file in the Printfile Library (default true) |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | Information about the File |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  url?: string | null,
+  options?: {
+    id?: string | null,
+    value?: string | null
+  }[] | null,
+  hash?: string | null,
+  filename?: string | null,
+  mime_type?: string | null,
+  size?: number | null,
+  width?: number | null,
+  height?: number | null,
+  dpi?: number | null,
+  status?: string | null,
+  created?: number | null,
+  thumbnail_url?: string | null,
+  preview_url?: string | null,
+  visible?: boolean | null,
+  is_temporary?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`legacyFiles.get`
+
+Get file. Printful GET /files/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.legacyFiles.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | File ID. |
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | Information about the File |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  url?: string | null,
+  options?: {
+    id?: string | null,
+    value?: string | null
+  }[] | null,
+  hash?: string | null,
+  filename?: string | null,
+  mime_type?: string | null,
+  size?: number | null,
+  width?: number | null,
+  height?: number | null,
+  dpi?: number | null,
+  status?: string | null,
+  created?: number | null,
+  thumbnail_url?: string | null,
+  preview_url?: string | null,
+  visible?: boolean | null,
+  is_temporary?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## threadColors
+
+`legacyFiles.threadColors`
+
+Return available thread colors from provided image URL. Printful POST /files/thread-colors.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.legacyFiles.threadColors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `file_url` | `string` | No | URL to file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `thread_colors` | `string[] \| null` | No | — |
+
+
+
+---
+

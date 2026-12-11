@@ -1,0 +1,234 @@
+---
+title: "Dify API: Annotations"
+sidebarTitle: "Annotations"
+description: "Dify API reference for Annotations: 6 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`annotations.create`
+
+Creates an annotation. Annotations are predefined question-answer pairs the app returns directly on a match, instead of generating a fresh response. Available for Chatflow, Chatbot, Legacy Agent apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.annotations.create({ question: 'What are your support hours?', answer: 'Our support team is available Monday to Friday, 9am to 6pm CET.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answer` | `string` | Yes | Answer returned when this annotation is matched. |
+| `question` | `string` | Yes | Question text the app matches incoming user input against. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answer` | `string \| null \| null` | No | Predefined answer returned when the annotation is matched. |
+| `created_at` | `number \| null \| null` | No | Creation timestamp (Unix epoch seconds). |
+| `hit_count` | `number \| null \| null` | No | Number of times this annotation has been matched and returned as a reply. |
+| `id` | `string \| null` | No | Unique annotation identifier. |
+| `question` | `string \| null \| null` | No | Question text that triggers this annotation. |
+
+
+
+---
+
+## delete
+
+`annotations.delete`
+
+Deletes an annotation and its associated hit history. Available for Chatflow, Chatbot, Legacy Agent apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.annotations.delete({ annotation_id: '69a807a1-a71c-4ae8-a6c2-b5d2a1f48d25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotation_id` | `string` | Yes | ID of the annotation to delete. Get annotation IDs from [List Annotations](https://docs.dify.ai/en/api-reference/annotations/list-annotations). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dify accepted the call; it answered with no body. |
+
+
+
+---
+
+## getReplyJobStatus
+
+`annotations.getReplyJobStatus`
+
+Returns the status of an annotation reply configuration job started by Configure Annotation Reply. Available for Chatflow, Chatbot, Legacy Agent apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.annotations.getReplyJobStatus({ action: 'enable', job_id: 'b15c2a6e-3f8d-4c1a-9e7b-5d4c3b2a1f0e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `enable \| disable` | Yes | Action type, must match the [Configure Annotation Reply](https://docs.dify.ai/en/api-reference/annotations/configure-annotation-reply) call. |
+| `job_id` | `string` | Yes | Job ID returned by [Configure Annotation Reply](https://docs.dify.ai/en/api-reference/annotations/configure-annotation-reply). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error_msg` | `string \| null` | No | Error message describing why the job failed. Empty string when `job_status` is not `error`. |
+| `job_id` | `string \| null` | No | Job ID from the [Configure Annotation Reply](https://docs.dify.ai/en/api-reference/annotations/configure-annotation-reply) call. |
+| `job_status` | `string \| null` | No | Current job status. `waiting` for queued, `processing` for in progress, `completed` when finished, `error` if failed. |
+
+
+
+---
+
+## list
+
+`annotations.list`
+
+Lists the app's annotations, optionally filtered by keyword. Available for Chatflow, Chatbot, Legacy Agent apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.annotations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. |
+| `limit` | `number` | No | Number of items per page. Requests above 100 are capped at 100. |
+| `keyword` | `string` | No | Keyword to filter annotations by question or answer content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of annotation items for the current page. |
+| `has_more` | `boolean \| null` | No | `true` if more pages are available beyond the current result set. |
+| `limit` | `number \| null` | No | Number of items per page. |
+| `page` | `number \| null` | No | Current page number. |
+| `total` | `number \| null` | No | Total number of annotations matching the query. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  answer?: string | null | null,
+  created_at?: number | null | null,
+  hit_count?: number | null | null,
+  id?: string | null,
+  question?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setReply
+
+`annotations.setReply`
+
+Enables or disables annotation reply for the app. Runs asynchronously; track progress with Get Annotation Reply Job Status. The body is validated before the action runs, so `score_threshold`, `embedding_provider_name`, and `embedding_model_name` are required even for `disable`. Available for Chatflow, Chatbot, Legacy Agent apps. Enabling it embeds every annotation with the chosen embedding model, which uses model tokens.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.annotations.setReply({
+	action: 'enable',
+	score_threshold: 0.9,
+	embedding_provider_name: 'openai',
+	embedding_model_name: 'text-embedding-3-small',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `enable \| disable` | Yes | Whether to enable or disable annotation reply. |
+| `embedding_model_name` | `string` | Yes | Embedding model used to vectorize annotations for matching (for example, `text-embedding-3-small`). |
+| `embedding_provider_name` | `string` | Yes | Embedding model provider (for example, `openai`). Get available providers from [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models). |
+| `score_threshold` | `number` | Yes | Minimum similarity score for an annotation to be considered a match. Higher values require closer matches. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Asynchronous job ID. Use with [Get Annotation Reply Job Status](https://docs.dify.ai/en/api-reference/annotations/get-annotation-reply-job-status) to track progress. |
+| `job_status` | `string \| null` | No | Current job status: `waiting` (queued) or `processing` (in progress). `completed` and `error` are returned only by [Get Annotation Reply Job Status](https://docs.dify.ai/en/api-reference/annotations/get-annotation-reply-job-status). |
+
+
+
+---
+
+## update
+
+`annotations.update`
+
+Updates an annotation's question and answer. Available for Chatflow, Chatbot, Legacy Agent apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.annotations.update({ annotation_id: '69a807a1-a71c-4ae8-a6c2-b5d2a1f48d25', question: 'What are your support hours?', answer: 'Our support team is available Monday to Friday, 9am to 6pm CET.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotation_id` | `string` | Yes | ID of the annotation to update. Get annotation IDs from [List Annotations](https://docs.dify.ai/en/api-reference/annotations/list-annotations). |
+| `answer` | `string` | Yes | New answer text for the annotation. |
+| `question` | `string` | Yes | New question text for the annotation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answer` | `string \| null \| null` | No | Predefined answer returned when the annotation is matched. |
+| `created_at` | `number \| null \| null` | No | Creation timestamp (Unix epoch seconds). |
+| `hit_count` | `number \| null \| null` | No | Number of times this annotation has been matched and returned as a reply. |
+| `id` | `string \| null` | No | Unique annotation identifier. |
+| `question` | `string \| null \| null` | No | Question text that triggers this annotation. |
+
+
+
+---
+

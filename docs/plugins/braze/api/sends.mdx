@@ -1,0 +1,120 @@
+---
+title: "Braze API: Sends"
+sidebarTitle: "Sends"
+description: "Braze API reference for Sends: 2 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createId
+
+`sends.createId`
+
+Create send IDs in Braze.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.sends.createId({ campaign_id: '159e6c66-f93f-5e46-8ef2-63a5375d3c97', send_id: '8c52001d-0b31-5ea4-80c5-7fefcc7e1e20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | See [campaign identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `send_id` | `string` | Yes | See [send identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). Use up to 64 ASCII characters. A request without a `send_id` returns `Invalid send_id, must be a string`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `send_id` | `string \| null` | No | The send identifier. |
+
+
+
+---
+
+## listDataSeries
+
+`sends.listDataSeries`
+
+Export send analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.sends.listDataSeries({ campaign_id: '159e6c66-f93f-5e46-8ef2-63a5375d3c97', send_id: '8c52001d-0b31-5ea4-80c5-7fefcc7e1e20', length: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | See [campaign API identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `send_id` | `string` | Yes | See [Send API identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `length` | `number` | Yes | Maximum number of days before `ending_at` to include in the returned series. Must be between 1 and 100 (inclusive). |
+| `ending_at` | `string` | No | Date on which the data series should end. Defaults to time of the request. Datetime ([ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) string). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  time?: string | null,
+  messages?: {
+    ios_push?: {
+      variation_name?: string | null,
+      sent?: number | null,
+      delivered?: number | null,
+      undelivered?: number | null,
+      delivery_failed?: number | null,
+      direct_opens?: number | null,
+      total_opens?: number | null,
+      bounces?: number | null,
+      body_clicks?: number | null,
+      revenue?: number | null,
+      unique_recipients?: number | null,
+      conversions?: number | null,
+      conversions_by_send_time?: number | null,
+      conversions1?: number | null,
+      conversions1_by_send_time?: number | null,
+      conversions2?: number | null,
+      conversions2_by_send_time?: number | null,
+      conversions3?: number | null,
+      conversions3_by_send_time?: number | null
+    }[] | null
+  } | null,
+  conversions_by_send_time?: number | null,
+  conversions1_by_send_time?: number | null,
+  conversions2_by_send_time?: number | null,
+  conversions3_by_send_time?: number | null,
+  conversions?: number | null,
+  conversions1?: number | null,
+  conversions2?: number | null,
+  conversions3?: number | null,
+  unique_recipients?: number | null,
+  revenue?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

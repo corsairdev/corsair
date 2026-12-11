@@ -1,0 +1,127 @@
+---
+title: "Front API: Replies"
+sidebarTitle: "Replies"
+description: "Front API reference for Replies: 1 `front.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`replies.add`
+
+Add a reply to a comment on a [conversation](https://dev.frontapp.com/reference/conversations). Comment replies visually indicate which comment is being responded to, helping users follow the conversation. Required scope: `comments:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.replies.add({ comment_id: 'com_3qhl', body: 'I reviewed the request and will follow up tomorrow.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string` | Yes | The comment ID to reply to |
+| `author_id` | `string` | No | ID of the teammate creating the comment. Alternatively, you can supply the author as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). If omitted, will post as the API Token or OAuth client of the requester. |
+| `body` | `string` | Yes | Content of the comment. Can include markdown formatting. |
+| `is_pinned` | `boolean` | No | Whether or not the comment is pinned in its conversation. |
+| `attachments` | `object[]` | No | Binary data of attached files. Must use `Content-Type: multipart/form-data` if specified. See [example](https://gist.github.com/hdornier/e04d04921032e98271f46ff8a539a4cb) or read more about [Attachments](https://dev.frontapp.com/docs/attachments-1). Max 25 MB. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the comment |
+| `author` | `object \| null` | No | A teammate is a user in Front. |
+| `body` | `string \| null` | No | Content of the comment |
+| `posted_at` | `number \| null` | No | The timestamp when the comment was posted |
+| `attachments` | `object[] \| null` | No | List of files attached to the comment |
+| `is_pinned` | `boolean \| null` | No | Whether or not the comment is pinned in its conversation |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    conversation?: string | null,
+    mentions?: string | null,
+    comment_replied_to?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      inboxes?: string | null,
+      conversations?: string | null,
+      botSource?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  email?: string | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  is_admin?: boolean | null,
+  is_available?: boolean | null,
+  is_blocked?: boolean | null,
+  type?: string | null,
+  custom_fields?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  url?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  metadata?: {
+    is_inline?: boolean | null,
+    cid?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1442 @@
+---
+title: "PayPal API: Vault"
+sidebarTitle: "Vault"
+description: "PayPal API reference for Vault: 6 `paypal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PayPal API reference](/plugins/paypal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## paymentTokens.create
+
+`vault.paymentTokens.create`
+
+Create payment token for a given payment source
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.vault.paymentTokens.create({
+	payment_source: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paypal_request_id` | `string` | No | The server stores keys for 3 hours. |
+| `customer` | `object` | No | This object defines a customer in your system. Use it to manage customer profiles, save payment methods and contact details. |
+| `payment_source` | `object` | Yes | The payment method to vault with the instrument details. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  merchant_customer_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_source full type">
+
+```text
+{
+  card?: {
+    name?: string,
+    number?: string,
+    expiry?: string,
+    security_code?: string,
+    brand?: VISA | MASTERCARD | DISCOVER | AMEX | SOLO | JCB | STAR | DELTA | SWITCH | MAESTRO | CB_NATIONALE | CONFIGOGA | CONFIDIS | ELECTRON | CETELEM | CHINA_UNION_PAY | DINERS | ELO | HIPER | HIPERCARD | RUPAY | GE | SYNCHRONY | EFTPOS | UNKNOWN,
+    billing_address?: {
+      address_line_1?: string,
+      address_line_2?: string,
+      admin_area_2?: string,
+      admin_area_1?: string,
+      postal_code?: string,
+      country_code: string
+    },
+    network_transaction_reference?: any
+  },
+  token?: {
+    id: string,
+    type: SETUP_TOKEN
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The PayPal-generated ID for the vault token. |
+| `customer` | `object \| null` | No | This object defines a customer in your system. Use it to manage customer profiles, save payment methods and contact details. |
+| `payment_source` | `object \| null` | No | The vaulted payment method details. |
+| `links` | `object[] \| null` | No | An array of related [HATEOAS links](/api/rest/responses/#hateoas). |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  merchant_customer_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_source full type">
+
+```text
+{
+  card?: {
+    name?: string | null,
+    last_digits?: string | null,
+    brand?: string | null,
+    expiry?: string | null,
+    billing_address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      id?: string | null
+    } | null,
+    verification_status?: string | null,
+    verification?: {
+      network_transaction_id?: string | null,
+      date?: string | null,
+      network?: string | null,
+      time?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      processor_response?: {
+        avs_code?: string | null,
+        cvv_code?: string | null
+      } | null,
+      three_d_secure?: any | null
+    } | null,
+    network_transaction_reference?: {
+      id?: string | null,
+      date?: string | null,
+      network?: string | null,
+      time?: string | null
+    } | null,
+    authentication_result?: {
+      three_d_secure?: {
+        authentication_status?: string | null,
+        enrollment_status?: string | null,
+        authentication_id?: string | null
+      } | null
+    } | null,
+    bin_details?: {
+      bin?: string | null,
+      issuing_bank?: string | null,
+      bin_country_code?: string | null,
+      products?: string[] | null
+    } | null,
+    type?: string | null,
+    network_token?: any | null
+  } | null,
+  paypal?: ((((((
+    {
+      description?: string | null,
+      usage_pattern?: string | null,
+      shipping?: {
+        name?: {
+          full_name?: string | null
+        } | null,
+        phone_number?: {
+          country_code?: string | null,
+          national_number?: string | null
+        } | null,
+        type?: string | null,
+        address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null
+        } | null
+      } | null,
+      permit_multiple_payment_tokens?: boolean | null,
+      usage_type?: string | null,
+      customer_type?: string | null
+    }& any
+  )& any)& {
+    email_address?: string | null,
+    payer_id?: string | null
+  })& {
+    name?: {
+      given_name?: string | null,
+      surname?: string | null
+    } | null,
+    phone?: {
+      phone_type?: string | null,
+      phone_number?: {
+        national_number?: string | null
+      } | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null
+    } | null
+  })& {
+  })& {
+    account_id?: string | null,
+    phone_number?: {
+      country_code?: string | null,
+      national_number?: string | null,
+      extension_number?: string | null
+    } | null
+  })& {
+  } | null,
+  venmo?: ((((((
+    {
+      description?: string | null,
+      usage_pattern?: string | null,
+      shipping?: {
+        name?: {
+          full_name?: string | null
+        } | null,
+        phone_number?: {
+          country_code?: string | null,
+          national_number?: string | null
+        } | null,
+        type?: string | null,
+        address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null
+        } | null
+      } | null,
+      permit_multiple_payment_tokens?: boolean | null,
+      usage_type?: string | null,
+      customer_type?: string | null
+    }& any
+  )& any)& {
+    email_address?: string | null,
+    payer_id?: string | null
+  })& {
+    name?: {
+      given_name?: string | null,
+      surname?: string | null
+    } | null,
+    phone?: {
+      phone_type?: string | null,
+      phone_number?: {
+        national_number?: string | null
+      } | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null
+    } | null
+  })& {
+  })& {
+    user_name?: string | null
+  })& {
+  } | null,
+  apple_pay?: {
+    card?: {
+      name?: string | null,
+      last_digits?: string | null,
+      type?: string | null,
+      brand?: string | null,
+      billing_address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paymentTokens.delete
+
+`vault.paymentTokens.delete`
+
+Delete payment token
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.vault.paymentTokens.delete({ id: '5O190127TN364715T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the setup token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## paymentTokens.get
+
+`vault.paymentTokens.get`
+
+Retrieve a payment token
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.vault.paymentTokens.get({ id: '5O190127TN364715T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the setup token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The PayPal-generated ID for the vault token. |
+| `customer` | `object \| null` | No | This object defines a customer in your system. Use it to manage customer profiles, save payment methods and contact details. |
+| `payment_source` | `object \| null` | No | The vaulted payment method details. |
+| `links` | `object[] \| null` | No | An array of related [HATEOAS links](/api/rest/responses/#hateoas). |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  merchant_customer_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_source full type">
+
+```text
+{
+  card?: {
+    name?: string | null,
+    last_digits?: string | null,
+    brand?: string | null,
+    expiry?: string | null,
+    billing_address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      id?: string | null
+    } | null,
+    verification_status?: string | null,
+    verification?: {
+      network_transaction_id?: string | null,
+      date?: string | null,
+      network?: string | null,
+      time?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      processor_response?: {
+        avs_code?: string | null,
+        cvv_code?: string | null
+      } | null,
+      three_d_secure?: any | null
+    } | null,
+    network_transaction_reference?: {
+      id?: string | null,
+      date?: string | null,
+      network?: string | null,
+      time?: string | null
+    } | null,
+    authentication_result?: {
+      three_d_secure?: {
+        authentication_status?: string | null,
+        enrollment_status?: string | null,
+        authentication_id?: string | null
+      } | null
+    } | null,
+    bin_details?: {
+      bin?: string | null,
+      issuing_bank?: string | null,
+      bin_country_code?: string | null,
+      products?: string[] | null
+    } | null,
+    type?: string | null,
+    network_token?: any | null
+  } | null,
+  paypal?: ((((((
+    {
+      description?: string | null,
+      usage_pattern?: string | null,
+      shipping?: {
+        name?: {
+          full_name?: string | null
+        } | null,
+        phone_number?: {
+          country_code?: string | null,
+          national_number?: string | null
+        } | null,
+        type?: string | null,
+        address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null
+        } | null
+      } | null,
+      permit_multiple_payment_tokens?: boolean | null,
+      usage_type?: string | null,
+      customer_type?: string | null
+    }& any
+  )& any)& {
+    email_address?: string | null,
+    payer_id?: string | null
+  })& {
+    name?: {
+      given_name?: string | null,
+      surname?: string | null
+    } | null,
+    phone?: {
+      phone_type?: string | null,
+      phone_number?: {
+        national_number?: string | null
+      } | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null
+    } | null
+  })& {
+  })& {
+    account_id?: string | null,
+    phone_number?: {
+      country_code?: string | null,
+      national_number?: string | null,
+      extension_number?: string | null
+    } | null
+  })& {
+  } | null,
+  venmo?: ((((((
+    {
+      description?: string | null,
+      usage_pattern?: string | null,
+      shipping?: {
+        name?: {
+          full_name?: string | null
+        } | null,
+        phone_number?: {
+          country_code?: string | null,
+          national_number?: string | null
+        } | null,
+        type?: string | null,
+        address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null
+        } | null
+      } | null,
+      permit_multiple_payment_tokens?: boolean | null,
+      usage_type?: string | null,
+      customer_type?: string | null
+    }& any
+  )& any)& {
+    email_address?: string | null,
+    payer_id?: string | null
+  })& {
+    name?: {
+      given_name?: string | null,
+      surname?: string | null
+    } | null,
+    phone?: {
+      phone_type?: string | null,
+      phone_number?: {
+        national_number?: string | null
+      } | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null
+    } | null
+  })& {
+  })& {
+    user_name?: string | null
+  })& {
+  } | null,
+  apple_pay?: {
+    card?: {
+      name?: string | null,
+      last_digits?: string | null,
+      type?: string | null,
+      brand?: string | null,
+      billing_address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paymentTokens.list
+
+`vault.paymentTokens.list`
+
+List all payment tokens
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.vault.paymentTokens.list({ customer_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | A unique identifier representing a specific customer in merchant's/partner's system or records. |
+| `page_size` | `number` | No | A non-negative, non-zero integer indicating the maximum number of results to return at one time. |
+| `page` | `number` | No | A non-negative, non-zero integer representing the page of the results. |
+| `total_required` | `boolean` | No | A boolean indicating total number of items (total_items) and pages (total_pages) are expected to be returned in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_items` | `number \| null` | No | Total number of items. |
+| `total_pages` | `number \| null` | No | Total number of pages. |
+| `customer` | `object \| null` | No | This object defines a customer in your system. Use it to manage customer profiles, save payment methods and contact details. |
+| `payment_tokens` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | An array of related [HATEOAS links](/api/rest/responses/#hateoas). |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  merchant_customer_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_tokens full type">
+
+```text
+{
+  id?: string | null,
+  customer?: {
+    id?: string | null,
+    merchant_customer_id?: string | null
+  } | null,
+  payment_source?: {
+    card?: {
+      name?: string | null,
+      last_digits?: string | null,
+      brand?: string | null,
+      expiry?: string | null,
+      billing_address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        id?: string | null
+      } | null,
+      verification_status?: string | null,
+      verification?: {
+        network_transaction_id?: string | null,
+        date?: string | null,
+        network?: string | null,
+        time?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        processor_response?: {
+          avs_code?: string | null,
+          cvv_code?: string | null
+        } | null,
+        three_d_secure?: any | null
+      } | null,
+      network_transaction_reference?: {
+        id?: string | null,
+        date?: string | null,
+        network?: string | null,
+        time?: string | null
+      } | null,
+      authentication_result?: {
+        three_d_secure?: {
+          authentication_status?: string | null,
+          enrollment_status?: string | null,
+          authentication_id?: string | null
+        } | null
+      } | null,
+      bin_details?: {
+        bin?: string | null,
+        issuing_bank?: string | null,
+        bin_country_code?: string | null,
+        products?: string[] | null
+      } | null,
+      type?: string | null,
+      network_token?: any | null
+    } | null,
+    paypal?: ((((((
+      {
+        description?: string | null,
+        usage_pattern?: string | null,
+        shipping?: {
+          name?: {
+            full_name?: string | null
+          } | null,
+          phone_number?: {
+            country_code?: string | null,
+            national_number?: string | null
+          } | null,
+          type?: string | null,
+          address?: {
+            address_line_1?: string | null,
+            address_line_2?: string | null,
+            admin_area_2?: string | null,
+            admin_area_1?: string | null,
+            postal_code?: string | null,
+            country_code?: string | null
+          } | null
+        } | null,
+        permit_multiple_payment_tokens?: boolean | null,
+        usage_type?: string | null,
+        customer_type?: string | null
+      }& any
+    )& any)& {
+      email_address?: string | null,
+      payer_id?: string | null
+    })& {
+      name?: {
+        given_name?: string | null,
+        surname?: string | null
+      } | null,
+      phone?: {
+        phone_type?: string | null,
+        phone_number?: {
+          national_number?: string | null
+        } | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null
+      } | null
+    })& {
+    })& {
+      account_id?: string | null,
+      phone_number?: {
+        country_code?: string | null,
+        national_number?: string | null,
+        extension_number?: string | null
+      } | null
+    })& {
+    } | null,
+    venmo?: ((((((
+      {
+        description?: string | null,
+        usage_pattern?: string | null,
+        shipping?: {
+          name?: {
+            full_name?: string | null
+          } | null,
+          phone_number?: {
+            country_code?: string | null,
+            national_number?: string | null
+          } | null,
+          type?: string | null,
+          address?: {
+            address_line_1?: string | null,
+            address_line_2?: string | null,
+            admin_area_2?: string | null,
+            admin_area_1?: string | null,
+            postal_code?: string | null,
+            country_code?: string | null
+          } | null
+        } | null,
+        permit_multiple_payment_tokens?: boolean | null,
+        usage_type?: string | null,
+        customer_type?: string | null
+      }& any
+    )& any)& {
+      email_address?: string | null,
+      payer_id?: string | null
+    })& {
+      name?: {
+        given_name?: string | null,
+        surname?: string | null
+      } | null,
+      phone?: {
+        phone_type?: string | null,
+        phone_number?: {
+          national_number?: string | null
+        } | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null
+      } | null
+    })& {
+    })& {
+      user_name?: string | null
+    })& {
+    } | null,
+    apple_pay?: {
+      card?: {
+        name?: string | null,
+        last_digits?: string | null,
+        type?: string | null,
+        brand?: string | null,
+        billing_address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setupTokens.create
+
+`vault.setupTokens.create`
+
+Create a setup token
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.vault.setupTokens.create({
+	payment_source: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paypal_request_id` | `string` | No | The server stores keys for 3 hours. |
+| `customer` | `object` | No | This object defines a customer in your system. Use it to manage customer profiles, save payment methods and contact details. |
+| `payment_source` | `object` | Yes | The payment method to vault with the instrument details. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  merchant_customer_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_source full type">
+
+```text
+{
+  card?: {
+    name?: string,
+    number?: string,
+    expiry?: string,
+    security_code?: string,
+    brand?: VISA | MASTERCARD | DISCOVER | AMEX | SOLO | JCB | STAR | DELTA | SWITCH | MAESTRO | CB_NATIONALE | CONFIGOGA | CONFIDIS | ELECTRON | CETELEM | CHINA_UNION_PAY | DINERS | ELO | HIPER | HIPERCARD | RUPAY | GE | SYNCHRONY | EFTPOS | UNKNOWN,
+    billing_address?: {
+      address_line_1?: string,
+      address_line_2?: string,
+      admin_area_2?: string,
+      admin_area_1?: string,
+      postal_code?: string,
+      country_code: string
+    },
+    verification_method?: SCA_WHEN_REQUIRED | SCA_ALWAYS,
+    experience_context?: {
+      brand_name?: string,
+      locale?: string,
+      return_url?: string,
+      cancel_url?: string,
+      vault_instruction?: ON_CREATE_PAYMENT_TOKENS | ON_PAYER_APPROVAL
+    },
+    network_transaction_reference?: any
+  },
+  paypal?: {
+    description?: string,
+    usage_pattern?: IMMEDIATE | DEFERRED | RECURRING_PREPAID | RECURRING_POSTPAID | THRESHOLD_PREPAID | THRESHOLD_POSTPAID | UNSCHEDULED_POSTPAID | UNSCHEDULED_PREPAID | SUBSCRIPTION_PREPAID | SUBSCRIPTION_POSTPAID | INSTALLMENT_POSTPAID | INSTALLMENT_PREPAID,
+    shipping?: {
+      name?: {
+        full_name?: string
+      },
+      phone_number?: {
+        country_code: string,
+        national_number: string
+      },
+      type?: SHIPPING | PICKUP_IN_PERSON | PICKUP_IN_STORE | PICKUP_FROM_PERSON,
+      address?: {
+        address_line_1?: string,
+        address_line_2?: string,
+        admin_area_2?: string,
+        admin_area_1?: string,
+        postal_code?: string,
+        country_code: string
+      }
+    },
+    permit_multiple_payment_tokens?: boolean,
+    usage_type?: MERCHANT | PLATFORM,
+    customer_type?: CONSUMER | BUSINESS,
+    billing_plan?: {
+      billing_cycles: {
+        tenure_type: REGULAR | TRIAL,
+        pricing_scheme?: {
+          price?: {
+            currency_code: string,
+            value: string
+          },
+          pricing_model: FIXED | VARIABLE | AUTO_RELOAD,
+          reload_threshold_amount?: {
+            currency_code: string,
+            value: string
+          }
+        },
+        frequency?: any,
+        total_cycles?: number,
+        sequence?: number,
+        start_date?: string
+      }[],
+      product?: any,
+      one_time_charges: {
+        setup_fee?: {
+          currency_code: string,
+          value: string
+        },
+        shipping_amount?: {
+          currency_code: string,
+          value: string
+        },
+        taxes?: {
+          currency_code: string,
+          value: string
+        },
+        product_price?: {
+          currency_code: string,
+          value: string
+        },
+        total_amount: {
+          currency_code: string,
+          value: string
+        }
+      },
+      name?: string
+    },
+    experience_context?: {
+      brand_name?: string,
+      locale?: string,
+      return_url?: string,
+      cancel_url?: string,
+      shipping_preference?: GET_FROM_FILE | NO_SHIPPING | SET_PROVIDED_ADDRESS,
+      vault_instruction?: ON_CREATE_PAYMENT_TOKENS | ON_PAYER_APPROVAL
+    }
+  },
+  venmo?: {
+    description?: string,
+    usage_pattern?: IMMEDIATE | DEFERRED | RECURRING_PREPAID | RECURRING_POSTPAID | THRESHOLD_PREPAID | THRESHOLD_POSTPAID | UNSCHEDULED_POSTPAID | UNSCHEDULED_PREPAID | SUBSCRIPTION_PREPAID | SUBSCRIPTION_POSTPAID | INSTALLMENT_POSTPAID | INSTALLMENT_PREPAID,
+    shipping?: {
+      name?: {
+        full_name?: string
+      },
+      phone_number?: {
+        country_code: string,
+        national_number: string
+      },
+      type?: SHIPPING | PICKUP_IN_PERSON | PICKUP_IN_STORE | PICKUP_FROM_PERSON,
+      address?: {
+        address_line_1?: string,
+        address_line_2?: string,
+        admin_area_2?: string,
+        admin_area_1?: string,
+        postal_code?: string,
+        country_code: string
+      }
+    },
+    permit_multiple_payment_tokens?: boolean,
+    usage_type?: MERCHANT | PLATFORM,
+    customer_type?: CONSUMER | BUSINESS,
+    experience_context?: {
+      brand_name?: string,
+      shipping_preference?: GET_FROM_FILE | NO_SHIPPING | SET_PROVIDED_ADDRESS,
+      vault_instruction?: ON_CREATE_PAYMENT_TOKENS | ON_PAYER_APPROVAL
+    }
+  },
+  token?: {
+    id: string,
+    type: SETUP_TOKEN
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The PayPal-generated ID for the vault token. |
+| `customer` | `object \| null` | No | This object defines a customer in your system. Use it to manage customer profiles, save payment methods and contact details. |
+| `status` | `string \| null` | No | The status of the payment token. |
+| `payment_source` | `object \| null` | No | The setup payment method details. |
+| `links` | `object[] \| null` | No | An array of related [HATEOAS links](/api/rest/responses/#hateoas). |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  merchant_customer_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_source full type">
+
+```text
+{
+  card?: {
+    name?: string | null,
+    last_digits?: string | null,
+    brand?: string | null,
+    expiry?: string | null,
+    billing_address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      id?: string | null
+    } | null,
+    verification_status?: string | null,
+    verification?: {
+      network_transaction_id?: string | null,
+      date?: string | null,
+      network?: string | null,
+      time?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      processor_response?: {
+        avs_code?: string | null,
+        cvv_code?: string | null
+      } | null,
+      three_d_secure?: any | null
+    } | null,
+    network_transaction_reference?: {
+      id?: string | null,
+      date?: string | null,
+      network?: string | null,
+      time?: string | null
+    } | null,
+    authentication_result?: {
+      three_d_secure?: {
+        authentication_status?: string | null,
+        enrollment_status?: string | null,
+        authentication_id?: string | null
+      } | null
+    } | null,
+    bin_details?: {
+      bin?: string | null,
+      issuing_bank?: string | null,
+      bin_country_code?: string | null,
+      products?: string[] | null
+    } | null,
+    type?: string | null
+  } | null,
+  paypal?: ((((((
+    {
+      description?: string | null,
+      usage_pattern?: string | null,
+      shipping?: {
+        name?: {
+          full_name?: string | null
+        } | null,
+        phone_number?: {
+          country_code?: string | null,
+          national_number?: string | null
+        } | null,
+        type?: string | null,
+        address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null
+        } | null
+      } | null,
+      permit_multiple_payment_tokens?: boolean | null,
+      usage_type?: string | null,
+      customer_type?: string | null
+    }& any
+  )& any)& {
+    email_address?: string | null,
+    payer_id?: string | null
+  })& {
+    name?: {
+      given_name?: string | null,
+      surname?: string | null
+    } | null,
+    phone?: {
+      phone_type?: string | null,
+      phone_number?: {
+        national_number?: string | null
+      } | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null
+    } | null
+  })& {
+  })& {
+    account_id?: string | null,
+    phone_number?: {
+      country_code?: string | null,
+      national_number?: string | null,
+      extension_number?: string | null
+    } | null
+  })& {
+  } | null,
+  venmo?: ((((((
+    {
+      description?: string | null,
+      usage_pattern?: string | null,
+      shipping?: {
+        name?: {
+          full_name?: string | null
+        } | null,
+        phone_number?: {
+          country_code?: string | null,
+          national_number?: string | null
+        } | null,
+        type?: string | null,
+        address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null
+        } | null
+      } | null,
+      permit_multiple_payment_tokens?: boolean | null,
+      usage_type?: string | null,
+      customer_type?: string | null
+    }& any
+  )& any)& {
+    email_address?: string | null,
+    payer_id?: string | null
+  })& {
+    name?: {
+      given_name?: string | null,
+      surname?: string | null
+    } | null,
+    phone?: {
+      phone_type?: string | null,
+      phone_number?: {
+        national_number?: string | null
+      } | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null
+    } | null
+  })& {
+  })& {
+    user_name?: string | null
+  })& {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setupTokens.get
+
+`vault.setupTokens.get`
+
+Retrieve a setup token
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.vault.setupTokens.get({ id: '5O190127TN364715T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the setup token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The PayPal-generated ID for the vault token. |
+| `customer` | `object \| null` | No | This object defines a customer in your system. Use it to manage customer profiles, save payment methods and contact details. |
+| `status` | `string \| null` | No | The status of the payment token. |
+| `payment_source` | `object \| null` | No | The setup payment method details. |
+| `links` | `object[] \| null` | No | An array of related [HATEOAS links](/api/rest/responses/#hateoas). |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  merchant_customer_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_source full type">
+
+```text
+{
+  card?: {
+    name?: string | null,
+    last_digits?: string | null,
+    brand?: string | null,
+    expiry?: string | null,
+    billing_address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      id?: string | null
+    } | null,
+    verification_status?: string | null,
+    verification?: {
+      network_transaction_id?: string | null,
+      date?: string | null,
+      network?: string | null,
+      time?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      processor_response?: {
+        avs_code?: string | null,
+        cvv_code?: string | null
+      } | null,
+      three_d_secure?: any | null
+    } | null,
+    network_transaction_reference?: {
+      id?: string | null,
+      date?: string | null,
+      network?: string | null,
+      time?: string | null
+    } | null,
+    authentication_result?: {
+      three_d_secure?: {
+        authentication_status?: string | null,
+        enrollment_status?: string | null,
+        authentication_id?: string | null
+      } | null
+    } | null,
+    bin_details?: {
+      bin?: string | null,
+      issuing_bank?: string | null,
+      bin_country_code?: string | null,
+      products?: string[] | null
+    } | null,
+    type?: string | null
+  } | null,
+  paypal?: ((((((
+    {
+      description?: string | null,
+      usage_pattern?: string | null,
+      shipping?: {
+        name?: {
+          full_name?: string | null
+        } | null,
+        phone_number?: {
+          country_code?: string | null,
+          national_number?: string | null
+        } | null,
+        type?: string | null,
+        address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null
+        } | null
+      } | null,
+      permit_multiple_payment_tokens?: boolean | null,
+      usage_type?: string | null,
+      customer_type?: string | null
+    }& any
+  )& any)& {
+    email_address?: string | null,
+    payer_id?: string | null
+  })& {
+    name?: {
+      given_name?: string | null,
+      surname?: string | null
+    } | null,
+    phone?: {
+      phone_type?: string | null,
+      phone_number?: {
+        national_number?: string | null
+      } | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null
+    } | null
+  })& {
+  })& {
+    account_id?: string | null,
+    phone_number?: {
+      country_code?: string | null,
+      national_number?: string | null,
+      extension_number?: string | null
+    } | null
+  })& {
+  } | null,
+  venmo?: ((((((
+    {
+      description?: string | null,
+      usage_pattern?: string | null,
+      shipping?: {
+        name?: {
+          full_name?: string | null
+        } | null,
+        phone_number?: {
+          country_code?: string | null,
+          national_number?: string | null
+        } | null,
+        type?: string | null,
+        address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null
+        } | null
+      } | null,
+      permit_multiple_payment_tokens?: boolean | null,
+      usage_type?: string | null,
+      customer_type?: string | null
+    }& any
+  )& any)& {
+    email_address?: string | null,
+    payer_id?: string | null
+  })& {
+    name?: {
+      given_name?: string | null,
+      surname?: string | null
+    } | null,
+    phone?: {
+      phone_type?: string | null,
+      phone_number?: {
+        national_number?: string | null
+      } | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null
+    } | null
+  })& {
+  })& {
+    user_name?: string | null
+  })& {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

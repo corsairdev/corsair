@@ -1,0 +1,1442 @@
+---
+title: "Upstash API: Redis"
+sidebarTitle: "Redis"
+description: "Upstash API reference for Redis: 18 `upstash.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Upstash API reference](/plugins/upstash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changePlan
+
+`redis.changePlan`
+
+Change the pricing plan for a Redis database
+
+**Risk:** `destructive`
+
+```ts
+await corsair.upstash.api.redis.changePlan({ id: 'resource-123', plan_name: 'free' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `database_id` | `string` | No | — |
+| `plan_name` | `free \| payg \| fixed_250mb \| fixed_1gb \| fixed_5gb \| fixed_10gb \| fixed_50gb \| fixed_100gb \| fixed_500gb` | Yes | — |
+| `auto_upgrade` | `boolean` | No | — |
+| `prod_pack_enabled` | `boolean` | No | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## create
+
+`redis.create`
+
+Provision a Redis database in the selected region and plan
+
+**Risk:** `destructive`
+
+```ts
+await corsair.upstash.api.redis.create({ database_name: 'myredis', platform: 'aws', primary_region: 'us-east-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_name` | `string` | Yes | — |
+| `platform` | `aws \| gcp` | Yes | — |
+| `primary_region` | `us-east-1 \| us-east-2 \| us-west-1 \| us-west-2 \| ca-central-1 \| eu-central-1 \| eu-west-1 \| eu-west-2 \| sa-east-1 \| ap-south-1 \| ap-northeast-1 \| ap-southeast-1 \| ap-southeast-2 \| af-south-1 \| us-central1 \| us-east4 \| europe-west1 \| asia-northeast1` | Yes | — |
+| `read_regions` | `(us-east-1 \| us-east-2 \| us-west-1 \| us-west-2 \| ca-central-1 \| eu-central-1 \| eu-west-1 \| eu-west-2 \| sa-east-1 \| ap-south-1 \| ap-northeast-1 \| ap-southeast-1 \| ap-southeast-2)[]` | No | — |
+| `plan` | `free \| payg \| fixed_250mb \| fixed_1gb \| fixed_5gb \| fixed_10gb \| fixed_50gb \| fixed_100gb \| fixed_500gb` | No | — |
+| `budget` | `number` | No | — |
+| `eviction` | `boolean` | No | — |
+| `tls` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_id` | `string` | Yes | — |
+| `database_name` | `string \| null` | No | — |
+| `database_type` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `port` | `number \| null` | No | — |
+| `creation_time` | `number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | — |
+| `tls` | `boolean \| null` | No | — |
+| `db_daily_bandwidth_limit` | `number \| null` | No | — |
+| `db_max_clients` | `number \| null` | No | — |
+| `db_max_request_size` | `number \| null` | No | — |
+| `db_disk_threshold` | `number \| null` | No | — |
+| `db_max_entry_size` | `number \| null` | No | — |
+| `db_memory_threshold` | `number \| null` | No | — |
+| `db_max_commands_per_second` | `number \| null` | No | — |
+| `db_request_limit` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `budget` | `number \| null` | No | — |
+| `primary_region` | `string \| null` | No | — |
+| `primary_members` | `string[] \| null` | No | — |
+| `all_members` | `string[] \| null` | No | — |
+| `eviction` | `boolean \| null` | No | — |
+| `auto_upgrade` | `boolean \| null` | No | — |
+| `consistent` | `boolean \| null` | No | — |
+| `modifying_state` | `string \| null` | No | — |
+| `db_resource_size` | `string \| null` | No | — |
+| `db_type` | `string \| null` | No | — |
+| `db_conn_idle_timeout` | `number \| null` | No | — |
+| `db_lua_timeout` | `number \| null` | No | — |
+| `db_lua_credits_per_min` | `number \| null` | No | — |
+| `db_store_max_idle` | `number \| null` | No | — |
+| `db_max_loads_per_sec` | `number \| null` | No | — |
+| `db_acl_enabled` | `boolean \| true \| false \| null` | No | — |
+| `db_acl_default_user_status` | `boolean \| true \| false \| null` | No | — |
+| `db_eviction` | `boolean \| null` | No | — |
+| `last_plan_upgrade_time` | `number \| null` | No | — |
+| `replicas` | `number \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `daily_backup_enabled` | `boolean \| null` | No | — |
+| `read_regions` | `string[] \| null` | No | — |
+| `securityAddons` | `object \| null` | No | — |
+| `prometheus_enabled` | `boolean \| true \| false \| null` | No | — |
+| `prod_pack_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="securityAddons full type">
+
+```text
+{
+  ipWhitelisting?: boolean | null,
+  vpcPeering?: boolean | null,
+  privateLink?: boolean | null,
+  tlsMutualAuth?: boolean | null,
+  encryptionAtRest?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`redis.delete`
+
+Delete a Redis database and its data
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.upstash.api.redis.delete({ id: 'resource-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## disableAutoUpgrade
+
+`redis.disableAutoUpgrade`
+
+Turn off automatic Redis database plan upgrades
+
+**Risk:** `write`
+
+```ts
+await corsair.upstash.api.redis.disableAutoUpgrade({ id: 'resource-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## disableEviction
+
+`redis.disableEviction`
+
+Disable key eviction when the Redis database reaches its memory limit
+
+**Risk:** `write`
+
+```ts
+await corsair.upstash.api.redis.disableEviction({ id: 'resource-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## enableAutoUpgrade
+
+`redis.enableAutoUpgrade`
+
+Allow Upstash to upgrade the Redis database plan automatically
+
+**Risk:** `destructive`
+
+```ts
+await corsair.upstash.api.redis.enableAutoUpgrade({ id: 'resource-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## enableEviction
+
+`redis.enableEviction`
+
+Enable Redis eviction, allowing keys to be removed at the memory limit
+
+**Risk:** `destructive`
+
+```ts
+await corsair.upstash.api.redis.enableEviction({ id: 'resource-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## enableTls
+
+`redis.enableTls`
+
+Enable TLS for connections to a Redis database
+
+**Risk:** `write`
+
+```ts
+await corsair.upstash.api.redis.enableTls({ id: 'resource-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_id` | `string` | Yes | — |
+| `database_name` | `string \| null` | No | — |
+| `database_type` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `port` | `number \| null` | No | — |
+| `creation_time` | `number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | — |
+| `tls` | `boolean \| null` | No | — |
+| `db_daily_bandwidth_limit` | `number \| null` | No | — |
+| `db_max_clients` | `number \| null` | No | — |
+| `db_max_request_size` | `number \| null` | No | — |
+| `db_disk_threshold` | `number \| null` | No | — |
+| `db_max_entry_size` | `number \| null` | No | — |
+| `db_memory_threshold` | `number \| null` | No | — |
+| `db_max_commands_per_second` | `number \| null` | No | — |
+| `db_request_limit` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `budget` | `number \| null` | No | — |
+| `primary_region` | `string \| null` | No | — |
+| `primary_members` | `string[] \| null` | No | — |
+| `all_members` | `string[] \| null` | No | — |
+| `eviction` | `boolean \| null` | No | — |
+| `auto_upgrade` | `boolean \| null` | No | — |
+| `consistent` | `boolean \| null` | No | — |
+| `modifying_state` | `string \| null` | No | — |
+| `db_resource_size` | `string \| null` | No | — |
+| `db_type` | `string \| null` | No | — |
+| `db_conn_idle_timeout` | `number \| null` | No | — |
+| `db_lua_timeout` | `number \| null` | No | — |
+| `db_lua_credits_per_min` | `number \| null` | No | — |
+| `db_store_max_idle` | `number \| null` | No | — |
+| `db_max_loads_per_sec` | `number \| null` | No | — |
+| `db_acl_enabled` | `boolean \| true \| false \| null` | No | — |
+| `db_acl_default_user_status` | `boolean \| true \| false \| null` | No | — |
+| `db_eviction` | `boolean \| null` | No | — |
+| `last_plan_upgrade_time` | `number \| null` | No | — |
+| `replicas` | `number \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `daily_backup_enabled` | `boolean \| null` | No | — |
+| `read_regions` | `string[] \| null` | No | — |
+| `securityAddons` | `object \| null` | No | — |
+| `prometheus_enabled` | `boolean \| true \| false \| null` | No | — |
+| `prod_pack_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="securityAddons full type">
+
+```text
+{
+  ipWhitelisting?: boolean | null,
+  vpcPeering?: boolean | null,
+  privateLink?: boolean | null,
+  tlsMutualAuth?: boolean | null,
+  encryptionAtRest?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`redis.get`
+
+Get Redis database details with credentials hidden
+
+**Risk:** `read`
+
+```ts
+await corsair.upstash.api.redis.get({ id: 'resource-123', credentials: 'hide' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credentials` | `hide` | No | Defaults to "hide". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_id` | `string` | Yes | — |
+| `database_name` | `string \| null` | No | — |
+| `database_type` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `port` | `number \| null` | No | — |
+| `creation_time` | `number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | — |
+| `tls` | `boolean \| null` | No | — |
+| `db_daily_bandwidth_limit` | `number \| null` | No | — |
+| `db_max_clients` | `number \| null` | No | — |
+| `db_max_request_size` | `number \| null` | No | — |
+| `db_disk_threshold` | `number \| null` | No | — |
+| `db_max_entry_size` | `number \| null` | No | — |
+| `db_memory_threshold` | `number \| null` | No | — |
+| `db_max_commands_per_second` | `number \| null` | No | — |
+| `db_request_limit` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `budget` | `number \| null` | No | — |
+| `primary_region` | `string \| null` | No | — |
+| `primary_members` | `string[] \| null` | No | — |
+| `all_members` | `string[] \| null` | No | — |
+| `eviction` | `boolean \| null` | No | — |
+| `auto_upgrade` | `boolean \| null` | No | — |
+| `consistent` | `boolean \| null` | No | — |
+| `modifying_state` | `string \| null` | No | — |
+| `db_resource_size` | `string \| null` | No | — |
+| `db_type` | `string \| null` | No | — |
+| `db_conn_idle_timeout` | `number \| null` | No | — |
+| `db_lua_timeout` | `number \| null` | No | — |
+| `db_lua_credits_per_min` | `number \| null` | No | — |
+| `db_store_max_idle` | `number \| null` | No | — |
+| `db_max_loads_per_sec` | `number \| null` | No | — |
+| `db_acl_enabled` | `boolean \| true \| false \| null` | No | — |
+| `db_acl_default_user_status` | `boolean \| true \| false \| null` | No | — |
+| `db_eviction` | `boolean \| null` | No | — |
+| `last_plan_upgrade_time` | `number \| null` | No | — |
+| `replicas` | `number \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `daily_backup_enabled` | `boolean \| null` | No | — |
+| `read_regions` | `string[] \| null` | No | — |
+| `securityAddons` | `object \| null` | No | — |
+| `prometheus_enabled` | `boolean \| true \| false \| null` | No | — |
+| `prod_pack_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="securityAddons full type">
+
+```text
+{
+  ipWhitelisting?: boolean | null,
+  vpcPeering?: boolean | null,
+  privateLink?: boolean | null,
+  tlsMutualAuth?: boolean | null,
+  encryptionAtRest?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insights
+
+`redis.insights`
+
+Read Redis latency, throughput and replication metrics
+
+**Risk:** `read`
+
+```ts
+await corsair.upstash.api.redis.insights({
+	id: 'resource-123',
+	period: '3h',
+	replica: 'example',
+	by: 'region',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `period` | `string` | No | — |
+| `replica` | `string` | No | — |
+| `by` | `region` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+| `metrics` | `object \| null` | No | — |
+| `comparison_window` | `string \| null` | No | — |
+| `comparison` | `object \| null` | No | — |
+| `counters` | `object \| null` | No | — |
+| `anomalies` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  key?: string | null,
+  label?: string | null,
+  kind?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+Record<string, Record<string, {
+  x?: string | null,
+  y?: number | null
+}[]>> | null
+```
+</Accordion>
+
+<Accordion title="comparison full type">
+
+```text
+Record<string, Record<string, {
+  current?: number | null,
+  previous?: number | null
+}>> | null
+```
+</Accordion>
+
+<Accordion title="counters full type">
+
+```text
+Record<string, {
+  total?: number | null,
+  last_at?: string | null,
+  series?: {
+    x?: string | null,
+    y?: number | null
+  }[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="anomalies full type">
+
+```text
+Record<string, {
+  start?: string | null,
+  end?: string | null,
+  peak?: string | null,
+  peak_value?: number | null,
+  baseline?: number | null,
+  change?: number | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`redis.list`
+
+List the account’s Redis databases and their metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.upstash.api.redis.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  database_id: string,
+  database_name?: string | null,
+  database_type?: string | null,
+  region?: string | null,
+  port?: number | null,
+  creation_time?: number | null,
+  state?: string | null,
+  endpoint?: string | null,
+  tls?: boolean | null,
+  db_daily_bandwidth_limit?: number | null,
+  db_max_clients?: number | null,
+  db_max_request_size?: number | null,
+  db_disk_threshold?: number | null,
+  db_max_entry_size?: number | null,
+  db_memory_threshold?: number | null,
+  db_max_commands_per_second?: number | null,
+  db_request_limit?: number | null,
+  type?: string | null,
+  budget?: number | null,
+  primary_region?: string | null,
+  primary_members?: string[] | null,
+  all_members?: string[] | null,
+  eviction?: boolean | null,
+  auto_upgrade?: boolean | null,
+  consistent?: boolean | null,
+  modifying_state?: string | null,
+  db_resource_size?: string | null,
+  db_type?: string | null,
+  db_conn_idle_timeout?: number | null,
+  db_lua_timeout?: number | null,
+  db_lua_credits_per_min?: number | null,
+  db_store_max_idle?: number | null,
+  db_max_loads_per_sec?: number | null,
+  db_acl_enabled?: boolean | true | false | null,
+  db_acl_default_user_status?: boolean | true | false | null,
+  db_eviction?: boolean | null,
+  last_plan_upgrade_time?: number | null,
+  replicas?: number | null,
+  user_email?: string | null,
+  daily_backup_enabled?: boolean | null,
+  read_regions?: string[] | null,
+  securityAddons?: {
+    ipWhitelisting?: boolean | null,
+    vpcPeering?: boolean | null,
+    privateLink?: boolean | null,
+    tlsMutualAuth?: boolean | null,
+    encryptionAtRest?: boolean | null
+  } | null,
+  prometheus_enabled?: boolean | true | false | null,
+  prod_pack_enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveToTeam
+
+`redis.moveToTeam`
+
+Transfer a Redis database to a team
+
+**Risk:** `destructive`
+
+```ts
+await corsair.upstash.api.redis.moveToTeam({ team_id: 'team-123', database_id: 'resource-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `database_id` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## rename
+
+`redis.rename`
+
+Rename a Redis database
+
+**Risk:** `write`
+
+```ts
+await corsair.upstash.api.redis.rename({ id: 'resource-123', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_id` | `string` | Yes | — |
+| `database_name` | `string \| null` | No | — |
+| `database_type` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `port` | `number \| null` | No | — |
+| `creation_time` | `number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | — |
+| `tls` | `boolean \| null` | No | — |
+| `db_daily_bandwidth_limit` | `number \| null` | No | — |
+| `db_max_clients` | `number \| null` | No | — |
+| `db_max_request_size` | `number \| null` | No | — |
+| `db_disk_threshold` | `number \| null` | No | — |
+| `db_max_entry_size` | `number \| null` | No | — |
+| `db_memory_threshold` | `number \| null` | No | — |
+| `db_max_commands_per_second` | `number \| null` | No | — |
+| `db_request_limit` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `budget` | `number \| null` | No | — |
+| `primary_region` | `string \| null` | No | — |
+| `primary_members` | `string[] \| null` | No | — |
+| `all_members` | `string[] \| null` | No | — |
+| `eviction` | `boolean \| null` | No | — |
+| `auto_upgrade` | `boolean \| null` | No | — |
+| `consistent` | `boolean \| null` | No | — |
+| `modifying_state` | `string \| null` | No | — |
+| `db_resource_size` | `string \| null` | No | — |
+| `db_type` | `string \| null` | No | — |
+| `db_conn_idle_timeout` | `number \| null` | No | — |
+| `db_lua_timeout` | `number \| null` | No | — |
+| `db_lua_credits_per_min` | `number \| null` | No | — |
+| `db_store_max_idle` | `number \| null` | No | — |
+| `db_max_loads_per_sec` | `number \| null` | No | — |
+| `db_acl_enabled` | `boolean \| true \| false \| null` | No | — |
+| `db_acl_default_user_status` | `boolean \| true \| false \| null` | No | — |
+| `db_eviction` | `boolean \| null` | No | — |
+| `last_plan_upgrade_time` | `number \| null` | No | — |
+| `replicas` | `number \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `daily_backup_enabled` | `boolean \| null` | No | — |
+| `read_regions` | `string[] \| null` | No | — |
+| `securityAddons` | `object \| null` | No | — |
+| `prometheus_enabled` | `boolean \| true \| false \| null` | No | — |
+| `prod_pack_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="securityAddons full type">
+
+```text
+{
+  ipWhitelisting?: boolean | null,
+  vpcPeering?: boolean | null,
+  privateLink?: boolean | null,
+  tlsMutualAuth?: boolean | null,
+  encryptionAtRest?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetPassword
+
+`redis.resetPassword`
+
+Reset a Redis database password and return the credentials Upstash makes available
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.upstash.api.redis.resetPassword({ id: 'resource-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_id` | `string` | Yes | — |
+| `database_name` | `string \| null` | No | — |
+| `database_type` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `port` | `number \| null` | No | — |
+| `creation_time` | `number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | — |
+| `tls` | `boolean \| null` | No | — |
+| `db_daily_bandwidth_limit` | `number \| null` | No | — |
+| `db_max_clients` | `number \| null` | No | — |
+| `db_max_request_size` | `number \| null` | No | — |
+| `db_disk_threshold` | `number \| null` | No | — |
+| `db_max_entry_size` | `number \| null` | No | — |
+| `db_memory_threshold` | `number \| null` | No | — |
+| `db_max_commands_per_second` | `number \| null` | No | — |
+| `db_request_limit` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `budget` | `number \| null` | No | — |
+| `primary_region` | `string \| null` | No | — |
+| `primary_members` | `string[] \| null` | No | — |
+| `all_members` | `string[] \| null` | No | — |
+| `eviction` | `boolean \| null` | No | — |
+| `auto_upgrade` | `boolean \| null` | No | — |
+| `consistent` | `boolean \| null` | No | — |
+| `modifying_state` | `string \| null` | No | — |
+| `db_resource_size` | `string \| null` | No | — |
+| `db_type` | `string \| null` | No | — |
+| `db_conn_idle_timeout` | `number \| null` | No | — |
+| `db_lua_timeout` | `number \| null` | No | — |
+| `db_lua_credits_per_min` | `number \| null` | No | — |
+| `db_store_max_idle` | `number \| null` | No | — |
+| `db_max_loads_per_sec` | `number \| null` | No | — |
+| `db_acl_enabled` | `boolean \| true \| false \| null` | No | — |
+| `db_acl_default_user_status` | `boolean \| true \| false \| null` | No | — |
+| `db_eviction` | `boolean \| null` | No | — |
+| `last_plan_upgrade_time` | `number \| null` | No | — |
+| `replicas` | `number \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `daily_backup_enabled` | `boolean \| null` | No | — |
+| `read_regions` | `string[] \| null` | No | — |
+| `securityAddons` | `object \| null` | No | — |
+| `prometheus_enabled` | `boolean \| true \| false \| null` | No | — |
+| `prod_pack_enabled` | `boolean \| null` | No | — |
+| `rest_token` | `string` | No | — |
+| `read_only_rest_token` | `string` | No | — |
+| `password` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="securityAddons full type">
+
+```text
+{
+  ipWhitelisting?: boolean | null,
+  vpcPeering?: boolean | null,
+  privateLink?: boolean | null,
+  tlsMutualAuth?: boolean | null,
+  encryptionAtRest?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stats
+
+`redis.stats`
+
+Read Redis usage and performance statistics for a period
+
+**Risk:** `read`
+
+```ts
+await corsair.upstash.api.redis.stats({ id: 'resource-123', period: '1h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `period` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_count` | `object \| null` | No | — |
+| `daily_net_commands` | `number \| null` | No | — |
+| `daily_read_requests` | `number \| null` | No | — |
+| `daily_write_requests` | `number \| null` | No | — |
+| `connection_count` | `object[] \| null` | No | — |
+| `keyspace` | `object[] \| null` | No | — |
+| `throughput` | `object[] \| null` | No | — |
+| `diskusage` | `object[] \| null` | No | — |
+| `latency_p50` | `object[] \| null` | No | — |
+| `latencymean` | `object[] \| null` | No | — |
+| `latency_99` | `object[] \| null` | No | — |
+| `read_latency_p50` | `object[] \| null` | No | — |
+| `read_latency_mean` | `object[] \| null` | No | — |
+| `read_latency_99` | `object[] \| null` | No | — |
+| `write_latency_p50` | `object[] \| null` | No | — |
+| `write_latency_mean` | `object[] \| null` | No | — |
+| `write_latency_99` | `object[] \| null` | No | — |
+| `hits` | `object[] \| null` | No | — |
+| `misses` | `object[] \| null` | No | — |
+| `read` | `object[] \| null` | No | — |
+| `write` | `object[] \| null` | No | — |
+| `dailyrequests` | `object[] \| null` | No | — |
+| `days` | `string[] \| null` | No | — |
+| `dailybilling` | `object[] \| null` | No | — |
+| `dailybandwidth` | `number \| null` | No | — |
+| `bandwidths` | `object[] \| null` | No | — |
+| `total_monthly_bandwidth` | `number \| null` | No | — |
+| `total_monthly_requests` | `number \| null` | No | — |
+| `total_monthly_read_requests` | `number \| null` | No | — |
+| `total_monthly_write_requests` | `number \| null` | No | — |
+| `total_monthly_script_requests` | `number \| null` | No | — |
+| `queue_optimized` | `boolean \| null` | No | — |
+| `total_monthly_storage` | `number \| null` | No | — |
+| `current_storage` | `number \| null` | No | — |
+| `total_monthly_billing` | `number \| null` | No | — |
+| `rest_conn_count` | `object[] \| null` | No | — |
+| `latency_p90` | `object[] \| null` | No | — |
+| `command_latency_p50` | `object[] \| null` | No | — |
+| `command_latency_99` | `object[] \| null` | No | — |
+| `wait_latency_99` | `object[] \| null` | No | — |
+| `disk_load_latency_99` | `object[] \| null` | No | — |
+| `disk_loads` | `object[] \| null` | No | — |
+| `lua_latency_p50` | `object[] \| null` | No | — |
+| `lua_latency_99` | `object[] \| null` | No | — |
+| `lua_scripts` | `object[] \| null` | No | — |
+| `lua_script_count` | `number \| null` | No | — |
+| `slow_commands` | `object[] \| null` | No | — |
+| `acl_user_logins` | `object[] \| null` | No | — |
+| `command_counts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor_count full type">
+
+```text
+{
+  x: string,
+  y: number
+} | null
+```
+</Accordion>
+
+<Accordion title="connection_count full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="keyspace full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="throughput full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="diskusage full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latency_p50 full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latencymean full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latency_99 full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="read_latency_p50 full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="read_latency_mean full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="read_latency_99 full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="write_latency_p50 full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="write_latency_mean full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="write_latency_99 full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hits full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="misses full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="read full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="write full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dailyrequests full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dailybilling full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bandwidths full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rest_conn_count full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latency_p90 full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="command_latency_p50 full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="command_latency_99 full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="wait_latency_99 full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="disk_load_latency_99 full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="disk_loads full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lua_latency_p50 full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lua_latency_99 full type">
+
+```text
+{
+  x: string,
+  y: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lua_scripts full type">
+
+```text
+{
+  sha?: string | null,
+  script_name?: string | null,
+  count?: number | null,
+  failures?: number | null,
+  timeouts?: number | null,
+  memory_limits?: number | null,
+  command_count?: number | null,
+  avg_duration_ns?: number | null,
+  max_duration_ns?: number | null,
+  avg_lua_duration_ns?: number | null,
+  avg_command_duration_ns?: number | null,
+  avg_allocated_bytes?: number | null,
+  max_allocated_bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="slow_commands full type">
+
+```text
+{
+  command?: string | null,
+  count?: number | null,
+  max_ms?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="acl_user_logins full type">
+
+```text
+{
+  username?: string | null,
+  logins?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="command_counts full type">
+
+```text
+{
+  metric_identifier?: string | null,
+  data_points?: {
+    x: string,
+    y: number
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## traffic
+
+`redis.traffic`
+
+Read traffic by source and destination for a Redis database
+
+**Risk:** `read`
+
+```ts
+await corsair.upstash.api.redis.traffic({ id: 'resource-123', period: '1d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `period` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `string \| null` | No | — |
+| `database_region` | `string \| null` | No | — |
+| `client_network_window` | `string \| null` | No | — |
+| `client_networks` | `object[] \| null` | No | — |
+| `client_network_evictions` | `number \| null` | No | — |
+| `telemetry_window` | `string \| null` | No | — |
+| `telemetry` | `object \| null` | No | — |
+| `routes_window` | `string \| null` | No | — |
+| `routes` | `object[] \| null` | No | — |
+| `entry_regions` | `object[] \| null` | No | — |
+| `cross_region_share` | `number \| null` | No | — |
+| `commands` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client_networks full type">
+
+```text
+{
+  prefix?: string | null,
+  entry_region?: string | null,
+  provider?: string | null,
+  region?: string | null,
+  count?: number | null,
+  weight?: number | null,
+  share?: number | null,
+  idle_seconds?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="telemetry full type">
+
+```text
+{
+  sdks?: {
+    name?: string | null,
+    count?: number | null,
+    share?: number | null
+  }[] | null,
+  platforms?: {
+    name?: string | null,
+    count?: number | null,
+    share?: number | null
+  }[] | null,
+  runtimes?: {
+    name?: string | null,
+    count?: number | null,
+    share?: number | null
+  }[] | null,
+  retries?: {
+    requests?: number | null,
+    retried?: number | null,
+    rate?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routes full type">
+
+```text
+{
+  proxy_region?: string | null,
+  member_region?: string | null,
+  http_requests?: number | null,
+  tcp_connections_opened?: number | null,
+  tcp_connections?: number | null,
+  ingress_bytes?: number | null,
+  egress_bytes?: number | null,
+  errors?: number | null,
+  cross_region?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="entry_regions full type">
+
+```text
+{
+  region?: string | null,
+  share?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="commands full type">
+
+```text
+{
+  rest_commands?: number | null,
+  script_commands?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBudget
+
+`redis.updateBudget`
+
+Set the monthly spending limit for a Redis database
+
+**Risk:** `destructive`
+
+```ts
+await corsair.upstash.api.redis.updateBudget({ id: 'resource-123', budget: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `budget` | `number` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## updateRegions
+
+`redis.updateRegions`
+
+Replace the read regions for a Redis database
+
+**Risk:** `destructive`
+
+```ts
+await corsair.upstash.api.redis.updateRegions({
+	id: 'resource-123',
+	read_regions: ['us-west-1', 'us-west-2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `read_regions` | `(us-east-1 \| us-east-2 \| us-west-1 \| us-west-2 \| ca-central-1 \| eu-central-1 \| eu-west-1 \| eu-west-2 \| sa-east-1 \| ap-south-1 \| ap-northeast-1 \| ap-southeast-1 \| ap-southeast-2)[]` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+

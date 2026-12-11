@@ -1,0 +1,844 @@
+---
+title: "Files.com API: Remote Servers"
+sidebarTitle: "Remote Servers"
+description: "Files.com API reference for Remote Servers: 8 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## agentNodes.list
+
+`remoteServers.agentNodes.list`
+
+List Files.com Agent nodes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.remoteServers.agentNodes.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Remote Server ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_id` | `string \| null` | No | Stable Agent installation ID |
+| `name` | `string \| null` | No | Customer-configured Agent node name |
+| `hostname` | `string \| null` | No | Hostname reported by the Agent |
+| `availability_role` | `string \| null` | No | Configured traffic preference |
+| `status` | `string \| null` | No | Whether this node currently has an available Agent instance |
+| `is_default` | `boolean \| null` | No | Whether this node is the current default route for new unscoped work |
+| `direct_transfer_available` | `boolean \| null` | No | Whether the proxy recently validated a direct connection to this Agent node. False means direct transfers are enabled but not currently available; null means disabled or unsupported. |
+| `last_seen_at` | `string \| null` | No | Most recent successful node observation |
+| `instances` | `object[] \| null` | No | Current Agent processes for this node |
+
+<AccordionGroup>
+<Accordion title="instances full type">
+
+```text
+{
+  instance_id?: string | null,
+  process_state?: string | null,
+  status?: string | null,
+  is_default?: boolean | null,
+  agent_version?: string | null,
+  last_seen_at?: string | null,
+  connections?: {
+    mode?: string | null,
+    status?: string | null,
+    last_seen_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agentPushUpdate.create
+
+`remoteServers.agentPushUpdate.create`
+
+Push update to Files Agent.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.remoteServers.agentPushUpdate.create({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Remote Server ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | Pushed agent version |
+| `message` | `string \| null` | No | Update accepted or reason |
+| `current_version` | `string \| null` | No | Installed agent version |
+| `pending_version` | `string \| null` | No | Pending agent version or null |
+| `last_error` | `string \| null` | No | Last error message or null |
+| `error` | `string \| null` | No | Error code |
+
+
+
+---
+
+## configurationFile.get
+
+`remoteServers.configurationFile.get`
+
+Download configuration file (required for some Remote Server integrations, such as the Files.com Agent).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.remoteServers.configurationFile.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Remote Server ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The remote server ID of the agent |
+| `permission_set` | `string \| null` | No | The permission set for the agent ['read_write', 'read_only', 'write_only'] |
+| `private_key` | `string \| null` | No | The private key for the agent |
+| `subdomain` | `string \| null` | No | Files.com subdomain site name |
+| `root` | `string \| null` | No | The root directory for the agent |
+| `node_name` | `string \| null` | No | Optional customer-facing name for this Agent installation |
+| `follow_links` | `boolean \| null` | No | Follow symlinks when traversing directories |
+| `prefer_protocol` | `string \| null` | No | Preferred network protocol ['udp', 'tcp'] (default udp) |
+| `dns` | `string \| null` | No | DNS lookup method ['auto','doh','system'] (default auto) |
+| `proxy_all_outbound` | `boolean \| null` | No | Proxy all outbound traffic through files.com proxy server |
+| `endpoint_override` | `string \| null` | No | Custom site endpoint URL |
+| `log_file` | `string \| null` | No | Log file name and location |
+| `log_level` | `string \| null` | No | Log level for the agent logs ['debug', 'info', 'warn', 'error', 'fatal'] (default info) |
+| `log_rotate_num` | `number \| null` | No | Log route for agent logs. (default 5) |
+| `log_rotate_size` | `number \| null` | No | Log route size in MB for agent logs. (default 20) |
+| `override_max_concurrent_jobs` | `number \| null` | No | Maximum number of concurrent jobs (default 500) |
+| `graceful_shutdown_timeout` | `number \| null` | No | Graceful shutdown timeout in seconds (default 15) |
+| `transfer_rate_limit` | `string \| null` | No | File transfer (upload/download) rate limit `<limit>-<period>`, with the given periods: * 'S': second * 'M': minute * 'H': hour * 'D': day Examples: * 5 requests/second: '5-S' * 10 requests/minute: '10-M' * 1000 requests/hour: '1000-H' * 2000 requests/day: '2000-D' |
+| `auto_update_policy` | `string \| null` | No | Auto update policy ['manual_trigger', 'critical_only', 'always', 'never'] (default always) |
+
+
+
+---
+
+## create
+
+`remoteServers.create`
+
+Create Remote Server.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.remoteServers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | User ID. Provide a value of `0` to operate the current session's user. |
+| `password` | `string` | No | Password, if needed. |
+| `private_key` | `string` | No | Private key, if needed. |
+| `private_key_passphrase` | `string` | No | Passphrase for private key if needed. |
+| `reset_authentication` | `boolean` | No | Reset authenticated account? |
+| `sharepoint_client_certificate` | `string` | No | SharePoint: PEM-encoded certificate and unencrypted private key for app-only authentication. |
+| `sharepoint_client_secret` | `string` | No | SharePoint: Microsoft Entra application client secret for app-only authentication. |
+| `ssl_certificate` | `string` | No | SSL client certificate. |
+| `aws_secret_key` | `string` | No | AWS: secret key. |
+| `azure_blob_storage_access_key` | `string` | No | Azure Blob Storage: Access Key |
+| `azure_blob_storage_sas_token` | `string` | No | Azure Blob Storage: Shared Access Signature (SAS) token |
+| `azure_files_storage_access_key` | `string` | No | Azure File Storage: Access Key |
+| `azure_files_storage_sas_token` | `string` | No | Azure File Storage: Shared Access Signature (SAS) token |
+| `backblaze_b2_application_key` | `string` | No | Backblaze B2 Cloud Storage: applicationKey |
+| `backblaze_b2_key_id` | `string` | No | Backblaze B2 Cloud Storage: keyID |
+| `cloudflare_secret_key` | `string` | No | Cloudflare: Secret Key |
+| `filebase_secret_key` | `string` | No | Filebase: Secret Key |
+| `google_cloud_storage_credentials_json` | `string` | No | Google Cloud Storage: JSON file that contains the private key. To generate see https://cloud.google.com/storage/docs/json_api/v1/how-tos/authorizing#APIKey |
+| `google_cloud_storage_s3_compatible_secret_key` | `string` | No | Google Cloud Storage: S3-compatible secret key |
+| `linode_secret_key` | `string` | No | Linode: Secret Key |
+| `s3_compatible_secret_key` | `string` | No | S3-compatible: Secret Key |
+| `wasabi_secret_key` | `string` | No | Wasabi: Secret Key |
+| `allow_relative_paths` | `boolean` | No | Allow relative paths in SFTP. If true, paths will not be forced to be absolute, allowing operations relative to the user's home directory. |
+| `aws_access_key` | `string` | No | AWS Access Key. |
+| `azure_blob_storage_account` | `string` | No | Azure Blob Storage: Account name |
+| `azure_blob_storage_container` | `string` | No | Azure Blob Storage: Container name |
+| `azure_blob_storage_dns_suffix` | `string` | No | Azure Blob Storage: Custom DNS suffix |
+| `azure_blob_storage_hierarchical_namespace` | `boolean` | No | Azure Blob Storage: Does the storage account has hierarchical namespace feature enabled? |
+| `azure_files_storage_account` | `string` | No | Azure Files: Storage Account name |
+| `azure_files_storage_dns_suffix` | `string` | No | Azure Files: Custom DNS suffix |
+| `azure_files_storage_share_name` | `string` | No | Azure Files: Storage Share name |
+| `backblaze_b2_bucket` | `string` | No | Backblaze B2 Cloud Storage: Bucket name |
+| `backblaze_b2_s3_endpoint` | `string` | No | Backblaze B2 Cloud Storage: S3 Endpoint |
+| `buffer_uploads` | `auto \| always \| never` | No | If set to always, uploads to this server will be uploaded first to Files.com before being sent to the remote server. This can improve performance in certain access patterns, such as high-latency connections. It will cause data to be temporarily stored in Files.com. If set to auto, we will perform this optimization if we believe it to be a benefit in a given situation. |
+| `cloudflare_access_key` | `string` | No | Cloudflare: Access Key. |
+| `cloudflare_bucket` | `string` | No | Cloudflare: Bucket name |
+| `cloudflare_endpoint` | `string` | No | Cloudflare: endpoint |
+| `description` | `string` | No | Internal description for your reference |
+| `dropbox_teams` | `boolean` | No | Dropbox: If true, list Team folders in root? |
+| `enable_dedicated_ips` | `boolean` | No | `true` if remote server only accepts connections from dedicated IPs |
+| `filebase_access_key` | `string` | No | Filebase: Access Key. |
+| `filebase_bucket` | `string` | No | Filebase: Bucket name |
+| `files_api_key` | `string` | No | Files.com direct link: API key used once to pair the remote server. |
+| `files_agent_permission_set` | `read_write \| read_only \| write_only` | No | Agent file permissions: `read_only`, `write_only`, or `read_write`. Files.com writes this value as `permission_set` in the configuration file generated for this Remote Server. Setting it on Create or Update changes the generated file, not a running Agent. The Agent enforces the permissions in its local configuration file, controlled by the host's system administrator, and reports them at registration, replacing the stored value. |
+| `files_agent_root` | `string` | No | Agent local root path. Files.com writes this value as `root` in the configuration file generated for this Remote Server. Setting it on Create or Update changes the generated file, not a running Agent. The Agent enforces the root in its local configuration file, controlled by the host's system administrator, and reports it at registration, replacing the stored value. |
+| `files_agent_version` | `string` | No | Files.com Agent version reported by the Agent at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not update the running Agent. |
+| `outbound_agent_id` | `number` | No | Route traffic to outbound on a files-agent |
+| `custom_domain_id` | `number \| null` | No | Custom Domain ID whose dedicated IP addresses are selected when this Remote Server uses dedicated IPs. Must be available to this Remote Server's workspace. Requires enable_dedicated_ips and cannot be combined with an outbound Agent. Set to null to use the site's default dedicated IPs. |
+| `google_cloud_storage_authentication_method` | `json \| hmac \| oauth` | No | Google Cloud Storage: Authentication method. Can be json, hmac, or oauth. |
+| `google_cloud_storage_bucket` | `string` | No | Google Cloud Storage: Bucket Name |
+| `google_cloud_storage_oauth_scope` | `string` | No | Google Cloud Storage: OAuth scope. Can be https://www.googleapis.com/auth/devstorage.read_only or https://www.googleapis.com/auth/devstorage.read_write. |
+| `google_cloud_storage_project_id` | `string` | No | Google Cloud Storage: Project ID |
+| `google_cloud_storage_s3_compatible_access_key` | `string` | No | Google Cloud Storage: S3-compatible Access Key. |
+| `hostname` | `string` | No | Hostname or IP address. For Agent Remote Servers, the Agent reports the hostname it connects from at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not change the running Agent. |
+| `linode_access_key` | `string` | No | Linode: Access Key |
+| `linode_bucket` | `string` | No | Linode: Bucket name |
+| `linode_region` | `string` | No | Linode: region |
+| `max_connections` | `number` | No | Max number of parallel connections. Ignored for S3 connections (we will parallelize these as much as possible). |
+| `name` | `string` | No | Internal name for your reference |
+| `one_drive_account_type` | `personal \| business_other` | No | OneDrive: Either personal or business_other account types |
+| `pin_to_site_region` | `boolean` | No | If true, we will ensure that all communications with this remote server are made through the primary region of the site. This setting can also be overridden by a site-wide setting which will force it to true. |
+| `port` | `number` | No | Port for remote server. For Agent Remote Servers, the Agent reports its downstream proxy port at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not change the running Agent. |
+| `upload_staging_path` | `string` | No | Upload staging path. Applies to SFTP only. If a path is provided here, files will first be uploaded to this path on the remote folder and the moved into the final correct path via an SFTP move command. This is required by some remote MFT systems to emulate atomic uploads, which are otherwise not supoprted by SFTP. |
+| `remote_server_credential_id` | `number` | No | ID of Remote Server Credential, if applicable. |
+| `s3_assume_role_arn` | `string` | No | AWS IAM Role ARN for AssumeRole authentication. |
+| `s3_assume_role_duration_seconds` | `number` | No | Session duration in seconds for AssumeRole authentication (900-43200). |
+| `s3_bucket` | `string` | No | S3 bucket name |
+| `s3_compatible_access_key` | `string` | No | S3-compatible: Access Key |
+| `s3_compatible_bucket` | `string` | No | S3-compatible: Bucket name |
+| `s3_compatible_endpoint` | `string` | No | S3-compatible: endpoint |
+| `s3_compatible_region` | `string` | No | S3-compatible: region |
+| `s3_compatible_virtual_hosted_style` | `boolean` | No | S3-compatible: If true, use virtual-hosted-style URLs instead of path-style URLs |
+| `s3_kms_key_id` | `string` | No | ARN of the AWS KMS key that encrypts files written to the bucket (SSE-KMS). Leave blank unless your bucket requires a specific key. |
+| `s3_region` | `string` | No | S3 region |
+| `server_certificate` | `require_match \| allow_any` | No | Remote server certificate |
+| `server_host_key` | `string` | No | Pinned SSH host key or OpenSSH host certificate for SFTP. If omitted, Files.com detects and stores a host key, preferring plain keys over certificates. With `server_certificate=require_match` (the default), the server must present the exact pinned key or certificate and prove it holds the matching private key. A pinned certificate is compared in full, so renewal can require updating `server_host_key` even when its underlying key is unchanged. Files.com does not check certificate CA signatures, principals, or validity periods. Certificate expiration alone does not end the pin. Update `server_host_key` to replace the pin. |
+| `server_type` | `ftp \| sftp \| s3 \| google_cloud_storage \| webdav \| wasabi \| backblaze_b2 \| one_drive \| box \| dropbox \| google_drive \| azure \| sharepoint \| s3_compatible \| azure_files \| files_agent \| filebase \| cloudflare \| linode \| files_com` | No | Remote server type. |
+| `site_admin_access` | `boolean` | No | Owner's preference for administrator access to this user-owned Remote Server. Null uses the Site policy's default. Only the owner may change it when the Site policy allows user choice. |
+| `sharepoint_client_id` | `string` | No | SharePoint: Microsoft Entra application client ID for app-only authentication. |
+| `sharepoint_site_url` | `string` | No | SharePoint: Site URL to scope app-only authentication to a single site. Leave blank to browse all sites. |
+| `sharepoint_tenant_id` | `string` | No | SharePoint: Microsoft Entra tenant ID for app-only authentication. |
+| `ssl` | `if_available \| require \| require_implicit \| never` | No | Should we require SSL? |
+| `username` | `string` | No | Remote server username. |
+| `wasabi_access_key` | `string` | No | Wasabi: Access Key. |
+| `wasabi_bucket` | `string` | No | Wasabi: Bucket name |
+| `wasabi_region` | `string` | No | Wasabi: Region |
+| `workspace_id` | `number` | No | Workspace ID (0 for default workspace) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Remote Server ID |
+| `disabled` | `boolean \| null` | No | If true, this Remote Server is disabled. Updating it clears this flag, except for retired Agent v1 records, which remain disabled. |
+| `authentication_method` | `string \| null` | No | Type of authentication method to use |
+| `hostname` | `string \| null` | No | Hostname or IP address. For Agent Remote Servers, the Agent reports the hostname it connects from at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not change the running Agent. |
+| `remote_home_path` | `string \| null` | No | Initial home folder on remote server |
+| `upload_staging_path` | `string \| null` | No | Upload staging path. Applies to SFTP only. If a path is provided here, files will first be uploaded to this path on the remote folder and the moved into the final correct path via an SFTP move command. This is required by some remote MFT systems to emulate atomic uploads, which are otherwise not supoprted by SFTP. |
+| `allow_relative_paths` | `boolean \| null` | No | Allow relative paths in SFTP. If true, paths will not be forced to be absolute, allowing operations relative to the user's home directory. |
+| `name` | `string \| null` | No | Internal name for your reference |
+| `description` | `string \| null` | No | Internal description for your reference |
+| `port` | `number \| null` | No | Port for remote server. For Agent Remote Servers, the Agent reports its downstream proxy port at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not change the running Agent. |
+| `buffer_uploads` | `string \| null` | No | If set to always, uploads to this server will be uploaded first to Files.com before being sent to the remote server. This can improve performance in certain access patterns, such as high-latency connections. It will cause data to be temporarily stored in Files.com. If set to auto, we will perform this optimization if we believe it to be a benefit in a given situation. |
+| `max_connections` | `number \| null` | No | Max number of parallel connections. Ignored for S3 connections (we will parallelize these as much as possible). |
+| `pin_to_site_region` | `boolean \| null` | No | If true, we will ensure that all communications with this remote server are made through the primary region of the site. This setting can also be overridden by a site-wide setting which will force it to true. |
+| `pinned_region` | `string \| null` | No | If set, all communications with this remote server are made through the provided region. |
+| `remote_server_credential_id` | `number \| null` | No | ID of Remote Server Credential, if applicable. |
+| `s3_bucket` | `string \| null` | No | S3 bucket name |
+| `s3_region` | `string \| null` | No | S3 region |
+| `s3_kms_key_id` | `string \| null` | No | ARN of the AWS KMS key that encrypts files written to the bucket (SSE-KMS). Leave blank unless your bucket requires a specific key. |
+| `aws_access_key` | `string \| null` | No | AWS Access Key. |
+| `s3_assume_role_arn` | `string \| null` | No | AWS IAM Role ARN for AssumeRole authentication. |
+| `s3_assume_role_duration_seconds` | `number \| null` | No | Session duration in seconds for AssumeRole authentication (900-43200). |
+| `s3_assume_role_external_id` | `string \| null` | No | External ID for AssumeRole authentication. |
+| `server_certificate` | `string \| null` | No | Remote server certificate |
+| `server_host_key` | `string \| null` | No | Pinned SSH host key or OpenSSH host certificate for SFTP. If omitted, Files.com detects and stores a host key, preferring plain keys over certificates. With `server_certificate=require_match` (the default), the server must present the exact pinned key or certificate and prove it holds the matching private key. A pinned certificate is compared in full, so renewal can require updating `server_host_key` even when its underlying key is unchanged. Files.com does not check certificate CA signatures, principals, or validity periods. Certificate expiration alone does not end the pin. Update `server_host_key` to replace the pin. |
+| `server_type` | `string \| null` | No | Remote server type. |
+| `site_admin_access` | `boolean \| null` | No | Owner's preference for administrator access to this user-owned Remote Server. Null uses the Site policy's default. Only the owner may change it when the Site policy allows user choice. |
+| `effective_site_admin_access` | `boolean \| null` | No | Whether Site and Workspace Administrators can access this Remote Server under the current Site policy. |
+| `user_id` | `number \| null` | No | ID of the Integration-Centric user who owns this personal Remote Server, if any. Connections created by Site and Workspace Administrators have no owner. |
+| `workspace_id` | `number \| null` | No | Workspace ID (0 for default workspace) |
+| `ssl` | `string \| null` | No | Should we require SSL? |
+| `username` | `string \| null` | No | Remote server username. |
+| `google_cloud_storage_bucket` | `string \| null` | No | Google Cloud Storage: Bucket Name |
+| `google_cloud_storage_authentication_method` | `string \| null` | No | Google Cloud Storage: Authentication method. Can be json, hmac, or oauth. |
+| `google_cloud_storage_oauth_scope` | `string \| null` | No | Google Cloud Storage: OAuth scope. Can be https://www.googleapis.com/auth/devstorage.read_only or https://www.googleapis.com/auth/devstorage.read_write. |
+| `google_cloud_storage_project_id` | `string \| null` | No | Google Cloud Storage: Project ID |
+| `google_cloud_storage_s3_compatible_access_key` | `string \| null` | No | Google Cloud Storage: S3-compatible Access Key. |
+| `backblaze_b2_s3_endpoint` | `string \| null` | No | Backblaze B2 Cloud Storage: S3 Endpoint |
+| `backblaze_b2_bucket` | `string \| null` | No | Backblaze B2 Cloud Storage: Bucket name |
+| `wasabi_bucket` | `string \| null` | No | Wasabi: Bucket name |
+| `wasabi_region` | `string \| null` | No | Wasabi: Region |
+| `wasabi_access_key` | `string \| null` | No | Wasabi: Access Key. |
+| `auth_status` | `string \| null` | No | Either `in_setup` or `complete` |
+| `auth_account_name` | `string \| null` | No | Describes the authorized account |
+| `one_drive_account_type` | `string \| null` | No | OneDrive: Either personal or business_other account types |
+| `sharepoint_tenant_id` | `string \| null` | No | SharePoint: Microsoft Entra tenant ID for app-only authentication. |
+| `sharepoint_client_id` | `string \| null` | No | SharePoint: Microsoft Entra application client ID for app-only authentication. |
+| `sharepoint_app_authentication` | `boolean \| null` | No | SharePoint: If true, this remote server uses Microsoft Entra app-only authentication. |
+| `sharepoint_app_credential_type` | `string \| null` | No | SharePoint: App-only credential type. Either secret or certificate. |
+| `sharepoint_site_url` | `string \| null` | No | SharePoint: Site URL to scope app-only authentication to a single site. Leave blank to browse all sites. |
+| `azure_blob_storage_account` | `string \| null` | No | Azure Blob Storage: Account name |
+| `azure_blob_storage_container` | `string \| null` | No | Azure Blob Storage: Container name |
+| `azure_blob_storage_hierarchical_namespace` | `boolean \| null` | No | Azure Blob Storage: Does the storage account has hierarchical namespace feature enabled? |
+| `azure_blob_storage_dns_suffix` | `string \| null` | No | Azure Blob Storage: Custom DNS suffix |
+| `azure_files_storage_account` | `string \| null` | No | Azure Files: Storage Account name |
+| `azure_files_storage_share_name` | `string \| null` | No | Azure Files: Storage Share name |
+| `azure_files_storage_dns_suffix` | `string \| null` | No | Azure Files: Custom DNS suffix |
+| `s3_compatible_bucket` | `string \| null` | No | S3-compatible: Bucket name |
+| `s3_compatible_endpoint` | `string \| null` | No | S3-compatible: endpoint |
+| `s3_compatible_region` | `string \| null` | No | S3-compatible: region |
+| `s3_compatible_virtual_hosted_style` | `boolean \| null` | No | S3-compatible: If true, use virtual-hosted-style URLs instead of path-style URLs |
+| `s3_compatible_access_key` | `string \| null` | No | S3-compatible: Access Key |
+| `enable_dedicated_ips` | `boolean \| null` | No | `true` if remote server only accepts connections from dedicated IPs |
+| `custom_domain_id` | `number \| null` | No | Custom Domain ID whose dedicated IP addresses are selected when this Remote Server uses dedicated IPs. Must be available to this Remote Server's workspace. Requires enable_dedicated_ips and cannot be combined with an outbound Agent. Set to null to use the site's default dedicated IPs. |
+| `outbound_ip_addresses` | `string[] \| null` | No | Current eligible public IP addresses for the selected Custom Domain. Any address in this list may originate a connection. Empty when no domain is selected or its configuration is unavailable. Only included in responses for a single Remote Server. |
+| `files_agent_permission_set` | `string \| null` | No | Agent file permissions: `read_only`, `write_only`, or `read_write`. Files.com writes this value as `permission_set` in the configuration file generated for this Remote Server. Setting it on Create or Update changes the generated file, not a running Agent. The Agent enforces the permissions in its local configuration file, controlled by the host's system administrator, and reports them at registration, replacing the stored value. |
+| `files_agent_root` | `string \| null` | No | Agent local root path. Files.com writes this value as `root` in the configuration file generated for this Remote Server. Setting it on Create or Update changes the generated file, not a running Agent. The Agent enforces the root in its local configuration file, controlled by the host's system administrator, and reports it at registration, replacing the stored value. |
+| `files_agent_version` | `string \| null` | No | Files.com Agent version reported by the Agent at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not update the running Agent. |
+| `files_agent_up_to_date` | `boolean \| null` | No | If true, the Files Agent is up to date. |
+| `files_agent_latest_version` | `string \| null` | No | Latest available Files Agent version |
+| `files_agent_supports_push_updates` | `boolean \| null` | No | Files Agent supports receiving push updates |
+| `direct_transfer_available` | `boolean \| null` | No | Whether the Files Agent Proxy recently validated a direct transfer connection. `true` means a direct connection was recently validated (actual availability can vary by client network), `false` means direct transfers are enabled but not currently available, and `null` means direct transfers are disabled or unsupported. Only provided for a connected Files Agent when showing a single Remote Server. |
+| `outbound_agent_id` | `number \| null` | No | Route traffic to outbound on a files-agent |
+| `filebase_bucket` | `string \| null` | No | Filebase: Bucket name |
+| `filebase_access_key` | `string \| null` | No | Filebase: Access Key. |
+| `files_api_key_prefix` | `string \| null` | No | Files.com direct link: paired API key prefix. |
+| `cloudflare_bucket` | `string \| null` | No | Cloudflare: Bucket name |
+| `cloudflare_access_key` | `string \| null` | No | Cloudflare: Access Key. |
+| `cloudflare_endpoint` | `string \| null` | No | Cloudflare: endpoint |
+| `dropbox_teams` | `boolean \| null` | No | Dropbox: If true, list Team folders in root? |
+| `linode_bucket` | `string \| null` | No | Linode: Bucket name |
+| `linode_access_key` | `string \| null` | No | Linode: Access Key |
+| `linode_region` | `string \| null` | No | Linode: region |
+| `supports_versioning` | `boolean \| null` | No | If true, this remote server supports file versioning. This value is determined automatically by Files.com. |
+
+
+
+---
+
+## delete
+
+`remoteServers.delete`
+
+Delete Remote Server.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.remoteServers.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Remote Server ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`remoteServers.get`
+
+Show Remote Server (GET /api/rest/v1/remote_servers/&#123;id&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.remoteServers.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Remote Server ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Remote Server ID |
+| `disabled` | `boolean \| null` | No | If true, this Remote Server is disabled. Updating it clears this flag, except for retired Agent v1 records, which remain disabled. |
+| `authentication_method` | `string \| null` | No | Type of authentication method to use |
+| `hostname` | `string \| null` | No | Hostname or IP address. For Agent Remote Servers, the Agent reports the hostname it connects from at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not change the running Agent. |
+| `remote_home_path` | `string \| null` | No | Initial home folder on remote server |
+| `upload_staging_path` | `string \| null` | No | Upload staging path. Applies to SFTP only. If a path is provided here, files will first be uploaded to this path on the remote folder and the moved into the final correct path via an SFTP move command. This is required by some remote MFT systems to emulate atomic uploads, which are otherwise not supoprted by SFTP. |
+| `allow_relative_paths` | `boolean \| null` | No | Allow relative paths in SFTP. If true, paths will not be forced to be absolute, allowing operations relative to the user's home directory. |
+| `name` | `string \| null` | No | Internal name for your reference |
+| `description` | `string \| null` | No | Internal description for your reference |
+| `port` | `number \| null` | No | Port for remote server. For Agent Remote Servers, the Agent reports its downstream proxy port at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not change the running Agent. |
+| `buffer_uploads` | `string \| null` | No | If set to always, uploads to this server will be uploaded first to Files.com before being sent to the remote server. This can improve performance in certain access patterns, such as high-latency connections. It will cause data to be temporarily stored in Files.com. If set to auto, we will perform this optimization if we believe it to be a benefit in a given situation. |
+| `max_connections` | `number \| null` | No | Max number of parallel connections. Ignored for S3 connections (we will parallelize these as much as possible). |
+| `pin_to_site_region` | `boolean \| null` | No | If true, we will ensure that all communications with this remote server are made through the primary region of the site. This setting can also be overridden by a site-wide setting which will force it to true. |
+| `pinned_region` | `string \| null` | No | If set, all communications with this remote server are made through the provided region. |
+| `remote_server_credential_id` | `number \| null` | No | ID of Remote Server Credential, if applicable. |
+| `s3_bucket` | `string \| null` | No | S3 bucket name |
+| `s3_region` | `string \| null` | No | S3 region |
+| `s3_kms_key_id` | `string \| null` | No | ARN of the AWS KMS key that encrypts files written to the bucket (SSE-KMS). Leave blank unless your bucket requires a specific key. |
+| `aws_access_key` | `string \| null` | No | AWS Access Key. |
+| `s3_assume_role_arn` | `string \| null` | No | AWS IAM Role ARN for AssumeRole authentication. |
+| `s3_assume_role_duration_seconds` | `number \| null` | No | Session duration in seconds for AssumeRole authentication (900-43200). |
+| `s3_assume_role_external_id` | `string \| null` | No | External ID for AssumeRole authentication. |
+| `server_certificate` | `string \| null` | No | Remote server certificate |
+| `server_host_key` | `string \| null` | No | Pinned SSH host key or OpenSSH host certificate for SFTP. If omitted, Files.com detects and stores a host key, preferring plain keys over certificates. With `server_certificate=require_match` (the default), the server must present the exact pinned key or certificate and prove it holds the matching private key. A pinned certificate is compared in full, so renewal can require updating `server_host_key` even when its underlying key is unchanged. Files.com does not check certificate CA signatures, principals, or validity periods. Certificate expiration alone does not end the pin. Update `server_host_key` to replace the pin. |
+| `server_type` | `string \| null` | No | Remote server type. |
+| `site_admin_access` | `boolean \| null` | No | Owner's preference for administrator access to this user-owned Remote Server. Null uses the Site policy's default. Only the owner may change it when the Site policy allows user choice. |
+| `effective_site_admin_access` | `boolean \| null` | No | Whether Site and Workspace Administrators can access this Remote Server under the current Site policy. |
+| `user_id` | `number \| null` | No | ID of the Integration-Centric user who owns this personal Remote Server, if any. Connections created by Site and Workspace Administrators have no owner. |
+| `workspace_id` | `number \| null` | No | Workspace ID (0 for default workspace) |
+| `ssl` | `string \| null` | No | Should we require SSL? |
+| `username` | `string \| null` | No | Remote server username. |
+| `google_cloud_storage_bucket` | `string \| null` | No | Google Cloud Storage: Bucket Name |
+| `google_cloud_storage_authentication_method` | `string \| null` | No | Google Cloud Storage: Authentication method. Can be json, hmac, or oauth. |
+| `google_cloud_storage_oauth_scope` | `string \| null` | No | Google Cloud Storage: OAuth scope. Can be https://www.googleapis.com/auth/devstorage.read_only or https://www.googleapis.com/auth/devstorage.read_write. |
+| `google_cloud_storage_project_id` | `string \| null` | No | Google Cloud Storage: Project ID |
+| `google_cloud_storage_s3_compatible_access_key` | `string \| null` | No | Google Cloud Storage: S3-compatible Access Key. |
+| `backblaze_b2_s3_endpoint` | `string \| null` | No | Backblaze B2 Cloud Storage: S3 Endpoint |
+| `backblaze_b2_bucket` | `string \| null` | No | Backblaze B2 Cloud Storage: Bucket name |
+| `wasabi_bucket` | `string \| null` | No | Wasabi: Bucket name |
+| `wasabi_region` | `string \| null` | No | Wasabi: Region |
+| `wasabi_access_key` | `string \| null` | No | Wasabi: Access Key. |
+| `auth_status` | `string \| null` | No | Either `in_setup` or `complete` |
+| `auth_account_name` | `string \| null` | No | Describes the authorized account |
+| `one_drive_account_type` | `string \| null` | No | OneDrive: Either personal or business_other account types |
+| `sharepoint_tenant_id` | `string \| null` | No | SharePoint: Microsoft Entra tenant ID for app-only authentication. |
+| `sharepoint_client_id` | `string \| null` | No | SharePoint: Microsoft Entra application client ID for app-only authentication. |
+| `sharepoint_app_authentication` | `boolean \| null` | No | SharePoint: If true, this remote server uses Microsoft Entra app-only authentication. |
+| `sharepoint_app_credential_type` | `string \| null` | No | SharePoint: App-only credential type. Either secret or certificate. |
+| `sharepoint_site_url` | `string \| null` | No | SharePoint: Site URL to scope app-only authentication to a single site. Leave blank to browse all sites. |
+| `azure_blob_storage_account` | `string \| null` | No | Azure Blob Storage: Account name |
+| `azure_blob_storage_container` | `string \| null` | No | Azure Blob Storage: Container name |
+| `azure_blob_storage_hierarchical_namespace` | `boolean \| null` | No | Azure Blob Storage: Does the storage account has hierarchical namespace feature enabled? |
+| `azure_blob_storage_dns_suffix` | `string \| null` | No | Azure Blob Storage: Custom DNS suffix |
+| `azure_files_storage_account` | `string \| null` | No | Azure Files: Storage Account name |
+| `azure_files_storage_share_name` | `string \| null` | No | Azure Files: Storage Share name |
+| `azure_files_storage_dns_suffix` | `string \| null` | No | Azure Files: Custom DNS suffix |
+| `s3_compatible_bucket` | `string \| null` | No | S3-compatible: Bucket name |
+| `s3_compatible_endpoint` | `string \| null` | No | S3-compatible: endpoint |
+| `s3_compatible_region` | `string \| null` | No | S3-compatible: region |
+| `s3_compatible_virtual_hosted_style` | `boolean \| null` | No | S3-compatible: If true, use virtual-hosted-style URLs instead of path-style URLs |
+| `s3_compatible_access_key` | `string \| null` | No | S3-compatible: Access Key |
+| `enable_dedicated_ips` | `boolean \| null` | No | `true` if remote server only accepts connections from dedicated IPs |
+| `custom_domain_id` | `number \| null` | No | Custom Domain ID whose dedicated IP addresses are selected when this Remote Server uses dedicated IPs. Must be available to this Remote Server's workspace. Requires enable_dedicated_ips and cannot be combined with an outbound Agent. Set to null to use the site's default dedicated IPs. |
+| `outbound_ip_addresses` | `string[] \| null` | No | Current eligible public IP addresses for the selected Custom Domain. Any address in this list may originate a connection. Empty when no domain is selected or its configuration is unavailable. Only included in responses for a single Remote Server. |
+| `files_agent_permission_set` | `string \| null` | No | Agent file permissions: `read_only`, `write_only`, or `read_write`. Files.com writes this value as `permission_set` in the configuration file generated for this Remote Server. Setting it on Create or Update changes the generated file, not a running Agent. The Agent enforces the permissions in its local configuration file, controlled by the host's system administrator, and reports them at registration, replacing the stored value. |
+| `files_agent_root` | `string \| null` | No | Agent local root path. Files.com writes this value as `root` in the configuration file generated for this Remote Server. Setting it on Create or Update changes the generated file, not a running Agent. The Agent enforces the root in its local configuration file, controlled by the host's system administrator, and reports it at registration, replacing the stored value. |
+| `files_agent_version` | `string \| null` | No | Files.com Agent version reported by the Agent at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not update the running Agent. |
+| `files_agent_up_to_date` | `boolean \| null` | No | If true, the Files Agent is up to date. |
+| `files_agent_latest_version` | `string \| null` | No | Latest available Files Agent version |
+| `files_agent_supports_push_updates` | `boolean \| null` | No | Files Agent supports receiving push updates |
+| `direct_transfer_available` | `boolean \| null` | No | Whether the Files Agent Proxy recently validated a direct transfer connection. `true` means a direct connection was recently validated (actual availability can vary by client network), `false` means direct transfers are enabled but not currently available, and `null` means direct transfers are disabled or unsupported. Only provided for a connected Files Agent when showing a single Remote Server. |
+| `outbound_agent_id` | `number \| null` | No | Route traffic to outbound on a files-agent |
+| `filebase_bucket` | `string \| null` | No | Filebase: Bucket name |
+| `filebase_access_key` | `string \| null` | No | Filebase: Access Key. |
+| `files_api_key_prefix` | `string \| null` | No | Files.com direct link: paired API key prefix. |
+| `cloudflare_bucket` | `string \| null` | No | Cloudflare: Bucket name |
+| `cloudflare_access_key` | `string \| null` | No | Cloudflare: Access Key. |
+| `cloudflare_endpoint` | `string \| null` | No | Cloudflare: endpoint |
+| `dropbox_teams` | `boolean \| null` | No | Dropbox: If true, list Team folders in root? |
+| `linode_bucket` | `string \| null` | No | Linode: Bucket name |
+| `linode_access_key` | `string \| null` | No | Linode: Access Key |
+| `linode_region` | `string \| null` | No | Linode: region |
+| `supports_versioning` | `boolean \| null` | No | If true, this remote server supports file versioning. This value is determined automatically by Files.com. |
+
+
+
+---
+
+## list
+
+`remoteServers.list`
+
+List Remote Servers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.remoteServers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | User ID. Provide a value of `0` to operate the current session's user. |
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id`, `name`, `server_type`, `backblaze_b2_bucket`, `google_cloud_storage_bucket`, `wasabi_bucket`, `s3_bucket`, `azure_blob_storage_container`, `azure_files_storage_share_name`, `s3_compatible_bucket`, `filebase_bucket`, `cloudflare_bucket` or `linode_bucket`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `name`, `server_type`, `workspace_id`, `backblaze_b2_bucket`, `google_cloud_storage_bucket`, `wasabi_bucket`, `s3_bucket`, `azure_blob_storage_container`, `azure_files_storage_share_name`, `s3_compatible_bucket`, `filebase_bucket`, `cloudflare_bucket` or `linode_bucket`. Valid field combinations are `[ server_type, name ]`, `[ workspace_id, name ]`, `[ backblaze_b2_bucket, name ]`, `[ google_cloud_storage_bucket, name ]`, `[ wasabi_bucket, name ]`, `[ s3_bucket, name ]`, `[ azure_blob_storage_container, name ]`, `[ azure_files_storage_share_name, name ]`, `[ s3_compatible_bucket, name ]`, `[ filebase_bucket, name ]`, `[ cloudflare_bucket, name ]`, `[ linode_bucket, name ]`, `[ workspace_id, server_type ]` or `[ workspace_id, server_type, name ]`. |
+| `filter_prefix` | `object` | No | If set, return records where the specified field is prefixed by the supplied value. Valid fields are `name`, `backblaze_b2_bucket`, `google_cloud_storage_bucket`, `wasabi_bucket`, `s3_bucket`, `azure_blob_storage_container`, `azure_files_storage_share_name`, `s3_compatible_bucket`, `filebase_bucket`, `cloudflare_bucket` or `linode_bucket`. Valid field combinations are `[ backblaze_b2_bucket, name ]`, `[ google_cloud_storage_bucket, name ]`, `[ wasabi_bucket, name ]`, `[ s3_bucket, name ]`, `[ azure_blob_storage_container, name ]`, `[ azure_files_storage_share_name, name ]`, `[ s3_compatible_bucket, name ]`, `[ filebase_bucket, name ]`, `[ cloudflare_bucket, name ]` or `[ linode_bucket, name ]`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_prefix full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  disabled?: boolean | null,
+  authentication_method?: string | null,
+  hostname?: string | null,
+  remote_home_path?: string | null,
+  upload_staging_path?: string | null,
+  allow_relative_paths?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  port?: number | null,
+  buffer_uploads?: string | null,
+  max_connections?: number | null,
+  pin_to_site_region?: boolean | null,
+  pinned_region?: string | null,
+  remote_server_credential_id?: number | null,
+  s3_bucket?: string | null,
+  s3_region?: string | null,
+  s3_kms_key_id?: string | null,
+  aws_access_key?: string | null,
+  s3_assume_role_arn?: string | null,
+  s3_assume_role_duration_seconds?: number | null,
+  s3_assume_role_external_id?: string | null,
+  server_certificate?: string | null,
+  server_host_key?: string | null,
+  server_type?: string | null,
+  site_admin_access?: boolean | null,
+  effective_site_admin_access?: boolean | null,
+  user_id?: number | null,
+  workspace_id?: number | null,
+  ssl?: string | null,
+  username?: string | null,
+  google_cloud_storage_bucket?: string | null,
+  google_cloud_storage_authentication_method?: string | null,
+  google_cloud_storage_oauth_scope?: string | null,
+  google_cloud_storage_project_id?: string | null,
+  google_cloud_storage_s3_compatible_access_key?: string | null,
+  backblaze_b2_s3_endpoint?: string | null,
+  backblaze_b2_bucket?: string | null,
+  wasabi_bucket?: string | null,
+  wasabi_region?: string | null,
+  wasabi_access_key?: string | null,
+  auth_status?: string | null,
+  auth_account_name?: string | null,
+  one_drive_account_type?: string | null,
+  sharepoint_tenant_id?: string | null,
+  sharepoint_client_id?: string | null,
+  sharepoint_app_authentication?: boolean | null,
+  sharepoint_app_credential_type?: string | null,
+  sharepoint_site_url?: string | null,
+  azure_blob_storage_account?: string | null,
+  azure_blob_storage_container?: string | null,
+  azure_blob_storage_hierarchical_namespace?: boolean | null,
+  azure_blob_storage_dns_suffix?: string | null,
+  azure_files_storage_account?: string | null,
+  azure_files_storage_share_name?: string | null,
+  azure_files_storage_dns_suffix?: string | null,
+  s3_compatible_bucket?: string | null,
+  s3_compatible_endpoint?: string | null,
+  s3_compatible_region?: string | null,
+  s3_compatible_virtual_hosted_style?: boolean | null,
+  s3_compatible_access_key?: string | null,
+  enable_dedicated_ips?: boolean | null,
+  custom_domain_id?: number | null,
+  outbound_ip_addresses?: string[] | null,
+  files_agent_permission_set?: string | null,
+  files_agent_root?: string | null,
+  files_agent_version?: string | null,
+  files_agent_up_to_date?: boolean | null,
+  files_agent_latest_version?: string | null,
+  files_agent_supports_push_updates?: boolean | null,
+  direct_transfer_available?: boolean | null,
+  outbound_agent_id?: number | null,
+  filebase_bucket?: string | null,
+  filebase_access_key?: string | null,
+  files_api_key_prefix?: string | null,
+  cloudflare_bucket?: string | null,
+  cloudflare_access_key?: string | null,
+  cloudflare_endpoint?: string | null,
+  dropbox_teams?: boolean | null,
+  linode_bucket?: string | null,
+  linode_access_key?: string | null,
+  linode_region?: string | null,
+  supports_versioning?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`remoteServers.update`
+
+Update Remote Server.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.remoteServers.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Remote Server ID. |
+| `password` | `string` | No | Password, if needed. |
+| `private_key` | `string` | No | Private key, if needed. |
+| `private_key_passphrase` | `string` | No | Passphrase for private key if needed. |
+| `reset_authentication` | `boolean` | No | Reset authenticated account? |
+| `sharepoint_client_certificate` | `string` | No | SharePoint: PEM-encoded certificate and unencrypted private key for app-only authentication. |
+| `sharepoint_client_secret` | `string` | No | SharePoint: Microsoft Entra application client secret for app-only authentication. |
+| `ssl_certificate` | `string` | No | SSL client certificate. |
+| `aws_secret_key` | `string` | No | AWS: secret key. |
+| `azure_blob_storage_access_key` | `string` | No | Azure Blob Storage: Access Key |
+| `azure_blob_storage_sas_token` | `string` | No | Azure Blob Storage: Shared Access Signature (SAS) token |
+| `azure_files_storage_access_key` | `string` | No | Azure File Storage: Access Key |
+| `azure_files_storage_sas_token` | `string` | No | Azure File Storage: Shared Access Signature (SAS) token |
+| `backblaze_b2_application_key` | `string` | No | Backblaze B2 Cloud Storage: applicationKey |
+| `backblaze_b2_key_id` | `string` | No | Backblaze B2 Cloud Storage: keyID |
+| `cloudflare_secret_key` | `string` | No | Cloudflare: Secret Key |
+| `filebase_secret_key` | `string` | No | Filebase: Secret Key |
+| `google_cloud_storage_credentials_json` | `string` | No | Google Cloud Storage: JSON file that contains the private key. To generate see https://cloud.google.com/storage/docs/json_api/v1/how-tos/authorizing#APIKey |
+| `google_cloud_storage_s3_compatible_secret_key` | `string` | No | Google Cloud Storage: S3-compatible secret key |
+| `linode_secret_key` | `string` | No | Linode: Secret Key |
+| `s3_compatible_secret_key` | `string` | No | S3-compatible: Secret Key |
+| `wasabi_secret_key` | `string` | No | Wasabi: Secret Key |
+| `allow_relative_paths` | `boolean` | No | Allow relative paths in SFTP. If true, paths will not be forced to be absolute, allowing operations relative to the user's home directory. |
+| `aws_access_key` | `string` | No | AWS Access Key. |
+| `azure_blob_storage_account` | `string` | No | Azure Blob Storage: Account name |
+| `azure_blob_storage_container` | `string` | No | Azure Blob Storage: Container name |
+| `azure_blob_storage_dns_suffix` | `string` | No | Azure Blob Storage: Custom DNS suffix |
+| `azure_blob_storage_hierarchical_namespace` | `boolean` | No | Azure Blob Storage: Does the storage account has hierarchical namespace feature enabled? |
+| `azure_files_storage_account` | `string` | No | Azure Files: Storage Account name |
+| `azure_files_storage_dns_suffix` | `string` | No | Azure Files: Custom DNS suffix |
+| `azure_files_storage_share_name` | `string` | No | Azure Files: Storage Share name |
+| `backblaze_b2_bucket` | `string` | No | Backblaze B2 Cloud Storage: Bucket name |
+| `backblaze_b2_s3_endpoint` | `string` | No | Backblaze B2 Cloud Storage: S3 Endpoint |
+| `buffer_uploads` | `auto \| always \| never` | No | If set to always, uploads to this server will be uploaded first to Files.com before being sent to the remote server. This can improve performance in certain access patterns, such as high-latency connections. It will cause data to be temporarily stored in Files.com. If set to auto, we will perform this optimization if we believe it to be a benefit in a given situation. |
+| `cloudflare_access_key` | `string` | No | Cloudflare: Access Key. |
+| `cloudflare_bucket` | `string` | No | Cloudflare: Bucket name |
+| `cloudflare_endpoint` | `string` | No | Cloudflare: endpoint |
+| `description` | `string` | No | Internal description for your reference |
+| `dropbox_teams` | `boolean` | No | Dropbox: If true, list Team folders in root? |
+| `enable_dedicated_ips` | `boolean` | No | `true` if remote server only accepts connections from dedicated IPs |
+| `filebase_access_key` | `string` | No | Filebase: Access Key. |
+| `filebase_bucket` | `string` | No | Filebase: Bucket name |
+| `files_api_key` | `string` | No | Files.com direct link: API key used once to pair the remote server. |
+| `files_agent_permission_set` | `read_write \| read_only \| write_only` | No | Agent file permissions: `read_only`, `write_only`, or `read_write`. Files.com writes this value as `permission_set` in the configuration file generated for this Remote Server. Setting it on Create or Update changes the generated file, not a running Agent. The Agent enforces the permissions in its local configuration file, controlled by the host's system administrator, and reports them at registration, replacing the stored value. |
+| `files_agent_root` | `string` | No | Agent local root path. Files.com writes this value as `root` in the configuration file generated for this Remote Server. Setting it on Create or Update changes the generated file, not a running Agent. The Agent enforces the root in its local configuration file, controlled by the host's system administrator, and reports it at registration, replacing the stored value. |
+| `files_agent_version` | `string` | No | Files.com Agent version reported by the Agent at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not update the running Agent. |
+| `outbound_agent_id` | `number` | No | Route traffic to outbound on a files-agent |
+| `custom_domain_id` | `number \| null` | No | Custom Domain ID whose dedicated IP addresses are selected when this Remote Server uses dedicated IPs. Must be available to this Remote Server's workspace. Requires enable_dedicated_ips and cannot be combined with an outbound Agent. Set to null to use the site's default dedicated IPs. |
+| `google_cloud_storage_authentication_method` | `json \| hmac \| oauth` | No | Google Cloud Storage: Authentication method. Can be json, hmac, or oauth. |
+| `google_cloud_storage_bucket` | `string` | No | Google Cloud Storage: Bucket Name |
+| `google_cloud_storage_oauth_scope` | `string` | No | Google Cloud Storage: OAuth scope. Can be https://www.googleapis.com/auth/devstorage.read_only or https://www.googleapis.com/auth/devstorage.read_write. |
+| `google_cloud_storage_project_id` | `string` | No | Google Cloud Storage: Project ID |
+| `google_cloud_storage_s3_compatible_access_key` | `string` | No | Google Cloud Storage: S3-compatible Access Key. |
+| `hostname` | `string` | No | Hostname or IP address. For Agent Remote Servers, the Agent reports the hostname it connects from at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not change the running Agent. |
+| `linode_access_key` | `string` | No | Linode: Access Key |
+| `linode_bucket` | `string` | No | Linode: Bucket name |
+| `linode_region` | `string` | No | Linode: region |
+| `max_connections` | `number` | No | Max number of parallel connections. Ignored for S3 connections (we will parallelize these as much as possible). |
+| `name` | `string` | No | Internal name for your reference |
+| `one_drive_account_type` | `personal \| business_other` | No | OneDrive: Either personal or business_other account types |
+| `pin_to_site_region` | `boolean` | No | If true, we will ensure that all communications with this remote server are made through the primary region of the site. This setting can also be overridden by a site-wide setting which will force it to true. |
+| `port` | `number` | No | Port for remote server. For Agent Remote Servers, the Agent reports its downstream proxy port at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not change the running Agent. |
+| `upload_staging_path` | `string` | No | Upload staging path. Applies to SFTP only. If a path is provided here, files will first be uploaded to this path on the remote folder and the moved into the final correct path via an SFTP move command. This is required by some remote MFT systems to emulate atomic uploads, which are otherwise not supoprted by SFTP. |
+| `remote_server_credential_id` | `number` | No | ID of Remote Server Credential, if applicable. |
+| `s3_assume_role_arn` | `string` | No | AWS IAM Role ARN for AssumeRole authentication. |
+| `s3_assume_role_duration_seconds` | `number` | No | Session duration in seconds for AssumeRole authentication (900-43200). |
+| `s3_bucket` | `string` | No | S3 bucket name |
+| `s3_compatible_access_key` | `string` | No | S3-compatible: Access Key |
+| `s3_compatible_bucket` | `string` | No | S3-compatible: Bucket name |
+| `s3_compatible_endpoint` | `string` | No | S3-compatible: endpoint |
+| `s3_compatible_region` | `string` | No | S3-compatible: region |
+| `s3_compatible_virtual_hosted_style` | `boolean` | No | S3-compatible: If true, use virtual-hosted-style URLs instead of path-style URLs |
+| `s3_kms_key_id` | `string` | No | ARN of the AWS KMS key that encrypts files written to the bucket (SSE-KMS). Leave blank unless your bucket requires a specific key. |
+| `s3_region` | `string` | No | S3 region |
+| `server_certificate` | `require_match \| allow_any` | No | Remote server certificate |
+| `server_host_key` | `string` | No | Pinned SSH host key or OpenSSH host certificate for SFTP. If omitted, Files.com detects and stores a host key, preferring plain keys over certificates. With `server_certificate=require_match` (the default), the server must present the exact pinned key or certificate and prove it holds the matching private key. A pinned certificate is compared in full, so renewal can require updating `server_host_key` even when its underlying key is unchanged. Files.com does not check certificate CA signatures, principals, or validity periods. Certificate expiration alone does not end the pin. Update `server_host_key` to replace the pin. |
+| `server_type` | `ftp \| sftp \| s3 \| google_cloud_storage \| webdav \| wasabi \| backblaze_b2 \| one_drive \| box \| dropbox \| google_drive \| azure \| sharepoint \| s3_compatible \| azure_files \| files_agent \| filebase \| cloudflare \| linode \| files_com` | No | Remote server type. |
+| `site_admin_access` | `boolean` | No | Owner's preference for administrator access to this user-owned Remote Server. Null uses the Site policy's default. Only the owner may change it when the Site policy allows user choice. |
+| `sharepoint_client_id` | `string` | No | SharePoint: Microsoft Entra application client ID for app-only authentication. |
+| `sharepoint_site_url` | `string` | No | SharePoint: Site URL to scope app-only authentication to a single site. Leave blank to browse all sites. |
+| `sharepoint_tenant_id` | `string` | No | SharePoint: Microsoft Entra tenant ID for app-only authentication. |
+| `ssl` | `if_available \| require \| require_implicit \| never` | No | Should we require SSL? |
+| `username` | `string` | No | Remote server username. |
+| `wasabi_access_key` | `string` | No | Wasabi: Access Key. |
+| `wasabi_bucket` | `string` | No | Wasabi: Bucket name |
+| `wasabi_region` | `string` | No | Wasabi: Region |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Remote Server ID |
+| `disabled` | `boolean \| null` | No | If true, this Remote Server is disabled. Updating it clears this flag, except for retired Agent v1 records, which remain disabled. |
+| `authentication_method` | `string \| null` | No | Type of authentication method to use |
+| `hostname` | `string \| null` | No | Hostname or IP address. For Agent Remote Servers, the Agent reports the hostname it connects from at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not change the running Agent. |
+| `remote_home_path` | `string \| null` | No | Initial home folder on remote server |
+| `upload_staging_path` | `string \| null` | No | Upload staging path. Applies to SFTP only. If a path is provided here, files will first be uploaded to this path on the remote folder and the moved into the final correct path via an SFTP move command. This is required by some remote MFT systems to emulate atomic uploads, which are otherwise not supoprted by SFTP. |
+| `allow_relative_paths` | `boolean \| null` | No | Allow relative paths in SFTP. If true, paths will not be forced to be absolute, allowing operations relative to the user's home directory. |
+| `name` | `string \| null` | No | Internal name for your reference |
+| `description` | `string \| null` | No | Internal description for your reference |
+| `port` | `number \| null` | No | Port for remote server. For Agent Remote Servers, the Agent reports its downstream proxy port at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not change the running Agent. |
+| `buffer_uploads` | `string \| null` | No | If set to always, uploads to this server will be uploaded first to Files.com before being sent to the remote server. This can improve performance in certain access patterns, such as high-latency connections. It will cause data to be temporarily stored in Files.com. If set to auto, we will perform this optimization if we believe it to be a benefit in a given situation. |
+| `max_connections` | `number \| null` | No | Max number of parallel connections. Ignored for S3 connections (we will parallelize these as much as possible). |
+| `pin_to_site_region` | `boolean \| null` | No | If true, we will ensure that all communications with this remote server are made through the primary region of the site. This setting can also be overridden by a site-wide setting which will force it to true. |
+| `pinned_region` | `string \| null` | No | If set, all communications with this remote server are made through the provided region. |
+| `remote_server_credential_id` | `number \| null` | No | ID of Remote Server Credential, if applicable. |
+| `s3_bucket` | `string \| null` | No | S3 bucket name |
+| `s3_region` | `string \| null` | No | S3 region |
+| `s3_kms_key_id` | `string \| null` | No | ARN of the AWS KMS key that encrypts files written to the bucket (SSE-KMS). Leave blank unless your bucket requires a specific key. |
+| `aws_access_key` | `string \| null` | No | AWS Access Key. |
+| `s3_assume_role_arn` | `string \| null` | No | AWS IAM Role ARN for AssumeRole authentication. |
+| `s3_assume_role_duration_seconds` | `number \| null` | No | Session duration in seconds for AssumeRole authentication (900-43200). |
+| `s3_assume_role_external_id` | `string \| null` | No | External ID for AssumeRole authentication. |
+| `server_certificate` | `string \| null` | No | Remote server certificate |
+| `server_host_key` | `string \| null` | No | Pinned SSH host key or OpenSSH host certificate for SFTP. If omitted, Files.com detects and stores a host key, preferring plain keys over certificates. With `server_certificate=require_match` (the default), the server must present the exact pinned key or certificate and prove it holds the matching private key. A pinned certificate is compared in full, so renewal can require updating `server_host_key` even when its underlying key is unchanged. Files.com does not check certificate CA signatures, principals, or validity periods. Certificate expiration alone does not end the pin. Update `server_host_key` to replace the pin. |
+| `server_type` | `string \| null` | No | Remote server type. |
+| `site_admin_access` | `boolean \| null` | No | Owner's preference for administrator access to this user-owned Remote Server. Null uses the Site policy's default. Only the owner may change it when the Site policy allows user choice. |
+| `effective_site_admin_access` | `boolean \| null` | No | Whether Site and Workspace Administrators can access this Remote Server under the current Site policy. |
+| `user_id` | `number \| null` | No | ID of the Integration-Centric user who owns this personal Remote Server, if any. Connections created by Site and Workspace Administrators have no owner. |
+| `workspace_id` | `number \| null` | No | Workspace ID (0 for default workspace) |
+| `ssl` | `string \| null` | No | Should we require SSL? |
+| `username` | `string \| null` | No | Remote server username. |
+| `google_cloud_storage_bucket` | `string \| null` | No | Google Cloud Storage: Bucket Name |
+| `google_cloud_storage_authentication_method` | `string \| null` | No | Google Cloud Storage: Authentication method. Can be json, hmac, or oauth. |
+| `google_cloud_storage_oauth_scope` | `string \| null` | No | Google Cloud Storage: OAuth scope. Can be https://www.googleapis.com/auth/devstorage.read_only or https://www.googleapis.com/auth/devstorage.read_write. |
+| `google_cloud_storage_project_id` | `string \| null` | No | Google Cloud Storage: Project ID |
+| `google_cloud_storage_s3_compatible_access_key` | `string \| null` | No | Google Cloud Storage: S3-compatible Access Key. |
+| `backblaze_b2_s3_endpoint` | `string \| null` | No | Backblaze B2 Cloud Storage: S3 Endpoint |
+| `backblaze_b2_bucket` | `string \| null` | No | Backblaze B2 Cloud Storage: Bucket name |
+| `wasabi_bucket` | `string \| null` | No | Wasabi: Bucket name |
+| `wasabi_region` | `string \| null` | No | Wasabi: Region |
+| `wasabi_access_key` | `string \| null` | No | Wasabi: Access Key. |
+| `auth_status` | `string \| null` | No | Either `in_setup` or `complete` |
+| `auth_account_name` | `string \| null` | No | Describes the authorized account |
+| `one_drive_account_type` | `string \| null` | No | OneDrive: Either personal or business_other account types |
+| `sharepoint_tenant_id` | `string \| null` | No | SharePoint: Microsoft Entra tenant ID for app-only authentication. |
+| `sharepoint_client_id` | `string \| null` | No | SharePoint: Microsoft Entra application client ID for app-only authentication. |
+| `sharepoint_app_authentication` | `boolean \| null` | No | SharePoint: If true, this remote server uses Microsoft Entra app-only authentication. |
+| `sharepoint_app_credential_type` | `string \| null` | No | SharePoint: App-only credential type. Either secret or certificate. |
+| `sharepoint_site_url` | `string \| null` | No | SharePoint: Site URL to scope app-only authentication to a single site. Leave blank to browse all sites. |
+| `azure_blob_storage_account` | `string \| null` | No | Azure Blob Storage: Account name |
+| `azure_blob_storage_container` | `string \| null` | No | Azure Blob Storage: Container name |
+| `azure_blob_storage_hierarchical_namespace` | `boolean \| null` | No | Azure Blob Storage: Does the storage account has hierarchical namespace feature enabled? |
+| `azure_blob_storage_dns_suffix` | `string \| null` | No | Azure Blob Storage: Custom DNS suffix |
+| `azure_files_storage_account` | `string \| null` | No | Azure Files: Storage Account name |
+| `azure_files_storage_share_name` | `string \| null` | No | Azure Files: Storage Share name |
+| `azure_files_storage_dns_suffix` | `string \| null` | No | Azure Files: Custom DNS suffix |
+| `s3_compatible_bucket` | `string \| null` | No | S3-compatible: Bucket name |
+| `s3_compatible_endpoint` | `string \| null` | No | S3-compatible: endpoint |
+| `s3_compatible_region` | `string \| null` | No | S3-compatible: region |
+| `s3_compatible_virtual_hosted_style` | `boolean \| null` | No | S3-compatible: If true, use virtual-hosted-style URLs instead of path-style URLs |
+| `s3_compatible_access_key` | `string \| null` | No | S3-compatible: Access Key |
+| `enable_dedicated_ips` | `boolean \| null` | No | `true` if remote server only accepts connections from dedicated IPs |
+| `custom_domain_id` | `number \| null` | No | Custom Domain ID whose dedicated IP addresses are selected when this Remote Server uses dedicated IPs. Must be available to this Remote Server's workspace. Requires enable_dedicated_ips and cannot be combined with an outbound Agent. Set to null to use the site's default dedicated IPs. |
+| `outbound_ip_addresses` | `string[] \| null` | No | Current eligible public IP addresses for the selected Custom Domain. Any address in this list may originate a connection. Empty when no domain is selected or its configuration is unavailable. Only included in responses for a single Remote Server. |
+| `files_agent_permission_set` | `string \| null` | No | Agent file permissions: `read_only`, `write_only`, or `read_write`. Files.com writes this value as `permission_set` in the configuration file generated for this Remote Server. Setting it on Create or Update changes the generated file, not a running Agent. The Agent enforces the permissions in its local configuration file, controlled by the host's system administrator, and reports them at registration, replacing the stored value. |
+| `files_agent_root` | `string \| null` | No | Agent local root path. Files.com writes this value as `root` in the configuration file generated for this Remote Server. Setting it on Create or Update changes the generated file, not a running Agent. The Agent enforces the root in its local configuration file, controlled by the host's system administrator, and reports it at registration, replacing the stored value. |
+| `files_agent_version` | `string \| null` | No | Files.com Agent version reported by the Agent at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not update the running Agent. |
+| `files_agent_up_to_date` | `boolean \| null` | No | If true, the Files Agent is up to date. |
+| `files_agent_latest_version` | `string \| null` | No | Latest available Files Agent version |
+| `files_agent_supports_push_updates` | `boolean \| null` | No | Files Agent supports receiving push updates |
+| `direct_transfer_available` | `boolean \| null` | No | Whether the Files Agent Proxy recently validated a direct transfer connection. `true` means a direct connection was recently validated (actual availability can vary by client network), `false` means direct transfers are enabled but not currently available, and `null` means direct transfers are disabled or unsupported. Only provided for a connected Files Agent when showing a single Remote Server. |
+| `outbound_agent_id` | `number \| null` | No | Route traffic to outbound on a files-agent |
+| `filebase_bucket` | `string \| null` | No | Filebase: Bucket name |
+| `filebase_access_key` | `string \| null` | No | Filebase: Access Key. |
+| `files_api_key_prefix` | `string \| null` | No | Files.com direct link: paired API key prefix. |
+| `cloudflare_bucket` | `string \| null` | No | Cloudflare: Bucket name |
+| `cloudflare_access_key` | `string \| null` | No | Cloudflare: Access Key. |
+| `cloudflare_endpoint` | `string \| null` | No | Cloudflare: endpoint |
+| `dropbox_teams` | `boolean \| null` | No | Dropbox: If true, list Team folders in root? |
+| `linode_bucket` | `string \| null` | No | Linode: Bucket name |
+| `linode_access_key` | `string \| null` | No | Linode: Access Key |
+| `linode_region` | `string \| null` | No | Linode: region |
+| `supports_versioning` | `boolean \| null` | No | If true, this remote server supports file versioning. This value is determined automatically by Files.com. |
+
+
+
+---
+

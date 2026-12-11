@@ -1,0 +1,272 @@
+---
+title: "Float API: Project Templates"
+sidebarTitle: "Project Templates"
+description: "Float API reference for Project Templates: 2 `float.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Float API reference](/plugins/float/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`projectTemplates.get`
+
+Retrieve a single project template.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.projectTemplates.get({ project_template_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_template_id` | `number` | Yes | The project template's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_template_id` | `number \| null` | No | The ID of the project template |
+| `name` | `string \| null` | No | The name of the project template |
+| `client_id` | `number \| null` | No | The ID of the project's client |
+| `color` | `string \| null` | No | Project's color in hexadecimal |
+| `notes` | `string \| null` | No | Notes for this project template. Maximum 1,500 characters |
+| `tags` | `string[] \| null` | No | List of tags |
+| `budget_type` | `number \| null` | No | Is there a project budget? `1` = Total hours, `2` = Total fee, `3` = Time & materials |
+| `budget_total` | `string \| null` | No | The budget amount for Total hours or Total fee project budgets as a decimal string. `null` for Time & materials, Phase and Task budgets, also see `budget_priority` |
+| `budget_priority` | `number \| null` | No | Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. For non-project levels, the total budget can be calculated from the sum of budgets in each Phase or Task |
+| `budget_per_phase` | `number \| null` | No | (**Deprecated** - see `budget_priority`): Is the budget set per Phase? `1` = Yes, `0` = No |
+| `default_hourly_rate` | `string \| number \| null` | No | The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project template, the rate card takes priority and this field is not used to determine bill rates |
+| `currency_code` | `string \| null` | No | The ISO 4217 currency code for this project template. The value must correspond to a `target_currency` in the company's currencies list |
+| `rate_card_id` | `number \| null \| null` | No | The ID of the [rate card](/api_reference#Rate_Cards) applied to this project template. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, the rate card's role-based bill rates are applied as the default for projects created from this template. Set to `null` to remove the rate card from the template |
+| `non_billable` | `number \| null` | No | Is this project billable? `0` = Billable, `1` = Non-billable |
+| `tentative` | `number \| null` | No | (**Deprecated**): Is this template tentative? `1` = Yes, `0` = No |
+| `active` | `number \| null` | No | Is this template active or archived? `1` = Active, `0` = Archived |
+| `locked_task_list` | `number \| null` | No | Are members locked from adding project tasks (Only Project Managers can add to this list)? 1 = Yes, locked to project editors, 0 = No, anyone can add tasks |
+| `creator_id` | `number \| null` | No | Account ID of the user who created this template |
+| `all_pms_schedule` | `number \| null` | No | Managers not assigned to the project team can edit this project. `1` = Yes, `0` = No |
+| `duration` | `number \| null` | No | The total number of days this project template spans |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `expenses` | `object[] \| null` | No | Expenses defined on the project template |
+| `task_metas` | `object[] \| null` | No | Project tasks defined at the project level on this template |
+| `milestones` | `object[] \| null` | No | Milestones defined at the project level on this template |
+| `team_people` | `object[] \| null` | No | Team members assigned at the project level on this template |
+| `phases` | `object[] \| null` | No | Phases defined on this template |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  cost?: string | null,
+  billable?: number | null,
+  markup?: string | null,
+  markup_type?: number | null,
+  quantity?: number | null,
+  duration?: number | null,
+  parent_offset?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="task_metas full type">
+
+```text
+{
+  task_meta_id?: string | null,
+  task_name?: string | null,
+  billable?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="milestones full type">
+
+```text
+{
+  milestone_id?: string | null,
+  name?: string | null,
+  duration?: number | null,
+  parent_offset?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="team_people full type">
+
+```text
+{
+  id?: number | null,
+  role_id?: number | null,
+  hourly_rate?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  phase_id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  notes?: string | null,
+  status?: number | null,
+  tentative?: number | null,
+  non_billable?: number | null,
+  duration?: number | null,
+  parent_offset?: number | null,
+  task_metas?: {
+    task_meta_id?: string | null,
+    task_name?: string | null,
+    billable?: number | null
+  }[] | null,
+  milestones?: {
+    milestone_id?: string | null,
+    name?: string | null,
+    duration?: number | null,
+    parent_offset?: number | null
+  }[] | null,
+  team_people?: {
+    id?: number | null,
+    role_id?: number | null,
+    hourly_rate?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projectTemplates.list`
+
+List project templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.projectTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string` | No | The page number of the page of results to return, default `1` |
+| `perPage` | `number` | No | The number of items per page, max is `200` |
+| `sort` | `string` | No | A field to sort the list values in the response, ascending (default), pre-fix `-` to apply descending. (Limited fields, varies per endpoint) |
+| `fields` | `string[]` | No | Comma-delimited set of fields to include in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as page to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  project_template_id?: number | null,
+  name?: string | null,
+  client_id?: number | null,
+  color?: string | null,
+  notes?: string | null,
+  tags?: string[] | null,
+  budget_type?: number | null,
+  budget_total?: string | null,
+  budget_priority?: number | null,
+  budget_per_phase?: number | null,
+  default_hourly_rate?: string | number | null,
+  currency_code?: string | null,
+  rate_card_id?: number | null | null,
+  non_billable?: number | null,
+  tentative?: number | null,
+  active?: number | null,
+  locked_task_list?: number | null,
+  creator_id?: number | null,
+  all_pms_schedule?: number | null,
+  duration?: number | null,
+  created?: string | null,
+  modified?: string | null,
+  expenses?: {
+    id?: string | null,
+    name?: string | null,
+    cost?: string | null,
+    billable?: number | null,
+    markup?: string | null,
+    markup_type?: number | null,
+    quantity?: number | null,
+    duration?: number | null,
+    parent_offset?: number | null
+  }[] | null,
+  task_metas?: {
+    task_meta_id?: string | null,
+    task_name?: string | null,
+    billable?: number | null
+  }[] | null,
+  milestones?: {
+    milestone_id?: string | null,
+    name?: string | null,
+    duration?: number | null,
+    parent_offset?: number | null
+  }[] | null,
+  team_people?: {
+    id?: number | null,
+    role_id?: number | null,
+    hourly_rate?: number | null
+  }[] | null,
+  phases?: {
+    phase_id?: string | null,
+    name?: string | null,
+    color?: string | null,
+    notes?: string | null,
+    status?: number | null,
+    tentative?: number | null,
+    non_billable?: number | null,
+    duration?: number | null,
+    parent_offset?: number | null,
+    task_metas?: {
+      task_meta_id?: string | null,
+      task_name?: string | null,
+      billable?: number | null
+    }[] | null,
+    milestones?: {
+      milestone_id?: string | null,
+      name?: string | null,
+      duration?: number | null,
+      parent_offset?: number | null
+    }[] | null,
+    team_people?: {
+      id?: number | null,
+      role_id?: number | null,
+      hourly_rate?: number | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

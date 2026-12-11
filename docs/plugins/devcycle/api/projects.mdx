@@ -1,0 +1,952 @@
+---
+title: "DevCycle API: Projects"
+sidebarTitle: "Projects"
+description: "DevCycle API reference for Projects: 7 `devcycle.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DevCycle API reference](/plugins/devcycle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Creates a project in the organization the API credentials belong to and returns it. The key must be unique in the organization (lower-case letters, digits, "-", "_" and "."). In an organization whose roles come from an external identity provider (Enterprise), nobody can open the new project until roles are granted there.
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.projects.create({ name: 'New checkout flow', key: 'new-checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Project name |
+| `key` | `string` | Yes | A unique key to identify the Project |
+| `description` | `string` | No | A description of the Project |
+| `color` | `string` | No | Project display color, used to highlight different projects on the dashboard. Must use Hex color code. |
+| `settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  edgeDB: {
+    enabled: boolean
+  },
+  optIn: {
+    title: string,
+    description: string,
+    enabled: boolean,
+    imageURL: string,
+    colors: {
+      primary: string,
+      secondary: string
+    },
+    poweredByAlignment: center | left | right | hidden
+  },
+  sdkTypeVisibility: {
+    enabledInFeatureSettings: boolean
+  },
+  lifeCycle: {
+    disableCodeRefChecks: boolean
+  },
+  obfuscation: {
+    enabled: boolean,
+    required: boolean
+  },
+  disablePassthroughRollouts: boolean,
+  dynatrace: {
+    enabled?: boolean,
+    environmentMap?: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | A unique Project ID |
+| `_organization` | `string \| null` | No | ID of the Organization owning the Project |
+| `_createdBy` | `string \| null` | No | ID of the User who created the project |
+| `name` | `string \| null` | No | Project name |
+| `key` | `string \| null` | No | A unique key to identify the Project |
+| `description` | `string \| null` | No | A description of the Project |
+| `color` | `string \| null` | No | Project display color, used to highlight different projects on the dashboard. Must use Hex color code. |
+| `settings` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The date the Project was created |
+| `updatedAt` | `string \| null` | No | The date the Project was last updated |
+| `hasJiraIntegration` | `boolean \| null` | No | Boolean tracking whether this project has a jira integration set up |
+| `hasReceivedCodeUsages` | `boolean \| null` | No | Describe if a project has ever received code usages for any variable |
+| `hasUserConfigFetch` | `boolean \| null` | No | Boolean indicating whether a user config has been fetched for this project |
+| `jiraBaseUrl` | `string \| null` | No | Jira project base url, if the integration is defined |
+| `readonly` | `boolean \| null` | No | Controls whether the feature is editable for a given user |
+| `vercelEdgeConfigConnections` | `object[] \| null` | No | Edge Config Connections for the project |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  edgeDB?: {
+    enabled?: boolean | null
+  } | null,
+  optIn?: {
+    enabled?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    imageURL?: string | null,
+    colors?: {
+      primary?: string | null,
+      secondary?: string | null
+    } | null,
+    poweredByAlignment?: {
+    } | null
+  } | null,
+  sdkTypeVisibility?: {
+    enabledInFeatureSettings?: boolean | null
+  } | null,
+  lifeCycle?: {
+    disableCodeRefChecks?: boolean | null
+  } | null,
+  obfuscation?: {
+    enabled?: boolean | null,
+    required?: boolean | null
+  } | null,
+  featureApprovalWorkflow?: {
+    enabled?: boolean | null,
+    allowPublisherBypass?: boolean | null,
+    defaultReviewers?: string[] | null
+  } | null,
+  disablePassthroughRollouts?: boolean | null,
+  staleness?: {
+    enabled?: boolean | null,
+    released?: {
+      enabled?: boolean | null
+    } | null,
+    unmodifiedLong?: {
+      enabled?: boolean | null
+    } | null,
+    unmodifiedShort?: {
+      enabled?: boolean | null
+    } | null,
+    unused?: {
+      enabled?: boolean | null
+    } | null,
+    email?: {
+      enabled?: boolean | null,
+      frequency?: string | null,
+      users?: string[] | null,
+      lastNotification?: string | null
+    } | null
+  } | null,
+  dynatrace?: {
+    enabled?: boolean | null,
+    environmentMap?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vercelEdgeConfigConnections full type">
+
+```text
+{
+  edgeConfigName?: string | null,
+  configurationId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Deletes a project by key or ID, with its features, variables, environments and audiences. SDKs using the project's keys stop getting flags. The organization's last project cannot be deleted (405).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.devcycle.api.projects.delete({ key: 'new-checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Returns a project by key or ID: name, description, color and its settings (EdgeDB, opt-in, SDK type visibility, lifecycle, obfuscation, approval workflow, staleness, Dynatrace).
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.projects.get({ key: 'new-checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | A unique Project ID |
+| `_organization` | `string \| null` | No | ID of the Organization owning the Project |
+| `_createdBy` | `string \| null` | No | ID of the User who created the project |
+| `name` | `string \| null` | No | Project name |
+| `key` | `string \| null` | No | A unique key to identify the Project |
+| `description` | `string \| null` | No | A description of the Project |
+| `color` | `string \| null` | No | Project display color, used to highlight different projects on the dashboard. Must use Hex color code. |
+| `settings` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The date the Project was created |
+| `updatedAt` | `string \| null` | No | The date the Project was last updated |
+| `hasJiraIntegration` | `boolean \| null` | No | Boolean tracking whether this project has a jira integration set up |
+| `hasReceivedCodeUsages` | `boolean \| null` | No | Describe if a project has ever received code usages for any variable |
+| `hasUserConfigFetch` | `boolean \| null` | No | Boolean indicating whether a user config has been fetched for this project |
+| `jiraBaseUrl` | `string \| null` | No | Jira project base url, if the integration is defined |
+| `readonly` | `boolean \| null` | No | Controls whether the feature is editable for a given user |
+| `vercelEdgeConfigConnections` | `object[] \| null` | No | Edge Config Connections for the project |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  edgeDB?: {
+    enabled?: boolean | null
+  } | null,
+  optIn?: {
+    enabled?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    imageURL?: string | null,
+    colors?: {
+      primary?: string | null,
+      secondary?: string | null
+    } | null,
+    poweredByAlignment?: {
+    } | null
+  } | null,
+  sdkTypeVisibility?: {
+    enabledInFeatureSettings?: boolean | null
+  } | null,
+  lifeCycle?: {
+    disableCodeRefChecks?: boolean | null
+  } | null,
+  obfuscation?: {
+    enabled?: boolean | null,
+    required?: boolean | null
+  } | null,
+  featureApprovalWorkflow?: {
+    enabled?: boolean | null,
+    allowPublisherBypass?: boolean | null,
+    defaultReviewers?: string[] | null
+  } | null,
+  disablePassthroughRollouts?: boolean | null,
+  staleness?: {
+    enabled?: boolean | null,
+    released?: {
+      enabled?: boolean | null
+    } | null,
+    unmodifiedLong?: {
+      enabled?: boolean | null
+    } | null,
+    unmodifiedShort?: {
+      enabled?: boolean | null
+    } | null,
+    unused?: {
+      enabled?: boolean | null
+    } | null,
+    email?: {
+      enabled?: boolean | null,
+      frequency?: string | null,
+      users?: string[] | null,
+      lastNotification?: string | null
+    } | null
+  } | null,
+  dynatrace?: {
+    enabled?: boolean | null,
+    environmentMap?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vercelEdgeConfigConnections full type">
+
+```text
+{
+  edgeConfigName?: string | null,
+  configurationId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+Lists the projects the API credentials can view, with an optional search on name or key and a createdBy filter. Paged with page (from 1) and perPage, sorted with sortBy and sortOrder.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sortBy` | `createdAt \| updatedAt \| name \| key \| propertyKey` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `search` | `string` | No | — |
+| `createdBy` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  _organization?: string | null,
+  _createdBy?: string | null,
+  name?: string | null,
+  key?: string | null,
+  description?: string | null,
+  color?: string | null,
+  settings?: {
+    edgeDB?: {
+      enabled?: boolean | null
+    } | null,
+    optIn?: {
+      enabled?: boolean | null,
+      title?: string | null,
+      description?: string | null,
+      imageURL?: string | null,
+      colors?: {
+        primary?: string | null,
+        secondary?: string | null
+      } | null,
+      poweredByAlignment?: {
+      } | null
+    } | null,
+    sdkTypeVisibility?: {
+      enabledInFeatureSettings?: boolean | null
+    } | null,
+    lifeCycle?: {
+      disableCodeRefChecks?: boolean | null
+    } | null,
+    obfuscation?: {
+      enabled?: boolean | null,
+      required?: boolean | null
+    } | null,
+    featureApprovalWorkflow?: {
+      enabled?: boolean | null,
+      allowPublisherBypass?: boolean | null,
+      defaultReviewers?: string[] | null
+    } | null,
+    disablePassthroughRollouts?: boolean | null,
+    staleness?: {
+      enabled?: boolean | null,
+      released?: {
+        enabled?: boolean | null
+      } | null,
+      unmodifiedLong?: {
+        enabled?: boolean | null
+      } | null,
+      unmodifiedShort?: {
+        enabled?: boolean | null
+      } | null,
+      unused?: {
+        enabled?: boolean | null
+      } | null,
+      email?: {
+        enabled?: boolean | null,
+        frequency?: string | null,
+        users?: string[] | null,
+        lastNotification?: string | null
+      } | null
+    } | null,
+    dynatrace?: {
+      enabled?: boolean | null,
+      environmentMap?: {
+      } | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  hasJiraIntegration?: boolean | null,
+  hasReceivedCodeUsages?: boolean | null,
+  hasUserConfigFetch?: boolean | null,
+  jiraBaseUrl?: string | null,
+  readonly?: boolean | null,
+  vercelEdgeConfigConnections?: {
+    edgeConfigName?: string | null,
+    configurationId?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## protectedSettings.update
+
+`projects.protectedSettings.update`
+
+Updates a project's protected settings by key or ID: the feature approval workflow (whether changes need an approved change request, and who may bypass it) and the staleness rules. Needs Owner or admin permission. Send both objects in full (projects.get returns them). Turning staleness on needs a Business or Enterprise plan (403 "Stale Feature Notifications are available on Business and Enterprise plans only.") and approval workflows need Enterprise.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.projects.protectedSettings.update({
+	key: 'checkout-web',
+	settings: {
+		featureApprovalWorkflow: {
+			enabled: false,
+			allowPublisherBypass: false,
+			defaultReviewers: [],
+		},
+		staleness: {
+			enabled: false,
+			released: { enabled: true },
+			unmodifiedLong: { enabled: true },
+			unmodifiedShort: { enabled: true },
+			unused: { enabled: true },
+			email: {
+				enabled: true,
+				frequency: 'weekly',
+				users: ['auth0|64f1c2a9b3e7d10012ab34cd'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Project key or ID |
+| `settings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  featureApprovalWorkflow: {
+    enabled: boolean,
+    allowPublisherBypass: boolean,
+    defaultReviewers: string[]
+  },
+  staleness: {
+    enabled: boolean,
+    released: {
+      enabled: boolean
+    },
+    unmodifiedLong: {
+      enabled: boolean
+    },
+    unmodifiedShort: {
+      enabled: boolean
+    },
+    unused: {
+      enabled: boolean
+    },
+    email: {
+      enabled: boolean,
+      users: string[],
+      frequency: weekly | biweekly | monthly
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | A unique Project ID |
+| `_organization` | `string \| null` | No | ID of the Organization owning the Project |
+| `_createdBy` | `string \| null` | No | ID of the User who created the project |
+| `name` | `string \| null` | No | Project name |
+| `key` | `string \| null` | No | A unique key to identify the Project |
+| `description` | `string \| null` | No | A description of the Project |
+| `color` | `string \| null` | No | Project display color, used to highlight different projects on the dashboard. Must use Hex color code. |
+| `settings` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The date the Project was created |
+| `updatedAt` | `string \| null` | No | The date the Project was last updated |
+| `hasJiraIntegration` | `boolean \| null` | No | Boolean tracking whether this project has a jira integration set up |
+| `hasReceivedCodeUsages` | `boolean \| null` | No | Describe if a project has ever received code usages for any variable |
+| `hasUserConfigFetch` | `boolean \| null` | No | Boolean indicating whether a user config has been fetched for this project |
+| `jiraBaseUrl` | `string \| null` | No | Jira project base url, if the integration is defined |
+| `readonly` | `boolean \| null` | No | Controls whether the feature is editable for a given user |
+| `vercelEdgeConfigConnections` | `object[] \| null` | No | Edge Config Connections for the project |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  edgeDB?: {
+    enabled?: boolean | null
+  } | null,
+  optIn?: {
+    enabled?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    imageURL?: string | null,
+    colors?: {
+      primary?: string | null,
+      secondary?: string | null
+    } | null,
+    poweredByAlignment?: {
+    } | null
+  } | null,
+  sdkTypeVisibility?: {
+    enabledInFeatureSettings?: boolean | null
+  } | null,
+  lifeCycle?: {
+    disableCodeRefChecks?: boolean | null
+  } | null,
+  obfuscation?: {
+    enabled?: boolean | null,
+    required?: boolean | null
+  } | null,
+  featureApprovalWorkflow?: {
+    enabled?: boolean | null,
+    allowPublisherBypass?: boolean | null,
+    defaultReviewers?: string[] | null
+  } | null,
+  disablePassthroughRollouts?: boolean | null,
+  staleness?: {
+    enabled?: boolean | null,
+    released?: {
+      enabled?: boolean | null
+    } | null,
+    unmodifiedLong?: {
+      enabled?: boolean | null
+    } | null,
+    unmodifiedShort?: {
+      enabled?: boolean | null
+    } | null,
+    unused?: {
+      enabled?: boolean | null
+    } | null,
+    email?: {
+      enabled?: boolean | null,
+      frequency?: string | null,
+      users?: string[] | null,
+      lastNotification?: string | null
+    } | null
+  } | null,
+  dynatrace?: {
+    enabled?: boolean | null,
+    environmentMap?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vercelEdgeConfigConnections full type">
+
+```text
+{
+  edgeConfigName?: string | null,
+  configurationId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.update
+
+`projects.settings.update`
+
+Updates the two project settings a Publisher may change, by project key or ID, and returns the project: the stale-feature email (settings.staleness.email: enabled, frequency, users) and the Dynatrace link (settings.dynatrace). DevCycle refuses any other setting with 400 "should not exist" (live 2026-12-08); projects.update and projects.protectedSettings.update change the rest.
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.projects.settings.update({
+	key: 'checkout-web',
+	settings: {
+		staleness: {
+			email: {
+				enabled: true,
+				frequency: 'monthly',
+				users: ['auth0|64f1c2a9b3e7d10012ab34cd'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Project key or ID |
+| `settings` | `object` | Yes | The settings a Publisher may change: the stale-feature email and the Dynatrace link. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  staleness?: {
+    email?: {
+      enabled: boolean,
+      users: string[],
+      frequency: weekly | biweekly | monthly
+    }
+  },
+  dynatrace?: {
+    enabled?: boolean,
+    environmentMap?: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | A unique Project ID |
+| `_organization` | `string \| null` | No | ID of the Organization owning the Project |
+| `_createdBy` | `string \| null` | No | ID of the User who created the project |
+| `name` | `string \| null` | No | Project name |
+| `key` | `string \| null` | No | A unique key to identify the Project |
+| `description` | `string \| null` | No | A description of the Project |
+| `color` | `string \| null` | No | Project display color, used to highlight different projects on the dashboard. Must use Hex color code. |
+| `settings` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The date the Project was created |
+| `updatedAt` | `string \| null` | No | The date the Project was last updated |
+| `hasJiraIntegration` | `boolean \| null` | No | Boolean tracking whether this project has a jira integration set up |
+| `hasReceivedCodeUsages` | `boolean \| null` | No | Describe if a project has ever received code usages for any variable |
+| `hasUserConfigFetch` | `boolean \| null` | No | Boolean indicating whether a user config has been fetched for this project |
+| `jiraBaseUrl` | `string \| null` | No | Jira project base url, if the integration is defined |
+| `readonly` | `boolean \| null` | No | Controls whether the feature is editable for a given user |
+| `vercelEdgeConfigConnections` | `object[] \| null` | No | Edge Config Connections for the project |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  edgeDB?: {
+    enabled?: boolean | null
+  } | null,
+  optIn?: {
+    enabled?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    imageURL?: string | null,
+    colors?: {
+      primary?: string | null,
+      secondary?: string | null
+    } | null,
+    poweredByAlignment?: {
+    } | null
+  } | null,
+  sdkTypeVisibility?: {
+    enabledInFeatureSettings?: boolean | null
+  } | null,
+  lifeCycle?: {
+    disableCodeRefChecks?: boolean | null
+  } | null,
+  obfuscation?: {
+    enabled?: boolean | null,
+    required?: boolean | null
+  } | null,
+  featureApprovalWorkflow?: {
+    enabled?: boolean | null,
+    allowPublisherBypass?: boolean | null,
+    defaultReviewers?: string[] | null
+  } | null,
+  disablePassthroughRollouts?: boolean | null,
+  staleness?: {
+    enabled?: boolean | null,
+    released?: {
+      enabled?: boolean | null
+    } | null,
+    unmodifiedLong?: {
+      enabled?: boolean | null
+    } | null,
+    unmodifiedShort?: {
+      enabled?: boolean | null
+    } | null,
+    unused?: {
+      enabled?: boolean | null
+    } | null,
+    email?: {
+      enabled?: boolean | null,
+      frequency?: string | null,
+      users?: string[] | null,
+      lastNotification?: string | null
+    } | null
+  } | null,
+  dynatrace?: {
+    enabled?: boolean | null,
+    environmentMap?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vercelEdgeConfigConnections full type">
+
+```text
+{
+  edgeConfigName?: string | null,
+  configurationId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Updates a project's name, description, color or settings by key or ID (key), renames it with newKey, and returns the project. Some settings need more than Publisher permission; protected ones go through projects.protectedSettings.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.projects.update({
+	key: 'checkout-web',
+	name: 'Checkout web',
+	description: 'Flags for the checkout web app',
+	color: '#1e88e5',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Project key or ID |
+| `name` | `string` | No | Project name |
+| `newKey` | `string` | No | A new key for the project (renames it); key names the project to update. |
+| `description` | `string` | No | A description of the Project |
+| `color` | `string` | No | Project display color, used to highlight different projects on the dashboard. Must use Hex color code. |
+| `settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  edgeDB: {
+    enabled: boolean
+  },
+  optIn: {
+    title: string,
+    description: string,
+    enabled: boolean,
+    imageURL: string,
+    colors: {
+      primary: string,
+      secondary: string
+    },
+    poweredByAlignment: center | left | right | hidden
+  },
+  sdkTypeVisibility: {
+    enabledInFeatureSettings: boolean
+  },
+  lifeCycle: {
+    disableCodeRefChecks: boolean
+  },
+  obfuscation: {
+    enabled: boolean,
+    required: boolean
+  },
+  disablePassthroughRollouts: boolean,
+  dynatrace: {
+    enabled?: boolean,
+    environmentMap?: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | A unique Project ID |
+| `_organization` | `string \| null` | No | ID of the Organization owning the Project |
+| `_createdBy` | `string \| null` | No | ID of the User who created the project |
+| `name` | `string \| null` | No | Project name |
+| `key` | `string \| null` | No | A unique key to identify the Project |
+| `description` | `string \| null` | No | A description of the Project |
+| `color` | `string \| null` | No | Project display color, used to highlight different projects on the dashboard. Must use Hex color code. |
+| `settings` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The date the Project was created |
+| `updatedAt` | `string \| null` | No | The date the Project was last updated |
+| `hasJiraIntegration` | `boolean \| null` | No | Boolean tracking whether this project has a jira integration set up |
+| `hasReceivedCodeUsages` | `boolean \| null` | No | Describe if a project has ever received code usages for any variable |
+| `hasUserConfigFetch` | `boolean \| null` | No | Boolean indicating whether a user config has been fetched for this project |
+| `jiraBaseUrl` | `string \| null` | No | Jira project base url, if the integration is defined |
+| `readonly` | `boolean \| null` | No | Controls whether the feature is editable for a given user |
+| `vercelEdgeConfigConnections` | `object[] \| null` | No | Edge Config Connections for the project |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  edgeDB?: {
+    enabled?: boolean | null
+  } | null,
+  optIn?: {
+    enabled?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    imageURL?: string | null,
+    colors?: {
+      primary?: string | null,
+      secondary?: string | null
+    } | null,
+    poweredByAlignment?: {
+    } | null
+  } | null,
+  sdkTypeVisibility?: {
+    enabledInFeatureSettings?: boolean | null
+  } | null,
+  lifeCycle?: {
+    disableCodeRefChecks?: boolean | null
+  } | null,
+  obfuscation?: {
+    enabled?: boolean | null,
+    required?: boolean | null
+  } | null,
+  featureApprovalWorkflow?: {
+    enabled?: boolean | null,
+    allowPublisherBypass?: boolean | null,
+    defaultReviewers?: string[] | null
+  } | null,
+  disablePassthroughRollouts?: boolean | null,
+  staleness?: {
+    enabled?: boolean | null,
+    released?: {
+      enabled?: boolean | null
+    } | null,
+    unmodifiedLong?: {
+      enabled?: boolean | null
+    } | null,
+    unmodifiedShort?: {
+      enabled?: boolean | null
+    } | null,
+    unused?: {
+      enabled?: boolean | null
+    } | null,
+    email?: {
+      enabled?: boolean | null,
+      frequency?: string | null,
+      users?: string[] | null,
+      lastNotification?: string | null
+    } | null
+  } | null,
+  dynatrace?: {
+    enabled?: boolean | null,
+    environmentMap?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vercelEdgeConfigConnections full type">
+
+```text
+{
+  edgeConfigName?: string | null,
+  configurationId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

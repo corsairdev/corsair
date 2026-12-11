@@ -1,0 +1,214 @@
+---
+title: "Files.com API: Event Records"
+sidebarTitle: "Event Records"
+description: "Files.com API reference for Event Records: 2 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`eventRecords.get`
+
+Show Event Record (GET /api/rest/v1/event_records/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.eventRecords.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Event Record ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Event Record ID |
+| `workspace_id` | `number \| null` | No | Workspace ID. 0 means the default workspace or site-wide. |
+| `event_uuid` | `string \| null` | No | Stable event UUID. |
+| `event_type` | `string \| null` | No | Versioned event type string. Valid values: `automation_run.canceled.v1`, `automation_run.failure.v1`, `automation_run.failure_will_retry.v1`, `automation_run.partial_failure.v1`, `automation_run.partial_failure_will_retry.v1`, `automation_run.skipped.v1`, `automation_run.success.v1`, `expectation_evaluation.invalid.v1`, `expectation_evaluation.late.v1`, `expectation_evaluation.missing.v1`, `expectation_evaluation.success.v1`, `expectation_incident.acknowledged.v1`, `expectation_incident.open.v1`, `expectation_incident.resolved.v1`, `expectation_incident.snoozed.v1`, `external_event.client_log.failure.v1`, `external_event.client_log.partial_failure.v1`, `external_event.client_log.skipped.v1`, `external_event.client_log.success.v1`, `malware_scan_log.quarantined.v1`, `pending_work_event.failure.v1`, `pending_work_event.partial_failure.v1`, `pending_work_event.skipped.v1`, `pending_work_event.success.v1`, `siem_http_destination_event.failure.v1`, `siem_http_destination_event.partial_failure.v1`, `siem_http_destination_event.skipped.v1`, `siem_http_destination_event.success.v1`, `sso_event.ldap_login.failure.v1`, `sso_event.ldap_login.partial_failure.v1`, `sso_event.ldap_login.skipped.v1`, `sso_event.ldap_login.success.v1`, `sso_event.ldap_sync.failure.v1`, `sso_event.ldap_sync.partial_failure.v1`, `sso_event.ldap_sync.skipped.v1`, `sso_event.ldap_sync.success.v1`, `sso_event.saml_login.failure.v1`, `sso_event.saml_login.partial_failure.v1`, `sso_event.saml_login.skipped.v1`, `sso_event.saml_login.success.v1`, `sync_run.failure.v1`, `sync_run.partial_failure.v1`, `sync_run.skipped.v1`, `sync_run.success.v1`, `user_security_event.lockout.v1` |
+| `severity` | `string \| null` | No | Event severity. |
+| `source_type` | `string \| null` | No | Source record type. |
+| `source_id` | `number \| null` | No | Source record ID. |
+| `occurred_at` | `string \| null` | No | Event occurrence date/time. |
+| `human_title` | `string \| null` | No | Human-readable event title. |
+| `human_summary` | `string \| null` | No | Human-readable event summary. |
+| `human_fields` | `object[] \| null` | No | Human-readable event detail fields. |
+| `actor` | `object \| null` | No | Actor associated with the event. |
+| `resources` | `object[] \| null` | No | Resources associated with the event. |
+| `payload` | `object \| null` | No | Event payload. |
+| `created_at` | `string \| null` | No | Event Record create date/time. |
+
+<AccordionGroup>
+<Accordion title="human_fields full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`eventRecords.list`
+
+List Event Records (GET /api/rest/v1/event_records).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.eventRecords.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `event_type`, `created_at` or `workspace_id`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `created_at`, `event_type` or `workspace_id`. Valid field combinations are `[ event_type, created_at ]`, `[ workspace_id, created_at ]`, `[ workspace_id, event_type ]` or `[ workspace_id, event_type, created_at ]`. |
+| `filter_gt` | `object` | No | If set, return records where the specified field is greater than the supplied value. Valid fields are `created_at`. |
+| `filter_gteq` | `object` | No | If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `created_at`. |
+| `filter_prefix` | `object` | No | If set, return records where the specified field is prefixed by the supplied value. Valid fields are `event_type`. |
+| `filter_lt` | `object` | No | If set, return records where the specified field is less than the supplied value. Valid fields are `created_at`. |
+| `filter_lteq` | `object` | No | If set, return records where the specified field is less than or equal the supplied value. Valid fields are `created_at`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_prefix full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  workspace_id?: number | null,
+  event_uuid?: string | null,
+  event_type?: string | null,
+  severity?: string | null,
+  source_type?: string | null,
+  source_id?: number | null,
+  occurred_at?: string | null,
+  human_title?: string | null,
+  human_summary?: string | null,
+  human_fields?: {
+  }[] | null,
+  actor?: {
+  } | null,
+  resources?: {
+  }[] | null,
+  payload?: {
+  } | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

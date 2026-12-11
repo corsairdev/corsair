@@ -1,0 +1,895 @@
+---
+title: "AWS API: Sts"
+sidebarTitle: "Sts"
+description: "AWS API reference for Sts: 15 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assumeRole
+
+`sts.assumeRole`
+
+Returns a set of temporary security credentials that you can use to access Amazon Web Services resources. These temporary credentials consist of an access key ID, a secret access key, and a security token. Typically, you use AssumeRole within your account or for cross-account access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sts.assumeRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleArn` | `string` | Yes | The Amazon Resource Name (ARN) of the role to assume. |
+| `RoleSessionName` | `string` | Yes | An identifier for the assumed role session. Use the role session name to uniquely identify a session when the same role is assumed by different princi… |
+| `PolicyArns` | `object[]` | No | The Amazon Resource Names (ARNs) of the IAM managed policies that you want to use as managed session policies. |
+| `Policy` | `string` | No | An IAM policy in JSON format that you want to use as an inline session policy. This parameter is optional. |
+| `DurationSeconds` | `number` | No | The duration, in seconds, of the role session. The value specified can range from 900 seconds (15 minutes) up to the maximum session duration set for… |
+| `Tags` | `object[]` | No | A list of session tags that you want to pass. Each session tag consists of a key name and an associated value. |
+| `TransitiveTagKeys` | `string[]` | No | A list of keys for session tags that you want to set as transitive. |
+| `ExternalId` | `string` | No | A unique identifier that might be required when you assume a role in another account. |
+| `SerialNumber` | `string` | No | The identification number of the MFA device that is associated with the user who is making the AssumeRole call. |
+| `TokenCode` | `string` | No | The value provided by the MFA device, if the trust policy of the role being assumed requires MFA. |
+| `SourceIdentity` | `string` | No | The source identity specified by the principal that is calling the AssumeRole operation. |
+| `ProvidedContexts` | `object[]` | No | A list of previously acquired trusted context assertions in the format of a JSON array. |
+| `MinimumSessionTokenSize` | `number` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="PolicyArns full type">
+
+```text
+{
+  arn?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ProvidedContexts full type">
+
+```text
+{
+  ProviderArn?: string,
+  ContextAssertion?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Credentials` | `object \| null` | No | The temporary security credentials, which include an access key ID, a secret access key, and a security (or session) token. |
+| `AssumedRoleUser` | `object \| null` | No | The Amazon Resource Name (ARN) and the assumed role ID, which are identifiers that you can use to refer to the resulting temporary security credential… |
+| `PackedPolicySize` | `number \| null` | No | The percentage (0-100) of the maximum allowed session token size that the returned session token consumes. This field is deprecated. |
+| `SourceIdentity` | `string \| null` | No | The source identity specified by the principal that is calling the AssumeRole operation. |
+| `SessionTokenUtilization` | `number \| null` | No | — |
+| `SessionTokenSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Credentials full type">
+
+```text
+{
+  AccessKeyId?: string | null,
+  SecretAccessKey?: string | null,
+  SessionToken?: string | null,
+  Expiration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AssumedRoleUser full type">
+
+```text
+{
+  AssumedRoleId?: string | null,
+  Arn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assumeRoleWithSAML
+
+`sts.assumeRoleWithSAML`
+
+Returns a set of temporary security credentials for users who have been authenticated via a SAML authentication response. This operation provides a mechanism for tying an enterprise identity store or directory to role-based Amazon Web Services access without user-specific credentials or configuratio…
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sts.assumeRoleWithSAML({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleArn` | `string` | Yes | The Amazon Resource Name (ARN) of the role that the caller is assuming. |
+| `PrincipalArn` | `string` | Yes | The Amazon Resource Name (ARN) of the SAML provider in IAM that describes the IdP. |
+| `SAMLAssertion` | `string` | Yes | The base64 encoded SAML authentication response provided by the IdP. |
+| `PolicyArns` | `object[]` | No | The Amazon Resource Names (ARNs) of the IAM managed policies that you want to use as managed session policies. |
+| `Policy` | `string` | No | An IAM policy in JSON format that you want to use as an inline session policy. This parameter is optional. |
+| `DurationSeconds` | `number` | No | The duration, in seconds, of the role session. Your role session lasts for the duration that you specify for the DurationSeconds parameter, or until t… |
+| `MinimumSessionTokenSize` | `number` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="PolicyArns full type">
+
+```text
+{
+  arn?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Credentials` | `object \| null` | No | The temporary security credentials, which include an access key ID, a secret access key, and a security (or session) token. |
+| `AssumedRoleUser` | `object \| null` | No | The identifiers for the temporary security credentials that the operation returns. |
+| `PackedPolicySize` | `number \| null` | No | The percentage (0-100) of the maximum allowed session token size that the returned session token consumes. This field is deprecated. |
+| `Subject` | `string \| null` | No | The value of the NameID element in the Subject element of the SAML assertion. |
+| `SubjectType` | `string \| null` | No | The format of the name ID, as defined by the Format attribute in the NameID element of the SAML assertion. |
+| `Issuer` | `string \| null` | No | The value of the Issuer element of the SAML assertion. This is not the trusted identity propagation issuer (aws:OriginIdentity/Issuer). |
+| `Audience` | `string \| null` | No | The value of the Recipient attribute of the SubjectConfirmationData element of the SAML assertion. |
+| `NameQualifier` | `string \| null` | No | A hash value based on the concatenation of the following: The Issuer response value. The Amazon Web Services account ID. |
+| `SourceIdentity` | `string \| null` | No | The value in the SourceIdentity attribute in the SAML assertion. The source identity value persists across chained role sessions. |
+| `SessionTokenUtilization` | `number \| null` | No | — |
+| `SessionTokenSize` | `number \| null` | No | — |
+| `TrustedIdentityPropagationContext` | `object \| null` | No | The trusted identity propagation context that Amazon Web Services STS set in the session from the SAML assertion, through the context provider attache… |
+
+<AccordionGroup>
+<Accordion title="Credentials full type">
+
+```text
+{
+  AccessKeyId?: string | null,
+  SecretAccessKey?: string | null,
+  SessionToken?: string | null,
+  Expiration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AssumedRoleUser full type">
+
+```text
+{
+  AssumedRoleId?: string | null,
+  Arn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="TrustedIdentityPropagationContext full type">
+
+```text
+{
+  OriginIdentity?: {
+    Subject?: string | null,
+    SubjectType?: string | null,
+    Issuer?: string | null,
+    FederatedProviderArn?: string | null
+  } | null,
+  TransactionContext?: {
+    IdentityProvider?: Record<string, string | null> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assumeRoleWithWebIdentity
+
+`sts.assumeRoleWithWebIdentity`
+
+Returns a set of temporary security credentials for users who have been authenticated in a mobile or web application with a web identity provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sts.assumeRoleWithWebIdentity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleArn` | `string` | Yes | The Amazon Resource Name (ARN) of the role that the caller is assuming. |
+| `RoleSessionName` | `string` | Yes | An identifier for the assumed role session. Typically, you pass the name or identifier that is associated with the user who is using your application.… |
+| `WebIdentityToken` | `string` | Yes | The OAuth 2.0 access token or OpenID Connect ID token that is provided by the identity provider. |
+| `ProviderId` | `string` | No | The fully qualified host component of the domain name of the OAuth 2.0 identity provider. |
+| `PolicyArns` | `object[]` | No | The Amazon Resource Names (ARNs) of the IAM managed policies that you want to use as managed session policies. |
+| `Policy` | `string` | No | An IAM policy in JSON format that you want to use as an inline session policy. This parameter is optional. |
+| `DurationSeconds` | `number` | No | The duration, in seconds, of the role session. The value can range from 900 seconds (15 minutes) up to the maximum session duration setting for the ro… |
+| `MinimumSessionTokenSize` | `number` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="PolicyArns full type">
+
+```text
+{
+  arn?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Credentials` | `object \| null` | No | The temporary security credentials, which include an access key ID, a secret access key, and a security token. |
+| `SubjectFromWebIdentityToken` | `string \| null` | No | The unique user identifier that is returned by the identity provider. |
+| `AssumedRoleUser` | `object \| null` | No | The Amazon Resource Name (ARN) and the assumed role ID, which are identifiers that you can use to refer to the resulting temporary security credential… |
+| `PackedPolicySize` | `number \| null` | No | The percentage (0-100) of the maximum allowed session token size that the returned session token consumes. This field is deprecated. |
+| `Provider` | `string \| null` | No | The issuing authority of the web identity token presented. For OpenID Connect ID tokens, this contains the value of the iss field. |
+| `Audience` | `string \| null` | No | The intended audience (also known as client ID) of the web identity token. |
+| `SourceIdentity` | `string \| null` | No | The value of the source identity that is returned in the JSON web token (JWT) from the identity provider. |
+| `SessionTokenUtilization` | `number \| null` | No | — |
+| `SessionTokenSize` | `number \| null` | No | — |
+| `TrustedIdentityPropagationContext` | `object \| null` | No | The trusted identity propagation context that Amazon Web Services STS set in the session from the web identity token, through the context provider att… |
+
+<AccordionGroup>
+<Accordion title="Credentials full type">
+
+```text
+{
+  AccessKeyId?: string | null,
+  SecretAccessKey?: string | null,
+  SessionToken?: string | null,
+  Expiration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AssumedRoleUser full type">
+
+```text
+{
+  AssumedRoleId?: string | null,
+  Arn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="TrustedIdentityPropagationContext full type">
+
+```text
+{
+  OriginIdentity?: {
+    Subject?: string | null,
+    SubjectType?: string | null,
+    Issuer?: string | null,
+    FederatedProviderArn?: string | null
+  } | null,
+  TransactionContext?: {
+    IdentityProvider?: Record<string, string | null> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assumeRoot
+
+`sts.assumeRoot`
+
+Returns a set of short term credentials you can use to perform privileged tasks on a member account in your organization. You must use credentials from an Organizations management account or a delegated administrator account for IAM to call AssumeRoot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sts.assumeRoot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TargetPrincipal` | `string` | Yes | The member account principal ARN or account ID. |
+| `TaskPolicyArn` | `object` | Yes | The identity based policy that scopes the session to the privileged tasks that can be performed. |
+| `DurationSeconds` | `number` | No | The duration, in seconds, of the privileged session. The value can range from 0 seconds up to the maximum session duration of 900 seconds (15 minutes)… |
+| `MinimumSessionTokenSize` | `number` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TaskPolicyArn full type">
+
+```text
+{
+  arn?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Credentials` | `object \| null` | No | The temporary security credentials, which include an access key ID, a secret access key, and a security token. |
+| `SourceIdentity` | `string \| null` | No | The source identity specified by the principal that is calling the AssumeRoot operation. |
+| `SessionTokenUtilization` | `number \| null` | No | — |
+| `SessionTokenSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Credentials full type">
+
+```text
+{
+  AccessKeyId?: string | null,
+  SecretAccessKey?: string | null,
+  SessionToken?: string | null,
+  Expiration?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decodeAuthorizationMessage
+
+`sts.decodeAuthorizationMessage`
+
+Decodes additional information about the authorization status of a request from an encoded message returned in response to an Amazon Web Services request.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sts.decodeAuthorizationMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EncodedMessage` | `string` | Yes | The encoded message that was returned with the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DecodedMessage` | `string \| null` | No | The API returns a response with the decoded message. |
+
+
+
+---
+
+## getAccessKeyInfo
+
+`sts.getAccessKeyInfo`
+
+Returns the account identifier for the specified access key ID. Access keys consist of two parts: an access key ID (for example, AKIAIOSFODNN7EXAMPLE) and a secret access key (for example, wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sts.getAccessKeyInfo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AccessKeyId` | `string` | Yes | The identifier of an access key. This parameter allows (through its regex pattern) a string of characters that can consist of any upper- or lowercase… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Account` | `string \| null` | No | The number used to identify the Amazon Web Services account. |
+
+
+
+---
+
+## getCallerIdentity
+
+`sts.getCallerIdentity`
+
+Returns details about the IAM user or role whose credentials are used to call the operation. No permissions are required to perform this operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sts.getCallerIdentity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserId` | `string \| null` | No | The unique identifier of the calling entity. The exact value depends on the type of entity that is making the call. |
+| `Account` | `string \| null` | No | The Amazon Web Services account ID number of the account that owns or contains the calling entity. |
+| `Arn` | `string \| null` | No | The Amazon Web Services ARN associated with the calling entity. |
+
+
+
+---
+
+## getCertificate
+
+`sts.getCertificate`
+
+Returns an X.509 SPIFFE Verifiable Identity Document (X509-SVID) for the workload identity of the calling session. Your workload can use the certificate to prove its identity to peers, for example in mutual TLS (mTLS).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sts.getCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CertificateSigningRequest` | `string` | Yes | A PEM-encoded PKCS #10 certificate signing request (CSR) that contains the public key for the certificate. |
+| `MaxDurationSeconds` | `number` | No | The time, in seconds, that the certificate is valid. The value can range from 3,600 seconds (1 hour) to 43,200 seconds (12 hours). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Certificate` | `string \| null` | No | The issued X.509 certificate (X509-SVID), PEM-encoded. The certificate has an empty subject distinguished name (DN) and one URI subject alternative na… |
+| `CertificateChain` | `string \| null` | No | The PEM-encoded certificate chain that links the certificate to the root certificate authority (CA), in the same format that Amazon Web Services Priva… |
+| `NotBefore` | `string \| null` | No | The date and time, in UTC, when the certificate becomes valid. ISO 8601 date-time. |
+| `NotAfter` | `string \| null` | No | The date and time, in UTC, when the certificate expires. This is MaxDurationSeconds after Amazon Web Services STS issued the certificate, or 12 hours… ISO 8601 date-time. |
+| `Subject` | `string \| null` | No | The SPIFFE ID of the workload, for example spiffe://example.org/payments/checkout. |
+
+
+
+---
+
+## getDelegatedAccessToken
+
+`sts.getDelegatedAccessToken`
+
+Exchanges a trade-in token for temporary Amazon Web Services credentials with the permissions associated with the assumed principal. This operation allows you to obtain credentials for a specific principal based on a trade-in token, enabling delegation of access to Amazon Web Services resources.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sts.getDelegatedAccessToken({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TradeInToken` | `string` | Yes | The token to exchange for temporary Amazon Web Services credentials. This token must be valid and unexpired at the time of the request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Credentials` | `object \| null` | No | — |
+| `PackedPolicySize` | `number \| null` | No | This field is deprecated. It is not populated for GetDelegatedAccessToken. |
+| `AssumedPrincipal` | `string \| null` | No | The Amazon Resource Name (ARN) of the principal that was assumed when obtaining the delegated access token. |
+
+<AccordionGroup>
+<Accordion title="Credentials full type">
+
+```text
+{
+  AccessKeyId?: string | null,
+  SecretAccessKey?: string | null,
+  SessionToken?: string | null,
+  Expiration?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFederationToken
+
+`sts.getFederationToken`
+
+Returns a set of temporary security credentials (consisting of an access key ID, a secret access key, and a security token) for a user. A typical use is in a proxy application that gets temporary security credentials on behalf of distributed applications inside a corporate network.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sts.getFederationToken({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the federated user. The name is used as an identifier for the temporary security credentials (such as Bob). |
+| `Policy` | `string` | No | An IAM policy in JSON format that you want to use as an inline session policy. You must pass an inline or managed session policy to this operation. |
+| `PolicyArns` | `object[]` | No | The Amazon Resource Names (ARNs) of the IAM managed policies that you want to use as a managed session policy. |
+| `DurationSeconds` | `number` | No | The duration, in seconds, that the session should last. Acceptable durations for federation sessions range from 900 seconds (15 minutes) to 129,600 se… |
+| `Tags` | `object[]` | No | A list of session tags. Each session tag consists of a key name and an associated value. |
+| `MinimumSessionTokenSize` | `number` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="PolicyArns full type">
+
+```text
+{
+  arn?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Credentials` | `object \| null` | No | The temporary security credentials, which include an access key ID, a secret access key, and a security (or session) token. |
+| `FederatedUser` | `object \| null` | No | Identifiers for the federated user associated with the credentials (such as arn:aws:sts::123456789012:federated-user/Bob or 123456789012:Bob). |
+| `PackedPolicySize` | `number \| null` | No | The percentage (0-100) of the maximum allowed session token size that the returned session token consumes. This field is deprecated. |
+| `SessionTokenUtilization` | `number \| null` | No | — |
+| `SessionTokenSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Credentials full type">
+
+```text
+{
+  AccessKeyId?: string | null,
+  SecretAccessKey?: string | null,
+  SessionToken?: string | null,
+  Expiration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="FederatedUser full type">
+
+```text
+{
+  FederatedUserId?: string | null,
+  Arn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScopedCredentials
+
+`sts.getScopedCredentials`
+
+Returns a set of temporary security credentials that are scoped down from the caller's existing temporary security credentials. GetScopedCredentials preserves the caller's identity while narrowing the permissions and optionally shortening the session lifetime.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sts.getScopedCredentials({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Policy` | `string` | No | An IAM policy in JSON format that you want to use as a scope down policy. A request must provide at least one of Policy or DurationSeconds. |
+| `DurationSeconds` | `number` | No | The duration, in seconds, of the resulting scoped down credentials. The value can range from 1 second to 129,600 seconds (36 hours). |
+| `MinimumSessionTokenSize` | `number` | No | — |
+| `ScopedSessionDescription` | `string` | No | A caller-supplied description of the scoped session. The value cannot exceed 256 characters. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Credentials` | `object \| null` | No | The temporary security credentials for the scoped down session, which include an access key ID, a secret access key, and a security token. |
+| `SessionInfo` | `object \| null` | No | Metadata about the resulting scoped session, including its identifier and ARN. |
+| `SessionTokenUtilization` | `number \| null` | No | — |
+| `SessionTokenSize` | `number \| null` | No | — |
+| `ScopedPoliciesCount` | `number \| null` | No | GetScopedCredentials can be called recursively and ScopedPoliciesCount specifies the number of scope down policies applied to the session. |
+| `SourceIdentity` | `string \| null` | No | The source identity of the calling session, carried forward unchanged. |
+
+<AccordionGroup>
+<Accordion title="Credentials full type">
+
+```text
+{
+  AccessKeyId?: string | null,
+  SecretAccessKey?: string | null,
+  SessionToken?: string | null,
+  Expiration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SessionInfo full type">
+
+```text
+{
+  ScopedSessionId?: string | null,
+  Arn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSessionToken
+
+`sts.getSessionToken`
+
+Returns a set of temporary credentials for an Amazon Web Services account or IAM user. The credentials consist of an access key ID, a secret access key, and a security token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sts.getSessionToken({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DurationSeconds` | `number` | No | The duration, in seconds, that the credentials should remain valid. |
+| `SerialNumber` | `string` | No | The identification number of the MFA device that is associated with the IAM user who is making the GetSessionToken call. |
+| `TokenCode` | `string` | No | The value provided by the MFA device, if MFA is required. If any policy requires the IAM user to submit an MFA code, specify this value. |
+| `MinimumSessionTokenSize` | `number` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Credentials` | `object \| null` | No | The temporary security credentials, which include an access key ID, a secret access key, and a security (or session) token. |
+| `SessionTokenUtilization` | `number \| null` | No | — |
+| `SessionTokenSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Credentials full type">
+
+```text
+{
+  AccessKeyId?: string | null,
+  SecretAccessKey?: string | null,
+  SessionToken?: string | null,
+  Expiration?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrustBundles
+
+`sts.getTrustBundles`
+
+Returns the trust bundles for a workload identity provider. Relying parties use a trust bundle to verify the X509-SVIDs and JWT-SVIDs of the workloads of that provider. For more information, see GetCertificate and GetWebIdentityToken .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sts.getTrustBundles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity provider. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrustBundles` | `object[] \| null` | No | The trust bundles for the provider, one for each trust domain. Currently, this list contains one trust bundle, for the trust domain of the provider. |
+
+<AccordionGroup>
+<Accordion title="TrustBundles full type">
+
+```text
+(
+  {
+    TrustDomain?: string | null,
+    Bundle?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWebIdentityToken
+
+`sts.getWebIdentityToken`
+
+Returns a signed JSON Web Token (JWT) that represents the calling Amazon Web Services identity or, if you set SubjectMode to OriginIdentity, the human user or workload on whose behalf the calling session acts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sts.getWebIdentityToken({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Audience` | `string[]` | Yes | The intended recipient of the web identity token. This value populates the aud claim in the JWT and should identify the service or application that wi… |
+| `DurationSeconds` | `number` | No | The duration, in seconds, for which the JSON Web Token (JWT) will remain valid. |
+| `SigningAlgorithm` | `string` | Yes | The cryptographic algorithm to use for signing the JSON Web Token (JWT). |
+| `Scope` | `string` | No | One or more OAuth 2.0 scope values to include in the JSON Web Token (JWT). |
+| `SubjectMode` | `string` | No | Specifies which identity STS puts in the sub (subject) claim of the JSON Web Token (JWT). Valid values are AWSIdentity and OriginIdentity. One of: AWSIdentity, OriginIdentity. |
+| `Tags` | `object[]` | No | An optional list of tags to include in the JSON Web Token (JWT). |
+| `TokenType` | `string` | No | The type of token to return. Valid values are AWSIdentity and JWT_SVID. If you don't specify a value, Amazon Web Services STS uses AWSIdentity. One of: AWSIdentity, JWT_SVID. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WebIdentityToken` | `string \| null` | No | A signed JSON Web Token (JWT) that represents the caller's Amazon Web Services identity or, if you set SubjectMode to OriginIdentity, the human user o… |
+| `Expiration` | `string \| null` | No | The date and time when the web identity token expires, in UTC. ISO 8601 date-time. |
+
+
+
+---
+
+## issueWorkloadIdentityContext
+
+`sts.issueWorkloadIdentityContext`
+
+Issues a workload identity context for a workload that an Amazon Web Services service runs for you. The service passes the context to AssumeRole in ProvidedContexts to get temporary security credentials for the workload. The resulting role session has the workload identity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sts.issueWorkloadIdentityContext({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityTemplateArn` | `string` | No | The Amazon Resource Name (ARN) of the workload identity template that Amazon Web Services STS uses to build the identity of the workload from the atte… |
+| `AttestationDocument` | `string` | Yes | The facts that the calling service attests about the workload, as a JSON object. |
+| `TargetRoleArn` | `string` | No | The Amazon Resource Name (ARN) of the role that the calling service assumes with the context. The role must be in the account that owns the template. |
+| `DurationSeconds` | `number` | No | The time, in seconds, during which the calling service can pass the context to AssumeRole. |
+| `SessionDurationSeconds` | `number` | No | The longest time, in seconds, that a role session from this context can last, counted from when Amazon Web Services STS issues the context. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProvidedContext` | `object \| null` | No | The context to pass to AssumeRole in ProvidedContexts. ProviderArn is the ARN of the workload identity provider that issued the context. |
+| `Subject` | `string \| null` | No | The identifier of the workload, up to 256 characters. For a workload identity provider that uses the SPIFFE naming scheme, this is the SPIFFE ID of th… |
+| `Audience` | `string \| null` | No | The Amazon Web Services service principal that can pass the context to AssumeRole. This is the service principal of the caller. |
+| `Expiration` | `string \| null` | No | The date and time, in UTC, after which AssumeRole no longer accepts the context. Present only if the request specified TargetRoleArn. ISO 8601 date-time. |
+| `SessionExpiration` | `string \| null` | No | The latest date and time, in UTC, at which a role session from this context can end. ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="ProvidedContext full type">
+
+```text
+{
+  ProviderArn?: string | null,
+  ContextAssertion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

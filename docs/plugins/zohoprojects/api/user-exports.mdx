@@ -1,0 +1,283 @@
+---
+title: "Zoho Projects API: User Exports"
+sidebarTitle: "User Exports"
+description: "Zoho Projects API reference for User Exports: 6 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`userExports.get`
+
+Retrieve the details of a specific project user export using its export ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.userExports.get({ portal_id: '123456789', project_id: '123456789', export_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `export_id` | `string` | Yes | Identifier of an export. Obtained from the [Get Portal User Export History API](users/user_exports#users-user_exports-get_portal_user_export_history) - the "id" field in the response corresponds to export_id. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getByPortal
+
+`userExports.getByPortal`
+
+Retrieve the details of a specific portal user export using its export ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.userExports.getByPortal({ portal_id: '123456789', export_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `export_id` | `string` | Yes | Identifier of an export. Obtained from the [Get Portal User Export History API](users/user_exports#users-user_exports-get_portal_user_export_history) - the "id" field in the response corresponds to export_id. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getPortalUserExportHistory
+
+`userExports.getPortalUserExportHistory`
+
+Retrieve the export history of portal users from the past 15 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.userExports.getPortalUserExportHistory({ portal_id: '123456789', type: 'portal_users' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `type` | `portal_users \| all_project_users \| portal_clientusers \| all_project_clientusers \| portal_clients \| all_project_clients \| portal_contacts \| all_project_contacts \| portal_allclients` | Yes | Enter the export type to retrieve the corresponding export history. Accepted values: portal_users, all_project_users, portal_clientusers, all_project_clientusers, portal_clients, all_project_clients, portal_contacts, all_project_contacts, portal_allclients |
+| `page` | `number` | No | Enter the page number to fetch a particular page of results. |
+| `per_page` | `number` | No | Specify the number of entries per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exports` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exports full type">
+
+```text
+{
+  created_time?: string | null,
+  exported_by?: {
+    full_name?: string | null,
+    last_name?: string | null,
+    id?: string | null,
+    first_name?: string | null,
+    email?: string | null,
+    zuid?: string | null
+  } | null,
+  format?: string | null,
+  id?: string | null,
+  type?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  count?: number | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjectUserExportHistory
+
+`userExports.getProjectUserExportHistory`
+
+Retrieve the export history of project users from the past 15 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.userExports.getProjectUserExportHistory({ portal_id: '123456789', project_id: '123456789', type: 'project_users' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `type` | `project_users \| project_clientusers \| project_clients \| project_contacts \| project_allclients` | Yes | Enter the export type. Accepted values: project_users, project_clientusers, project_clients, project_contacts, project_allclients |
+| `page` | `number` | No | Enter the page number to fetch a particular page of results. |
+| `per_page` | `number` | No | Specify the number of entries per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exports` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exports full type">
+
+```text
+{
+  created_time?: string | null,
+  exported_by?: {
+    full_name?: string | null,
+    last_name?: string | null,
+    id?: string | null,
+    first_name?: string | null,
+    email?: string | null,
+    zuid?: string | null
+  } | null,
+  format?: string | null,
+  project?: {
+    number?: string | null,
+    name?: string | null,
+    id?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  count?: number | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## initiatePortalUserExport
+
+`userExports.initiatePortalUserExport`
+
+Export the portal users from the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.userExports.initiatePortalUserExport({ portal_id: '123456789', type: 'portal_users', format: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `type` | `portal_users \| all_project_users \| portal_clientusers \| all_project_clientusers \| portal_clients \| all_project_clients \| portal_contacts \| all_project_contacts \| portal_allclients` | Yes | Enter the export type&lt;/br&gt; &lt;b&gt;Accepted values&lt;/b&gt; : &lt;code&gt;portal_users&lt;/code&gt;,&lt;code&gt;all_project_users&lt;/code&gt;,&lt;code&gt;portal_clientusers&lt;/code&gt;,&lt;code&gt;all_project_clientusers&lt;/code&gt;,&lt;code&gt;portal_clients&lt;/code&gt;,&lt;code&gt;all_project_clients&lt;/code&gt;,&lt;code&gt;portal_contacts&lt;/code&gt;,&lt;code&gt;all_project_contacts&lt;/code&gt;,&lt;code&gt;portal_allclients&lt;/code&gt; |
+| `format` | `csv \| xlsx` | Yes | Enter the file format to export.&lt;/br&gt; &lt;b&gt;Accepted values&lt;/b&gt; : &lt;code&gt;csv&lt;/code&gt;,&lt;code&gt;xlsx&lt;/code&gt; |
+| `access_code` | `string` | No | Enter the encryption password. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## initiateProjectUserExport
+
+`userExports.initiateProjectUserExport`
+
+Export all users in a specific project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.userExports.initiateProjectUserExport({
+	portal_id: '123456789',
+	project_id: '123456789',
+	type: 'project_users',
+	format: 'csv',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `type` | `project_users \| project_clientusers \| project_clients \| project_contacts \| project_allclients` | Yes | Enter the export type&lt;/br&gt; &lt;b&gt;Accepted values&lt;/b&gt; : &lt;code&gt;project_users&lt;/code&gt;,&lt;code&gt;project_clientusers&lt;/code&gt;,&lt;code&gt;project_clients&lt;/code&gt;,&lt;code&gt;project_contacts&lt;/code&gt;,&lt;code&gt;project_allclients&lt;/code&gt; |
+| `format` | `csv \| xlsx` | Yes | Enter the file format to export.&lt;/br&gt; &lt;b&gt;Accepted values&lt;/b&gt; : &lt;code&gt;csv&lt;/code&gt;,&lt;code&gt;xlsx&lt;/code&gt; |
+| `access_code` | `string` | No | Enter the encryption password. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

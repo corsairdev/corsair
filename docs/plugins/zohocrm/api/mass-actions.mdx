@@ -1,0 +1,676 @@
+---
+title: "Zoho CRM API: Mass Actions"
+sidebarTitle: "Mass Actions"
+description: "Zoho CRM API reference for Mass Actions: 10 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeOwner
+
+`massActions.changeOwner`
+
+Submit mass change owner job. To bulk update the ownership of records in a specified module based on a Custom View, territory, or field-based criteria in your Zoho CRM organization. You cannot change the owner of related records using this API. You can change the owner of up to 50,000 records in a custom view.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.massActions.changeOwner({
+	module: 'Leads',
+	cvid: 'example',
+	owner: { id: '4876876000000333001' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the CRM module. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `cvid` | `string` | Yes | Specify the unique ID of the Custom View whose records are to be reassigned. Refer to the [Get Custom Views](custom_views.yaml#$.paths./settings/custom_views.get) resource for valid values. |
+| `owner` | `object` | Yes | Specify the details of the user to assign as the new owner of the selected records. |
+| `territory` | `object` | No | Specify the territory to use as the source of records for the ownership change. |
+| `criteria` | `object` | No | Specify the criteria to filter which records are included in the ownership change. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="territory full type">
+
+```text
+{
+  id: string,
+  include_child?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="criteria full type">
+
+```text
+{
+  field: {
+    api_name: string,
+    id?: string
+  },
+  comparator: equal | ends_with | not_equal | greater_than | less_than | not_between | starts_with | between | less_equal | greater_equal,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Contains the job scheduling details returned when the mass change owner request is accepted. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    job_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## convertLeads
+
+`massActions.convertLeads`
+
+Submit mass convert job for leads. To submit a mass convert job that converts lead records into Contacts, Accounts, or Deals in your Zoho CRM organization. The job runs asynchronously and returns a job identifier for status tracking.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.massActions.convertLeads({
+	ids: ['4876876000000333001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | The record IDs of the leads you want to convert. Use the [Get Records API](record.yaml#$.paths./&#123;module&#125;.get) to get the record IDs. Note that you can give a maximum of up to 50 records IDs in this array. |
+| `Deals` | `object` | No | Must contain the mandatory keys "Deal_Name", "Stage", "Closing_Date", and "Pipeline"(if enabled), besides the other mandatory fields configured for the Deals module. Note that if there are layouts other than Standard, the custom-defined mandatory fields will not be processed while converting the lead. |
+| `assign_to` | `object` | No | Specify the user to assign the converted records to. Refer to the [Get Users](users.yaml#$.paths./users.get) resource for valid values. |
+| `portal_user_type` | `object` | No | Specify the portal user type for the contact created from the converted lead. Refer to the [Get Portal User Types](portal_user_type.yaml#$.paths./settings/portals/&#123;portal&#125;/user_type/users.get) resource for valid values. |
+| `related_modules` | `object[]` | No | The API name and ID of the modules such as Tasks, Meetings, or Calls. If the lead has one or all of these related records, the owner of these records will be changed to the user given in the "assign_to" key. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to get the ID of the module. |
+| `carry_over_tags` | `object[]` | No | The name and ID of the module you want to associate the tags to while converting the lead. For example, if you give contacts in this array, the tags of the lead will be carried over to the contact that the lead is converted to. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to get the ID of the module. Note that you can carry over tags to Contacts, Deals, and Accounts. |
+| `move_attachments_to` | `object` | No | The name and ID of the module you want to move the attachments of the lead to after converting. Use the Modules API to get the ID of the module. Note that you can move the attachments to either Contacts, Deals, or Accounts. |
+| `apply_assignment_threshold` | `boolean` | No | Specify whether assignment threshold rules should be applied when assigning the converted records. Possible values: **true** - Apply assignment threshold rules (default). **false** - Skip assignment threshold rules. |
+
+<AccordionGroup>
+<Accordion title="Deals full type">
+
+```text
+{
+  Deal_Name: string
+}
+```
+</Accordion>
+
+<Accordion title="assign_to full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="portal_user_type full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="related_modules full type">
+
+```text
+{
+  api_name: string,
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="carry_over_tags full type">
+
+```text
+{
+  api_name: string,
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="move_attachments_to full type">
+
+```text
+{
+  api_name: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Represents the response code indicating the job has been scheduled. Possible values: **SCHEDULED** - The mass convert job has been accepted and scheduled for execution. Example: "SCHEDULED". |
+| `message` | `string \| null` | No | Represents the message describing the outcome of the mass convert job scheduling. |
+| `status` | `string \| null` | No | Represents the status category of the response. Possible values: *success** - The mass convert job was scheduled successfully. Example: "success". |
+| `details` | `object \| null` | No | Represents additional details about the scheduled mass convert job, including the job identifier. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  job_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRecords
+
+`massActions.deleteRecords`
+
+Delete records in bulk by record IDs or Custom View. To delete records in bulk from a specified module in your Zoho CRM organization, either by providing record IDs for synchronous deletion or a Custom View ID for asynchronous batch deletion.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.massActions.deleteRecords({ module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `Leads \| Accounts \| Contacts \| Deals \| Campaigns \| Tasks \| Calls \| Meetings \| Cases \| Solutions \| Products \| Vendors \| Price_Books \| Quotes \| Sales_Orders \| Purchase_Orders \| Invoices \| Custom \| Services \| Appointments` | Yes | Specify the API name of the CRM module for the mass delete operation. Make a [Get Modules API](modules.yaml#$.paths./settings/modules.get) call for valid values. |
+| `ids` | `string[] \| string[]` | No | — |
+| `cvid` | `string \| string` | No | — |
+| `territory` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="territory full type">
+
+```text
+{
+  id: string,
+  include_child?: boolean
+} | {
+  id: string,
+  include_child?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: (
+    {
+      status?: string | null,
+      code?: string | null,
+      message?: string | null,
+      details?: {
+        id?: string | null
+      } | null
+    } | {
+      status?: string | null,
+      code?: string | null,
+      message?: string | null,
+      details?: {
+        job_id?: string | null
+      } | null
+    }
+  )[] | null
+} | {
+  data?: (
+    {
+      status?: string | null,
+      code?: string | null,
+      message?: string | null,
+      details?: {
+        id?: string | null
+      } | null
+    } | {
+      status?: string | null,
+      code?: string | null,
+      message?: string | null,
+      details?: {
+        id?: string | null
+      } | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTags
+
+`massActions.deleteTags`
+
+Mass delete tags. To schedule a background job that deletes multiple tags in bulk from a single module in your Zoho CRM organization. You can delete tags in bulk from one module per API call.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.massActions.deleteTags({
+	mass_delete: [{
+		module: { api_name: 'example', id: '4876876000000333001' },
+		tags: [{ id: '4876876000000333001' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mass_delete` | `object[]` | Yes | Specify the list of mass delete tag jobs. Each entry identifies the module and the tags to delete in that module within a single job. |
+
+<AccordionGroup>
+<Accordion title="mass_delete full type">
+
+```text
+{
+  module: {
+    api_name: string,
+    id: string
+  },
+  tags: {
+    id: string,
+    name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Represents the status of the API call. For a scheduled job, the value is success. |
+| `code` | `string \| null` | No | Represents the code that identifies the result of scheduling the mass delete tag job. For a successful schedule, the value is SCHEDULED. |
+| `message` | `string \| null` | No | Represents the message that describes the outcome of scheduling the mass delete tag job. |
+| `details` | `object \| null` | No | Represents the details of the scheduled mass delete tag job, including the job identifier returned by the system. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  job_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChangeOwnerStatus
+
+`massActions.getChangeOwnerStatus`
+
+Get mass change owner job status. To retrieve the status of a previously scheduled mass change owner job in your Zoho CRM organization. The OAuth scope enforced is specific to the target module (for example, ZohoCRM.change_owner.leads.READ for Leads); modules without a dedicated scope fall back to a generic custom-module scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.massActions.getChangeOwnerStatus({ module: 'Leads', job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the CRM module. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. **Deals** and **Meetings** are normalized internally to **Potentials** and **Events** respectively before the job's module is checked. |
+| `job_id` | `string` | Yes | Specify the unique ID of the mass change owner job returned in the response of [Mass Change Owner API](mass_change_owner.yaml#$.paths./&#123;module&#125;/actions/mass_change_owner.post). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    Status?: string | null,
+    Failed_Count?: number | null,
+    Not_Updated_Count?: number | null,
+    Updated_Count?: number | null,
+    Total_Count?: number | null
+  }[] | null
+} | {
+  code?: string | null,
+  message?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getConvertLeadsStatus
+
+`massActions.getConvertLeadsStatus`
+
+Get mass convert job status. To retrieve the current status and conversion counts of a previously scheduled mass convert job in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.massActions.getConvertLeadsStatus({ job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Specify the identifier of the mass convert job to retrieve the status for. You can get the Job ID from the response of the [Mass Convert API](mass_convert.yaml#$.paths./Leads/actions/mass_convert.get). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    Status?: string | null,
+    Total_Count?: number | null,
+    Converted_Count?: number | null,
+    Not_Converted_Count?: number | null,
+    Failed_Count?: number | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDeleteRecordsStatus
+
+`massActions.getDeleteRecordsStatus`
+
+Retrieve mass delete job status. To retrieve the status and record counts of a previously scheduled mass delete job in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.massActions.getDeleteRecordsStatus({ module: 'Leads', job_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `Leads \| Accounts \| Contacts \| Deals \| Campaigns \| Tasks \| Calls \| Meetings \| Cases \| Solutions \| Products \| Vendors \| Price_Books \| Quotes \| Sales_Orders \| Purchase_Orders \| Invoices \| Custom \| Services \| Appointments` | Yes | Specify the API name of the CRM module for the mass delete operation. Make a [Get Modules API](modules.yaml#$.paths./settings/modules.get) call for valid values. |
+| `job_id` | `string` | Yes | Specify the job ID returned in the response of the [Mass Delete API](mass_delete.yaml#$.paths./&#123;module&#125;/actions/mass_delete.post). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    Status?: string | null,
+    Total_Count?: number | null,
+    Deleted_Count?: number | null,
+    Failed_Count?: number | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDeleteTagsStatus
+
+`massActions.getDeleteTagsStatus`
+
+Mass Delete Tags Status. To retrieve the current status, the scheduled time, and the success and failure counts for a previously scheduled mass delete tag job in your Zoho CRM organization, using the job ID returned by the Mass Delete Tags POST operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.massActions.getDeleteTagsStatus({ job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Specify the unique identifier of the mass delete tag job for which you want to retrieve the status. Use the job ID returned by the [Mass Delete Tags API](mass_delete_tags.yaml#$.paths./settings/tags/actions/mass_delete.post). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  mass_delete?: {
+    job_id?: string | null,
+    status?: string | null,
+    created_time?: string | null,
+    total_count?: number | null,
+    failed_count?: number | null,
+    deleted_count?: number | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUpdateRecordsStatus
+
+`massActions.getUpdateRecordsStatus`
+
+Get mass update job status. To retrieve the current status and record-processing counts of an asynchronous mass update job that was previously scheduled in your Zoho CRM organization. The job is identified by the job_id returned in the response of the scheduler-type mass update request.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.massActions.getUpdateRecordsStatus({ module: 'Leads', job_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `Leads \| Accounts \| Contacts \| Deals \| Campaigns \| Tasks \| Calls \| Meetings \| Cases \| Solutions \| Products \| Vendors \| Price_Books \| Quotes \| Sales_Orders \| Purchase_Orders \| Invoices \| Custom` | Yes | Specify the API name of the CRM module on which the mass update operation must be performed. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to fetch the valid API name of the module. |
+| `job_id` | `string` | Yes | Specify the unique ID of the mass update job whose status must be retrieved. This is the `job_id` returned in the response of the [Mass Update API](mass_update.yaml#$/&#123;module&#125;/actions/mass_update.post) request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    Status?: string | null,
+    Failed_Count?: number | null,
+    Updated_Count?: number | null,
+    Not_Updated_Count?: number | null,
+    Total_Count?: number | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRecords
+
+`massActions.updateRecords`
+
+Mass update records. To update a specific field value across multiple records of a module in your Zoho CRM organization in a single API call. The operation supports two modes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.massActions.updateRecords({
+	module: 'Leads',
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `Leads \| Accounts \| Contacts \| Deals \| Campaigns \| Tasks \| Calls \| Meetings \| Cases \| Solutions \| Products \| Vendors \| Price_Books \| Quotes \| Sales_Orders \| Purchase_Orders \| Invoices \| Custom` | Yes | Specify the API name of the CRM module on which the mass update operation must be performed. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to fetch the valid API name of the module. |
+| `data` | `object[]` | Yes | Specify the array of objects, where each object maps a field's API name to the new value to be applied across the targeted records. The key must be provided along with either `ids` or `cvid`. |
+| `ids` | `string[]` | No | Specify the record IDs to be mass updated synchronously. Use `ids` for non-scheduler updates that target a small batch of records and require immediate processing. Use the [Get Records API](record.yaml#$.paths./&#123;module&#125;.get) to get the valid IDs of the required records. &gt; **Note**: &gt; - You can use either **ids** key or the **cvid** key, you cannot use them both in a request. &gt; - Scheduler type(using record IDs): &gt; - You can mass update a maximum of 50,000 records in a single API call. &gt; - Automation rules are triggered automatically when the record count is less than 1000. When the record count is greater than 1000, automation rules do not get triggered. &gt; - If some of the records have invalid data, only those records will not be processed in the API call. &gt; - Non-scheduler type(using CVID and territory ID): &gt; - You can mass update a maximum of 500 records in a single API call. &gt; - Automation rules such as approvals, blueprints, and workflows are triggered automatically. &gt; - When you want to mass update records in a territory, you must specify the custom view ID. &gt; - You cannot mass update Email, lookup fields, layout fields, multi-line fields, and line items. &gt; - You can mass update up to three fields in the Deals module and only one field in all other modules in a single API call. |
+| `cvid` | `string` | No | Specify the Custom View ID whose matching records must be mass updated. Use `cvid` to schedule an asynchronous background job that processes the records in the Custom View. Use the [Get Custom View API](custom_views.yaml#$.paths./settings/custom_views.get) to get the ID of the requires custom view. The response returns a `job_id` that can be passed to [Get Mass Update Status API](mass_update.yaml#$.paths./&#123;module&#125;/actions/mass_update.get) to track the progress of the scheduled job. &gt; **Note**: &gt; The cvid key is supported for mass update via API in the following editions: &gt; - Enterprise &gt; - Ultimate &gt; - CRM Plus &gt; - Zoho One Enterprise |
+| `territory` | `object` | No | Specify the territory whose records must be mass updated. This key is valid only when you provide a Custom View ID in `cvid`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="territory full type">
+
+```text
+{
+  id: string,
+  include_child?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    details?: {
+      job_id?: string | null
+    } | {
+      id?: string | null,
+      Modified_Time?: string | null,
+      Modified_By?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      Created_By?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      Created_Time?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  data?: any & any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

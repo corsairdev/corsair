@@ -1,0 +1,154 @@
+---
+title: "Mercury API: Tasks"
+sidebarTitle: "Tasks"
+description: "Mercury API reference for Tasks: 2 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tasks.get`
+
+Get an active task. Mercury GET /api/v1/tasks/&#123;taskId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.tasks.get({ taskId: 'b78a3960-cf90-5175-a179-41c4dcf44296' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null \| null` | No | A positive dollar amount with at least 1 cent. |
+| `category` | `string \| null` | No | Open-ended task category. Current values include approvals, people, transactions, spending, verification, accounting, access, and account. Clients must accept new values. |
+| `completedAt` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `dueDate` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `product` | `string \| null` | No | Open-ended task product. Current values include banking, books, payroll, general, and command. Clients must accept new values. |
+| `relatedResource` | `object \| null` | No | The resource that the task refers to. |
+| `resolution` | `object \| null` | No | How to complete the task. |
+| `status` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `urgency` | `string \| null` | No | Open-ended task urgency. Current values include critical and normal. Clients must accept new values. |
+| `webUrl` | `string \| null` | No | The Mercury URL where you can complete the task. |
+
+<AccordionGroup>
+<Accordion title="relatedResource full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="resolution full type">
+
+```text
+{
+  method?: string | null,
+  operations?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List tasks. Mercury GET /api/v1/tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `active \| completed` | No | — |
+| `category` | `string[]` | No | — |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 100. Defaults to 50 |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'desc' |
+| `start_at` | `string` | No | The ID of the task to start the page at (inclusive). Cannot be combined with start_after or end_before. |
+| `start_after` | `string` | No | The ID of the task to start the page after (exclusive). When provided, results will begin with the task immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the task to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  amount?: number | null | null,
+  category?: string | null,
+  completedAt?: string | null | null,
+  createdAt?: string | null,
+  description?: string | null,
+  dueDate?: string | null | null,
+  id?: string | null,
+  kind?: string | null,
+  product?: string | null,
+  relatedResource?: {
+    id?: string | null,
+    type?: string | null
+  } | null | null,
+  resolution?: {
+    method?: string | null,
+    operations?: string[] | null
+  } | null,
+  status?: string | null,
+  title?: string | null,
+  urgency?: string | null,
+  webUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

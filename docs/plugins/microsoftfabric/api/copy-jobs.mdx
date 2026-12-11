@@ -1,0 +1,1737 @@
+---
+title: "Microsoft Fabric API: Copy Jobs"
+sidebarTitle: "Copy Jobs"
+description: "Microsoft Fabric API reference for Copy Jobs: 16 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`copyJobs.create`
+
+Creates a CopyJob in the specified workspace. To create a CopyJob with a public definition, refer to CopyJob.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'CopyJob 1', description: 'A Copy job description.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The CopyJob display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The CopyJob description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the CopyJob is created with the workspace as its folder. |
+| `definition` | `object` | No | CopyJob public definition object. Refer to this article for more details on the structure of the CopyJob definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`copyJobs.delete`
+
+Deletes the specified CopyJob.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', copyJobId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteExecuteSchedule
+
+`copyJobs.deleteExecuteSchedule`
+
+Deletes the specified CopyJob execute schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.deleteExecuteSchedule({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', copyJobId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee', scheduleId: 'bbbbbbbb-1111-2222-3333-cccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+| `scheduleId` | `string` | Yes | The CopyJob schedule ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`copyJobs.get`
+
+Returns properties of the specified CopyJob.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.get({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', copyJobId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDefinition
+
+`copyJobs.getDefinition`
+
+Returns the specified CopyJob public definition. When you get a CopyJob's public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.getDefinition({ workspaceId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765', copyJobId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+| `format` | `string` | No | The format of the CopyJob public definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getExecuteJobInstance
+
+`copyJobs.getExecuteJobInstance`
+
+Gets the specified CopyJob execute job instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.getExecuteJobInstance({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', copyJobId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee', jobInstanceId: 'aaaaaaaa-0000-1111-2222-bbbbbbbbbbbb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+| `jobInstanceId` | `string` | Yes | The job instance ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  itemId?: string | null,
+  jobType?: string | null,
+  invokeType?: string | null,
+  status?: string | null,
+  rootActivityId?: string | null,
+  startTimeUtc?: string | null,
+  endTimeUtc?: string | null,
+  failureReason?: {
+    errorCode?: string | null,
+    message?: string | null,
+    relatedResource?: {
+      resourceId?: string | null,
+      resourceType?: string | null
+    } | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null,
+      message?: string | null
+    }[] | null,
+    requestId?: string | null,
+    moreDetails?: {
+      errorCode?: string | null,
+      message?: string | null,
+      relatedResource?: {
+        resourceId?: string | null,
+        resourceType?: string | null
+      } | null,
+      parameters?: {
+        name?: string | null,
+        value?: string | null,
+        message?: string | null
+      }[] | null
+    }[] | null,
+    isRetriable?: boolean | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getExecuteSchedule
+
+`copyJobs.getExecuteSchedule`
+
+Gets the specified CopyJob execute schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.getExecuteSchedule({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', copyJobId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee', scheduleId: 'bbbbbbbb-1111-2222-3333-cccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+| `scheduleId` | `string` | Yes | The CopyJob schedule ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  enabled?: boolean | null,
+  createdDateTime?: string | null,
+  configuration?: {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    interval?: number | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null,
+    weekdays?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    recurrence?: number | null,
+    occurrence?: {
+      occurrenceType?: string & string | null,
+      dayOfMonth?: number | null
+    } | {
+      occurrenceType?: string & string | null,
+      weekIndex?: string | null,
+      weekday?: string | null
+    } | null,
+    times?: string[] | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`copyJobs.list`
+
+Returns a list of CopyJobs from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    logicalId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    workspaceId?: string | null,
+    folderId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    defaultIdentity?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    sensitivityLabel?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listExecuteJobInstances
+
+`copyJobs.listExecuteJobInstances`
+
+List execute job instances for the specified CopyJob.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.listExecuteJobInstances({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', copyJobId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    itemId?: string | null,
+    jobType?: string | null,
+    invokeType?: string | null,
+    status?: string | null,
+    rootActivityId?: string | null,
+    startTimeUtc?: string | null,
+    endTimeUtc?: string | null,
+    failureReason?: {
+      errorCode?: string | null,
+      message?: string | null,
+      relatedResource?: {
+        resourceId?: string | null,
+        resourceType?: string | null
+      } | null,
+      parameters?: {
+        name?: string | null,
+        value?: string | null,
+        message?: string | null
+      }[] | null,
+      requestId?: string | null,
+      moreDetails?: {
+        errorCode?: string | null,
+        message?: string | null,
+        relatedResource?: {
+          resourceId?: string | null,
+          resourceType?: string | null
+        } | null,
+        parameters?: {
+          name?: string | null,
+          value?: string | null,
+          message?: string | null
+        }[] | null
+      }[] | null,
+      isRetriable?: boolean | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listExecuteSchedules
+
+`copyJobs.listExecuteSchedules`
+
+Lists execute schedules for the specified CopyJob.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.listExecuteSchedules({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', copyJobId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    createdDateTime?: string | null,
+    configuration?: {
+      type?: string & string | null,
+      startDateTime?: string | null,
+      endDateTime?: string | null,
+      localTimeZoneId?: string | null,
+      interval?: number | null
+    } | {
+      type?: string & string | null,
+      startDateTime?: string | null,
+      endDateTime?: string | null,
+      localTimeZoneId?: string | null,
+      times?: string[] | null
+    } | {
+      type?: string & string | null,
+      startDateTime?: string | null,
+      endDateTime?: string | null,
+      localTimeZoneId?: string | null,
+      times?: string[] | null,
+      weekdays?: string[] | null
+    } | {
+      type?: string & string | null,
+      startDateTime?: string | null,
+      endDateTime?: string | null,
+      localTimeZoneId?: string | null,
+      recurrence?: number | null,
+      occurrence?: {
+        occurrenceType?: string & string | null,
+        dayOfMonth?: number | null
+      } | {
+        occurrenceType?: string & string | null,
+        weekIndex?: string | null,
+        weekday?: string | null
+      } | null,
+      times?: string[] | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reset
+
+`copyJobs.reset`
+
+Resets the specified CopyJob. If `resetAllCopyJobEntities` is true, all entities are reset. Otherwise, only the specified entities are reset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.reset({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', copyJobId: '5b218778-e7a5-4d73-8187-f10824047715', resetAllCopyJobEntities: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+| `resetAllCopyJobEntities` | `boolean` | No | Whether to reset all CopyJob entities. |
+| `copyJobEntitiesToReset` | `object[]` | No | A list of CopyJob entities to reset. |
+
+<AccordionGroup>
+<Accordion title="copyJobEntitiesToReset full type">
+
+```text
+{
+  copyJobEntityId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## runOnDemandExecute
+
+`copyJobs.runOnDemandExecute`
+
+Run an on-demand execute job instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.runOnDemandExecute({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', copyJobId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## scheduleExecute
+
+`copyJobs.scheduleExecute`
+
+Creates an execute schedule for the specified CopyJob.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.scheduleExecute({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	copyJobId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee',
+	enabled: true,
+	configuration: {
+		startDateTime: '2026-03-28T00:00:00',
+		endDateTime: '2026-03-30T23:59:00',
+		localTimeZoneId: 'Central Standard Time',
+		type: 'Cron',
+		interval: 10,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+| `enabled` | `boolean` | Yes | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `configuration` | `object` | Yes | Item schedule plan detail settings. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type: (Cron | Daily | Weekly | Monthly)& Cron,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  interval: number
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Daily,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times: string[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Weekly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times: string[],
+  weekdays: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Monthly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  recurrence: number,
+  occurrence: {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& DayOfMonth,
+    dayOfMonth: number
+  } | {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& OrdinalWeekday,
+    weekIndex: First | Second | Third | Fourth | Fifth,
+    weekday: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
+  },
+  times: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  enabled?: boolean | null,
+  createdDateTime?: string | null,
+  configuration?: {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    interval?: number | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null,
+    weekdays?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    recurrence?: number | null,
+    occurrence?: {
+      occurrenceType?: string & string | null,
+      dayOfMonth?: number | null
+    } | {
+      occurrenceType?: string & string | null,
+      weekIndex?: string | null,
+      weekday?: string | null
+    } | null,
+    times?: string[] | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`copyJobs.update`
+
+Updates the properties of the specified CopyJob.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	copyJobId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'CopyJob\'s New name',
+	description: 'CopyJob\'s New description',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+| `displayName` | `string` | No | The CopyJob display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The CopyJob description. Maximum length is 256 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDefinition
+
+`copyJobs.updateDefinition`
+
+Overrides the definition for the specified CopyJob. Updating the CopyJob's definition, does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	copyJobId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		parts: [{ path: 'copyjob-content.json', payload: 'ewogICJwcm9wZXJ0aWVzIjogewogICAgImpvYk1vZGUiOiAiQ0RDIgogIH0sCiAgImFjdGl2aXRpZXMiOiBbXQp9', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc=', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+| `updateMetadata` | `boolean` | No | When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file |
+| `definition` | `object` | Yes | CopyJob public definition object. Refer to this article for more details on the structure of the CopyJob definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateExecuteSchedule
+
+`copyJobs.updateExecuteSchedule`
+
+Updates the specified CopyJob execute schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.copyJobs.updateExecuteSchedule({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	copyJobId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee',
+	scheduleId: 'bbbbbbbb-1111-2222-3333-cccccccccccc',
+	enabled: false,
+	configuration: {
+		startDateTime: '2026-03-28T00:00:00',
+		endDateTime: '2026-04-30T23:59:00',
+		localTimeZoneId: 'Central Standard Time',
+		type: 'Daily',
+		times: ['09:00', '17:00'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `copyJobId` | `string` | Yes | The CopyJob ID. |
+| `scheduleId` | `string` | Yes | The CopyJob schedule ID. |
+| `enabled` | `boolean` | Yes | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `configuration` | `object` | Yes | Item schedule plan detail settings. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type: (Cron | Daily | Weekly | Monthly)& Cron,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  interval: number
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Daily,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times: string[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Weekly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times: string[],
+  weekdays: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Monthly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  recurrence: number,
+  occurrence: {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& DayOfMonth,
+    dayOfMonth: number
+  } | {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& OrdinalWeekday,
+    weekIndex: First | Second | Third | Fourth | Fifth,
+    weekday: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
+  },
+  times: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  enabled?: boolean | null,
+  createdDateTime?: string | null,
+  configuration?: {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    interval?: number | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null,
+    weekdays?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    recurrence?: number | null,
+    occurrence?: {
+      occurrenceType?: string & string | null,
+      dayOfMonth?: number | null
+    } | {
+      occurrenceType?: string & string | null,
+      weekIndex?: string | null,
+      weekday?: string | null
+    } | null,
+    times?: string[] | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

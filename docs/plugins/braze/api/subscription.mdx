@@ -1,0 +1,182 @@
+---
+title: "Braze API: Subscription"
+sidebarTitle: "Subscription"
+description: "Braze API reference for Subscription: 4 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`subscription.getStatus`
+
+List user's subscription group status.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.subscription.getStatus({ subscription_group_id: '80347f59-51c2-55ee-ab09-41221d1931a3', external_id: 'customer-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_group_id` | `string` | Yes | The `id` of your subscription group. See [`subscription_group_id`](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/?tab=subscription%20group%20ids). |
+| `external_id` | `string` | No | The `external_id` of the user (must include at least one and at most 50 `external_ids`). When both an `external_id` and `email`/`phone` are submitted, only the `external_id`(s) provided will be applied to the result query. To query multiple users, repeat the parameter with brackets, as in this example request: ``` https://rest.iad-03.braze.com/subscription/status/get?subscription_group_id={{subscription_group_id}}&external_id[]=1&external_id[]=2 ``` |
+| `email` | `string` | No | The email address of the user. It can be passed as an array of strings with a maximum of 50. Submitting both an email address and phone number will result in an error. |
+| `phone` | `string` | No | The phone number of the user. If email is not included, you must include at least one phone number (with a maximum of 50). Use [E.164](https://en.wikipedia.org/wiki/E.164) format. Submitting both an email address and phone number will result in an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `Record<string, string> \| null` | No | Each user's status in the subscription group, keyed by the `external_id`, email address, or phone number used in the request. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## getUserStatus
+
+`subscription.getUserStatus`
+
+List user's subscription groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.subscription.getUserStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | No | The `external_id` of the user (must include at least one and at most 50 `external_ids`). To query multiple users, repeat the parameter with brackets, as in this example request: `https://rest.iad-03.braze.com/subscription/user/status?external_id[]=1&external_id[]=2` |
+| `email` | `string` | No | The email address of the user, can be passed as an array of strings. Must include at least one email address (with a maximum of 50). |
+| `phone` | `string` | No | The phone number of the user. Must include at least one phone number (with a maximum of 50). Use [E.164](https://en.wikipedia.org/wiki/E.164) format. |
+| `limit` | `number` | No | The limit on the maximum number of results returned. Default (and maximum) `limit` is 100. |
+| `offset` | `number` | No | Number of users to skip before returning the rest of the users that fit the search criteria. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+| `total_count` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  email?: string | null,
+  phone?: string | null,
+  external_id?: string | null,
+  subscription_groups?: {
+    id?: string | null,
+    name?: string | null,
+    channel?: string | null,
+    status?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`subscription.updateStatus`
+
+Update user's subscription group status.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.subscription.updateStatus({ subscription_group_id: '80347f59-51c2-55ee-ab09-41221d1931a3', subscription_state: 'subscribed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_group_id` | `string` | Yes | The `id` of your subscription group. See [`subscription_group_id`](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/?tab=subscription%20group%20ids). |
+| `subscription_state` | `subscribed \| unsubscribed` | Yes | Available values are `unsubscribed` (not in subscription group) or `subscribed` (in subscription group). |
+| `external_id` | `string \| number \| string[]` | No | The `external_id` of the user or users, may include up to 50 IDs. |
+| `email` | `string \| string[]` | No | The email address of the user, can be passed as an array of strings. Must include at least one email address (with a maximum of 50). If multiple users (`external_id`) in the same workspace share the same email address, then Braze updates all users that share the email address with the subscription group changes. |
+| `phone` | `string \| string[]` | No | The phone number of the user, can be passed as an array of strings. Must include at least one phone number (up to 50). If multiple users (`external_id`) in the same workspace share the same phone number, then Braze updates all users that share the phone number with the same subscription group changes. Use [E.164](https://en.wikipedia.org/wiki/E.164) format. |
+| `use_double_opt_in_logic` | `boolean` | No | Applies only to SMS subscription groups; ignored for email and other subscription group types. Defaults to `false` if omitted. For SMS subscription groups, set to `true` to enter the user into the [SMS double opt-in](&#123;&#123;site.baseurl&#125;&#125;/user_guide/channels/sms_mms_and_rcs/message_features_and_optimization/keyword_processing/double_opt_in/) workflow when their subscription status is set to `subscribed`. Users entered into the double opt-in workflow in this way receive at most one opt-in prompt reply message per day, regardless of the number of times they are entered into the workflow. If this parameter is omitted or set to `false`, users are subscribed without entering the double opt-in workflow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## updateStatusByIdentifier
+
+`subscription.updateStatusByIdentifier`
+
+Update user's subscription group status (V2).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.subscription.updateStatusByIdentifier({
+	subscription_groups: [{ subscription_group_id: '80347f59-51c2-55ee-ab09-41221d1931a3', subscription_state: 'subscribed' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_groups` | `object[]` | Yes | The subscription group updates to apply. You can pass 1 to 25 subscription group objects per request, each containing the fields below. |
+
+<AccordionGroup>
+<Accordion title="subscription_groups full type">
+
+```text
+{
+  subscription_group_id: string,
+  subscription_state: subscribed | unsubscribed,
+  external_ids?: string[],
+  emails?: string[],
+  phones?: string[],
+  use_double_opt_in_logic?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+

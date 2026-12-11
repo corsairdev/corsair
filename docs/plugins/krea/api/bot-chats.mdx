@@ -1,0 +1,918 @@
+---
+title: "Krea API: Bot Chats"
+sidebarTitle: "Bot Chats"
+description: "Krea API reference for Bot Chats: 12 `krea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Krea API reference](/plugins/krea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`botChats.addMembers`
+
+Bring bots and people from the workspace into a chat. Anyone in the chat may add. A direct chat becomes a group. Bots and people already there are left as they are.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.botChats.addMembers({ chat_id: '9a7e2c41-6f3b-4d8e-b1a5-0c2d7e9f4b36' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `bot_ids` | `string[]` | No | — |
+| `member_ids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `lead_bot_id` | `string \| null \| null` | No | — |
+| `bots` | `object[] \| null` | No | — |
+| `people` | `object[] \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bots full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  description?: string | null,
+  color?: string | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  is_owner?: boolean | null,
+  shared?: boolean | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="people full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## answerQuestion
+
+`botChats.answerQuestion`
+
+Answer the `question` a bot is waiting on. A question takes free text or one of its `options`; an approval takes `Go ahead` or `Not now`; a permission check takes `Allow once`, `Always allow` or `Don't allow`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.botChats.answerQuestion({ chat_id: '9a7e2c41-6f3b-4d8e-b1a5-0c2d7e9f4b36', question_id: 'b6d2f8a4-1c9e-4b7a-8e3d-5a0f2c6e9b17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `question_id` | `string` | Yes | — |
+| `answer` | `string` | No | The answer in words. For a question with `options`, send one of them exactly. |
+| `answers` | `string[]` | No | When the bot asked several questions at once: one answer each, in order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `message_id` | `number \| null \| null` | No | The message just sent. Null when a chat was opened without one. |
+| `cursor` | `string \| null` | No | Pass to botChats.readMessages. |
+| `bots` | `object[] \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bots full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  description?: string | null,
+  color?: string | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  is_owner?: boolean | null,
+  shared?: boolean | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`botChats.delete`
+
+Delete a chat for everyone in it. Open to the person who started the chat and to workspace admins. Every bot turn and helper working in the chat stops.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.botChats.delete({ chat_id: '9a7e2c41-6f3b-4d8e-b1a5-0c2d7e9f4b36' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`botChats.get`
+
+Read a chat the caller belongs to with a page of its messages, newest page first. Use `before` to page back.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.botChats.get({ chat_id: '9a7e2c41-6f3b-4d8e-b1a5-0c2d7e9f4b36' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `before` | `number` | No | The `before` value of the previous page, for older messages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `lead_bot_id` | `string \| null \| null` | No | — |
+| `bots` | `object[] \| null` | No | — |
+| `people` | `object[] \| null` | No | — |
+| `messages` | `object[] \| null` | No | Oldest first. |
+| `before` | `number \| null \| null` | No | Pass as `before` for older messages. Null at the start of the chat. |
+| `cursor` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bots full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  description?: string | null,
+  color?: string | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  is_owner?: boolean | null,
+  shared?: boolean | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="people full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  author?: {
+    kind?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  via?: string | null,
+  text?: string | null,
+  attachments?: {
+    url?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    mime_type?: string | null,
+    width?: number | null,
+    height?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`botChats.list`
+
+List the chats the caller belongs to, newest first, up to 200. Archived chats are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.botChats.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chats` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chats full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  title?: string | null,
+  lead_bot_id?: string | null | null,
+  bots?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  people?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  last_message?: {
+    id?: number | null,
+    text?: string | null,
+    author?: {
+      kind?: string | null,
+      id?: string | null
+    } | null,
+    created_at?: string | null
+  } | null | null,
+  working_bot_ids?: string[] | null,
+  unread?: number | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## readMessages
+
+`botChats.readMessages`
+
+Poll a chat: where its bots stand, and the messages, media, files and question posted since `cursor`. Pass `wait` to hold the request until the bots finish or ask something. Call again with the returned `cursor` until `finished` is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.botChats.readMessages({ chat_id: '9a7e2c41-6f3b-4d8e-b1a5-0c2d7e9f4b36' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `cursor` | `string` | No | The `cursor` of the previous response, so only what happened since is returned. Without one, the read starts after your own newest message. |
+| `wait` | `number` | No | Seconds to wait for the bots to finish or ask something before answering. 0 answers at once; the most is 30. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `working` while a bot is mid-turn, `needs_input` when a bot waits on `question`, then `done`, `failed` or `stopped`. |
+| `finished` | `boolean \| null` | No | True once status is done, failed or stopped. |
+| `bots` | `object[] \| null` | No | — |
+| `working` | `object[] \| null` | No | — |
+| `progress` | `string[] \| null` | No | New steps of the working bots' turns. |
+| `messages` | `object[] \| null` | No | New visible messages since `cursor`, oldest first. |
+| `text` | `string \| null` | No | The bots' new message text, joined. |
+| `media` | `object[] \| null` | No | Images, video and audio the bots posted since `cursor`. |
+| `files` | `object[] \| null` | No | — |
+| `question` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Present when status is failed. `out_of_compute`, `bot_usage_limit` and `chat_usage_limit` are billing holds, not faults. |
+| `out_of_compute_bot_ids` | `string[] \| null` | No | Bots held in this chat because the workspace ran out of compute units. Add units, then call `retry` or send a message. |
+| `timed_out` | `boolean \| null` | No | True when `wait` ran out while a bot was still working, or more is unread than one response carries. Read again with `cursor`. |
+| `cursor` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bots full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  description?: string | null,
+  color?: string | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  is_owner?: boolean | null,
+  shared?: boolean | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="working full type">
+
+```text
+{
+  bot_id?: string | null,
+  run_id?: string | null,
+  started_at?: string | null,
+  headline?: string | null,
+  eta_minutes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  author?: {
+    kind?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  via?: string | null,
+  text?: string | null,
+  attachments?: {
+    url?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    mime_type?: string | null,
+    width?: number | null,
+    height?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  url?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  mime_type?: string | null,
+  width?: number | null,
+  height?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  url?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  mime_type?: string | null,
+  width?: number | null,
+  height?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="question full type">
+
+```text
+{
+  id?: string | null,
+  bot_id?: string | null,
+  kind?: string | null,
+  text?: string | null,
+  options?: string[] | null,
+  answerable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeBot
+
+`botChats.removeBot`
+
+Take a bot out of a group chat. Open to the person who started the chat and to the bot's owner. The bot's work in the chat stops. A direct chat's bot cannot be removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.botChats.removeBot({ chat_id: '9a7e2c41-6f3b-4d8e-b1a5-0c2d7e9f4b36', bot_id: '4f1c8e2a-9b7d-4a3e-8c6f-2d5b1e7a9c04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `bot_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string \| null` | No | — |
+| `removed` | `object \| null` | No | — |
+| `left` | `boolean \| null` | No | True when the caller took themselves out of the chat. |
+
+<AccordionGroup>
+<Accordion title="removed full type">
+
+```text
+{
+  kind?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`botChats.removeMember`
+
+Take a person out of a group chat. Only the person who started the chat removes other people. With the caller's own user id the caller leaves; whoever started the chat cannot leave it. Work the bots were doing for that person stops.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.botChats.removeMember({ chat_id: '9a7e2c41-6f3b-4d8e-b1a5-0c2d7e9f4b36', member_id: 'e3b7a91c-5d2f-4c8e-9a6b-1f0d4e7c2b58' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string \| null` | No | — |
+| `removed` | `object \| null` | No | — |
+| `left` | `boolean \| null` | No | True when the caller took themselves out of the chat. |
+
+<AccordionGroup>
+<Accordion title="removed full type">
+
+```text
+{
+  kind?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retry
+
+`botChats.retry`
+
+Resume the bots held in a chat since the workspace ran out of compute units. Does nothing while the balance is still empty.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.botChats.retry({ chat_id: '9a7e2c41-6f3b-4d8e-b1a5-0c2d7e9f4b36' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retried` | `boolean \| null` | No | — |
+| `out_of_compute` | `boolean \| null` | No | — |
+
+
+
+---
+
+## sendMessage
+
+`botChats.sendMessage`
+
+Post a message into a chat as the caller. The bots it reaches start a turn in the background, billed to the workspace's compute units like a turn in the app. Returns at once with a `cursor` to read from.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.botChats.sendMessage({ chat_id: '9a7e2c41-6f3b-4d8e-b1a5-0c2d7e9f4b36' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `text` | `string` | No | — |
+| `attachments` | `object[]` | No | — |
+| `idempotency_key` | `string` | No | A key of your choosing that names this request. Repeating the request with the same key, for example after a timeout, sends nothing again: it answers with the same chat, message and cursor as the first. A start without a message sends nothing either way, and its cursor always follows your newest message. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  url: string,
+  name?: string,
+  content_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `message_id` | `number \| null \| null` | No | The message just sent. Null when a chat was opened without one. |
+| `cursor` | `string \| null` | No | Pass to botChats.readMessages. |
+| `bots` | `object[] \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bots full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  description?: string | null,
+  color?: string | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  is_owner?: boolean | null,
+  shared?: boolean | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`botChats.start`
+
+Open a chat. One bot, no `title` and no members: the caller's direct chat with the bot, reused when it exists. A `title`, several `bot_ids` or any `member_ids` make a new group chat. A `message` starts the first turn, billed to the workspace's compute units like a turn in the app. In a group it goes to the bots it names as `@Name`, or to the lead when it names none.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.botChats.start({ bot_id: '4f1c8e2a-9b7d-4a3e-8c6f-2d5b1e7a9c04', message: 'Draft three taglines for the spring campaign', title: 'Spring campaign taglines' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_id` | `string` | No | A bot from bots.list. |
+| `bot_ids` | `string[]` | No | Several bots, for a group chat. The first leads: it answers a message that names no bot. Pass this, `bot_id`, or both. |
+| `member_ids` | `string[]` | No | People in the workspace to bring into the chat, by user id. Every bot in the chat has to be shared with the workspace, or owned by the one person it is not shared with. |
+| `message` | `string` | No | The first message. Without one, a new chat opens with the bot saying hi. |
+| `title` | `string` | No | Opens a new chat with this name. Without a title, one bot and no members, the request opens the caller's one direct chat with the bot, which is reused when it already exists. |
+| `attachments` | `object[]` | No | — |
+| `idempotency_key` | `string` | No | A key of your choosing that names this request. Repeating the request with the same key, for example after a timeout, sends nothing again: it answers with the same chat, message and cursor as the first. A start without a message sends nothing either way, and its cursor always follows your newest message. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  url: string,
+  name?: string,
+  content_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `message_id` | `number \| null \| null` | No | The message just sent. Null when a chat was opened without one. |
+| `cursor` | `string \| null` | No | Pass to botChats.readMessages. |
+| `bots` | `object[] \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bots full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  description?: string | null,
+  color?: string | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  is_owner?: boolean | null,
+  shared?: boolean | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`botChats.stop`
+
+Stop the bots working in a chat, or one of them with `bot_id`, and their helpers. Open to a workspace that fell below the plan Bots needs, so running work can always be stopped.
+
+**Risk:** `write`
+
+```ts
+await corsair.krea.api.botChats.stop({ chat_id: '9a7e2c41-6f3b-4d8e-b1a5-0c2d7e9f4b36' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `bot_id` | `string` | No | Stop only this bot. Without it, every bot working in the chat stops. |
+| `cursor` | `string` | No | The `cursor` of the previous response, so only what happened since is returned. Without one, the read starts after your own newest message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `working` while a bot is mid-turn, `needs_input` when a bot waits on `question`, then `done`, `failed` or `stopped`. |
+| `finished` | `boolean \| null` | No | True once status is done, failed or stopped. |
+| `bots` | `object[] \| null` | No | — |
+| `working` | `object[] \| null` | No | — |
+| `progress` | `string[] \| null` | No | New steps of the working bots' turns. |
+| `messages` | `object[] \| null` | No | New visible messages since `cursor`, oldest first. |
+| `text` | `string \| null` | No | The bots' new message text, joined. |
+| `media` | `object[] \| null` | No | Images, video and audio the bots posted since `cursor`. |
+| `files` | `object[] \| null` | No | — |
+| `question` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Present when status is failed. `out_of_compute`, `bot_usage_limit` and `chat_usage_limit` are billing holds, not faults. |
+| `out_of_compute_bot_ids` | `string[] \| null` | No | Bots held in this chat because the workspace ran out of compute units. Add units, then call `retry` or send a message. |
+| `timed_out` | `boolean \| null` | No | True when `wait` ran out while a bot was still working, or more is unread than one response carries. Read again with `cursor`. |
+| `cursor` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bots full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  description?: string | null,
+  color?: string | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  is_owner?: boolean | null,
+  shared?: boolean | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="working full type">
+
+```text
+{
+  bot_id?: string | null,
+  run_id?: string | null,
+  started_at?: string | null,
+  headline?: string | null,
+  eta_minutes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  author?: {
+    kind?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  via?: string | null,
+  text?: string | null,
+  attachments?: {
+    url?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    mime_type?: string | null,
+    width?: number | null,
+    height?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  url?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  mime_type?: string | null,
+  width?: number | null,
+  height?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  url?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  mime_type?: string | null,
+  width?: number | null,
+  height?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="question full type">
+
+```text
+{
+  id?: string | null,
+  bot_id?: string | null,
+  kind?: string | null,
+  text?: string | null,
+  options?: string[] | null,
+  answerable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

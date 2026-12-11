@@ -1,0 +1,269 @@
+---
+title: "Linear API: Entity External Links"
+sidebarTitle: "Entity External Links"
+description: "Linear API reference for Entity External Links: 4 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`entityExternalLinks.create`
+
+Adds an external resource to an initiative, project, or release the caller can access and write to. Provide exactly one parent, a destination URL, and the label to show in Linear. Omit sortOrder to place the link last among the parent’s resources.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.entityExternalLinks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The entity link object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id?: string | null,
+  initiativeId?: string | null,
+  label: string,
+  projectId?: string | null,
+  releaseId?: string | null,
+  sortOrder?: number | null,
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityExternalLink` | `object \| null` | No | The link that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entityExternalLink full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  label?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sortOrder?: number | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`entityExternalLinks.delete`
+
+Removes a resource link from Linear and clears any team pins that refer to it. The external URL’s content is unchanged. The caller must have access to the link’s parent scope; archived links can also be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.entityExternalLinks.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the entity link to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`entityExternalLinks.get`
+
+Retrieves a single entity external link by its identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.entityExternalLinks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the entity external link to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `creator` | `object \| null` | No | The user who created the link. Null if the creator is unavailable. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `initiative` | `object \| null` | No | The parent initiative. Null if the link belongs to another kind of resource. |
+| `label` | `string \| null` | No | The link's label. |
+| `project` | `object \| null` | No | The parent project. Null if the link belongs to another kind of resource. |
+| `sortOrder` | `number \| null` | No | The sort order of this link within the parent entity's resources list. Links are sorted together with documents and other resources attached to the entity. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `url` | `string \| null` | No | The link's URL. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="initiative full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`entityExternalLinks.update`
+
+Changes an unarchived resource link’s URL, display label, or position within its parent’s resources. Omitted fields remain unchanged, and the parent cannot be changed. The link must be writable and within the caller’s permitted scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.entityExternalLinks.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the entity link to update. |
+| `input` | `object` | Yes | The entity link object to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  label?: string | null,
+  sortOrder?: number | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityExternalLink` | `object \| null` | No | The link that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entityExternalLink full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  label?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sortOrder?: number | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

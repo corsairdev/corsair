@@ -1,0 +1,213 @@
+---
+title: "Voiceflow API: Knowledge Base"
+sidebarTitle: "Knowledge Base"
+description: "Voiceflow API reference for Knowledge Base: 1 `voiceflow.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`knowledgeBase.query`
+
+Searches the knowledge base and returns the passages a retrieval would surface, which is how to see what an agent will be grounded on before it answers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.knowledgeBase.query({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	version: 'draft',
+	question: 'How long does shipping take?',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `version` | `draft \| published` | Yes | Whether to query the draft or the published version of the knowledge base. |
+| `filters` | `Record<string, any>` | No | Metadata filters used to narrow down which document chunks are searched. |
+| `question` | `string` | Yes | The natural-language question to ask the knowledge base. |
+| `settings` | `object` | No | — |
+| `synthesis` | `boolean` | No | Whether to synthesize an answer from the retrieved chunks; when false, only raw chunks are returned. |
+| `chunkLimit` | `number` | No | The maximum number of document chunks to retrieve. |
+| `instruction` | `string` | No | An additional instruction applied when synthesizing the answer from the retrieved chunks. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  model?: gpt-3.5-turbo-1106 | gpt-3.5-turbo | gpt-4 | gpt-4o | gpt-4o-mini | gpt-4.1-2025-04-14 | gpt-4.1-mini-2025-04-14 | gpt-4.1-nano-2025-04-14 | gpt-o3-mini | o3-2025-04-16 | o4-mini-2025-04-16 | gpt-5 | gpt-5-mini | gpt-5-nano | gpt-5.2 | gpt-5.4 | gpt-5.4-mini | gpt-5.5 | gpt-5.6-sol | gpt-5.6-terra | gpt-5.6-luna | gpt-6-sol | gpt-6-luna | gpt-6.1-sol | gpt-realtime | gpt-live-1 | claude-4-opus | claude-4-sonnet | claude-4.5-sonnet | claude-4.6-sonnet | claude-4.5-haiku | claude-4.5-opus | claude-4.7-opus | bedrock-claude-4-sonnet | bedrock-claude-4.5-sonnet | bedrock-claude-4.6-sonnet | bedrock-claude-5-sonnet | bedrock-claude-5.5-sonnet | bedrock-claude-4.5-haiku | bedrock-claude-5.5-haiku | bedrock-claude-4.5-opus | bedrock-claude-4.7-opus | bedrock-claude-4.8-opus | voiceflow-core-4.0 | voiceflow-core-4.1 | voiceflow-core-4.2 | voiceflow-flash-4.2 | gemini-2.5-pro | gemini-2.5-flash | gemini-live-2.5-flash | gemini-3-flash | gemini-3.5-flash | gemini-3.1-pro | gpt-oss-20b | gpt-oss-120b | llama-guard-4 | llama-3.1-instant | llama-3.3-versatile | qwen3.6-27b | grok-4.6 | voiceflow-flash-4.1 | kimi-k3 | gemini-flash-2 | gpt-4-turbo | claude-3.5-haiku | claude-3-opus | claude-3.7-sonnet | claude-v2 | llama-3.2-1b-preview | gemini-pro-1.5 | claude-3-haiku | claude-3-sonnet | text-davinci-003 | claude-v1 | claude-instant-v1 | deep-seek-r1-distill-llama-70B | claude-3.5-sonnet,
+  system?: string,
+  maxTokens?: number,
+  temperature?: number,
+  reasoningEffort?: off | adaptive | minimal | low | medium | high
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answer` | `object \| null` | No | The result of the knowledge base query, including the synthesized answer and token usage. |
+
+<AccordionGroup>
+<Accordion title="answer full type">
+
+```text
+{
+  model?: string | null,
+  output?: string | null | null,
+  tokens?: number | null,
+  duration?: number | null,
+  queryTokens?: number | null,
+  answerTokens?: number | null,
+  inputMultiplier?: number | null,
+  cacheMultiplier?: number | null,
+  outputMultiplier?: number | null,
+  cacheWriteTokens?: number | null,
+  queryCachedTokens?: number | null,
+  cacheWriteMultiplier?: number | null,
+  queryRemainderTokens?: number | null,
+  base?: {
+    queryTokens?: number | null,
+    answerTokens?: number | null,
+    cacheWriteTokens?: number | null,
+    queryCachedTokens?: number | null
+  } | null,
+  priorityMultipliers?: {
+    inputMultiplier?: number | null,
+    cacheMultiplier?: number | null,
+    outputMultiplier?: number | null,
+    cacheWriteMultiplier?: number | null
+  } | null,
+  chunks?: {
+    score?: number | null,
+    chunkID?: string | null,
+    documentID?: string | null,
+    content?: string | null,
+    source?: {
+      type?: string | null,
+      name?: string | null,
+      url?: string | null,
+      title?: string | null,
+      refreshRate?: string | null,
+      refreshTime?: string | null | null,
+      refreshTimezone?: string | null | null,
+      lastSuccessUpdate?: string | null,
+      lastRefreshScheduledFor?: string | null | null,
+      contentChangedAt?: string | null,
+      accessTokenID?: number | null,
+      integrationExternalID?: string | null,
+      source?: string | null,
+      sitemapDocumentID?: string | null | null,
+      integrationDocumentID?: string | null | null,
+      integrationPath?: string[] | null | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      url?: string | null | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      url?: string | null | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      canEdit?: boolean | null,
+      url?: string | null | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      url?: string | null | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      rowsCount?: number | null,
+      url?: string | null | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      rowsCount?: number | null,
+      url?: string | null | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      rowsCount?: number | null,
+      url?: string | null | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      url?: string | null,
+      refreshRate?: string | null,
+      refreshTime?: string | null | null,
+      refreshTimezone?: string | null | null,
+      lastSuccessUpdate?: string | null,
+      lastRefreshScheduledFor?: string | null | null,
+      patterns?: {
+        include?: string[] | null,
+        exclude?: string[] | null
+      } | null,
+      sync?: {
+        syncedAt?: string | null,
+        startedAt?: string | null | null,
+        addedCount?: number | null,
+        removedCount?: number | null,
+        failure?: {
+          message?: string | null,
+          at?: string | null,
+          code?: string | null
+        } | null | null
+      } | null | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      source?: string | null,
+      config?: {
+        filters?: Record<string, any> | null,
+        preserveStructure?: boolean | null,
+        importMetadata?: boolean | null,
+        connection?: {
+          fingerprint?: string | null
+        } | null,
+        exclude?: {
+          key?: string | null,
+          name?: string | null
+        }[] | null
+      } | null,
+      refreshRate?: string | null,
+      lastSuccessUpdate?: string | null,
+      sync?: {
+        syncedAt?: string | null,
+        startedAt?: string | null | null,
+        addedCount?: number | null,
+        removedCount?: number | null,
+        failure?: {
+          message?: string | null,
+          at?: string | null,
+          code?: string | null
+        } | null | null
+      } | null | null
+    } | null,
+    metadata?: Record<string, any> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

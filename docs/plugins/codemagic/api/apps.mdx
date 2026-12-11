@@ -1,0 +1,319 @@
+---
+title: "Codemagic API: Apps"
+sidebarTitle: "Apps"
+description: "Codemagic API reference for Apps: 6 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`apps.add`
+
+Adds a Git repository to Codemagic as an app, from its SSH or HTTPS clone URL (repositoryUrl); teamId adds it to a team you administer. A public repository needs no key. Legacy route on api.codemagic.io (the v3 API has no app creation).
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.apps.add({ repositoryUrl: 'https://github.com/acme/checkout-app.git' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryUrl` | `string` | Yes | SSH or HTTPS URL for cloning the repository. |
+| `teamId` | `string` | No | A team to add the app to; you must be an admin of it. Omitted: your personal account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The app id. |
+| `appName` | `string \| null` | No | The app's name. |
+| `application` | `object \| null` | No | An app as the legacy apps routes return it. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  _id?: string | null,
+  appName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addPrivate
+
+`apps.addPrivate`
+
+Adds a private Git repository as an app with an SSH key: repositoryUrl, sshKey.data (the base64-encoded private key file) and sshKey.passphrase (null for none); projectType flutter-app for a Flutter app; teamId for a team you administer. The key is a credential Codemagic keeps, so this is rated destructive. Legacy route on api.codemagic.io.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.apps.addPrivate({
+	repositoryUrl: 'git@github.com:acme/checkout-app.git',
+	sshKey: { data: 'c3NoLWtleS1maWxlLWNvbnRlbnRz', passphrase: null },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryUrl` | `string` | Yes | SSH or HTTPS URL for cloning the repository. |
+| `sshKey` | `object` | Yes | The SSH key Codemagic clones the repository with. |
+| `projectType` | `flutter-app` | No | `flutter-app` for a Flutter app; omitted for any other app. |
+| `teamId` | `string` | No | A team to add the app to; you must be an admin of it. Omitted: your personal account. |
+
+<AccordionGroup>
+<Accordion title="sshKey full type">
+
+```text
+{
+  data: string,
+  passphrase: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The app id. |
+| `appName` | `string \| null` | No | The app's name. |
+| `application` | `object \| null` | No | An app as the legacy apps routes return it. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  _id?: string | null,
+  appName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`apps.get`
+
+Returns an app: name, team, repository, where its settings come from (codemagic.yaml or the Workflow Editor), project type, last build id and whether it is archived.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.apps.get({ app_id: '6172cc7d57278d06d4e915f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  team_id?: string | null,
+  repository?: {
+    url?: string | null
+  } | null,
+  settings_source?: string | null,
+  icon_url?: string | null | null,
+  project_type?: string | null | null,
+  last_build_id?: string | null | null,
+  archived?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apps.list`
+
+Lists the apps you can reach, filtered by name; pages with page and page_size (up to 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.apps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `name` | `string \| null` | No | Filter apps by name. The query is split on whitespace and every token must appear (case-insensitively) in the app name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  icon_url?: string | null | null,
+  last_build_id?: string | null | null,
+  archived?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForTeam
+
+`apps.listForTeam`
+
+Lists a team's apps, filtered by app id or name; pages with page and page_size (up to 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.apps.listForTeam({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `id` | `any[] \| null` | No | App IDs to filter by. |
+| `name` | `string \| null` | No | Filter apps by name. The query is split on whitespace and every token must appear (case-insensitively) in the app name. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  team_id?: string | null,
+  repository?: {
+    url?: string | null
+  } | null,
+  settings_source?: string | null,
+  icon_url?: string | null | null,
+  project_type?: string | null | null,
+  last_build_id?: string | null | null,
+  archived?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkflows
+
+`apps.listWorkflows`
+
+Lists an app's workflows. Workflows defined in codemagic.yaml are only known once a build has read the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.apps.listWorkflows({ app_id: '6172cc7d57278d06d4e915f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  source?: string | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

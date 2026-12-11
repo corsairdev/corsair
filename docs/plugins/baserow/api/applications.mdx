@@ -1,0 +1,2413 @@
+---
+title: "Baserow API: Applications"
+sidebarTitle: "Applications"
+description: "Baserow API reference for Applications: 8 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`applications.create`
+
+Creates a new application based on the provided type. The newly created application is going to be added to the workspace related to the provided workspace_id parameter. If the authorized user does not belong to the workspace an error will be returned.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.applications.create({ workspace_id: 101, name: 'example', type: 'database' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `workspace_id` | `number \| string` | Yes | Creates an application for the workspace related to the provided value. |
+| `name` | `string` | Yes | — |
+| `type` | `database \| dashboard \| automation \| agent \| builder` | Yes | * `database` - database * `dashboard` - dashboard * `automation` - automation * `agent` - agent * `builder` - builder |
+| `init_with_data` | `boolean` | No | — |
+| `description` | `string` | No | — |
+| `untrusted_content` | `boolean` | No | Blocks custom code and embedded content until explicitly trusted. |
+| `favicon_file` | `object \| null` | No | The favicon image file |
+| `login_page_id` | `number \| null` | No | The login page for this application. This is related to the visibility settings of builder pages. |
+| `breakpoints` | `Record<string, number>` | No | The maximum widths in pixels for the responsive layouts, between 320 and 1920 pixels. Mobile and tablet breakpoints are required. |
+| `scripts` | `object[]` | No | Custom CSS/JS scripts for this builder |
+| `custom_code` | `object` | No | Custom CSS/JS code for this builder |
+| `head_html` | `string` | No | Custom HTML for the document head. |
+
+<AccordionGroup>
+<Accordion title="favicon_file full type">
+
+```text
+{
+  size: number,
+  mime_type?: string,
+  is_image?: boolean,
+  image_width?: number | null,
+  image_height?: number | null,
+  original_name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="scripts full type">
+
+```text
+{
+  type?: stylesheet | javascript,
+  url?: string | string,
+  load_type?: defer | async | "",
+  crossorigin?: anonymous | credentials | ""
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_code full type">
+
+```text
+{
+  css?: string,
+  js?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  tables?: {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    database_id?: number | null,
+    data_sync?: {
+      id?: number | null,
+      type?: any | null,
+      table_id?: number | null,
+      database_id?: any | null,
+      synced_properties?: {
+        field_id?: number | null,
+        key?: string | null,
+        unique_primary?: boolean | null
+      }[] | null,
+      last_sync?: string | null | null,
+      last_error?: string | null | null,
+      auto_add_new_properties?: boolean | null,
+      delete_unmatched_rows?: boolean | null,
+      two_way_sync?: boolean | null
+    } | null
+  }[] | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  description?: string | null,
+  public?: boolean | null,
+  slug?: string | null,
+  public_has_password?: boolean | null,
+  show_logo?: boolean | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  workflows?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    untrusted_content?: boolean | null,
+    import_report?: any | null,
+    order?: number | null,
+    automation_id?: number | null,
+    allow_test_run_until?: string | null | null,
+    simulate_until_node_id?: number | null | null,
+    published_on?: any | null,
+    state?: any | null,
+    graph?: any | null,
+    notification_recipient_ids?: number[] | null,
+    immediate_dispatch?: boolean | null
+  }[] | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  readiness?: string | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  import_report?: any | null,
+  untrusted_content?: boolean | null,
+  favicon_file?: {
+    size?: number | null,
+    mime_type?: string | null,
+    is_image?: boolean | null,
+    image_width?: number | null | null,
+    image_height?: number | null | null,
+    uploaded_at?: string | null,
+    url?: string | null,
+    thumbnails?: Record<string, any> | null,
+    name?: any | null,
+    original_name?: string | null
+  } | null | null,
+  login_page_id?: number | null | null,
+  breakpoints?: Record<string, number> | null,
+  pages?: {
+    id?: number | null,
+    name?: string | null,
+    path?: string | null,
+    path_params?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    order?: number | null,
+    builder_id?: number | null,
+    shared?: boolean | null,
+    visibility?: string | null,
+    role_type?: string | null,
+    roles?: any | null,
+    query_params?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    graph?: any | null
+  }[] | null,
+  theme?: {
+    primary_color?: string | null,
+    secondary_color?: string | null,
+    border_color?: string | null,
+    main_success_color?: string | null,
+    main_warning_color?: string | null,
+    main_error_color?: string | null,
+    custom_colors?: any | null,
+    heading_1_text_decoration?: boolean[] | null,
+    heading_2_text_decoration?: boolean[] | null,
+    heading_3_text_decoration?: boolean[] | null,
+    heading_4_text_decoration?: boolean[] | null,
+    heading_5_text_decoration?: boolean[] | null,
+    heading_6_text_decoration?: boolean[] | null,
+    body_font_family?: string | null,
+    body_font_size?: number | null,
+    body_font_weight?: string | null,
+    body_text_color?: string | null,
+    body_text_alignment?: string | null,
+    heading_1_font_family?: string | null,
+    heading_1_font_size?: number | null,
+    heading_1_font_weight?: string | null,
+    heading_1_text_color?: string | null,
+    heading_1_text_alignment?: string | null,
+    heading_2_font_family?: string | null,
+    heading_2_font_size?: number | null,
+    heading_2_font_weight?: string | null,
+    heading_2_text_color?: string | null,
+    heading_2_text_alignment?: string | null,
+    heading_3_font_family?: string | null,
+    heading_3_font_size?: number | null,
+    heading_3_font_weight?: string | null,
+    heading_3_text_color?: string | null,
+    heading_3_text_alignment?: string | null,
+    heading_4_font_family?: string | null,
+    heading_4_font_size?: number | null,
+    heading_4_font_weight?: string | null,
+    heading_4_text_color?: string | null,
+    heading_4_text_alignment?: string | null,
+    heading_5_font_family?: string | null,
+    heading_5_font_size?: number | null,
+    heading_5_font_weight?: string | null,
+    heading_5_text_color?: string | null,
+    heading_5_text_alignment?: string | null,
+    heading_6_font_family?: string | null,
+    heading_6_font_size?: number | null,
+    heading_6_font_weight?: string | null,
+    heading_6_text_color?: string | null,
+    heading_6_text_alignment?: string | null,
+    button_font_family?: string | null,
+    button_font_size?: number | null,
+    button_font_weight?: string | null,
+    button_alignment?: string | null,
+    button_text_alignment?: string | null,
+    button_width?: string | null,
+    button_background_color?: string | null,
+    button_text_color?: string | null,
+    button_border_color?: string | null,
+    button_border_size?: number | null,
+    button_border_radius?: number | null,
+    button_vertical_padding?: number | null,
+    button_horizontal_padding?: number | null,
+    button_hover_background_color?: string | null,
+    button_hover_text_color?: string | null,
+    button_hover_border_color?: string | null,
+    button_active_background_color?: string | null,
+    button_active_text_color?: string | null,
+    button_active_border_color?: string | null,
+    image_max_height?: number | null,
+    image_alignment?: string | null,
+    image_max_width?: number | null,
+    image_border_radius?: number | null,
+    image_constraint?: string | null,
+    page_background_file?: {
+      size?: number | null,
+      mime_type?: string | null,
+      is_image?: boolean | null,
+      image_width?: number | null | null,
+      image_height?: number | null | null,
+      uploaded_at?: string | null,
+      url?: string | null,
+      thumbnails?: Record<string, any> | null,
+      name?: any | null,
+      original_name?: string | null
+    } | null | null,
+    page_background_color?: string | null,
+    page_background_mode?: string | null,
+    label_font_family?: string | null,
+    label_text_color?: string | null,
+    label_font_size?: number | null,
+    label_font_weight?: string | null,
+    input_font_family?: string | null,
+    input_font_size?: number | null,
+    input_font_weight?: string | null,
+    input_text_color?: string | null,
+    input_background_color?: string | null,
+    input_border_color?: string | null,
+    input_border_size?: number | null,
+    input_border_radius?: number | null,
+    input_vertical_padding?: number | null,
+    input_horizontal_padding?: number | null,
+    table_border_color?: string | null,
+    table_border_size?: number | null,
+    table_border_radius?: number | null,
+    table_header_background_color?: string | null,
+    table_header_text_color?: string | null,
+    table_header_font_size?: number | null,
+    table_header_font_weight?: string | null,
+    table_header_font_family?: string | null,
+    table_header_text_alignment?: string | null,
+    table_cell_background_color?: string | null,
+    table_cell_alternate_background_color?: string | null,
+    table_cell_alignment?: string | null,
+    table_cell_vertical_padding?: number | null,
+    table_cell_horizontal_padding?: number | null,
+    table_vertical_separator_color?: string | null,
+    table_vertical_separator_size?: number | null,
+    table_horizontal_separator_color?: string | null,
+    table_horizontal_separator_size?: number | null,
+    link_default_text_decoration?: boolean[] | null,
+    link_hover_text_decoration?: boolean[] | null,
+    link_active_text_decoration?: boolean[] | null,
+    link_font_family?: string | null,
+    link_font_size?: number | null,
+    link_font_weight?: string | null,
+    link_text_alignment?: string | null,
+    link_text_color?: string | null,
+    link_hover_text_color?: string | null,
+    link_active_text_color?: string | null
+  } | null,
+  scripts?: {
+    id?: number | null,
+    type?: string | null,
+    url?: string | string | null,
+    load_type?: string | string | null,
+    crossorigin?: string | string | null
+  }[] | null,
+  custom_code?: {
+    css?: string | null,
+    js?: string | null
+  } | null,
+  head_html?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`applications.delete`
+
+Deletes an application if the authorized user is in the application's workspace. All the related children are also going to be deleted. For example in case of a database application all the underlying tables, fields, views and rows are going to be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.applications.delete({ application_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `application_id` | `number \| string` | Yes | Deletes the application related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## duplicateAsync
+
+`applications.duplicateAsync`
+
+Duplicate an application if the authorized user is in the application's workspace. All the related children are also going to be duplicated. For example in case of a database application all the underlying tables, fields, views and rows are going to be duplicated.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.applications.duplicateAsync({ application_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `application_id` | `number \| string` | Yes | The id of the application to duplicate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `any \| null` | No | The type of the job. |
+| `progress_percentage` | `number \| null` | No | A percentage indicating how far along the job is. 100 means that it's finished. |
+| `state` | `string \| null` | No | Indicates the state of the import job. |
+| `human_readable_error` | `string \| null` | No | A human readable error message indicating what went wrong. |
+| `error_code` | `string \| null` | No | A machine readable error code indicating why the job failed. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `original_application` | `object \| null` | No | — |
+| `duplicated_application` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="original_application full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  tables?: {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    database_id?: number | null,
+    data_sync?: {
+      id?: number | null,
+      type?: any | null,
+      table_id?: number | null,
+      database_id?: any | null,
+      synced_properties?: {
+        field_id?: number | null,
+        key?: string | null,
+        unique_primary?: boolean | null
+      }[] | null,
+      last_sync?: string | null | null,
+      last_error?: string | null | null,
+      auto_add_new_properties?: boolean | null,
+      delete_unmatched_rows?: boolean | null,
+      two_way_sync?: boolean | null
+    } | null
+  }[] | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  description?: string | null,
+  public?: boolean | null,
+  slug?: string | null,
+  public_has_password?: boolean | null,
+  show_logo?: boolean | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  workflows?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    untrusted_content?: boolean | null,
+    import_report?: any | null,
+    order?: number | null,
+    automation_id?: number | null,
+    allow_test_run_until?: string | null | null,
+    simulate_until_node_id?: number | null | null,
+    published_on?: any | null,
+    state?: any | null,
+    graph?: any | null,
+    notification_recipient_ids?: number[] | null,
+    immediate_dispatch?: boolean | null
+  }[] | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  readiness?: string | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  import_report?: any | null,
+  untrusted_content?: boolean | null,
+  favicon_file?: {
+    size?: number | null,
+    mime_type?: string | null,
+    is_image?: boolean | null,
+    image_width?: number | null | null,
+    image_height?: number | null | null,
+    uploaded_at?: string | null,
+    url?: string | null,
+    thumbnails?: Record<string, any> | null,
+    name?: any | null,
+    original_name?: string | null
+  } | null | null,
+  login_page_id?: number | null | null,
+  breakpoints?: Record<string, number> | null,
+  pages?: {
+    id?: number | null,
+    name?: string | null,
+    path?: string | null,
+    path_params?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    order?: number | null,
+    builder_id?: number | null,
+    shared?: boolean | null,
+    visibility?: string | null,
+    role_type?: string | null,
+    roles?: any | null,
+    query_params?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    graph?: any | null
+  }[] | null,
+  theme?: {
+    primary_color?: string | null,
+    secondary_color?: string | null,
+    border_color?: string | null,
+    main_success_color?: string | null,
+    main_warning_color?: string | null,
+    main_error_color?: string | null,
+    custom_colors?: any | null,
+    heading_1_text_decoration?: boolean[] | null,
+    heading_2_text_decoration?: boolean[] | null,
+    heading_3_text_decoration?: boolean[] | null,
+    heading_4_text_decoration?: boolean[] | null,
+    heading_5_text_decoration?: boolean[] | null,
+    heading_6_text_decoration?: boolean[] | null,
+    body_font_family?: string | null,
+    body_font_size?: number | null,
+    body_font_weight?: string | null,
+    body_text_color?: string | null,
+    body_text_alignment?: string | null,
+    heading_1_font_family?: string | null,
+    heading_1_font_size?: number | null,
+    heading_1_font_weight?: string | null,
+    heading_1_text_color?: string | null,
+    heading_1_text_alignment?: string | null,
+    heading_2_font_family?: string | null,
+    heading_2_font_size?: number | null,
+    heading_2_font_weight?: string | null,
+    heading_2_text_color?: string | null,
+    heading_2_text_alignment?: string | null,
+    heading_3_font_family?: string | null,
+    heading_3_font_size?: number | null,
+    heading_3_font_weight?: string | null,
+    heading_3_text_color?: string | null,
+    heading_3_text_alignment?: string | null,
+    heading_4_font_family?: string | null,
+    heading_4_font_size?: number | null,
+    heading_4_font_weight?: string | null,
+    heading_4_text_color?: string | null,
+    heading_4_text_alignment?: string | null,
+    heading_5_font_family?: string | null,
+    heading_5_font_size?: number | null,
+    heading_5_font_weight?: string | null,
+    heading_5_text_color?: string | null,
+    heading_5_text_alignment?: string | null,
+    heading_6_font_family?: string | null,
+    heading_6_font_size?: number | null,
+    heading_6_font_weight?: string | null,
+    heading_6_text_color?: string | null,
+    heading_6_text_alignment?: string | null,
+    button_font_family?: string | null,
+    button_font_size?: number | null,
+    button_font_weight?: string | null,
+    button_alignment?: string | null,
+    button_text_alignment?: string | null,
+    button_width?: string | null,
+    button_background_color?: string | null,
+    button_text_color?: string | null,
+    button_border_color?: string | null,
+    button_border_size?: number | null,
+    button_border_radius?: number | null,
+    button_vertical_padding?: number | null,
+    button_horizontal_padding?: number | null,
+    button_hover_background_color?: string | null,
+    button_hover_text_color?: string | null,
+    button_hover_border_color?: string | null,
+    button_active_background_color?: string | null,
+    button_active_text_color?: string | null,
+    button_active_border_color?: string | null,
+    image_max_height?: number | null,
+    image_alignment?: string | null,
+    image_max_width?: number | null,
+    image_border_radius?: number | null,
+    image_constraint?: string | null,
+    page_background_file?: {
+      size?: number | null,
+      mime_type?: string | null,
+      is_image?: boolean | null,
+      image_width?: number | null | null,
+      image_height?: number | null | null,
+      uploaded_at?: string | null,
+      url?: string | null,
+      thumbnails?: Record<string, any> | null,
+      name?: any | null,
+      original_name?: string | null
+    } | null | null,
+    page_background_color?: string | null,
+    page_background_mode?: string | null,
+    label_font_family?: string | null,
+    label_text_color?: string | null,
+    label_font_size?: number | null,
+    label_font_weight?: string | null,
+    input_font_family?: string | null,
+    input_font_size?: number | null,
+    input_font_weight?: string | null,
+    input_text_color?: string | null,
+    input_background_color?: string | null,
+    input_border_color?: string | null,
+    input_border_size?: number | null,
+    input_border_radius?: number | null,
+    input_vertical_padding?: number | null,
+    input_horizontal_padding?: number | null,
+    table_border_color?: string | null,
+    table_border_size?: number | null,
+    table_border_radius?: number | null,
+    table_header_background_color?: string | null,
+    table_header_text_color?: string | null,
+    table_header_font_size?: number | null,
+    table_header_font_weight?: string | null,
+    table_header_font_family?: string | null,
+    table_header_text_alignment?: string | null,
+    table_cell_background_color?: string | null,
+    table_cell_alternate_background_color?: string | null,
+    table_cell_alignment?: string | null,
+    table_cell_vertical_padding?: number | null,
+    table_cell_horizontal_padding?: number | null,
+    table_vertical_separator_color?: string | null,
+    table_vertical_separator_size?: number | null,
+    table_horizontal_separator_color?: string | null,
+    table_horizontal_separator_size?: number | null,
+    link_default_text_decoration?: boolean[] | null,
+    link_hover_text_decoration?: boolean[] | null,
+    link_active_text_decoration?: boolean[] | null,
+    link_font_family?: string | null,
+    link_font_size?: number | null,
+    link_font_weight?: string | null,
+    link_text_alignment?: string | null,
+    link_text_color?: string | null,
+    link_hover_text_color?: string | null,
+    link_active_text_color?: string | null
+  } | null,
+  scripts?: {
+    id?: number | null,
+    type?: string | null,
+    url?: string | string | null,
+    load_type?: string | string | null,
+    crossorigin?: string | string | null
+  }[] | null,
+  custom_code?: {
+    css?: string | null,
+    js?: string | null
+  } | null,
+  head_html?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="duplicated_application full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  tables?: {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    database_id?: number | null,
+    data_sync?: {
+      id?: number | null,
+      type?: any | null,
+      table_id?: number | null,
+      database_id?: any | null,
+      synced_properties?: {
+        field_id?: number | null,
+        key?: string | null,
+        unique_primary?: boolean | null
+      }[] | null,
+      last_sync?: string | null | null,
+      last_error?: string | null | null,
+      auto_add_new_properties?: boolean | null,
+      delete_unmatched_rows?: boolean | null,
+      two_way_sync?: boolean | null
+    } | null
+  }[] | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  description?: string | null,
+  public?: boolean | null,
+  slug?: string | null,
+  public_has_password?: boolean | null,
+  show_logo?: boolean | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  workflows?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    untrusted_content?: boolean | null,
+    import_report?: any | null,
+    order?: number | null,
+    automation_id?: number | null,
+    allow_test_run_until?: string | null | null,
+    simulate_until_node_id?: number | null | null,
+    published_on?: any | null,
+    state?: any | null,
+    graph?: any | null,
+    notification_recipient_ids?: number[] | null,
+    immediate_dispatch?: boolean | null
+  }[] | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  readiness?: string | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  import_report?: any | null,
+  untrusted_content?: boolean | null,
+  favicon_file?: {
+    size?: number | null,
+    mime_type?: string | null,
+    is_image?: boolean | null,
+    image_width?: number | null | null,
+    image_height?: number | null | null,
+    uploaded_at?: string | null,
+    url?: string | null,
+    thumbnails?: Record<string, any> | null,
+    name?: any | null,
+    original_name?: string | null
+  } | null | null,
+  login_page_id?: number | null | null,
+  breakpoints?: Record<string, number> | null,
+  pages?: {
+    id?: number | null,
+    name?: string | null,
+    path?: string | null,
+    path_params?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    order?: number | null,
+    builder_id?: number | null,
+    shared?: boolean | null,
+    visibility?: string | null,
+    role_type?: string | null,
+    roles?: any | null,
+    query_params?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    graph?: any | null
+  }[] | null,
+  theme?: {
+    primary_color?: string | null,
+    secondary_color?: string | null,
+    border_color?: string | null,
+    main_success_color?: string | null,
+    main_warning_color?: string | null,
+    main_error_color?: string | null,
+    custom_colors?: any | null,
+    heading_1_text_decoration?: boolean[] | null,
+    heading_2_text_decoration?: boolean[] | null,
+    heading_3_text_decoration?: boolean[] | null,
+    heading_4_text_decoration?: boolean[] | null,
+    heading_5_text_decoration?: boolean[] | null,
+    heading_6_text_decoration?: boolean[] | null,
+    body_font_family?: string | null,
+    body_font_size?: number | null,
+    body_font_weight?: string | null,
+    body_text_color?: string | null,
+    body_text_alignment?: string | null,
+    heading_1_font_family?: string | null,
+    heading_1_font_size?: number | null,
+    heading_1_font_weight?: string | null,
+    heading_1_text_color?: string | null,
+    heading_1_text_alignment?: string | null,
+    heading_2_font_family?: string | null,
+    heading_2_font_size?: number | null,
+    heading_2_font_weight?: string | null,
+    heading_2_text_color?: string | null,
+    heading_2_text_alignment?: string | null,
+    heading_3_font_family?: string | null,
+    heading_3_font_size?: number | null,
+    heading_3_font_weight?: string | null,
+    heading_3_text_color?: string | null,
+    heading_3_text_alignment?: string | null,
+    heading_4_font_family?: string | null,
+    heading_4_font_size?: number | null,
+    heading_4_font_weight?: string | null,
+    heading_4_text_color?: string | null,
+    heading_4_text_alignment?: string | null,
+    heading_5_font_family?: string | null,
+    heading_5_font_size?: number | null,
+    heading_5_font_weight?: string | null,
+    heading_5_text_color?: string | null,
+    heading_5_text_alignment?: string | null,
+    heading_6_font_family?: string | null,
+    heading_6_font_size?: number | null,
+    heading_6_font_weight?: string | null,
+    heading_6_text_color?: string | null,
+    heading_6_text_alignment?: string | null,
+    button_font_family?: string | null,
+    button_font_size?: number | null,
+    button_font_weight?: string | null,
+    button_alignment?: string | null,
+    button_text_alignment?: string | null,
+    button_width?: string | null,
+    button_background_color?: string | null,
+    button_text_color?: string | null,
+    button_border_color?: string | null,
+    button_border_size?: number | null,
+    button_border_radius?: number | null,
+    button_vertical_padding?: number | null,
+    button_horizontal_padding?: number | null,
+    button_hover_background_color?: string | null,
+    button_hover_text_color?: string | null,
+    button_hover_border_color?: string | null,
+    button_active_background_color?: string | null,
+    button_active_text_color?: string | null,
+    button_active_border_color?: string | null,
+    image_max_height?: number | null,
+    image_alignment?: string | null,
+    image_max_width?: number | null,
+    image_border_radius?: number | null,
+    image_constraint?: string | null,
+    page_background_file?: {
+      size?: number | null,
+      mime_type?: string | null,
+      is_image?: boolean | null,
+      image_width?: number | null | null,
+      image_height?: number | null | null,
+      uploaded_at?: string | null,
+      url?: string | null,
+      thumbnails?: Record<string, any> | null,
+      name?: any | null,
+      original_name?: string | null
+    } | null | null,
+    page_background_color?: string | null,
+    page_background_mode?: string | null,
+    label_font_family?: string | null,
+    label_text_color?: string | null,
+    label_font_size?: number | null,
+    label_font_weight?: string | null,
+    input_font_family?: string | null,
+    input_font_size?: number | null,
+    input_font_weight?: string | null,
+    input_text_color?: string | null,
+    input_background_color?: string | null,
+    input_border_color?: string | null,
+    input_border_size?: number | null,
+    input_border_radius?: number | null,
+    input_vertical_padding?: number | null,
+    input_horizontal_padding?: number | null,
+    table_border_color?: string | null,
+    table_border_size?: number | null,
+    table_border_radius?: number | null,
+    table_header_background_color?: string | null,
+    table_header_text_color?: string | null,
+    table_header_font_size?: number | null,
+    table_header_font_weight?: string | null,
+    table_header_font_family?: string | null,
+    table_header_text_alignment?: string | null,
+    table_cell_background_color?: string | null,
+    table_cell_alternate_background_color?: string | null,
+    table_cell_alignment?: string | null,
+    table_cell_vertical_padding?: number | null,
+    table_cell_horizontal_padding?: number | null,
+    table_vertical_separator_color?: string | null,
+    table_vertical_separator_size?: number | null,
+    table_horizontal_separator_color?: string | null,
+    table_horizontal_separator_size?: number | null,
+    link_default_text_decoration?: boolean[] | null,
+    link_hover_text_decoration?: boolean[] | null,
+    link_active_text_decoration?: boolean[] | null,
+    link_font_family?: string | null,
+    link_font_size?: number | null,
+    link_font_weight?: string | null,
+    link_text_alignment?: string | null,
+    link_text_color?: string | null,
+    link_hover_text_color?: string | null,
+    link_active_text_color?: string | null
+  } | null,
+  scripts?: {
+    id?: number | null,
+    type?: string | null,
+    url?: string | string | null,
+    load_type?: string | string | null,
+    crossorigin?: string | string | null
+  }[] | null,
+  custom_code?: {
+    css?: string | null,
+    js?: string | null
+  } | null,
+  head_html?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`applications.get`
+
+Returns the requested application if the authorized user is in the application's workspace. The properties that belong to the application can differ per type.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.applications.get({ application_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `number \| string` | Yes | Returns the application related to the provided value. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  tables?: {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    database_id?: number | null,
+    data_sync?: {
+      id?: number | null,
+      type?: any | null,
+      table_id?: number | null,
+      database_id?: any | null,
+      synced_properties?: {
+        field_id?: number | null,
+        key?: string | null,
+        unique_primary?: boolean | null
+      }[] | null,
+      last_sync?: string | null | null,
+      last_error?: string | null | null,
+      auto_add_new_properties?: boolean | null,
+      delete_unmatched_rows?: boolean | null,
+      two_way_sync?: boolean | null
+    } | null
+  }[] | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  description?: string | null,
+  public?: boolean | null,
+  slug?: string | null,
+  public_has_password?: boolean | null,
+  show_logo?: boolean | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  workflows?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    untrusted_content?: boolean | null,
+    import_report?: any | null,
+    order?: number | null,
+    automation_id?: number | null,
+    allow_test_run_until?: string | null | null,
+    simulate_until_node_id?: number | null | null,
+    published_on?: any | null,
+    state?: any | null,
+    graph?: any | null,
+    notification_recipient_ids?: number[] | null,
+    immediate_dispatch?: boolean | null
+  }[] | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  readiness?: string | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  import_report?: any | null,
+  untrusted_content?: boolean | null,
+  favicon_file?: {
+    size?: number | null,
+    mime_type?: string | null,
+    is_image?: boolean | null,
+    image_width?: number | null | null,
+    image_height?: number | null | null,
+    uploaded_at?: string | null,
+    url?: string | null,
+    thumbnails?: Record<string, any> | null,
+    name?: any | null,
+    original_name?: string | null
+  } | null | null,
+  login_page_id?: number | null | null,
+  breakpoints?: Record<string, number> | null,
+  pages?: {
+    id?: number | null,
+    name?: string | null,
+    path?: string | null,
+    path_params?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    order?: number | null,
+    builder_id?: number | null,
+    shared?: boolean | null,
+    visibility?: string | null,
+    role_type?: string | null,
+    roles?: any | null,
+    query_params?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    graph?: any | null
+  }[] | null,
+  theme?: {
+    primary_color?: string | null,
+    secondary_color?: string | null,
+    border_color?: string | null,
+    main_success_color?: string | null,
+    main_warning_color?: string | null,
+    main_error_color?: string | null,
+    custom_colors?: any | null,
+    heading_1_text_decoration?: boolean[] | null,
+    heading_2_text_decoration?: boolean[] | null,
+    heading_3_text_decoration?: boolean[] | null,
+    heading_4_text_decoration?: boolean[] | null,
+    heading_5_text_decoration?: boolean[] | null,
+    heading_6_text_decoration?: boolean[] | null,
+    body_font_family?: string | null,
+    body_font_size?: number | null,
+    body_font_weight?: string | null,
+    body_text_color?: string | null,
+    body_text_alignment?: string | null,
+    heading_1_font_family?: string | null,
+    heading_1_font_size?: number | null,
+    heading_1_font_weight?: string | null,
+    heading_1_text_color?: string | null,
+    heading_1_text_alignment?: string | null,
+    heading_2_font_family?: string | null,
+    heading_2_font_size?: number | null,
+    heading_2_font_weight?: string | null,
+    heading_2_text_color?: string | null,
+    heading_2_text_alignment?: string | null,
+    heading_3_font_family?: string | null,
+    heading_3_font_size?: number | null,
+    heading_3_font_weight?: string | null,
+    heading_3_text_color?: string | null,
+    heading_3_text_alignment?: string | null,
+    heading_4_font_family?: string | null,
+    heading_4_font_size?: number | null,
+    heading_4_font_weight?: string | null,
+    heading_4_text_color?: string | null,
+    heading_4_text_alignment?: string | null,
+    heading_5_font_family?: string | null,
+    heading_5_font_size?: number | null,
+    heading_5_font_weight?: string | null,
+    heading_5_text_color?: string | null,
+    heading_5_text_alignment?: string | null,
+    heading_6_font_family?: string | null,
+    heading_6_font_size?: number | null,
+    heading_6_font_weight?: string | null,
+    heading_6_text_color?: string | null,
+    heading_6_text_alignment?: string | null,
+    button_font_family?: string | null,
+    button_font_size?: number | null,
+    button_font_weight?: string | null,
+    button_alignment?: string | null,
+    button_text_alignment?: string | null,
+    button_width?: string | null,
+    button_background_color?: string | null,
+    button_text_color?: string | null,
+    button_border_color?: string | null,
+    button_border_size?: number | null,
+    button_border_radius?: number | null,
+    button_vertical_padding?: number | null,
+    button_horizontal_padding?: number | null,
+    button_hover_background_color?: string | null,
+    button_hover_text_color?: string | null,
+    button_hover_border_color?: string | null,
+    button_active_background_color?: string | null,
+    button_active_text_color?: string | null,
+    button_active_border_color?: string | null,
+    image_max_height?: number | null,
+    image_alignment?: string | null,
+    image_max_width?: number | null,
+    image_border_radius?: number | null,
+    image_constraint?: string | null,
+    page_background_file?: {
+      size?: number | null,
+      mime_type?: string | null,
+      is_image?: boolean | null,
+      image_width?: number | null | null,
+      image_height?: number | null | null,
+      uploaded_at?: string | null,
+      url?: string | null,
+      thumbnails?: Record<string, any> | null,
+      name?: any | null,
+      original_name?: string | null
+    } | null | null,
+    page_background_color?: string | null,
+    page_background_mode?: string | null,
+    label_font_family?: string | null,
+    label_text_color?: string | null,
+    label_font_size?: number | null,
+    label_font_weight?: string | null,
+    input_font_family?: string | null,
+    input_font_size?: number | null,
+    input_font_weight?: string | null,
+    input_text_color?: string | null,
+    input_background_color?: string | null,
+    input_border_color?: string | null,
+    input_border_size?: number | null,
+    input_border_radius?: number | null,
+    input_vertical_padding?: number | null,
+    input_horizontal_padding?: number | null,
+    table_border_color?: string | null,
+    table_border_size?: number | null,
+    table_border_radius?: number | null,
+    table_header_background_color?: string | null,
+    table_header_text_color?: string | null,
+    table_header_font_size?: number | null,
+    table_header_font_weight?: string | null,
+    table_header_font_family?: string | null,
+    table_header_text_alignment?: string | null,
+    table_cell_background_color?: string | null,
+    table_cell_alternate_background_color?: string | null,
+    table_cell_alignment?: string | null,
+    table_cell_vertical_padding?: number | null,
+    table_cell_horizontal_padding?: number | null,
+    table_vertical_separator_color?: string | null,
+    table_vertical_separator_size?: number | null,
+    table_horizontal_separator_color?: string | null,
+    table_horizontal_separator_size?: number | null,
+    link_default_text_decoration?: boolean[] | null,
+    link_hover_text_decoration?: boolean[] | null,
+    link_active_text_decoration?: boolean[] | null,
+    link_font_family?: string | null,
+    link_font_size?: number | null,
+    link_font_weight?: string | null,
+    link_text_alignment?: string | null,
+    link_text_color?: string | null,
+    link_hover_text_color?: string | null,
+    link_active_text_color?: string | null
+  } | null,
+  scripts?: {
+    id?: number | null,
+    type?: string | null,
+    url?: string | string | null,
+    load_type?: string | string | null,
+    crossorigin?: string | string | null
+  }[] | null,
+  custom_code?: {
+    css?: string | null,
+    js?: string | null
+  } | null,
+  head_html?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`applications.list`
+
+Lists all the applications of the workspace related to the provided workspace_id parameter if the authorized user is in that workspace. If theworkspace is related to a template, then this endpoint will be publicly accessible. The properties that belong to the application can differ per type. An….
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.applications.list({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Returns only applications that are in the workspace related to the provided value. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    tables?: {
+      id?: number | null,
+      name?: string | null,
+      order?: number | null,
+      database_id?: number | null,
+      data_sync?: {
+        id?: number | null,
+        type?: any | null,
+        table_id?: number | null,
+        database_id?: any | null,
+        synced_properties?: {
+          field_id?: number | null,
+          key?: string | null,
+          unique_primary?: boolean | null
+        }[] | null,
+        last_sync?: string | null | null,
+        last_error?: string | null | null,
+        auto_add_new_properties?: boolean | null,
+        delete_unmatched_rows?: boolean | null,
+        two_way_sync?: boolean | null
+      } | null
+    }[] | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    description?: string | null,
+    public?: boolean | null,
+    slug?: string | null,
+    public_has_password?: boolean | null,
+    show_logo?: boolean | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    workflows?: {
+      id?: number | null,
+      name?: string | null,
+      description?: string | null,
+      untrusted_content?: boolean | null,
+      import_report?: any | null,
+      order?: number | null,
+      automation_id?: number | null,
+      allow_test_run_until?: string | null | null,
+      simulate_until_node_id?: number | null | null,
+      published_on?: any | null,
+      state?: any | null,
+      graph?: any | null,
+      notification_recipient_ids?: number[] | null,
+      immediate_dispatch?: boolean | null
+    }[] | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    readiness?: string | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    import_report?: any | null,
+    untrusted_content?: boolean | null,
+    favicon_file?: {
+      size?: number | null,
+      mime_type?: string | null,
+      is_image?: boolean | null,
+      image_width?: number | null | null,
+      image_height?: number | null | null,
+      uploaded_at?: string | null,
+      url?: string | null,
+      thumbnails?: Record<string, any> | null,
+      name?: any | null,
+      original_name?: string | null
+    } | null | null,
+    login_page_id?: number | null | null,
+    breakpoints?: Record<string, number> | null,
+    pages?: {
+      id?: number | null,
+      name?: string | null,
+      path?: string | null,
+      path_params?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      order?: number | null,
+      builder_id?: number | null,
+      shared?: boolean | null,
+      visibility?: string | null,
+      role_type?: string | null,
+      roles?: any | null,
+      query_params?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      graph?: any | null
+    }[] | null,
+    theme?: {
+      primary_color?: string | null,
+      secondary_color?: string | null,
+      border_color?: string | null,
+      main_success_color?: string | null,
+      main_warning_color?: string | null,
+      main_error_color?: string | null,
+      custom_colors?: any | null,
+      heading_1_text_decoration?: boolean[] | null,
+      heading_2_text_decoration?: boolean[] | null,
+      heading_3_text_decoration?: boolean[] | null,
+      heading_4_text_decoration?: boolean[] | null,
+      heading_5_text_decoration?: boolean[] | null,
+      heading_6_text_decoration?: boolean[] | null,
+      body_font_family?: string | null,
+      body_font_size?: number | null,
+      body_font_weight?: string | null,
+      body_text_color?: string | null,
+      body_text_alignment?: string | null,
+      heading_1_font_family?: string | null,
+      heading_1_font_size?: number | null,
+      heading_1_font_weight?: string | null,
+      heading_1_text_color?: string | null,
+      heading_1_text_alignment?: string | null,
+      heading_2_font_family?: string | null,
+      heading_2_font_size?: number | null,
+      heading_2_font_weight?: string | null,
+      heading_2_text_color?: string | null,
+      heading_2_text_alignment?: string | null,
+      heading_3_font_family?: string | null,
+      heading_3_font_size?: number | null,
+      heading_3_font_weight?: string | null,
+      heading_3_text_color?: string | null,
+      heading_3_text_alignment?: string | null,
+      heading_4_font_family?: string | null,
+      heading_4_font_size?: number | null,
+      heading_4_font_weight?: string | null,
+      heading_4_text_color?: string | null,
+      heading_4_text_alignment?: string | null,
+      heading_5_font_family?: string | null,
+      heading_5_font_size?: number | null,
+      heading_5_font_weight?: string | null,
+      heading_5_text_color?: string | null,
+      heading_5_text_alignment?: string | null,
+      heading_6_font_family?: string | null,
+      heading_6_font_size?: number | null,
+      heading_6_font_weight?: string | null,
+      heading_6_text_color?: string | null,
+      heading_6_text_alignment?: string | null,
+      button_font_family?: string | null,
+      button_font_size?: number | null,
+      button_font_weight?: string | null,
+      button_alignment?: string | null,
+      button_text_alignment?: string | null,
+      button_width?: string | null,
+      button_background_color?: string | null,
+      button_text_color?: string | null,
+      button_border_color?: string | null,
+      button_border_size?: number | null,
+      button_border_radius?: number | null,
+      button_vertical_padding?: number | null,
+      button_horizontal_padding?: number | null,
+      button_hover_background_color?: string | null,
+      button_hover_text_color?: string | null,
+      button_hover_border_color?: string | null,
+      button_active_background_color?: string | null,
+      button_active_text_color?: string | null,
+      button_active_border_color?: string | null,
+      image_max_height?: number | null,
+      image_alignment?: string | null,
+      image_max_width?: number | null,
+      image_border_radius?: number | null,
+      image_constraint?: string | null,
+      page_background_file?: {
+        size?: number | null,
+        mime_type?: string | null,
+        is_image?: boolean | null,
+        image_width?: number | null | null,
+        image_height?: number | null | null,
+        uploaded_at?: string | null,
+        url?: string | null,
+        thumbnails?: Record<string, any> | null,
+        name?: any | null,
+        original_name?: string | null
+      } | null | null,
+      page_background_color?: string | null,
+      page_background_mode?: string | null,
+      label_font_family?: string | null,
+      label_text_color?: string | null,
+      label_font_size?: number | null,
+      label_font_weight?: string | null,
+      input_font_family?: string | null,
+      input_font_size?: number | null,
+      input_font_weight?: string | null,
+      input_text_color?: string | null,
+      input_background_color?: string | null,
+      input_border_color?: string | null,
+      input_border_size?: number | null,
+      input_border_radius?: number | null,
+      input_vertical_padding?: number | null,
+      input_horizontal_padding?: number | null,
+      table_border_color?: string | null,
+      table_border_size?: number | null,
+      table_border_radius?: number | null,
+      table_header_background_color?: string | null,
+      table_header_text_color?: string | null,
+      table_header_font_size?: number | null,
+      table_header_font_weight?: string | null,
+      table_header_font_family?: string | null,
+      table_header_text_alignment?: string | null,
+      table_cell_background_color?: string | null,
+      table_cell_alternate_background_color?: string | null,
+      table_cell_alignment?: string | null,
+      table_cell_vertical_padding?: number | null,
+      table_cell_horizontal_padding?: number | null,
+      table_vertical_separator_color?: string | null,
+      table_vertical_separator_size?: number | null,
+      table_horizontal_separator_color?: string | null,
+      table_horizontal_separator_size?: number | null,
+      link_default_text_decoration?: boolean[] | null,
+      link_hover_text_decoration?: boolean[] | null,
+      link_active_text_decoration?: boolean[] | null,
+      link_font_family?: string | null,
+      link_font_size?: number | null,
+      link_font_weight?: string | null,
+      link_text_alignment?: string | null,
+      link_text_color?: string | null,
+      link_hover_text_color?: string | null,
+      link_active_text_color?: string | null
+    } | null,
+    scripts?: {
+      id?: number | null,
+      type?: string | null,
+      url?: string | string | null,
+      load_type?: string | string | null,
+      crossorigin?: string | string | null
+    }[] | null,
+    custom_code?: {
+      css?: string | null,
+      js?: string | null
+    } | null,
+    head_html?: any | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAll
+
+`applications.listAll`
+
+Lists all the applications that the user has access to. The properties that belong to the application can differ per type. An application always belongs to a single workspace. All the applications of the workspaces that the user has access to are going to be listed here.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.applications.listAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    tables?: {
+      id?: number | null,
+      name?: string | null,
+      order?: number | null,
+      database_id?: number | null,
+      data_sync?: {
+        id?: number | null,
+        type?: any | null,
+        table_id?: number | null,
+        database_id?: any | null,
+        synced_properties?: {
+          field_id?: number | null,
+          key?: string | null,
+          unique_primary?: boolean | null
+        }[] | null,
+        last_sync?: string | null | null,
+        last_error?: string | null | null,
+        auto_add_new_properties?: boolean | null,
+        delete_unmatched_rows?: boolean | null,
+        two_way_sync?: boolean | null
+      } | null
+    }[] | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    description?: string | null,
+    public?: boolean | null,
+    slug?: string | null,
+    public_has_password?: boolean | null,
+    show_logo?: boolean | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    workflows?: {
+      id?: number | null,
+      name?: string | null,
+      description?: string | null,
+      untrusted_content?: boolean | null,
+      import_report?: any | null,
+      order?: number | null,
+      automation_id?: number | null,
+      allow_test_run_until?: string | null | null,
+      simulate_until_node_id?: number | null | null,
+      published_on?: any | null,
+      state?: any | null,
+      graph?: any | null,
+      notification_recipient_ids?: number[] | null,
+      immediate_dispatch?: boolean | null
+    }[] | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    readiness?: string | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    import_report?: any | null,
+    untrusted_content?: boolean | null,
+    favicon_file?: {
+      size?: number | null,
+      mime_type?: string | null,
+      is_image?: boolean | null,
+      image_width?: number | null | null,
+      image_height?: number | null | null,
+      uploaded_at?: string | null,
+      url?: string | null,
+      thumbnails?: Record<string, any> | null,
+      name?: any | null,
+      original_name?: string | null
+    } | null | null,
+    login_page_id?: number | null | null,
+    breakpoints?: Record<string, number> | null,
+    pages?: {
+      id?: number | null,
+      name?: string | null,
+      path?: string | null,
+      path_params?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      order?: number | null,
+      builder_id?: number | null,
+      shared?: boolean | null,
+      visibility?: string | null,
+      role_type?: string | null,
+      roles?: any | null,
+      query_params?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      graph?: any | null
+    }[] | null,
+    theme?: {
+      primary_color?: string | null,
+      secondary_color?: string | null,
+      border_color?: string | null,
+      main_success_color?: string | null,
+      main_warning_color?: string | null,
+      main_error_color?: string | null,
+      custom_colors?: any | null,
+      heading_1_text_decoration?: boolean[] | null,
+      heading_2_text_decoration?: boolean[] | null,
+      heading_3_text_decoration?: boolean[] | null,
+      heading_4_text_decoration?: boolean[] | null,
+      heading_5_text_decoration?: boolean[] | null,
+      heading_6_text_decoration?: boolean[] | null,
+      body_font_family?: string | null,
+      body_font_size?: number | null,
+      body_font_weight?: string | null,
+      body_text_color?: string | null,
+      body_text_alignment?: string | null,
+      heading_1_font_family?: string | null,
+      heading_1_font_size?: number | null,
+      heading_1_font_weight?: string | null,
+      heading_1_text_color?: string | null,
+      heading_1_text_alignment?: string | null,
+      heading_2_font_family?: string | null,
+      heading_2_font_size?: number | null,
+      heading_2_font_weight?: string | null,
+      heading_2_text_color?: string | null,
+      heading_2_text_alignment?: string | null,
+      heading_3_font_family?: string | null,
+      heading_3_font_size?: number | null,
+      heading_3_font_weight?: string | null,
+      heading_3_text_color?: string | null,
+      heading_3_text_alignment?: string | null,
+      heading_4_font_family?: string | null,
+      heading_4_font_size?: number | null,
+      heading_4_font_weight?: string | null,
+      heading_4_text_color?: string | null,
+      heading_4_text_alignment?: string | null,
+      heading_5_font_family?: string | null,
+      heading_5_font_size?: number | null,
+      heading_5_font_weight?: string | null,
+      heading_5_text_color?: string | null,
+      heading_5_text_alignment?: string | null,
+      heading_6_font_family?: string | null,
+      heading_6_font_size?: number | null,
+      heading_6_font_weight?: string | null,
+      heading_6_text_color?: string | null,
+      heading_6_text_alignment?: string | null,
+      button_font_family?: string | null,
+      button_font_size?: number | null,
+      button_font_weight?: string | null,
+      button_alignment?: string | null,
+      button_text_alignment?: string | null,
+      button_width?: string | null,
+      button_background_color?: string | null,
+      button_text_color?: string | null,
+      button_border_color?: string | null,
+      button_border_size?: number | null,
+      button_border_radius?: number | null,
+      button_vertical_padding?: number | null,
+      button_horizontal_padding?: number | null,
+      button_hover_background_color?: string | null,
+      button_hover_text_color?: string | null,
+      button_hover_border_color?: string | null,
+      button_active_background_color?: string | null,
+      button_active_text_color?: string | null,
+      button_active_border_color?: string | null,
+      image_max_height?: number | null,
+      image_alignment?: string | null,
+      image_max_width?: number | null,
+      image_border_radius?: number | null,
+      image_constraint?: string | null,
+      page_background_file?: {
+        size?: number | null,
+        mime_type?: string | null,
+        is_image?: boolean | null,
+        image_width?: number | null | null,
+        image_height?: number | null | null,
+        uploaded_at?: string | null,
+        url?: string | null,
+        thumbnails?: Record<string, any> | null,
+        name?: any | null,
+        original_name?: string | null
+      } | null | null,
+      page_background_color?: string | null,
+      page_background_mode?: string | null,
+      label_font_family?: string | null,
+      label_text_color?: string | null,
+      label_font_size?: number | null,
+      label_font_weight?: string | null,
+      input_font_family?: string | null,
+      input_font_size?: number | null,
+      input_font_weight?: string | null,
+      input_text_color?: string | null,
+      input_background_color?: string | null,
+      input_border_color?: string | null,
+      input_border_size?: number | null,
+      input_border_radius?: number | null,
+      input_vertical_padding?: number | null,
+      input_horizontal_padding?: number | null,
+      table_border_color?: string | null,
+      table_border_size?: number | null,
+      table_border_radius?: number | null,
+      table_header_background_color?: string | null,
+      table_header_text_color?: string | null,
+      table_header_font_size?: number | null,
+      table_header_font_weight?: string | null,
+      table_header_font_family?: string | null,
+      table_header_text_alignment?: string | null,
+      table_cell_background_color?: string | null,
+      table_cell_alternate_background_color?: string | null,
+      table_cell_alignment?: string | null,
+      table_cell_vertical_padding?: number | null,
+      table_cell_horizontal_padding?: number | null,
+      table_vertical_separator_color?: string | null,
+      table_vertical_separator_size?: number | null,
+      table_horizontal_separator_color?: string | null,
+      table_horizontal_separator_size?: number | null,
+      link_default_text_decoration?: boolean[] | null,
+      link_hover_text_decoration?: boolean[] | null,
+      link_active_text_decoration?: boolean[] | null,
+      link_font_family?: string | null,
+      link_font_size?: number | null,
+      link_font_weight?: string | null,
+      link_text_alignment?: string | null,
+      link_text_color?: string | null,
+      link_hover_text_color?: string | null,
+      link_active_text_color?: string | null
+    } | null,
+    scripts?: {
+      id?: number | null,
+      type?: string | null,
+      url?: string | string | null,
+      load_type?: string | string | null,
+      crossorigin?: string | string | null
+    }[] | null,
+    custom_code?: {
+      css?: string | null,
+      js?: string | null
+    } | null,
+    head_html?: any | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## order
+
+`applications.order`
+
+Changes the order of the provided application ids to the matching position that the id has in the list. If the authorized user does not belong to the workspace it will be ignored. The order of the not provided tables will be set to 0.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.applications.order({
+	workspace_id: 101,
+	application_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `workspace_id` | `number \| string` | Yes | Updates the order of the applications in the workspace related to the provided value. |
+| `application_ids` | `number[]` | Yes | Application ids in the desired order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`applications.update`
+
+Updates the existing application related to the provided application_id param if the authorized user is in the application's workspace. It is not possible to change the type, but properties like the name can be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.applications.update({ application_id: 1, name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `application_id` | `number \| string` | Yes | Updates the application related to the provided value. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `untrusted_content` | `boolean` | No | Blocks custom code and embedded content until explicitly trusted. |
+| `favicon_file` | `object \| null` | No | The favicon image file |
+| `login_page_id` | `number \| null` | No | The login page for this application. This is related to the visibility settings of builder pages. |
+| `breakpoints` | `Record<string, number>` | No | The maximum widths in pixels for the responsive layouts, between 320 and 1920 pixels. Mobile and tablet breakpoints are required. |
+| `scripts` | `object[]` | No | Custom CSS/JS scripts for this builder |
+| `custom_code` | `object` | No | Custom CSS/JS code for this builder |
+| `head_html` | `string` | No | Custom HTML for the document head. |
+
+<AccordionGroup>
+<Accordion title="favicon_file full type">
+
+```text
+{
+  size: number,
+  mime_type?: string,
+  is_image?: boolean,
+  image_width?: number | null,
+  image_height?: number | null,
+  original_name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="scripts full type">
+
+```text
+{
+  type?: stylesheet | javascript,
+  url?: string | string,
+  load_type?: defer | async | "",
+  crossorigin?: anonymous | credentials | ""
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_code full type">
+
+```text
+{
+  css?: string,
+  js?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  tables?: {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    database_id?: number | null,
+    data_sync?: {
+      id?: number | null,
+      type?: any | null,
+      table_id?: number | null,
+      database_id?: any | null,
+      synced_properties?: {
+        field_id?: number | null,
+        key?: string | null,
+        unique_primary?: boolean | null
+      }[] | null,
+      last_sync?: string | null | null,
+      last_error?: string | null | null,
+      auto_add_new_properties?: boolean | null,
+      delete_unmatched_rows?: boolean | null,
+      two_way_sync?: boolean | null
+    } | null
+  }[] | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  description?: string | null,
+  public?: boolean | null,
+  slug?: string | null,
+  public_has_password?: boolean | null,
+  show_logo?: boolean | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  workflows?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    untrusted_content?: boolean | null,
+    import_report?: any | null,
+    order?: number | null,
+    automation_id?: number | null,
+    allow_test_run_until?: string | null | null,
+    simulate_until_node_id?: number | null | null,
+    published_on?: any | null,
+    state?: any | null,
+    graph?: any | null,
+    notification_recipient_ids?: number[] | null,
+    immediate_dispatch?: boolean | null
+  }[] | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  readiness?: string | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  type?: any | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null,
+    generative_ai_models_enabled?: any | null
+  } | null,
+  created_on?: string | null,
+  last_viewed?: string | null | null,
+  pending_count?: number | null,
+  import_report?: any | null,
+  untrusted_content?: boolean | null,
+  favicon_file?: {
+    size?: number | null,
+    mime_type?: string | null,
+    is_image?: boolean | null,
+    image_width?: number | null | null,
+    image_height?: number | null | null,
+    uploaded_at?: string | null,
+    url?: string | null,
+    thumbnails?: Record<string, any> | null,
+    name?: any | null,
+    original_name?: string | null
+  } | null | null,
+  login_page_id?: number | null | null,
+  breakpoints?: Record<string, number> | null,
+  pages?: {
+    id?: number | null,
+    name?: string | null,
+    path?: string | null,
+    path_params?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    order?: number | null,
+    builder_id?: number | null,
+    shared?: boolean | null,
+    visibility?: string | null,
+    role_type?: string | null,
+    roles?: any | null,
+    query_params?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    graph?: any | null
+  }[] | null,
+  theme?: {
+    primary_color?: string | null,
+    secondary_color?: string | null,
+    border_color?: string | null,
+    main_success_color?: string | null,
+    main_warning_color?: string | null,
+    main_error_color?: string | null,
+    custom_colors?: any | null,
+    heading_1_text_decoration?: boolean[] | null,
+    heading_2_text_decoration?: boolean[] | null,
+    heading_3_text_decoration?: boolean[] | null,
+    heading_4_text_decoration?: boolean[] | null,
+    heading_5_text_decoration?: boolean[] | null,
+    heading_6_text_decoration?: boolean[] | null,
+    body_font_family?: string | null,
+    body_font_size?: number | null,
+    body_font_weight?: string | null,
+    body_text_color?: string | null,
+    body_text_alignment?: string | null,
+    heading_1_font_family?: string | null,
+    heading_1_font_size?: number | null,
+    heading_1_font_weight?: string | null,
+    heading_1_text_color?: string | null,
+    heading_1_text_alignment?: string | null,
+    heading_2_font_family?: string | null,
+    heading_2_font_size?: number | null,
+    heading_2_font_weight?: string | null,
+    heading_2_text_color?: string | null,
+    heading_2_text_alignment?: string | null,
+    heading_3_font_family?: string | null,
+    heading_3_font_size?: number | null,
+    heading_3_font_weight?: string | null,
+    heading_3_text_color?: string | null,
+    heading_3_text_alignment?: string | null,
+    heading_4_font_family?: string | null,
+    heading_4_font_size?: number | null,
+    heading_4_font_weight?: string | null,
+    heading_4_text_color?: string | null,
+    heading_4_text_alignment?: string | null,
+    heading_5_font_family?: string | null,
+    heading_5_font_size?: number | null,
+    heading_5_font_weight?: string | null,
+    heading_5_text_color?: string | null,
+    heading_5_text_alignment?: string | null,
+    heading_6_font_family?: string | null,
+    heading_6_font_size?: number | null,
+    heading_6_font_weight?: string | null,
+    heading_6_text_color?: string | null,
+    heading_6_text_alignment?: string | null,
+    button_font_family?: string | null,
+    button_font_size?: number | null,
+    button_font_weight?: string | null,
+    button_alignment?: string | null,
+    button_text_alignment?: string | null,
+    button_width?: string | null,
+    button_background_color?: string | null,
+    button_text_color?: string | null,
+    button_border_color?: string | null,
+    button_border_size?: number | null,
+    button_border_radius?: number | null,
+    button_vertical_padding?: number | null,
+    button_horizontal_padding?: number | null,
+    button_hover_background_color?: string | null,
+    button_hover_text_color?: string | null,
+    button_hover_border_color?: string | null,
+    button_active_background_color?: string | null,
+    button_active_text_color?: string | null,
+    button_active_border_color?: string | null,
+    image_max_height?: number | null,
+    image_alignment?: string | null,
+    image_max_width?: number | null,
+    image_border_radius?: number | null,
+    image_constraint?: string | null,
+    page_background_file?: {
+      size?: number | null,
+      mime_type?: string | null,
+      is_image?: boolean | null,
+      image_width?: number | null | null,
+      image_height?: number | null | null,
+      uploaded_at?: string | null,
+      url?: string | null,
+      thumbnails?: Record<string, any> | null,
+      name?: any | null,
+      original_name?: string | null
+    } | null | null,
+    page_background_color?: string | null,
+    page_background_mode?: string | null,
+    label_font_family?: string | null,
+    label_text_color?: string | null,
+    label_font_size?: number | null,
+    label_font_weight?: string | null,
+    input_font_family?: string | null,
+    input_font_size?: number | null,
+    input_font_weight?: string | null,
+    input_text_color?: string | null,
+    input_background_color?: string | null,
+    input_border_color?: string | null,
+    input_border_size?: number | null,
+    input_border_radius?: number | null,
+    input_vertical_padding?: number | null,
+    input_horizontal_padding?: number | null,
+    table_border_color?: string | null,
+    table_border_size?: number | null,
+    table_border_radius?: number | null,
+    table_header_background_color?: string | null,
+    table_header_text_color?: string | null,
+    table_header_font_size?: number | null,
+    table_header_font_weight?: string | null,
+    table_header_font_family?: string | null,
+    table_header_text_alignment?: string | null,
+    table_cell_background_color?: string | null,
+    table_cell_alternate_background_color?: string | null,
+    table_cell_alignment?: string | null,
+    table_cell_vertical_padding?: number | null,
+    table_cell_horizontal_padding?: number | null,
+    table_vertical_separator_color?: string | null,
+    table_vertical_separator_size?: number | null,
+    table_horizontal_separator_color?: string | null,
+    table_horizontal_separator_size?: number | null,
+    link_default_text_decoration?: boolean[] | null,
+    link_hover_text_decoration?: boolean[] | null,
+    link_active_text_decoration?: boolean[] | null,
+    link_font_family?: string | null,
+    link_font_size?: number | null,
+    link_font_weight?: string | null,
+    link_text_alignment?: string | null,
+    link_text_color?: string | null,
+    link_hover_text_color?: string | null,
+    link_active_text_color?: string | null
+  } | null,
+  scripts?: {
+    id?: number | null,
+    type?: string | null,
+    url?: string | string | null,
+    load_type?: string | string | null,
+    crossorigin?: string | string | null
+  }[] | null,
+  custom_code?: {
+    css?: string | null,
+    js?: string | null
+  } | null,
+  head_html?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

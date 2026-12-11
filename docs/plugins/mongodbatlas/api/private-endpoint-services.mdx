@@ -1,0 +1,386 @@
+---
+title: "MongoDB Atlas API: Private Endpoint Services"
+sidebarTitle: "Private Endpoint Services"
+description: "MongoDB Atlas API reference for Private Endpoint Services: 10 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPrivateEndpoint
+
+`privateEndpointServices.createPrivateEndpoint`
+
+Create One Private Endpoint for One Provider: creates one private endpoint for the specified cloud service provider
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.privateEndpointServices.createPrivateEndpoint({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	cloudProvider: 'AWS',
+	endpointServiceId: '5f43e7f0a1b2c3d4e5f60718',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloudProvider` | `AWS \| AZURE \| GCP` | Yes | Cloud service provider that manages this private endpoint. |
+| `endpointServiceId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the private endpoint service for which you want to create a private endpoint. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cloudProvider?: AWS | AZURE | GCP
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudProvider` | `string \| null` | No | Cloud service provider that serves the requested endpoint. |
+| `deleteRequested` | `boolean \| null` | No | Flag that indicates whether MongoDB Cloud received a request to remove the specified private endpoint from the private endpoint service. |
+| `errorMessage` | `string \| null` | No | Error message returned when requesting private connection resource. The resource returns `null` if the request succeeded. |
+| `regionName` | `string \| null` | No | Region name of the private endpoint. |
+
+
+
+---
+
+## createPrivateEndpointService
+
+`privateEndpointServices.createPrivateEndpointService`
+
+Create One Private Endpoint Service for One Provider: creates one private endpoint service for the specified cloud service provider
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.privateEndpointServices.createPrivateEndpointService({ groupId: '5f43e7f0a1b2c3d4e5f60718', providerName: 'AWS', region: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `portMappingEnabled` | `boolean` | No | Flag that indicates whether this endpoint service uses PSC port-mapping. This is only applicable for GCP Private Endpoint Services. |
+| `providerName` | `AWS \| AZURE \| GCP` | Yes | Human-readable label that identifies the cloud service provider for which you want to create the private endpoint service. |
+| `region` | `string` | Yes | Cloud provider region in which you want to create the private endpoint service. Regions accepted as values differ for [Amazon Web Services](https://docs.atlas.mongodb.com/reference/amazon-aws/), [Google Cloud Platform](https://docs.atlas.mongodb.com/reference/google-gcp/), and [Microsoft Azure](https://docs.atlas.mongodb.com/reference/microsoft-azure/). |
+| `supportedRemoteRegions` | `string[] \| null` | No | List of regions that the endpoint service supports. Native cross region support is implemented for AWS only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudProvider` | `string \| null` | No | Cloud service provider that serves the requested endpoint service. |
+| `errorMessage` | `string \| null` | No | Error message returned when requesting private connection resource. The resource returns `null` if the request succeeded. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the Private Endpoint Service. |
+| `regionName` | `string \| null` | No | Cloud provider region that manages this Private Endpoint Service. |
+| `status` | `string \| null` | No | State of the Private Endpoint Service connection when MongoDB Cloud received this request. |
+
+
+
+---
+
+## deletePrivateEndpoint
+
+`privateEndpointServices.deletePrivateEndpoint`
+
+Remove One Private Endpoint for One Provider: removes one private endpoint from the specified project and private endpoint service, as managed by the specified cloud service provider
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.privateEndpointServices.deletePrivateEndpoint({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	cloudProvider: 'AWS',
+	endpointId: 'vpce-0123456789abcdef0',
+	endpointServiceId: '5f43e7f0a1b2c3d4e5f60718',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloudProvider` | `AWS \| AZURE \| GCP` | Yes | Cloud service provider that manages this private endpoint. |
+| `endpointId` | `string` | Yes | Unique string that identifies the private endpoint you want to delete. The format of the `endpointId` parameter differs for AWS and Azure. You must URL encode the `endpointId` for Azure private endpoints. |
+| `endpointServiceId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the private endpoint service from which you want to delete a private endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deletePrivateEndpointService
+
+`privateEndpointServices.deletePrivateEndpointService`
+
+Remove One Private Endpoint Service for One Provider: removes one private endpoint service from the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.privateEndpointServices.deletePrivateEndpointService({ groupId: '5f43e7f0a1b2c3d4e5f60718', cloudProvider: 'AWS', endpointServiceId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloudProvider` | `AWS \| AZURE \| GCP` | Yes | Cloud service provider that manages this private endpoint service. |
+| `endpointServiceId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the private endpoint service that you want to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getPrivateEndpoint
+
+`privateEndpointServices.getPrivateEndpoint`
+
+Return One Private Endpoint for One Provider: returns the connection state of the specified private endpoint
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.privateEndpointServices.getPrivateEndpoint({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	cloudProvider: 'AWS',
+	endpointId: 'vpce-0123456789abcdef0',
+	endpointServiceId: '5f43e7f0a1b2c3d4e5f60718',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloudProvider` | `AWS \| AZURE \| GCP` | Yes | Cloud service provider that manages this private endpoint. |
+| `endpointId` | `string` | Yes | Unique string that identifies the private endpoint you want to return. The format of the `endpointId` parameter differs for AWS and Azure. You must URL encode the `endpointId` for Azure private endpoints. |
+| `endpointServiceId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the private endpoint service for which you want to return a private endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudProvider` | `string \| null` | No | Cloud service provider that serves the requested endpoint. |
+| `deleteRequested` | `boolean \| null` | No | Flag that indicates whether MongoDB Cloud received a request to remove the specified private endpoint from the private endpoint service. |
+| `errorMessage` | `string \| null` | No | Error message returned when requesting private connection resource. The resource returns `null` if the request succeeded. |
+| `regionName` | `string \| null` | No | Region name of the private endpoint. |
+
+
+
+---
+
+## getPrivateEndpointService
+
+`privateEndpointServices.getPrivateEndpointService`
+
+Return One Private Endpoint Service for One Provider: returns the name, interfaces, and state of the specified private endpoint service from one project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.privateEndpointServices.getPrivateEndpointService({ groupId: '5f43e7f0a1b2c3d4e5f60718', cloudProvider: 'AWS', endpointServiceId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloudProvider` | `AWS \| AZURE \| GCP` | Yes | Cloud service provider that manages this private endpoint service. |
+| `endpointServiceId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the private endpoint service that you want to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudProvider` | `string \| null` | No | Cloud service provider that serves the requested endpoint service. |
+| `errorMessage` | `string \| null` | No | Error message returned when requesting private connection resource. The resource returns `null` if the request succeeded. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the Private Endpoint Service. |
+| `regionName` | `string \| null` | No | Cloud provider region that manages this Private Endpoint Service. |
+| `status` | `string \| null` | No | State of the Private Endpoint Service connection when MongoDB Cloud received this request. |
+
+
+
+---
+
+## getRegionalEndpointMode
+
+`privateEndpointServices.getRegionalEndpointMode`
+
+Return Regionalized Private Endpoint Status: checks whether each region in the specified cloud service provider can create multiple private endpoints per region
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.privateEndpointServices.getRegionalEndpointMode({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Flag that indicates whether someone enabled the regionalized private endpoint setting for the specified project. - Set this value to `true` to enable regionalized private endpoints. This allows you to create more than one private endpoint in a cloud provider region. You need to enable this setting to connect to multi-region and global MongoDB Cloud sharded clusters. Enabling regionalized private endpoints introduces the following limitations: - Your applications must use the new connection strin |
+
+
+
+---
+
+## listPrivateEndpointService
+
+`privateEndpointServices.listPrivateEndpointService`
+
+Return All Private Endpoint Services for One Provider: returns the name, interfaces, and state of all private endpoint services for the specified cloud service provider
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.privateEndpointServices.listPrivateEndpointService({ groupId: '5f43e7f0a1b2c3d4e5f60718', cloudProvider: 'AWS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloudProvider` | `AWS \| AZURE \| GCP` | Yes | Cloud service provider that manages this private endpoint service. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  errorMessage?: string | null,
+  id?: string | null,
+  regionName?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## toggleRegionalEndpointMode
+
+`privateEndpointServices.toggleRegionalEndpointMode`
+
+Toggle Regionalized Private Endpoint Status: enables or disables the ability to create multiple private endpoints per region in all cloud service providers in one project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.privateEndpointServices.toggleRegionalEndpointMode({ groupId: '5f43e7f0a1b2c3d4e5f60718', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `enabled` | `boolean` | Yes | Flag that indicates whether someone enabled the regionalized private endpoint setting for the specified project. - Set this value to `true` to enable regionalized private endpoints. This allows you to create more than one private endpoint in a cloud provider region. You need to enable this setting to connect to multi-region and global MongoDB Cloud sharded clusters. Enabling regionalized private endpoints introduces the following limitations: - Your applications must use the new connection strin |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Flag that indicates whether someone enabled the regionalized private endpoint setting for the specified project. - Set this value to `true` to enable regionalized private endpoints. This allows you to create more than one private endpoint in a cloud provider region. You need to enable this setting to connect to multi-region and global MongoDB Cloud sharded clusters. Enabling regionalized private endpoints introduces the following limitations: - Your applications must use the new connection strin |
+
+
+
+---
+
+## updatePrivateEndpointService
+
+`privateEndpointServices.updatePrivateEndpointService`
+
+Update One Private Endpoint Service for One Provider: updates the specified private endpoint service for the project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.privateEndpointServices.updatePrivateEndpointService({ groupId: '5f43e7f0a1b2c3d4e5f60718', endpointServiceId: '5f43e7f0a1b2c3d4e5f60718', cloudProvider: 'AWS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `endpointServiceId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the private endpoint service that you want to update. |
+| `cloudProvider` | `AWS` | Yes | Human-readable label that identifies the cloud service provider for the private endpoint service which you want to update. |
+| `supportedRemoteRegions` | `string[] \| null` | No | List of regions that the endpoint service supports. Native cross region support is implemented for AWS only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudProvider` | `string \| null` | No | Cloud service provider that serves the requested endpoint service. |
+| `errorMessage` | `string \| null` | No | Error message returned when requesting private connection resource. The resource returns `null` if the request succeeded. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the Private Endpoint Service. |
+| `regionName` | `string \| null` | No | Cloud provider region that manages this Private Endpoint Service. |
+| `status` | `string \| null` | No | State of the Private Endpoint Service connection when MongoDB Cloud received this request. |
+
+
+
+---
+

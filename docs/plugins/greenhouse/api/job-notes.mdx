@@ -1,0 +1,207 @@
+---
+title: "Greenhouse API: Job Notes"
+sidebarTitle: "Job Notes"
+description: "Greenhouse API reference for Job Notes: 4 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobNotes.create`
+
+Creates a note on a job, authored by `user_id`, and returns it. Requires harvest:job_notes:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.jobNotes.create({
+	job_id: 1,
+	user_id: 1,
+	body: 'Technical interview scheduled for next week.',
+	visibility: 'admin_only_visible',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number` | Yes | Id of the job the note is attached to. From `GET /v3/jobs`. |
+| `user_id` | `number` | Yes | Id of the user recorded as the note's author. From `GET /v3/users`. |
+| `body` | `string` | Yes | — |
+| `visibility` | `admin_only_visible \| privately_visible` | Yes | Who can read the note. Only users who can view and create private job notes can read a `privately_visible` note. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `job_id` | `number \| null` | No | Id of the job this note is attached to. Job notes are always anchored to a single job and are not shared across jobs. |
+| `user_id` | `number \| null` | No | Id of the Greenhouse user who authored the note. |
+| `body` | `string \| null \| null` | No | Free-text body of the note. Newline characters are stored verbatim and rendered as line breaks in the Greenhouse UI. |
+| `visibility` | `string \| null \| null` | No | Who can see this note. `admin_only_visible` is restricted to users with Job Admin or higher access on the job; `privately_visible` is further restricted to users with the "view and create private job notes" permission on the job. |
+
+
+
+---
+
+## delete
+
+`jobNotes.delete`
+
+Deletes a job note. It cannot be undone. The user must be a Site Admin or the note's author. For a private note, the user also needs private job notes access. Requires harvest:job_notes:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.jobNotes.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`jobNotes.list`
+
+Lists notes attached to jobs. For candidate notes, use `GET /v3/notes`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:job_notes:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.jobNotes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `job_ids` | `number[]` | No | Return only notes attached to these job (hiring plan) ids. |
+| `user_ids` | `number[]` | No | Return only notes authored by these Greenhouse user ids. |
+| `fields` | `(body \| created_at \| id \| job_id \| updated_at \| user_id \| visibility)[]` | No | Comma separated list of fields to return |
+| `visibility` | `admin_only_visible \| privately_visible` | No | Filter by note visibility. `admin_only_visible` returns notes visible to Job Admins on the job; `privately_visible` returns notes restricted to users with the "view and create private job notes" permission. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  job_id?: number | null,
+  user_id?: number | null,
+  body?: string | null | null,
+  visibility?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jobNotes.update`
+
+Updates the `body` or `visibility` of a job note. Omitted fields stay unchanged. The user must be a Site Admin or the note's author. For a private note, the user also needs private job notes access. Requires harvest:job_notes:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.jobNotes.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `string` | No | — |
+| `visibility` | `admin_only_visible \| privately_visible` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `job_id` | `number \| null` | No | Id of the job this note is attached to. Job notes are always anchored to a single job and are not shared across jobs. |
+| `user_id` | `number \| null` | No | Id of the Greenhouse user who authored the note. |
+| `body` | `string \| null \| null` | No | Free-text body of the note. Newline characters are stored verbatim and rendered as line breaks in the Greenhouse UI. |
+| `visibility` | `string \| null \| null` | No | Who can see this note. `admin_only_visible` is restricted to users with Job Admin or higher access on the job; `privately_visible` is further restricted to users with the "view and create private job notes" permission on the job. |
+
+
+
+---
+

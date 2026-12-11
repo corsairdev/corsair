@@ -1,0 +1,626 @@
+---
+title: "Cal.com API: Contacts"
+sidebarTitle: "Contacts"
+description: "Cal.com API reference for Contacts: 12 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTag
+
+`contacts.addTag`
+
+Add a tag to a contact. Puts one of the authenticated user's own tags on one of their contacts. The contact keeps every other tag, and a tag it already carries is left as it is. A team tag, another user's tag or an unknown id is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.contacts.addTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The contact's `id` from `GET /v2/contacts`. |
+| `tagId` | `string` | Yes | The id of one of the user's own tags, from `GET /v2/contacts/tags`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contactId?: string | null,
+  tagId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Add a personal contact. Adds a personal contact to the authenticated user's Contacts page by email, with an optional name. The email is checked for its format and mail server first, and a user holds at most 5,000 contacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.contacts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address to add. It is checked for its format and mail server, and stored lowercased. |
+| `name` | `string` | No | The contact's name. Leave out when there is none. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTag
+
+`contacts.createTag`
+
+Create a contact tag. The tag is personal, never a team's, and it is also offered for the user's own links. It does not put the tag on any contact. A name the user already has is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.contacts.createTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The tag's name. |
+| `color` | `string` | No | A hex color. Leave out for the default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Remove a personal contact. Removes one of the authenticated user's personal contacts, with its tags. It cannot be undone: adding the email again makes a new contact, without the old one's tags. A contact the user does not have is not found.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.contacts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The contact's `id` from `GET /v2/contacts`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dismissSuggestion
+
+`contacts.dismissSuggestion`
+
+Dismiss a suggested contact. Stops suggesting an email to the authenticated user, for good. Dismissing an email that was already dismissed, or that isn't suggested, changes nothing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.contacts.dismissSuggestion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The suggestion's email from `GET /v2/contacts/suggestions`. It is matched without regard to case or surrounding spaces. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNote
+
+`contacts.getNote`
+
+Get a personal contact's note. Returns the authenticated user's private note on one of their personal contacts, as the contact drawer on the Contacts page shows it, or null when there is none. A contact the user does not have is not found.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.contacts.getNote({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The contact's `id` from `GET /v2/contacts`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  note?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List personal contacts. Returns the authenticated user's personal contacts from their Contacts page, ordered by stored name (nulls last), email and id, with limit/cursor pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Part of a contact's name or email, to narrow the list. |
+| `contactIds` | `string[]` | No | Contact ids from an earlier `GET /v2/contacts`, to list only those contacts. Separate ids with commas, or repeat the parameter once per id. |
+| `tagIds` | `string[]` | No | Tag ids from `GET /v2/contacts/tags`, to list only contacts carrying at least one of them. Separate ids with commas, or repeat the parameter once per id. |
+| `limit` | `number` | No | Maximum number of contacts to return. |
+| `cursor` | `string` | No | Opaque cursor from pagination.nextCursor. Omit for the first page; keep the same search, contactIds and tagIds on subsequent pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | The contacts on this page, discriminated by `type`. Only a contact on Cal has a username, booking URL and group booking eligibility. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    type?: calUser | string | null,
+    id?: string | null,
+    name?: string | null | null,
+    email?: string | null,
+    tags?: (
+      {
+        id?: string | null,
+        name?: string | null
+      } | null
+    )[] | null,
+    username?: string | null | null,
+    bookingUrl?: string | null | null,
+    groupBooking?: eligible | outsideOrganization | unavailable | string | null
+  } | {
+    type?: nonCalUser | string | null,
+    id?: string | null,
+    name?: string | null | null,
+    email?: string | null,
+    tags?: (
+      {
+        id?: string | null,
+        name?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMeetings
+
+`contacts.listMeetings`
+
+Get a personal contact's meeting history.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.contacts.listMeetings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The contact's `id` from `GET /v2/contacts`. |
+| `status` | `upcoming \| past` | Yes | Which meetings to list: `upcoming` soonest first, or `past` newest first, from `summary.coveredSince` onwards. |
+| `cursor` | `string` | No | Opaque cursor from pagination.nextCursor. Omit for the first page; keep the same status on subsequent pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contactId?: string | null,
+  summary?: {
+    meetingCount?: number | null,
+    lastMetAt?: string | null | null,
+    usualGapDays?: number | null | null,
+    coveredSince?: string | null
+  } | null,
+  meetings?: (
+    {
+      bookingUid?: string | null,
+      title?: string | null,
+      startTime?: string | null,
+      endTime?: string | null,
+      state?: upcoming | met | cancelled | noShow | string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuggestions
+
+`contacts.listSuggestions`
+
+List suggested contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.contacts.listSuggestions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of suggestions to return. |
+| `cursor` | `string` | No | Opaque cursor from pagination.nextCursor. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    email?: string | null,
+    name?: string | null,
+    meetingCount?: number | null,
+    lastMetAt?: string | null,
+    fromDiscover?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`contacts.listTags`
+
+List contact tags. Returns the authenticated user's own tags, the ones they can put on their contacts, ordered by name and id, with limit/cursor pagination. Each tag has how many of the user's contacts carry it.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.contacts.listTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of tags to return. |
+| `cursor` | `string` | No | The pagination.nextCursor value from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    contactCount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTag
+
+`contacts.removeTag`
+
+Remove a tag from a contact. Takes one tag off one of the authenticated user's contacts. The contact keeps every other tag, and a tag it does not carry changes nothing. The tag itself is not deleted. A contact the user does not have is not found.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.contacts.removeTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The contact's `id` from `GET /v2/contacts`. |
+| `tagId` | `string` | Yes | The tag's `id` from the contact's `tags`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contactId?: string | null,
+  tagId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a personal contact. Updates one of the authenticated user's personal contacts, changing only the fields given in the body; a body with no fields changes nothing and returns the contact as it is.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.contacts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The contact's `id` from `GET /v2/contacts`. |
+| `name` | `string` | No | The contact's new name. A contact on Cal (`type: calUser`) can't have its name changed. |
+| `note` | `string \| null` | No | The user's private note on the contact, which replaces the stored note. To add to it, read it with `GET /v2/contacts/{id}/note` and send the whole new note. An empty string or null clears it. It is trimmed, and scripts and event handlers are removed, as on the Contacts page. Any contact can have a note, including one on Cal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

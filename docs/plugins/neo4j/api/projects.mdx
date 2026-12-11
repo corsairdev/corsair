@@ -1,0 +1,5349 @@
+---
+title: "Neo4j API: Projects"
+sidebarTitle: "Projects"
+description: "Neo4j API reference for Projects: 89 `neo4j.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Neo4j API reference](/plugins/neo4j/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## agents.create
+
+`projects.agents.create`
+
+Create an agent. Creates a new agent for the specified project. (v2beta1) Needs approval: Can make the agent public (`is_private: false`), with a REST endpoint and MCP server that query the database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.agents.create({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	name: 'Supply chain assistant',
+	description: 'Answers questions about suppliers, parts and plants.',
+	dbid: '2f49c2b3',
+	is_private: true,
+	tools: [{
+		type: 'cypherTemplate',
+		name: 'Supply chain assistant',
+		description: 'Answers questions about suppliers, parts and plants.',
+		config: { template: 'cypher_template' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `dbid` | `string` | Yes | The ID of the Aura database instance the agent is connected to |
+| `description` | `string` | Yes | A description of the agent |
+| `is_graph_engine` | `boolean` | No | Whether the agent is backed by a graph engine instance rather than an Aura database instance |
+| `is_mcp_enabled` | `boolean` | No | Whether MCP is enabled for the agent. Only a public agent (`is_private: false`) can have MCP enabled. |
+| `is_private` | `boolean` | Yes | Whether the agent is private |
+| `name` | `string` | Yes | The name of the agent |
+| `system_prompt` | `string` | No | An optional system prompt for the agent |
+| `tools` | `object[]` | Yes | The tools configured for the agent. Each tool includes type-specific configuration. |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    config: {
+      parameters?: {
+        data_type: string | number | boolean | integer,
+        default?: any,
+        description: string,
+        is_list?: boolean,
+        is_optional?: boolean,
+        name: string
+      }[],
+      template: string
+    },
+    description: string,
+    enabled?: boolean,
+    name: string,
+    type: cypherTemplate
+  } | {
+    config: {
+      dimensions?: number,
+      index: string,
+      model: string,
+      post_processing_cypher?: string,
+      provider: openai | vertexai,
+      top_k: number
+    },
+    description: string,
+    enabled?: boolean,
+    name: string,
+    type: similaritySearch
+  } | {
+    config?: Record<string, any>,
+    description: string,
+    enabled?: boolean,
+    name: string,
+    type: text2cypher
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availability` | `object \| null` | No | Whether the agent can currently be invoked, with a human-readable explanation. |
+| `created_by` | `string \| null` | No | The user who created the agent |
+| `dbid` | `string \| null` | No | The ID of the database instance |
+| `description` | `string \| null` | No | A description of the agent |
+| `id` | `string \| null` | No | The unique identifier of the agent |
+| `is_graph_engine` | `boolean \| null` | No | Whether the agent is backed by a graph engine instance rather than an Aura database instance. Defaults to false (an Aura database instance). |
+| `is_mcp_enabled` | `boolean \| null` | No | Whether MCP is enabled for the agent. Only a public agent (`is_private: false`) can have MCP enabled. |
+| `is_private` | `boolean \| null` | No | Whether the agent is private |
+| `name` | `string \| null` | No | The name of the agent |
+| `organization_id` | `string \| null` | No | The organization ID the agent belongs to |
+| `project_id` | `string \| null` | No | The project ID the agent belongs to |
+| `system_prompt` | `string \| null` | No | The system prompt for the agent |
+| `tools` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="availability full type">
+
+```text
+{
+  reason?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    config?: {
+      parameters?: {
+        data_type?: string | null,
+        default?: any | null,
+        description?: string | null,
+        is_list?: boolean | null,
+        is_optional?: boolean | null,
+        name?: string | null
+      }[] | null,
+      template?: string | null
+    } | null,
+    description?: string | null,
+    enabled?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    config?: {
+      dimensions?: number | null,
+      index?: string | null,
+      model?: string | null,
+      post_processing_cypher?: string | null,
+      provider?: string | null,
+      top_k?: number | null
+    } | null,
+    description?: string | null,
+    enabled?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    config?: {
+    } | null,
+    description?: string | null,
+    enabled?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.delete
+
+`projects.agents.delete`
+
+Delete an agent. Deletes an agent by its ID. (v2beta1)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.agents.delete({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', agent_id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `agent_id` | `string` | Yes | The ID of the Agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Neo4j accepted the call; it answered with no body. |
+
+
+
+---
+
+## agents.evaluationDatasets.create
+
+`projects.agents.evaluationDatasets.create`
+
+Creates a ground-truth evaluation dataset containing between 1 and 50 questions. The service assigns each question a stable question identifier. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.agents.evaluationDatasets.create({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	dataset_name: 'Supply chain questions',
+	questions: [{ query_number: 1, query_text: 'Which suppliers ship parts to the Berlin plant?', expected_answer: 'Acme Metals and Nordic Bearings ship parts to the Berlin plant.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `dataset_name` | `string` | Yes | The name of the dataset. |
+| `description` | `string` | No | A description of the dataset. |
+| `questions` | `object[]` | Yes | — |
+| `version_label` | `string` | No | The free-text label stored on the initial version. Must be unique within the dataset; when omitted the service assigns the next vN label. |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  expected_answer: string,
+  expected_tool_calls?: {
+    tool_input?: Record<string, any>,
+    tool_name: string,
+    tool_output?: any,
+    tool_type: string
+  }[],
+  query_number: number,
+  query_text: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  resource?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.evaluationDatasets.delete
+
+`projects.agents.evaluationDatasets.delete`
+
+Deletes an evaluation dataset, its questions, and its terminal runs. A dataset with a queued or running evaluation cannot be deleted. (v2beta1)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.agents.evaluationDatasets.delete({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', evaluation_dataset_id: '6c1f2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `evaluation_dataset_id` | `string` | Yes | The ID of the Evaluation Dataset. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## agents.evaluationDatasets.get
+
+`projects.agents.evaluationDatasets.get`
+
+Get an evaluation dataset. Returns an evaluation dataset and all of its questions. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.agents.evaluationDatasets.get({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', evaluation_dataset_id: '6c1f2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `evaluation_dataset_id` | `string` | Yes | The ID of the Evaluation Dataset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An evaluation dataset and its questions. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  added_question_count?: number | null,
+  changed_question_count?: number | null,
+  created_at?: string | null,
+  current_version_id?: string | null,
+  current_version_label?: string | null,
+  dataset_name?: string | null,
+  deleted_question_count?: number | null,
+  description?: string | null,
+  id?: string | null,
+  questions?: {
+    expected_answer?: string | null,
+    expected_tool_calls?: {
+      tool_input?: {
+      } | null,
+      tool_name?: string | null,
+      tool_output?: any | null,
+      tool_type?: string | null
+    }[] | null,
+    query_number?: number | null,
+    query_text?: string | null,
+    question_id?: string | null
+  }[] | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.evaluationDatasets.getVersion
+
+`projects.agents.evaluationDatasets.getVersion`
+
+Returns the selected version’s complete question set with the dataset’s current shared metadata. The id field identifies the selected version; dataset_id identifies its parent dataset. created_at is the selected version’s creation time; dataset_created_at and dataset_updated_at describe the parent dataset. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.agents.evaluationDatasets.getVersion({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	evaluation_dataset_id: '6c1f2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
+	evaluation_dataset_version_id: '0b9e8d7c-6f5a-4b3c-9d2e-1f0a9b8c7d6e',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `evaluation_dataset_id` | `string` | Yes | The ID of the Evaluation Dataset. |
+| `evaluation_dataset_version_id` | `string` | Yes | The ID of the Evaluation Dataset Version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A single evaluation dataset version with its questions and parent dataset metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  added_question_count?: number | null,
+  changed_question_count?: number | null,
+  created_at?: string | null,
+  current_version_id?: string | null,
+  current_version_label?: string | null,
+  dataset_created_at?: string | null,
+  dataset_id?: string | null,
+  dataset_name?: string | null,
+  dataset_updated_at?: string | null,
+  deleted_question_count?: number | null,
+  description?: string | null,
+  id?: string | null,
+  label?: string | null,
+  questions?: {
+    expected_answer?: string | null,
+    expected_tool_calls?: {
+      tool_input?: {
+      } | null,
+      tool_name?: string | null,
+      tool_output?: any | null,
+      tool_type?: string | null
+    }[] | null,
+    query_number?: number | null,
+    query_text?: string | null,
+    question_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.evaluationDatasets.list
+
+`projects.agents.evaluationDatasets.list`
+
+Returns a cursor-paginated page of evaluation datasets in the specified project, newest first by default. Question counts include only the current dataset version. Follow links.next until it is absent, retaining the same sort order. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.agents.evaluationDatasets.list({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_by` | `created_at` | No | Sort field. Only created_at is supported and is the default; id breaks ties. |
+| `sort_order` | `asc \| desc` | No | Sort direction. Defaults to desc (newest first). |
+| `page_limit` | `string` | No | The number of datasets per page. Defaults to 20; minimum 1, maximum 100. |
+| `page_token` | `string` | No | Opaque cursor from links.next. Omit for the first page; maximum 2048 characters. |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  current_version_id?: string | null,
+  current_version_label?: string | null,
+  dataset_name?: string | null,
+  description?: string | null,
+  id?: string | null,
+  question_count?: number | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.evaluationDatasets.listVersions
+
+`projects.agents.evaluationDatasets.listVersions`
+
+Returns immutable question-set versions, newest first. This list is not paginated: versions are scoped to a single dataset, the history stays short in practice, and the console version switcher renders the complete list. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.agents.evaluationDatasets.listVersions({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', evaluation_dataset_id: '6c1f2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `evaluation_dataset_id` | `string` | Yes | The ID of the Evaluation Dataset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  added_question_count?: number | null,
+  changed_question_count?: number | null,
+  created_at?: string | null,
+  deleted_question_count?: number | null,
+  id?: string | null,
+  label?: string | null,
+  question_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.evaluationDatasets.update
+
+`projects.agents.evaluationDatasets.update`
+
+Updates an evaluation dataset's name, description, or complete question set. Existing runs remain pinned to the dataset version they started with. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.agents.evaluationDatasets.update({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	evaluation_dataset_id: '6c1f2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
+	dataset_name: 'Supply chain questions',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `evaluation_dataset_id` | `string` | Yes | The ID of the Evaluation Dataset. |
+| `dataset_name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `questions` | `object[]` | No | — |
+| `version_label` | `string` | No | The free-text label stored on the new version. Requires questions. Must be unique within the dataset; when omitted the service assigns the next vN label. |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  expected_answer: string,
+  expected_tool_calls?: {
+    tool_input?: Record<string, any>,
+    tool_name: string,
+    tool_output?: any,
+    tool_type: string
+  }[],
+  query_number: number,
+  query_text: string,
+  question_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An evaluation dataset and its questions. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  added_question_count?: number | null,
+  changed_question_count?: number | null,
+  created_at?: string | null,
+  current_version_id?: string | null,
+  current_version_label?: string | null,
+  dataset_name?: string | null,
+  deleted_question_count?: number | null,
+  description?: string | null,
+  id?: string | null,
+  questions?: {
+    expected_answer?: string | null,
+    expected_tool_calls?: {
+      tool_input?: {
+      } | null,
+      tool_name?: string | null,
+      tool_output?: any | null,
+      tool_type?: string | null
+    }[] | null,
+    query_number?: number | null,
+    query_text?: string | null,
+    question_id?: string | null
+  }[] | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.evaluationRuns.cancel
+
+`projects.agents.evaluationRuns.cancel`
+
+Cancels a queued or running evaluation. The run becomes cancelled before the response, while any in-flight question work settles cooperatively. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.agents.evaluationRuns.cancel({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', evaluation_run_id: 'a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `evaluation_run_id` | `string` | Yes | The ID of the Evaluation Run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.evaluationRuns.delete
+
+`projects.agents.evaluationRuns.delete`
+
+Deletes a terminal evaluation run and its question and metric results. A queued or running evaluation cannot be deleted. (v2beta1)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.agents.evaluationRuns.delete({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', evaluation_run_id: 'a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `evaluation_run_id` | `string` | Yes | The ID of the Evaluation Run. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## agents.evaluationRuns.get
+
+`projects.agents.evaluationRuns.get`
+
+Returns an evaluation run's status, progress, aggregate scores, and one result entry per dataset question. Poll this job resource while the run executes. Unavailable scores, latency, and timestamps are omitted; recorded zero values are included. Arrays are never null. A failed run carries error_detail inside data; question and metric failures carry their own error fields. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.agents.evaluationRuns.get({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', evaluation_run_id: 'a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `evaluation_run_id` | `string` | Yes | The ID of the Evaluation Run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agent_id?: string | null,
+  agent_version_id?: string | null,
+  avg_accuracy?: number | null,
+  avg_groundedness?: number | null,
+  avg_latency_ms?: number | null,
+  avg_relevance?: number | null,
+  avg_tool_trajectory?: number | null,
+  created_at?: string | null,
+  dataset_id?: string | null,
+  dataset_version_id?: string | null,
+  dataset_version_label?: string | null,
+  error_category?: string | null,
+  error_detail?: string | null,
+  expires_at?: string | null,
+  finished_at?: string | null,
+  id?: string | null,
+  metrics?: string[] | null,
+  progress?: {
+    failed?: number | null,
+    success?: number | null,
+    total?: number | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  questions?: {
+    agent_response?: {
+      content?: {
+        id?: string | null,
+        input?: {
+        } | null,
+        name?: string | null,
+        output?: {
+        } | null,
+        text?: string | null,
+        thinking?: string | null,
+        tool_use_id?: string | null,
+        type?: string | null
+      }[] | null,
+      end_reason?: string | null,
+      error?: {
+        message?: string | null,
+        status_code?: number | null,
+        type?: string | null
+      } | null,
+      id?: string | null,
+      role?: string | null,
+      status?: string | null,
+      type?: string | null,
+      usage?: {
+        request_tokens?: number | null,
+        response_tokens?: number | null,
+        total_tokens?: number | null
+      } | null
+    } | null,
+    error?: string | null,
+    error_category?: string | null,
+    expected_answer?: string | null,
+    expected_tool_calls?: {
+      tool_input?: {
+      } | null,
+      tool_name?: string | null,
+      tool_output?: any | null,
+      tool_type?: string | null
+    }[] | null,
+    latency_ms?: number | null,
+    metrics?: {
+      error?: string | null,
+      name?: string | null,
+      reason?: string | null,
+      value?: number | null
+    }[] | null,
+    query_number?: number | null,
+    query_text?: string | null,
+    question_id?: string | null,
+    reached_agent?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.evaluationRuns.list
+
+`projects.agents.evaluationRuns.list`
+
+Returns a cursor-paginated page of evaluation runs in the specified project, newest first by default. Each run includes progress and aggregate scores but not per-question results. Unavailable scores and timestamps are omitted; recorded zero values are included. Follow links.next until it is absent, retaining the same agent filter and sort order. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.agents.evaluationRuns.list({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | No | Only return runs for this agent. |
+| `sort_by` | `created_at` | No | Sort field. Only created_at is supported and is the default; id breaks ties. |
+| `sort_order` | `asc \| desc` | No | Sort direction. Defaults to desc (newest first). |
+| `page_limit` | `string` | No | The number of runs per page. Defaults to 20; minimum 1, maximum 100. |
+| `page_token` | `string` | No | Opaque cursor from links.next. Omit for the first page; maximum 2048 characters. |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agent_id?: string | null,
+  agent_version_id?: string | null,
+  avg_accuracy?: number | null,
+  avg_groundedness?: number | null,
+  avg_latency_ms?: number | null,
+  avg_relevance?: number | null,
+  avg_tool_trajectory?: number | null,
+  created_at?: string | null,
+  dataset_id?: string | null,
+  dataset_version_id?: string | null,
+  dataset_version_label?: string | null,
+  error_category?: string | null,
+  error_detail?: string | null,
+  expires_at?: string | null,
+  finished_at?: string | null,
+  id?: string | null,
+  metrics?: string[] | null,
+  progress?: {
+    failed?: number | null,
+    success?: number | null,
+    total?: number | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.evaluationRuns.start
+
+`projects.agents.evaluationRuns.start`
+
+Starts an asynchronous evaluation of an agent against a stored dataset. The run is a job resource representing one execution and its results: poll links.resource for progress and results rather than a separate operation endpoint. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.agents.evaluationRuns.start({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	agent_id: '8ae486b4-7f05-5b72-a500-e2b56c4dda3d',
+	dataset_id: '47d75083-a418-5a72-a969-94891e39f38b',
+	metrics: ['accuracy'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `agent_id` | `string` | Yes | The agent to evaluate. |
+| `dataset_id` | `string` | Yes | The dataset to evaluate the agent against. |
+| `metrics` | `(accuracy \| tool_trajectory \| groundedness \| relevance)[]` | Yes | The metrics to calculate. Latency is always recorded and is not selected here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  resource?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.get
+
+`projects.agents.get`
+
+Get an agent. Returns the details of a specific agent. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.agents.get({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', agent_id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `agent_id` | `string` | Yes | The ID of the Agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availability` | `object \| null` | No | Whether the agent can currently be invoked, with a human-readable explanation. |
+| `created_by` | `string \| null` | No | The user who created the agent |
+| `dbid` | `string \| null` | No | The ID of the database instance |
+| `description` | `string \| null` | No | A description of the agent |
+| `id` | `string \| null` | No | The unique identifier of the agent |
+| `is_graph_engine` | `boolean \| null` | No | Whether the agent is backed by a graph engine instance rather than an Aura database instance. Defaults to false (an Aura database instance). |
+| `is_mcp_enabled` | `boolean \| null` | No | Whether MCP is enabled for the agent. Only a public agent (`is_private: false`) can have MCP enabled. |
+| `is_private` | `boolean \| null` | No | Whether the agent is private |
+| `name` | `string \| null` | No | The name of the agent |
+| `organization_id` | `string \| null` | No | The organization ID the agent belongs to |
+| `project_id` | `string \| null` | No | The project ID the agent belongs to |
+| `system_prompt` | `string \| null` | No | The system prompt for the agent |
+| `tools` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="availability full type">
+
+```text
+{
+  reason?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    config?: {
+      parameters?: {
+        data_type?: string | null,
+        default?: any | null,
+        description?: string | null,
+        is_list?: boolean | null,
+        is_optional?: boolean | null,
+        name?: string | null
+      }[] | null,
+      template?: string | null
+    } | null,
+    description?: string | null,
+    enabled?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    config?: {
+      dimensions?: number | null,
+      index?: string | null,
+      model?: string | null,
+      post_processing_cypher?: string | null,
+      provider?: string | null,
+      top_k?: number | null
+    } | null,
+    description?: string | null,
+    enabled?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    config?: {
+    } | null,
+    description?: string | null,
+    enabled?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.invoke
+
+`projects.agents.invoke`
+
+Invoke an agent with the given input and wait for its answer (Neo4j allows up to 3 minutes; each invocation uses the organization's token quota, and a spent quota answers 429, which is not retried). Assistant messages in the input may carry a `thought_signature` from a previous invocation: send it back unchanged so the model can resume its reasoning. The answer carries `invocationId` (the `X-Agent-Invocation-Id` header), which Neo4j support asks for. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.agents.invoke({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	agent_id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+	input: 'Which suppliers ship parts to the Berlin plant?',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `agent_id` | `string` | Yes | The ID of the Agent. |
+| `input` | `string \| object[]` | Yes | The agent input. Either a string (interpreted as a single user message) or an array of messages. Each message object must include `role` and `content`. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | {
+  content: string,
+  role: string,
+  thought_signature?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | Content blocks in the response message (for `message` responses). |
+| `end_reason` | `string \| null` | No | The reason the response ended. For successful invocations this is `FINAL_ANSWER_PROVIDED`. |
+| `error` | `object \| null` | No | Error details returned when an invocation fails. |
+| `role` | `string \| null` | No | The role of the responder (for `message` responses, always `assistant`). |
+| `status` | `string \| null` | No | The status of the invocation. For successful invocations this is `SUCCESS`. |
+| `type` | `string \| null` | No | The response type |
+| `usage` | `object \| null` | No | Token usage for an agent invocation. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  input?: {
+  } | null,
+  name?: string | null,
+  output?: {
+  } | null,
+  text?: string | null,
+  thinking?: string | null,
+  thought_signature?: string | null,
+  tool_use_id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  message?: string | null,
+  status_code?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  request_tokens?: number | null,
+  response_tokens?: number | null,
+  total_tokens?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.list
+
+`projects.agents.list`
+
+List agents. Returns a list of agents for the specified project. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.agents.list({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  availability?: {
+    reason?: string | null,
+    status?: string | null
+  } | null,
+  dbid?: string | null,
+  description?: string | null,
+  endpoint_link?: string | null,
+  id?: string | null,
+  is_graph_engine?: boolean | null,
+  is_mcp_enabled?: boolean | null,
+  is_private?: boolean | null,
+  mcp_endpoint_link?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  project_id?: string | null,
+  tools?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## agents.replace
+
+`projects.agents.replace`
+
+Update an agent. Updates an existing agent. (v2beta1) Needs approval: Can make the agent public (`is_private: false`), with a REST endpoint and MCP server that query the database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.agents.replace({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	agent_id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+	name: 'Supply chain assistant',
+	description: 'Answers questions about suppliers, parts and plants.',
+	dbid: '2f49c2b3',
+	is_private: true,
+	tools: [{
+		type: 'cypherTemplate',
+		name: 'Supply chain assistant',
+		description: 'Answers questions about suppliers, parts and plants.',
+		config: { template: 'cypher_template' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `agent_id` | `string` | Yes | The ID of the Agent. |
+| `dbid` | `string` | Yes | The ID of the Aura database instance the agent is connected to |
+| `description` | `string` | Yes | A description of the agent |
+| `is_graph_engine` | `boolean` | No | Whether the agent is backed by a graph engine instance rather than an Aura database instance |
+| `is_mcp_enabled` | `boolean` | No | Whether MCP is enabled for the agent. Only a public agent (`is_private: false`) can have MCP enabled. |
+| `is_private` | `boolean` | Yes | Whether the agent is private |
+| `name` | `string` | Yes | The name of the agent |
+| `system_prompt` | `string` | No | An optional system prompt for the agent |
+| `tools` | `object[]` | Yes | The tools configured for the agent. Each tool includes type-specific configuration. |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    config: {
+      parameters?: {
+        data_type: string | number | boolean | integer,
+        default?: any,
+        description: string,
+        is_list?: boolean,
+        is_optional?: boolean,
+        name: string
+      }[],
+      template: string
+    },
+    description: string,
+    enabled?: boolean,
+    name: string,
+    type: cypherTemplate
+  } | {
+    config: {
+      dimensions?: number,
+      index: string,
+      model: string,
+      post_processing_cypher?: string,
+      provider: openai | vertexai,
+      top_k: number
+    },
+    description: string,
+    enabled?: boolean,
+    name: string,
+    type: similaritySearch
+  } | {
+    config?: Record<string, any>,
+    description: string,
+    enabled?: boolean,
+    name: string,
+    type: text2cypher
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availability` | `object \| null` | No | Whether the agent can currently be invoked, with a human-readable explanation. |
+| `created_by` | `string \| null` | No | The user who created the agent |
+| `dbid` | `string \| null` | No | The ID of the database instance |
+| `description` | `string \| null` | No | A description of the agent |
+| `id` | `string \| null` | No | The unique identifier of the agent |
+| `is_graph_engine` | `boolean \| null` | No | Whether the agent is backed by a graph engine instance rather than an Aura database instance. Defaults to false (an Aura database instance). |
+| `is_mcp_enabled` | `boolean \| null` | No | Whether MCP is enabled for the agent. Only a public agent (`is_private: false`) can have MCP enabled. |
+| `is_private` | `boolean \| null` | No | Whether the agent is private |
+| `name` | `string \| null` | No | The name of the agent |
+| `organization_id` | `string \| null` | No | The organization ID the agent belongs to |
+| `project_id` | `string \| null` | No | The project ID the agent belongs to |
+| `system_prompt` | `string \| null` | No | The system prompt for the agent |
+| `tools` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="availability full type">
+
+```text
+{
+  reason?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    config?: {
+      parameters?: {
+        data_type?: string | null,
+        default?: any | null,
+        description?: string | null,
+        is_list?: boolean | null,
+        is_optional?: boolean | null,
+        name?: string | null
+      }[] | null,
+      template?: string | null
+    } | null,
+    description?: string | null,
+    enabled?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    config?: {
+      dimensions?: number | null,
+      index?: string | null,
+      model?: string | null,
+      post_processing_cypher?: string | null,
+      provider?: string | null,
+      top_k?: number | null
+    } | null,
+    description?: string | null,
+    enabled?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    config?: {
+    } | null,
+    description?: string | null,
+    enabled?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.update
+
+`projects.agents.update`
+
+Partially updates an agent. When `tools` is provided it fully replaces the existing tool list. (v2beta1) Needs approval: Can make the agent public (`is_private: false`), with a REST endpoint and MCP server that query the database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.agents.update({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	agent_id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+	dbid: '2f49c2b3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `agent_id` | `string` | Yes | The ID of the Agent. |
+| `dbid` | `string` | No | The ID of the Aura database instance the agent is connected to |
+| `description` | `string` | No | A description of the agent |
+| `is_graph_engine` | `boolean` | No | Whether the agent is backed by a graph engine instance rather than an Aura database instance |
+| `is_mcp_enabled` | `boolean` | No | Whether MCP is enabled for the agent. Only a public agent (`is_private: false`) can have MCP enabled. |
+| `is_private` | `boolean` | No | Whether the agent is private |
+| `name` | `string` | No | The name of the agent |
+| `system_prompt` | `string` | No | An optional system prompt for the agent |
+| `tools` | `object[]` | No | When present, replaces the agent's tools. Each tool includes type-specific configuration. |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    config: {
+      parameters?: {
+        data_type: string | number | boolean | integer,
+        default?: any,
+        description: string,
+        is_list?: boolean,
+        is_optional?: boolean,
+        name: string
+      }[],
+      template: string
+    },
+    description: string,
+    enabled?: boolean,
+    name: string,
+    type: cypherTemplate
+  } | {
+    config: {
+      dimensions?: number,
+      index: string,
+      model: string,
+      post_processing_cypher?: string,
+      provider: openai | vertexai,
+      top_k: number
+    },
+    description: string,
+    enabled?: boolean,
+    name: string,
+    type: similaritySearch
+  } | {
+    config?: Record<string, any>,
+    description: string,
+    enabled?: boolean,
+    name: string,
+    type: text2cypher
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availability` | `object \| null` | No | Whether the agent can currently be invoked, with a human-readable explanation. |
+| `created_by` | `string \| null` | No | The user who created the agent |
+| `dbid` | `string \| null` | No | The ID of the database instance |
+| `description` | `string \| null` | No | A description of the agent |
+| `id` | `string \| null` | No | The unique identifier of the agent |
+| `is_graph_engine` | `boolean \| null` | No | Whether the agent is backed by a graph engine instance rather than an Aura database instance. Defaults to false (an Aura database instance). |
+| `is_mcp_enabled` | `boolean \| null` | No | Whether MCP is enabled for the agent. Only a public agent (`is_private: false`) can have MCP enabled. |
+| `is_private` | `boolean \| null` | No | Whether the agent is private |
+| `name` | `string \| null` | No | The name of the agent |
+| `organization_id` | `string \| null` | No | The organization ID the agent belongs to |
+| `project_id` | `string \| null` | No | The project ID the agent belongs to |
+| `system_prompt` | `string \| null` | No | The system prompt for the agent |
+| `tools` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="availability full type">
+
+```text
+{
+  reason?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    config?: {
+      parameters?: {
+        data_type?: string | null,
+        default?: any | null,
+        description?: string | null,
+        is_list?: boolean | null,
+        is_optional?: boolean | null,
+        name?: string | null
+      }[] | null,
+      template?: string | null
+    } | null,
+    description?: string | null,
+    enabled?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    config?: {
+      dimensions?: number | null,
+      index?: string | null,
+      model?: string | null,
+      post_processing_cypher?: string | null,
+      provider?: string | null,
+      top_k?: number | null
+    } | null,
+    description?: string | null,
+    enabled?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    config?: {
+    } | null,
+    description?: string | null,
+    enabled?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`projects.create`
+
+Creates a new project in the referenced organization. The caller is added as an admin of the new project. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.create({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', name: 'Supply chain' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `billing_account_id` | `string` | No | The ID of the billing account to assign to the project. Optional when the organization has exactly one billing account, which is then used. |
+| `name` | `string` | Yes | The name of the project. |
+| `sso_config_ids` | `string[]` | No | The IDs of the organization's SSO configurations to apply to the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Holds details about a project |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  resource?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Request deletion of a project by its ID. This will also suspend all resources within the project. Billing will stop immediately. Make sure to backup all your data before starting the deletion process. The project can be restored within 30 days after the deletion request. Requires the caller to be a project admin. (v2beta1) Needs approval: Requests deletion of the project and every instance in it; projects.restore undoes it while the deletion is pending.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.delete({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Outcome of a project deletion request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scheduled_hard_delete_at?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fleetManager.deployments.create
+
+`projects.fleetManager.deployments.create`
+
+Create a new deployment. Create a new Fleet Manager deployment. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.fleetManager.deployments.create({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', name: 'berlin-dc-graph' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `connection_url` | `string` | No | Optional connection url for the deployment |
+| `name` | `string` | Yes | The name for the deployment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fleetManager.deployments.createToken
+
+`projects.fleetManager.deployments.createToken`
+
+Create a deployment token. Create a Fleet Manager deployment token. (v2beta1) Needs approval: Returns a new Fleet Manager deployment token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.fleetManager.deployments.createToken({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fleetManager.deployments.delete
+
+`projects.fleetManager.deployments.delete`
+
+Unregister a deployment. Unregister a Fleet Manager deployment. (v2beta1)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.fleetManager.deployments.delete({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Neo4j accepted the call; it answered with no body. |
+
+
+
+---
+
+## fleetManager.deployments.deleteToken
+
+`projects.fleetManager.deployments.deleteToken`
+
+Delete a deployment token. Delete a Fleet Manager deployment token. (v2beta1) Needs approval: Deletes the deployment's token; its agent stops reporting.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.fleetManager.deployments.deleteToken({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Neo4j accepted the call; it answered with no body. |
+
+
+
+---
+
+## fleetManager.deployments.get
+
+`projects.fleetManager.deployments.get`
+
+This endpoint returns detailed information about the given Fleet Manager deployment. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.fleetManager.deployments.get({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Describes a Fleet Manager deployment with more details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  connection_url?: string | null,
+  created_by?: string | null,
+  dbms?: {
+    edition?: string | null,
+    packaging?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  token?: {
+    auto_rotated?: boolean | null,
+    claimed_time?: string | null,
+    created_by?: string | null,
+    creation_time?: string | null,
+    expiry_time?: string | null,
+    id?: string | null,
+    last_used_time?: string | null,
+    release_time?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fleetManager.deployments.list
+
+`projects.fleetManager.deployments.list`
+
+This endpoint returns a list containing a summary of each of your Fleet Manager deployments. To find out more about a specific deployment, retrieve the details using the GET /deployments/&#123;deploymentId&#125; endpoint. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.fleetManager.deployments.list({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  connection_url?: string | null,
+  created_by?: string | null,
+  id?: string | null,
+  name?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fleetManager.deployments.listDatabases
+
+`projects.fleetManager.deployments.listDatabases`
+
+This endpoint returns details for the logical databases on the given Fleet Manager deployment. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.fleetManager.deployments.listDatabases({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  access?: string | null,
+  aliases?: string[] | null,
+  creation_time?: string | null,
+  current_primaries_count?: string | null,
+  current_secondaries_count?: string | null,
+  default?: boolean | null,
+  deployment_id?: string | null,
+  id?: string | null,
+  last_start_time?: string | null,
+  node_count?: number | null,
+  relationship_count?: number | null,
+  requested_primaries_count?: string | null,
+  requested_secondaries_count?: string | null,
+  requested_status?: string | null,
+  store?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fleetManager.deployments.listServerDatabases
+
+`projects.fleetManager.deployments.listServerDatabases`
+
+This endpoint returns details for the physical databases on the server on the given Fleet Manager deployment. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.fleetManager.deployments.listServerDatabases({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a',
+	server_id: 'e2d3c4b5-a6f7-4e8d-9c0b-1a2f3e4d5c6b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+| `server_id` | `string` | Yes | The ID of the Fleet Manager Server. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_status?: string | null,
+  deployment_id?: string | null,
+  graph_shards?: string[] | null,
+  id?: string | null,
+  last_committed_txn?: number | null,
+  name?: string | null,
+  property_shards?: string[] | null,
+  replication_lag?: number | null,
+  role?: string | null,
+  server_id?: string | null,
+  status_message?: string | null,
+  type?: string | null,
+  writer?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fleetManager.deployments.listServers
+
+`projects.fleetManager.deployments.listServers`
+
+This endpoint returns details for the servers on the given Fleet Manager deployment. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.fleetManager.deployments.listServers({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | null,
+  deployment_id?: string | null,
+  id?: string | null,
+  jvm_vendor?: string | null,
+  jvm_version?: string | null,
+  last_ping?: string | null,
+  license?: {
+    days_left_on_trial?: number | null,
+    state?: string | null,
+    total_trial_days?: number | null,
+    type?: string | null
+  } | null,
+  mode_constraint?: string | null,
+  name?: string | null,
+  os_arch?: string | null,
+  os_name?: string | null,
+  os_version?: string | null,
+  plugin_version?: string | null,
+  plugins?: {
+    filename?: string | null,
+    name?: string | null,
+    version?: string | null
+  }[] | null,
+  state?: string | null,
+  status?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fleetManager.deployments.replaceToken
+
+`projects.fleetManager.deployments.replaceToken`
+
+Create a new Fleet Manager deployment token for a deployment that is already registered. (v2beta1) Needs approval: Replaces the deployment token and returns the new one; the old one stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.fleetManager.deployments.replaceToken({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Fetch details of a specific project by its ID within the referenced organization. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.get({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Holds details about a project |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## graphAnalytics.sessions.createOrGet
+
+`projects.graphAnalytics.sessions.createOrGet`
+
+Returns an existing GDS session, or creates one when no session matches the request's name, memory, and console user. A session is either attached to an instance (an AuraDB instance/database, a virtual graph, or a composite) or standalone. (v2beta1) Needs approval: Starts (or reuses) a Graph Analytics session billed per session minute, with a 10-minute minimum; the cost grows with `memory` and `ttl` (1 hour unless set).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.graphAnalytics.sessions.createOrGet({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	instance_id: 'i-12345678',
+	memory: '4GB',
+	name: 'my-session',
+	ttl: '4d1h',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `database_id` | `string` | No | The ID of the AuraDB database to attach the session to (relevant for multi-db instances). |
+| `instance_id` | `string` | No | The ID of the AuraDB instance to attach the session to. |
+| `instance_type` | `database \| virtual_graph \| composite` | No | Selects what `instance_id` refers to: an AuraDB instance (default), a virtual graph or a composite. Only meaningful for attached sessions. |
+| `memory` | `string` | Yes | The amount of memory to allocate for the session. Must be a valid memory size string (e.g., '2GB', '512MB'). |
+| `name` | `string` | Yes | The name of the session. |
+| `ttl` | `string` | No | The time-to-live (TTL) for the session. Must be a valid duration string (e.g., '4d1h', '1h', '30m'). |
+| `cloud_provider` | `aws \| gcp \| azure` | No | The cloud provider where the standalone session will be created. |
+| `region` | `string` | No | The region where the standalone session will be created (e.g., 'us-east-1', 'europe-west1'). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A GDS session. |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cloud_provider?: string | null | null,
+  created_at?: string | null,
+  created_by?: {
+    console_user_id?: string | null,
+    database_username?: string | null,
+    database_uuid?: string | null,
+    type?: string | null
+  } | null,
+  database_id?: string | null | null,
+  expiry_date?: string | null,
+  host?: string | null,
+  id?: string | null,
+  instance_id?: string | null,
+  memory?: string | null,
+  name?: string | null,
+  project_id?: string | null,
+  region?: string | null | null,
+  status?: string | null,
+  ttl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  message?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## graphAnalytics.sessions.delete
+
+`projects.graphAnalytics.sessions.delete`
+
+Deletes a single GDS session by its id. The caller must own the session or hold delete permission on the project. (v2beta1)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.graphAnalytics.sessions.delete({
+	database_username: 'neo4j',
+	database_uuid: '8c63f675-ed21-4af0-ac4e-66ce2b3c2c7b',
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	graph_analytics_session_id: 's-d8c78075-6dd3-4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_username` | `string` | Yes | — |
+| `database_uuid` | `string` | Yes | — |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `graph_analytics_session_id` | `string` | Yes | The ID of the Graph Analytics Session. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response for deleting a session. |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  message?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## graphAnalytics.sessions.estimateSize
+
+`projects.graphAnalytics.sessions.estimateSize`
+
+Estimates the memory size of a session from node count, relationship count, property counts, and algorithm categories. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.graphAnalytics.sessions.estimateSize({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	algorithm_categories: ['centrality'],
+	node_count: 1000,
+	node_label_count: 2,
+	node_property_count: 5,
+	relationship_count: 1000000,
+	relationship_property_count: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `algorithm_categories` | `(centrality \| community-detection \| machine-learning \| node-embedding \| path-finding \| similarity)[]` | No | The algorithm categories to be used in the session. |
+| `algorithms` | `object[]` | No | A list of algorithms and their configuration to run estimation against. This field is mutually exclusive with algorithm_categories; only one of the two may be provided. |
+| `node_count` | `number` | Yes | Number of nodes to be stored in the session. |
+| `node_label_count` | `number` | No | Number of node labels. |
+| `node_property_count` | `number` | No | Number of node properties. |
+| `relationship_count` | `number` | No | Number of relationships to be stored in the session. |
+| `relationship_property_count` | `number` | No | Number of relationship properties. |
+
+<AccordionGroup>
+<Accordion title="algorithms full type">
+
+```text
+{
+  config?: Record<string, any>,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An estimated memory size for a session. |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  estimated_memory?: string | null,
+  recommended_size?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  message?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## graphAnalytics.sessions.get
+
+`projects.graphAnalytics.sessions.get`
+
+Get session. Returns a single GDS session by its id. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.graphAnalytics.sessions.get({
+	database_username: 'neo4j',
+	database_uuid: '8c63f675-ed21-4af0-ac4e-66ce2b3c2c7b',
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	graph_analytics_session_id: 's-d8c78075-6dd3-4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_username` | `string` | Yes | — |
+| `database_uuid` | `string` | Yes | — |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `graph_analytics_session_id` | `string` | Yes | The ID of the Graph Analytics Session. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A GDS session. |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cloud_provider?: string | null | null,
+  created_at?: string | null,
+  created_by?: {
+    console_user_id?: string | null,
+    database_username?: string | null,
+    database_uuid?: string | null,
+    type?: string | null
+  } | null,
+  database_id?: string | null | null,
+  expiry_date?: string | null,
+  host?: string | null,
+  id?: string | null,
+  instance_id?: string | null,
+  memory?: string | null,
+  name?: string | null,
+  project_id?: string | null,
+  region?: string | null | null,
+  status?: string | null,
+  ttl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  message?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## graphAnalytics.sessions.list
+
+`projects.graphAnalytics.sessions.list`
+
+Lists sessions visible to the caller, optionally filtered by instance, database, owner, start and end date, with pagination. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.graphAnalytics.sessions.list({
+	instance_id: '2f49c2b3',
+	database_id: '2f49c2b3',
+	database_username: 'neo4j',
+	database_uuid: '8c63f675-ed21-4af0-ac4e-66ce2b3c2c7b',
+	list_only_owned: 'true',
+	include_deleted: 'false',
+	start_date: '2026-11-01',
+	end_date: '2026-11-30',
+	page: '1',
+	page_size: '50',
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string` | Yes | — |
+| `database_id` | `string` | Yes | — |
+| `database_username` | `string` | Yes | — |
+| `database_uuid` | `string` | Yes | — |
+| `list_only_owned` | `string` | Yes | — |
+| `include_deleted` | `string` | Yes | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `page` | `string` | Yes | — |
+| `page_size` | `string` | Yes | — |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cloud_provider?: string | null | null,
+  created_at?: string | null,
+  created_by?: {
+    console_user_id?: string | null,
+    database_username?: string | null,
+    database_uuid?: string | null,
+    type?: string | null
+  } | null,
+  database_id?: string | null | null,
+  expiry_date?: string | null,
+  host?: string | null,
+  id?: string | null,
+  instance_id?: string | null,
+  memory?: string | null,
+  name?: string | null,
+  project_id?: string | null,
+  region?: string | null | null,
+  status?: string | null,
+  ttl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  message?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importJobs.cancel
+
+`projects.importJobs.cancel`
+
+Cancel an import job. Cancel an existing import job. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.importJobs.cancel({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', import_job_id: '87d485b4-73fc-4a7f-bb03-720f4672947e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `import_job_id` | `string` | Yes | The ID of the Import Job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importJobs.create
+
+`projects.importJobs.create`
+
+Create a new import job by the specified import model ID, Aura instance ID and optional Aura credentials. The model ID can be found in the URL as such `console-preview.neo4j.io/tools/import/model/ `. (v2beta1) Needs approval: A bulk import (`importConfig.importType`) overwrites all existing data in the database.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.importJobs.create({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	importModelId: '3ca1e9b8-4c8d-4b21-b5a3-bc4f73d91642',
+	auraCredentials: { dbId: '2f49c2b3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `auraCredentials` | `object` | Yes | Aura credentials for specifying target database. |
+| `importConfig` | `object` | No | Additional import job configuration |
+| `importModelId` | `string` | Yes | The unique identifier of an import model. |
+
+<AccordionGroup>
+<Accordion title="auraCredentials full type">
+
+```text
+{
+  dbId: string,
+  password?: string,
+  user?: string
+}
+```
+</Accordion>
+
+<Accordion title="importConfig full type">
+
+```text
+{
+  importType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importJobs.get
+
+`projects.importJobs.get`
+
+Get job by ID. Retrieves a single job details by its ID. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.importJobs.get({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', import_job_id: '87d485b4-73fc-4a7f-bb03-720f4672947e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `import_job_id` | `string` | Yes | The ID of the Import Job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aura_target?: {
+    db_id?: string | null,
+    project_id?: string | null
+  } | null,
+  data_source?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  import_type?: string | null,
+  info?: {
+    cancellation_requested_time?: string | null,
+    completion_time?: string | null,
+    exit_status?: {
+      message?: string | null,
+      state?: string | null
+    } | null,
+    last_update_time?: string | null,
+    percentage_complete?: number | null,
+    progress?: {
+      nodes?: {
+        created_constraints?: number | null,
+        created_indexes?: number | null,
+        created_nodes?: number | null,
+        id?: string | null,
+        labels?: string[] | null,
+        processed_rows?: number | null,
+        total_rows?: number | null
+      }[] | null,
+      relationships?: {
+        created_constraints?: number | null,
+        created_indexes?: number | null,
+        created_relationships?: number | null,
+        id?: string | null,
+        processed_rows?: number | null,
+        total_rows?: number | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    start_time?: string | null,
+    state?: string | null,
+    submitted_time?: string | null
+  } | null,
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.create
+
+`projects.instances.create`
+
+Create an Instance. Instance creation typically takes a few minutes, but can occasionally take up to 10 minutes. Wait until the instance is active in the Aura Console before connecting. (v2beta1) Needs approval: Creates a billed instance and returns its initial database password.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.instances.create({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	name: 'supply-chain',
+	region: 'europe-west1',
+	type: 'professional',
+	cloud_provider: 'gcp',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `cloud_provider` | `gcp \| aws \| azure` | Yes | The cloud provider to host the Instance. |
+| `graph_analytics` | `unavailable \| serverless \| plugin` | No | The Graph Analytics capability of the Instance. |
+| `memory` | `string` | No | The memory size of the Instance. Required for all Instances except Free tier. |
+| `multi_database` | `boolean` | No | Whether multi-database is enabled. Defaults to false. |
+| `name` | `string` | Yes | The name of the Instance. |
+| `region` | `string` | Yes | The region where the Instance is deployed. |
+| `storage` | `string` | No | The storage size of the Instance. Optional for all paid tiers; defaults are applied when omitted. Fixed at 2GB for Free tier. |
+| `type` | `virtual-dedicated-cloud \| business-critical \| professional \| free` | Yes | The type of the Instance. |
+| `vector_optimized` | `boolean` | No | Whether the Instance is vector optimized. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response returned when creating an Instance. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cloud_provider?: string | null,
+  connection_url?: string | null,
+  created_at?: string | null,
+  default_database_id?: string | null | null,
+  id?: string | null,
+  legacy_status?: string | null,
+  memory?: string | null | null,
+  multi_database?: boolean | null,
+  name?: string | null,
+  password?: string | null,
+  project_id?: string | null,
+  region?: string | null,
+  storage?: string | null | null,
+  type?: string | null,
+  username?: string | null,
+  vector_optimized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.createBackup
+
+`projects.instances.createBackup`
+
+Requests a whole-instance Backup to create a Restore Point, backing up the system database and all user databases of the given Instance. This is only supported for Multi Database Instances with multi-database backup and restore enabled. No request body is required. The Backup is taken asynchronously; a 202 Accepted response with no body confirms that it has been scheduled. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.instances.createBackup({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', instance_id: '2f49c2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Neo4j accepted the call; it answered with no body. |
+
+
+
+---
+
+## instances.databases.create
+
+`projects.instances.databases.create`
+
+Create a Database in a given Instance. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.instances.databases.create({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	instance_id: '2f49c2b3',
+	name: 'my-database',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+| `name` | `string` | No | The name of the new Database. 3-63 characters, lowercase letters, digits and dashes; must start with a letter and end with a letter or digit. |
+| `replication` | `object` | No | The Database this one replicates from. The new Database becomes a replica of it. |
+
+<AccordionGroup>
+<Accordion title="replication full type">
+
+```text
+{
+  source?: {
+    database_id: string,
+    instance_id: string
+  } | never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Detailed information about an Aura Database. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  append_index?: number | null,
+  id?: string | null,
+  name?: string | null,
+  replication?: {
+    append_index_lag?: number | null,
+    source?: {
+      database_id?: string | null,
+      instance_id?: string | null
+    } | any | null,
+    source_append_index?: number | null,
+    targets?: {
+      database_id?: string | null,
+      instance_id?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.databases.createBackup
+
+`projects.instances.databases.createBackup`
+
+Requests a new Backup of the given Database. The Backup is taken asynchronously. The response returns a `backup_id` which can be used to poll the status of the Backup. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.instances.databases.createBackup({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	instance_id: '2f49c2b3',
+	database_id: '2f49c2b3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+| `database_id` | `string` | Yes | The ID of the Database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The response returned when a Backup has been scheduled |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.databases.delete
+
+`projects.instances.databases.delete`
+
+Delete Database by ID. (v2beta1) Needs approval: Deletes the database and its data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.instances.databases.delete({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	instance_id: '2f49c2b3',
+	database_id: '2f49c2b3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+| `database_id` | `string` | Yes | The ID of the Database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Detailed information about an Aura Database. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  append_index?: number | null,
+  id?: string | null,
+  name?: string | null,
+  replication?: {
+    append_index_lag?: number | null,
+    source?: {
+      database_id?: string | null,
+      instance_id?: string | null
+    } | any | null,
+    source_append_index?: number | null,
+    targets?: {
+      database_id?: string | null,
+      instance_id?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.databases.get
+
+`projects.instances.databases.get`
+
+Get Database by ID. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.instances.databases.get({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	instance_id: '2f49c2b3',
+	database_id: '2f49c2b3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+| `database_id` | `string` | Yes | The ID of the Database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Detailed information about an Aura Database. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  append_index?: number | null,
+  id?: string | null,
+  name?: string | null,
+  replication?: {
+    append_index_lag?: number | null,
+    source?: {
+      database_id?: string | null,
+      instance_id?: string | null
+    } | any | null,
+    source_append_index?: number | null,
+    targets?: {
+      database_id?: string | null,
+      instance_id?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.databases.getBackup
+
+`projects.instances.databases.getBackup`
+
+Get a Database Backup by ID. Returns details of a specific Backup of the given Database. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.instances.databases.getBackup({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	instance_id: '2f49c2b3',
+	database_id: '2f49c2b3',
+	backup_id: 'backup-5678',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+| `database_id` | `string` | Yes | The ID of the Database. |
+| `backup_id` | `string` | Yes | The ID of the Backup. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details about a Backup of an Aura Database |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  exportable?: boolean | null,
+  id?: string | null,
+  status?: string | null,
+  timestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.databases.list
+
+`projects.instances.databases.list`
+
+List Databases for a given Instance. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.instances.databases.list({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', instance_id: '2f49c2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.databases.listBackups
+
+`projects.instances.databases.listBackups`
+
+List Backups for a given Database. Returns a list of Backups for the given Database. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.instances.databases.listBackups({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	instance_id: '2f49c2b3',
+	database_id: '2f49c2b3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+| `database_id` | `string` | Yes | The ID of the Database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  exportable?: boolean | null,
+  id?: string | null,
+  status?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.databases.promote
+
+`projects.instances.databases.promote`
+
+Promotes the given replica Database to a standalone Database. The Database stops replicating from its upstream Database and starts accepting writes. Promotion cannot be undone. (v2beta1) Needs approval: Promotes a replica database to the primary, changing which copy takes writes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.instances.databases.promote({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	instance_id: '2f49c2b3',
+	database_id: '2f49c2b3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+| `database_id` | `string` | Yes | The ID of the Database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Summary information about an Aura Database |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.databases.restore
+
+`projects.instances.databases.restore`
+
+Restores the given Database from a Backup. The restore is performed asynchronously; you can poll the Database details using the GET endpoint to track its progress. (v2beta1) Needs approval: Replaces the database's data with the backup's.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.instances.databases.restore({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	instance_id: '2f49c2b3',
+	database_id: '2f49c2b3',
+	backup_id: 'backup-5678',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+| `database_id` | `string` | Yes | The ID of the Database. |
+| `backup_id` | `string` | No | The ID of the Backup to restore the Database from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Neo4j accepted the call; it answered with no body. |
+
+
+
+---
+
+## instances.delete
+
+`projects.instances.delete`
+
+Delete Instance by ID. (v2beta1) Needs approval: Deletes the instance and all its data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.instances.delete({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', instance_id: '2f49c2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Detailed information about an Instance. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cloud_provider?: string | null,
+  graph_analytics?: string | null,
+  id?: string | null,
+  legacy_status?: string | null,
+  memory?: string | null | null,
+  multi_database?: boolean | null,
+  name?: string | null,
+  region?: string | null,
+  storage?: string | null | null,
+  type?: string | null,
+  vector_optimized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.get
+
+`projects.instances.get`
+
+Get Instance by ID. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.instances.get({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', instance_id: '2f49c2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Detailed information about an Instance. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cloud_provider?: string | null,
+  graph_analytics?: string | null,
+  id?: string | null,
+  legacy_status?: string | null,
+  memory?: string | null | null,
+  multi_database?: boolean | null,
+  name?: string | null,
+  region?: string | null,
+  storage?: string | null | null,
+  type?: string | null,
+  vector_optimized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.getRestorePoint
+
+`projects.instances.getRestorePoint`
+
+Returns the Restore Point of the given Instance: the latest Backup of the system database and of each user database at or before the `latest_before` timestamp. This is only supported for Multi Database Instances. A database with no Backup at or before the given time reports `backup` as `null`; restoring the Instance resets such a database to an empty one. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.instances.getRestorePoint({
+	latest_before: '2026-12-01T00:00:00Z',
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	instance_id: '2f49c2b3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latest_before` | `string` | Yes | The point in time to resolve the Restore Point at, as an ISO 8601 UTC timestamp (e.g. 2026-01-01T00:00:00Z). |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The Restore Point of an Instance for a given point in time: what each database of the Instance would be restored to, based on the latest Backup of the system database and of each user database at or before it. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  system_database?: {
+    backup?: {
+      created_at?: string | null
+    } | null | null
+  } | null,
+  user_databases?: {
+    backup?: {
+      created_at?: string | null,
+      id?: string | null
+    } | null | null,
+    database_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.list
+
+`projects.instances.list`
+
+Get instances for a given project. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.instances.list({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cloud_provider?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.listIpFilters
+
+`projects.instances.listIpFilters`
+
+Returns a list of IP filters for the organization. Returns the IP filter with its status applied to an instance, if present. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.instances.listIpFilters({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', instance_id: '2f49c2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_list` | `object[] \| null` | No | A list of CIDR that are allowed by the filter |
+| `description` | `string \| null` | No | The name of the project |
+| `filtered_entities` | `object \| null` | No | The entities that are currently filtered by this IP filter rule |
+| `filtering_disabled` | `boolean \| null` | No | Indicates if the IP filter is disabled |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the IP filter |
+| `organization_id` | `string \| null` | No | The id of the organization that owns the IP filter |
+| `updated_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | The status of the IP filter on the Instance |
+
+<AccordionGroup>
+<Accordion title="allow_list full type">
+
+```text
+{
+  address?: string | null,
+  description?: string | null,
+  prefix_len?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filtered_entities full type">
+
+```text
+{
+  instances?: string[] | null,
+  organizations?: string[] | null,
+  projects?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.pause
+
+`projects.instances.pause`
+
+Sets the desired state of the given Instance to paused. The Instance is paused asynchronously; you can poll the Instance details using the GET endpoint to track its progress. Notice: To maintain compatibility, your instance will automatically resume after 30 days and you will be billed at the normal running rate. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.instances.pause({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', instance_id: '2f49c2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Detailed information about an Instance. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cloud_provider?: string | null,
+  graph_analytics?: string | null,
+  id?: string | null,
+  legacy_status?: string | null,
+  memory?: string | null | null,
+  multi_database?: boolean | null,
+  name?: string | null,
+  region?: string | null,
+  storage?: string | null | null,
+  type?: string | null,
+  vector_optimized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.restore
+
+`projects.instances.restore`
+
+Restores the given Instance to the Restore Point for the `latest_before` timestamp. Each Database is restored to its latest Backup at or before that time; a Database with no such Backup is restored to an empty Database. This is only supported for Multi Database Instances. The restore is performed asynchronously; you can poll the Instance details using the GET endpoint to track its progress. (v2beta1) Needs approval: Restores every database of the instance to a restore point; a database with no backup by then becomes empty.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.instances.restore({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	instance_id: '2f49c2b3',
+	latest_before: '2026-12-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+| `latest_before` | `string` | Yes | The point in time to restore the Instance to, as an ISO 8601 UTC timestamp (e.g. 2026-01-01T00:00:00Z). Each Database is restored to its latest Backup at or before this time. A Database with no Backup at or before this time is restored to an empty Database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The response returned when an Instance restore has been scheduled |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  instance_id?: string | null,
+  restore_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.resume
+
+`projects.instances.resume`
+
+Sets the desired state of the given paused Instance to running. The Instance is resumed asynchronously; you can poll the Instance details using the GET endpoint to track its progress. (v2beta1) Needs approval: Resumes a paused instance, which is billed in full again while it runs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.instances.resume({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', instance_id: '2f49c2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Detailed information about an Instance. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cloud_provider?: string | null,
+  graph_analytics?: string | null,
+  id?: string | null,
+  legacy_status?: string | null,
+  memory?: string | null | null,
+  multi_database?: boolean | null,
+  name?: string | null,
+  region?: string | null,
+  storage?: string | null | null,
+  type?: string | null,
+  vector_optimized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.update
+
+`projects.instances.update`
+
+Update Instance by ID. Update an Instance's configuration & details. (v2beta1) Needs approval: Can change which networks reach the instance (ingress type, private endpoints) and its size, which changes its cost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.instances.update({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	instance_id: '2f49c2b3',
+	memory: '8GB',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `instance_id` | `string` | Yes | The ID of the Instance. |
+| `memory` | `string` | No | The desired memory for the Instance. Must be provided together with storage. |
+| `private_endpoint_ids` | `string[]` | No | The IDs of the private endpoints for the Instance. Replaces the current list. Send an empty array to detach all private endpoints. |
+| `storage` | `string` | No | The desired storage for the Instance. Must be provided together with memory. |
+| `traffic_type` | `public_only \| private_only \| hybrid` | No | The desired ingress traffic type for the Instance. One of public_only, private_only, hybrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Detailed information about an Instance. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cloud_provider?: string | null,
+  graph_analytics?: string | null,
+  id?: string | null,
+  legacy_status?: string | null,
+  memory?: string | null | null,
+  multi_database?: boolean | null,
+  name?: string | null,
+  region?: string | null,
+  storage?: string | null | null,
+  type?: string | null,
+  vector_optimized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List projects. Returns a list of projects with status active for a given Aura organization. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.list({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `deletion_requested \| deleted \| active` | No | Filter projects by status |
+| `sso_config_id` | `string` | No | Optionally filter projects by SSO config ID |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivity
+
+`projects.listActivity`
+
+Get activity feed for the given project. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.listActivity({
+	start: '2026-11-01',
+	end: '2026-11-30',
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `page_limit` | `string` | No | — |
+| `page_token` | `string` | No | — |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action_id?: string | null,
+  action_name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  id?: string | null,
+  ip_address?: string | null,
+  logged_at?: string | null,
+  org_id?: string | null,
+  payload?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  status?: string | null,
+  timestamp?: number | null,
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserActivities
+
+`projects.listUserActivities`
+
+List user activities for the given project. The list is always sorted by stored_at, newest first, and sort_by and sort_order are not supported. It returns 100 entries per page by default. (v2beta2)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.listUserActivities({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stored_at_from` | `string` | No | Only return activities stored at or after this ISO 8601 UTC date time. Defaults to 30 days before now, and cannot be earlier than 30 days before now. |
+| `stored_at_to` | `string` | No | Only return activities stored at or before this ISO 8601 UTC date time. Defaults to now. |
+| `page_limit` | `number` | No | The number of records per page. Defaults to 100 with a maximum value of 1000. |
+| `page_token` | `string` | No | The opaque cursor for the page to return. Omit it for the first page, then take it from links.next. |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | Pagination links. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action_id?: string | null,
+  action_name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  id?: string | null,
+  ip_address?: string | null,
+  logged_at?: string | null,
+  organization_id?: string | null,
+  payload?: {
+  } | null,
+  project_id?: string & string | null,
+  project_name?: string & string | null,
+  status?: string | null,
+  stored_at?: string | null,
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`projects.restore`
+
+Restores a project that has been requested for deletion, making it active again. This endpoint is only available for projects that are in a pending deletion state. The request completes immediately and the project is set to an active state again. This in turn triggers the reactivation of all resources within the project, which continues asynchronously after the response is returned. Any previously billed items will also resume, and charges will continue based on their prior configuration. Requires the `organization-admin` role. (v2beta1) Needs approval: Restores a project pending deletion: its billed items resume and charges continue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.restore({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Holds details about a project |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selfManagedDeployments.create
+
+`projects.selfManagedDeployments.create`
+
+Registers a new self-managed deployment in the given project. The address of the new deployment is returned in `links.resource`. (v2beta2)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.selfManagedDeployments.create({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', name: 'berlin-dc-graph' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `connection_url` | `string` | No | The connection URL of the deployment. Defaults to an empty string. |
+| `name` | `string` | Yes | The name of the deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  resource?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selfManagedDeployments.createToken
+
+`projects.selfManagedDeployments.createToken`
+
+Creates a token for the given self-managed deployment. The DBMS exchanges the token for its first connection when it registers with Fleet Manager. The token value is only returned by this request, and rotates automatically before it expires. (v2beta2) Needs approval: Returns a new deployment token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.selfManagedDeployments.createToken({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  resource?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selfManagedDeployments.delete
+
+`projects.selfManagedDeployments.delete`
+
+Unregisters the given self-managed deployment from Fleet Manager. The deployment itself is not affected. (v2beta2)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.selfManagedDeployments.delete({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## selfManagedDeployments.deleteToken
+
+`projects.selfManagedDeployments.deleteToken`
+
+Deletes the token of the given self-managed deployment. The deployment stays registered, but any DBMS data the token reported is discarded, and the deployment can report again once a new token is created. (v2beta2) Needs approval: Deletes the deployment's token; its agent stops reporting.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.selfManagedDeployments.deleteToken({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## selfManagedDeployments.get
+
+`projects.selfManagedDeployments.get`
+
+Returns the given self-managed deployment, including its DBMS once it is registered. The token is returned by the deployment token endpoint. (v2beta2)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.selfManagedDeployments.get({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A self-managed deployment registered with Fleet Manager, with its DBMS. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  connection_url?: string | null,
+  created_by?: string | null,
+  dbms?: {
+    edition?: string | null,
+    packaging?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selfManagedDeployments.getToken
+
+`projects.selfManagedDeployments.getToken`
+
+Returns the token registered to the given self-managed deployment. The token value itself is only returned when the token is created or regenerated. (v2beta2)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.selfManagedDeployments.getToken({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The token registered to a self-managed deployment. The deployment identifies it, so it has no ID of its own. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  auto_rotated?: boolean | null,
+  claimed_at?: string | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  expires_at?: string | null,
+  released_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selfManagedDeployments.list
+
+`projects.selfManagedDeployments.list`
+
+Returns every self-managed deployment registered in the given project. The list is not paginated, and the order is not guaranteed. (v2beta2)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.selfManagedDeployments.list({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  connection_url?: string | null,
+  created_by?: string | null,
+  id?: string | null,
+  name?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selfManagedDeployments.listDatabases
+
+`projects.selfManagedDeployments.listDatabases`
+
+Returns the databases of the given self-managed deployment. The list is not paginated, and the order is not guaranteed. (v2beta2)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.selfManagedDeployments.listDatabases({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  access?: string | null,
+  aliases?: string[] | null,
+  created_at?: string | null,
+  current_primaries_count?: number | null,
+  current_secondaries_count?: number | null,
+  default?: boolean | null,
+  deployment_id?: string | null,
+  id?: string | null,
+  last_started_at?: string | null,
+  name?: string | null,
+  node_count?: number | null,
+  relationship_count?: number | null,
+  requested_primaries_count?: number | null,
+  requested_secondaries_count?: number | null,
+  requested_status?: string | null,
+  store?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selfManagedDeployments.listServerDatabases
+
+`projects.selfManagedDeployments.listServerDatabases`
+
+Returns the databases on the given server of the given self-managed deployment. The list is not paginated, and the order is not guaranteed. (v2beta2)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.selfManagedDeployments.listServerDatabases({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a',
+	server_id: 'e2d3c4b5-a6f7-4e8d-9c0b-1a2f3e4d5c6b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+| `server_id` | `string` | Yes | The ID of the Fleet Manager Server. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_status?: string | null,
+  deployment_id?: string | null,
+  graph_shards?: string[] | null,
+  id?: string | null,
+  last_committed_txn?: number | null,
+  name?: string | null,
+  property_shards?: string[] | null,
+  replication_lag?: number | null,
+  role?: string | null,
+  server_id?: string | null,
+  status_message?: string | null,
+  type?: string | null,
+  writer?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selfManagedDeployments.listServers
+
+`projects.selfManagedDeployments.listServers`
+
+Returns the servers that make up the given self-managed deployment. The list is not paginated, and the order is not guaranteed. (v2beta2)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.selfManagedDeployments.listServers({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | null,
+  deployment_id?: string | null,
+  id?: string | null,
+  jvm_vendor?: string | null,
+  jvm_version?: string | null,
+  last_ping_at?: string | null,
+  license?: {
+    days_left_on_trial?: string | null,
+    state?: string | null,
+    total_trial_days?: string | null,
+    type?: string | null
+  } | null,
+  mode_constraint?: string | null,
+  name?: string | null,
+  os_arch?: string | null,
+  os_name?: string | null,
+  os_version?: string | null,
+  plugin_version?: string | null,
+  plugins?: {
+    filename?: string | null,
+    name?: string | null,
+    vendor?: string | null,
+    version?: string | null
+  }[] | null,
+  state?: string | null,
+  status?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selfManagedDeployments.regenerateToken
+
+`projects.selfManagedDeployments.regenerateToken`
+
+Replaces the token of the given self-managed deployment with a new one. The previous token stops working, and the new token value is only returned by this request. (v2beta2) Needs approval: Replaces the deployment token and returns the new one; the old one stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.selfManagedDeployments.regenerateToken({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', deployment_id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `deployment_id` | `string` | Yes | The ID of the Fleet Manager Deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  resource?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unstructuredImportJobs.create
+
+`projects.unstructuredImportJobs.create`
+
+Start a Document Intelligence import job. Neo4j answers 202 when the import has started; the answer gives the `location` Neo4j returned with the job and operation ids it names (poll them with projects.unstructuredImportJobs.get and getOperation until a terminal status), and any body as it came back. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.unstructuredImportJobs.create({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	data_source_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	instance_id: '2f49c2b3',
+	schema: {
+		constraints: [{
+			node_type: 'Person',
+			property_names: ['name'],
+			type: 'key',
+		}],
+		node_types: [{
+			label: 'Person',
+			properties: [{ name: 'name', type: 'string' }],
+		}],
+		patterns: [{ relationship: 'FOLLOWS', source: 'Person', target: 'Person' }],
+		relationship_types: [{ label: 'FOLLOWS' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `data_source_id` | `string` | Yes | ID of a data source created in the console. |
+| `instance_id` | `string` | Yes | ID of the AuraDB instance to load into. |
+| `schema` | `Record<string, any>` | Yes | Graph schema for the import, as a JSON object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | Neo4j's 2xx status (202: the import has started). |
+| `location` | `string \| null \| null` | No | The `Location` header Neo4j answered with, if any. |
+| `unstructured_import_job_id` | `string \| null \| null` | No | The job id the Location (or body) names: poll projects.unstructuredImportJobs.get. |
+| `operation_id` | `string \| null \| null` | No | The operation id the Location (or body) names: poll projects.unstructuredImportJobs.getOperation. |
+| `body` | `any \| null \| null` | No | Any body Neo4j sent, as it came back. |
+
+
+
+---
+
+## unstructuredImportJobs.get
+
+`projects.unstructuredImportJobs.get`
+
+Returns one Document Intelligence import job: the schema that was submitted, and graph statistics once the load has produced them. Status and progress of the run are on the operation. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.unstructuredImportJobs.get({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', unstructured_import_job_id: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `unstructured_import_job_id` | `string` | Yes | The ID of the Unstructured Import Job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The import job status; poll until it is terminal (for example completed, failed or cancelled). |
+
+
+
+---
+
+## unstructuredImportJobs.getOperation
+
+`projects.unstructuredImportJobs.getOperation`
+
+Returns the status of the work started by creating an import job. This is the endpoint a client polls. A failed import is still HTTP 200; failure is status failed. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.unstructuredImportJobs.getOperation({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	unstructured_import_job_id: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d',
+	operation_id: '1b671a64-40d5-491e-99b0-da01ff1f3341',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `unstructured_import_job_id` | `string` | Yes | The ID of the Unstructured Import Job. |
+| `operation_id` | `string` | Yes | The ID of the Operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The operation status; poll until it is terminal (for example completed, failed or cancelled). |
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Update details of a specific project by its ID within the referenced organization. Requires the caller to be a project admin. (v2beta1)
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.projects.update({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', name: 'Supply chain (EU)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `name` | `string` | Yes | The new display name of the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Holds details about a project |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.add
+
+`projects.users.add`
+
+Add a user to a project. Adds a new user to an Aura Project. Requires the caller to be a project admin. (v2beta1) Needs approval: Gives a user a role in the project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.users.add({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	user_id: '8d50d267-2997-59bf-82af-d06a23f08cb2',
+	project_roles: ['project-viewer'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `project_roles` | `(project-admin \| project-member \| project-viewer \| project-metrics-integration-reader)[]` | Yes | The role to assign to the user. Exactly one role must be provided. |
+| `user_id` | `string` | Yes | The UUID of the user to add to the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Neo4j accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.list
+
+`projects.users.list`
+
+Returns a list of all users in an Aura Project. Requires the caller to be a project admin. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.users.list({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  project_roles?: string[] | null,
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.remove
+
+`projects.users.remove`
+
+Remove a user from a project. Removes a user from an Aura Project. Requires the caller to be a project admin. (v2beta1) Needs approval: Removes the user from the project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.users.remove({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', user_id: '89fcc404-a509-488e-a3a4-53d3e80b99b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `user_id` | `string` | Yes | The ID of the User. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Neo4j accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.update
+
+`projects.users.update`
+
+Updates the role of a user in an Aura Project. Requires the caller to be a project admin. A user can only be assigned a single project role at a time. (v2beta1) Needs approval: Changes a user's role in the project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.users.update({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	user_id: '89fcc404-a509-488e-a3a4-53d3e80b99b7',
+	project_roles: ['project-viewer'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `user_id` | `string` | Yes | The ID of the User. |
+| `project_roles` | `(project-admin \| project-member \| project-viewer \| project-metrics-integration-reader)[]` | Yes | The role to assign to the user. Exactly one role must be provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A user within an Aura Project |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  project_roles?: string[] | null,
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## virtualGraphs.create
+
+`projects.virtualGraphs.create`
+
+Creates a Virtual Graph instance from an existing data source and data model. Provisioning completes asynchronously; the response returns immediately with status creating and a Location header pointing at the new instance (its GET endpoint). Requires the `enable-graph-engine` feature flag for the organization and write access to the project (`namespace-member` or `namespace-admin`). (v2beta1) Needs approval: Creates a virtual graph and returns its password (plain_password).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.virtualGraphs.create({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	data_source_id: '7f3e9a2b-d73f-4e91-856a-8d2c1f6e4a9c',
+	import_model_id: '3ca1e9b8-4c8d-4b21-b5a3-bc4f73d91642',
+	name: 'lakehouse-orders',
+	cloud_provider: 'gcp',
+	region: 'europe-west1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `cloud_provider` | `gcp \| aws \| azure` | Yes | Cloud provider for deployment. |
+| `data_source_id` | `string` | Yes | ID of a data source created in Data Importer (for example a Databricks or Snowflake connector). |
+| `import_model_id` | `string` | Yes | ID of a graph data model stored in Data Importer. The model is fetched on the caller's behalf to build the Virtual Graph. |
+| `maximum_bytes_billed` | `number` | No | Optional. Per-query bytes-billed cap for BigQuery data sources; ignored for other source types. |
+| `memory` | `string` | No | Optional. Memory allocation (for example 4Gi). Must be one of the values from GET …/virtual-graphs/allowed-configs. |
+| `name` | `string` | Yes | Display name for the Virtual Graph. |
+| `region` | `string` | Yes | Cloud region for deployment (for example europe-west1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bolt_url?: string | null,
+  cloud_provider?: string | null,
+  created_at?: string | null,
+  data_source_id?: string | null,
+  data_source_type?: string | null,
+  error_detail?: string | null,
+  id?: string | null,
+  maximum_bytes_billed?: number | null,
+  memory?: string | null,
+  name?: string | null,
+  private_access_enabled?: boolean | null,
+  private_bolt_url?: string | null,
+  public_access_enabled?: boolean | null,
+  region?: string | null,
+  status?: string | null,
+  plain_password?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## virtualGraphs.delete
+
+`projects.virtualGraphs.delete`
+
+Deletes a Virtual Graph instance from the project. Deletion completes asynchronously. (v2beta1)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.projects.virtualGraphs.delete({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', virtual_graph_id: 'ge82059a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `virtual_graph_id` | `string` | Yes | The ID of the Virtual Graph. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Neo4j accepted the call; it answered with no body. |
+
+
+
+---
+
+## virtualGraphs.get
+
+`projects.virtualGraphs.get`
+
+Get a virtual graph. Returns a single Virtual Graph instance by ID in the caller's project. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.virtualGraphs.get({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', virtual_graph_id: 'ge82059a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `virtual_graph_id` | `string` | Yes | The ID of the Virtual Graph. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A Virtual Graph instance in the caller's project. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bolt_url?: string | null,
+  cloud_provider?: string | null,
+  created_at?: string | null,
+  data_source_id?: string | null,
+  data_source_type?: string | null,
+  error_detail?: string | null,
+  id?: string | null,
+  maximum_bytes_billed?: number | null,
+  memory?: string | null,
+  name?: string | null,
+  private_access_enabled?: boolean | null,
+  private_bolt_url?: string | null,
+  public_access_enabled?: boolean | null,
+  region?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## virtualGraphs.getAllowedConfigs
+
+`projects.virtualGraphs.getAllowedConfigs`
+
+Returns the selectable memory configurations and the default for Virtual Graph instances in the caller's project. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.virtualGraphs.getAllowedConfigs({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Allowed configurations for Virtual Graph instances in the caller's project. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  configs?: {
+    memory?: string | null,
+    price?: {
+      amount?: string | null,
+      metric_unit?: string | null,
+      sku?: string | null
+    } | null
+  }[] | null,
+  default_memory?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## virtualGraphs.list
+
+`projects.virtualGraphs.list`
+
+Lists Virtual Graph instances in the specified project, newest first. Soft-deleted instances are omitted. Results are cursor-paginated: pass page_limit to size the page and the returned links.next as page_token to fetch the next page. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.projects.virtualGraphs.list({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_limit` | `string` | No | — |
+| `page_token` | `string` | No | — |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | Cursor-pagination links. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bolt_url?: string | null,
+  cloud_provider?: string | null,
+  created_at?: string | null,
+  data_source_id?: string | null,
+  data_source_type?: string | null,
+  error_detail?: string | null,
+  id?: string | null,
+  maximum_bytes_billed?: number | null,
+  memory?: string | null,
+  name?: string | null,
+  private_access_enabled?: boolean | null,
+  private_bolt_url?: string | null,
+  public_access_enabled?: boolean | null,
+  region?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## virtualGraphs.update
+
+`projects.virtualGraphs.update`
+
+Renames a Virtual Graph instance, resizes its memory allocation, and/or updates its graph model schema. (v2beta1) Needs approval: Can resize the virtual graph's memory, billed per hour, and replaces its graph model (`import_model_id`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.projects.virtualGraphs.update({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	virtual_graph_id: 'ge82059a',
+	import_model_id: '3ca1e9b8-4c8d-4b21-b5a3-bc4f73d91642',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `project_id` | `string` | Yes | The ID of the Project. |
+| `virtual_graph_id` | `string` | Yes | The ID of the Virtual Graph. |
+| `import_model_id` | `string` | No | ID of a graph data model stored in Data Importer. When provided, the Virtual Graph's graph model schema is updated from this model. |
+| `memory` | `string` | No | New memory allocation (for example 8Gi). Must be one of the values from GET …/virtual-graphs/allowed-configs. |
+| `name` | `string` | No | New display name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Neo4j accepted the call; it answered with no body. |
+
+
+
+---
+

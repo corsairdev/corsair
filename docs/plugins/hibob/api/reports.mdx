@@ -1,0 +1,137 @@
+---
+title: "HiBob API: Reports"
+sidebarTitle: "Reports"
+description: "HiBob API reference for Reports: 3 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`reports.download`
+
+Returns a report data file in the specified format.&lt;br /&gt; &lt;b&gt;Supported user types:&lt;/b&gt; Service. &lt;br /&gt; &lt;br /&gt; &lt;b&gt;Permissions required:&lt;/b&gt; &lt;br /&gt; The service user that you use for this call should have the required permissions. To learn more, see [Reports permissions](https://apidocs.hibob.com/reference/reports).
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.reports.download({ reportId: 1, format: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number` | Yes | The ID of the report to download. You can get this from the response of &lt;a href="https://apidocs.hibob.com/reference/get_company-reports" target="_blank"&gt;Read company reports ↗&lt;/a&gt;, or from the report’s URL in Bob's UI. &lt;br /&gt;&lt;br /&gt; &lt;b&gt;Note⚠️:&lt;/b&gt; To use this endpoint, replace `reportId` in the path with a valid report ID from your account. If left blank or set to an invalid ID, the request will return an error. |
+| `format` | `csv \| xlsx \| json` | Yes | File format |
+| `includeInfo` | `boolean` | No | Should include info. |
+| `locale` | `string` | No | Requested language for the report columns in the format of locale (e.g. fr-FR). If this is not provided, the user preferences locale is used. |
+| `humanReadable` | `string` | No | Optional field. Only enforced when &lt;i&gt;&lt;b&gt;format&lt;/b&gt;&lt;/i&gt; is &lt;i&gt;json&lt;/i&gt;. &lt;br&gt; &lt;b&gt;If not sent:&lt;/b&gt; supply machine-readable values only. If you pass an invalid value it will be ignored.&lt;br&gt; &lt;br&gt; Possible values: &lt;br&gt; &lt;br&gt; &lt;b&gt;APPEND&lt;/b&gt; - include the additional "humanReadable" JSON node in the response. &lt;br&gt; &lt;br&gt; &lt;b&gt;REPLACE&lt;/b&gt; - supply humanReadable values in JSON instead of machine-readable format. &lt;br&gt; |
+
+
+
+**Output:** `string`
+
+
+---
+
+## downloadAsync
+
+`reports.downloadAsync`
+
+This endpoint asynchronously generates a report, based on the specified format. If successful it returns the status `Accepted` and sets the URL of the newly generated report in the response header under a header called `Location`.&lt;br /&gt; You can then obtain the report name and pass it to the next endpoint (&lt;a href="https://apidocs.hibob.com/reference/get_company-reports-download-reportname" target="_blank"&gt;Download report file by URL&lt;/a&gt;):&lt;br /&gt; 1. Click **Headers** at the bottom of the response to see the URL.&lt;br /&gt; 2. Copy only the name of the report (after the /download/ part) and paste to the `reportName` for download.&lt;br /&gt; &lt;br /&gt; &lt;b&gt;Permissions required:&lt;/b&gt; &lt;br /&gt; The service user that you use for this call should have the required permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/reference/reports" target="_blank"&gt;Reports permissions&lt;/a&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.reports.downloadAsync({ reportId: 1, format: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number` | Yes | The ID of the report to download. You can get this from the response of &lt;a href="https://apidocs.hibob.com/reference/get_company-reports" target="_blank"&gt;Read company reports ↗&lt;/a&gt;, or from the report’s URL in Bob's UI. &lt;br /&gt;&lt;br /&gt; &lt;b&gt;Note⚠️:&lt;/b&gt; To use this endpoint, replace `reportId` in the path with a valid report ID from your account. If left blank or set to an invalid ID, the request will return an error. |
+| `format` | `csv \| xlsx` | Yes | File format |
+| `includeInfo` | `boolean` | No | Should include info |
+| `locale` | `string` | No | Requested language for the report columns in the format of the locale (e.g. fr-FR). If this is not provided, the user preferences locale is used. |
+| `humanReadable` | `string` | No | Optional field. Only enforced when &lt;i&gt;&lt;b&gt;format&lt;/b&gt;&lt;/i&gt; is &lt;i&gt;json&lt;/i&gt;. &lt;br&gt; &lt;b&gt;If not sent:&lt;/b&gt; supply machine-readable values only. If you pass an invalid value it will be ignored.&lt;br&gt; &lt;br&gt; Possible values: &lt;br&gt; &lt;br&gt; &lt;b&gt;APPEND&lt;/b&gt; - include the additional "humanReadable" JSON node in the response. &lt;br&gt; &lt;br&gt; &lt;b&gt;REPLACE&lt;/b&gt; - supply humanReadable values in JSON instead of machine-readable format. &lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`reports.list`
+
+Returns a list of all the company reports with their details. The data is filtered based on the access level of the service user making the call. Only viewable categories are returned.&lt;br /&gt; &lt;br /&gt; &lt;b&gt;Permissions required:&lt;/b&gt; &lt;br /&gt; The service user that you use for this call should have the required permissions to access reports. To learn more, see &lt;a href="https://apidocs.hibob.com/reference/reports" target="_blank"&gt;Reports permissions&lt;/a&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.reports.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `views` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="views full type">
+
+```text
+{
+  modificationDate?: string | null,
+  createdBy?: string | null,
+  configuration?: {
+    instructions?: {
+      fieldPath?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    }[] | null,
+    changes?: string | null,
+    displayPreferences?: {
+      exportConfiguration?: string | null,
+      includeFlatJson?: boolean | null,
+      dateFormat?: string | null,
+      supportErrorWrapping?: boolean | null,
+      columnsProperties?: string | null,
+      includeHumanReadable?: boolean | null
+    } | null,
+    sortBy?: boolean | null,
+    fields?: string[] | null,
+    excludeSystemChanges?: string | null
+  } | null,
+  isComparable?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  isScheduled?: boolean | null,
+  id?: number | null,
+  type?: string | null,
+  creationDate?: string | null,
+  folderId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -54,13 +54,13 @@ function mustFind(slug: string): GatewayComparison {
 	return x;
 }
 
-const mono = 'font-[family-name:var(--landing-font-mono)]';
+const mono = 'font-[family-name:var(--font-code)]';
 
 /** "Facts checked 20 November 2026": a pill with a green dot. */
 export function CheckedBadge({ children }: { children: ReactNode }) {
 	return (
 		<p
-			className={`mt-6 inline-flex items-center gap-2 rounded-full border border-[#1c1c1c1a] bg-white px-3 py-1.5 text-xs text-[#1c1c1c99] ${mono}`}
+			className={`mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground ${mono}`}
 		>
 			<span
 				aria-hidden
@@ -87,7 +87,7 @@ export function CompareLogo({
 			height={size}
 			loading="lazy"
 			decoding="async"
-			className="shrink-0 rounded-md border border-[#1c1c1c14] bg-white object-contain p-0.5"
+			className="shrink-0 rounded-md border border-border bg-card object-contain p-0.5"
 			style={{ width: size, height: size }}
 		/>
 	);
@@ -109,7 +109,7 @@ export function OtherComparisons({ current }: { current?: string }) {
 				<a
 					key={l.href}
 					href={l.href}
-					className="inline-flex h-9 items-center rounded-full border border-[#1c1c1c1a] bg-white px-4 text-sm text-[#1c1c1c] no-underline transition-colors hover:border-[#1c1c1c40]"
+					className="inline-flex h-9 items-center rounded-full border border-border bg-card px-4 text-sm text-foreground no-underline transition-colors hover:border-foreground/25"
 				>
 					{l.label}
 				</a>
@@ -122,9 +122,9 @@ function CompareTable({ x }: { x: GatewayComparison }) {
 	const cell = 'px-5 py-3.5 align-top';
 	const stack = 'max-md:block max-md:w-auto max-md:px-0 max-md:py-1';
 	const label =
-		'max-md:before:block max-md:before:text-xs max-md:before:font-[family-name:var(--landing-font-mono)]';
+		'max-md:before:block max-md:before:text-xs max-md:before:font-[family-name:var(--font-code)]';
 	return (
-		<div className="overflow-hidden border border-[#1c1c1c1a] bg-white">
+		<div className="overflow-hidden border border-border bg-card">
 			<table className="w-full border-collapse text-left text-[14.5px] leading-[1.55]">
 				<thead className="max-md:hidden">
 					<tr>
@@ -133,13 +133,13 @@ function CompareTable({ x }: { x: GatewayComparison }) {
 						</th>
 						<th
 							scope="col"
-							className={`${cell} w-[39%] text-xs font-medium text-[#4a38f5] ${mono}`}
+							className={`${cell} w-[39%] text-xs font-medium text-primary ${mono}`}
 						>
 							Corsair
 						</th>
 						<th
 							scope="col"
-							className={`${cell} w-[39%] text-xs font-medium text-[#1c1c1c99] ${mono}`}
+							className={`${cell} w-[39%] text-xs font-medium text-muted-foreground ${mono}`}
 						>
 							<span className="inline-flex items-center gap-2">
 								<CompareLogo src={compareLogo(x.slug)} size={18} />
@@ -152,22 +152,22 @@ function CompareTable({ x }: { x: GatewayComparison }) {
 					{x.rows.map((r) => (
 						<tr
 							key={r.label}
-							className="border-t border-[#1c1c1c1a] max-md:block max-md:px-4 max-md:py-3 max-md:first:border-t-0"
+							className="border-t border-border max-md:block max-md:px-4 max-md:py-3 max-md:first:border-t-0"
 						>
 							<th
 								scope="row"
-								className={`${cell} ${stack} font-medium text-[#1c1c1c]`}
+								className={`${cell} ${stack} font-medium text-foreground`}
 							>
 								{r.label}
 							</th>
 							<td
-								className={`${cell} ${stack} ${label} text-[#1c1c1c] max-md:before:text-[#4a38f5] max-md:before:content-['Corsair']`}
+								className={`${cell} ${stack} ${label} text-foreground max-md:before:text-primary max-md:before:content-['Corsair']`}
 							>
 								{r.corsair}
 							</td>
 							<td
 								data-them={x.name}
-								className={`${cell} ${stack} ${label} text-[#1c1c1c99] max-md:before:content-[attr(data-them)]`}
+								className={`${cell} ${stack} ${label} text-muted-foreground max-md:before:content-[attr(data-them)]`}
 							>
 								{r.them}
 							</td>
@@ -181,7 +181,7 @@ function CompareTable({ x }: { x: GatewayComparison }) {
 
 function PickList({ items }: { items: readonly string[] }) {
 	return (
-		<ul className="flex list-disc flex-col gap-2 pl-5 text-[15px] leading-[1.6] text-[#1c1c1c99] marker:text-[#4a38f5]">
+		<ul className="flex list-disc flex-col gap-2 pl-5 text-[15px] leading-[1.6] text-muted-foreground marker:text-primary">
 			{items.map((p) => (
 				<li key={p}>{p}</li>
 			))}
@@ -195,9 +195,9 @@ export function SourcesList({
 	sources: readonly { label: string; url: string }[];
 }) {
 	const link =
-		'text-[#1c1c1c99] underline decoration-[#1c1c1c40] underline-offset-[3px] hover:text-[#1c1c1c]';
+		'text-muted-foreground underline decoration-foreground/25 underline-offset-[3px] hover:text-foreground';
 	return (
-		<ol className="mt-4 flex list-decimal flex-col gap-1.5 pl-5 text-sm text-[#1c1c1c99]">
+		<ol className="mt-4 flex list-decimal flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
 			{sources.map((s) => (
 				<li key={s.url}>
 					<a
@@ -260,7 +260,7 @@ export function GatewayComparisonPage({
 			<PageHero
 				eyebrow={
 					<>
-						<a href="/compare" className="hover:text-[#1c1c1c]">
+						<a href="/compare" className="hover:text-foreground">
 							Compare
 						</a>{' '}
 						/ Corsair vs {them}
@@ -268,7 +268,7 @@ export function GatewayComparisonPage({
 				}
 				title={
 					<>
-						Corsair <span className="text-[#1c1c1c66]">vs</span> {them}
+						Corsair <span className="text-foreground/40">vs</span> {them}
 					</>
 				}
 				lede={x.intro}

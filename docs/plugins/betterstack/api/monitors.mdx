@@ -1,0 +1,448 @@
+---
+title: "Better Stack API: Monitors"
+sidebarTitle: "Monitors"
+description: "Better Stack API reference for Monitors: 7 `betterstack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Better Stack API reference](/plugins/betterstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## availability
+
+`monitors.availability`
+
+Return an availability summary for a specific monitor
+
+**Risk:** `read`
+
+```ts
+await corsair.betterstack.api.monitors.availability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string \| number` | Yes | monitor_id (path parameter) |
+| `from` | `string` | No | Start date (e.g., 2021-01-26) |
+| `to` | `string` | No | End date (e.g., 2021-01-27) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`monitors.create`
+
+Create a new uptime monitor for a URL or service
+
+**Risk:** `write`
+
+```ts
+await corsair.betterstack.api.monitors.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_name` | `string` | No | Required if using global API token to specify the team which should own the resource |
+| `monitor_type` | `string` | No | — |
+| `url` | `string` | No | The URL of your website or the host you want to ping. See monitor_type below. |
+| `pronounceable_name` | `string` | No | The name of the monitor. |
+| `email` | `boolean` | No | Send e-mail alerts. |
+| `sms` | `boolean` | No | Send SMS alerts. |
+| `call` | `boolean` | No | Phone call alerts. |
+| `push` | `boolean` | No | Should we send a push notification to the on-call person? |
+| `critical_alert` | `boolean` | No | Should we send a critical alert to the on-call person? |
+| `check_frequency` | `number` | No | Check frequency (in seconds). Check frequency must be at least the timeout value. |
+| `request_headers` | `object[]` | No | The request headers that will be send with the check. |
+| `expected_status_codes` | `number[]` | No | An array of status codes you expect to receive from your website. These status codes are considered only if the monitor_type is expected_status_code. |
+| `domain_expiration` | `number` | No | How many days before the domain expires do you want to be alerted? Valid values are 1, 2, 3, 7, 14, 30, and 60. |
+| `ssl_expiration` | `number` | No | How many days before the SSL certificate expires do you want to be alerted? Valid values are 1, 2, 3, 7, 14, 30, and 60. |
+| `policy_id` | `string` | No | Set the escalation policy for the monitor. |
+| `expiration_policy_id` | `number` | No | Set the expiration escalation policy for the monitor. It is used for SSL certificate and domain expiration checks. When set to null, an e-mail is sent to the entire team. |
+| `follow_redirects` | `boolean` | No | Should we automatically follow redirects when sending the HTTP request? |
+| `required_keyword` | `string` | No | Required if monitor_type is set to keyword or udp. We will create a new incident if this keyword is missing on your page. |
+| `team_wait` | `number` | No | How long to wait before escalating the incident alert to the team. Leave blank to disable escalating to the entire team. In seconds. |
+| `paused` | `boolean` | No | Set to true to pause monitoring — we won't notify you about downtime. Set to false to resume monitoring. |
+| `port` | `string` | No | Required if monitor_type is set to tcp, udp, smtp, pop, or imap. tcp and udp monitors accept any ports, while smtp, pop, and imap accept only the specified ports corresponding with |
+| `ip_version` | `string` | No | Which Internet Protocol Version should we use for our requests. Valid options are: ipv4 - use IPv4 only, ipv6 - use IPv6 only. When not set or set to null, we use both IPv4 and IPv |
+| `regions` | `string[]` | No | An array of regions to set. Allowed values are ['us', 'eu', 'as', 'au'] or any subset of these regions. |
+| `monitor_group_id` | `string` | No | Set this attribute if you want to add this monitor to a monitor group. |
+| `recovery_period` | `number` | No | How long the monitor must be up to automatically mark an incident as resolved after being down. In seconds. |
+| `verify_ssl` | `boolean` | No | Should we verify SSL certificate validity? |
+| `confirmation_period` | `number` | No | How long should we wait after observing a failure before we start a new incident? In seconds. The maximum value is 86400. |
+| `http_method` | `string` | No | HTTP Method used to make a request. Valid options: GET, HEAD, POST, PUT, PATCH |
+| `request_timeout` | `number` | No | — |
+| `request_body` | `string` | No | Request body for POST, PUT, PATCH requests. Required if monitor_type is set to dns (domain to query the DNS server with). |
+| `auth_username` | `string` | No | Basic HTTP authentication username to include with the request. |
+| `auth_password` | `string` | No | Basic HTTP authentication password to include with the request. |
+| `maintenance_days` | `string[]` | No | An array of maintenance days to set. If a maintenance window is overnight both affected days should be set. Allowed values are ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] or  |
+| `maintenance_from` | `string` | No | Start of the maintenance window each day. We won't check your website during this window. Example: '01:00:00' |
+| `maintenance_to` | `string` | No | End of the maintenance window each day. Example: '03:00:00' |
+| `maintenance_timezone` | `string` | No | The timezone to use for the maintenance window each day. Defaults to UTC. The accepted values can be found in the Rails TimeZone documentation. https://api.rubyonrails.org/classes/ |
+| `remember_cookies` | `boolean` | No | Do you want to keep cookies when redirecting? |
+| `playwright_script` | `string` | No | For Playwright monitors, the JavaScript source code of the scenario. |
+| `scenario_name` | `string` | No | For Playwright monitors, the scenario name identifying the monitor in the UI. |
+| `environment_variables` | `object` | No | For Playwright monitors, the environment variables that can be used in the scenario. Example: &#123; \\"PASSWORD\\": \\"passw0rd\\" &#125;. |
+| `proxy_host` | `string` | No | The host of the proxy server to use for the monitor. Can include authentication credentials (e.g., user:pass@proxy.example.com). |
+| `proxy_port` | `string` | No | The port of the proxy server to use for the monitor. |
+
+<AccordionGroup>
+<Accordion title="request_headers full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="environment_variables full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`monitors.get`
+
+Get a single monitor
+
+**Risk:** `read`
+
+```ts
+await corsair.betterstack.api.monitors.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string \| number` | Yes | monitor_id (path parameter) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`monitors.list`
+
+List all monitors
+
+**Risk:** `read`
+
+```ts
+await corsair.betterstack.api.monitors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page of results to return. Defaults to the first page. |
+| `per_page` | `number` | No | Records per page. Values above the provider maximum are silently clamped. |
+| `team_name` | `string` | No | Filter monitors belonging to a specified team when using global API token. |
+| `url` | `string` | No | Filter monitors by their URL property. |
+| `pronounceable_name` | `string` | No | Filter monitors by their pronounceable name property. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`monitors.remove`
+
+Permanently delete a monitor by ID from Better Stack Uptime
+
+**Risk:** `destructive`
+
+```ts
+await corsair.betterstack.api.monitors.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string \| number` | Yes | monitor_id (path parameter) |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## responseTimes
+
+`monitors.responseTimes`
+
+Retrieves response time performance metrics for a specific uptime monitor
+
+**Risk:** `read`
+
+```ts
+await corsair.betterstack.api.monitors.responseTimes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string \| number` | Yes | monitor_id (path parameter) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`monitors.update`
+
+Update an existing uptime monitor configuration
+
+**Risk:** `write`
+
+```ts
+await corsair.betterstack.api.monitors.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string \| number` | Yes | monitor_id (path parameter) |
+| `monitor_type` | `string` | No | — |
+| `url` | `string` | No | The URL of your website or the host you want to ping. See monitor_type below. |
+| `pronounceable_name` | `string` | No | The name of the monitor. |
+| `email` | `boolean` | No | Send email alerts. |
+| `sms` | `boolean` | No | Send SMS alerts. |
+| `call` | `boolean` | No | Phone call alerts. |
+| `push` | `boolean` | No | Should we send a push notification to the on-call person? |
+| `critical_alert` | `boolean` | No | Should we send a critical push notification that ignores the mute switch and Do not Disturb mode? |
+| `check_frequency` | `number` | No | Check frequency (in seconds). Check frequency must be at least the timeout value. |
+| `request_headers` | `object[]` | No | The request headers that will be send with the check. |
+| `expected_status_codes` | `number[]` | No | An array of status codes you expect to receive from your website. These status codes are considered only if the monitor_type is expected_status_code. |
+| `domain_expiration` | `number` | No | How many days before the domain expires do you want to be alerted? Valid values are 1, 2, 3, 7, 14, 30, and 60. |
+| `ssl_expiration` | `number` | No | How many days before the SSL certificate expires do you want to be alerted? Valid values are 1, 2, 3, 7, 14, 30, and 60. |
+| `policy_id` | `string` | No | Set the escalation policy for the monitor. |
+| `expiration_policy_id` | `number` | No | Set the expiration escalation policy for the monitor. It is used for SSL certificate and domain expiration checks. When set to null, an e-mail is sent to the entire team. |
+| `follow_redirects` | `boolean` | No | Should we automatically follow redirects when sending the HTTP request? |
+| `required_keyword` | `string` | No | Required if monitor_type is set to keyword or udp. We will create a new incident if this keyword is missing on your page. |
+| `team_wait` | `number` | No | How long to wait before escalating the incident alert to the team. Leave blank to disable escalating to the entire team. In seconds. |
+| `paused` | `boolean` | No | Set to true to pause monitoring — we won't notify you about downtime. Set to false to resume monitoring. |
+| `port` | `string` | No | Required if monitor_type is set to tcp, udp, smtp, pop, or imap. tcp and udp monitors accept any ports, while smtp, pop, and imap accept only the specified ports corresponding with |
+| `ip_version` | `string` | No | Which Internet Protocol Version should we use for our requests. Valid options are: ipv4 - use IPv4 only, ipv6 - use IPv6 only. When not set or set to null, we use both IPv4 and IPv |
+| `regions` | `string[]` | No | An array of regions to set. Allowed values are ['us', 'eu', 'as', 'au'] or any subset of these regions. |
+| `monitor_group_id` | `string` | No | Set this attribute if you want to add this monitor to a monitor group. |
+| `recovery_period` | `number` | No | How long the monitor must be up to automatically mark an incident as resolved after being down. In seconds. |
+| `verify_ssl` | `boolean` | No | Should we verify SSL certificate validity? |
+| `confirmation_period` | `number` | No | How long should we wait after observing a failure before we start a new incident? In seconds. The maximum value is 86400. |
+| `http_method` | `string` | No | HTTP Method used to make a request. Valid options: GET, HEAD, POST, PUT, PATCH |
+| `request_timeout` | `number` | No | — |
+| `request_body` | `string` | No | Request body for POST, PUT, PATCH requests. Required if monitor_type is set to dns (domain to query the DNS server with). |
+| `auth_username` | `string` | No | Basic HTTP authentication username to include with the request. |
+| `auth_password` | `string` | No | Basic HTTP authentication password to include with the request. |
+| `maintenance_days` | `string[]` | No | An array of maintenance days to set. If a maintenance window is overnight both affected days should be set. Allowed values are ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] or  |
+| `maintenance_from` | `string` | No | Start of the maintenance window each day. We won't check your website during this window. Example: '01:00:00' |
+| `maintenance_to` | `string` | No | End of the maintenance window each day. Example: '03:00:00' |
+| `maintenance_timezone` | `string` | No | The timezone to use for the maintenance window each day. Defaults to UTC. The accepted values can be found in the Rails TimeZone documentation. https://api.rubyonrails.org/classes/ |
+| `remember_cookies` | `boolean` | No | Do you want to keep cookies when redirecting? |
+| `playwright_script` | `string` | No | For Playwright monitors, the JavaScript source code of the scenario. |
+| `scenario_name` | `string` | No | For Playwright monitors, the scenario name identifying the monitor in the UI. |
+| `environment_variables` | `object` | No | For Playwright monitors, the environment variables that can be used in the scenario. Example: &#123; \\"PASSWORD\\": \\"passw0rd\\" &#125;. |
+| `proxy_host` | `string` | No | The host of the proxy server to use for the monitor. Can include authentication credentials (e.g., user:pass@proxy.example.com). |
+| `proxy_port` | `string` | No | The port of the proxy server to use for the monitor. |
+
+<AccordionGroup>
+<Accordion title="request_headers full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="environment_variables full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

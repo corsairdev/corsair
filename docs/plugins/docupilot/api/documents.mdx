@@ -1,0 +1,175 @@
+---
+title: "Docupilot API: Documents"
+sidebarTitle: "Documents"
+description: "Docupilot API reference for Documents: 4 `docupilot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Docupilot API reference](/plugins/docupilot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate
+
+`documents.generate`
+
+Generate document from template. Each generated or delivered document uses one document from the monthly quota.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.documents.generate({
+	id: '1',
+	data: { order_number: 'ORD-1001', order_total: 350 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `download` | `false \| file \| true` | No | — |
+| `id` | `string` | Yes | — |
+| `includeUrl` | `boolean` | No | — |
+| `output_type` | `docx \| html \| pdf \| png \| pptx \| xlsx` | No | — |
+| `version` | `string` | No | Template version selector. Supports a numeric version id, `latest`, or `live`. |
+| `data` | `object` | Yes | The template, workflow or extension input fields from its published schema. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  file_url?: string | null,
+  file_name?: string | null
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTestData
+
+`documents.getTestData`
+
+Get test data used for testing template.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.documents.getTestData({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## suggestTestData
+
+`documents.suggestTestData`
+
+Generates a test data used for testing template.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.documents.suggestTestData({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## test
+
+`documents.test`
+
+Test document generation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.documents.test({
+	id: '1',
+	data: { order_number: 'ORD-1001' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `output_type` | `docx \| html \| pdf \| png \| pptx \| xlsx` | No | — |
+| `use_data` | `boolean` | No | Use the current user's saved template test data instead of the request body. |
+| `version_id` | `string` | No | Template version selector. Supports a numeric version id, `latest`, or `live`. |
+| `data` | `object` | No | The template, workflow or extension input fields from its published schema. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_url` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+
+
+
+---
+

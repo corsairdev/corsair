@@ -1,0 +1,5787 @@
+---
+title: "Deputy API: Resource, part 7 of 9"
+sidebarTitle: "Resource (7/9)"
+description: "Deputy API reference for Resource, part 7 of 9: 112 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `resource.smsLog.listComments` to `resource.taskSetup.predict`. Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## smsLog.listComments
+
+`resource.smsLog.listComments`
+
+List the comments on one sms log record (SmsLog).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.smsLog.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## smsLog.listHistory
+
+`resource.smsLog.listHistory`
+
+List the change history of one sms log record (SmsLog).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.smsLog.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Destination?: string | null,
+  Message?: string | null,
+  Count?: number | null,
+  SmsId?: string | null,
+  DeliveryReport?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## smsLog.predict
+
+`resource.smsLog.predict`
+
+Find existing sms log records (SmsLog) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.smsLog.predict({ Destination: '+61412345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Destination` | `string` | No | — |
+| `Message` | `string` | No | — |
+| `Count` | `number` | No | — |
+| `SmsId` | `string` | No | — |
+| `DeliveryReport` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## smsLog.search
+
+`resource.smsLog.search`
+
+Search sms log records (SmsLog). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.smsLog.search({
+	search: {
+		s1: { field: 'Id', data: 1, type: 'ge' },
+	},
+	max: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
+| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
+| `start` | `number` | No | Pagination offset (0-indexed). |
+| `max` | `number` | No | Max records per page (server caps at 500). |
+| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  field: string,
+  data: any,
+  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Destination?: string | null,
+  Message?: string | null,
+  Count?: number | null,
+  SmsId?: string | null,
+  DeliveryReport?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## state.addComment
+
+`resource.state.addComment`
+
+Add a comment to one state record (State).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.state.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## state.deleteComment
+
+`resource.state.deleteComment`
+
+Delete one comment from a state record (State).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.state.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## state.get
+
+`resource.state.get`
+
+Get one state record (State) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.state.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Country` | `number \| null` | No | — |
+| `Code` | `string \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `State` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `CountryObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="CountryObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## state.getAsOf
+
+`resource.state.getAsOf`
+
+Get a state record (State) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.state.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Country` | `number \| null` | No | — |
+| `Code` | `string \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `State` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `CountryObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="CountryObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## state.getFieldInfo
+
+`resource.state.getFieldInfo`
+
+Get field metadata for State. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.state.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## state.list
+
+`resource.state.list`
+
+List state records (State) the caller can see, up to 500 per call. For a filtered or paged list use resource.state.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.state.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Country?: number | null,
+  Code?: string | null,
+  Active?: boolean | null,
+  SortOrder?: number | null,
+  State?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  CountryObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## state.listComments
+
+`resource.state.listComments`
+
+List the comments on one state record (State).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.state.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## state.listHistory
+
+`resource.state.listHistory`
+
+List the change history of one state record (State).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.state.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Country?: number | null,
+  Code?: string | null,
+  Active?: boolean | null,
+  SortOrder?: number | null,
+  State?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  CountryObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## state.predict
+
+`resource.state.predict`
+
+Find existing state records (State) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.state.predict({ Code: 'NSW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Country` | `number` | No | — |
+| `Code` | `string` | No | — |
+| `Active` | `boolean` | No | — |
+| `SortOrder` | `number` | No | — |
+| `State` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## state.search
+
+`resource.state.search`
+
+Search state records (State). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.state.search({
+	search: {
+		s1: { field: 'Id', data: 1, type: 'ge' },
+	},
+	max: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
+| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
+| `start` | `number` | No | Pagination offset (0-indexed). |
+| `max` | `number` | No | Max records per page (server caps at 500). |
+| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  field: string,
+  data: any,
+  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Country?: number | null,
+  Code?: string | null,
+  Active?: boolean | null,
+  SortOrder?: number | null,
+  State?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  CountryObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stressProfile.addComment
+
+`resource.stressProfile.addComment`
+
+Add a comment to one stress profile record (StressProfile).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.stressProfile.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## stressProfile.bulkUpsert
+
+`resource.stressProfile.bulkUpsert`
+
+Bulk create/update StressProfile. Accepts an array of records. Each record is processed independently.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.stressProfile.bulkUpsert({
+	records: [{ Name: 'Casual staff', MaxHoursPerShift: 10 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  Id?: number,
+  Name?: string,
+  MaxHoursPerShift?: number,
+  MaxHoursPerPeriod?: number,
+  MaxDaysPerPeriod?: number,
+  MaxHoursPerDay?: number,
+  GapHoursBetweenShifts?: number,
+  CustomRules?: string,
+  Creator?: any,
+  Created?: any,
+  Modified?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null,
+  MaxHoursPerShift?: number | null,
+  MaxHoursPerPeriod?: number | null,
+  MaxDaysPerPeriod?: number | null,
+  MaxHoursPerDay?: number | null,
+  GapHoursBetweenShifts?: number | null,
+  CustomRules?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stressProfile.create
+
+`resource.stressProfile.create`
+
+Create a stress profile record (StressProfile). Send the fields to set; the answer is the new record with its Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.stressProfile.create({ Name: 'Casual staff', MaxHoursPerShift: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | — |
+| `MaxHoursPerShift` | `number` | Yes | — |
+| `MaxHoursPerPeriod` | `number` | No | — |
+| `MaxDaysPerPeriod` | `number` | No | — |
+| `MaxHoursPerDay` | `number` | No | — |
+| `GapHoursBetweenShifts` | `number` | No | — |
+| `CustomRules` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `MaxHoursPerShift` | `number \| null` | No | — |
+| `MaxHoursPerPeriod` | `number \| null` | No | — |
+| `MaxDaysPerPeriod` | `number \| null` | No | — |
+| `MaxHoursPerDay` | `number \| null` | No | — |
+| `GapHoursBetweenShifts` | `number \| null` | No | — |
+| `CustomRules` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+
+
+
+---
+
+## stressProfile.delete
+
+`resource.stressProfile.delete`
+
+Delete a stress profile record (StressProfile) by its Id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.stressProfile.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stressProfile.deleteComment
+
+`resource.stressProfile.deleteComment`
+
+Delete one comment from a stress profile record (StressProfile).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.stressProfile.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## stressProfile.get
+
+`resource.stressProfile.get`
+
+Get one stress profile record (StressProfile) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.stressProfile.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `MaxHoursPerShift` | `number \| null` | No | — |
+| `MaxHoursPerPeriod` | `number \| null` | No | — |
+| `MaxDaysPerPeriod` | `number \| null` | No | — |
+| `MaxHoursPerDay` | `number \| null` | No | — |
+| `GapHoursBetweenShifts` | `number \| null` | No | — |
+| `CustomRules` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+
+
+
+---
+
+## stressProfile.getAsOf
+
+`resource.stressProfile.getAsOf`
+
+Get a stress profile record (StressProfile) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.stressProfile.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `MaxHoursPerShift` | `number \| null` | No | — |
+| `MaxHoursPerPeriod` | `number \| null` | No | — |
+| `MaxDaysPerPeriod` | `number \| null` | No | — |
+| `MaxHoursPerDay` | `number \| null` | No | — |
+| `GapHoursBetweenShifts` | `number \| null` | No | — |
+| `CustomRules` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+
+
+
+---
+
+## stressProfile.getFieldInfo
+
+`resource.stressProfile.getFieldInfo`
+
+Get field metadata for StressProfile. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.stressProfile.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## stressProfile.list
+
+`resource.stressProfile.list`
+
+List stress profile records (StressProfile) the caller can see, up to 500 per call. For a filtered or paged list use resource.stressProfile.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.stressProfile.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null,
+  MaxHoursPerShift?: number | null,
+  MaxHoursPerPeriod?: number | null,
+  MaxDaysPerPeriod?: number | null,
+  MaxHoursPerDay?: number | null,
+  GapHoursBetweenShifts?: number | null,
+  CustomRules?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stressProfile.listComments
+
+`resource.stressProfile.listComments`
+
+List the comments on one stress profile record (StressProfile).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.stressProfile.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stressProfile.listHistory
+
+`resource.stressProfile.listHistory`
+
+List the change history of one stress profile record (StressProfile).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.stressProfile.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null,
+  MaxHoursPerShift?: number | null,
+  MaxHoursPerPeriod?: number | null,
+  MaxDaysPerPeriod?: number | null,
+  MaxHoursPerDay?: number | null,
+  GapHoursBetweenShifts?: number | null,
+  CustomRules?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stressProfile.predict
+
+`resource.stressProfile.predict`
+
+Find existing stress profile records (StressProfile) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.stressProfile.predict({ Name: 'Casual staff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | No | — |
+| `MaxHoursPerShift` | `number` | No | — |
+| `MaxHoursPerPeriod` | `number` | No | — |
+| `MaxDaysPerPeriod` | `number` | No | — |
+| `MaxHoursPerDay` | `number` | No | — |
+| `GapHoursBetweenShifts` | `number` | No | — |
+| `CustomRules` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stressProfile.search
+
+`resource.stressProfile.search`
+
+Search stress profile records (StressProfile). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.stressProfile.search({
+	search: {
+		s1: { field: 'Id', data: 1, type: 'ge' },
+	},
+	max: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
+| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
+| `start` | `number` | No | Pagination offset (0-indexed). |
+| `max` | `number` | No | Max records per page (server caps at 500). |
+| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  field: string,
+  data: any,
+  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null,
+  MaxHoursPerShift?: number | null,
+  MaxHoursPerPeriod?: number | null,
+  MaxDaysPerPeriod?: number | null,
+  MaxHoursPerDay?: number | null,
+  GapHoursBetweenShifts?: number | null,
+  CustomRules?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stressProfile.update
+
+`resource.stressProfile.update`
+
+Update a stress profile record (StressProfile) by Id. Fields left out keep their values; the answer is the updated record.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.stressProfile.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Name` | `string` | No | — |
+| `MaxHoursPerShift` | `number` | No | — |
+| `MaxHoursPerPeriod` | `number` | No | — |
+| `MaxDaysPerPeriod` | `number` | No | — |
+| `MaxHoursPerDay` | `number` | No | — |
+| `GapHoursBetweenShifts` | `number` | No | — |
+| `CustomRules` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `MaxHoursPerShift` | `number \| null` | No | — |
+| `MaxHoursPerPeriod` | `number \| null` | No | — |
+| `MaxDaysPerPeriod` | `number \| null` | No | — |
+| `MaxHoursPerDay` | `number \| null` | No | — |
+| `GapHoursBetweenShifts` | `number \| null` | No | — |
+| `CustomRules` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+
+
+
+---
+
+## systemUsageBalance.addComment
+
+`resource.systemUsageBalance.addComment`
+
+Add a comment to one system usage balance record (SystemUsageBalance).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.systemUsageBalance.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## systemUsageBalance.deleteComment
+
+`resource.systemUsageBalance.deleteComment`
+
+Delete one comment from a system usage balance record (SystemUsageBalance).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.systemUsageBalance.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## systemUsageBalance.get
+
+`resource.systemUsageBalance.get`
+
+Get one system usage balance record (SystemUsageBalance) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageBalance.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `Credit` | `number \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+
+
+
+---
+
+## systemUsageBalance.getAsOf
+
+`resource.systemUsageBalance.getAsOf`
+
+Get a system usage balance record (SystemUsageBalance) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageBalance.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `Credit` | `number \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+
+
+
+---
+
+## systemUsageBalance.getFieldInfo
+
+`resource.systemUsageBalance.getFieldInfo`
+
+Get field metadata for SystemUsageBalance. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageBalance.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## systemUsageBalance.list
+
+`resource.systemUsageBalance.list`
+
+List system usage balance records (SystemUsageBalance) the caller can see, up to 500 per call. For a filtered or paged list use resource.systemUsageBalance.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageBalance.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Type?: number | null,
+  Date?: string | null,
+  Credit?: number | null,
+  Description?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## systemUsageBalance.listComments
+
+`resource.systemUsageBalance.listComments`
+
+List the comments on one system usage balance record (SystemUsageBalance).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageBalance.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## systemUsageBalance.listHistory
+
+`resource.systemUsageBalance.listHistory`
+
+List the change history of one system usage balance record (SystemUsageBalance).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageBalance.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Type?: number | null,
+  Date?: string | null,
+  Credit?: number | null,
+  Description?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## systemUsageBalance.predict
+
+`resource.systemUsageBalance.predict`
+
+Find existing system usage balance records (SystemUsageBalance) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageBalance.predict({ Type: 1, Date: '2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Type` | `number` | No | — |
+| `Date` | `string` | No | — |
+| `Credit` | `number` | No | — |
+| `Description` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## systemUsageBalance.search
+
+`resource.systemUsageBalance.search`
+
+Search system usage balance records (SystemUsageBalance). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageBalance.search({
+	search: {
+		s1: { field: 'Id', data: 1, type: 'ge' },
+	},
+	max: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
+| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
+| `start` | `number` | No | Pagination offset (0-indexed). |
+| `max` | `number` | No | Max records per page (server caps at 500). |
+| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  field: string,
+  data: any,
+  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Type?: number | null,
+  Date?: string | null,
+  Credit?: number | null,
+  Description?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## systemUsageTracking.addComment
+
+`resource.systemUsageTracking.addComment`
+
+Add a comment to one system usage tracking record (SystemUsageTracking).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.systemUsageTracking.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## systemUsageTracking.deleteComment
+
+`resource.systemUsageTracking.deleteComment`
+
+Delete one comment from a system usage tracking record (SystemUsageTracking).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.systemUsageTracking.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## systemUsageTracking.get
+
+`resource.systemUsageTracking.get`
+
+Get one system usage tracking record (SystemUsageTracking) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageTracking.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `EmpId` | `number \| null` | No | — |
+| `CompanyId` | `number \| null` | No | — |
+| `BalanceId` | `number \| null` | No | — |
+| `UsageType` | `number \| null` | No | — |
+| `UsageRecordId` | `number \| null` | No | — |
+| `Usage` | `number \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `Company` | `object \| null` | No | — |
+| `Balance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Company full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="Balance full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## systemUsageTracking.getAsOf
+
+`resource.systemUsageTracking.getAsOf`
+
+Get a system usage tracking record (SystemUsageTracking) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageTracking.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `EmpId` | `number \| null` | No | — |
+| `CompanyId` | `number \| null` | No | — |
+| `BalanceId` | `number \| null` | No | — |
+| `UsageType` | `number \| null` | No | — |
+| `UsageRecordId` | `number \| null` | No | — |
+| `Usage` | `number \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `Company` | `object \| null` | No | — |
+| `Balance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Company full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="Balance full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## systemUsageTracking.getFieldInfo
+
+`resource.systemUsageTracking.getFieldInfo`
+
+Get field metadata for SystemUsageTracking. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageTracking.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## systemUsageTracking.list
+
+`resource.systemUsageTracking.list`
+
+List system usage tracking records (SystemUsageTracking) the caller can see, up to 500 per call. For a filtered or paged list use resource.systemUsageTracking.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageTracking.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Date?: string | null,
+  EmpId?: number | null,
+  CompanyId?: number | null,
+  BalanceId?: number | null,
+  UsageType?: number | null,
+  UsageRecordId?: number | null,
+  Usage?: number | null,
+  Description?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  Company?: {
+  } | null,
+  Balance?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## systemUsageTracking.listComments
+
+`resource.systemUsageTracking.listComments`
+
+List the comments on one system usage tracking record (SystemUsageTracking).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageTracking.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## systemUsageTracking.listHistory
+
+`resource.systemUsageTracking.listHistory`
+
+List the change history of one system usage tracking record (SystemUsageTracking).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageTracking.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Date?: string | null,
+  EmpId?: number | null,
+  CompanyId?: number | null,
+  BalanceId?: number | null,
+  UsageType?: number | null,
+  UsageRecordId?: number | null,
+  Usage?: number | null,
+  Description?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  Company?: {
+  } | null,
+  Balance?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## systemUsageTracking.predict
+
+`resource.systemUsageTracking.predict`
+
+Find existing system usage tracking records (SystemUsageTracking) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageTracking.predict({ EmpId: 7, Date: '2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Date` | `string` | No | — |
+| `EmpId` | `number` | No | — |
+| `CompanyId` | `number` | No | — |
+| `BalanceId` | `number` | No | — |
+| `UsageType` | `number` | No | — |
+| `UsageRecordId` | `number` | No | — |
+| `Usage` | `number` | No | — |
+| `Description` | `string` | No | — |
+| `Company` | `object` | No | — |
+| `Balance` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="Company full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="Balance full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## systemUsageTracking.search
+
+`resource.systemUsageTracking.search`
+
+Search system usage tracking records (SystemUsageTracking). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.systemUsageTracking.search({
+	search: {
+		s1: { field: 'Id', data: 1, type: 'ge' },
+	},
+	max: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
+| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
+| `start` | `number` | No | Pagination offset (0-indexed). |
+| `max` | `number` | No | Max records per page (server caps at 500). |
+| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  field: string,
+  data: any,
+  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Date?: string | null,
+  EmpId?: number | null,
+  CompanyId?: number | null,
+  BalanceId?: number | null,
+  UsageType?: number | null,
+  UsageRecordId?: number | null,
+  Usage?: number | null,
+  Description?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  Company?: {
+  } | null,
+  Balance?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.addComment
+
+`resource.task.addComment`
+
+Add a comment to one task record (Task).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.task.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## task.bulkUpsert
+
+`resource.task.bulkUpsert`
+
+Bulk create/update Task. Accepts an array of records. Each record is processed independently.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.task.bulkUpsert({
+	records: [{
+		TaskSetupId: 9,
+		OpUnitId: 3,
+		GroupId: 4,
+		DayTimestamp: 1796688000,
+		Date: '2026-12-08',
+		SortOrder: 1,
+		Question: 'Is the coffee machine cleaned?',
+		UserEntry: 0,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  Id?: number,
+  TaskSetupId?: number,
+  OpUnitId?: number,
+  GroupId?: number,
+  DayTimestamp?: number,
+  Date?: string,
+  OrigDayTimestamp?: number,
+  OrigDate?: string,
+  AvailableAfterTimestamp?: number,
+  DueDate?: string,
+  DueTimestamp?: number,
+  RepeatIfNotCompleted?: boolean,
+  SortOrder?: number,
+  Type?: number,
+  Question?: string,
+  Answer?: string,
+  Comment?: string,
+  UserEntry?: number,
+  UserPerformTask?: number,
+  UserResponsible?: number,
+  Created?: any,
+  Modified?: any,
+  TsCompleted?: number,
+  Start?: number,
+  End?: number,
+  Duration?: number,
+  TaskSetup?: {
+  },
+  OpUnit?: {
+  },
+  Group?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  TaskSetupId?: number | null,
+  OpUnitId?: number | null,
+  GroupId?: number | null,
+  DayTimestamp?: number | null,
+  Date?: string | null,
+  OrigDayTimestamp?: number | null,
+  OrigDate?: string | null,
+  AvailableAfterTimestamp?: number | null,
+  DueDate?: string | null,
+  DueTimestamp?: number | null,
+  RepeatIfNotCompleted?: boolean | null,
+  SortOrder?: number | null,
+  Type?: number | null,
+  Question?: string | null,
+  Answer?: string | null,
+  Comment?: string | null,
+  UserEntry?: number | null,
+  UserPerformTask?: number | null,
+  UserResponsible?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  TsCompleted?: number | null,
+  Start?: number | null,
+  End?: number | null,
+  Duration?: number | null,
+  TaskSetup?: {
+  } | null,
+  OpUnit?: {
+  } | null,
+  Group?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.create
+
+`resource.task.create`
+
+Create a task record (Task). Send the fields to set; the answer is the new record with its Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.task.create({
+	TaskSetupId: 9,
+	OpUnitId: 3,
+	GroupId: 4,
+	DayTimestamp: 1796688000,
+	Date: '2026-12-08',
+	SortOrder: 1,
+	Question: 'Is the coffee machine cleaned?',
+	UserEntry: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskSetupId` | `number` | Yes | — |
+| `OpUnitId` | `number` | Yes | — |
+| `GroupId` | `number` | Yes | — |
+| `DayTimestamp` | `number` | Yes | — |
+| `Date` | `string` | Yes | — |
+| `OrigDayTimestamp` | `number` | No | — |
+| `OrigDate` | `string` | No | — |
+| `AvailableAfterTimestamp` | `number` | No | — |
+| `DueDate` | `string` | No | — |
+| `DueTimestamp` | `number` | No | — |
+| `RepeatIfNotCompleted` | `boolean` | No | — |
+| `SortOrder` | `number` | Yes | — |
+| `Type` | `number` | No | — |
+| `Question` | `string` | Yes | — |
+| `Answer` | `string` | No | — |
+| `Comment` | `string` | No | — |
+| `UserEntry` | `number` | Yes | — |
+| `UserPerformTask` | `number` | No | — |
+| `UserResponsible` | `number` | No | — |
+| `TsCompleted` | `number` | No | — |
+| `Start` | `number` | No | — |
+| `End` | `number` | No | — |
+| `Duration` | `number` | No | — |
+| `TaskSetup` | `object` | No | — |
+| `OpUnit` | `object` | No | — |
+| `Group` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="TaskSetup full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="Group full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `TaskSetupId` | `number \| null` | No | — |
+| `OpUnitId` | `number \| null` | No | — |
+| `GroupId` | `number \| null` | No | — |
+| `DayTimestamp` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `OrigDayTimestamp` | `number \| null` | No | — |
+| `OrigDate` | `string \| null` | No | — |
+| `AvailableAfterTimestamp` | `number \| null` | No | — |
+| `DueDate` | `string \| null` | No | — |
+| `DueTimestamp` | `number \| null` | No | — |
+| `RepeatIfNotCompleted` | `boolean \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `Question` | `string \| null` | No | — |
+| `Answer` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `UserEntry` | `number \| null` | No | — |
+| `UserPerformTask` | `number \| null` | No | — |
+| `UserResponsible` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `TsCompleted` | `number \| null` | No | — |
+| `Start` | `number \| null` | No | — |
+| `End` | `number \| null` | No | — |
+| `Duration` | `number \| null` | No | — |
+| `TaskSetup` | `object \| null` | No | — |
+| `OpUnit` | `object \| null` | No | — |
+| `Group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="TaskSetup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="Group full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## task.delete
+
+`resource.task.delete`
+
+Delete a task record (Task) by its Id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.task.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.deleteComment
+
+`resource.task.deleteComment`
+
+Delete one comment from a task record (Task).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.task.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## task.get
+
+`resource.task.get`
+
+Get one task record (Task) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.task.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `TaskSetupId` | `number \| null` | No | — |
+| `OpUnitId` | `number \| null` | No | — |
+| `GroupId` | `number \| null` | No | — |
+| `DayTimestamp` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `OrigDayTimestamp` | `number \| null` | No | — |
+| `OrigDate` | `string \| null` | No | — |
+| `AvailableAfterTimestamp` | `number \| null` | No | — |
+| `DueDate` | `string \| null` | No | — |
+| `DueTimestamp` | `number \| null` | No | — |
+| `RepeatIfNotCompleted` | `boolean \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `Question` | `string \| null` | No | — |
+| `Answer` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `UserEntry` | `number \| null` | No | — |
+| `UserPerformTask` | `number \| null` | No | — |
+| `UserResponsible` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `TsCompleted` | `number \| null` | No | — |
+| `Start` | `number \| null` | No | — |
+| `End` | `number \| null` | No | — |
+| `Duration` | `number \| null` | No | — |
+| `TaskSetup` | `object \| null` | No | — |
+| `OpUnit` | `object \| null` | No | — |
+| `Group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="TaskSetup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="Group full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## task.getAsOf
+
+`resource.task.getAsOf`
+
+Get a task record (Task) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.task.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `TaskSetupId` | `number \| null` | No | — |
+| `OpUnitId` | `number \| null` | No | — |
+| `GroupId` | `number \| null` | No | — |
+| `DayTimestamp` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `OrigDayTimestamp` | `number \| null` | No | — |
+| `OrigDate` | `string \| null` | No | — |
+| `AvailableAfterTimestamp` | `number \| null` | No | — |
+| `DueDate` | `string \| null` | No | — |
+| `DueTimestamp` | `number \| null` | No | — |
+| `RepeatIfNotCompleted` | `boolean \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `Question` | `string \| null` | No | — |
+| `Answer` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `UserEntry` | `number \| null` | No | — |
+| `UserPerformTask` | `number \| null` | No | — |
+| `UserResponsible` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `TsCompleted` | `number \| null` | No | — |
+| `Start` | `number \| null` | No | — |
+| `End` | `number \| null` | No | — |
+| `Duration` | `number \| null` | No | — |
+| `TaskSetup` | `object \| null` | No | — |
+| `OpUnit` | `object \| null` | No | — |
+| `Group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="TaskSetup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="Group full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## task.getFieldInfo
+
+`resource.task.getFieldInfo`
+
+Get field metadata for Task. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.task.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## task.list
+
+`resource.task.list`
+
+List task records (Task) the caller can see, up to 500 per call. For a filtered or paged list use resource.task.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.task.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  TaskSetupId?: number | null,
+  OpUnitId?: number | null,
+  GroupId?: number | null,
+  DayTimestamp?: number | null,
+  Date?: string | null,
+  OrigDayTimestamp?: number | null,
+  OrigDate?: string | null,
+  AvailableAfterTimestamp?: number | null,
+  DueDate?: string | null,
+  DueTimestamp?: number | null,
+  RepeatIfNotCompleted?: boolean | null,
+  SortOrder?: number | null,
+  Type?: number | null,
+  Question?: string | null,
+  Answer?: string | null,
+  Comment?: string | null,
+  UserEntry?: number | null,
+  UserPerformTask?: number | null,
+  UserResponsible?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  TsCompleted?: number | null,
+  Start?: number | null,
+  End?: number | null,
+  Duration?: number | null,
+  TaskSetup?: {
+  } | null,
+  OpUnit?: {
+  } | null,
+  Group?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.listComments
+
+`resource.task.listComments`
+
+List the comments on one task record (Task).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.task.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.listHistory
+
+`resource.task.listHistory`
+
+List the change history of one task record (Task).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.task.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  TaskSetupId?: number | null,
+  OpUnitId?: number | null,
+  GroupId?: number | null,
+  DayTimestamp?: number | null,
+  Date?: string | null,
+  OrigDayTimestamp?: number | null,
+  OrigDate?: string | null,
+  AvailableAfterTimestamp?: number | null,
+  DueDate?: string | null,
+  DueTimestamp?: number | null,
+  RepeatIfNotCompleted?: boolean | null,
+  SortOrder?: number | null,
+  Type?: number | null,
+  Question?: string | null,
+  Answer?: string | null,
+  Comment?: string | null,
+  UserEntry?: number | null,
+  UserPerformTask?: number | null,
+  UserResponsible?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  TsCompleted?: number | null,
+  Start?: number | null,
+  End?: number | null,
+  Duration?: number | null,
+  TaskSetup?: {
+  } | null,
+  OpUnit?: {
+  } | null,
+  Group?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.predict
+
+`resource.task.predict`
+
+Find existing task records (Task) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.task.predict({ OpUnitId: 3, Date: '2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskSetupId` | `number` | No | — |
+| `OpUnitId` | `number` | No | — |
+| `GroupId` | `number` | No | — |
+| `DayTimestamp` | `number` | No | — |
+| `Date` | `string` | No | — |
+| `OrigDayTimestamp` | `number` | No | — |
+| `OrigDate` | `string` | No | — |
+| `AvailableAfterTimestamp` | `number` | No | — |
+| `DueDate` | `string` | No | — |
+| `DueTimestamp` | `number` | No | — |
+| `RepeatIfNotCompleted` | `boolean` | No | — |
+| `SortOrder` | `number` | No | — |
+| `Type` | `number` | No | — |
+| `Question` | `string` | No | — |
+| `Answer` | `string` | No | — |
+| `Comment` | `string` | No | — |
+| `UserEntry` | `number` | No | — |
+| `UserPerformTask` | `number` | No | — |
+| `UserResponsible` | `number` | No | — |
+| `TsCompleted` | `number` | No | — |
+| `Start` | `number` | No | — |
+| `End` | `number` | No | — |
+| `Duration` | `number` | No | — |
+| `TaskSetup` | `object` | No | — |
+| `OpUnit` | `object` | No | — |
+| `Group` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="TaskSetup full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="Group full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.search
+
+`resource.task.search`
+
+Search task records (Task). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.task.search({
+	search: {
+		s1: { field: 'Id', data: 1, type: 'ge' },
+	},
+	max: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
+| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
+| `start` | `number` | No | Pagination offset (0-indexed). |
+| `max` | `number` | No | Max records per page (server caps at 500). |
+| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  field: string,
+  data: any,
+  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  TaskSetupId?: number | null,
+  OpUnitId?: number | null,
+  GroupId?: number | null,
+  DayTimestamp?: number | null,
+  Date?: string | null,
+  OrigDayTimestamp?: number | null,
+  OrigDate?: string | null,
+  AvailableAfterTimestamp?: number | null,
+  DueDate?: string | null,
+  DueTimestamp?: number | null,
+  RepeatIfNotCompleted?: boolean | null,
+  SortOrder?: number | null,
+  Type?: number | null,
+  Question?: string | null,
+  Answer?: string | null,
+  Comment?: string | null,
+  UserEntry?: number | null,
+  UserPerformTask?: number | null,
+  UserResponsible?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  TsCompleted?: number | null,
+  Start?: number | null,
+  End?: number | null,
+  Duration?: number | null,
+  TaskSetup?: {
+  } | null,
+  OpUnit?: {
+  } | null,
+  Group?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.update
+
+`resource.task.update`
+
+Update a task record (Task) by Id. Fields left out keep their values; the answer is the updated record.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.task.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `TaskSetupId` | `number` | No | — |
+| `OpUnitId` | `number` | No | — |
+| `GroupId` | `number` | No | — |
+| `DayTimestamp` | `number` | No | — |
+| `Date` | `string` | No | — |
+| `OrigDayTimestamp` | `number` | No | — |
+| `OrigDate` | `string` | No | — |
+| `AvailableAfterTimestamp` | `number` | No | — |
+| `DueDate` | `string` | No | — |
+| `DueTimestamp` | `number` | No | — |
+| `RepeatIfNotCompleted` | `boolean` | No | — |
+| `SortOrder` | `number` | No | — |
+| `Type` | `number` | No | — |
+| `Question` | `string` | No | — |
+| `Answer` | `string` | No | — |
+| `Comment` | `string` | No | — |
+| `UserEntry` | `number` | No | — |
+| `UserPerformTask` | `number` | No | — |
+| `UserResponsible` | `number` | No | — |
+| `TsCompleted` | `number` | No | — |
+| `Start` | `number` | No | — |
+| `End` | `number` | No | — |
+| `Duration` | `number` | No | — |
+| `TaskSetup` | `object` | No | — |
+| `OpUnit` | `object` | No | — |
+| `Group` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="TaskSetup full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="Group full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `TaskSetupId` | `number \| null` | No | — |
+| `OpUnitId` | `number \| null` | No | — |
+| `GroupId` | `number \| null` | No | — |
+| `DayTimestamp` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `OrigDayTimestamp` | `number \| null` | No | — |
+| `OrigDate` | `string \| null` | No | — |
+| `AvailableAfterTimestamp` | `number \| null` | No | — |
+| `DueDate` | `string \| null` | No | — |
+| `DueTimestamp` | `number \| null` | No | — |
+| `RepeatIfNotCompleted` | `boolean \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `Question` | `string \| null` | No | — |
+| `Answer` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `UserEntry` | `number \| null` | No | — |
+| `UserPerformTask` | `number \| null` | No | — |
+| `UserResponsible` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `TsCompleted` | `number \| null` | No | — |
+| `Start` | `number \| null` | No | — |
+| `End` | `number \| null` | No | — |
+| `Duration` | `number \| null` | No | — |
+| `TaskSetup` | `object \| null` | No | — |
+| `OpUnit` | `object \| null` | No | — |
+| `Group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="TaskSetup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="Group full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## taskGroup.addComment
+
+`resource.taskGroup.addComment`
+
+Add a comment to one task group record (TaskGroup).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.taskGroup.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## taskGroup.bulkUpsert
+
+`resource.taskGroup.bulkUpsert`
+
+Bulk create/update TaskGroup. Accepts an array of records. Each record is processed independently.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.taskGroup.bulkUpsert({
+	records: [{
+		GroupSetupId: 2,
+		Key: 'opening',
+		Name: 'Opening checklist',
+		DayTimestamp: 1796688000,
+		Date: '2026-12-08',
+		OpUnitId: 3,
+		SortOrder: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  Id?: number,
+  GroupSetupId?: number,
+  Key?: string,
+  Name?: string,
+  DayTimestamp?: number,
+  Date?: string,
+  OrigDayTimestamp?: number,
+  OrigDate?: string,
+  OpUnitId?: number,
+  SortOrder?: number,
+  Comment?: string,
+  LaborModel?: boolean,
+  Creator?: any,
+  Created?: any,
+  Modified?: any,
+  GroupSetup?: {
+  },
+  OpUnit?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  GroupSetupId?: number | null,
+  Key?: string | null,
+  Name?: string | null,
+  DayTimestamp?: number | null,
+  Date?: string | null,
+  OrigDayTimestamp?: number | null,
+  OrigDate?: string | null,
+  OpUnitId?: number | null,
+  SortOrder?: number | null,
+  Comment?: string | null,
+  LaborModel?: boolean | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  GroupSetup?: {
+  } | null,
+  OpUnit?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroup.create
+
+`resource.taskGroup.create`
+
+Create a task group record (TaskGroup). Send the fields to set; the answer is the new record with its Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.taskGroup.create({
+	GroupSetupId: 2,
+	Key: 'opening',
+	Name: 'Opening checklist',
+	DayTimestamp: 1796688000,
+	Date: '2026-12-08',
+	OpUnitId: 3,
+	SortOrder: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupSetupId` | `number` | Yes | — |
+| `Key` | `string` | Yes | — |
+| `Name` | `string` | Yes | — |
+| `DayTimestamp` | `number` | Yes | — |
+| `Date` | `string` | Yes | — |
+| `OrigDayTimestamp` | `number` | No | — |
+| `OrigDate` | `string` | No | — |
+| `OpUnitId` | `number` | Yes | — |
+| `SortOrder` | `number` | Yes | — |
+| `Comment` | `string` | No | — |
+| `LaborModel` | `boolean` | No | — |
+| `GroupSetup` | `object` | No | — |
+| `OpUnit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="GroupSetup full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `GroupSetupId` | `number \| null` | No | — |
+| `Key` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `DayTimestamp` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `OrigDayTimestamp` | `number \| null` | No | — |
+| `OrigDate` | `string \| null` | No | — |
+| `OpUnitId` | `number \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `LaborModel` | `boolean \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `GroupSetup` | `object \| null` | No | — |
+| `OpUnit` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="GroupSetup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## taskGroup.delete
+
+`resource.taskGroup.delete`
+
+Delete a task group record (TaskGroup) by its Id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.taskGroup.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroup.deleteComment
+
+`resource.taskGroup.deleteComment`
+
+Delete one comment from a task group record (TaskGroup).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.taskGroup.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## taskGroup.get
+
+`resource.taskGroup.get`
+
+Get one task group record (TaskGroup) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroup.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `GroupSetupId` | `number \| null` | No | — |
+| `Key` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `DayTimestamp` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `OrigDayTimestamp` | `number \| null` | No | — |
+| `OrigDate` | `string \| null` | No | — |
+| `OpUnitId` | `number \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `LaborModel` | `boolean \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `GroupSetup` | `object \| null` | No | — |
+| `OpUnit` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="GroupSetup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## taskGroup.getAsOf
+
+`resource.taskGroup.getAsOf`
+
+Get a task group record (TaskGroup) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroup.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `GroupSetupId` | `number \| null` | No | — |
+| `Key` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `DayTimestamp` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `OrigDayTimestamp` | `number \| null` | No | — |
+| `OrigDate` | `string \| null` | No | — |
+| `OpUnitId` | `number \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `LaborModel` | `boolean \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `GroupSetup` | `object \| null` | No | — |
+| `OpUnit` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="GroupSetup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## taskGroup.getFieldInfo
+
+`resource.taskGroup.getFieldInfo`
+
+Get field metadata for TaskGroup. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroup.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## taskGroup.list
+
+`resource.taskGroup.list`
+
+List task group records (TaskGroup) the caller can see, up to 500 per call. For a filtered or paged list use resource.taskGroup.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroup.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  GroupSetupId?: number | null,
+  Key?: string | null,
+  Name?: string | null,
+  DayTimestamp?: number | null,
+  Date?: string | null,
+  OrigDayTimestamp?: number | null,
+  OrigDate?: string | null,
+  OpUnitId?: number | null,
+  SortOrder?: number | null,
+  Comment?: string | null,
+  LaborModel?: boolean | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  GroupSetup?: {
+  } | null,
+  OpUnit?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroup.listComments
+
+`resource.taskGroup.listComments`
+
+List the comments on one task group record (TaskGroup).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroup.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroup.listHistory
+
+`resource.taskGroup.listHistory`
+
+List the change history of one task group record (TaskGroup).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroup.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  GroupSetupId?: number | null,
+  Key?: string | null,
+  Name?: string | null,
+  DayTimestamp?: number | null,
+  Date?: string | null,
+  OrigDayTimestamp?: number | null,
+  OrigDate?: string | null,
+  OpUnitId?: number | null,
+  SortOrder?: number | null,
+  Comment?: string | null,
+  LaborModel?: boolean | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  GroupSetup?: {
+  } | null,
+  OpUnit?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroup.predict
+
+`resource.taskGroup.predict`
+
+Find existing task group records (TaskGroup) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroup.predict({ Key: 'opening', Date: '2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupSetupId` | `number` | No | — |
+| `Key` | `string` | No | — |
+| `Name` | `string` | No | — |
+| `DayTimestamp` | `number` | No | — |
+| `Date` | `string` | No | — |
+| `OrigDayTimestamp` | `number` | No | — |
+| `OrigDate` | `string` | No | — |
+| `OpUnitId` | `number` | No | — |
+| `SortOrder` | `number` | No | — |
+| `Comment` | `string` | No | — |
+| `LaborModel` | `boolean` | No | — |
+| `GroupSetup` | `object` | No | — |
+| `OpUnit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="GroupSetup full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroup.search
+
+`resource.taskGroup.search`
+
+Search task group records (TaskGroup). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroup.search({
+	search: {
+		s1: { field: 'Id', data: 1, type: 'ge' },
+	},
+	max: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
+| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
+| `start` | `number` | No | Pagination offset (0-indexed). |
+| `max` | `number` | No | Max records per page (server caps at 500). |
+| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  field: string,
+  data: any,
+  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  GroupSetupId?: number | null,
+  Key?: string | null,
+  Name?: string | null,
+  DayTimestamp?: number | null,
+  Date?: string | null,
+  OrigDayTimestamp?: number | null,
+  OrigDate?: string | null,
+  OpUnitId?: number | null,
+  SortOrder?: number | null,
+  Comment?: string | null,
+  LaborModel?: boolean | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  GroupSetup?: {
+  } | null,
+  OpUnit?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroup.update
+
+`resource.taskGroup.update`
+
+Update a task group record (TaskGroup) by Id. Fields left out keep their values; the answer is the updated record.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.taskGroup.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `GroupSetupId` | `number` | No | — |
+| `Key` | `string` | No | — |
+| `Name` | `string` | No | — |
+| `DayTimestamp` | `number` | No | — |
+| `Date` | `string` | No | — |
+| `OrigDayTimestamp` | `number` | No | — |
+| `OrigDate` | `string` | No | — |
+| `OpUnitId` | `number` | No | — |
+| `SortOrder` | `number` | No | — |
+| `Comment` | `string` | No | — |
+| `LaborModel` | `boolean` | No | — |
+| `GroupSetup` | `object` | No | — |
+| `OpUnit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="GroupSetup full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `GroupSetupId` | `number \| null` | No | — |
+| `Key` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `DayTimestamp` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `OrigDayTimestamp` | `number \| null` | No | — |
+| `OrigDate` | `string \| null` | No | — |
+| `OpUnitId` | `number \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `LaborModel` | `boolean \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `GroupSetup` | `object \| null` | No | — |
+| `OpUnit` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="GroupSetup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## taskGroupSetup.addComment
+
+`resource.taskGroupSetup.addComment`
+
+Add a comment to one task group setup record (TaskGroupSetup).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## taskGroupSetup.bulkUpsert
+
+`resource.taskGroupSetup.bulkUpsert`
+
+Bulk create/update TaskGroupSetup. Accepts an array of records. Each record is processed independently.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.bulkUpsert({
+	records: [{ Key: 'opening', Name: 'Opening checklist', Active: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  Id?: number,
+  Key?: string,
+  Name?: string,
+  Active?: boolean,
+  Compulsory?: boolean,
+  Notification?: string,
+  Deadline?: number,
+  Plugins?: string,
+  Oncreate?: string,
+  Onsubmit?: string,
+  Comment?: string,
+  LaborModel?: boolean,
+  Creator?: any,
+  Created?: any,
+  Modified?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Key?: string | null,
+  Name?: string | null,
+  Active?: boolean | null,
+  Compulsory?: boolean | null,
+  Notification?: string | null,
+  Deadline?: number | null,
+  Plugins?: string | null,
+  Oncreate?: string | null,
+  Onsubmit?: string | null,
+  Comment?: string | null,
+  LaborModel?: boolean | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroupSetup.create
+
+`resource.taskGroupSetup.create`
+
+Create a task group setup record (TaskGroupSetup). Send the fields to set; the answer is the new record with its Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.create({ Key: 'opening', Name: 'Opening checklist', Active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Key` | `string` | Yes | — |
+| `Name` | `string` | Yes | — |
+| `Active` | `boolean` | Yes | — |
+| `Compulsory` | `boolean` | No | — |
+| `Notification` | `string` | No | — |
+| `Deadline` | `number` | No | — |
+| `Plugins` | `string` | No | — |
+| `Oncreate` | `string` | No | — |
+| `Onsubmit` | `string` | No | — |
+| `Comment` | `string` | No | — |
+| `LaborModel` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Key` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `Compulsory` | `boolean \| null` | No | — |
+| `Notification` | `string \| null` | No | — |
+| `Deadline` | `number \| null` | No | — |
+| `Plugins` | `string \| null` | No | — |
+| `Oncreate` | `string \| null` | No | — |
+| `Onsubmit` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `LaborModel` | `boolean \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+
+
+
+---
+
+## taskGroupSetup.delete
+
+`resource.taskGroupSetup.delete`
+
+Delete a task group setup record (TaskGroupSetup) by its Id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroupSetup.deleteComment
+
+`resource.taskGroupSetup.deleteComment`
+
+Delete one comment from a task group setup record (TaskGroupSetup).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## taskGroupSetup.get
+
+`resource.taskGroupSetup.get`
+
+Get one task group setup record (TaskGroupSetup) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Key` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `Compulsory` | `boolean \| null` | No | — |
+| `Notification` | `string \| null` | No | — |
+| `Deadline` | `number \| null` | No | — |
+| `Plugins` | `string \| null` | No | — |
+| `Oncreate` | `string \| null` | No | — |
+| `Onsubmit` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `LaborModel` | `boolean \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+
+
+
+---
+
+## taskGroupSetup.getAsOf
+
+`resource.taskGroupSetup.getAsOf`
+
+Get a task group setup record (TaskGroupSetup) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Key` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `Compulsory` | `boolean \| null` | No | — |
+| `Notification` | `string \| null` | No | — |
+| `Deadline` | `number \| null` | No | — |
+| `Plugins` | `string \| null` | No | — |
+| `Oncreate` | `string \| null` | No | — |
+| `Onsubmit` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `LaborModel` | `boolean \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+
+
+
+---
+
+## taskGroupSetup.getFieldInfo
+
+`resource.taskGroupSetup.getFieldInfo`
+
+Get field metadata for TaskGroupSetup. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## taskGroupSetup.list
+
+`resource.taskGroupSetup.list`
+
+List task group setup records (TaskGroupSetup) the caller can see, up to 500 per call. For a filtered or paged list use resource.taskGroupSetup.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Key?: string | null,
+  Name?: string | null,
+  Active?: boolean | null,
+  Compulsory?: boolean | null,
+  Notification?: string | null,
+  Deadline?: number | null,
+  Plugins?: string | null,
+  Oncreate?: string | null,
+  Onsubmit?: string | null,
+  Comment?: string | null,
+  LaborModel?: boolean | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroupSetup.listComments
+
+`resource.taskGroupSetup.listComments`
+
+List the comments on one task group setup record (TaskGroupSetup).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroupSetup.listHistory
+
+`resource.taskGroupSetup.listHistory`
+
+List the change history of one task group setup record (TaskGroupSetup).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Key?: string | null,
+  Name?: string | null,
+  Active?: boolean | null,
+  Compulsory?: boolean | null,
+  Notification?: string | null,
+  Deadline?: number | null,
+  Plugins?: string | null,
+  Oncreate?: string | null,
+  Onsubmit?: string | null,
+  Comment?: string | null,
+  LaborModel?: boolean | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroupSetup.predict
+
+`resource.taskGroupSetup.predict`
+
+Find existing task group setup records (TaskGroupSetup) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.predict({ Key: 'opening' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Key` | `string` | No | — |
+| `Name` | `string` | No | — |
+| `Active` | `boolean` | No | — |
+| `Compulsory` | `boolean` | No | — |
+| `Notification` | `string` | No | — |
+| `Deadline` | `number` | No | — |
+| `Plugins` | `string` | No | — |
+| `Oncreate` | `string` | No | — |
+| `Onsubmit` | `string` | No | — |
+| `Comment` | `string` | No | — |
+| `LaborModel` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroupSetup.search
+
+`resource.taskGroupSetup.search`
+
+Search task group setup records (TaskGroupSetup). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.search({
+	search: {
+		s1: { field: 'Id', data: 1, type: 'ge' },
+	},
+	max: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
+| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
+| `start` | `number` | No | Pagination offset (0-indexed). |
+| `max` | `number` | No | Max records per page (server caps at 500). |
+| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  field: string,
+  data: any,
+  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Key?: string | null,
+  Name?: string | null,
+  Active?: boolean | null,
+  Compulsory?: boolean | null,
+  Notification?: string | null,
+  Deadline?: number | null,
+  Plugins?: string | null,
+  Oncreate?: string | null,
+  Onsubmit?: string | null,
+  Comment?: string | null,
+  LaborModel?: boolean | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskGroupSetup.update
+
+`resource.taskGroupSetup.update`
+
+Update a task group setup record (TaskGroupSetup) by Id. Fields left out keep their values; the answer is the updated record.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.taskGroupSetup.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Key` | `string` | No | — |
+| `Name` | `string` | No | — |
+| `Active` | `boolean` | No | — |
+| `Compulsory` | `boolean` | No | — |
+| `Notification` | `string` | No | — |
+| `Deadline` | `number` | No | — |
+| `Plugins` | `string` | No | — |
+| `Oncreate` | `string` | No | — |
+| `Onsubmit` | `string` | No | — |
+| `Comment` | `string` | No | — |
+| `LaborModel` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Key` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `Compulsory` | `boolean \| null` | No | — |
+| `Notification` | `string \| null` | No | — |
+| `Deadline` | `number \| null` | No | — |
+| `Plugins` | `string \| null` | No | — |
+| `Oncreate` | `string \| null` | No | — |
+| `Onsubmit` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `LaborModel` | `boolean \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+
+
+
+---
+
+## taskOpunitConfig.addComment
+
+`resource.taskOpunitConfig.addComment`
+
+Add a comment to one task opunit config record (TaskOpunitConfig).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.taskOpunitConfig.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## taskOpunitConfig.deleteComment
+
+`resource.taskOpunitConfig.deleteComment`
+
+Delete one comment from a task opunit config record (TaskOpunitConfig).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.taskOpunitConfig.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## taskOpunitConfig.get
+
+`resource.taskOpunitConfig.get`
+
+Get one task opunit config record (TaskOpunitConfig) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskOpunitConfig.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `TaskSetupId` | `number \| null` | No | — |
+| `TaskGroupId` | `number \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `OpUnitId` | `number \| null` | No | — |
+| `Schedule` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `AvailableAfter` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `TaskSetup` | `object \| null` | No | — |
+| `TaskGroup` | `object \| null` | No | — |
+| `OpUnit` | `object \| null` | No | — |
+| `ScheduleObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="TaskSetup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="TaskGroup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ScheduleObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## taskOpunitConfig.getAsOf
+
+`resource.taskOpunitConfig.getAsOf`
+
+Get a task opunit config record (TaskOpunitConfig) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskOpunitConfig.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `TaskSetupId` | `number \| null` | No | — |
+| `TaskGroupId` | `number \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `OpUnitId` | `number \| null` | No | — |
+| `Schedule` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `AvailableAfter` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `TaskSetup` | `object \| null` | No | — |
+| `TaskGroup` | `object \| null` | No | — |
+| `OpUnit` | `object \| null` | No | — |
+| `ScheduleObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="TaskSetup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="TaskGroup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ScheduleObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## taskOpunitConfig.getFieldInfo
+
+`resource.taskOpunitConfig.getFieldInfo`
+
+Get field metadata for TaskOpunitConfig. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskOpunitConfig.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## taskOpunitConfig.list
+
+`resource.taskOpunitConfig.list`
+
+List task opunit config records (TaskOpunitConfig) the caller can see, up to 500 per call. For a filtered or paged list use resource.taskOpunitConfig.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskOpunitConfig.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  TaskSetupId?: number | null,
+  TaskGroupId?: number | null,
+  Active?: boolean | null,
+  SortOrder?: number | null,
+  OpUnitId?: number | null,
+  Schedule?: number | null,
+  Type?: number | null,
+  AvailableAfter?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  TaskSetup?: {
+  } | null,
+  TaskGroup?: {
+  } | null,
+  OpUnit?: {
+  } | null,
+  ScheduleObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskOpunitConfig.listComments
+
+`resource.taskOpunitConfig.listComments`
+
+List the comments on one task opunit config record (TaskOpunitConfig).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskOpunitConfig.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskOpunitConfig.listHistory
+
+`resource.taskOpunitConfig.listHistory`
+
+List the change history of one task opunit config record (TaskOpunitConfig).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskOpunitConfig.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  TaskSetupId?: number | null,
+  TaskGroupId?: number | null,
+  Active?: boolean | null,
+  SortOrder?: number | null,
+  OpUnitId?: number | null,
+  Schedule?: number | null,
+  Type?: number | null,
+  AvailableAfter?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  TaskSetup?: {
+  } | null,
+  TaskGroup?: {
+  } | null,
+  OpUnit?: {
+  } | null,
+  ScheduleObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskOpunitConfig.predict
+
+`resource.taskOpunitConfig.predict`
+
+Find existing task opunit config records (TaskOpunitConfig) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskOpunitConfig.predict({ TaskSetupId: 9, OpUnitId: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskSetupId` | `number` | No | — |
+| `TaskGroupId` | `number` | No | — |
+| `Active` | `boolean` | No | — |
+| `SortOrder` | `number` | No | — |
+| `OpUnitId` | `number` | No | — |
+| `Schedule` | `number` | No | — |
+| `Type` | `number` | No | — |
+| `AvailableAfter` | `string` | No | — |
+| `TaskSetup` | `object` | No | — |
+| `TaskGroup` | `object` | No | — |
+| `OpUnit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="TaskSetup full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="TaskGroup full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="OpUnit full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskOpunitConfig.search
+
+`resource.taskOpunitConfig.search`
+
+Search task opunit config records (TaskOpunitConfig). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskOpunitConfig.search({
+	search: {
+		s1: { field: 'Id', data: 1, type: 'ge' },
+	},
+	max: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
+| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
+| `start` | `number` | No | Pagination offset (0-indexed). |
+| `max` | `number` | No | Max records per page (server caps at 500). |
+| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  field: string,
+  data: any,
+  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  TaskSetupId?: number | null,
+  TaskGroupId?: number | null,
+  Active?: boolean | null,
+  SortOrder?: number | null,
+  OpUnitId?: number | null,
+  Schedule?: number | null,
+  Type?: number | null,
+  AvailableAfter?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  TaskSetup?: {
+  } | null,
+  TaskGroup?: {
+  } | null,
+  OpUnit?: {
+  } | null,
+  ScheduleObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskSetup.addComment
+
+`resource.taskSetup.addComment`
+
+Add a comment to one task setup record (TaskSetup).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.taskSetup.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## taskSetup.bulkUpsert
+
+`resource.taskSetup.bulkUpsert`
+
+Bulk create/update TaskSetup. Accepts an array of records. Each record is processed independently.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.taskSetup.bulkUpsert({
+	records: [{
+		GroupId: 4,
+		Type: 1,
+		Parent: 0,
+		Question: 'Is the coffee machine cleaned?',
+		OnYes: 'Yes',
+		OnNo: 'No',
+		RenderFunc: 'text',
+		SupercedePrev: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  Id?: number,
+  GroupId?: number,
+  Type?: number,
+  Parent?: number,
+  Question?: string,
+  Default?: string,
+  SortOrder?: number,
+  Schedule?: number,
+  OnYes?: string,
+  OnNo?: string,
+  RenderFunc?: string,
+  Active?: boolean,
+  AvailableAfter?: string,
+  RepeatIfNotCompleted?: boolean,
+  Time?: string,
+  Section?: string,
+  Priority?: string,
+  Helptext?: string,
+  SupercedePrev?: boolean,
+  Colour?: string,
+  OnStart?: string,
+  OnSubmit?: string,
+  Duration?: number,
+  Creator?: any,
+  Created?: any,
+  Modified?: any,
+  Group?: {
+  },
+  ScheduleObject?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  GroupId?: number | null,
+  Type?: number | null,
+  Parent?: number | null,
+  Question?: string | null,
+  Default?: string | null,
+  SortOrder?: number | null,
+  Schedule?: number | null,
+  OnYes?: string | null,
+  OnNo?: string | null,
+  RenderFunc?: string | null,
+  Active?: boolean | null,
+  AvailableAfter?: string | null,
+  RepeatIfNotCompleted?: boolean | null,
+  Time?: string | null,
+  Section?: string | null,
+  Priority?: string | null,
+  Helptext?: string | null,
+  SupercedePrev?: boolean | null,
+  Colour?: string | null,
+  OnStart?: string | null,
+  OnSubmit?: string | null,
+  Duration?: number | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  Group?: {
+  } | null,
+  ScheduleObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskSetup.create
+
+`resource.taskSetup.create`
+
+Create a task setup record (TaskSetup). Send the fields to set; the answer is the new record with its Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.taskSetup.create({
+	GroupId: 4,
+	Type: 1,
+	Parent: 0,
+	Question: 'Is the coffee machine cleaned?',
+	OnYes: 'Yes',
+	OnNo: 'No',
+	RenderFunc: 'text',
+	SupercedePrev: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupId` | `number` | Yes | — |
+| `Type` | `number` | Yes | — |
+| `Parent` | `number` | Yes | — |
+| `Question` | `string` | Yes | — |
+| `Default` | `string` | No | — |
+| `SortOrder` | `number` | No | — |
+| `Schedule` | `number` | No | — |
+| `OnYes` | `string` | Yes | — |
+| `OnNo` | `string` | Yes | — |
+| `RenderFunc` | `string` | Yes | — |
+| `Active` | `boolean` | No | — |
+| `AvailableAfter` | `string` | No | — |
+| `RepeatIfNotCompleted` | `boolean` | No | — |
+| `Time` | `string` | No | — |
+| `Section` | `string` | No | — |
+| `Priority` | `string` | No | — |
+| `Helptext` | `string` | No | — |
+| `SupercedePrev` | `boolean` | Yes | — |
+| `Colour` | `string` | No | — |
+| `OnStart` | `string` | No | — |
+| `OnSubmit` | `string` | No | — |
+| `Duration` | `number` | No | — |
+| `Group` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="Group full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `GroupId` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `Parent` | `number \| null` | No | — |
+| `Question` | `string \| null` | No | — |
+| `Default` | `string \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `Schedule` | `number \| null` | No | — |
+| `OnYes` | `string \| null` | No | — |
+| `OnNo` | `string \| null` | No | — |
+| `RenderFunc` | `string \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `AvailableAfter` | `string \| null` | No | — |
+| `RepeatIfNotCompleted` | `boolean \| null` | No | — |
+| `Time` | `string \| null` | No | — |
+| `Section` | `string \| null` | No | — |
+| `Priority` | `string \| null` | No | — |
+| `Helptext` | `string \| null` | No | — |
+| `SupercedePrev` | `boolean \| null` | No | — |
+| `Colour` | `string \| null` | No | — |
+| `OnStart` | `string \| null` | No | — |
+| `OnSubmit` | `string \| null` | No | — |
+| `Duration` | `number \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `Group` | `object \| null` | No | — |
+| `ScheduleObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Group full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ScheduleObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## taskSetup.delete
+
+`resource.taskSetup.delete`
+
+Delete a task setup record (TaskSetup) by its Id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.taskSetup.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskSetup.deleteComment
+
+`resource.taskSetup.deleteComment`
+
+Delete one comment from a task setup record (TaskSetup).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.taskSetup.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## taskSetup.get
+
+`resource.taskSetup.get`
+
+Get one task setup record (TaskSetup) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskSetup.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `GroupId` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `Parent` | `number \| null` | No | — |
+| `Question` | `string \| null` | No | — |
+| `Default` | `string \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `Schedule` | `number \| null` | No | — |
+| `OnYes` | `string \| null` | No | — |
+| `OnNo` | `string \| null` | No | — |
+| `RenderFunc` | `string \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `AvailableAfter` | `string \| null` | No | — |
+| `RepeatIfNotCompleted` | `boolean \| null` | No | — |
+| `Time` | `string \| null` | No | — |
+| `Section` | `string \| null` | No | — |
+| `Priority` | `string \| null` | No | — |
+| `Helptext` | `string \| null` | No | — |
+| `SupercedePrev` | `boolean \| null` | No | — |
+| `Colour` | `string \| null` | No | — |
+| `OnStart` | `string \| null` | No | — |
+| `OnSubmit` | `string \| null` | No | — |
+| `Duration` | `number \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `Group` | `object \| null` | No | — |
+| `ScheduleObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Group full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ScheduleObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## taskSetup.getAsOf
+
+`resource.taskSetup.getAsOf`
+
+Get a task setup record (TaskSetup) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskSetup.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `GroupId` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `Parent` | `number \| null` | No | — |
+| `Question` | `string \| null` | No | — |
+| `Default` | `string \| null` | No | — |
+| `SortOrder` | `number \| null` | No | — |
+| `Schedule` | `number \| null` | No | — |
+| `OnYes` | `string \| null` | No | — |
+| `OnNo` | `string \| null` | No | — |
+| `RenderFunc` | `string \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `AvailableAfter` | `string \| null` | No | — |
+| `RepeatIfNotCompleted` | `boolean \| null` | No | — |
+| `Time` | `string \| null` | No | — |
+| `Section` | `string \| null` | No | — |
+| `Priority` | `string \| null` | No | — |
+| `Helptext` | `string \| null` | No | — |
+| `SupercedePrev` | `boolean \| null` | No | — |
+| `Colour` | `string \| null` | No | — |
+| `OnStart` | `string \| null` | No | — |
+| `OnSubmit` | `string \| null` | No | — |
+| `Duration` | `number \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `Group` | `object \| null` | No | — |
+| `ScheduleObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Group full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ScheduleObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## taskSetup.getFieldInfo
+
+`resource.taskSetup.getFieldInfo`
+
+Get field metadata for TaskSetup. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskSetup.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## taskSetup.list
+
+`resource.taskSetup.list`
+
+List task setup records (TaskSetup) the caller can see, up to 500 per call. For a filtered or paged list use resource.taskSetup.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskSetup.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  GroupId?: number | null,
+  Type?: number | null,
+  Parent?: number | null,
+  Question?: string | null,
+  Default?: string | null,
+  SortOrder?: number | null,
+  Schedule?: number | null,
+  OnYes?: string | null,
+  OnNo?: string | null,
+  RenderFunc?: string | null,
+  Active?: boolean | null,
+  AvailableAfter?: string | null,
+  RepeatIfNotCompleted?: boolean | null,
+  Time?: string | null,
+  Section?: string | null,
+  Priority?: string | null,
+  Helptext?: string | null,
+  SupercedePrev?: boolean | null,
+  Colour?: string | null,
+  OnStart?: string | null,
+  OnSubmit?: string | null,
+  Duration?: number | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  Group?: {
+  } | null,
+  ScheduleObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskSetup.listComments
+
+`resource.taskSetup.listComments`
+
+List the comments on one task setup record (TaskSetup).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskSetup.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskSetup.listHistory
+
+`resource.taskSetup.listHistory`
+
+List the change history of one task setup record (TaskSetup).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskSetup.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  GroupId?: number | null,
+  Type?: number | null,
+  Parent?: number | null,
+  Question?: string | null,
+  Default?: string | null,
+  SortOrder?: number | null,
+  Schedule?: number | null,
+  OnYes?: string | null,
+  OnNo?: string | null,
+  RenderFunc?: string | null,
+  Active?: boolean | null,
+  AvailableAfter?: string | null,
+  RepeatIfNotCompleted?: boolean | null,
+  Time?: string | null,
+  Section?: string | null,
+  Priority?: string | null,
+  Helptext?: string | null,
+  SupercedePrev?: boolean | null,
+  Colour?: string | null,
+  OnStart?: string | null,
+  OnSubmit?: string | null,
+  Duration?: number | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  Group?: {
+  } | null,
+  ScheduleObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## taskSetup.predict
+
+`resource.taskSetup.predict`
+
+Find existing task setup records (TaskSetup) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.taskSetup.predict({ Question: 'Is the coffee machine cleaned?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupId` | `number` | No | — |
+| `Type` | `number` | No | — |
+| `Parent` | `number` | No | — |
+| `Question` | `string` | No | — |
+| `Default` | `string` | No | — |
+| `SortOrder` | `number` | No | — |
+| `Schedule` | `number` | No | — |
+| `OnYes` | `string` | No | — |
+| `OnNo` | `string` | No | — |
+| `RenderFunc` | `string` | No | — |
+| `Active` | `boolean` | No | — |
+| `AvailableAfter` | `string` | No | — |
+| `RepeatIfNotCompleted` | `boolean` | No | — |
+| `Time` | `string` | No | — |
+| `Section` | `string` | No | — |
+| `Priority` | `string` | No | — |
+| `Helptext` | `string` | No | — |
+| `SupercedePrev` | `boolean` | No | — |
+| `Colour` | `string` | No | — |
+| `OnStart` | `string` | No | — |
+| `OnSubmit` | `string` | No | — |
+| `Duration` | `number` | No | — |
+| `Group` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="Group full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,165 @@
+---
+title: "Bitly API: Bulk Uploads"
+sidebarTitle: "Bulk Uploads"
+description: "Bitly API reference for Bulk Uploads: 3 `bitly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bitly API reference](/plugins/bitly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bulkUploads.create`
+
+Creates a bulk upload in a group of the organization and returns its `id`, a signed `upload_url` and the `headers` to send with it. This call doesn't send the file.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitly.api.bulkUploads.create({
+	organization_guid: 'Oa1bcd234eF',
+	group_guid: 'Ba1bc23dE4F',
+	filename: 'links.csv',
+	upload_type: 'link',
+	domain: 'chauncey.ly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_guid` | `string` | Yes | A GUID for a Bitly organization |
+| `group_guid` | `string` | Yes | The group for the links and QR codes that the upload creates. |
+| `filename` | `string` | Yes | Name of the CSV or XLSX file, with its extension. |
+| `upload_type` | `link \| qr_code \| coupled_link` | Yes | The item that each row creates. `link` creates a link, `qr_code` creates a QR code, and `coupled_link` creates a link and its QR code. |
+| `domain` | `string` | Yes | A custom domain of the group. |
+| `template_id` | `string` | No | QR code template. Required for `qr_code` and `coupled_link`. Use `QTDTmplWLogo` to include the Bitly logo, or `QTDTmplNLogo` to exclude it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The bulk upload ID. Use it to get the status of the bulk upload. |
+| `group_guid` | `string \| null` | No | The group for the links and QR codes that the upload creates. |
+| `upload_type` | `string \| null` | No | The item that each row creates. `link` creates a link, `qr_code` creates a QR code, and `coupled_link` creates a link and its QR code. |
+| `domain` | `string \| null` | No | Domain for the new short links. Present until processing starts. |
+| `status` | `string \| null` | No | `awaiting_upload` until the file is uploaded, `pending` until processing starts, and `in_progress` during processing. Then `success`, `partial_success` when some rows failed, or `failure` when no rows were processed. |
+| `created_at` | `string \| null` | No | For `awaiting_upload`, the time of the create request. For `pending`, the time the file was uploaded. For later statuses, the time processing started. |
+| `upload_url` | `string \| null` | No | Signed URL for the PUT request that uploads the file. Present only in the create response. |
+| `headers` | `Record<string, string> \| null` | No | Headers to send without changes in the PUT request to `upload_url`. Present only in the create response. |
+| `upload_url_expires_at` | `string \| null` | No | Time the upload URL expires. Present only in the create response. |
+| `report_url` | `string \| null` | No | Link to the report. Present when processing is complete and a report exists. |
+
+
+
+---
+
+## get
+
+`bulkUploads.get`
+
+Returns the status of one bulk upload. The status is `pending` after the file is uploaded and before processing starts, then `in_progress`, and then `success`, `partial_success`, or `failure`. When processing is complete, `report_url` links to the report. Every member of the organization can see the bulk uploads of all its groups. A bulk upload whose file was not uploaded returns 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bulkUploads.get({ organization_guid: 'Oa1bcd234eF', bulk_upload_id: 'Ua1bc23dE4F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_guid` | `string` | Yes | A GUID for a Bitly organization |
+| `bulk_upload_id` | `string` | Yes | The `id` returned when the bulk upload was created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The bulk upload ID. Use it to get the status of the bulk upload. |
+| `group_guid` | `string \| null` | No | The group for the links and QR codes that the upload creates. |
+| `upload_type` | `string \| null` | No | The item that each row creates. `link` creates a link, `qr_code` creates a QR code, and `coupled_link` creates a link and its QR code. |
+| `domain` | `string \| null` | No | Domain for the new short links. Present until processing starts. |
+| `status` | `string \| null` | No | `awaiting_upload` until the file is uploaded, `pending` until processing starts, and `in_progress` during processing. Then `success`, `partial_success` when some rows failed, or `failure` when no rows were processed. |
+| `created_at` | `string \| null` | No | For `awaiting_upload`, the time of the create request. For `pending`, the time the file was uploaded. For later statuses, the time processing started. |
+| `upload_url` | `string \| null` | No | Signed URL for the PUT request that uploads the file. Present only in the create response. |
+| `headers` | `Record<string, string> \| null` | No | Headers to send without changes in the PUT request to `upload_url`. Present only in the create response. |
+| `upload_url_expires_at` | `string \| null` | No | Time the upload URL expires. Present only in the create response. |
+| `report_url` | `string \| null` | No | Link to the report. Present when processing is complete and a report exists. |
+
+
+
+---
+
+## list
+
+`bulkUploads.list`
+
+Returns the organization's bulk uploads from all of its groups, newest first. Every member of the organization can see them. A bulk upload appears in the list when processing starts. Use `GET /organizations/{organization_guid}/bulk_uploads/{bulk_upload_id}` to check an upload before that.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bulkUploads.list({ organization_guid: 'Oa1bcd234eF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_guid` | `string` | Yes | A GUID for a Bitly organization |
+| `upload_type` | `link \| qr_code \| coupled_link` | No | — |
+| `size` | `number` | No | The quantity of items to be returned |
+| `search_after` | `string` | No | Token used to search next batch, only use response from API as input value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_uploads` | `object[] \| null` | No | The organization's bulk uploads on this page, newest first. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bulk_uploads full type">
+
+```text
+{
+  id?: string | null,
+  group_guid?: string | null,
+  upload_type?: string | null,
+  domain?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  upload_url?: string | null,
+  headers?: Record<string, string> | null,
+  upload_url_expires_at?: string | null,
+  report_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  search_after?: string | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

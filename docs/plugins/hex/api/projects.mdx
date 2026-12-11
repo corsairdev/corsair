@@ -1,0 +1,1636 @@
+---
+title: "Hex API: Projects"
+sidebarTitle: "Projects"
+description: "Hex API reference for Projects: 11 `hex.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hex API reference](/plugins/hex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchUpdateComputeProfile
+
+`projects.batchUpdateComputeProfile`
+
+Update the compute profile (kernel image and/or kernel size) on one or more projects in a single request. At least one of kernelImage or kernelSize must be provided; the change applies to both the logic and published compute profiles. The caller must have edit permission on every project in the batch — a single failure rejects the whole batch (no partial updates). Cross-org project IDs are silently dropped. Batch size is capped at 250 IDs per request; larger batches should be paged.
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.projects.batchUpdateComputeProfile({ projectIds: ['00000000-0000-4000-8000-000000000001'], kernelSize: 'medium' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectIds` | `string[]` | Yes | — |
+| `kernelImage` | `string` | No | — |
+| `kernelSize` | `xsmall \| small \| medium \| large \| xlarge \| 2xlarge \| 4xlarge \| l4 \| a10g` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  projectId: string,
+  kernelImage: string | null,
+  kernelSize: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`projects.create`
+
+Create a new project in the workspace with the specified title, and optionally a description.
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.projects.create({ title: 'Customer Lifetime Value Model', description: 'Probabilistic customer CLV projections' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `type` | `PROJECT \| COMPONENT \| string` | Yes | — |
+| `computeProfile` | `object` | Yes | — |
+| `creator` | `object` | Yes | — |
+| `owner` | `object` | Yes | — |
+| `status` | `object \| null` | Yes | — |
+| `categories` | `object[]` | Yes | — |
+| `reviews` | `object` | Yes | — |
+| `analytics` | `object` | Yes | — |
+| `lastEditedAt` | `string` | Yes | — |
+| `lastPublishedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `archivedAt` | `string \| null` | Yes | — |
+| `trashedAt` | `string \| null` | Yes | — |
+| `schedules` | `object[]` | Yes | — |
+| `sharing` | `object` | No | — |
+| `folderEntryId` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="computeProfile full type">
+
+```text
+{
+  LOGIC: {
+    kernelImage: string,
+    kernelSize: string
+  },
+  PUBLISHED?: {
+    kernelImage: string,
+    kernelSize: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  name: string,
+  description: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  required: boolean
+}
+```
+</Accordion>
+
+<Accordion title="analytics full type">
+
+```text
+{
+  appViews: {
+    allTime: number,
+    lastSevenDays: number,
+    lastFourteenDays: number,
+    lastThirtyDays: number
+  },
+  lastViewedAt: string | null,
+  publishedResultsUpdatedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="schedules full type">
+
+```text
+{
+  cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM | string,
+  enabled: boolean,
+  hourly: {
+    minute: number,
+    timezone: string
+  } | null,
+  daily: {
+    hour: number,
+    minute: number,
+    timezone: string
+  } | null,
+  weekly: {
+    dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | string,
+    hour: number,
+    minute: number,
+    timezone: string
+  } | null,
+  monthly: {
+    day: number,
+    hour: number,
+    minute: number,
+    timezone: string
+  } | null,
+  custom: {
+    cron: string,
+    timezone: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  users: {
+    user: {
+      email: string
+    },
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  }[],
+  collections: {
+    collection: {
+      name: string
+    },
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  }[],
+  groups: {
+    group: {
+      name: string
+    },
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  }[],
+  workspace: {
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  },
+  publicWeb: {
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  },
+  support: {
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editSharingCollections
+
+`projects.editSharingCollections`
+
+Add a project to collections or remove it from collections.
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.projects.editSharingCollections({
+	projectId: '00000000-0000-4000-8000-000000000001',
+	sharing: {
+		upsert: {
+			collections: [{
+				access: 'CAN_VIEW',
+				collection: { id: '00000000-0000-4000-8000-000000000003' },
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `sharing` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sharing full type">
+
+```text
+{
+  upsert: {
+    collections: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS,
+      collection: {
+        id: string
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id: string,
+  title: string,
+  description: string | null,
+  type: PROJECT | COMPONENT | string,
+  computeProfile: {
+    PUBLISHED?: {
+      kernelImage: string,
+      kernelSize: string
+    },
+    LOGIC: {
+      kernelImage: string,
+      kernelSize: string
+    }
+  },
+  creator: {
+    email: string
+  },
+  owner: {
+    email: string
+  },
+  status: {
+    name: string
+  } | null,
+  categories: {
+    description: string | null,
+    name: string
+  }[],
+  reviews: {
+    required: boolean
+  },
+  analytics: {
+    publishedResultsUpdatedAt: string | null,
+    lastViewedAt: string | null,
+    appViews: {
+      lastThirtyDays: number,
+      lastFourteenDays: number,
+      lastSevenDays: number,
+      allTime: number
+    }
+  },
+  lastEditedAt: string,
+  lastPublishedAt: string | null,
+  createdAt: string,
+  archivedAt: string | null,
+  trashedAt: string | null,
+  schedules: {
+    cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM | string,
+    enabled: boolean,
+    hourly: {
+      timezone: string,
+      minute: number
+    } | null,
+    daily: {
+      timezone: string,
+      minute: number,
+      hour: number
+    } | null,
+    weekly: {
+      timezone: string,
+      minute: number,
+      hour: number,
+      dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | string
+    } | null,
+    monthly: {
+      timezone: string,
+      minute: number,
+      hour: number,
+      day: number
+    } | null,
+    custom: {
+      timezone: string,
+      cron: string
+    } | null
+  }[],
+  sharing?: {
+    users: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string,
+      user: {
+        email: string
+      }
+    }[],
+    collections: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string,
+      collection: {
+        name: string
+      }
+    }[],
+    groups: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string,
+      group: {
+        name: string
+      }
+    }[],
+    workspace: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    },
+    publicWeb: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    },
+    support: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }
+  },
+  folderEntryId: string | null
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  collectionIds: string[],
+  reason: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editSharingGroups
+
+`projects.editSharingGroups`
+
+Add groups to a project or update/remove their project sharing access. Use CAN_VIEW for the UI permission labeled "Can explore" and APP_ONLY for "Can view app". Use NONE to remove a group's access.
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.projects.editSharingGroups({
+	projectId: '00000000-0000-4000-8000-000000000001',
+	sharing: {
+		upsert: {
+			groups: [{
+				access: 'CAN_VIEW',
+				group: { id: '00000000-0000-4000-8000-000000000005' },
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `sharing` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sharing full type">
+
+```text
+{
+  upsert: {
+    groups: {
+      group: {
+        id: string
+      },
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id: string,
+  title: string,
+  description: string | null,
+  type: PROJECT | COMPONENT | string,
+  computeProfile: {
+    LOGIC: {
+      kernelImage: string,
+      kernelSize: string
+    },
+    PUBLISHED?: {
+      kernelImage: string,
+      kernelSize: string
+    }
+  },
+  creator: {
+    email: string
+  },
+  owner: {
+    email: string
+  },
+  status: {
+    name: string
+  } | null,
+  categories: {
+    name: string,
+    description: string | null
+  }[],
+  reviews: {
+    required: boolean
+  },
+  analytics: {
+    appViews: {
+      allTime: number,
+      lastSevenDays: number,
+      lastFourteenDays: number,
+      lastThirtyDays: number
+    },
+    lastViewedAt: string | null,
+    publishedResultsUpdatedAt: string | null
+  },
+  lastEditedAt: string,
+  lastPublishedAt: string | null,
+  createdAt: string,
+  archivedAt: string | null,
+  trashedAt: string | null,
+  schedules: {
+    cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM | string,
+    enabled: boolean,
+    hourly: {
+      minute: number,
+      timezone: string
+    } | null,
+    daily: {
+      hour: number,
+      minute: number,
+      timezone: string
+    } | null,
+    weekly: {
+      dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | string,
+      hour: number,
+      minute: number,
+      timezone: string
+    } | null,
+    monthly: {
+      day: number,
+      hour: number,
+      minute: number,
+      timezone: string
+    } | null,
+    custom: {
+      cron: string,
+      timezone: string
+    } | null
+  }[],
+  sharing?: {
+    users: {
+      user: {
+        email: string
+      },
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }[],
+    collections: {
+      collection: {
+        name: string
+      },
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }[],
+    groups: {
+      group: {
+        name: string
+      },
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }[],
+    workspace: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    },
+    publicWeb: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    },
+    support: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }
+  },
+  folderEntryId: string | null
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  groupIds: string[],
+  reason: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editSharingOrgAndPublic
+
+`projects.editSharingOrgAndPublic`
+
+Update workspace or public-web sharing for a project. For projects, use CAN_VIEW to grant the UI permission labeled "Can explore" and APP_ONLY for "Can view app". Use NONE to remove access. Omitted fields are left unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.projects.editSharingOrgAndPublic({
+	projectId: '00000000-0000-4000-8000-000000000001',
+	sharing: { workspace: 'CAN_VIEW', publicWeb: 'NONE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `sharing` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sharing full type">
+
+```text
+{
+  workspace?: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS,
+  publicWeb?: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id: string,
+  title: string,
+  description: string | null,
+  type: PROJECT | COMPONENT | string,
+  computeProfile: {
+    LOGIC: {
+      kernelImage: string,
+      kernelSize: string
+    },
+    PUBLISHED?: {
+      kernelImage: string,
+      kernelSize: string
+    }
+  },
+  creator: {
+    email: string
+  },
+  owner: {
+    email: string
+  },
+  status: {
+    name: string
+  } | null,
+  categories: {
+    name: string,
+    description: string | null
+  }[],
+  reviews: {
+    required: boolean
+  },
+  analytics: {
+    appViews: {
+      allTime: number,
+      lastSevenDays: number,
+      lastFourteenDays: number,
+      lastThirtyDays: number
+    },
+    lastViewedAt: string | null,
+    publishedResultsUpdatedAt: string | null
+  },
+  lastEditedAt: string,
+  lastPublishedAt: string | null,
+  createdAt: string,
+  archivedAt: string | null,
+  trashedAt: string | null,
+  schedules: {
+    cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM | string,
+    enabled: boolean,
+    hourly: {
+      minute: number,
+      timezone: string
+    } | null,
+    daily: {
+      hour: number,
+      minute: number,
+      timezone: string
+    } | null,
+    weekly: {
+      dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | string,
+      hour: number,
+      minute: number,
+      timezone: string
+    } | null,
+    monthly: {
+      day: number,
+      hour: number,
+      minute: number,
+      timezone: string
+    } | null,
+    custom: {
+      cron: string,
+      timezone: string
+    } | null
+  }[],
+  sharing?: {
+    users: {
+      user: {
+        email: string
+      },
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }[],
+    collections: {
+      collection: {
+        name: string
+      },
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }[],
+    groups: {
+      group: {
+        name: string
+      },
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }[],
+    workspace: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    },
+    publicWeb: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    },
+    support: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }
+  },
+  folderEntryId: string | null
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type: workspace | publicWeb | string,
+  reason: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editSharingUsers
+
+`projects.editSharingUsers`
+
+Add users to a project or update/remove their project sharing access. Use CAN_VIEW for the UI permission labeled "Can explore" and APP_ONLY for "Can view app". Use NONE to remove a user's access.
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.projects.editSharingUsers({
+	projectId: '00000000-0000-4000-8000-000000000001',
+	sharing: {
+		upsert: {
+			users: [{
+				access: 'CAN_VIEW',
+				user: { id: '00000000-0000-4000-8000-000000000008' },
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `sharing` | `object` | Yes | — |
+| `includeUnlisted` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="sharing full type">
+
+```text
+{
+  upsert: {
+    users: {
+      user: {
+        id: string
+      },
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id: string,
+  title: string,
+  description: string | null,
+  type: PROJECT | COMPONENT | string,
+  computeProfile: {
+    LOGIC: {
+      kernelImage: string,
+      kernelSize: string
+    },
+    PUBLISHED?: {
+      kernelImage: string,
+      kernelSize: string
+    }
+  },
+  creator: {
+    email: string
+  },
+  owner: {
+    email: string
+  },
+  status: {
+    name: string
+  } | null,
+  categories: {
+    name: string,
+    description: string | null
+  }[],
+  reviews: {
+    required: boolean
+  },
+  analytics: {
+    appViews: {
+      allTime: number,
+      lastSevenDays: number,
+      lastFourteenDays: number,
+      lastThirtyDays: number
+    },
+    lastViewedAt: string | null,
+    publishedResultsUpdatedAt: string | null
+  },
+  lastEditedAt: string,
+  lastPublishedAt: string | null,
+  createdAt: string,
+  archivedAt: string | null,
+  trashedAt: string | null,
+  schedules: {
+    cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM | string,
+    enabled: boolean,
+    hourly: {
+      minute: number,
+      timezone: string
+    } | null,
+    daily: {
+      hour: number,
+      minute: number,
+      timezone: string
+    } | null,
+    weekly: {
+      dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | string,
+      hour: number,
+      minute: number,
+      timezone: string
+    } | null,
+    monthly: {
+      day: number,
+      hour: number,
+      minute: number,
+      timezone: string
+    } | null,
+    custom: {
+      cron: string,
+      timezone: string
+    } | null
+  }[],
+  sharing?: {
+    users: {
+      user: {
+        email: string
+      },
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }[],
+    collections: {
+      collection: {
+        name: string
+      },
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }[],
+    groups: {
+      group: {
+        name: string
+      },
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }[],
+    workspace: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    },
+    publicWeb: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    },
+    support: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }
+  },
+  folderEntryId: string | null
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  userIds: string[],
+  reason: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`projects.export`
+
+Exports a Hex project in the *.hex.yaml format.
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.projects.export({ projectId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `version` | `number \| draft \| latest` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Get metadata about a single project.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.projects.get({ projectId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `includeSharing` | `boolean` | No | — |
+| `includeUnlisted` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `type` | `PROJECT \| COMPONENT \| string` | Yes | — |
+| `computeProfile` | `object` | Yes | — |
+| `creator` | `object` | Yes | — |
+| `owner` | `object` | Yes | — |
+| `status` | `object \| null` | Yes | — |
+| `categories` | `object[]` | Yes | — |
+| `reviews` | `object` | Yes | — |
+| `analytics` | `object` | Yes | — |
+| `lastEditedAt` | `string` | Yes | — |
+| `lastPublishedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `archivedAt` | `string \| null` | Yes | — |
+| `trashedAt` | `string \| null` | Yes | — |
+| `schedules` | `object[]` | Yes | — |
+| `sharing` | `object` | No | — |
+| `folderEntryId` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="computeProfile full type">
+
+```text
+{
+  LOGIC: {
+    kernelImage: string,
+    kernelSize: string
+  },
+  PUBLISHED?: {
+    kernelImage: string,
+    kernelSize: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  name: string,
+  description: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  required: boolean
+}
+```
+</Accordion>
+
+<Accordion title="analytics full type">
+
+```text
+{
+  appViews: {
+    allTime: number,
+    lastSevenDays: number,
+    lastFourteenDays: number,
+    lastThirtyDays: number
+  },
+  lastViewedAt: string | null,
+  publishedResultsUpdatedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="schedules full type">
+
+```text
+{
+  cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM | string,
+  enabled: boolean,
+  hourly: {
+    minute: number,
+    timezone: string
+  } | null,
+  daily: {
+    hour: number,
+    minute: number,
+    timezone: string
+  } | null,
+  weekly: {
+    dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | string,
+    hour: number,
+    minute: number,
+    timezone: string
+  } | null,
+  monthly: {
+    day: number,
+    hour: number,
+    minute: number,
+    timezone: string
+  } | null,
+  custom: {
+    cron: string,
+    timezone: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  users: {
+    user: {
+      email: string
+    },
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  }[],
+  collections: {
+    collection: {
+      name: string
+    },
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  }[],
+  groups: {
+    group: {
+      name: string
+    },
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  }[],
+  workspace: {
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  },
+  publicWeb: {
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  },
+  support: {
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQueriedTables
+
+`projects.getQueriedTables`
+
+Given a project ID, return the list of warehouse tables queried in the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.projects.getQueriedTables({ projectId: '00000000-0000-4000-8000-000000000001', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string \| null` | No | — |
+| `before` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+| `traceId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  dataConnectionId: string,
+  dataConnectionName: string,
+  tableName: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  after: string | null,
+  before: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List all viewable projects, sorted by most recently created first.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.projects.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeArchived` | `boolean` | No | — |
+| `includeComponents` | `boolean` | No | — |
+| `includeTrashed` | `boolean` | No | — |
+| `includeUnlisted` | `boolean` | No | — |
+| `includeSharing` | `boolean` | No | — |
+| `statuses` | `string[]` | No | — |
+| `categories` | `string[]` | No | — |
+| `creatorEmail` | `string` | No | — |
+| `ownerEmail` | `string` | No | — |
+| `collectionId` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string \| null` | No | — |
+| `before` | `string \| null` | No | — |
+| `sortBy` | `CREATED_AT \| LAST_EDITED_AT \| LAST_PUBLISHED_AT` | No | — |
+| `sortDirection` | `DESC \| ASC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id: string,
+  title: string,
+  description: string | null,
+  type: PROJECT | COMPONENT | string,
+  computeProfile: {
+    PUBLISHED?: {
+      kernelImage: string,
+      kernelSize: string
+    },
+    LOGIC: {
+      kernelImage: string,
+      kernelSize: string
+    }
+  },
+  creator: {
+    email: string
+  },
+  owner: {
+    email: string
+  },
+  status: {
+    name: string
+  } | null,
+  categories: {
+    description: string | null,
+    name: string
+  }[],
+  reviews: {
+    required: boolean
+  },
+  analytics: {
+    publishedResultsUpdatedAt: string | null,
+    lastViewedAt: string | null,
+    appViews: {
+      lastThirtyDays: number,
+      lastFourteenDays: number,
+      lastSevenDays: number,
+      allTime: number
+    }
+  },
+  lastEditedAt: string,
+  lastPublishedAt: string | null,
+  createdAt: string,
+  archivedAt: string | null,
+  trashedAt: string | null,
+  schedules: {
+    cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM | string,
+    enabled: boolean,
+    hourly: {
+      timezone: string,
+      minute: number
+    } | null,
+    daily: {
+      timezone: string,
+      minute: number,
+      hour: number
+    } | null,
+    weekly: {
+      timezone: string,
+      minute: number,
+      hour: number,
+      dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | string
+    } | null,
+    monthly: {
+      timezone: string,
+      minute: number,
+      hour: number,
+      day: number
+    } | null,
+    custom: {
+      timezone: string,
+      cron: string
+    } | null
+  }[],
+  sharing?: {
+    users: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string,
+      user: {
+        email: string
+      }
+    }[],
+    collections: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string,
+      collection: {
+        name: string
+      }
+    }[],
+    groups: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string,
+      group: {
+        name: string
+      }
+    }[],
+    workspace: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    },
+    publicWeb: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    },
+    support: {
+      access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+    }
+  },
+  folderEntryId: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  after: string | null,
+  before: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Add or remove a status, including endorsements, from a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.projects.update({ projectId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `type` | `PROJECT \| COMPONENT \| string` | Yes | — |
+| `computeProfile` | `object` | Yes | — |
+| `creator` | `object` | Yes | — |
+| `owner` | `object` | Yes | — |
+| `status` | `object \| null` | Yes | — |
+| `categories` | `object[]` | Yes | — |
+| `reviews` | `object` | Yes | — |
+| `analytics` | `object` | Yes | — |
+| `lastEditedAt` | `string` | Yes | — |
+| `lastPublishedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `archivedAt` | `string \| null` | Yes | — |
+| `trashedAt` | `string \| null` | Yes | — |
+| `schedules` | `object[]` | Yes | — |
+| `sharing` | `object` | No | — |
+| `folderEntryId` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="computeProfile full type">
+
+```text
+{
+  LOGIC: {
+    kernelImage: string,
+    kernelSize: string
+  },
+  PUBLISHED?: {
+    kernelImage: string,
+    kernelSize: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  name: string,
+  description: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  required: boolean
+}
+```
+</Accordion>
+
+<Accordion title="analytics full type">
+
+```text
+{
+  appViews: {
+    allTime: number,
+    lastSevenDays: number,
+    lastFourteenDays: number,
+    lastThirtyDays: number
+  },
+  lastViewedAt: string | null,
+  publishedResultsUpdatedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="schedules full type">
+
+```text
+{
+  cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM | string,
+  enabled: boolean,
+  hourly: {
+    minute: number,
+    timezone: string
+  } | null,
+  daily: {
+    hour: number,
+    minute: number,
+    timezone: string
+  } | null,
+  weekly: {
+    dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | string,
+    hour: number,
+    minute: number,
+    timezone: string
+  } | null,
+  monthly: {
+    day: number,
+    hour: number,
+    minute: number,
+    timezone: string
+  } | null,
+  custom: {
+    cron: string,
+    timezone: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  users: {
+    user: {
+      email: string
+    },
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  }[],
+  collections: {
+    collection: {
+      name: string
+    },
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  }[],
+  groups: {
+    group: {
+      name: string
+    },
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  }[],
+  workspace: {
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  },
+  publicWeb: {
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  },
+  support: {
+    access: NONE | APP_ONLY | CAN_VIEW | CAN_EDIT | FULL_ACCESS | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

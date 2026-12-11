@@ -1,0 +1,220 @@
+---
+title: "Zoho Cliq API: Scheduled Messages"
+sidebarTitle: "Scheduled Messages"
+description: "Zoho Cliq API reference for Scheduled Messages: 7 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkRescheduleScheduledMessages
+
+`scheduledMessages.bulkRescheduleScheduledMessages`
+
+Bulk reschedule scheduled messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.scheduledMessages.bulkRescheduleScheduledMessages({ chat_id: '2890538000000012345', status: 'reschedule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique identifier of the chat or channel. All matching scheduled messages within this chat will be updated by the bulk reschedule operation.&lt;br&gt;To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `status` | `reschedule` | Yes | Operation type for this request.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;reschedule&lt;/code&gt;: Triggers a bulk rescheduling operation for all matching messages in the chat. Use &lt;code&gt;apply_to&lt;/code&gt; to specify the message type to target.&lt;/li&gt; &lt;/ul&gt; |
+| `apply_to` | `all_time_based \| all_status_based` | No | Scope of scheduled messages to update in this operation.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;all_time_based&lt;/code&gt;: Targets all time-based scheduled messages that match the &lt;code&gt;time&lt;/code&gt; field. Requires &lt;code&gt;time&lt;/code&gt; and &lt;code&gt;schedule_time&lt;/code&gt;.&lt;/li&gt; &lt;li&gt;&lt;code&gt;all_status_based&lt;/code&gt;: Targets all status-based scheduled messages that match the &lt;code&gt;existing_status&lt;/code&gt; field. Requires &lt;code&gt;existing_status&lt;/code&gt; and &lt;code&gt;schedule_status&lt;/code&gt;.&lt;/li&gt; &lt;/ul&gt; |
+| `time` | `number` | No | Existing scheduled delivery time to match, in epoch milliseconds. Required when &lt;code&gt;apply_to&lt;/code&gt; is &lt;code&gt;all_time_based&lt;/code&gt;.&lt;br&gt; Only messages scheduled at this exact time will be updated. |
+| `schedule_time` | `number` | No | New delivery time to apply to all matched messages, in epoch milliseconds. Required when &lt;code&gt;apply_to&lt;/code&gt; is &lt;code&gt;all_time_based&lt;/code&gt;. |
+| `schedule_timezone` | `string` | No | Timezone to apply for time fields. Example: &lt;code&gt;Asia/Kolkata&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 100 characters. |
+| `existing_status` | `check_in \| check_out \| user_available \| call_end` | No | Current status trigger to match for bulk update. Required when &lt;code&gt;apply_to&lt;/code&gt; is &lt;code&gt;all_status_based&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;check_in&lt;/code&gt;: Matches messages scheduled to send when the sender checks in.&lt;/li&gt; &lt;li&gt;&lt;code&gt;check_out&lt;/code&gt;: Matches messages scheduled to send when the sender checks out.&lt;/li&gt; &lt;li&gt;&lt;code&gt;user_available&lt;/code&gt;: Matches messages scheduled to send when the sender becomes available.&lt;/li&gt; &lt;li&gt;&lt;code&gt;call_end&lt;/code&gt;: Matches messages scheduled to send when the sender ends a call.&lt;/li&gt; &lt;/ul&gt; |
+| `schedule_status` | `check_in \| check_out \| user_available \| call_end` | No | New status trigger to apply to all matched messages. Required when &lt;code&gt;apply_to&lt;/code&gt; is &lt;code&gt;all_status_based&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;check_in&lt;/code&gt;: Delivers the message when the sender checks in.&lt;/li&gt; &lt;li&gt;&lt;code&gt;check_out&lt;/code&gt;: Delivers the message when the sender checks out.&lt;/li&gt; &lt;li&gt;&lt;code&gt;user_available&lt;/code&gt;: Delivers the message when the sender becomes available.&lt;/li&gt; &lt;li&gt;&lt;code&gt;call_end&lt;/code&gt;: Delivers the message when the sender ends a call.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`scheduledMessages.delete`
+
+Delete a scheduled message.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.scheduledMessages.delete({ chat_id: '2890538000000012345', scheduled_message_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique identifier of the chat or channel that contains the scheduled message to be deleted.&lt;br&gt;To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `scheduled_message_id` | `string` | Yes | Unique identifier of the scheduled message to delete. Use this to target the specific pending message to remove.&lt;br&gt;To retrieve this ID, use the &lt;a href="#list-all-scheduled-messages" target="_blank"&gt;List all scheduled messages&lt;/a&gt; endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteScheduledMessagesInChat
+
+`scheduledMessages.deleteScheduledMessagesInChat`
+
+Delete all scheduled messages in a chat.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.scheduledMessages.deleteScheduledMessagesInChat({ chat_id: '2890538000000012345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique identifier of the chat or channel. All scheduled messages within this chat will be permanently removed.&lt;br&gt;To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`scheduledMessages.list`
+
+List all scheduled messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.scheduledMessages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results per page. Default is 50.&lt;br&gt; &lt;b&gt;Minimum&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; |
+| `next_token` | `string` | No | Pagination cursor returned from a previous response. Pass this value to retrieve the next page of results.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;1000&lt;/code&gt; characters |
+| `sync_token` | `string` | No | Token from a previous response used to fetch only changes since the last sync. Pass this to retrieve only new or updated records instead of the full list.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;1000&lt;/code&gt; characters |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listInChat
+
+`scheduledMessages.listInChat`
+
+List scheduled messages in a chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.scheduledMessages.listInChat({ chat_id: '2890538000000012345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique identifier of the chat or channel. Use this to scope the scheduled messages retrieval to a specific conversation.&lt;br&gt;To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `limit` | `number` | No | Number of results per page. Default is 50.&lt;br&gt; &lt;b&gt;Minimum&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum&lt;/b&gt;: &lt;code&gt;25&lt;/code&gt; |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## sendNow
+
+`scheduledMessages.sendNow`
+
+Send scheduled messages now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocliq.api.scheduledMessages.sendNow({ chat_id: '2890538000000012345', status: 'send' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique identifier of the chat or channel. Determines which chat's scheduled messages are targeted for immediate delivery.&lt;br&gt;To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `status` | `send` | Yes | Operation trigger to send messages immediately.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;send&lt;/code&gt;: Triggers immediate delivery of the specified scheduled message or all pending messages in the chat.&lt;/li&gt; &lt;/ul&gt; |
+| `id` | `string` | No | Unique identifier of a specific scheduled message to send immediately. When provided, only that message is sent.&lt;br&gt; Omit this field and use &lt;code&gt;apply_to&lt;/code&gt; to send all pending messages instead. |
+| `apply_to` | `all` | No | Scope of messages to send when no &lt;code&gt;id&lt;/code&gt; is provided.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;all&lt;/code&gt;: Sends all pending scheduled messages in the chat immediately.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`scheduledMessages.update`
+
+Edit a scheduled message.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.scheduledMessages.update({ chat_id: '2890538000000012345', scheduled_message_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique identifier of the chat or channel that contains the scheduled message to be edited.&lt;br&gt;To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `scheduled_message_id` | `string` | Yes | Unique identifier of the scheduled message to edit. Use this to target a specific pending message within the chat.&lt;br&gt;To retrieve this ID, use the &lt;a href="#list-all-scheduled-messages" target="_blank"&gt;List all scheduled messages&lt;/a&gt; endpoint. |
+| `text` | `string` | No | Updated message text content to replace the existing text.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 5000 characters. |
+| `schedule_time` | `number` | No | New scheduled delivery time for the message, in epoch milliseconds. Replaces the existing scheduled time. |
+| `schedule_timezone` | `string` | No | Timezone to use for the updated scheduled time. Example: &lt;code&gt;Asia/Kolkata&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 100 characters. |
+| `schedule_status` | `check_in \| check_out \| user_available \| call_end` | No | New status trigger for the message. When provided, switches the message from time-based to status-based scheduling.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;check_in&lt;/code&gt;: Delivers the message when the sender checks in.&lt;/li&gt; &lt;li&gt;&lt;code&gt;check_out&lt;/code&gt;: Delivers the message when the sender checks out.&lt;/li&gt; &lt;li&gt;&lt;code&gt;user_available&lt;/code&gt;: Delivers the message when the sender becomes available.&lt;/li&gt; &lt;li&gt;&lt;code&gt;call_end&lt;/code&gt;: Delivers the message when the sender ends a call.&lt;/li&gt; &lt;/ul&gt; |
+| `file_remove` | `boolean` | No | Controls removal of an existing file attachment from the scheduled message.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;true&lt;/code&gt;: Removes the existing file attachment from the message. The message text and schedule remain unchanged.&lt;/li&gt; &lt;li&gt;&lt;code&gt;false&lt;/code&gt;: Retains the existing file attachment. This is the default behavior.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output:** _empty object_
+
+
+---
+

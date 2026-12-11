@@ -1,0 +1,329 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Neo4j's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Neo4j
+domain: neo4j.com
+category: databases
+description: "Run Cypher queries and transactions on a Neo4j database through the Query API, and manage Aura instances, snapshots, projects, users, IP filters, GraphQL APIs, agents, imports and Graph Analytics sessions through the Aura API (151 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Two APIs, two credentials, both stored on the account:
+
+  - **Query API** (`query.*`, `transactions.*`): Cypher on one database server. Store `query_url`, the server's HTTP address (an Aura instance's `https://<id>.databases.neo4j.io`, or a self-managed server such as `https://graph.acme.com:7473`), and the database user's `query_username` and `query_password`. Calls send `Authorization: Basic`. Self-managed servers work when Corsair can reach them; the Query API needs Neo4j 5.19 or later.
+  - **Aura API** (everything else): Aura's management API on api.neo4j.io (cloud only). Create an Aura API client in the Aura console (Account settings > Client credentials > Aura API) and store its `client_id` and the client secret as `api_key`. The plugin exchanges them for a one-hour Bearer token at `https://api.neo4j.io/oauth/token` and reuses it, as Neo4j asks. The credentials act with the roles of the Aura user who created them.
+
+  Aura allows 25 requests a minute on Free and trial accounts without billing and 125 on the others; the billing routes allow 10 a day. Requests time out after 45 seconds. Operations marked v1beta5, v2beta1 or v2beta2 are Aura API betas Neo4j may change.
+
+  `query.read` runs in read access mode (Neo4j refuses writes) and refuses LOAD CSV and procedures or functions outside the built-in namespaces (APOC, neosemantics, GDS, GenAI, dbms and other plugins); `query.run` and the transaction operations run any Cypher with write access and need approval.
+examples:
+  read:
+    path: query.read
+    title: List a person's friends
+    args: {"database": "neo4j", "statement": "MATCH (p:Person {name: $name})-[:KNOWS]->(friend) RETURN friend.name AS friend LIMIT 25", "parameters": {"name": "Alice"}}
+  write:
+    path: projects.instances.pause
+    title: Pause an instance
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3"}
+apiExamples:
+  customerManagedKeys.create:
+    args: {"key_id": "projects/acme-prod/locations/europe-west1/keyRings/aura/cryptoKeys/aura-cmk", "region": "europe-west1", "name": "aura-cmk", "instance_type": "enterprise-db", "tenant_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "cloud_provider": "gcp"}
+  customerManagedKeys.delete:
+    args: {"customerManagedKeyId": "6c1f8a3e-2b4d-4e9a-8c7f-1d2e3b4a5c6d"}
+  customerManagedKeys.get:
+    args: {"customerManagedKeyId": "6c1f8a3e-2b4d-4e9a-8c7f-1d2e3b4a5c6d"}
+  customerManagedKeys.list:
+    args: {}
+  graphAnalytics.sessions.create:
+    args: {"name": "people-and-fruit"}
+  graphAnalytics.sessions.delete:
+    args: {"sessionId": "f5138f3b-7956"}
+  graphAnalytics.sessions.estimateSize:
+    args: {"node_count": 1, "relationship_count": 1}
+  graphAnalytics.sessions.get:
+    args: {"sessionId": "f5138f3b-7956"}
+  graphAnalytics.sessions.list:
+    args: {}
+  graphqlApis.authProviders.create:
+    args: {"instanceId": "db1d1234", "dataApiId": "2a4c8e1f", "name": "storefront-key", "type": "api-key"}
+  graphqlApis.authProviders.delete:
+    args: {"instanceId": "db1d1234", "dataApiId": "2a4c8e1f", "authProviderId": "1ad1b4e5-7f2c-4e3b-9a6d-0c8f2e7b5d13"}
+  graphqlApis.authProviders.get:
+    args: {"instanceId": "db1d1234", "dataApiId": "2a4c8e1f", "authProviderId": "1ad1b4e5-7f2c-4e3b-9a6d-0c8f2e7b5d13"}
+  graphqlApis.authProviders.list:
+    args: {"instanceId": "db1d1234", "dataApiId": "2a4c8e1f"}
+  graphqlApis.authProviders.update:
+    args: {"instanceId": "db1d1234", "dataApiId": "2a4c8e1f", "authProviderId": "1ad1b4e5-7f2c-4e3b-9a6d-0c8f2e7b5d13", "name": "storefront-key-2026"}
+  graphqlApis.create:
+    args: {"instanceId": "db1d1234", "name": "products-api", "type_definitions": "dHlwZSBQcm9kdWN0IEBub2RlIHsKICAgIHByb2R1Y3ROYW1lOiBTdHJpbmcKICAgIGNhdGVnb3J5OiBbQ2F0ZWdvcnkhXSEgQHJlbGF0aW9uc2hpcCh0eXBlOiAiUEFSVF9PRiIsIGRpcmVjdGlvbjogT1VUKQp9Cgp0eXBlIENhdGVnb3J5IEBub2RlIHsKICAgIGNhdGVnb3J5TmFtZTogU3RyaW5nCiAgICBwcm9kdWN0czogW1Byb2R1Y3QhXSEgQHJlbGF0aW9uc2hpcCh0eXBlOiAiUEFSVF9PRiIsIGRpcmVjdGlvbjogSU4pCn0K", "aura_instance": {"username": "neo4j", "password": "aura-instance-password"}, "security": {"authentication_providers": [{"name": "products-api", "type": "api-key"}]}}
+  graphqlApis.delete:
+    args: {"instanceId": "db1d1234", "dataApiId": "2a4c8e1f"}
+  graphqlApis.get:
+    args: {"instanceId": "db1d1234", "dataApiId": "2a4c8e1f"}
+  graphqlApis.list:
+    args: {"instanceId": "db1d1234"}
+  graphqlApis.pause:
+    args: {"instanceId": "db1d1234", "dataApiId": "2a4c8e1f"}
+  graphqlApis.resume:
+    args: {"instanceId": "db1d1234", "dataApiId": "2a4c8e1f"}
+  graphqlApis.update:
+    args: {"instanceId": "db1d1234", "dataApiId": "2a4c8e1f", "name": "products-api-v2"}
+  instances.create:
+    args: {"version": "5", "region": "europe-west1", "memory": "8GB", "name": "supply-chain", "type": "enterprise-db", "tenant_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "cloud_provider": "gcp"}
+  instances.delete:
+    args: {"instanceId": "db1d1234"}
+  instances.estimateSize:
+    args: {"node_count": 1, "relationship_count": 1}
+  instances.get:
+    args: {"instanceId": "db1d1234"}
+  instances.list:
+    args: {}
+  instances.overwrite:
+    args: {"instanceId": "db1d1234", "source_instance_id": "8ba9ffc7"}
+  instances.snapshots.create:
+    args: {"instanceId": "db1d1234"}
+  instances.snapshots.get:
+    args: {"instanceId": "db1d1234", "snapshotId": "da2e5d82-b6f6-4f3c-b9b4-6a2f6c1d8e41"}
+  instances.snapshots.list:
+    args: {"instanceId": "db1d1234"}
+  instances.snapshots.restore:
+    args: {"instanceId": "db1d1234", "snapshotId": "da2e5d82-b6f6-4f3c-b9b4-6a2f6c1d8e41"}
+  instances.update:
+    args: {"instanceId": "db1d1234", "name": "Instance01"}
+  instances.upgrade:
+    args: {"instanceId": "db1d1234", "memory": "8GB"}
+  organizations.billing.getLedger:
+    args: {"start": "2026-11-01", "end": "2026-11-30", "organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
+  organizations.billing.getUsage:
+    args: {"start": "2026-11-01", "end": "2026-11-30", "organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
+  organizations.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
+  organizations.graphAnalyticsSessions.list:
+    args: {"list_only_owned": "true", "include_deleted": "false", "start_date": "2026-11-01", "end_date": "2026-11-30", "page": "1", "page_size": "50", "organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
+  organizations.invites.create:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "email": "morpheus@nebuchadnezzar.net", "roles": ["organization-member"], "project_invites": [{"project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "project_roles": ["namespace-viewer"]}]}
+  organizations.invites.delete:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "invite_id": "3f2a8c1e-6b4d-4e9a-9c7f-1d2e3b4a5c6d"}
+  organizations.invites.list:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
+  organizations.ipFilters.create:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "name": "Office network", "allow_list": [{"address": "192.168.1.0", "prefix_len": 24, "description": "Office network"}]}
+  organizations.ipFilters.delete:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "ip_filter_id": "12345678"}
+  organizations.ipFilters.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "ip_filter_id": "12345678"}
+  organizations.ipFilters.list:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
+  organizations.ipFilters.update:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "ip_filter_id": "12345678", "name": "Office and VPN"}
+  organizations.list:
+    args: {}
+  organizations.listActivity:
+    args: {"start": "2026-11-01", "end": "2026-11-30", "organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
+  organizations.listUserActivities:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
+  organizations.users.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "user_id": "89fcc404-a509-488e-a3a4-53d3e80b99b7"}
+  organizations.users.list:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
+  organizations.users.remove:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "user_id": "89fcc404-a509-488e-a3a4-53d3e80b99b7"}
+  organizations.users.update:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "user_id": "89fcc404-a509-488e-a3a4-53d3e80b99b7", "organization_roles": ["organization-member"]}
+  projects.agents.create:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "name": "Supply chain assistant", "description": "Answers questions about suppliers, parts and plants.", "dbid": "2f49c2b3", "is_private": true, "tools": [{"type": "cypherTemplate", "name": "Supply chain assistant", "description": "Answers questions about suppliers, parts and plants.", "config": {"template": "cypher_template"}}]}
+  projects.agents.delete:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "agent_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479"}
+  projects.agents.evaluationDatasets.create:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "dataset_name": "Supply chain questions", "questions": [{"query_number": 1, "query_text": "Which suppliers ship parts to the Berlin plant?", "expected_answer": "Acme Metals and Nordic Bearings ship parts to the Berlin plant."}]}
+  projects.agents.evaluationDatasets.delete:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "evaluation_dataset_id": "6c1f2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f"}
+  projects.agents.evaluationDatasets.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "evaluation_dataset_id": "6c1f2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f"}
+  projects.agents.evaluationDatasets.getVersion:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "evaluation_dataset_id": "6c1f2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f", "evaluation_dataset_version_id": "0b9e8d7c-6f5a-4b3c-9d2e-1f0a9b8c7d6e"}
+  projects.agents.evaluationDatasets.list:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.agents.evaluationDatasets.listVersions:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "evaluation_dataset_id": "6c1f2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f"}
+  projects.agents.evaluationDatasets.update:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "evaluation_dataset_id": "6c1f2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f", "dataset_name": "Supply chain questions"}
+  projects.agents.evaluationRuns.cancel:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "evaluation_run_id": "a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d"}
+  projects.agents.evaluationRuns.delete:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "evaluation_run_id": "a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d"}
+  projects.agents.evaluationRuns.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "evaluation_run_id": "a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d"}
+  projects.agents.evaluationRuns.list:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.agents.evaluationRuns.start:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "agent_id": "8ae486b4-7f05-5b72-a500-e2b56c4dda3d", "dataset_id": "47d75083-a418-5a72-a969-94891e39f38b", "metrics": ["accuracy"]}
+  projects.agents.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "agent_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479"}
+  projects.agents.invoke:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "agent_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479", "input": "Which suppliers ship parts to the Berlin plant?"}
+  projects.agents.list:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.agents.replace:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "agent_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479", "name": "Supply chain assistant", "description": "Answers questions about suppliers, parts and plants.", "dbid": "2f49c2b3", "is_private": true, "tools": [{"type": "cypherTemplate", "name": "Supply chain assistant", "description": "Answers questions about suppliers, parts and plants.", "config": {"template": "cypher_template"}}]}
+  projects.agents.update:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "agent_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479", "dbid": "2f49c2b3"}
+  projects.create:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "name": "Supply chain"}
+  projects.delete:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.fleetManager.deployments.create:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "name": "berlin-dc-graph"}
+  projects.fleetManager.deployments.createToken:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.fleetManager.deployments.delete:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.fleetManager.deployments.deleteToken:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.fleetManager.deployments.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.fleetManager.deployments.list:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.fleetManager.deployments.listDatabases:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.fleetManager.deployments.listServerDatabases:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a", "server_id": "e2d3c4b5-a6f7-4e8d-9c0b-1a2f3e4d5c6b"}
+  projects.fleetManager.deployments.listServers:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.fleetManager.deployments.replaceToken:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.graphAnalytics.sessions.createOrGet:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "i-12345678", "memory": "4GB", "name": "my-session", "ttl": "4d1h"}
+  projects.graphAnalytics.sessions.delete:
+    args: {"database_username": "neo4j", "database_uuid": "8c63f675-ed21-4af0-ac4e-66ce2b3c2c7b", "organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "graph_analytics_session_id": "s-d8c78075-6dd3-4"}
+  projects.graphAnalytics.sessions.estimateSize:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "algorithm_categories": ["centrality"], "node_count": 1000, "node_label_count": 2, "node_property_count": 5, "relationship_count": 1000000, "relationship_property_count": 1}
+  projects.graphAnalytics.sessions.get:
+    args: {"database_username": "neo4j", "database_uuid": "8c63f675-ed21-4af0-ac4e-66ce2b3c2c7b", "organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "graph_analytics_session_id": "s-d8c78075-6dd3-4"}
+  projects.graphAnalytics.sessions.list:
+    args: {"instance_id": "2f49c2b3", "database_id": "2f49c2b3", "database_username": "neo4j", "database_uuid": "8c63f675-ed21-4af0-ac4e-66ce2b3c2c7b", "list_only_owned": "true", "include_deleted": "false", "start_date": "2026-11-01", "end_date": "2026-11-30", "page": "1", "page_size": "50", "organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.importJobs.cancel:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "import_job_id": "87d485b4-73fc-4a7f-bb03-720f4672947e"}
+  projects.importJobs.create:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "importModelId": "3ca1e9b8-4c8d-4b21-b5a3-bc4f73d91642", "auraCredentials": {"dbId": "2f49c2b3"}}
+  projects.importJobs.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "import_job_id": "87d485b4-73fc-4a7f-bb03-720f4672947e"}
+  projects.instances.create:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "name": "supply-chain", "region": "europe-west1", "type": "professional", "cloud_provider": "gcp"}
+  projects.instances.createBackup:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3"}
+  projects.instances.databases.create:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3", "name": "my-database"}
+  projects.instances.databases.createBackup:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3", "database_id": "2f49c2b3"}
+  projects.instances.databases.delete:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3", "database_id": "2f49c2b3"}
+  projects.instances.databases.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3", "database_id": "2f49c2b3"}
+  projects.instances.databases.getBackup:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3", "database_id": "2f49c2b3", "backup_id": "backup-5678"}
+  projects.instances.databases.list:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3"}
+  projects.instances.databases.listBackups:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3", "database_id": "2f49c2b3"}
+  projects.instances.databases.promote:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3", "database_id": "2f49c2b3"}
+  projects.instances.databases.restore:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3", "database_id": "2f49c2b3", "backup_id": "backup-5678"}
+  projects.instances.delete:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3"}
+  projects.instances.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3"}
+  projects.instances.getRestorePoint:
+    args: {"latest_before": "2026-12-01T00:00:00Z", "organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3"}
+  projects.instances.list:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.instances.listIpFilters:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3"}
+  projects.instances.pause:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3"}
+  projects.instances.restore:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3", "latest_before": "2026-12-01T00:00:00Z"}
+  projects.instances.resume:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3"}
+  projects.instances.update:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "instance_id": "2f49c2b3", "memory": "8GB"}
+  projects.list:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
+  projects.listActivity:
+    args: {"start": "2026-11-01", "end": "2026-11-30", "organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.listUserActivities:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.restore:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.selfManagedDeployments.create:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "name": "berlin-dc-graph"}
+  projects.selfManagedDeployments.createToken:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.selfManagedDeployments.delete:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.selfManagedDeployments.deleteToken:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.selfManagedDeployments.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.selfManagedDeployments.getToken:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.selfManagedDeployments.list:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.selfManagedDeployments.listDatabases:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.selfManagedDeployments.listServerDatabases:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a", "server_id": "e2d3c4b5-a6f7-4e8d-9c0b-1a2f3e4d5c6b"}
+  projects.selfManagedDeployments.listServers:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.selfManagedDeployments.regenerateToken:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "deployment_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"}
+  projects.unstructuredImportJobs.create:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "data_source_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "instance_id": "2f49c2b3", "schema": {"constraints": [{"node_type": "Person", "property_names": ["name"], "type": "key"}], "node_types": [{"label": "Person", "properties": [{"name": "name", "type": "string"}]}], "patterns": [{"relationship": "FOLLOWS", "source": "Person", "target": "Person"}], "relationship_types": [{"label": "FOLLOWS"}]}}
+  projects.unstructuredImportJobs.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "unstructured_import_job_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"}
+  projects.unstructuredImportJobs.getOperation:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "unstructured_import_job_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d", "operation_id": "1b671a64-40d5-491e-99b0-da01ff1f3341"}
+  projects.update:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "name": "Supply chain (EU)"}
+  projects.users.add:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "user_id": "8d50d267-2997-59bf-82af-d06a23f08cb2", "project_roles": ["project-viewer"]}
+  projects.users.list:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.users.remove:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "user_id": "89fcc404-a509-488e-a3a4-53d3e80b99b7"}
+  projects.users.update:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "user_id": "89fcc404-a509-488e-a3a4-53d3e80b99b7", "project_roles": ["project-viewer"]}
+  projects.virtualGraphs.create:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "data_source_id": "7f3e9a2b-d73f-4e91-856a-8d2c1f6e4a9c", "import_model_id": "3ca1e9b8-4c8d-4b21-b5a3-bc4f73d91642", "name": "lakehouse-orders", "cloud_provider": "gcp", "region": "europe-west1"}
+  projects.virtualGraphs.delete:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "virtual_graph_id": "ge82059a"}
+  projects.virtualGraphs.get:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "virtual_graph_id": "ge82059a"}
+  projects.virtualGraphs.getAllowedConfigs:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.virtualGraphs.list:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  projects.virtualGraphs.update:
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "virtual_graph_id": "ge82059a", "import_model_id": "3ca1e9b8-4c8d-4b21-b5a3-bc4f73d91642"}
+  query.discover:
+    args: {}
+  query.read:
+    args: {"database": "neo4j", "statement": "MATCH (p:Person {name: $name})-[:KNOWS]->(friend) RETURN friend.name AS friend LIMIT 25", "parameters": {"name": "Alice"}}
+  query.run:
+    args: {"database": "neo4j", "statement": "MERGE (n:Person {name: $name, age: $age}) RETURN n AS alice", "parameters": {"name": "Alice", "age": 42}}
+  tenants.get:
+    args: {"tenantId": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  tenants.getMetricsIntegration:
+    args: {"tenantId": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
+  tenants.list:
+    args: {}
+  transactions.begin:
+    args: {"database": "neo4j", "statement": "MERGE (n:Person {name: $name, age: $age}) RETURN n AS alice", "parameters": {"name": "Alice", "age": 42}}
+  transactions.commit:
+    args: {"database": "neo4j", "transactionId": "lyU", "clusterAffinity": "MTAuOC41Ljc6MTc0NzQ="}
+  transactions.rollback:
+    args: {"database": "neo4j", "transactionId": "lyU", "clusterAffinity": "MTAuOC41Ljc6MTc0NzQ="}
+  transactions.run:
+    args: {"database": "neo4j", "transactionId": "lyU", "clusterAffinity": "MTAuOC41Ljc6MTc0NzQ=", "statement": "MERGE (n:Person {name: $name, age: $age}) RETURN n AS bob", "parameters": {"name": "Bob", "age": 43}}

@@ -1,0 +1,681 @@
+---
+title: "Teamleader Focus API: Companies"
+sidebarTitle: "Companies"
+description: "Teamleader Focus API reference for Companies: 8 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`companies.create`
+
+Add a new company. Needs `name`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.companies.create({
+	name: 'Pied Piper',
+	business_type_id: 'fd48d4a3-b9dc-4eac-8071-5889c9f21e5d',
+	vat_number: 'BE0899623035',
+	national_identification_number: '63326426',
+	emails: [{ type: 'primary', email: 'info@piedpiper.eu' }],
+	telephones: [{ type: 'phone', number: '092980615' }],
+	website: 'http://example.com',
+	addresses: [{
+		type: 'invoicing',
+		address: {
+			addressee: 'Teamleader HQ',
+			line_1: 'Dok Noord 3A 101',
+			postal_code: '9000',
+			city: 'Ghent',
+			country: 'BE',
+			area_level_two_id: 'db232cf8-ad4a-024b-941f-15a7a74f0fd2',
+		},
+	}],
+	iban: 'BE12123412341234',
+	bic: 'BICBANK',
+	language: 'en',
+	responsible_user_id: '2b12bd5d-d2d9-43ac-8755-36a1e00bd67f',
+	remarks: 'Met at expo',
+	tags: ['prospect', 'expo'],
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+	marketing_mails_consent: false,
+	preferred_currency: 'EUR',
+	price_list_id: '5a37d173-78d3-05f3-b018-d51fadc1c5d2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `business_type_id` | `string` | No | — |
+| `vat_number` | `string` | No | — |
+| `national_identification_number` | `string` | No | — |
+| `emails` | `object[]` | No | — |
+| `telephones` | `object[]` | No | — |
+| `website` | `string` | No | — |
+| `addresses` | `object[]` | No | — |
+| `iban` | `string` | No | — |
+| `bic` | `string` | No | — |
+| `language` | `string` | No | — |
+| `responsible_user_id` | `string` | No | — |
+| `remarks` | `string` | No | This is the background information in Markdown |
+| `tags` | `string[]` | No | — |
+| `custom_fields` | `object[]` | No | — |
+| `marketing_mails_consent` | `boolean` | No | — |
+| `preferred_currency` | `(BAM \| CAD \| CHF \| CLP \| CNY \| COP \| CZK \| DKK \| EUR \| GBP \| INR \| ISK \| JPY \| MAD \| MXN \| NOK \| PEN \| PLN \| RON \| SEK \| TRY \| USD \| ZAR) & string` | No | — |
+| `price_list_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  type: string & (primary | invoicing),
+  email: string
+}[]
+```
+</Accordion>
+
+<Accordion title="telephones full type">
+
+```text
+{
+  type: phone | fax,
+  number: string
+}[]
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  type: primary | invoicing | delivery | visiting,
+  address: {
+    line_1: string | null,
+    postal_code: string | null,
+    city: string | null,
+    country: string,
+    area_level_two_id?: string,
+    addressee?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`companies.delete`
+
+Delete a company. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.companies.delete({ id: 'f3d67f3e-b8a9-45e8-99b1-17a3b14de8a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`companies.get`
+
+Get details for a single company. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.companies.get({ id: 'e8d31ae7-8258-4fcd-9b2d-78f41b0aa5d5', includes: 'related_companies,related_contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includes` | `string` | No | when used, the response will include `related_companies` and/or `related_contacts` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    business_type?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    vat_number?: string | null,
+    national_identification_number?: string | null,
+    emails?: {
+      type?: string & string | null,
+      email?: string | null
+    }[] | null,
+    telephones?: {
+      type?: string | null,
+      number?: string | null
+    }[] | null,
+    website?: string | null,
+    addresses?: {
+      type?: string | null,
+      address?: {
+        line_1?: string | null | null,
+        postal_code?: string | null | null,
+        city?: string | null | null,
+        country?: string | null,
+        area_level_two?: {
+          id?: string | null,
+          type?: string & string | null
+        } | null | null,
+        addressee?: string | null
+      } | null
+    }[] | null,
+    iban?: string | null,
+    bic?: string | null,
+    language?: string | null,
+    preferred_currency?: string | null | null,
+    payment_term?: {
+      type?: string | null,
+      days?: number | null
+    } | null | null,
+    invoicing_preferences?: {
+      electronic_invoicing_address?: string | null | null
+    } | null,
+    responsible_user?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    remarks?: string | null,
+    added_at?: string | null,
+    updated_at?: string | null,
+    web_url?: string | null,
+    tags?: string[] | null,
+    custom_fields?: {
+      definition?: {
+        type?: string | null,
+        id?: string | null
+      } | null,
+      value?: string | number | string[] | boolean | {
+        id?: string | null,
+        type?: string & string | null
+      } | null
+    }[] | null,
+    marketing_mails_consent?: boolean | null,
+    related_companies?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    related_contacts?: {
+      type?: string | null,
+      id?: string | null,
+      position?: string | null | null,
+      secondary_position?: string | null | null,
+      division?: string | null | null,
+      is_decision_maker?: boolean | null
+    }[] | null,
+    price_list?: {
+      type?: string | null,
+      id?: string | null
+    } | null | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`companies.list`
+
+Get a list of companies. Takes `filter`, `page`, `sort`, `includes`. Filters: `email`, `ids`, `term`, `updated_since`, `tags`, `vat_number`, `national_identification_number`, `status` and more. Paged with `page.size` (20 by default) and `page.number`. Sorts with `sort: [{ field, order }]`, field one of `name`, `added_at`, `updated_at`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.companies.list({
+	filter: {
+		email: { type: 'primary', email: 'info@piedpiper.eu' },
+		ids: ['cb8da52a-ce89-4bf6-8f7e-8ee6cb85e3b5', 'f8a57a6f-dd1e-41a3-b8d3-428663f1d09e'],
+		term: 'Acme',
+		updated_since: '2016-02-04T16:44:33+00:00',
+		tags: ['expo', 'lead'],
+		vat_number: 'BE 0899.623.035',
+		national_identification_number: '63326426',
+		status: 'active',
+	},
+	page: { size: 20, number: 1 },
+	sort: [{ field: 'name' }],
+	includes: 'custom_fields',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+| `includes` | `string` | No | Comma-separated list of optional includes |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  email?: {
+    type: string & primary,
+    email: string
+  },
+  ids?: string[],
+  term?: string,
+  updated_since?: string,
+  tags?: string[],
+  vat_number?: string,
+  national_identification_number?: string,
+  status?: active | deactivated,
+  marketing_mails_consent?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & (name | added_at | updated_at),
+  order?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    business_type?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    vat_number?: string | null,
+    national_identification_number?: string | null,
+    emails?: {
+      type?: string & string | null,
+      email?: string | null
+    }[] | null,
+    telephones?: {
+      type?: string | null,
+      number?: string | null
+    }[] | null,
+    website?: string | null,
+    primary_address?: {
+      line_1?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      country?: string | null,
+      area_level_two?: {
+        id?: string | null,
+        type?: string & string | null
+      } | null | null
+    } | null,
+    iban?: string | null,
+    bic?: string | null,
+    language?: string | null,
+    preferred_currency?: string | null | null,
+    payment_term?: {
+      type?: string | null,
+      days?: number | null
+    } | null | null,
+    invoicing_preferences?: {
+      electronic_invoicing_address?: string | null | null
+    } | null,
+    responsible_user?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    added_at?: string | null,
+    updated_at?: string | null,
+    web_url?: string | null,
+    tags?: string[] | null,
+    marketing_mails_consent?: boolean | null,
+    custom_fields?: {
+      definition?: {
+        type?: string | null,
+        id?: string | null
+      } | null,
+      value?: string | number | string[] | boolean | {
+        id?: string | null,
+        type?: string & string | null
+      } | null
+    }[] | null,
+    price_list?: {
+      type?: string | null,
+      id?: string | null
+    } | null | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tag
+
+`companies.tag`
+
+Add a new or existing tag to a company. Needs `id`, `tags`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.companies.tag({
+	id: 'cadd94ba-a41e-4eb4-a46e-39a7f6f96070',
+	tags: ['prospect', 'expo'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## untag
+
+`companies.untag`
+
+Remove a tag from a company. Needs `id`, `tags`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.companies.untag({
+	id: '518d2e5e-99bc-4c66-8509-78e6820a1418',
+	tags: ['prospect', 'expo'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`companies.update`
+
+Update a company. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.companies.update({
+	id: '4784189d-610b-4488-b3a5-5f324f752417',
+	name: 'Pied Piper',
+	business_type_id: 'fd48d4a3-b9dc-4eac-8071-5889c9f21e5d',
+	vat_number: 'BE0899623035',
+	national_identification_number: '63326426',
+	emails: [{ type: 'primary', email: 'info@piedpiper.eu' }],
+	telephones: [{ type: 'phone', number: '092980615' }],
+	website: 'http://example.com',
+	addresses: [{
+		type: 'invoicing',
+		address: {
+			addressee: 'Teamleader HQ',
+			line_1: 'Dok Noord 3A 101',
+			postal_code: '9000',
+			city: 'Ghent',
+			country: 'BE',
+			area_level_two_id: 'db232cf8-ad4a-024b-941f-15a7a74f0fd2',
+		},
+	}],
+	iban: 'BE12123412341234',
+	bic: 'BICBANK',
+	language: 'en',
+	responsible_user_id: '0ea94804-401d-4dbd-a577-c2d60998f798',
+	remarks: 'Met at expo',
+	tags: ['prospect', 'expo'],
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+	marketing_mails_consent: false,
+	preferred_currency: 'EUR',
+	price_list_id: '5a37d173-78d3-05f3-b018-d51fadc1c5d2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `business_type_id` | `string \| null` | No | — |
+| `vat_number` | `string \| null` | No | — |
+| `national_identification_number` | `string \| null` | No | — |
+| `emails` | `object[]` | No | — |
+| `telephones` | `object[]` | No | — |
+| `website` | `string` | No | — |
+| `addresses` | `object[]` | No | — |
+| `iban` | `string \| null` | No | — |
+| `bic` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `responsible_user_id` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | This is the background information in Markdown |
+| `tags` | `string[]` | No | This will overwrite existing tags |
+| `custom_fields` | `object[]` | No | — |
+| `marketing_mails_consent` | `boolean` | No | — |
+| `preferred_currency` | `(BAM \| CAD \| CHF \| CLP \| CNY \| COP \| CZK \| DKK \| EUR \| GBP \| INR \| ISK \| JPY \| MAD \| MXN \| NOK \| PEN \| PLN \| RON \| SEK \| TRY \| USD \| ZAR) & (string \| null)` | No | — |
+| `price_list_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  type: string & (primary | invoicing),
+  email: string
+}[]
+```
+</Accordion>
+
+<Accordion title="telephones full type">
+
+```text
+{
+  type: phone | fax,
+  number: string
+}[]
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  type: primary | invoicing | delivery | visiting,
+  address: {
+    line_1: string | null,
+    postal_code: string | null,
+    city: string | null,
+    country: string,
+    area_level_two_id?: string,
+    addressee?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## uploadLogo
+
+`companies.uploadLogo`
+
+Update the logo of a company. Needs `id`, `image`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.companies.uploadLogo({ id: '4784189d-610b-4488-b3a5-5f324f752417', image: 'data:image/png;base64,0tyZUP4y8ObjsqZnRFhHANZY+Kc=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `image` | `string \| null` | Yes | Use `null` to remove the logo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

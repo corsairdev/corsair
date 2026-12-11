@@ -1,0 +1,159 @@
+---
+title: "Kalshi API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Kalshi API reference for Api Keys: 4 `kalshi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kalshi API reference](/plugins/kalshi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create API Key
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.apiKeys.create({ name: 'example', public_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name for the API key. This helps identify the key's purpose |
+| `public_key` | `string` | Yes | RSA or Ed25519 public key in PEM format (`-----BEGIN PUBLIC KEY-----`). This will be used to verify signatures on API requests - RSA-PSS with SHA-256 for RSA keys, Ed25519 for Ed25519 keys |
+| `scopes` | `(read \| write \| read::block_trade_accept \| read::portfolio_balance \| write::trade \| write::transfer \| write::fcm_risk \| write::block_trade_accept)[]` | No | List of scopes to grant to the API key. If the broad `write` parent scope is included, `read` must also be included. Child scopes may be granted without the broad parent scope. Defaults to full access (`read`, `write`) if not provided. |
+| `subaccount` | `number` | No | If set, restricts the API key to a single sub-account (0-63) that you own. A restricted key may only read and trade on that sub-account; it cannot act on other sub-accounts, transfer funds between sub-accounts, or create sub-accounts. Omit to leave the key unrestricted. Mutually exclusive with fcm_subtrader_id. |
+| `fcm_subtrader_id` | `string` | No | FCM members only. If set, binds the API key to a single FCM subtrader that you own, spelled &#123;your_user_id&#125;_&#123;suffix&#125; with a suffix of 1-16 case-sensitive ASCII alphanumeric characters. The subtrader must already exist. A bound key is the institution's trading credential for that subtrader - FIX order-entry and market-data sessions, plus margin WebSocket sessions scoped to the subtrader's own data - and is denied on every REST endpoint, including key management. Mutually exclusive with subaccount. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key_id` | `string \| null` | No | Unique identifier for the newly created API key |
+| `warning` | `string \| null \| null` | No | Present only when the minted key is bound to an FCM subtrader that is missing a per-subtrader risk control - the initial-margin cap (margin lane) or the event-contract daily cap. The mint still succeeds; the warning names each missing control - an event-contract subtrader without a daily cap has its event-contract orders rejected until one is set, while a margin subtrader without an initial-margin cap is bounded only by firm-level risk limits. |
+
+
+
+---
+
+## delete
+
+`apiKeys.delete`
+
+Delete API Key
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kalshi.api.apiKeys.delete({ api_key: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `string` | Yes | API key ID to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kalshi accepted the call; it answered with no body. |
+
+
+
+---
+
+## generate
+
+`apiKeys.generate`
+
+Generate API Key
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.apiKeys.generate({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name for the API key. This helps identify the key's purpose |
+| `key_type` | `rsa \| ed25519` | No | Signature algorithm of an API key pair. `rsa` - 2048-bit RSA; requests are signed with RSA-PSS SHA-256. `ed25519` - Ed25519 (RFC 8032) signatures over the same pre-sign text, with lower client-side signing cost. Defaults to `rsa` when omitted from a generate request, for compatibility with existing clients. |
+| `scopes` | `(read \| write \| read::block_trade_accept \| read::portfolio_balance \| write::trade \| write::transfer \| write::fcm_risk \| write::block_trade_accept)[]` | No | List of scopes to grant to the API key. If the broad `write` parent scope is included, `read` must also be included. Child scopes may be granted without the broad parent scope. Defaults to full access (`read`, `write`) if not provided. |
+| `subaccount` | `number` | No | If set, restricts the API key to a single sub-account (0-63) that you own. A restricted key may only read and trade on that sub-account; it cannot act on other sub-accounts, transfer funds between sub-accounts, or create sub-accounts. Omit to leave the key unrestricted. Mutually exclusive with fcm_subtrader_id. |
+| `fcm_subtrader_id` | `string` | No | FCM members only. If set, binds the API key to a single FCM subtrader that you own, spelled &#123;your_user_id&#125;_&#123;suffix&#125; with a suffix of 1-16 case-sensitive ASCII alphanumeric characters. The subtrader must already exist. A bound key is the institution's trading credential for that subtrader - FIX order-entry and market-data sessions, plus margin WebSocket sessions scoped to the subtrader's own data - and is denied on every REST endpoint, including key management. Mutually exclusive with subaccount. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key_id` | `string \| null` | No | Unique identifier for the newly generated API key |
+| `key_type` | `string \| null` | No | Signature algorithm of an API key pair. `rsa` - 2048-bit RSA; requests are signed with RSA-PSS SHA-256. `ed25519` - Ed25519 (RFC 8032) signatures over the same pre-sign text, with lower client-side signing cost. Defaults to `rsa` when omitted from a generate request, for compatibility with existing clients. |
+| `private_key` | `string \| null` | No | Private key in PEM format - PKCS#1 (`-----BEGIN RSA PRIVATE KEY-----`) for `rsa`, PKCS#8 (`-----BEGIN PRIVATE KEY-----`) for `ed25519`. This must be stored securely and cannot be retrieved again after this response |
+| `warning` | `string \| null \| null` | No | Present only when the minted key is bound to an FCM subtrader that is missing a per-subtrader risk control - the initial-margin cap (margin lane) or the event-contract daily cap. The mint still succeeds; the warning names each missing control - an event-contract subtrader without a daily cap has its event-contract orders rejected until one is set, while a margin subtrader without an initial-margin cap is bounded only by firm-level risk limits. |
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+Get API Keys
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fcm_subtrader_id` | `string` | No | Return only API keys bound to this FCM subtrader. Spelled &#123;your_user_id&#125;_&#123;suffix&#125;; only FCM members hold bound keys. Omit to return every key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_keys` | `object[] \| null` | No | List of all API keys associated with the user |
+| `api_key_region_expiration_ts` | `number \| null \| null` | No | Unix timestamp (seconds) when the account's location attestation for API key requests expires; a past value means the attestation has lapsed. Absent when the account has never attested. |
+
+<AccordionGroup>
+<Accordion title="api_keys full type">
+
+```text
+{
+  api_key_id?: string | null,
+  name?: string | null,
+  key_type?: string | null,
+  scopes?: string[] | null,
+  subaccount?: number | null | null,
+  fcm_subtrader_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

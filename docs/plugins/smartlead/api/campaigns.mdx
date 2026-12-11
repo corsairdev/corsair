@@ -1,0 +1,2175 @@
+---
+title: "Smartlead API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Smartlead API reference for Campaigns: 41 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEmailAccounts
+
+`campaigns.addEmailAccounts`
+
+Associates one or more email accounts with a campaign for automatic sender rotation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaigns.addEmailAccounts({
+	campaign_id: 123,
+	email_account_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The campaign ID |
+| `max_limit` | `boolean` | No | — |
+| `email_account_ids` | `number[]` | Yes | Array of email account IDs to add to the campaign Example: `[456, 457, 458]` |
+| `auto_adjust_warmup` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `result` | `object[] \| null` | No | — |
+| `added_count` | `number \| null` | No | — |
+| `already_associated_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  email_campaign_id?: number | null,
+  email_account_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addEmailAccountsByTag
+
+`campaigns.addEmailAccountsByTag`
+
+Attach every mailbox carrying a given tag to a campaign in a single call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaigns.addEmailAccountsByTag({
+	campaign_id: 123,
+	tag_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The campaign ID |
+| `tag_ids` | `number[]` | Yes | Tag IDs to expand. Every mailbox on your account carrying any of these tags is attached. **Between 1 and 5 tags per call.** Only tags you own are accepted - passing a tag ID belonging to another account returns `400`. A tag you own that has no mailboxes is not an error: it returns `200` with `added_count: 0`. Example: `[485775]` |
+| `only_connected` | `boolean` | No | When `true`, tagged mailboxes that are not fully connected (`is_smtp_success` and `is_imap_success` both true) are skipped instead of attached. The number skipped is returned as `tag_resolution.skipped_disconnected_count`. The default is `false` so that attaching by tag behaves exactly like posting the same mailbox IDs to [Add Email Accounts](/api-reference/campaigns/add-email-accounts), which does not filter on connection health either. |
+| `auto_adjust_warmup` | `boolean \| null` | No | When `true`, enables warmup auto-adjust on the mailboxes that were attached. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null,
+  result?: {
+    id?: number | null,
+    email_campaign_id?: number | null,
+    email_account_id?: number | null
+  }[] | null,
+  added_count?: number | null,
+  already_associated_count?: number | null,
+  tag_resolution?: {
+    matched_tags?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    resolved_account_count?: number | null,
+    disconnected_account_count?: number | null,
+    skipped_disconnected_count?: number | null
+  } | null
+} | {
+  ok?: boolean | null,
+  result?: any[] | null,
+  added_count?: number | null,
+  already_associated_count?: number | null,
+  tag_resolution?: {
+    matched_tags?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    resolved_account_count?: number | null,
+    disconnected_account_count?: number | null,
+    skipped_disconnected_count?: number | null
+  } | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addTags
+
+`campaigns.addTags`
+
+Attach one or more tags to one or more campaigns in a single request.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.addTags({
+	campaignIds: [1],
+	tagIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignIds` | `number[]` | Yes | Campaign IDs to tag. 1–100 positive integers. |
+| `tagIds` | `number[]` | Yes | Tag IDs to attach. 1–100 positive integers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `campaign_ids` | `number[] \| null` | No | — |
+| `tag_ids` | `number[] \| null` | No | — |
+| `requested` | `number \| null` | No | — |
+| `added` | `number \| null` | No | — |
+| `already_present` | `number \| null` | No | — |
+
+
+
+---
+
+## allLeadsActivities
+
+`campaigns.allLeadsActivities`
+
+Retrieve comprehensive activity timeline for all leads across all campaigns with email interactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaigns.allLeadsActivities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Pagination offset (min 0) |
+| `limit` | `number` | No | Records per page (min 1, max 1000) |
+| `event_time_from` | `string` | No | Filter activities from this date (ISO 8601) |
+| `event_time_to` | `string` | No | Filter activities until this date (ISO 8601) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_id?: number | null,
+  email_lead_map_id?: number | null,
+  campaign_id?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  current_seq_num?: number | null,
+  campaign_name?: string | null,
+  campaign_status?: string | null,
+  activities?: {
+    stats_id?: string | null,
+    message_id?: string | null,
+    subject?: string | null,
+    email_body?: string | null,
+    sent_time?: string | null,
+    from_email?: string | null,
+    to_email?: string | null,
+    email_seq_number?: string | null,
+    open_count?: number | null,
+    click_count?: number | null,
+    click_details?: {
+    } | null,
+    reply_details?: {
+      time?: string | null,
+      reply_email_body?: string | null,
+      message_id?: string | null
+    } | null,
+    thread_replies?: any[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null,
+  has_more?: boolean | null,
+  returned_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assignClient
+
+`campaigns.assignClient`
+
+Assign a campaign to a client (or remove its client), optionally applying the client's DNC list.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.assignClient({ campaignId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | Campaign ID |
+| `clientId` | `number \| null` | No | Client ID to assign. Use `null` to remove the campaign's client. |
+| `applyClientDNC` | `boolean \| null` | No | When `true` and `clientId` is set, the client's DNC (block list) is applied to the campaign |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null,
+  message?: string | null,
+  client?: {
+    id?: number | null,
+    email?: string | null
+  } | null
+} | {
+  ok?: boolean | null,
+  message?: string | null,
+  client?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkUpdateStatus
+
+`campaigns.bulkUpdateStatus`
+
+Pause or stop up to 100 campaigns in one request.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.bulkUpdateStatus({
+	campaign_ids: [123],
+	status: 'ACTIVE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_ids` | `any[]` | Yes | Campaign IDs (positive integers, no duplicates). 1 to 100 IDs. |
+| `status` | `string` | Yes | `PAUSED` to pause, `STOPPED` to stop. Any other value returns 400 and changes nothing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updated` | `number[] \| null` | No | — |
+| `failed` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  campaign_id?: number | null,
+  status_code?: number | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Creates a new email campaign with default settings in DRAFTED status.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Campaign name. If not provided, defaults to "Untitled Campaign". Can be changed later via update settings. |
+| `client_id` | `number \| null` | No | Associate campaign with a specific client (for agency/white-label accounts). If not provided and user has client_id, automatically uses that value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## createPromptTemplate
+
+`campaigns.createPromptTemplate`
+
+Add an AI reply-categorisation prompt and lead categories to a campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.createPromptTemplate({
+	campaign_id: 123,
+	prompt_content: 'Northwind',
+	categories: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `prompt_content` | `string` | Yes | The categorisation prompt (at least 1 character) |
+| `categories` | `number[]` | Yes | Lead category IDs the AI can assign to replies. Get IDs from [Get Lead Categories](/api-reference/leads/categories). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  template?: {
+    id?: number | null,
+    categories?: number[] | null,
+    prompt_content?: string | null,
+    is_active?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubsequence
+
+`campaigns.createSubsequence`
+
+Create a child campaign (subsequence) with conditional trigger logic.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.createSubsequence({ parent_campaign_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent_campaign_id` | `number` | Yes | ID of the parent campaign this subsequence belongs to |
+| `name` | `string \| null` | No | Name for the subsequence campaign. Defaults to `"Untitled Subsequence"` if not provided. |
+| `conditionEvents` | `object[] \| null` | No | Array of trigger conditions that move a lead into this subsequence. Pass `[]` to create a subsequence with no conditions. |
+| `client_id` | `number \| null` | No | Client ID (for agency/white-label accounts) |
+| `custom_fields_map` | `object \| null` | No | — |
+| `email_field_added` | `object \| null` | No | — |
+| `delayForNewLeads` | `number \| null` | No | — |
+| `stopLeadOnParentCampaignReply` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conditionEvents full type">
+
+```text
+{
+  eventType: OPEN_AN_EMAIL | CLICK_ON_AN_EMAIL_LINK | REPLY_AN_EMAIL | REPLY_MESSAGE_BODY_TEXT | CATEGORY,
+  categoryId?: number | null,
+  text?: string | null,
+  eventSubType?: string | null,
+  id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields_map full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="email_field_added full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parent_campaign_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Permanently and irreversibly deletes a campaign and ALL associated data: sequences, lead-campaign mappings, email statis.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.campaigns.delete({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The ID of the campaign to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## diagnostics
+
+`campaigns.diagnostics`
+
+One read that says whether a campaign can send: status, lead and email counts, disconnected mailboxes, recent send errors and plain-English recommendations.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaigns.diagnostics({ campaignId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | Campaign ID (positive integer) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaign?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null,
+    createdAt?: string | null,
+    startedAt?: string | null,
+    completedAt?: any | null,
+    tracking?: {
+      openTrackingDisabled?: boolean | null,
+      clickTrackingDisabled?: boolean | null,
+      sendAsPlainText?: boolean | null,
+      forcePlainText?: boolean | null,
+      trackSettings?: any[] | null
+    } | null,
+    user?: {
+      id?: number | null,
+      email?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  stats?: {
+    leads?: {
+      total?: number | null,
+      completed?: number | null,
+      scheduled?: number | null,
+      paused?: number | null
+    } | null,
+    emails?: {
+      sent?: number | null,
+      opened?: number | null,
+      clicked?: number | null,
+      replied?: number | null,
+      bounced?: number | null,
+      unsubscribed?: number | null
+    } | null,
+    rates?: {
+      openRate?: string | null,
+      clickRate?: string | null,
+      replyRate?: string | null,
+      bounceRate?: string | null
+    } | null
+  } | null,
+  emailAccounts?: {
+    total?: number | null,
+    connected?: number | null,
+    disconnected?: {
+      id?: number | null,
+      email?: string | null,
+      isSmtpConnected?: boolean | null,
+      isImapConnected?: boolean | null,
+      dailyLimit?: number | null
+    }[] | null
+  } | null,
+  sequences?: number | null,
+  errors?: {
+    error_message?: string | null,
+    error_type?: string | null,
+    error_count?: string | null,
+    last_occurred?: string | null
+  }[] | null,
+  leadIntegrity?: {
+    leadIntegrity?: {
+      total_in_progress?: string | null,
+      leads_with_no_emails?: string | null,
+      stuck_leads?: string | null,
+      total_bounces?: string | null,
+      total_failed?: string | null,
+      total_stopped?: string | null
+    } | null,
+    bounceAnalysis?: {
+      bounced_leads?: string | null,
+      gmail_bounces?: string | null,
+      outlook_bounces?: string | null,
+      smtp_bounces?: string | null,
+      unknown_type_bounces?: string | null,
+      sender_bounces?: number | null,
+      estimatedHardBounces?: number | null,
+      estimatedSoftBounces?: number | null,
+      sampleSize?: number | null,
+      bounceTypeEstimationNote?: string | null,
+      hardBounceContent?: any[] | null,
+      softBounceContent?: any[] | null
+    } | null
+  } | null,
+  diagnostics?: {
+    isHealthy?: boolean | null,
+    hasEmailAccounts?: boolean | null,
+    hasActiveAccounts?: boolean | null,
+    hasHighBounceRate?: boolean | null,
+    hasRecentErrors?: boolean | null,
+    tracking?: {
+      openTrackingEnabled?: boolean | null,
+      clickTrackingEnabled?: boolean | null,
+      lowOpenRateAcceptable?: boolean | null,
+      lowClickRateAcceptable?: boolean | null
+    } | null,
+    recommendation?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## duplicate
+
+`campaigns.duplicate`
+
+Creates a copy of an existing campaign including sequences, settings, and optionally sub-sequences and client labels.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.duplicate({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | ID of the campaign to duplicate |
+| `duplicate_sub_sequence` | `boolean` | No | Whether to also duplicate sub-sequences (conditional follow-up sequences) attached to the campaign. Defaults to `false` if not provided. |
+| `duplicate_client_label` | `boolean` | No | Whether to retain the same client association on the duplicated campaign. Useful for agency accounts that want the copy assigned to the same client. Defaults to `false` if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `newCampaignId` | `number \| null` | No | — |
+
+
+
+---
+
+## exportLeads
+
+`campaigns.exportLeads`
+
+Export all leads from a campaign as a CSV file with complete engagement metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaigns.exportLeads({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Retrieves comprehensive details for a specific campaign including all configuration settings, schedule, tracking prefere.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaigns.get({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The ID of the campaign to retrieve |
+| `include_tags` | `boolean` | No | Include campaign tags in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `track_settings` | `string[] \| null` | No | — |
+| `scheduler_cron_value` | `object \| null` | No | — |
+| `min_time_btwn_emails` | `number \| null` | No | — |
+| `max_leads_per_day` | `number \| null` | No | — |
+| `stop_lead_settings` | `string \| null` | No | — |
+| `schedule_start_time` | `any \| null` | No | — |
+| `enable_ai_esp_matching` | `boolean \| null` | No | — |
+| `send_as_plain_text` | `boolean \| null` | No | — |
+| `follow_up_percentage` | `number \| null` | No | — |
+| `unsubscribe_text` | `string \| null` | No | — |
+| `parent_campaign_id` | `any \| null` | No | — |
+| `client_id` | `number \| null` | No | — |
+| `add_unsubscribe_tag` | `boolean \| null` | No | — |
+| `force_plain_text` | `boolean \| null` | No | — |
+| `domain_level_rate_limit` | `boolean \| null` | No | — |
+| `ai_categorisation_options` | `any[] \| null` | No | — |
+| `bounce_autopause_threshold` | `number \| null` | No | — |
+| `auto_pause_domain_leads_on_reply` | `boolean \| null` | No | — |
+| `auto_pause_domain_leads_reply_categories` | `any \| null` | No | — |
+| `ignore_ss_mailbox_sending_limit` | `boolean \| null` | No | — |
+| `out_of_office_detection_settings` | `any \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheduler_cron_value full type">
+
+```text
+{
+  tz?: string | null,
+  days?: number[] | null,
+  startHour?: string | null,
+  endHour?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: number | null,
+  tag_name?: string | null,
+  tag_color?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailAccounts
+
+`campaigns.getEmailAccounts`
+
+Retrieves all email accounts (sender accounts) associated with and actively rotating for this specific campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaigns.getEmailAccounts({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The campaign ID |
+| `include_tags` | `boolean` | No | Include email account tags in response |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  user_id?: number | null,
+  from_name?: string | null,
+  from_email?: string | null,
+  username?: string | null,
+  password?: string | null,
+  smtp_host?: string | null,
+  smtp_port?: number | null,
+  smtp_port_type?: string | null,
+  message_per_day?: number | null,
+  different_reply_to_address?: string | null,
+  is_different_imap_account?: boolean | null,
+  imap_username?: string | null,
+  imap_password?: string | null,
+  imap_host?: string | null,
+  imap_port?: number | null,
+  imap_port_type?: string | null,
+  signature?: string | null,
+  custom_tracking_domain?: any | null,
+  bcc_email?: any | null,
+  is_smtp_success?: boolean | null,
+  is_imap_success?: boolean | null,
+  smtp_failure_error?: any | null,
+  imap_failure_error?: any | null,
+  type?: string | null,
+  daily_sent_count?: number | null,
+  client_id?: any | null,
+  warmup_details?: {
+    id?: number | null,
+    status?: string | null,
+    total_sent_count?: number | null,
+    total_spam_count?: number | null,
+    warmup_reputation?: string | null
+  } | null,
+  tags?: {
+    tag_id?: number | null,
+    tag_name?: string | null,
+    tag_color?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLeadHistory
+
+`campaigns.getLeadHistory`
+
+Retrieve complete email conversation history for a specific lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaigns.getLeadHistory({ campaign_id: 123, lead_id: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `lead_id` | `number` | Yes | Lead ID |
+| `event_time_gt` | `string` | No | Filter messages after this timestamp (ISO 8601) |
+| `show_plain_text_response` | `boolean` | No | Include plain text version of emails |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history` | `object[] \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  stats_id?: string | null,
+  from?: string | null,
+  to?: string | null,
+  attachments?: any | null,
+  type?: string | null,
+  message_id?: string | null,
+  time?: string | null,
+  email_body?: string | null,
+  subject?: string | null,
+  email_seq_number?: string | null,
+  open_count?: number | null,
+  click_count?: number | null,
+  click_details?: {
+  } | null,
+  cc?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPromptTemplate
+
+`campaigns.getPromptTemplate`
+
+Fetch the AI reply-categorisation prompt and lead categories configured on a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaigns.getPromptTemplate({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    template?: {
+      id?: number | null,
+      categories?: number[] | null,
+      prompt_content?: string | null,
+      is_active?: boolean | null
+    } | null
+  } | null
+} | {
+  success?: boolean | null,
+  data?: {
+    template?: any | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSequences
+
+`campaigns.getSequences`
+
+Retrieves all email sequences configured for a campaign, ordered by sequence number.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaigns.getSequences({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The campaign ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  email_campaign_id?: number | null,
+  seq_number?: number | null,
+  seq_delay_details?: {
+    delayInDays?: number | null,
+    delay_in_days?: number | null
+  } | null,
+  subject?: string | null,
+  follow_up_subject?: any | null,
+  email_body?: string | null,
+  sequence_variants?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getWebhooks
+
+`campaigns.getWebhooks`
+
+Retrieve all webhooks configured for a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaigns.getWebhooks({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null,
+  email_campaign_id?: number | null,
+  event_types?: string[] | null,
+  categories?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getWebhookSummary
+
+`campaigns.getWebhookSummary`
+
+Get webhook execution summary and statistics for a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaigns.getWebhookSummary({ campaignId: 1, fromTime: '2026-09-01', toTime: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | Campaign ID |
+| `fromTime` | `string` | Yes | Start date in ISO format (e.g. `2024-01-01T00:00:00.000Z`) |
+| `toTime` | `string` | Yes | End date in ISO format (e.g. `2024-01-31T23:59:59.999Z`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: {
+    event_name?: string | null,
+    status?: string | null,
+    http_status?: string | null,
+    status_text?: string | null,
+    webhook_url?: string | null,
+    count?: string | null
+  }[] | null,
+  timeRange?: {
+    from?: string | null,
+    to?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Retrieves all email campaigns for the authenticated user with comprehensive campaign data including status, schedule set.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number \| string` | No | Filter campaigns by specific client ID |
+| `include_tags` | `boolean` | No | Include campaign tags in the response |
+| `name` | `string` | No | Return only campaigns whose name matches this text |
+| `status` | `ACTIVE \| PAUSED \| DRAFTED \| COMPLETED \| STOPPED \| ARCHIVED` | No | Return only campaigns with this status |
+| `limit` | `number` | No | Maximum number of campaigns to return (1-100). Without limit every campaign is returned. |
+| `offset` | `number` | No | Number of campaigns to skip (for paging) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  name?: string | null,
+  track_settings?: string[] | null,
+  scheduler_cron_value?: {
+    tz?: string | null,
+    days?: number[] | null,
+    endHour?: string | null,
+    startHour?: string | null
+  } | null,
+  min_time_btwn_emails?: number | null,
+  max_leads_per_day?: number | null,
+  stop_lead_settings?: string | null,
+  schedule_start_time?: any | null,
+  enable_ai_esp_matching?: boolean | null,
+  send_as_plain_text?: boolean | null,
+  follow_up_percentage?: number | null,
+  unsubscribe_text?: string | null,
+  parent_campaign_id?: any | null,
+  client_id?: any | null,
+  tags?: {
+    tag_id?: number | null,
+    tag_name?: string | null,
+    tag_color?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markLeadComplete
+
+`campaigns.markLeadComplete`
+
+Manually mark a lead as completed in the campaign sequence.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.markLeadComplete({ campaign_id: 123, lead_map_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `lead_map_id` | `number` | Yes | Lead map ID (campaign_lead_map_id from other endpoints) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  isLastSequence?: boolean | null,
+  nextSequence?: {
+    id?: number | null,
+    delayInDays?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reallocateMailboxes
+
+`campaigns.reallocateMailboxes`
+
+Move leads off mailboxes that were removed from a campaign onto the campaign's attached mailboxes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaigns.reallocateMailboxes({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The campaign ID |
+| `from_email_account_ids` | `number[]` | No | **Optional.** Only move leads that are on these email accounts. 1 to 100 unique email account IDs. Every ID must be an account that is **no longer attached** to the campaign, otherwise the request fails with `400`. Omit this field (or send an empty body `{}`) to move leads off **all** removed mailboxes. Example: `[3703387, 3703397]` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `leads_reallocated` | `number \| null` | No | — |
+| `to_email_account_ids` | `number[] \| null` | No | — |
+
+
+
+---
+
+## removeEmailAccounts
+
+`campaigns.removeEmailAccounts`
+
+Disassociates email accounts from a campaign's sender rotation pool.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.removeEmailAccounts({
+	campaign_id: 123,
+	email_account_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The campaign ID |
+| `email_account_ids` | `number[]` | Yes | Array of email account IDs to remove Example: `[456, 457]` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `result` | `number \| null` | No | — |
+
+
+
+---
+
+## removeTags
+
+`campaigns.removeTags`
+
+Detach one or more tags from one or more campaigns in a single request.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.removeTags({
+	campaignIds: [1],
+	tagIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignIds` | `number[]` | Yes | Campaign IDs to untag. 1–100 positive integers. |
+| `tagIds` | `number[]` | Yes | Tag IDs to detach. 1–100 positive integers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `campaign_ids` | `number[] \| null` | No | — |
+| `tag_ids` | `number[] \| null` | No | — |
+| `requested` | `number \| null` | No | — |
+| `removed` | `number \| null` | No | — |
+| `not_present` | `number \| null` | No | — |
+
+
+
+---
+
+## replyEmailThread
+
+`campaigns.replyEmailThread`
+
+Send a reply email to a lead within campaign context.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaigns.replyEmailThread({ campaign_id: 123, email_stats_id: 'jane.doe@northwind.test', email_body: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `email_stats_id` | `string` | Yes | Email statistics ID of the message to reply to |
+| `email_body` | `string` | Yes | Reply email body content |
+| `to_email` | `string \| null` | No | Recipient email (optional, defaults to lead email) |
+| `to_first_name` | `string \| null` | No | Recipient first name |
+| `to_last_name` | `string \| null` | No | Recipient last name |
+| `scheduled_time` | `string \| null` | No | Schedule reply for later (ISO 8601) |
+| `reply_message_id` | `string \| null` | No | Message ID being replied to |
+| `reply_email_body` | `string \| null` | No | Original email body (for context) |
+| `reply_email_time` | `string \| null` | No | Original email timestamp |
+| `cc` | `string \| null` | No | CC recipients (comma-separated) |
+| `bcc` | `string \| null` | No | BCC recipients (comma-separated) |
+| `schedule_condition` | `string \| null` | No | Scheduling condition |
+| `add_signature` | `boolean \| null` | No | Include email signature |
+| `seq_type` | `string \| null` | No | Sequence type |
+| `attachments` | `object[] \| null` | No | File attachments |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  file_name?: string | null,
+  file_url: string,
+  file_type?: string | null,
+  file_size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Smartlead answered with. |
+
+
+
+---
+
+## retriggerWebhooks
+
+`campaigns.retriggerWebhooks`
+
+Manually retry failed webhook deliveries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaigns.retriggerWebhooks({ campaignId: 1, fromTime: '2026-09-01', toTime: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | Campaign ID |
+| `fromTime` | `string` | Yes | Start date in ISO format (e.g. `2024-01-01T00:00:00.000Z`) |
+| `toTime` | `string` | Yes | End date in ISO format (e.g. `2024-01-31T23:59:59.999Z`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  affectedRows?: number | null,
+  alreadyQueued?: boolean | null,
+  timeRange?: {
+    from?: string | null,
+    to?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveWebhooks
+
+`campaigns.saveWebhooks`
+
+Create a new webhook or update existing webhook for campaign events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaigns.saveWebhooks({
+	campaign_id: 123,
+	name: 'Spring outreach',
+	webhook_url: 'https://northwind.test/callback',
+	event_types: ['EMAIL_SENT'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `id` | `number \| null` | No | Webhook ID (null for new webhook, number to update existing) |
+| `name` | `string` | Yes | Webhook name for identification |
+| `webhook_url` | `string` | Yes | http(s) URL that receives the webhook POST |
+| `event_types` | `(EMAIL_SENT \| FIRST_EMAIL_SENT \| EMAIL_OPEN \| EMAIL_LINK_CLICK \| EMAIL_REPLY \| LEAD_UNSUBSCRIBED \| LEAD_CATEGORY_UPDATED \| EMAIL_ACCOUNT_DISCONNECTED \| LINKEDIN_DISCONNECTED \| EMAIL_BOUNCE \| CAMPAIGN_STATUS_CHANGED \| UNTRACKED_REPLIES \| MANUAL_STEP_REACHED \| MANUAL_REPLY_SENT)[]` | Yes | Events that trigger the webhook |
+| `categories` | `string[] \| null` | No | Lead category names (for example `Interested`). Used with `LEAD_CATEGORY_UPDATED`. An unknown name returns 400 `Invalid category - `. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `webhook_url` | `string \| null` | No | — |
+| `email_campaign_id` | `number \| null` | No | — |
+| `event_type_map` | `object \| null` | No | — |
+| `category_id_map` | `object \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event_type_map full type">
+
+```text
+{
+  EMAIL_REPLY?: boolean | null,
+  EMAIL_OPEN?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category_id_map full type">
+
+```text
+{
+  Interested?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchLeads
+
+`campaigns.searchLeads`
+
+Search and filter a campaign's leads by name/email text, status, category, sequence and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaigns.searchLeads({ campaignId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | Campaign ID |
+| `searchText` | `string` | No | Text search on the lead's email, first name and last name. The text is split on spaces, and every word must match (case-insensitive, partial match) at least one of those fields. For example, `"Doe John"` matches first name John and last name Doe. |
+| `limit` | `number` | No | Number of leads to return (minimum: 1, maximum: 100) |
+| `lastSeenLeadId` | `number` | No | Cursor: the `lastSeenEclmId` from the previous page |
+| `lastSeenReplyTime` | `string` | No | ISO date. Second half of the cursor, used with `lastSeenLeadId` when `fieldSet` is `active_table` and `statusFilter` is `replied` (those results are sorted by latest reply time) |
+| `leadStatuses` | `(STARTED \| INPROGRESS \| COMPLETED \| STOPPED \| PAUSED \| BLOCKED)[]` | No | Lead statuses. Valid values: `STARTED`, `INPROGRESS`, `COMPLETED`, `STOPPED`, `PAUSED`, `BLOCKED` |
+| `emailStatuses` | `(is_opened \| is_clicked \| is_bounced \| is_replied \| is_unsubscribed \| is_accepted \| not_replied \| is_sender_bounced \| got_reply)[]` | No | Email statuses. Valid values: `is_opened`, `is_clicked`, `is_bounced`, `is_replied`, `is_unsubscribed`, `is_accepted`, `not_replied`, `is_sender_bounced`, `got_reply` |
+| `leadCategoryIds` | `number[]` | No | Lead category IDs. Include `-1` to also match leads with no category. |
+| `leadCategoryIsNull` | `boolean` | No | Only leads with no lead category |
+| `emailAccountIds` | `number[]` | No | Email account IDs the leads are assigned to |
+| `espDomainTypes` | `number[]` | No | ESP domain types (integers 0–2) |
+| `segTypes` | `number[]` | No | Segment types (integers 0–10) |
+| `sequenceNumbers` | `number[]` | No | Sequence step numbers (1–999) |
+| `sequenceIds` | `number[]` | No | Sequence IDs |
+| `seqVariantIds` | `number[]` | No | Sequence variant IDs |
+| `seqScheduleType` | `MANUAL \| AUTO` | No | `MANUAL` or `AUTO` |
+| `statusFilter` | `all \| active \| replied \| failed \| scheduled \| manual_followups \| completed \| paused` | No | Status tab, matching the keys returned by `GET /campaigns/{campaign_id}/lead-status-summary`: `all`, `active`, `replied`, `failed`, `scheduled`, `manual_followups`, `completed`, `paused` |
+| `fieldSet` | `active_table \| drafted_table` | No | Fields returned per lead: `drafted_table` (compact) or `active_table` (full, including category, stats and `mappingExists`) |
+| `deletedEmailAddresses` | `string[]` | No | Email addresses (max 320 characters each) |
+| `filterLeadsForManualCompletion` | `boolean` | No | Filter leads for manual completion |
+| `filterManualSeqIds` | `number[]` | No | Manual sequence IDs, used with `filterLeadsForManualCompletion` |
+| `includeSenderBounce` | `boolean` | No | Include sender-bounced leads |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leads` | `object[] \| null` | No | — |
+| `lastSeenEclmId` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="leads full type">
+
+```text
+{
+  id?: number | null,
+  current_seq_num?: number | null,
+  status?: string | null,
+  email_account_id?: number | null,
+  spintax_modulo_index?: number | null,
+  email_lead?: {
+    id?: number | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    company_name?: string | null,
+    phone_number?: any | null,
+    company_url?: string | null,
+    website?: string | null,
+    linkedin_profile?: any | null,
+    location?: any | null,
+    custom_fields?: {
+    } | null,
+    esp_domain_type?: number | null
+  } | null,
+  email_account?: {
+    username?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTestEmail
+
+`campaigns.sendTestEmail`
+
+Send a test email from a specific sequence to verify content and deliverability.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaigns.sendTestEmail({ campaign_id: 123, leadId: 1, sequenceNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `leadId` | `number` | Yes | Lead ID to use for personalization variables |
+| `sequenceNumber` | `number` | Yes | Which sequence to test (1, 2, 3, etc.) |
+| `selectedEmailAccountId` | `number \| null` | No | Specific email account to send from (optional) |
+| `customEmailAddress` | `string \| null` | No | Custom recipient email (if different from lead's email) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## unsubscribeLead
+
+`campaigns.unsubscribeLead`
+
+Unsubscribe a lead from a campaign to stop all future emails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaigns.unsubscribeLead({ campaign_id: 123, lead_id: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `lead_id` | `number` | Yes | Lead ID to unsubscribe |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateFolder
+
+`campaigns.updateFolder`
+
+Move one or more campaigns into a folder, or remove them from their folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.updateFolder({
+	campaign_ids: [123],
+	folder_id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_ids` | `number[]` | Yes | Campaign IDs to move (1–200 positive integers) |
+| `folder_id` | `number \| null` | Yes | Target folder ID. Use `null` to remove the campaigns from their current folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `requested` | `number \| null` | No | — |
+| `updated` | `number \| null` | No | — |
+| `updated_campaign_ids` | `number[] \| null` | No | — |
+| `not_found_campaign_ids` | `any[] \| null` | No | — |
+
+
+
+---
+
+## updateLeadCategory
+
+`campaigns.updateLeadCategory`
+
+Assign or change the category for a lead within a campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.updateLeadCategory({ campaign_id: 123, lead_id: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `lead_id` | `number` | Yes | Lead ID |
+| `category_id` | `number \| null` | No | Category ID to assign (use `null` to remove category) |
+| `pause_lead` | `boolean` | No | Pause the lead after categorizing |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateLeadEmailAccount
+
+`campaigns.updateLeadEmailAccount`
+
+Change which email account is used to send to a specific lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.updateLeadEmailAccount({ email_account_id: 1, email_campaign_id: 1, email_lead_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_id` | `number` | Yes | New email account ID to use |
+| `email_campaign_id` | `number` | Yes | Campaign ID |
+| `email_lead_id` | `number` | Yes | Lead ID |
+| `override_lead_email_account` | `boolean \| null` | No | Force override even if lead has specific account assigned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updatePromptTemplate
+
+`campaigns.updatePromptTemplate`
+
+Update the AI reply-categorisation prompt, lead categories or active state of a campaign's template.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.updatePromptTemplate({ campaign_id: 123, template_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `template_id` | `number` | Yes | Prompt template ID |
+| `prompt_content` | `string` | No | The categorisation prompt (at least 1 character) |
+| `categories` | `number[]` | No | Lead category IDs the AI can assign to replies (replaces the current list) |
+| `is_active` | `boolean` | No | Whether the template is active |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSchedule
+
+`campaigns.updateSchedule`
+
+Configures when and how frequently campaign emails are sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaigns.updateSchedule({
+	campaign_id: 123,
+	timezone: 'America/New_York',
+	days_of_the_week: [1],
+	start_hour: '09:00',
+	end_hour: '17:00',
+	min_time_btw_emails: 3,
+	max_new_leads_per_day: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The ID of the campaign to update |
+| `timezone` | `string` | Yes | IANA timezone, for example "America/New_York" |
+| `days_of_the_week` | `number[]` | Yes | Days to send on: 0 = Sunday ... 6 = Saturday |
+| `start_hour` | `string` | Yes | Start of the sending window, 24-hour HH:mm, for example "09:00" |
+| `end_hour` | `string` | Yes | End of the sending window, 24-hour HH:mm, for example "17:00" |
+| `min_time_btw_emails` | `number` | Yes | Minimum minutes between two emails from the campaign (3 or more) |
+| `max_new_leads_per_day` | `number` | Yes | Maximum number of new leads contacted per day |
+| `schedule_start_time` | `string \| null` | No | ISO 8601 date-time to start sending from; null to start right away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateSequences
+
+`campaigns.updateSequences`
+
+Create or update email sequences for multi-step campaigns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaigns.updateSequences({
+	campaign_id: 123,
+	sequences: [{
+		seq_number: 1,
+		seq_delay_details: { delay_in_days: 1 },
+		subject: 'Checking in',
+		email_body: 'Hello {{first_name}}',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The campaign ID |
+| `sequences` | `object[]` | Yes | Array of sequence objects |
+
+<AccordionGroup>
+<Accordion title="sequences full type">
+
+```text
+{
+  id?: number | null,
+  seq_number: number,
+  subject?: string | null,
+  email_body?: string | null,
+  seq_delay_details: {
+    delay_in_days?: number,
+    delayInDays?: number
+  },
+  seq_type?: EMAIL | MANUAL | null,
+  variant_distribution_type?: MANUAL_EQUAL | MANUAL_PERCENTAGE | AI_EQUAL | null,
+  lead_distribution_percentage?: number | null,
+  winning_metric_property?: string | null,
+  seq_variants?: {
+    id?: number | null,
+    subject?: string | null,
+    email_body: string,
+    variant_label: string,
+    variant_distribution_percentage?: number | null,
+    is_deleted?: boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sequences?: {
+    seqNumber?: number | null,
+    id?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`campaigns.updateSettings`
+
+Updates campaign configuration including: tracking settings (enable/disable opens and clicks - array format with DONT_EM.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaigns.updateSettings({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The ID of the campaign to update |
+| `name` | `string \| null` | No | Campaign name |
+| `track_settings` | `(DONT_TRACK_EMAIL_OPEN \| DONT_TRACK_LINK_CLICK \| DONT_TRACK_REPLY_TO_AN_EMAIL \| DONT_EMAIL_OPEN \| DONT_LINK_CLICK \| DONT_REPLY_TO_AN_EMAIL)[] \| null` | No | Email tracking configuration. Pass an array of string values to disable specific tracking. Allowed values: `DONT_TRACK_EMAIL_OPEN`, `DONT_TRACK_LINK_CLICK`, `DONT_TRACK_REPLY_TO_AN_EMAIL`. Pass an empty array `[]` to enable all tracking. |
+| `stop_lead_settings` | `REPLY_TO_AN_EMAIL \| CLICK_ON_A_LINK \| OPEN_AN_EMAIL \| null` | No | When to stop emailing a lead. Allowed values: `REPLY_TO_AN_EMAIL`, `CLICK_ON_A_LINK`, `OPEN_AN_EMAIL` |
+| `unsubscribe_text` | `string \| null` | No | Unsubscribe text to append to emails |
+| `send_as_plain_text` | `boolean \| null` | No | Send emails as plain text (no HTML) |
+| `force_plain_text` | `boolean \| null` | No | Force convert all emails to plain text |
+| `follow_up_percentage` | `number \| null` | No | Follow-up percentage (0-100) |
+| `client_id` | `number \| null` | No | Client ID. Leave as null if not needed |
+| `enable_ai_esp_matching` | `boolean \| null` | No | Use AI to match leads with best email accounts |
+| `auto_pause_domain_leads_on_reply` | `boolean \| null` | No | Company-level auto-pause: when a lead replies, pause the other leads in this campaign with the same company email domain. Personal domains (gmail.com, outlook.com, yahoo.com and similar) are never matched. |
+| `auto_pause_domain_leads_reply_categories` | `object \| null` | No | Which replies trigger company-level auto-pause. Applies only when `auto_pause_domain_leads_on_reply` is on. Send `null` to pause on any reply (except Out of Office replies, when Out of Office is one of the campaign's AI categories). This is the default. The reply's category is its lead category at the time of the lead's first reply (set by AI categorisation, or manually before the reply). Out of Office replies never pause the company. Returns 400 when the Out of Office category is included, when `category_ids` is empty and `include_uncategorised` is `false` (to stop auto-pause, set `auto_pause_domain_leads_on_reply` to `false` instead), or when a category id is unknown. |
+| `ignore_ss_mailbox_sending_limit` | `boolean \| null` | No | Ignore SmartSenders mailbox sending limit |
+| `bounce_autopause_threshold` | `string \| null` | No | Bounce auto-pause threshold |
+| `domain_level_rate_limit` | `boolean \| null` | No | Enable domain-level rate limiting |
+| `out_of_office_detection_settings` | `object \| null` | No | Out of office detection configuration |
+| `add_unsubscribe_tag` | `boolean \| null` | No | Add an unsubscribe tag to outgoing emails |
+| `ai_categorisation_options` | `number[] \| null` | No | AI categorisation options |
+
+<AccordionGroup>
+<Accordion title="auto_pause_domain_leads_reply_categories full type">
+
+```text
+{
+  category_ids: number[],
+  include_uncategorised: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="out_of_office_detection_settings full type">
+
+```text
+{
+  ignoreOOOasReply?: boolean | null,
+  autoReactivateOOO?: boolean | null,
+  reactivateOOOwithDelay?: number | null,
+  autoCategorizeOOO?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null
+} | {
+  ok?: boolean | null,
+  ignored_fields?: string[] | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSpintaxDistribution
+
+`campaigns.updateSpintaxDistribution`
+
+Set how spintax variations are distributed across a campaign's leads (incremental or random).
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.updateSpintaxDistribution({ campaignId: 1, spintaxDistributionMode: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | Campaign ID |
+| `spintaxDistributionMode` | `1 \| 2` | Yes | Spintax distribution mode. Valid values: - `1` - Incremental - `2` - Random |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateStatus
+
+`campaigns.updateStatus`
+
+Change the status of a campaign (start, pause, stop).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.campaigns.updateStatus({ campaign_id: 123, status: 'START' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The ID of the campaign to update |
+| `status` | `START \| PAUSED \| STOPPED \| ARCHIVED \| ACTIVE \| PAUSE` | Yes | New campaign status Valid values (from API_EMAIL_CAMPAIGN_STATUS): - `START` - Start or resume campaign (not "ACTIVE") - `PAUSED` - Temporarily pause sending - `STOPPED` - Permanently stop campaign - `ARCHIVED` - Archive the campaign Note: Use "START" not "ACTIVE" when activating a campaign |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateTeamMember
+
+`campaigns.updateTeamMember`
+
+Assign or change the team member responsible for a campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.campaigns.updateTeamMember({ campaign_id: 123, teamMemberId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `teamMemberId` | `number \| null` | Yes | Team member ID to assign (use `null` to unassign) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+

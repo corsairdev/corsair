@@ -1,0 +1,1789 @@
+---
+title: "Zoho SalesIQ API: Bots"
+sidebarTitle: "Bots"
+description: "Zoho SalesIQ API reference for Bots: 16 `zohosalesiq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho SalesIQ API reference](/plugins/zohosalesiq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bots.create`
+
+Create Bot (Scripts or Webhook).
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.bots.create({
+	screenname: '4876876000000333001',
+	name: 'Customer Support',
+	connector: 'dre',
+	app_id: '3888833000000114027',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `name` | `string` | Yes | Bot name. |
+| `description` | `string` | No | Bot description. |
+| `app_id` | `string` | Yes | Embed (brand) ID. |
+| `department_ids` | `string[]` | No | Department IDs the bot is mapped to. |
+| `all_departments` | `boolean` | No | Whether to associate the bot with all departments under the embed. |
+| `handoff_enabled` | `boolean` | No | Allow visitors to hand off to a human operator. |
+| `handoff_to_follow_businesshour` | `boolean` | No | Whether handoff is gated by business hours. |
+| `handoff_type` | `chat \| call` | No | Handoff type. |
+| `handoff_configs` | `object` | No | Language-keyed handoff text configuration. |
+| `working_hours` | `(24x7 \| during_business_hours \| during_non_business_hours \| operators_offline_during_business_hours \| operators_offline_during_non_business_hours \| operators_online_during_business_hours \| operators_online_during_non_business_hours)[]` | No | Working-hour windows during which the bot is permitted to engage visitors. |
+| `trigger_events` | `object[]` | No | Array of events that cause the bot to be invoked. |
+| `triggering_events` | `object` | No | A bot triggering event. |
+| `typing_delay` | `0 \| 2 \| 3` | No | Message delay (seconds). |
+| `published` | `boolean` | No | Whether to publish the bot immediately. |
+| `chat_inactivity_rules` | `object` | No | Set of rules that fire when a visitor is idle in the conversation. |
+| `custom_info_messages` | `object` | No | Configurable info messages shown on specific bot actions (e.g. forward). |
+| `supported_languages` | `string[]` | No | Language codes the bot can converse in. |
+| `default_language` | `string` | No | Fallback language code used when the visitor language is unknown. |
+| `status` | `enabled \| disabled \| in_progress` | No | Bot status. |
+| `connector` | `dre \| webhook` | Yes | Connector type. Must be `dre` for Scripts bots. |
+| `trigger_handler` | `object` | No | Language-aware trigger-handler payload. |
+| `message_handler` | `object` | No | DRE / vendor configuration for the message handler. |
+| `context_handler` | `object` | No | Context handler payload. |
+| `failure_handler` | `object` | No | Failure handler payload. |
+| `webhook` | `object` | No | Webhook configuration block accepted by `POST /bots` for `connector=webhook`. Mirrors the server-side `webhook_bot_create` JSON template, which only accepts `url`, `headers` and `secured` at creation time. The URL supplied here is stored as the bot's draft URL until the bot is published. |
+
+<AccordionGroup>
+<Accordion title="handoff_configs full type">
+
+```text
+Record<string, {
+  text?: string,
+  ack?: string,
+  ack_code?: 1 | 2 | 3
+}>
+```
+</Accordion>
+
+<Accordion title="trigger_events full type">
+
+```text
+{
+  type: none | visitor_landing | widget_interaction | custom_actions,
+  values?: string[],
+  time?: number | string | string
+}[]
+```
+</Accordion>
+
+<Accordion title="triggering_events full type">
+
+```text
+{
+  type: none | visitor_landing | widget_interaction | custom_actions,
+  values?: string[],
+  time?: number | string | string
+}
+```
+</Accordion>
+
+<Accordion title="chat_inactivity_rules full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="custom_info_messages full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="trigger_handler full type">
+
+```text
+{
+  script?: string
+}
+```
+</Accordion>
+
+<Accordion title="message_handler full type">
+
+```text
+{
+  script?: string,
+  id?: string,
+  name?: string,
+  description?: string,
+  supportedLanguageCodes?: string[],
+  email_id?: string,
+  region_id?: string,
+  is_create?: boolean,
+  change_user_credentials?: boolean,
+  authenticated_by?: number | string,
+  dialogflow_edition?: es | cx,
+  agent_id?: string,
+  environment_id?: string,
+  project_unique_name?: string,
+  client_id?: string,
+  client_secret?: string,
+  is_authenticated?: boolean,
+  client_credentials_modified_time?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="context_handler full type">
+
+```text
+{
+  script?: string
+}
+```
+</Accordion>
+
+<Accordion title="failure_handler full type">
+
+```text
+{
+  script?: string,
+  more_than_max_length?: {
+  },
+  offline_hours?: {
+  },
+  operators_not_available?: {
+  },
+  invalid_operators?: {
+  },
+  invalid_department?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string,
+  secured?: boolean,
+  headers?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path. |
+| `object` | `string \| null` | No | Response object type. |
+| `data` | `object \| null` | No | Full bot configuration. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  published?: boolean | null,
+  deleted?: boolean | null,
+  source_type?: string | null,
+  default_language?: string | null,
+  supported_languages?: string | null,
+  app_id?: string | null,
+  department_ids?: string[] | null,
+  all_departments?: boolean | null,
+  image_url?: string | null,
+  image_fkey?: string | null,
+  permissions?: string | null,
+  created_time?: string | null,
+  modified_time?: string | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  modifier?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  connector?: {
+    owner?: {
+      email_id?: string | null,
+      name?: string | null,
+      id?: string | null
+    } | null,
+    status?: string | null,
+    type?: string | null,
+    email_id?: string | null
+  } | null,
+  stats?: {
+    last_used_time_in_millis?: string | null,
+    number_of_chats?: string | null,
+    number_of_resolved_chats?: string | null,
+    number_of_missed_chats?: string | null,
+    number_of_transfered_chats?: string | null,
+    total_chat_duration_in_millis?: string | null
+  } | null,
+  handoff_enabled?: boolean | null,
+  handoff_to_follow_businesshour?: boolean | null,
+  handoff_configs?: Record<string, {
+    text?: string | null,
+    ack?: string | null,
+    ack_code?: string | null
+  }> | null,
+  working_hours?: string[] | null,
+  trigger_events?: {
+    type?: string | null,
+    values?: string[] | null,
+    time?: number | string | null
+  }[] | null,
+  triggering_events?: {
+    type?: string | null,
+    values?: string[] | null,
+    time?: number | string | null
+  } | null,
+  typing_delay?: number | null,
+  message_handler?: {
+    script?: string | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    supportedLanguageCodes?: string[] | null,
+    email_id?: string | null,
+    region_id?: string | null,
+    is_create?: boolean | null,
+    change_user_credentials?: boolean | null,
+    authenticated_by?: number | null,
+    dialogflow_edition?: string | null,
+    agent_id?: string | null,
+    environment_id?: string | null,
+    project_unique_name?: string | null,
+    client_id?: string | null,
+    client_secret?: string | null,
+    is_authenticated?: boolean | null,
+    client_credentials_modified_time?: number | null
+  } | null,
+  trigger_handler?: {
+    script?: string | null
+  } | null,
+  failure_handler?: {
+    script?: string | null,
+    more_than_max_length?: {
+    } | null,
+    offline_hours?: {
+    } | null,
+    operators_not_available?: {
+    } | null,
+    invalid_operators?: {
+    } | null,
+    invalid_department?: {
+    } | null
+  } | null,
+  audience_sets?: {
+  } | null,
+  selected_audience_set?: string | null,
+  chat_inactivity_rules?: {
+  } | null,
+  custom_info_messages?: {
+  } | null,
+  webhook?: {
+    production_url?: string | null,
+    draft_url?: string | null,
+    headers?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    secured?: boolean | null,
+    keys?: {
+      id?: string | null,
+      created_time?: string | null,
+      creator?: string | null,
+      public_key?: string | null
+    }[] | null,
+    url_modified_time?: string | null
+  } | null,
+  drafted_handlers?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateWebhookKey
+
+`bots.generateWebhookKey`
+
+Generate Webhook Bot Key.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.bots.generateWebhookKey({ screenname: '4876876000000333001', bot_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `bot_id` | `string` | Yes | Numeric ID of the bot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path. |
+| `object` | `string \| null` | No | Response object type. |
+| `data` | `object \| null` | No | Updated webhook handler block with the new key appended. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webhook?: {
+    production_url?: string | null,
+    draft_url?: string | null,
+    headers?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    secured?: boolean | null,
+    keys?: {
+      id?: string | null,
+      created_time?: string | null,
+      creator?: string | null,
+      public_key?: string | null
+    }[] | null,
+    url_modified_time?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`bots.get`
+
+Get Bot.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.bots.get({ screenname: '4876876000000333001', bot_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `bot_id` | `string` | Yes | Numeric ID of the bot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path. |
+| `object` | `string \| null` | No | Response object type. |
+| `data` | `object \| null` | No | Full bot configuration. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  published?: boolean | null,
+  deleted?: boolean | null,
+  source_type?: string | null,
+  default_language?: string | null,
+  supported_languages?: string | null,
+  app_id?: string | null,
+  department_ids?: string[] | null,
+  all_departments?: boolean | null,
+  image_url?: string | null,
+  image_fkey?: string | null,
+  permissions?: string | null,
+  created_time?: string | null,
+  modified_time?: string | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  modifier?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  connector?: {
+    owner?: {
+      email_id?: string | null,
+      name?: string | null,
+      id?: string | null
+    } | null,
+    status?: string | null,
+    type?: string | null,
+    email_id?: string | null
+  } | null,
+  stats?: {
+    last_used_time_in_millis?: string | null,
+    number_of_chats?: string | null,
+    number_of_resolved_chats?: string | null,
+    number_of_missed_chats?: string | null,
+    number_of_transfered_chats?: string | null,
+    total_chat_duration_in_millis?: string | null
+  } | null,
+  handoff_enabled?: boolean | null,
+  handoff_to_follow_businesshour?: boolean | null,
+  handoff_configs?: Record<string, {
+    text?: string | null,
+    ack?: string | null,
+    ack_code?: string | null
+  }> | null,
+  working_hours?: string[] | null,
+  trigger_events?: {
+    type?: string | null,
+    values?: string[] | null,
+    time?: number | string | null
+  }[] | null,
+  triggering_events?: {
+    type?: string | null,
+    values?: string[] | null,
+    time?: number | string | null
+  } | null,
+  typing_delay?: number | null,
+  message_handler?: {
+    script?: string | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    supportedLanguageCodes?: string[] | null,
+    email_id?: string | null,
+    region_id?: string | null,
+    is_create?: boolean | null,
+    change_user_credentials?: boolean | null,
+    authenticated_by?: number | null,
+    dialogflow_edition?: string | null,
+    agent_id?: string | null,
+    environment_id?: string | null,
+    project_unique_name?: string | null,
+    client_id?: string | null,
+    client_secret?: string | null,
+    is_authenticated?: boolean | null,
+    client_credentials_modified_time?: number | null
+  } | null,
+  trigger_handler?: {
+    script?: string | null
+  } | null,
+  failure_handler?: {
+    script?: string | null,
+    more_than_max_length?: {
+    } | null,
+    offline_hours?: {
+    } | null,
+    operators_not_available?: {
+    } | null,
+    invalid_operators?: {
+    } | null,
+    invalid_department?: {
+    } | null
+  } | null,
+  audience_sets?: {
+  } | null,
+  selected_audience_set?: string | null,
+  chat_inactivity_rules?: {
+  } | null,
+  custom_info_messages?: {
+  } | null,
+  webhook?: {
+    production_url?: string | null,
+    draft_url?: string | null,
+    headers?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    secured?: boolean | null,
+    keys?: {
+      id?: string | null,
+      created_time?: string | null,
+      creator?: string | null,
+      public_key?: string | null
+    }[] | null,
+    url_modified_time?: string | null
+  } | null,
+  drafted_handlers?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContextHandler
+
+`bots.getContextHandler`
+
+Get Context Handler.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.bots.getContextHandler({ screenname: '4876876000000333001', bot_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `bot_id` | `string` | Yes | Numeric ID of the bot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type. |
+| `data` | `object \| null` | No | Draft state and any unpublished `context_handler` configurations for the bot. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unpublishedhandlers?: {
+    script?: string | null
+  }[] | null,
+  drafted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExecutionLogConversation
+
+`bots.getExecutionLogConversation`
+
+Get Logged Conversation Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.bots.getExecutionLogConversation({ screenname: '4876876000000333001', conversation_id: '4876876000000333001', thread_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `conversation_id` | `string` | Yes | Numeric ID of the conversation whose bot execution was logged. |
+| `thread_id` | `string` | Yes | Numeric ID of the conversation thread. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type. |
+| `data` | `object \| null` | No | Context of a logged conversation thread. All values are strings. `language`, `landing_page`, `channel`, `email`, `phone`, `country`, `people_id`, `people_type`, `bot_version`, and `app_name` are returned as empty strings when unresolved; `thread_number`, `bot_id`, and `bot_name` are omitted when not applicable. |
+| `sync_time` | `string \| null` | No | Server time of the response in epoch milliseconds. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conversation_id?: string | null,
+  thread_number?: string | null,
+  app_id?: string | null,
+  app_name?: string | null,
+  visit_id?: string | null,
+  created_time?: string | null,
+  chat_duration?: string | null,
+  bot_chat_duration?: string | null,
+  language?: string | null,
+  landing_page?: string | null,
+  channel?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  country?: string | null,
+  people_id?: string | null,
+  people_type?: string | null,
+  bot_id?: string | null,
+  bot_name?: string | null,
+  bot_version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExecutionLogData
+
+`bots.getExecutionLogData`
+
+Get Execution Log Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.bots.getExecutionLogData({
+	screenname: '4876876000000333001',
+	conversation_id: '4876876000000333001',
+	thread_id: '4876876000000333001',
+	log_id: '4876876000000333001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `conversation_id` | `string` | Yes | Numeric ID of the conversation whose bot execution was logged. |
+| `thread_id` | `string` | Yes | Numeric ID of the conversation thread. |
+| `log_id` | `string` | Yes | Epoch-millisecond `time` value of a specific execution log entry, as returned in the log entry list responses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type. |
+| `data` | `object \| null` | No | Detailed execution payload of a single card execution. The stored keys depend on the card type; all listed properties are conditional. |
+| `sync_time` | `string \| null` | No | Server time of the response in epoch milliseconds. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  execution_result?: any | null,
+  configuration?: any | null,
+  answers?: {
+  } | null,
+  visitor?: {
+  } | null,
+  plug_id?: string | null,
+  plug_input?: {
+  } | null,
+  plug_output?: {
+  } | null,
+  plug_async_execution_id?: string | null,
+  plug_user_messages?: {
+    linenumber?: number | null,
+    usermessage?: any | null
+  }[] | null,
+  webhook_data?: any | null,
+  webhook_status?: any | null,
+  integration_data?: any | null,
+  update_info_data?: any | null,
+  mail_properties?: {
+  } | null,
+  dnd?: boolean | null,
+  routing_users?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  configured_operators?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  pickup_department?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  transferring_department?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFailureHandler
+
+`bots.getFailureHandler`
+
+Get Failure Handler.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.bots.getFailureHandler({ screenname: '4876876000000333001', bot_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `bot_id` | `string` | Yes | Numeric ID of the bot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type. |
+| `data` | `object \| null` | No | Draft state and any unpublished `failure_handler` configurations for the bot. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unpublishedhandlers?: {
+    script?: string | null,
+    more_than_max_length?: {
+    } | null,
+    offline_hours?: {
+    } | null,
+    operators_not_available?: {
+    } | null,
+    invalid_operators?: {
+    } | null,
+    invalid_department?: {
+    } | null
+  }[] | null,
+  drafted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMessageHandler
+
+`bots.getMessageHandler`
+
+Get Message Handler.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.bots.getMessageHandler({ screenname: '4876876000000333001', bot_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `bot_id` | `string` | Yes | Numeric ID of the bot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type. |
+| `data` | `object \| null` | No | Draft state and any unpublished `message_handler` configurations for the bot. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unpublishedhandlers?: {
+    script?: string | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    supportedLanguageCodes?: string[] | null,
+    email_id?: string | null,
+    region_id?: string | null,
+    is_create?: boolean | null,
+    change_user_credentials?: boolean | null,
+    authenticated_by?: number | null,
+    dialogflow_edition?: string | null,
+    agent_id?: string | null,
+    environment_id?: string | null,
+    project_unique_name?: string | null,
+    client_id?: string | null,
+    client_secret?: string | null,
+    is_authenticated?: boolean | null,
+    client_credentials_modified_time?: number | null
+  }[] | null,
+  drafted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPreviewExecutionLogData
+
+`bots.getPreviewExecutionLogData`
+
+Get Preview Execution Log Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.bots.getPreviewExecutionLogData({ screenname: '4876876000000333001', bot_id: '4876876000000333001', log_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `bot_id` | `string` | Yes | Numeric ID of the bot. |
+| `log_id` | `string` | Yes | Epoch-millisecond `time` value of a specific execution log entry, as returned in the log entry list responses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type. |
+| `data` | `object \| null` | No | Detailed execution payload of a single card execution. The stored keys depend on the card type; all listed properties are conditional. |
+| `sync_time` | `string \| null` | No | Server time of the response in epoch milliseconds. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  execution_result?: any | null,
+  configuration?: any | null,
+  answers?: {
+  } | null,
+  visitor?: {
+  } | null,
+  plug_id?: string | null,
+  plug_input?: {
+  } | null,
+  plug_output?: {
+  } | null,
+  plug_async_execution_id?: string | null,
+  plug_user_messages?: {
+    linenumber?: number | null,
+    usermessage?: any | null
+  }[] | null,
+  webhook_data?: any | null,
+  webhook_status?: any | null,
+  integration_data?: any | null,
+  update_info_data?: any | null,
+  mail_properties?: {
+  } | null,
+  dnd?: boolean | null,
+  routing_users?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  configured_operators?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  pickup_department?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  transferring_department?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTriggerHandler
+
+`bots.getTriggerHandler`
+
+Get Trigger Handler.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.bots.getTriggerHandler({ screenname: '4876876000000333001', bot_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `bot_id` | `string` | Yes | Numeric ID of the bot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type. |
+| `data` | `object \| null` | No | Draft state and any unpublished `trigger_handler` configurations for the bot. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unpublishedhandlers?: {
+    script?: string | null
+  }[] | null,
+  drafted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invokeMessageHandler
+
+`bots.invokeMessageHandler`
+
+Invoke Message Handler.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.bots.invokeMessageHandler({ screenname: '4876876000000333001', bot_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `bot_id` | `string` | Yes | Numeric ID of the bot. |
+| `parameters` | `object` | No | Parameters passed when invoking a handler from the preview UI. |
+| `watermark` | `number \| string` | No | Rollback / replay watermark. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  message?: {
+    text?: string,
+    meta?: {
+    }
+  },
+  visitor?: {
+    name?: string,
+    first_name?: string,
+    last_name?: string,
+    salutation?: Mr | Ms | Mrs | Dr | Prof | None,
+    email?: string,
+    phone?: string,
+    department_id?: number | string,
+    question?: string
+  },
+  operation?: chat | message,
+  department_id?: number | string,
+  app_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path. |
+| `object` | `string \| null` | No | Response object type. |
+| `data` | `object \| null` | No | Handler execution result. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  watermark?: string | null,
+  msglist?: {
+    msgid?: string | null,
+    time?: string | null,
+    msg?: string | null,
+    mtype?: number | null,
+    meta?: {
+      suggestions?: string[] | null,
+      hide_custom_message?: boolean | null,
+      hand_off?: boolean | null,
+      version?: number | null,
+      handoff_config?: {
+        text?: string | null,
+        ack?: string | null
+      } | null,
+      typing_delay?: number | null,
+      action?: string | null,
+      action_id?: string | null,
+      behaviour?: string | null,
+      disable_commands?: string[] | null
+    } | null
+  }[] | null,
+  action?: string | null,
+  path?: string[] | null,
+  logs?: (string | {
+  })[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invokeTriggerHandler
+
+`bots.invokeTriggerHandler`
+
+Invoke Trigger Handler.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.bots.invokeTriggerHandler({ screenname: '4876876000000333001', bot_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `bot_id` | `string` | Yes | Numeric ID of the bot. |
+| `parameters` | `object` | No | Parameters passed when invoking a handler from the preview UI. |
+| `watermark` | `number \| string` | No | Rollback / replay watermark. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  message?: {
+    text?: string,
+    meta?: {
+    }
+  },
+  visitor?: {
+    name?: string,
+    first_name?: string,
+    last_name?: string,
+    salutation?: Mr | Ms | Mrs | Dr | Prof | None,
+    email?: string,
+    phone?: string,
+    department_id?: number | string,
+    question?: string
+  },
+  operation?: chat | message,
+  department_id?: number | string,
+  app_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path. |
+| `object` | `string \| null` | No | Response object type. |
+| `data` | `object \| null` | No | Handler execution result. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  watermark?: string | null,
+  msglist?: {
+    msgid?: string | null,
+    time?: string | null,
+    msg?: string | null,
+    mtype?: number | null,
+    meta?: {
+      suggestions?: string[] | null,
+      hide_custom_message?: boolean | null,
+      hand_off?: boolean | null,
+      version?: number | null,
+      handoff_config?: {
+        text?: string | null,
+        ack?: string | null
+      } | null,
+      typing_delay?: number | null,
+      action?: string | null,
+      action_id?: string | null,
+      behaviour?: string | null,
+      disable_commands?: string[] | null
+    } | null
+  }[] | null,
+  action?: string | null,
+  path?: string[] | null,
+  logs?: (string | {
+  })[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bots.list`
+
+List Bots.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.bots.list({ screenname: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `type` | `zobot \| ai` | No | Bot family filter. |
+| `last_sync_time` | `string` | No | Server time (epoch millis) of the last successful sync. Only bots updated after this time will be returned. |
+| `include_deleted` | `boolean` | No | Whether to include soft-deleted bots in the response. |
+| `mode` | `meta \| all` | No | Response detail mode. `meta` returns only summary fields; `all` includes nested handler payloads. |
+| `index` | `number \| string` | No | Zero-based offset for pagination. |
+| `limit` | `number \| string` | No | Maximum number of bots to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path. |
+| `object` | `string \| null` | No | Response object type. |
+| `data` | `object[] \| null` | No | List of bots. |
+| `sync_time` | `string \| null` | No | Server time (epoch milliseconds) of this sync, to pass back in `last_sync_time` on the next call. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  published?: boolean | null,
+  deleted?: boolean | null,
+  source_type?: string | null,
+  default_language?: string | null,
+  supported_languages?: string | null,
+  app_id?: string | null,
+  department_ids?: string[] | null,
+  all_departments?: boolean | null,
+  image_url?: string | null,
+  image_fkey?: string | null,
+  permissions?: string | null,
+  created_time?: string | null,
+  modified_time?: string | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  modifier?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  connector?: {
+    owner?: {
+      email_id?: string | null,
+      name?: string | null,
+      id?: string | null
+    } | null,
+    status?: string | null,
+    type?: string | null,
+    email_id?: string | null
+  } | null,
+  stats?: {
+    last_used_time_in_millis?: string | null,
+    number_of_chats?: string | null,
+    number_of_resolved_chats?: string | null,
+    number_of_missed_chats?: string | null,
+    number_of_transfered_chats?: string | null,
+    total_chat_duration_in_millis?: string | null
+  } | null,
+  webhook?: {
+    production_url?: string | null,
+    draft_url?: string | null,
+    headers?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    secured?: boolean | null,
+    keys?: {
+      id?: string | null,
+      created_time?: string | null,
+      creator?: string | null,
+      public_key?: string | null
+    }[] | null,
+    url_modified_time?: string | null
+  } | null,
+  drafted_handlers?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bots.update`
+
+Update Bot.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.bots.update({ screenname: '4876876000000333001', bot_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `bot_id` | `string` | Yes | Numeric ID of the bot. |
+| `name` | `string` | No | Bot display name shown in the SalesIQ console and on conversation handoff. |
+| `description` | `string` | No | Free-text bot description. |
+| `app_id` | `string` | No | Embed (brand) ID the bot is attached to. |
+| `all_departments` | `boolean` | No | When true the bot serves every department under the embed; ignored if `department_ids` is non-empty. |
+| `department_ids` | `string[]` | No | Array of department IDs the bot is mapped to. |
+| `handoff_enabled` | `boolean` | No | Allow visitors to escalate the conversation to a human operator. |
+| `handoff_to_follow_businesshour` | `boolean` | No | Gate the visibility of the handoff button by the configured business-hour window. |
+| `handoff_type` | `chat \| call` | No | Handoff modality - `chat` routes to an operator chat queue, `call` routes to an audio call. |
+| `working_hours` | `string[]` | No | Working-hour windows during which the bot is permitted to engage visitors. |
+| `trigger_events` | `object[]` | No | Array of events that cause the bot to be invoked. |
+| `triggering_events` | `object` | No | A bot triggering event. |
+| `typing_delay` | `0 \| 2 \| 3` | No | Inter-message typing delay in seconds. |
+| `published` | `boolean` | No | Push the configuration to the live runtime immediately when true; otherwise save as a draft. |
+| `audience` | `object` | No | Audience-targeting rule (tracking-filter JSON) deciding which visitors see the bot. |
+| `audience_sets` | `object` | No | Saved audience presets keyed by preset ID (`0` or `1`). |
+| `selected_audience_set` | `0 \| 1` | No | ID of the audience preset currently selected (`0` or `1`). |
+| `enabled` | `boolean` | No | Enable / disable the bot. |
+| `vendor` | `object` | No | Bot vendor metadata. |
+| `handoff_configs` | `object` | No | Language-keyed handoff text configuration. |
+| `status` | `enabled \| disabled \| in_progress` | No | Bot status. |
+| `chat_inactivity_rules` | `object` | No | Set of rules that fire when a visitor is idle in the conversation. |
+| `custom_info_messages` | `object` | No | Configurable info messages shown on specific bot actions (e.g. forward). |
+| `conversation_actions` | `(restart \| rollback)[]` | No | Conversation-level controls the bot exposes (`restart`, `rollback`). |
+| `attend_all_chats` | `boolean` | No | Allow the bot to pick up every incoming chat on the mapped brands / departments. |
+| `channels` | `string[]` | No | Channels the bot is enabled on. |
+| `supported_languages` | `string[]` | No | Language codes the bot can converse in. |
+| `default_language` | `string` | No | Fallback language code used when the visitor language is unknown. |
+| `language` | `string` | No | Language to use when publishing the bot. |
+| `force_update` | `boolean` | No | Bypass the standard update-time consistency checks. |
+| `template_id` | `string` | No | Flow / DRE template ID the bot is derived from. |
+
+<AccordionGroup>
+<Accordion title="trigger_events full type">
+
+```text
+{
+  type: none | visitor_landing | widget_interaction | custom_actions,
+  values?: string[],
+  time?: number | string | string
+}[]
+```
+</Accordion>
+
+<Accordion title="triggering_events full type">
+
+```text
+{
+  type: none | visitor_landing | widget_interaction | custom_actions,
+  values?: string[],
+  time?: number | string | string
+}
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="audience_sets full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  name?: string,
+  console_url?: string,
+  email_id?: string,
+  website?: string,
+  version?: string,
+  logo?: string
+}
+```
+</Accordion>
+
+<Accordion title="handoff_configs full type">
+
+```text
+Record<string, {
+  text?: string,
+  ack?: string,
+  ack_code?: 1 | 2 | 3
+}>
+```
+</Accordion>
+
+<Accordion title="chat_inactivity_rules full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="custom_info_messages full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path. |
+| `object` | `string \| null` | No | Response object type. |
+| `data` | `object \| null` | No | Full bot configuration. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  published?: boolean | null,
+  deleted?: boolean | null,
+  source_type?: string | null,
+  default_language?: string | null,
+  supported_languages?: string | null,
+  app_id?: string | null,
+  department_ids?: string[] | null,
+  all_departments?: boolean | null,
+  image_url?: string | null,
+  image_fkey?: string | null,
+  permissions?: string | null,
+  created_time?: string | null,
+  modified_time?: string | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  modifier?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  connector?: {
+    owner?: {
+      email_id?: string | null,
+      name?: string | null,
+      id?: string | null
+    } | null,
+    status?: string | null,
+    type?: string | null,
+    email_id?: string | null
+  } | null,
+  stats?: {
+    last_used_time_in_millis?: string | null,
+    number_of_chats?: string | null,
+    number_of_resolved_chats?: string | null,
+    number_of_missed_chats?: string | null,
+    number_of_transfered_chats?: string | null,
+    total_chat_duration_in_millis?: string | null
+  } | null,
+  handoff_enabled?: boolean | null,
+  handoff_to_follow_businesshour?: boolean | null,
+  handoff_configs?: Record<string, {
+    text?: string | null,
+    ack?: string | null,
+    ack_code?: string | null
+  }> | null,
+  working_hours?: string[] | null,
+  trigger_events?: {
+    type?: string | null,
+    values?: string[] | null,
+    time?: number | string | null
+  }[] | null,
+  triggering_events?: {
+    type?: string | null,
+    values?: string[] | null,
+    time?: number | string | null
+  } | null,
+  typing_delay?: number | null,
+  message_handler?: {
+    script?: string | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    supportedLanguageCodes?: string[] | null,
+    email_id?: string | null,
+    region_id?: string | null,
+    is_create?: boolean | null,
+    change_user_credentials?: boolean | null,
+    authenticated_by?: number | null,
+    dialogflow_edition?: string | null,
+    agent_id?: string | null,
+    environment_id?: string | null,
+    project_unique_name?: string | null,
+    client_id?: string | null,
+    client_secret?: string | null,
+    is_authenticated?: boolean | null,
+    client_credentials_modified_time?: number | null
+  } | null,
+  trigger_handler?: {
+    script?: string | null
+  } | null,
+  failure_handler?: {
+    script?: string | null,
+    more_than_max_length?: {
+    } | null,
+    offline_hours?: {
+    } | null,
+    operators_not_available?: {
+    } | null,
+    invalid_operators?: {
+    } | null,
+    invalid_department?: {
+    } | null
+  } | null,
+  audience_sets?: {
+  } | null,
+  selected_audience_set?: string | null,
+  chat_inactivity_rules?: {
+  } | null,
+  custom_info_messages?: {
+  } | null,
+  webhook?: {
+    production_url?: string | null,
+    draft_url?: string | null,
+    headers?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    secured?: boolean | null,
+    keys?: {
+      id?: string | null,
+      created_time?: string | null,
+      creator?: string | null,
+      public_key?: string | null
+    }[] | null,
+    url_modified_time?: string | null
+  } | null,
+  drafted_handlers?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateHandlers
+
+`bots.updateHandlers`
+
+Update Handlers (Scripts or Webhook).
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.bots.updateHandlers({ screenname: '4876876000000333001', bot_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `bot_id` | `string` | Yes | Numeric ID of the bot. |
+| `published` | `boolean \| boolean` | No | — |
+| `trigger_handler` | `object` | No | Language-aware trigger-handler payload. |
+| `message_handler` | `object` | No | DRE / vendor configuration for the message handler. |
+| `context_handler` | `object` | No | Context handler payload. |
+| `failure_handler` | `object` | No | Failure handler payload. |
+| `webhook` | `object` | No | Webhook configuration block accepted by `PUT /bots/{bot_id}/handlers` for Webhook bots. Mirrors the server-side `operation_handler` JSON template. `url` is the draft URL; `production_url` is the published URL (supplying it implies publish). |
+
+<AccordionGroup>
+<Accordion title="trigger_handler full type">
+
+```text
+{
+  script?: string
+}
+```
+</Accordion>
+
+<Accordion title="message_handler full type">
+
+```text
+{
+  script?: string,
+  id?: string,
+  name?: string,
+  description?: string,
+  supportedLanguageCodes?: string[],
+  email_id?: string,
+  region_id?: string,
+  is_create?: boolean,
+  change_user_credentials?: boolean,
+  authenticated_by?: number | string,
+  dialogflow_edition?: es | cx,
+  agent_id?: string,
+  environment_id?: string,
+  project_unique_name?: string,
+  client_id?: string,
+  client_secret?: string,
+  is_authenticated?: boolean,
+  client_credentials_modified_time?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="context_handler full type">
+
+```text
+{
+  script?: string
+}
+```
+</Accordion>
+
+<Accordion title="failure_handler full type">
+
+```text
+{
+  script?: string,
+  more_than_max_length?: {
+  },
+  offline_hours?: {
+  },
+  operators_not_available?: {
+  },
+  invalid_operators?: {
+  },
+  invalid_department?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string,
+  production_url?: string,
+  secured?: boolean,
+  headers?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path. |
+| `object` | `string \| null` | No | Response object type. |
+| `data` | `object \| object[] \| null` | No | Response payload (object or array, depending on the endpoint). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | {
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadPreviewFile
+
+`bots.uploadPreviewFile`
+
+Upload Preview Conversation File.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.bots.uploadPreviewFile({
+	screenname: '4876876000000333001',
+	conversation_id: '3888833000000114027',
+	files: [{ name: 'Customer Support', content: 'Quarterly inventory report' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `conversation_id` | `string` | Yes | ID of the bot preview conversation. |
+| `files` | `object[]` | Yes | One or more files to attach. Min 1, max 10 files. |
+| `comments` | `string` | No | Optional comments / caption to associate with the upload. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  name: string,
+  content_type?: string,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path. |
+| `object` | `string \| null` | No | Response object type. |
+| `data` | `object[] \| null` | No | List of uploaded files. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  contenttype?: string | null,
+  comment?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

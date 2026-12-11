@@ -1,0 +1,3529 @@
+---
+title: "n8n API: Workflows"
+sidebarTitle: "Workflows"
+description: "n8n API reference for Workflows: 19 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`workflows.activate`
+
+Publish a workflow. Deprecated: use POST /workflows/&#123;id&#125;/publish instead. Publish a workflow. In n8n v1, this action was termed activating a workflow. Requires the workflow:activate API key scope. Turns the workflow on: its triggers start running it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.workflows.activate({ workflowId: '2tUt1wbLX592XDdX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+| `versionId` | `string` | No | The specific version ID to activate or publish. If not provided, the latest version is used. |
+| `name` | `string` | No | Optional name for the workflow version during activation. |
+| `description` | `string` | No | Optional description for the workflow version during activation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Deprecated. Check whether `activeVersionId` is not null instead. |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | — |
+| `versionCounter` | `number \| null` | No | — |
+| `sourceWorkflowId` | `string \| null \| null` | No | — |
+| `triggerCount` | `number \| null` | No | — |
+| `nodes` | `object[] \| null` | No | Nodes that make up the workflow |
+| `connections` | `object \| null` | No | Connections between nodes, keyed by source node name |
+| `nodeGroups` | `object[] \| null` | No | Visual groupings of nodes shown as frames on the canvas |
+| `settings` | `object \| null` | No | Execution and behaviour settings for the workflow |
+| `staticData` | `object \| null` | No | Data the workflow keeps between executions |
+| `pinData` | `object \| null` | No | Pinned sample data for nodes, keyed by node name |
+| `meta` | `object \| null` | No | Workflow metadata such as template information |
+| `tags` | `object[] \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  webhookId?: string | null,
+  disabled?: boolean | null,
+  notesInFlow?: boolean | null,
+  notes?: string | null,
+  type?: string | null,
+  typeVersion?: number | null,
+  executeOnce?: boolean | null,
+  alwaysOutputData?: boolean | null,
+  retryOnFail?: boolean | null,
+  maxTries?: number | null,
+  waitBetweenTries?: number | null,
+  continueOnFail?: boolean | null,
+  onError?: string | null,
+  position?: number[] | null,
+  parameters?: {
+  } | null,
+  credentials?: {
+  } | null,
+  customTelemetryTags?: {
+    tag?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  nodeIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  saveExecutionProgress?: boolean | string | null,
+  saveManualExecutions?: boolean | string | null,
+  saveDataErrorExecution?: string | null,
+  saveDataSuccessExecution?: string | null,
+  executionTimeout?: number | null,
+  errorWorkflow?: string | null,
+  timezone?: string | null,
+  executionOrder?: string | null,
+  binaryMode?: string | null,
+  engineType?: string | null | null,
+  callerPolicy?: string | null,
+  callerIds?: string | null,
+  timeSavedMode?: string | null,
+  timeSavedPerExecution?: number | null,
+  redactionPolicy?: string | null,
+  redactCallerExecutions?: boolean | null,
+  availableInMCP?: boolean | null,
+  customTelemetryTags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  credentialResolverId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="staticData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pinData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  onboardingId?: string | null,
+  templateId?: string | null,
+  instanceId?: string | null,
+  templateCredsSetupCompleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  workflowId?: string | null,
+  nodes?: {
+    id?: string | null,
+    name?: string | null,
+    webhookId?: string | null,
+    disabled?: boolean | null,
+    notesInFlow?: boolean | null,
+    notes?: string | null,
+    type?: string | null,
+    typeVersion?: number | null,
+    executeOnce?: boolean | null,
+    alwaysOutputData?: boolean | null,
+    retryOnFail?: boolean | null,
+    maxTries?: number | null,
+    waitBetweenTries?: number | null,
+    continueOnFail?: boolean | null,
+    onError?: string | null,
+    position?: number[] | null,
+    parameters?: {
+    } | null,
+    credentials?: {
+    } | null,
+    customTelemetryTags?: {
+      tag?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  connections?: {
+  } | null,
+  nodeGroups?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    nodeIds?: string[] | null
+  }[] | null,
+  authors?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  autosaved?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  workflowPublishHistory?: {
+    id?: number | null,
+    workflowId?: string | null,
+    versionId?: string | null | null,
+    event?: string | null,
+    userId?: string | null | null,
+    createdAt?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archive
+
+`workflows.archive`
+
+Archive a workflow. Soft-deletes a workflow by archiving it. Idempotent: archiving an already archived workflow returns 200 with the current workflow. Requires the workflow:delete API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.workflows.archive({ workflowId: '2tUt1wbLX592XDdX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Deprecated. Check whether `activeVersionId` is not null instead. |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | — |
+| `versionCounter` | `number \| null` | No | — |
+| `sourceWorkflowId` | `string \| null \| null` | No | — |
+| `triggerCount` | `number \| null` | No | — |
+| `nodes` | `object[] \| null` | No | Nodes that make up the workflow |
+| `connections` | `object \| null` | No | Connections between nodes, keyed by source node name |
+| `nodeGroups` | `object[] \| null` | No | Visual groupings of nodes shown as frames on the canvas |
+| `settings` | `object \| null` | No | Execution and behaviour settings for the workflow |
+| `staticData` | `object \| null` | No | Data the workflow keeps between executions |
+| `pinData` | `object \| null` | No | Pinned sample data for nodes, keyed by node name |
+| `meta` | `object \| null` | No | Workflow metadata such as template information |
+| `tags` | `object[] \| null` | No | — |
+| `shared` | `object[] \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  webhookId?: string | null,
+  disabled?: boolean | null,
+  notesInFlow?: boolean | null,
+  notes?: string | null,
+  type?: string | null,
+  typeVersion?: number | null,
+  executeOnce?: boolean | null,
+  alwaysOutputData?: boolean | null,
+  retryOnFail?: boolean | null,
+  maxTries?: number | null,
+  waitBetweenTries?: number | null,
+  continueOnFail?: boolean | null,
+  onError?: string | null,
+  position?: number[] | null,
+  parameters?: {
+  } | null,
+  credentials?: {
+  } | null,
+  customTelemetryTags?: {
+    tag?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  nodeIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  saveExecutionProgress?: boolean | string | null,
+  saveManualExecutions?: boolean | string | null,
+  saveDataErrorExecution?: string | null,
+  saveDataSuccessExecution?: string | null,
+  executionTimeout?: number | null,
+  errorWorkflow?: string | null,
+  timezone?: string | null,
+  executionOrder?: string | null,
+  binaryMode?: string | null,
+  engineType?: string | null | null,
+  callerPolicy?: string | null,
+  callerIds?: string | null,
+  timeSavedMode?: string | null,
+  timeSavedPerExecution?: number | null,
+  redactionPolicy?: string | null,
+  redactCallerExecutions?: boolean | null,
+  availableInMCP?: boolean | null,
+  customTelemetryTags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  credentialResolverId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="staticData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pinData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  onboardingId?: string | null,
+  templateId?: string | null,
+  instanceId?: string | null,
+  templateCredsSetupCompleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```text
+{
+  role?: string | null,
+  workflowId?: string | null,
+  projectId?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    icon?: {
+      type?: string | null,
+      value?: string | null,
+      color?: string | null
+    } | null | null,
+    description?: string | null | null,
+    customTelemetryTags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    creatorId?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  workflowId?: string | null,
+  nodes?: {
+    id?: string | null,
+    name?: string | null,
+    webhookId?: string | null,
+    disabled?: boolean | null,
+    notesInFlow?: boolean | null,
+    notes?: string | null,
+    type?: string | null,
+    typeVersion?: number | null,
+    executeOnce?: boolean | null,
+    alwaysOutputData?: boolean | null,
+    retryOnFail?: boolean | null,
+    maxTries?: number | null,
+    waitBetweenTries?: number | null,
+    continueOnFail?: boolean | null,
+    onError?: string | null,
+    position?: number[] | null,
+    parameters?: {
+    } | null,
+    credentials?: {
+    } | null,
+    customTelemetryTags?: {
+      tag?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  connections?: {
+  } | null,
+  nodeGroups?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    nodeIds?: string[] | null
+  }[] | null,
+  authors?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  autosaved?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  workflowPublishHistory?: {
+    id?: number | null,
+    workflowId?: string | null,
+    versionId?: string | null | null,
+    event?: string | null,
+    userId?: string | null | null,
+    createdAt?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`workflows.create`
+
+Create a workflow. Create a workflow in your instance. Requires the workflow:create API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.workflows.create({
+	name: 'Hello webhook',
+	nodes: [{
+		id: '1f2e3d4c-0000-4000-8000-000000000001',
+		name: 'Webhook',
+		type: 'n8n-nodes-base.webhook',
+		typeVersion: 2,
+		position: [0, 0],
+		parameters: { path: 'hello', httpMethod: 'GET' },
+	}],
+	connections: {},
+	settings: { executionOrder: 'v1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `name` | `string` | Yes | — |
+| `nodes` | `object[]` | Yes | Nodes that make up the workflow |
+| `connections` | `object` | Yes | Connections between nodes, keyed by source node name |
+| `settings` | `object` | Yes | — |
+| `nodeGroups` | `object[]` | No | Visual groupings of nodes shown as frames on the canvas |
+| `staticData` | `string \| Record<string, any> \| any` | No | Data the workflow keeps between executions |
+| `pinData` | `Record<string, any> \| null` | No | Pinned sample data for nodes, keyed by node name |
+| `projectId` | `string` | No | Target project to create the workflow in. Defaults to the user's personal project. |
+| `parentFolderId` | `string \| null` | No | ID of the folder to place the workflow in. Omit or null to place at the project root. |
+| `shared` | `object[]` | No | Accepted for compatibility and ignored. The owner share is derived from the target project. |
+| `description` | `string` | No | Description of the workflow |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  webhookId?: string,
+  disabled?: boolean,
+  notesInFlow?: boolean,
+  notes?: string,
+  type?: string,
+  typeVersion?: number,
+  executeOnce?: boolean,
+  alwaysOutputData?: boolean,
+  retryOnFail?: boolean,
+  maxTries?: number,
+  waitBetweenTries?: number,
+  continueOnFail?: boolean,
+  onError?: string,
+  position?: number[],
+  parameters?: Record<string, any>,
+  credentials?: Record<string, any>,
+  customTelemetryTags?: {
+    tag?: {
+      key: string,
+      value: string
+    }[]
+  },
+  extendsCredential?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  saveExecutionProgress?: boolean,
+  saveManualExecutions?: boolean,
+  saveDataErrorExecution?: all | none,
+  saveDataSuccessExecution?: all | none,
+  executionTimeout?: number,
+  errorWorkflow?: string,
+  timezone?: string,
+  executionOrder?: string,
+  binaryMode?: separate | combined,
+  engineType?: string | null,
+  callerPolicy?: any | none | workflowsFromAList | workflowsFromSameOwner,
+  callerIds?: string,
+  timeSavedMode?: fixed | dynamic,
+  timeSavedPerExecution?: number,
+  redactionPolicy?: none | non-manual | manual-only | all,
+  redactCallerExecutions?: boolean,
+  availableInMCP?: boolean,
+  customTelemetryTags?: {
+    key: string,
+    value: string
+  }[],
+  credentialResolverId?: string
+}
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string,
+  nodeIds: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```text
+{
+  role?: string,
+  workflowId?: string,
+  projectId?: string,
+  project?: {
+    name?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Deprecated. Check whether `activeVersionId` is not null instead. |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | — |
+| `versionCounter` | `number \| null` | No | — |
+| `sourceWorkflowId` | `string \| null \| null` | No | — |
+| `triggerCount` | `number \| null` | No | — |
+| `nodes` | `object[] \| null` | No | Nodes that make up the workflow |
+| `connections` | `object \| null` | No | Connections between nodes, keyed by source node name |
+| `nodeGroups` | `object[] \| null` | No | Visual groupings of nodes shown as frames on the canvas |
+| `settings` | `object \| null` | No | Execution and behaviour settings for the workflow |
+| `staticData` | `object \| null` | No | Data the workflow keeps between executions |
+| `pinData` | `object \| null` | No | Pinned sample data for nodes, keyed by node name |
+| `meta` | `object \| null` | No | Workflow metadata such as template information |
+| `tags` | `object[] \| null` | No | — |
+| `shared` | `object[] \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+| `parentFolder` | `object \| null` | No | Folder the workflow was placed in, or null at the project root |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  webhookId?: string | null,
+  disabled?: boolean | null,
+  notesInFlow?: boolean | null,
+  notes?: string | null,
+  type?: string | null,
+  typeVersion?: number | null,
+  executeOnce?: boolean | null,
+  alwaysOutputData?: boolean | null,
+  retryOnFail?: boolean | null,
+  maxTries?: number | null,
+  waitBetweenTries?: number | null,
+  continueOnFail?: boolean | null,
+  onError?: string | null,
+  position?: number[] | null,
+  parameters?: {
+  } | null,
+  credentials?: {
+  } | null,
+  customTelemetryTags?: {
+    tag?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  nodeIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  saveExecutionProgress?: boolean | string | null,
+  saveManualExecutions?: boolean | string | null,
+  saveDataErrorExecution?: string | null,
+  saveDataSuccessExecution?: string | null,
+  executionTimeout?: number | null,
+  errorWorkflow?: string | null,
+  timezone?: string | null,
+  executionOrder?: string | null,
+  binaryMode?: string | null,
+  engineType?: string | null | null,
+  callerPolicy?: string | null,
+  callerIds?: string | null,
+  timeSavedMode?: string | null,
+  timeSavedPerExecution?: number | null,
+  redactionPolicy?: string | null,
+  redactCallerExecutions?: boolean | null,
+  availableInMCP?: boolean | null,
+  customTelemetryTags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  credentialResolverId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="staticData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pinData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  onboardingId?: string | null,
+  templateId?: string | null,
+  instanceId?: string | null,
+  templateCredsSetupCompleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```text
+{
+  role?: string | null,
+  workflowId?: string | null,
+  projectId?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    icon?: {
+      type?: string | null,
+      value?: string | null,
+      color?: string | null
+    } | null | null,
+    description?: string | null | null,
+    customTelemetryTags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    creatorId?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  workflowId?: string | null,
+  nodes?: {
+    id?: string | null,
+    name?: string | null,
+    webhookId?: string | null,
+    disabled?: boolean | null,
+    notesInFlow?: boolean | null,
+    notes?: string | null,
+    type?: string | null,
+    typeVersion?: number | null,
+    executeOnce?: boolean | null,
+    alwaysOutputData?: boolean | null,
+    retryOnFail?: boolean | null,
+    maxTries?: number | null,
+    waitBetweenTries?: number | null,
+    continueOnFail?: boolean | null,
+    onError?: string | null,
+    position?: number[] | null,
+    parameters?: {
+    } | null,
+    credentials?: {
+    } | null,
+    customTelemetryTags?: {
+      tag?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  connections?: {
+  } | null,
+  nodeGroups?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    nodeIds?: string[] | null
+  }[] | null,
+  authors?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  autosaved?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  workflowPublishHistory?: {
+    id?: number | null,
+    workflowId?: string | null,
+    versionId?: string | null | null,
+    event?: string | null,
+    userId?: string | null | null,
+    createdAt?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="parentFolder full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentFolderId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`workflows.deactivate`
+
+Deactivate a workflow. Deprecated: use POST /workflows/&#123;id&#125;/unpublish instead. Deactivate a workflow. Requires the workflow:deactivate API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.workflows.deactivate({ workflowId: '2tUt1wbLX592XDdX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Deprecated. Check whether `activeVersionId` is not null instead. |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | — |
+| `versionCounter` | `number \| null` | No | — |
+| `sourceWorkflowId` | `string \| null \| null` | No | — |
+| `triggerCount` | `number \| null` | No | — |
+| `nodes` | `object[] \| null` | No | Nodes that make up the workflow |
+| `connections` | `object \| null` | No | Connections between nodes, keyed by source node name |
+| `nodeGroups` | `object[] \| null` | No | Visual groupings of nodes shown as frames on the canvas |
+| `settings` | `object \| null` | No | Execution and behaviour settings for the workflow |
+| `staticData` | `object \| null` | No | Data the workflow keeps between executions |
+| `pinData` | `object \| null` | No | Pinned sample data for nodes, keyed by node name |
+| `meta` | `object \| null` | No | Workflow metadata such as template information |
+| `tags` | `object[] \| null` | No | — |
+| `shared` | `object[] \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  webhookId?: string | null,
+  disabled?: boolean | null,
+  notesInFlow?: boolean | null,
+  notes?: string | null,
+  type?: string | null,
+  typeVersion?: number | null,
+  executeOnce?: boolean | null,
+  alwaysOutputData?: boolean | null,
+  retryOnFail?: boolean | null,
+  maxTries?: number | null,
+  waitBetweenTries?: number | null,
+  continueOnFail?: boolean | null,
+  onError?: string | null,
+  position?: number[] | null,
+  parameters?: {
+  } | null,
+  credentials?: {
+  } | null,
+  customTelemetryTags?: {
+    tag?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  nodeIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  saveExecutionProgress?: boolean | string | null,
+  saveManualExecutions?: boolean | string | null,
+  saveDataErrorExecution?: string | null,
+  saveDataSuccessExecution?: string | null,
+  executionTimeout?: number | null,
+  errorWorkflow?: string | null,
+  timezone?: string | null,
+  executionOrder?: string | null,
+  binaryMode?: string | null,
+  engineType?: string | null | null,
+  callerPolicy?: string | null,
+  callerIds?: string | null,
+  timeSavedMode?: string | null,
+  timeSavedPerExecution?: number | null,
+  redactionPolicy?: string | null,
+  redactCallerExecutions?: boolean | null,
+  availableInMCP?: boolean | null,
+  customTelemetryTags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  credentialResolverId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="staticData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pinData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  onboardingId?: string | null,
+  templateId?: string | null,
+  instanceId?: string | null,
+  templateCredsSetupCompleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```text
+{
+  role?: string | null,
+  workflowId?: string | null,
+  projectId?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    icon?: {
+      type?: string | null,
+      value?: string | null,
+      color?: string | null
+    } | null | null,
+    description?: string | null | null,
+    customTelemetryTags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    creatorId?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  workflowId?: string | null,
+  nodes?: {
+    id?: string | null,
+    name?: string | null,
+    webhookId?: string | null,
+    disabled?: boolean | null,
+    notesInFlow?: boolean | null,
+    notes?: string | null,
+    type?: string | null,
+    typeVersion?: number | null,
+    executeOnce?: boolean | null,
+    alwaysOutputData?: boolean | null,
+    retryOnFail?: boolean | null,
+    maxTries?: number | null,
+    waitBetweenTries?: number | null,
+    continueOnFail?: boolean | null,
+    onError?: string | null,
+    position?: number[] | null,
+    parameters?: {
+    } | null,
+    credentials?: {
+    } | null,
+    customTelemetryTags?: {
+      tag?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  connections?: {
+  } | null,
+  nodeGroups?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    nodeIds?: string[] | null
+  }[] | null,
+  authors?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  autosaved?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  workflowPublishHistory?: {
+    id?: number | null,
+    workflowId?: string | null,
+    versionId?: string | null | null,
+    event?: string | null,
+    userId?: string | null | null,
+    createdAt?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Delete a workflow. Delete a workflow. Requires the workflow:delete API key scope. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.workflows.delete({ workflowId: '2tUt1wbLX592XDdX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Deprecated. Check whether `activeVersionId` is not null instead. |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | — |
+| `versionCounter` | `number \| null` | No | — |
+| `sourceWorkflowId` | `string \| null \| null` | No | — |
+| `triggerCount` | `number \| null` | No | — |
+| `nodes` | `object[] \| null` | No | Nodes that make up the workflow |
+| `connections` | `object \| null` | No | Connections between nodes, keyed by source node name |
+| `nodeGroups` | `object[] \| null` | No | Visual groupings of nodes shown as frames on the canvas |
+| `settings` | `object \| null` | No | Execution and behaviour settings for the workflow |
+| `staticData` | `object \| null` | No | Data the workflow keeps between executions |
+| `pinData` | `object \| null` | No | Pinned sample data for nodes, keyed by node name |
+| `meta` | `object \| null` | No | Workflow metadata such as template information |
+| `tags` | `object[] \| null` | No | — |
+| `shared` | `object[] \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  webhookId?: string | null,
+  disabled?: boolean | null,
+  notesInFlow?: boolean | null,
+  notes?: string | null,
+  type?: string | null,
+  typeVersion?: number | null,
+  executeOnce?: boolean | null,
+  alwaysOutputData?: boolean | null,
+  retryOnFail?: boolean | null,
+  maxTries?: number | null,
+  waitBetweenTries?: number | null,
+  continueOnFail?: boolean | null,
+  onError?: string | null,
+  position?: number[] | null,
+  parameters?: {
+  } | null,
+  credentials?: {
+  } | null,
+  customTelemetryTags?: {
+    tag?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  nodeIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  saveExecutionProgress?: boolean | string | null,
+  saveManualExecutions?: boolean | string | null,
+  saveDataErrorExecution?: string | null,
+  saveDataSuccessExecution?: string | null,
+  executionTimeout?: number | null,
+  errorWorkflow?: string | null,
+  timezone?: string | null,
+  executionOrder?: string | null,
+  binaryMode?: string | null,
+  engineType?: string | null | null,
+  callerPolicy?: string | null,
+  callerIds?: string | null,
+  timeSavedMode?: string | null,
+  timeSavedPerExecution?: number | null,
+  redactionPolicy?: string | null,
+  redactCallerExecutions?: boolean | null,
+  availableInMCP?: boolean | null,
+  customTelemetryTags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  credentialResolverId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="staticData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pinData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  onboardingId?: string | null,
+  templateId?: string | null,
+  instanceId?: string | null,
+  templateCredsSetupCompleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```text
+{
+  role?: string | null,
+  workflowId?: string | null,
+  projectId?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    icon?: {
+      type?: string | null,
+      value?: string | null,
+      color?: string | null
+    } | null | null,
+    description?: string | null | null,
+    customTelemetryTags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    creatorId?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  workflowId?: string | null,
+  nodes?: {
+    id?: string | null,
+    name?: string | null,
+    webhookId?: string | null,
+    disabled?: boolean | null,
+    notesInFlow?: boolean | null,
+    notes?: string | null,
+    type?: string | null,
+    typeVersion?: number | null,
+    executeOnce?: boolean | null,
+    alwaysOutputData?: boolean | null,
+    retryOnFail?: boolean | null,
+    maxTries?: number | null,
+    waitBetweenTries?: number | null,
+    continueOnFail?: boolean | null,
+    onError?: string | null,
+    position?: number[] | null,
+    parameters?: {
+    } | null,
+    credentials?: {
+    } | null,
+    customTelemetryTags?: {
+      tag?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  connections?: {
+  } | null,
+  nodeGroups?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    nodeIds?: string[] | null
+  }[] | null,
+  authors?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  autosaved?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  workflowPublishHistory?: {
+    id?: number | null,
+    workflowId?: string | null,
+    versionId?: string | null | null,
+    event?: string | null,
+    userId?: string | null | null,
+    createdAt?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workflows.get`
+
+Retrieve a workflow. Retrieve a workflow. Requires the workflow:read API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.workflows.get({ workflowId: '2tUt1wbLX592XDdX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+| `excludePinnedData` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Deprecated. Check whether `activeVersionId` is not null instead. |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | — |
+| `versionCounter` | `number \| null` | No | — |
+| `sourceWorkflowId` | `string \| null \| null` | No | — |
+| `triggerCount` | `number \| null` | No | — |
+| `nodes` | `object[] \| null` | No | Nodes that make up the workflow |
+| `connections` | `object \| null` | No | Connections between nodes, keyed by source node name |
+| `nodeGroups` | `object[] \| null` | No | Visual groupings of nodes shown as frames on the canvas |
+| `settings` | `object \| null` | No | Execution and behaviour settings for the workflow |
+| `staticData` | `object \| null` | No | Data the workflow keeps between executions |
+| `pinData` | `object \| null` | No | Pinned sample data for nodes, keyed by node name |
+| `meta` | `object \| null` | No | Workflow metadata such as template information |
+| `tags` | `object[] \| null` | No | — |
+| `shared` | `object[] \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+| `parentFolder` | `object \| null` | No | Folder that contains the workflow, or null at the project root |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  webhookId?: string | null,
+  disabled?: boolean | null,
+  notesInFlow?: boolean | null,
+  notes?: string | null,
+  type?: string | null,
+  typeVersion?: number | null,
+  executeOnce?: boolean | null,
+  alwaysOutputData?: boolean | null,
+  retryOnFail?: boolean | null,
+  maxTries?: number | null,
+  waitBetweenTries?: number | null,
+  continueOnFail?: boolean | null,
+  onError?: string | null,
+  position?: number[] | null,
+  parameters?: {
+  } | null,
+  credentials?: {
+  } | null,
+  customTelemetryTags?: {
+    tag?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  nodeIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  saveExecutionProgress?: boolean | string | null,
+  saveManualExecutions?: boolean | string | null,
+  saveDataErrorExecution?: string | null,
+  saveDataSuccessExecution?: string | null,
+  executionTimeout?: number | null,
+  errorWorkflow?: string | null,
+  timezone?: string | null,
+  executionOrder?: string | null,
+  binaryMode?: string | null,
+  engineType?: string | null | null,
+  callerPolicy?: string | null,
+  callerIds?: string | null,
+  timeSavedMode?: string | null,
+  timeSavedPerExecution?: number | null,
+  redactionPolicy?: string | null,
+  redactCallerExecutions?: boolean | null,
+  availableInMCP?: boolean | null,
+  customTelemetryTags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  credentialResolverId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="staticData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pinData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  onboardingId?: string | null,
+  templateId?: string | null,
+  instanceId?: string | null,
+  templateCredsSetupCompleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```text
+{
+  role?: string | null,
+  workflowId?: string | null,
+  projectId?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    icon?: {
+      type?: string | null,
+      value?: string | null,
+      color?: string | null
+    } | null | null,
+    description?: string | null | null,
+    customTelemetryTags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    creatorId?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  workflowId?: string | null,
+  nodes?: {
+    id?: string | null,
+    name?: string | null,
+    webhookId?: string | null,
+    disabled?: boolean | null,
+    notesInFlow?: boolean | null,
+    notes?: string | null,
+    type?: string | null,
+    typeVersion?: number | null,
+    executeOnce?: boolean | null,
+    alwaysOutputData?: boolean | null,
+    retryOnFail?: boolean | null,
+    maxTries?: number | null,
+    waitBetweenTries?: number | null,
+    continueOnFail?: boolean | null,
+    onError?: string | null,
+    position?: number[] | null,
+    parameters?: {
+    } | null,
+    credentials?: {
+    } | null,
+    customTelemetryTags?: {
+      tag?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  connections?: {
+  } | null,
+  nodeGroups?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    nodeIds?: string[] | null
+  }[] | null,
+  authors?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  autosaved?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  workflowPublishHistory?: {
+    id?: number | null,
+    workflowId?: string | null,
+    versionId?: string | null | null,
+    event?: string | null,
+    userId?: string | null | null,
+    createdAt?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="parentFolder full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentFolderId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDependencies
+
+`workflows.getDependencies`
+
+List workflow dependencies. List the credentials, data tables, sub-workflows and error workflow that the workflow uses, and the workflows and agents that use the workflow. Requires the workflow:read API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.workflows.getDependencies({ workflowId: '2tUt1wbLX592XDdX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `workflowId` | `string` | Yes | The ID of the workflow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+| `inaccessibleCount` | `number \| null` | No | The number of dependencies that you do not have access to. They are not listed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  name?: string | null,
+  projectId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTags
+
+`workflows.getTags`
+
+Get workflow tags. Get workflow tags. Requires the workflowTags:list API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.workflows.getTags({ workflowId: '2tUt1wbLX592XDdX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getVersion
+
+`workflows.getVersion`
+
+Retrieve a workflow version. Retrieve a single version of a workflow from its version history. Requires the workflow:read API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.workflows.getVersion({ workflowId: '2tUt1wbLX592XDdX', workflowVersionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+| `workflowVersionId` | `string` | Yes | The ID of the workflow version |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string \| null` | No | — |
+| `workflowId` | `string \| null` | No | — |
+| `nodes` | `object[] \| null` | No | Nodes that make up the workflow |
+| `connections` | `object \| null` | No | Connections between nodes, keyed by source node name |
+| `nodeGroups` | `object[] \| null` | No | Visual groupings of nodes shown as frames on the canvas |
+| `authors` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  webhookId?: string | null,
+  disabled?: boolean | null,
+  notesInFlow?: boolean | null,
+  notes?: string | null,
+  type?: string | null,
+  typeVersion?: number | null,
+  executeOnce?: boolean | null,
+  alwaysOutputData?: boolean | null,
+  retryOnFail?: boolean | null,
+  maxTries?: number | null,
+  waitBetweenTries?: number | null,
+  continueOnFail?: boolean | null,
+  onError?: string | null,
+  position?: number[] | null,
+  parameters?: {
+  } | null,
+  credentials?: {
+  } | null,
+  customTelemetryTags?: {
+    tag?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  nodeIds?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersionLegacy
+
+`workflows.getVersionLegacy`
+
+Retrieves a specific version of a workflow. Deprecated: use GET /workflows/&#123;workflowId&#125;/versions/&#123;workflowVersionId&#125; instead. Retrieves a specific version of a workflow from workflow history. Requires the workflow:read API key scope. The older route for workflows.getVersion.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.workflows.getVersionLegacy({ workflowId: '2tUt1wbLX592XDdX', workflowVersionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+| `workflowVersionId` | `string` | Yes | The ID of the workflow version |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string \| null` | No | — |
+| `workflowId` | `string \| null` | No | — |
+| `nodes` | `object[] \| null` | No | Nodes that make up the workflow |
+| `connections` | `object \| null` | No | Connections between nodes, keyed by source node name |
+| `nodeGroups` | `object[] \| null` | No | Visual groupings of nodes shown as frames on the canvas |
+| `authors` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  webhookId?: string | null,
+  disabled?: boolean | null,
+  notesInFlow?: boolean | null,
+  notes?: string | null,
+  type?: string | null,
+  typeVersion?: number | null,
+  executeOnce?: boolean | null,
+  alwaysOutputData?: boolean | null,
+  retryOnFail?: boolean | null,
+  maxTries?: number | null,
+  waitBetweenTries?: number | null,
+  continueOnFail?: boolean | null,
+  onError?: string | null,
+  position?: number[] | null,
+  parameters?: {
+  } | null,
+  credentials?: {
+  } | null,
+  customTelemetryTags?: {
+    tag?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  nodeIds?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+Retrieve all workflows. Retrieve all workflows from your instance. Requires the workflow:list API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.workflows.list({ active: true, limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | The number of items to skip before starting to collect the result set. |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `active` | `boolean` | No | — |
+| `tags` | `string` | No | — |
+| `name` | `string` | No | — |
+| `projectId` | `string` | No | — |
+| `excludePinnedData` | `boolean` | No | — |
+| `includeParentFolder` | `boolean` | No | Whether to add `parentFolder` to each workflow. `parentFolder` holds the ID of the folder that contains the workflow, or is `null` at the project root. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  active?: boolean | null,
+  activeVersionId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  isArchived?: boolean | null,
+  versionId?: string | null,
+  triggerCount?: number | null,
+  nodes?: {
+    id?: string | null,
+    name?: string | null,
+    webhookId?: string | null,
+    disabled?: boolean | null,
+    notesInFlow?: boolean | null,
+    notes?: string | null,
+    type?: string | null,
+    typeVersion?: number | null,
+    executeOnce?: boolean | null,
+    alwaysOutputData?: boolean | null,
+    retryOnFail?: boolean | null,
+    maxTries?: number | null,
+    waitBetweenTries?: number | null,
+    continueOnFail?: boolean | null,
+    onError?: string | null,
+    position?: number[] | null,
+    parameters?: {
+    } | null,
+    credentials?: {
+    } | null,
+    customTelemetryTags?: {
+      tag?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  connections?: {
+  } | null,
+  nodeGroups?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    nodeIds?: string[] | null
+  }[] | null,
+  settings?: {
+    saveExecutionProgress?: boolean | string | null,
+    saveManualExecutions?: boolean | string | null,
+    saveDataErrorExecution?: string | null,
+    saveDataSuccessExecution?: string | null,
+    executionTimeout?: number | null,
+    errorWorkflow?: string | null,
+    timezone?: string | null,
+    executionOrder?: string | null,
+    binaryMode?: string | null,
+    engineType?: string | null | null,
+    callerPolicy?: string | null,
+    callerIds?: string | null,
+    timeSavedMode?: string | null,
+    timeSavedPerExecution?: number | null,
+    redactionPolicy?: string | null,
+    redactCallerExecutions?: boolean | null,
+    availableInMCP?: boolean | null,
+    customTelemetryTags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    credentialResolverId?: string | null
+  } | null | null,
+  staticData?: {
+  } | null | null,
+  pinData?: {
+  } | null | null,
+  meta?: {
+    onboardingId?: string | null,
+    templateId?: string | null,
+    instanceId?: string | null,
+    templateCredsSetupCompleted?: boolean | null
+  } | null | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  shared?: {
+    role?: string | null,
+    workflowId?: string | null,
+    projectId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  activeVersion?: {
+    versionId?: string | null,
+    workflowId?: string | null,
+    nodes?: {
+      id?: string | null,
+      name?: string | null,
+      webhookId?: string | null,
+      disabled?: boolean | null,
+      notesInFlow?: boolean | null,
+      notes?: string | null,
+      type?: string | null,
+      typeVersion?: number | null,
+      executeOnce?: boolean | null,
+      alwaysOutputData?: boolean | null,
+      retryOnFail?: boolean | null,
+      maxTries?: number | null,
+      waitBetweenTries?: number | null,
+      continueOnFail?: boolean | null,
+      onError?: string | null,
+      position?: number[] | null,
+      parameters?: {
+      } | null,
+      credentials?: {
+      } | null,
+      customTelemetryTags?: {
+        tag?: {
+          key?: string | null,
+          value?: string | null
+        }[] | null
+      } | null
+    }[] | null,
+    connections?: {
+    } | null,
+    nodeGroups?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      nodeIds?: string[] | null
+    }[] | null,
+    authors?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    autosaved?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null | null,
+  parentFolder?: {
+    id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`workflows.listHistory`
+
+Retrieve workflow version history. Returns a paginated list of workflow versions (version IDs and metadata) for a workflow. Requires the workflow:read API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.workflows.listHistory({ workflowId: '2tUt1wbLX592XDdX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `workflowId` | `string` | Yes | The ID of the workflow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  versionId?: string | null,
+  workflowId?: string | null,
+  authors?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`workflows.publish`
+
+Publish a workflow. Publish a workflow. In n8n v1, this action was termed activating a workflow. Requires the workflow:activate API key scope. Publishes the current version: its triggers start running it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.workflows.publish({ workflowId: '2tUt1wbLX592XDdX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+| `versionId` | `string` | No | The specific version ID to publish. If not provided, the latest version is used. |
+| `name` | `string` | No | Optional name for the workflow version during publication |
+| `description` | `string` | No | Optional description for the workflow version during publication |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Deprecated. Check whether `activeVersionId` is not null instead. |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | — |
+| `versionCounter` | `number \| null` | No | — |
+| `sourceWorkflowId` | `string \| null \| null` | No | — |
+| `triggerCount` | `number \| null` | No | — |
+| `nodes` | `object[] \| null` | No | Nodes that make up the workflow |
+| `connections` | `object \| null` | No | Connections between nodes, keyed by source node name |
+| `nodeGroups` | `object[] \| null` | No | Visual groupings of nodes shown as frames on the canvas |
+| `settings` | `object \| null` | No | Execution and behaviour settings for the workflow |
+| `staticData` | `object \| null` | No | Data the workflow keeps between executions |
+| `pinData` | `object \| null` | No | Pinned sample data for nodes, keyed by node name |
+| `meta` | `object \| null` | No | Workflow metadata such as template information |
+| `tags` | `object[] \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  webhookId?: string | null,
+  disabled?: boolean | null,
+  notesInFlow?: boolean | null,
+  notes?: string | null,
+  type?: string | null,
+  typeVersion?: number | null,
+  executeOnce?: boolean | null,
+  alwaysOutputData?: boolean | null,
+  retryOnFail?: boolean | null,
+  maxTries?: number | null,
+  waitBetweenTries?: number | null,
+  continueOnFail?: boolean | null,
+  onError?: string | null,
+  position?: number[] | null,
+  parameters?: {
+  } | null,
+  credentials?: {
+  } | null,
+  customTelemetryTags?: {
+    tag?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  nodeIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  saveExecutionProgress?: boolean | string | null,
+  saveManualExecutions?: boolean | string | null,
+  saveDataErrorExecution?: string | null,
+  saveDataSuccessExecution?: string | null,
+  executionTimeout?: number | null,
+  errorWorkflow?: string | null,
+  timezone?: string | null,
+  executionOrder?: string | null,
+  binaryMode?: string | null,
+  engineType?: string | null | null,
+  callerPolicy?: string | null,
+  callerIds?: string | null,
+  timeSavedMode?: string | null,
+  timeSavedPerExecution?: number | null,
+  redactionPolicy?: string | null,
+  redactCallerExecutions?: boolean | null,
+  availableInMCP?: boolean | null,
+  customTelemetryTags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  credentialResolverId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="staticData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pinData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  onboardingId?: string | null,
+  templateId?: string | null,
+  instanceId?: string | null,
+  templateCredsSetupCompleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  workflowId?: string | null,
+  nodes?: {
+    id?: string | null,
+    name?: string | null,
+    webhookId?: string | null,
+    disabled?: boolean | null,
+    notesInFlow?: boolean | null,
+    notes?: string | null,
+    type?: string | null,
+    typeVersion?: number | null,
+    executeOnce?: boolean | null,
+    alwaysOutputData?: boolean | null,
+    retryOnFail?: boolean | null,
+    maxTries?: number | null,
+    waitBetweenTries?: number | null,
+    continueOnFail?: boolean | null,
+    onError?: string | null,
+    position?: number[] | null,
+    parameters?: {
+    } | null,
+    credentials?: {
+    } | null,
+    customTelemetryTags?: {
+      tag?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  connections?: {
+  } | null,
+  nodeGroups?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    nodeIds?: string[] | null
+  }[] | null,
+  authors?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  autosaved?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  workflowPublishHistory?: {
+    id?: number | null,
+    workflowId?: string | null,
+    versionId?: string | null | null,
+    event?: string | null,
+    userId?: string | null | null,
+    createdAt?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`workflows.run`
+
+Run a workflow with existing run data. Start a manual execution of the latest saved version of a workflow. n8n reuses the given run data and runs the nodes up to the destination node. The call returns when the execution starts. It does not wait for the execution to finish. The user must also have the workflow:execute project scope. Runs the workflow now; its nodes may call outside services or spend credits there. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.workflows.run({
+	workflowId: '2tUt1wbLX592XDdX',
+	runData: {},
+	destinationNode: { nodeName: 'example', mode: 'inclusive' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `workflowId` | `string` | Yes | The ID of the workflow |
+| `runData` | `object` | Yes | Run data to reuse, keyed by node name. Use `data.resultData.runData` from `GET /executions/{id}?includeData=true`. n8n reuses the output of these nodes and runs the other nodes up to the destination node. If the run data does not reach the destination node from a trigger, n8n runs the workflow from its trigger. If that trigger needs an external event to start, the API returns `409`. |
+| `destinationNode` | `object` | Yes | The node where the run stops. |
+| `dirtyNodeNames` | `string[]` | No | Names of nodes that changed since the run data was made. n8n runs these nodes again and does not reuse their run data. |
+
+<AccordionGroup>
+<Accordion title="runData full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="destinationNode full type">
+
+```text
+{
+  nodeName: string,
+  mode: inclusive | exclusive
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `executionId` | `string \| null` | No | ID of the new execution. Use `GET /executions/{id}` to read its status. |
+
+
+
+---
+
+## setTags
+
+`workflows.setTags`
+
+Update tags of a workflow. Update tags of a workflow. Requires the workflowTags:update API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.workflows.setTags({
+	workflowId: '2tUt1wbLX592XDdX',
+	tags: [{ id: 'doc_8f2k1x9q' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## transfer
+
+`workflows.transfer`
+
+Transfer a workflow to another project. Transfer a workflow to another project. Requires the workflow:move API key scope.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.workflows.transfer({ workflowId: '2tUt1wbLX592XDdX', destinationProjectId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+| `destinationProjectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## unarchive
+
+`workflows.unarchive`
+
+Unarchive a workflow. Restores an archived workflow. Requires the workflow:delete API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.workflows.unarchive({ workflowId: '2tUt1wbLX592XDdX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Deprecated. Check whether `activeVersionId` is not null instead. |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | — |
+| `versionCounter` | `number \| null` | No | — |
+| `sourceWorkflowId` | `string \| null \| null` | No | — |
+| `triggerCount` | `number \| null` | No | — |
+| `nodes` | `object[] \| null` | No | Nodes that make up the workflow |
+| `connections` | `object \| null` | No | Connections between nodes, keyed by source node name |
+| `nodeGroups` | `object[] \| null` | No | Visual groupings of nodes shown as frames on the canvas |
+| `settings` | `object \| null` | No | Execution and behaviour settings for the workflow |
+| `staticData` | `object \| null` | No | Data the workflow keeps between executions |
+| `pinData` | `object \| null` | No | Pinned sample data for nodes, keyed by node name |
+| `meta` | `object \| null` | No | Workflow metadata such as template information |
+| `tags` | `object[] \| null` | No | — |
+| `shared` | `object[] \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  webhookId?: string | null,
+  disabled?: boolean | null,
+  notesInFlow?: boolean | null,
+  notes?: string | null,
+  type?: string | null,
+  typeVersion?: number | null,
+  executeOnce?: boolean | null,
+  alwaysOutputData?: boolean | null,
+  retryOnFail?: boolean | null,
+  maxTries?: number | null,
+  waitBetweenTries?: number | null,
+  continueOnFail?: boolean | null,
+  onError?: string | null,
+  position?: number[] | null,
+  parameters?: {
+  } | null,
+  credentials?: {
+  } | null,
+  customTelemetryTags?: {
+    tag?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  nodeIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  saveExecutionProgress?: boolean | string | null,
+  saveManualExecutions?: boolean | string | null,
+  saveDataErrorExecution?: string | null,
+  saveDataSuccessExecution?: string | null,
+  executionTimeout?: number | null,
+  errorWorkflow?: string | null,
+  timezone?: string | null,
+  executionOrder?: string | null,
+  binaryMode?: string | null,
+  engineType?: string | null | null,
+  callerPolicy?: string | null,
+  callerIds?: string | null,
+  timeSavedMode?: string | null,
+  timeSavedPerExecution?: number | null,
+  redactionPolicy?: string | null,
+  redactCallerExecutions?: boolean | null,
+  availableInMCP?: boolean | null,
+  customTelemetryTags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  credentialResolverId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="staticData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pinData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  onboardingId?: string | null,
+  templateId?: string | null,
+  instanceId?: string | null,
+  templateCredsSetupCompleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```text
+{
+  role?: string | null,
+  workflowId?: string | null,
+  projectId?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    icon?: {
+      type?: string | null,
+      value?: string | null,
+      color?: string | null
+    } | null | null,
+    description?: string | null | null,
+    customTelemetryTags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    creatorId?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  workflowId?: string | null,
+  nodes?: {
+    id?: string | null,
+    name?: string | null,
+    webhookId?: string | null,
+    disabled?: boolean | null,
+    notesInFlow?: boolean | null,
+    notes?: string | null,
+    type?: string | null,
+    typeVersion?: number | null,
+    executeOnce?: boolean | null,
+    alwaysOutputData?: boolean | null,
+    retryOnFail?: boolean | null,
+    maxTries?: number | null,
+    waitBetweenTries?: number | null,
+    continueOnFail?: boolean | null,
+    onError?: string | null,
+    position?: number[] | null,
+    parameters?: {
+    } | null,
+    credentials?: {
+    } | null,
+    customTelemetryTags?: {
+      tag?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  connections?: {
+  } | null,
+  nodeGroups?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    nodeIds?: string[] | null
+  }[] | null,
+  authors?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  autosaved?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  workflowPublishHistory?: {
+    id?: number | null,
+    workflowId?: string | null,
+    versionId?: string | null | null,
+    event?: string | null,
+    userId?: string | null | null,
+    createdAt?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unpublish
+
+`workflows.unpublish`
+
+Unpublish a workflow. Unpublish a workflow. In n8n v1, this action was termed deactivating a workflow. Requires the workflow:deactivate API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.workflows.unpublish({ workflowId: '2tUt1wbLX592XDdX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Deprecated. Check whether `activeVersionId` is not null instead. |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | — |
+| `versionCounter` | `number \| null` | No | — |
+| `sourceWorkflowId` | `string \| null \| null` | No | — |
+| `triggerCount` | `number \| null` | No | — |
+| `nodes` | `object[] \| null` | No | Nodes that make up the workflow |
+| `connections` | `object \| null` | No | Connections between nodes, keyed by source node name |
+| `nodeGroups` | `object[] \| null` | No | Visual groupings of nodes shown as frames on the canvas |
+| `settings` | `object \| null` | No | Execution and behaviour settings for the workflow |
+| `staticData` | `object \| null` | No | Data the workflow keeps between executions |
+| `pinData` | `object \| null` | No | Pinned sample data for nodes, keyed by node name |
+| `meta` | `object \| null` | No | Workflow metadata such as template information |
+| `tags` | `object[] \| null` | No | — |
+| `shared` | `object[] \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  webhookId?: string | null,
+  disabled?: boolean | null,
+  notesInFlow?: boolean | null,
+  notes?: string | null,
+  type?: string | null,
+  typeVersion?: number | null,
+  executeOnce?: boolean | null,
+  alwaysOutputData?: boolean | null,
+  retryOnFail?: boolean | null,
+  maxTries?: number | null,
+  waitBetweenTries?: number | null,
+  continueOnFail?: boolean | null,
+  onError?: string | null,
+  position?: number[] | null,
+  parameters?: {
+  } | null,
+  credentials?: {
+  } | null,
+  customTelemetryTags?: {
+    tag?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  nodeIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  saveExecutionProgress?: boolean | string | null,
+  saveManualExecutions?: boolean | string | null,
+  saveDataErrorExecution?: string | null,
+  saveDataSuccessExecution?: string | null,
+  executionTimeout?: number | null,
+  errorWorkflow?: string | null,
+  timezone?: string | null,
+  executionOrder?: string | null,
+  binaryMode?: string | null,
+  engineType?: string | null | null,
+  callerPolicy?: string | null,
+  callerIds?: string | null,
+  timeSavedMode?: string | null,
+  timeSavedPerExecution?: number | null,
+  redactionPolicy?: string | null,
+  redactCallerExecutions?: boolean | null,
+  availableInMCP?: boolean | null,
+  customTelemetryTags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  credentialResolverId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="staticData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pinData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  onboardingId?: string | null,
+  templateId?: string | null,
+  instanceId?: string | null,
+  templateCredsSetupCompleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```text
+{
+  role?: string | null,
+  workflowId?: string | null,
+  projectId?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    icon?: {
+      type?: string | null,
+      value?: string | null,
+      color?: string | null
+    } | null | null,
+    description?: string | null | null,
+    customTelemetryTags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    creatorId?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  workflowId?: string | null,
+  nodes?: {
+    id?: string | null,
+    name?: string | null,
+    webhookId?: string | null,
+    disabled?: boolean | null,
+    notesInFlow?: boolean | null,
+    notes?: string | null,
+    type?: string | null,
+    typeVersion?: number | null,
+    executeOnce?: boolean | null,
+    alwaysOutputData?: boolean | null,
+    retryOnFail?: boolean | null,
+    maxTries?: number | null,
+    waitBetweenTries?: number | null,
+    continueOnFail?: boolean | null,
+    onError?: string | null,
+    position?: number[] | null,
+    parameters?: {
+    } | null,
+    credentials?: {
+    } | null,
+    customTelemetryTags?: {
+      tag?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  connections?: {
+  } | null,
+  nodeGroups?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    nodeIds?: string[] | null
+  }[] | null,
+  authors?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  autosaved?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  workflowPublishHistory?: {
+    id?: number | null,
+    workflowId?: string | null,
+    versionId?: string | null | null,
+    event?: string | null,
+    userId?: string | null | null,
+    createdAt?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workflows.update`
+
+Update a workflow. Update a workflow. If the workflow is published, the updated version will be automatically re-published unless publishIfActive is set to false.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.workflows.update({
+	workflowId: '2tUt1wbLX592XDdX',
+	name: 'example',
+	nodes: [{}],
+	connections: {},
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+| `publishIfActive` | `boolean` | No | Whether to publish the update if the workflow is currently published. Set to `false` to save the change as a draft on the existing published version instead of releasing it. Has no effect on a workflow that isn't currently published. |
+| `name` | `string` | Yes | — |
+| `nodes` | `object[]` | Yes | Nodes that make up the workflow |
+| `connections` | `object` | Yes | Connections between nodes, keyed by source node name |
+| `settings` | `object` | Yes | — |
+| `nodeGroups` | `object[]` | No | Visual groupings of nodes shown as frames on the canvas |
+| `staticData` | `string \| Record<string, any> \| any` | No | Data the workflow keeps between executions |
+| `pinData` | `Record<string, any> \| null` | No | Pinned sample data for nodes, keyed by node name |
+| `parentFolderId` | `string \| null` | No | ID of the folder to move the workflow into. Pass null to move it to the project root; omit to leave its current folder unchanged. |
+| `shared` | `object[]` | No | Accepted for compatibility and ignored. The owner share is derived from the target project. |
+| `description` | `string` | No | Description of the workflow |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  webhookId?: string,
+  disabled?: boolean,
+  notesInFlow?: boolean,
+  notes?: string,
+  type?: string,
+  typeVersion?: number,
+  executeOnce?: boolean,
+  alwaysOutputData?: boolean,
+  retryOnFail?: boolean,
+  maxTries?: number,
+  waitBetweenTries?: number,
+  continueOnFail?: boolean,
+  onError?: string,
+  position?: number[],
+  parameters?: Record<string, any>,
+  credentials?: Record<string, any>,
+  customTelemetryTags?: {
+    tag?: {
+      key: string,
+      value: string
+    }[]
+  },
+  extendsCredential?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  saveExecutionProgress?: boolean,
+  saveManualExecutions?: boolean,
+  saveDataErrorExecution?: all | none,
+  saveDataSuccessExecution?: all | none,
+  executionTimeout?: number,
+  errorWorkflow?: string,
+  timezone?: string,
+  executionOrder?: string,
+  binaryMode?: separate | combined,
+  engineType?: string | null,
+  callerPolicy?: any | none | workflowsFromAList | workflowsFromSameOwner,
+  callerIds?: string,
+  timeSavedMode?: fixed | dynamic,
+  timeSavedPerExecution?: number,
+  redactionPolicy?: none | non-manual | manual-only | all,
+  redactCallerExecutions?: boolean,
+  availableInMCP?: boolean,
+  customTelemetryTags?: {
+    key: string,
+    value: string
+  }[],
+  credentialResolverId?: string
+}
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string,
+  nodeIds: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```text
+{
+  role?: string,
+  workflowId?: string,
+  projectId?: string,
+  project?: {
+    name?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Deprecated. Check whether `activeVersionId` is not null instead. |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | — |
+| `versionCounter` | `number \| null` | No | — |
+| `sourceWorkflowId` | `string \| null \| null` | No | — |
+| `triggerCount` | `number \| null` | No | — |
+| `nodes` | `object[] \| null` | No | Nodes that make up the workflow |
+| `connections` | `object \| null` | No | Connections between nodes, keyed by source node name |
+| `nodeGroups` | `object[] \| null` | No | Visual groupings of nodes shown as frames on the canvas |
+| `settings` | `object \| null` | No | Execution and behaviour settings for the workflow |
+| `staticData` | `object \| null` | No | Data the workflow keeps between executions |
+| `pinData` | `object \| null` | No | Pinned sample data for nodes, keyed by node name |
+| `meta` | `object \| null` | No | Workflow metadata such as template information |
+| `tags` | `object[] \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  webhookId?: string | null,
+  disabled?: boolean | null,
+  notesInFlow?: boolean | null,
+  notes?: string | null,
+  type?: string | null,
+  typeVersion?: number | null,
+  executeOnce?: boolean | null,
+  alwaysOutputData?: boolean | null,
+  retryOnFail?: boolean | null,
+  maxTries?: number | null,
+  waitBetweenTries?: number | null,
+  continueOnFail?: boolean | null,
+  onError?: string | null,
+  position?: number[] | null,
+  parameters?: {
+  } | null,
+  credentials?: {
+  } | null,
+  customTelemetryTags?: {
+    tag?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  nodeIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  saveExecutionProgress?: boolean | string | null,
+  saveManualExecutions?: boolean | string | null,
+  saveDataErrorExecution?: string | null,
+  saveDataSuccessExecution?: string | null,
+  executionTimeout?: number | null,
+  errorWorkflow?: string | null,
+  timezone?: string | null,
+  executionOrder?: string | null,
+  binaryMode?: string | null,
+  engineType?: string | null | null,
+  callerPolicy?: string | null,
+  callerIds?: string | null,
+  timeSavedMode?: string | null,
+  timeSavedPerExecution?: number | null,
+  redactionPolicy?: string | null,
+  redactCallerExecutions?: boolean | null,
+  availableInMCP?: boolean | null,
+  customTelemetryTags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  credentialResolverId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="staticData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pinData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  onboardingId?: string | null,
+  templateId?: string | null,
+  instanceId?: string | null,
+  templateCredsSetupCompleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  workflowId?: string | null,
+  nodes?: {
+    id?: string | null,
+    name?: string | null,
+    webhookId?: string | null,
+    disabled?: boolean | null,
+    notesInFlow?: boolean | null,
+    notes?: string | null,
+    type?: string | null,
+    typeVersion?: number | null,
+    executeOnce?: boolean | null,
+    alwaysOutputData?: boolean | null,
+    retryOnFail?: boolean | null,
+    maxTries?: number | null,
+    waitBetweenTries?: number | null,
+    continueOnFail?: boolean | null,
+    onError?: string | null,
+    position?: number[] | null,
+    parameters?: {
+    } | null,
+    credentials?: {
+    } | null,
+    customTelemetryTags?: {
+      tag?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  connections?: {
+  } | null,
+  nodeGroups?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    nodeIds?: string[] | null
+  }[] | null,
+  authors?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  autosaved?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  workflowPublishHistory?: {
+    id?: number | null,
+    workflowId?: string | null,
+    versionId?: string | null | null,
+    event?: string | null,
+    userId?: string | null | null,
+    createdAt?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

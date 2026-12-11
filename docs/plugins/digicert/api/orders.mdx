@@ -1,0 +1,123 @@
+---
+title: "DigiCert API: Orders"
+sidebarTitle: "Orders"
+description: "DigiCert API reference for Orders: 1 `digicert.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [DigiCert API reference](/plugins/digicert/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`orders.list`
+
+List CertCentral certificate orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.digicert.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | — |
+| `sort` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+Uses offset and limit pagination; available filters and the maximum limit are documented in the CertCentral route reference.
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string,
+  status?: pending | issued | rejected | revoked | waiting_pickup | reissue_pending | canceled | active_issued,
+  organization_id?: string,
+  product_name_id?: string,
+  valid_till?: string,
+  user_id?: string,
+  common_name?: string,
+  domain_name?: string,
+  date_created?: string,
+  container_id?: string,
+  is_renewed?: 0 | 1,
+  disable_renewal_notifications?: 0 | 1,
+  email?: string,
+  certificate_id?: string,
+  origin?: certcentral | migrated,
+  serial_number?: string,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  id: number,
+  certificate?: {
+    id: number,
+    common_name: string,
+    dns_names?: string[],
+    valid_till?: string,
+    days_remaining?: number,
+    signature_hash?: string
+  },
+  status: string,
+  is_renewed?: boolean,
+  date_created?: string,
+  organization?: {
+    id: number,
+    name: string
+  } | never[],
+  validity_years?: number,
+  disable_renewal_notifications?: boolean,
+  container?: {
+    id: number,
+    name: string
+  },
+  product?: {
+    name_id: string,
+    name: string,
+    type: string
+  },
+  has_duplicates?: boolean,
+  product_name_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  total: number,
+  limit: number,
+  offset: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

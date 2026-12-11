@@ -1,0 +1,551 @@
+---
+title: "Snyk API: App Installs"
+sidebarTitle: "App Installs"
+description: "Snyk API reference for App Installs: 4 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appInstalls.create`
+
+Install a Snyk App to this organization, the Snyk App must use unattended authentication e.g. client credentials. Needs approval: Grants a Snyk App access to the organization and can return its client secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.appInstalls.create({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: { type: 'app_install' },
+	relationships: {
+		app: {
+			data: { id: 'ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9', type: 'app' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `data` | `object` | Yes | — |
+| `relationships` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: app_install
+}
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  app: {
+    data: {
+      id: string,
+      type: app
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    client_id?: string | null,
+    client_secret?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    first?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    last?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    next?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    prev?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    related?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    self?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null
+  } | null,
+  relationships?: {
+    app?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`appInstalls.delete`
+
+Revoke app authorization for a Snyk organization with install ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.appInstalls.delete({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', install_id: '3ab884f1-8415-5a1b-b076-5ce79b7543ec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `install_id` | `string` | Yes | Install ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`appInstalls.list`
+
+Get a list of Snyk Apps installed for an Organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.appInstalls.list({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `app[]` | No | Expand relationships. |
+| `org_id` | `string` | Yes | Organization ID |
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    client_id?: string | null,
+    installed_at?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    first?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    last?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    next?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    prev?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    related?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    self?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null
+  } | null,
+  relationships?: {
+    app?: {
+      data?: {
+        attributes?: {
+          client_id?: string | null,
+          context?: string | null,
+          name?: string | null,
+          scopes?: string[] | null
+        } | null,
+        id?: string | null,
+        links?: {
+          first?: string | {
+            href?: string | null,
+            meta?: {
+            } | null
+          } | null,
+          last?: string | {
+            href?: string | null,
+            meta?: {
+            } | null
+          } | null,
+          next?: string | {
+            href?: string | null,
+            meta?: {
+            } | null
+          } | null,
+          prev?: string | {
+            href?: string | null,
+            meta?: {
+            } | null
+          } | null,
+          related?: string | {
+            href?: string | null,
+            meta?: {
+            } | null
+          } | null,
+          self?: string | {
+            href?: string | null,
+            meta?: {
+            } | null
+          } | null
+        } | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## manageSecret
+
+`appInstalls.manageSecret`
+
+Manage client secret for non-interactive Snyk App installations. Needs approval: Creates, replaces or deletes the installation's client secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.appInstalls.manageSecret({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	install_id: '3ab884f1-8415-5a1b-b076-5ce79b7543ec',
+	data: {
+		attributes: { mode: 'replace' },
+		type: 'app',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `install_id` | `string` | Yes | Install ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    mode: replace | create | delete,
+    secret?: string
+  },
+  type: app
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    client_id?: string | null,
+    client_secret?: string | null,
+    installed_at?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    first?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    last?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    next?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    prev?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    related?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    self?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null
+  } | null,
+  relationships?: {
+    app?: {
+      data?: {
+        attributes?: {
+          client_id?: string | null,
+          context?: string | null,
+          name?: string | null,
+          scopes?: string[] | null
+        } | null,
+        id?: string | null,
+        links?: {
+          first?: string | {
+            href?: string | null,
+            meta?: {
+            } | null
+          } | null,
+          last?: string | {
+            href?: string | null,
+            meta?: {
+            } | null
+          } | null,
+          next?: string | {
+            href?: string | null,
+            meta?: {
+            } | null
+          } | null,
+          prev?: string | {
+            href?: string | null,
+            meta?: {
+            } | null
+          } | null,
+          related?: string | {
+            href?: string | null,
+            meta?: {
+            } | null
+          } | null,
+          self?: string | {
+            href?: string | null,
+            meta?: {
+            } | null
+          } | null
+        } | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

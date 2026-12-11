@@ -1,0 +1,1053 @@
+---
+title: "TikTok Ads API: Audiences"
+sidebarTitle: "Audiences"
+description: "TikTok Ads API reference for Audiences: 17 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyCustomAudience
+
+`audiences.applyCustomAudience`
+
+Use this endpoint to apply audience to or disconnect audience from multiple ad groups. Permission scope: Audience Management &gt; Create and Update Custom Audiences.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.audiences.applyCustomAudience({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelCustomAudienceShare
+
+`audiences.cancelCustomAudienceShare`
+
+Use this endpoint to stop the sharing of an audience with advertisers. Permission scope: Audience Management &gt; Share Custom Audiences.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.audiences.cancelCustomAudienceShare({ custom_audience_id: '2f3c1753-f64e-5dee-b45a-cc7a14441e75', shared_advertiser_id: '83084a86-3a5a-53ad-aa81-0f5cd85dc257', advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_audience_id` | `string` | Yes | Custom audiences that you want to stop sharing. |
+| `shared_advertiser_id` | `string` | Yes | Advertisers that you want to stop sharing audiences with. |
+| `advertiser_id` | `string` | Yes | Operator advertiser ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomAudience
+
+`audiences.createCustomAudience`
+
+Use this endpoint to create an audience by file. You must first upload the data file and obtain a globally unique `file_path`. The obtained `file_path` is used to create a corresponding audience. Refer to Guidelines for identifier normalization to learn about how to normalize your identifiers. Permission scope: Audience Management &gt; Create and Update Custom Audiences.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.audiences.createCustomAudience({
+	advertiser_id: '7012345678901234567',
+	custom_audience_name: 'test_new',
+	file_paths: ['Trail gear spring push'],
+	calculate_type: 'SHA256',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `custom_audience_name` | `string` | Yes | Audience name. Maximum of 128 characters. |
+| `audience_sub_type` | `string` | No | Audience sub type, indicating the type of ads that the audience can be used. Enum values: `NORMAL` Normal audience. It can be used in non-R&F ads. `REACH_FREQUENCY`: Audience for Reach & Frequency. It can only be used in R&F ads. Default: `NORMAL`. |
+| `file_paths` | `string[]` | Yes | List of file paths. The recommended size is to ensure a stable request. You can use /dmp/custom_audience/update/ to append more data files to the audience. You get the `file_path` in response after you upload your file calling Upload audience files endpoint. |
+| `calculate_type` | `string` | Yes | Encryption type. `calculate_type` should be the same as all the files in the `file_path`, or you will not get a audience id or get an invalid audience id. For enum values, see Enumeration - Encryption Type. |
+| `retention_in_days` | `number` | No | Number of days to retain the audience. Value range: [1, 365]. Note : - If this field is passed, the expiration date will be the specified number of retention days from the date when the audience was created. Any operations to the audience CANNOT reset the expiration date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  custom_audience_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomAudienceLookalike
+
+`audiences.createCustomAudienceLookalike`
+
+Use this endpoint to create a lookalike audience. You need to provide an existing audience under your advertiser account. Note: - Newly created audiences require at most 48 hours to be analyzed and processed before they become active. - Use /dmp/custom_audience/get/ to check the current status of an audience. Permission scope: Audience Management &gt; Create and Update Custom Audiences.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.audiences.createCustomAudienceLookalike({
+	advertiser_id: '7012345678901234567',
+	custom_audience_name: 'Spring site visitors',
+	lookalike_spec: {
+		source_audience_id: '3997c24a-a4fd-5a28-bfec-8e475b23378d',
+		include_source: true,
+		mobile_os: 'ALL',
+		placements: ['TikTok'],
+		location_ids: ['6252001'],
+		audience_size: 'NARROW',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `custom_audience_name` | `string` | Yes | Audience name. Maximum of 128 characters. |
+| `audience_sub_type` | `string` | No | Audience sub type, indicating the type of ads that the audience can be used. Enum values: `NORMAL` Normal audience. It can be used in non-R&F ads. `REACH_FREQUENCY`: Audience for Reach & Frequency. It can only be used in R&F ads. Default: `NORMAL`. |
+| `lookalike_spec` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lookalike_spec full type">
+
+```text
+{
+  source_audience_id: string,
+  include_source: boolean,
+  mobile_os: string,
+  placements: string[],
+  location_ids: string[],
+  audience_size: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  custom_audience_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomAudienceRule
+
+`audiences.createCustomAudienceRule`
+
+Use this endpoint to create an audience by rules. To create an audience, you need to specify a set of inclusion rules and optionally a set of exclusion rules. Note: - Newly created audiences require at most 48 hours to be analyzed and processed before they become active. - Use /dmp/custom_audience/get/ to check the current status of an audience. Permission scope: Audience Management &gt; Create and Update Custom Audiences.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.audiences.createCustomAudienceRule({
+	advertiser_id: '7012345678901234567',
+	custom_audience_name: 'Spring site visitors',
+	audience_type: 'ENGAGEMENT',
+	rule_spec: {
+		inclusion_rule_set: {
+			operator: 'OR',
+			rules: [{
+				retention_days: 1,
+				filter_set: {
+					operator: 'OR',
+					filters: [{ operator: 'OR', value: 'organic cotton' }],
+				},
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `custom_audience_name` | `string` | Yes | Audience name. Length limit: 128 characters. |
+| `audience_type` | `string` | Yes | Audience type. Enum values: - `ENGAGEMENT`: Engagement Audience (with asset type as ad groups). - `ENGAGEMENT_ORGANIC_VIDEO`: Organic Engagement Audience (with asset type as public video). - `ENGAGEMENT_LIVE_VIDEO`: Live Engagement Audience (with asset type as live video). |
+| `audience_sub_type` | `string` | No | Audience sub type, indicating the type of ads that the audience can be used. Enum values: - `NORMAL`: Audience for non-Reach & Frequency ads. - `REACH_FREQUENCY`: Audience for Reach & Frequency ads. It can only be used in Reach & Frequency ads. Default value: `NORMAL`. |
+| `retention_in_days` | `number` | No | Number of days to retain the audience. Value range: 1-365. Note : - If this field is passed, the expiration date will be the specified number of retention days from the date when the audience was created. Any operations to the audience CANNOT reset the expiration date. |
+| `is_auto_refresh` | `boolean` | No | Whether to turn on the audience auto-refresh function. Supported values: `true`, `false`. Default value: `true`. If you enable this feature, your audience will automatically refresh to include the latest user data according to the lookback window you set. |
+| `identity_id` | `string` | No | Required when `audience_type` is `ENGAGEMENT_LIVE_VIDEO` or `ENGAGEMENT_ORGANIC_VIDEO`. Identity ID. |
+| `identity_type` | `string` | No | Required when `audience_type` is `ENGAGEMENT_LIVE_VIDEO` or `ENGAGEMENT_ORGANIC_VIDEO`. Identity type. Enum values: `TT_USER`, `BC_AUTH_TT` |
+| `identity_authorized_bc_id` | `string` | No | Required when `identity_type` is `BC_AUTH_TT`. ID of the Business Center that a TikTok Account User in Business Center identity is associated with. |
+| `rule_spec` | `object` | Yes | Rule of the audience. |
+
+<AccordionGroup>
+<Accordion title="rule_spec full type">
+
+```text
+{
+  inclusion_rule_set: {
+    operator: string,
+    rules: {
+      event_source_ids?: string[],
+      retention_days: number,
+      filter_set: {
+        operator: string,
+        filters: {
+          operator: string,
+          value: string,
+          parameter_filters?: {
+            operator?: string,
+            values?: string[]
+          }[]
+        }[]
+      }
+    }[]
+  },
+  exclusion_rule_set?: {
+    operator?: string,
+    rules?: {
+      event_source_ids?: string[],
+      retention_days?: number,
+      filter_set?: {
+        operator?: string,
+        filters?: {
+          operator?: string,
+          value?: string,
+          parameter_filters?: {
+            operator?: string,
+            values?: string[]
+          }[]
+        }[]
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  custom_audience_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSavedAudience
+
+`audiences.createSavedAudience`
+
+Use this endpoint to create a Saved Audience. An advertiser account can have up to 400 Saved Audiences. Permission scope: Audience Management &gt; Create and Update Custom Audiences.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.audiences.createSavedAudience({
+	advertiser_id: '7012345678901234567',
+	saved_audience_name: 'Spring hikers US',
+	location_ids: ['6252001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `saved_audience_name` | `string` | Yes | Saved Audience name. Character limit is 512 and cannot contain emoji. |
+| `location_ids` | `string[]` | Yes | IDs of the locations that you want to target. To get the available locations and corresponding IDs, use the /tool/region/ or /tool/targeting/search/ endpoint. Note : - Overlapping targeted locations are not supported. For instance, you cannot target the U.S. |
+| `gender` | `string` | No | Gender that you want to target. Enum values: `GENDER_FEMALE`,`GENDER_MALE`,`GENDER_UNLIMITED` |
+| `age_groups` | `string[]` | No | Age groups you want to target. For enum values, see Enumeration - Targeting Age Group. |
+| `languages` | `string[]` | No | Codes of the languages that you want to target. You can get language codes via /tool/language/, and if you don't want to limit the languages you target, assign an empty value to this field or do not pass in this field. |
+| `audience_ids` | `string[]` | No | List of audience IDs. You can get audience IDs via the /dmp/custom_audience/list/ endpoint. |
+| `excluded_audience_ids` | `string[]` | No | List of audience IDs to be excluded. You can get audience IDs via the /dmp/custom_audience/list/ endpoint. |
+| `interest_category_ids` | `string[]` | No | Interest classification. You can use /tool/target_recommend_tags/ to get a list of recommended interest categories based on your targeting regions and your industries, or use /tool/interest_category/ endpoint to get the complete list of interest categories. |
+| `interest_keyword_ids` | `string[]` | No | IDs of interest keywords that you want to use to target audience. You can use /tool/interest_keyword/recommend/ to get recommended interest keywords. |
+| `actions` | `object[]` | No | A list of action category objects. |
+| `operating_systems` | `string[]` | No | Device operating systems that you want to target. Enum values: `ANDROID`, `IOS`. Only one value is allowed. |
+| `min_android_version` | `string` | No | Minimum device Android version. For enum values, see Enumeration - Minimum Android Version. |
+| `min_ios_version` | `string` | No | Minimum iOS version. For enum values, see Enumeration - Minimum iOS Version. |
+| `device_model_ids` | `string[]` | No | IDs of the device models that you want to target. Use /tool/device_model/ to get the complete list of device model IDs and their statuses, and only active devices (`is_active` = `true` in the response of /tool/device_model/) can be used to create ads. |
+| `network_types` | `string[]` | No | Device connection types that you want to target. Default: `unlimited`. For enum values, see Enumeration - Connection Type. |
+| `carrier_ids` | `string[]` | No | Carriers that you want to target. Use /tool/carrier/ endpoint to get a list of carriers. A carrier is valid only when the `in_use` field for the carrier is `true`. The carriers must be consistent with the location(s) that you want to target. |
+| `device_price_ranges` | `number[]` | No | Targeting device price range. 10000 means 1000+. The numbers must be in multiples of 50. Important : The upper limit you set will be added by 50 and the resulting new number will be used as the actual upper limit for device targeting. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  action_category_ids?: string[],
+  action_scene?: string,
+  action_period?: number,
+  video_user_actions?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  saved_audience_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCustomAudience
+
+`audiences.deleteCustomAudience`
+
+Use this endpoint to delete audiences. ## Comparing v1.2 and v1.3 The following table outlines the differences between v1.2 and v1.3 endpoints. Permission scope: Audience Management &gt; Create and Update Custom Audiences.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.audiences.deleteCustomAudience({
+	advertiser_id: '7012345678901234567',
+	custom_audience_ids: ['123456789'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `custom_audience_ids` | `string[]` | Yes | A list of Audience IDs. Length range is `[1, 100]`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSavedAudience
+
+`audiences.deleteSavedAudience`
+
+Use this endpoint to delete Saved Audiences. Note: If you have already applied a Saved Audience to an ad group, then you can only delete the Saved Audience when the ad group has been deleted. Permission scope: Audience Management &gt; Create and Update Custom Audiences.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.audiences.deleteSavedAudience({
+	advertiser_id: '7012345678901234567',
+	saved_audience_ids: ['7012345678901230000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `saved_audience_ids` | `string[]` | Yes | IDs of Saved Audiences that you want to delete. Max size = 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomAudience
+
+`audiences.getCustomAudience`
+
+Use this endpoint to obtain the details of specified audiences, such as current status and modification record. Details for both owned and shared audiences will be returned. You can use `is_creator` to check whether this advertiser is the owner of this audience. Note: A maximum of 100 audiences can be queried per request. Permission scope: Audience Management &gt; Read Custom Audiences.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.audiences.getCustomAudience({
+	advertiser_id: '7012345678901234567',
+	custom_audience_ids: ['123456789'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `custom_audience_ids` | `string[]` | Yes | A list of Audience IDs. Length range is ` [1, 100] `. |
+| `history_size` | `number` | No | The size of the history data which the user requests. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      audience_details?: {
+        audience_id?: any | null,
+        msg?: any | null,
+        audience_sub_type?: any | null,
+        error_msg?: any | null,
+        is_valid?: any | null,
+        is_expiring?: any | null,
+        expired_time?: any | null,
+        name?: any | null,
+        rule?: any | null,
+        is_auto_refresh?: any | null,
+        owner_id?: any | null,
+        type?: any | null,
+        cover_num?: any | null,
+        calculate_type?: any | null,
+        lookalike_spec?: (
+          {
+            source_audience_id?: any | null,
+            include_source?: any | null,
+            mobile_os?: any | null,
+            placements?: any | null,
+            location_ids?: any[] | null | null,
+            audience_size?: any | null
+          } | null
+        )[] | null | null
+      } | null | null,
+      audience_history?: (
+        {
+          action?: any | null,
+          action_detail?: any | null,
+          editor?: any | null,
+          msg?: any | null,
+          opt_time?: any | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomAudienceApplyLog
+
+`audiences.getCustomAudienceApplyLog`
+
+Use this endpoint to get the latest application log of custom audiences. Note that this endpoint will only get the log of apply operation (`action_mode` = `Apply`). Permission scope: Audience Management &gt; Create and Update Custom Audiences.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.audiences.getCustomAudienceApplyLog({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomAudienceShareLog
+
+`audiences.getCustomAudienceShareLog`
+
+Use this endpoint to get the sharing log of an audience. The information in the log includes the advertiser IDs and names that the audience has been shared with. Permission scope: Audience Management &gt; Share Custom Audiences.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.audiences.getCustomAudienceShareLog({ custom_audience_id: '2f3c1753-f64e-5dee-b45a-cc7a14441e75', advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_audience_id` | `string` | Yes | Custom audiences that you want to get sharing log for. |
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      shared_advertiser_id?: any | null,
+      shared_advertiser_name?: any | null,
+      custom_audience_id?: any | null,
+      status?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomAudience
+
+`audiences.listCustomAudience`
+
+Use this endpoint to get all audiences. The returned list is paginated with a maximum paging size of 100. For each audience, information like ID, name, type, creation time, expiration time will be returned in the response. This endpoint returns both owned and shared audiences. Permission scope: Audience Management &gt; Read Custom Audiences.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.audiences.listCustomAudience({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `custom_audience_ids` | `string[]` | No | A list of Audience IDs. Length range is [1, 100]. |
+| `page` | `number` | No | Current page number. Default value: `1`. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Defaults is `10`. Value range: 1-100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      audience_id?: any | null,
+      cover_num?: any | null,
+      create_time?: any | null,
+      is_valid?: any | null,
+      is_expiring?: any | null,
+      expired_time?: any | null,
+      name?: any | null,
+      audience_type?: any | null,
+      calculate_type?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSavedAudience
+
+`audiences.listSavedAudience`
+
+Use this endpoint to get the details of Saved Audiences associated with an ad account. Permission scope: Audience Management &gt; Read Custom Audiences.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.audiences.listSavedAudience({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `saved_audience_ids` | `string[]` | No | IDs of Saved Audiences. Max size: 100. To create Saved Audiences and obtain the Saved Audience IDs, use /dmp/saved_audience/create/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  saved_audiences?: (
+    {
+      saved_audience_id?: any | null,
+      saved_audience_name?: any | null,
+      location_ids?: any[] | null | null,
+      gender?: any | null,
+      age_groups?: any[] | null | null,
+      languages?: any[] | null | null,
+      audience_ids?: any[] | null | null,
+      excluded_audience_ids?: any[] | null | null,
+      interest_category_ids?: any[] | null | null,
+      interest_keyword_ids?: any[] | null | null,
+      actions?: (
+        {
+          action_category_ids?: any[] | null | null,
+          action_scene?: any | null,
+          action_period?: any | null,
+          video_user_actions?: any[] | null | null
+        } | null
+      )[] | null | null,
+      operating_systems?: any[] | null | null,
+      min_android_version?: any | null,
+      min_ios_version?: any | null,
+      device_model_ids?: any[] | null | null,
+      network_types?: any[] | null | null,
+      carrier_ids?: any[] | null | null,
+      device_price_ranges?: any[] | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shareCustomAudience
+
+`audiences.shareCustomAudience`
+
+Use this endpoint to start sharing audiences. Ad account owners, or users in Admin or Operator roles can share a Custom Audience (only created from Customer file, Segment, Engagement, App Activity or Website Traffic) or a Lookalike Audience with specified ad accounts within the same Business Center. Permission scope: Audience Management &gt; Share Custom Audiences.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.audiences.shareCustomAudience({
+	custom_audience_ids: ['123456789'],
+	shared_advertiser_ids: ['7012345678901234568'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_audience_ids` | `string[]` | Yes | Custom audiences that you want to share. Size: 1-10. |
+| `shared_advertiser_ids` | `string[]` | Yes | Advertisers that you want to share audiences with. They must be in the same Business Center as you. Size: 1-10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomAudience
+
+`audiences.updateCustomAudience`
+
+Use this endpoint to update the details of an audience, like audience name and audience file. The TikTok API for Business supports three types of audience modifications for customer file audience: 1. `REPLACE` (Replace)：Replace previous (all) data files. 2. `APPEND` (New): Add new data files. 3. `REMOVE` (Remove): Remove specified data files. Permission scope: Audience Management &gt; Create and Update Custom Audiences.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.audiences.updateCustomAudience({ advertiser_id: '7012345678901234567', custom_audience_id: '2f3c1753-f64e-5dee-b45a-cc7a14441e75' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `custom_audience_id` | `string` | Yes | Custom audience ID. |
+| `custom_audience_name` | `string` | No | New name for the audience. Length limit: 128 characters. You must pass in either this field or `file_paths`. |
+| `audience_sub_type` | `string` | No | Audience sub type, indicating the type of ads that the audience can be used for. The allowed enum value: `REACH_FREQUENCY`(To enable the audience to be used in Reach & Frequency campaigns). |
+| `file_paths` | `string[]` | No | The files you upload to update the Customer File audience. You must pass in either this field or `custom_audience_name`. The recommended size is per request to ensure stability. Once you pass in this field, you can specify the modification type (`APPEND`, `REMOVE` or `REPLACE`) via `action`. |
+| `action` | `string` | No | Modification type. This field is valid when `file_paths` is passed. Enum values: - `APPEND`: Upload files to expand the Customer File audience. Only data not included in the original file will be added. - `REMOVE`: Upload files to remove the Customer File audience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomAudienceLookalike
+
+`audiences.updateCustomAudienceLookalike`
+
+Use this endpoint to manually refresh a Lookalike Audience. Permission scope: Audience Management &gt; Create and Update Custom Audiences.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.audiences.updateCustomAudienceLookalike({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadCustomAudienceFile
+
+`audiences.uploadCustomAudienceFile`
+
+Use this endpoint to upload a data file. After the data file has been uploaded, a unique file path is provided to you. This file path can be used to create or update an audience. Refer to Guidelines for identifier normalization to learn about how to normalize your identifiers. Permission scope: Audience Management &gt; Create and Update Custom Audiences.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.audiences.uploadCustomAudienceFile({
+	advertiser_id: '7012345678901234567',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	file_signature: '9e107d9d372bb6826bd81d3542a419d6',
+	calculate_type: 'SHA256',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `file` | `string \| object \| custom` | Yes | Data files. Only supports CSV and TXT files. The file suffixes should exactly be `.csv` or `.txt`. |
+| `file_signature` | `string` | Yes | The file's MD5, which is used for server-side verification. |
+| `calculate_type` | `string` | Yes | Encryption type. The value for this field must be consistent with the actual file data. Otherwise, your upload will fail or you will not be able to create a valid audience. For enum values, see Enumeration - Encryption Type. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file_path?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

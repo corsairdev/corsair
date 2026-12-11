@@ -1,0 +1,101 @@
+---
+title: "Dify API: Audio"
+sidebarTitle: "Audio"
+description: "Dify API reference for Audio: 2 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## synthesize
+
+`audio.synthesize`
+
+Converts text to speech audio. Pass `text` to synthesize arbitrary text, or `message_id` to voice an existing message's answer. Available for Chatflow, Workflow, Agent, Chatbot, Legacy Agent, Text Generator apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.audio.synthesize({ text: 'Your order shipped this morning and should arrive on Thursday.', user: 'customer-10482' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | No | ID of the message whose answer to voice. Takes priority over `text` when both are provided. Get message IDs from [List Conversation Messages](https://docs.dify.ai/en/api-reference/conversations/list-conversation-messages). |
+| `streaming` | `boolean` | No | Accepted for backward compatibility but has no effect. Whether the audio is streamed is determined by the configured TTS provider's output, not by this field. |
+| `text` | `string` | No | Text to synthesize into speech. |
+| `user` | `string` | No | End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+| `voice` | `string` | No | Voice to use for text-to-speech. Available voices depend on the TTS provider configured for this app. Use the `voice` value from [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters) → `text_to_speech.voice` for the default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## transcribe
+
+`audio.transcribe`
+
+Transcribes an uploaded audio file to text using the workspace's default speech-to-text model. Available for Chatflow, Workflow, Agent, Chatbot, Legacy Agent, Text Generator apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.audio.transcribe({
+	file: { base64: 'UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=', filename: 'voice-note.wav', contentType: 'audio/wav' },
+	user: 'customer-10482',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | Audio file to transcribe. Accepted MIME types: `audio/mp3`, `audio/m4a` (also accepted as `audio/x-m4a`), `audio/wav`, `audio/amr`, `audio/mpga`. Other types, including the common `audio/mpeg`, are rejected with `unsupported_audio_type`. Maximum size `30 MB`. |
+| `user` | `string` | No | End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | Output text from speech recognition. |
+
+
+
+---
+

@@ -1,0 +1,219 @@
+---
+title: "Hex API: Guides"
+sidebarTitle: "Guides"
+description: "Hex API reference for Guides: 4 `hex.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hex API reference](/plugins/hex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteDraft
+
+`guides.deleteDraft`
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hex.api.guides.deleteDraft({ orgGuideFileId: '00000000-0000-4000-8000-000000000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgGuideFileId` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## listDrafts
+
+`guides.listDrafts`
+
+List draft guides
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.guides.listDrafts({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `string \| null` | No | — |
+| `before` | `string \| null` | No | — |
+| `externalSource` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id: string,
+  filePath: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  before: string | null,
+  after: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`guides.publish`
+
+Publish all currently drafted guides.
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.guides.publish({ publishAllDraftGuides: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgGuideFileIds` | `string[]` | No | — |
+| `publishAllDraftGuides` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+| `publishedGuides` | `object[]` | Yes | — |
+| `traceId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="publishedGuides full type">
+
+```text
+{
+  id: string,
+  filePath: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertDraft
+
+`guides.upsertDraft`
+
+Update or create guide drafts by filePath.
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.guides.upsertDraft({
+	files: [{ filePath: 'metrics/revenue.md', contents: '# Revenue Metrics Guide' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forceWrite` | `boolean` | No | — |
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  externalSource?: {
+    id?: string,
+    source: unknown
+  } | (
+    {
+      repo: string,
+      owner: string,
+      base?: string,
+      source: github
+    }& {
+      branch: string,
+      commitHash: string
+    }
+  )& {
+    path: string
+  },
+  contents: string,
+  filePath: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+| `warnings` | `object[]` | Yes | — |
+| `traceId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id: string,
+  filePath: string
+}[]
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message: string,
+  filePath: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

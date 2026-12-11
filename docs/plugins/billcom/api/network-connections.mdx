@@ -1,0 +1,288 @@
+---
+title: "BILL API: Network Connections"
+sidebarTitle: "Network Connections"
+description: "BILL API reference for Network Connections: 8 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`networkConnections.accept`
+
+Accept a connection request sent by a vendor or customer. The organization receiving the connection request must have auto-connections disabled. If auto-connections are not disabled, BILL automatically connects the organizations in the BILL Network. When the invitation is accepted, BILL connects the two organizations in the BILL Network. BILL guide "BILL Network": https://developer.bill.com/docs/bill-network.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.networkConnections.accept({ networkId: '0194683672', type: 'VENDOR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string` | Yes | Payment Network ID (PNI) of the customer or vendor that sent the invitation. BILL uses the PNI to send and receive electronic payments. |
+| `type` | `VENDOR \| CUSTOMER` | Yes | Type of organization that sent the invitation. * Select `VENDOR` to accept a connection request from a vendor * Select `CUSTOMER` to accept a connection request from a customer |
+| `id` | `string \| null` | No | BILL-generated ID of the existing vendor or customer record in your organization that you want to connect with. The value begins with `009` (vendor) or `0cu` (customer). When you set this field, you cannot set `name` in your request. |
+| `name` | `string \| null` | No | Name of the new vendor or customer record that you want to add in your organization. BILL creates a new record with this name. When you set this field, you cannot set `id` in your request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCustomer
+
+`networkConnections.deleteCustomer`
+
+Delete an existing Network connection with a customer organization. Delete customer connection follows a set of rules. * **No scheduled payments**: There should be no scheduled payments. All scheduled payments must be canceled before you can disconnect. * **No in-process payments**: There should be no in-progress payments. All in-progress payments must clear before you can disconnect. You can use this endpoint to cancel a pending connection request sent to a customer that has auto-connections disabled. You can send a new connection request after an existing connection or connection request is canceled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.networkConnections.deleteCustomer({ customerId: '0cu01AFKYWQCKHRT0b55' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | BILL-generated ID of the customer record in your organization. The value begins with `0cu`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteVendor
+
+`networkConnections.deleteVendor`
+
+Delete an existing Network connection with a vendor organization. Delete vendor connection follows a set of rules. * **No scheduled payments**: There should be no scheduled payments. All scheduled payments must be canceled before you can disconnect. * **No in-process payments**: There should be no in-progress payments. All in-progress payments must clear before you can disconnect. You can use this endpoint to cancel a pending connection request sent to a vendor that has auto-connections disabled. You can send a new connection request after an existing connection or connection request is canceled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.networkConnections.deleteVendor({ vendorId: '00901ZTKAMYJXLRP3gd4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor record in your organization. The value begins with `009`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## getCustomer
+
+`networkConnections.getCustomer`
+
+Get the status of an existing connection request sent with `POST /v3/network/invitation/customer/{customerId}`. When you send a connection request to a customer organization that has auto-connections enabled, BILL automatically connects you with the organization. If the organization has auto-connections disabled, the connection request status changes when the customer accepts the request. **Note**: If the customer does not respond to the connection request for 60 days, the request expires. BILL guide "BILL Network": https://developer.bill.com/docs/bill-network.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.networkConnections.getCustomer({ customerId: '0cu01AFKYWQCKHRT0b55' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | BILL-generated ID of the customer record in your organization. The value begins with `0cu`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the customer or vendor record in your organization |
+| `status` | `string \| null` | No | Network invitation status. |
+| `networkId` | `string \| null` | No | Payment Network ID (PNI). BILL uses the PNI to send and receive electronic payments. |
+
+
+
+---
+
+## getVendor
+
+`networkConnections.getVendor`
+
+Get the status of an existing connection request sent with `POST /v3/network/invitation/vendor/{vendorId}`. When you send a connection request to a vendor organization that has auto-connections enabled, BILL automatically connects you with the organization. If the organization has auto-connections disabled, the connection request status changes when the vendor accepts the request. **Note**: If the vendor does not respond to the connection request for 60 days, the request expires. BILL guide "BILL Network": https://developer.bill.com/docs/bill-network.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.networkConnections.getVendor({ vendorId: '00901ZTKAMYJXLRP3gd4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor record in your organization. The value begins with `009`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the customer or vendor record in your organization |
+| `status` | `string \| null` | No | Network invitation status. |
+| `networkId` | `string \| null` | No | Payment Network ID (PNI). BILL uses the PNI to send and receive electronic payments. |
+
+
+
+---
+
+## inviteCustomer
+
+`networkConnections.inviteCustomer`
+
+Send a connection request to a customer organization in the BILL Network. BILL automatically connects the customer organization with the customer record in your BILL organization. If the customer organization has auto-connections disabled, BILL sends an invitation email to the customer email address. When the customer accepts the invitation, BILL connects the customer organization with the customer record in your BILL organization. If the customer does not respond, you can delete the connection request (with `DELETE /v3/network/invitation/customer/{customerId}`) before sending a new connection request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.networkConnections.inviteCustomer({ customerId: '0cu01AFKYWQCKHRT0b55', networkId: '0194683672', networkType: 'BILL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | BILL-generated ID of the customer record in your organization. The value begins with `0cu`. |
+| `networkId` | `string` | Yes | Payment Network ID (PNI) of the organization you want to connect with. For a verified national vendor, the value begins with `0rv`. BILL uses the PNI to send and receive electronic payments. You can retrieve `networkId` from your `GET /v3/network` search result. |
+| `networkType` | `BILL \| RPPS` | Yes | Network type. * Select `BILL` for BILL Network * Select `RPPS` for verified national vendor network |
+| `rppsInformation` | `object \| null` | No | Additional information required if `networkType` is `RPPS` |
+
+<AccordionGroup>
+<Accordion title="rppsInformation full type">
+
+```text
+{
+  accountNumber: string,
+  addressId?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## inviteVendor
+
+`networkConnections.inviteVendor`
+
+Send a connection request to a vendor organization in the BILL Network. BILL automatically connects the vendor organization with the vendor record in your BILL organization. If the vendor organization has auto-connections disabled, BILL sends an invitation email to the vendor email address. When the vendor accepts the invitation, BILL connects the vendor organization with the vendor record in your BILL organization. If the vendor does not respond, you can delete the connection request (with `DELETE /v3/network/invitation/vendor/{vendorId}`) before sending a new connection request. **Note**: If the vendor does not respond to the connection request for 60 days, the request expires.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.networkConnections.inviteVendor({ vendorId: '00901ZTKAMYJXLRP3gd4', networkId: '0194683672', networkType: 'BILL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor record in your organization. The value begins with `009`. |
+| `networkId` | `string` | Yes | Payment Network ID (PNI) of the organization you want to connect with. For a verified national vendor, the value begins with `0rv`. BILL uses the PNI to send and receive electronic payments. You can retrieve `networkId` from your `GET /v3/network` search result. |
+| `networkType` | `BILL \| RPPS` | Yes | Network type. * Select `BILL` for BILL Network * Select `RPPS` for verified national vendor network |
+| `rppsInformation` | `object \| null` | No | Additional information required if `networkType` is `RPPS` |
+
+<AccordionGroup>
+<Accordion title="rppsInformation full type">
+
+```text
+{
+  accountNumber: string,
+  addressId?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## inviteVendorByEmail
+
+`networkConnections.inviteVendorByEmail`
+
+Send a connection request to a vendor not in the BILL Network. BILL sends an invitation email to the provided vendor email address. When the vendor accepts the invitation and sets up a BILL account, BILL connects the vendor organization with the vendor record in your BILL organization. **Note**: * The vendor organization must exist before BILL can send an invitation email. * If the vendor does not respond to a connection request for 60 days, the request expires. BILL guide "BILL Network": https://developer.bill.com/docs/bill-network.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.networkConnections.inviteVendorByEmail({ vendorId: '00901ZTKAMYJXLRP3gd4', email: 'info@happymusicsupplies.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor record in your organization. The value begins with `009`. |
+| `email` | `string` | Yes | Vendor email address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+

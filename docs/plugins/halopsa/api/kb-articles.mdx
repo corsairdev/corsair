@@ -1,0 +1,1381 @@
+---
+title: "HaloPSA API: Kb Articles"
+sidebarTitle: "Kb Articles"
+description: "HaloPSA API reference for Kb Articles: 4 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`kbArticles.createOrUpdate`
+
+Create a new Article in Halo or update an existing one. To create an Article, send a POST request without an id in the request body. To update an existing Article, include its id. The request body is always an array, even for a single Article. Note: When creating an Article, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. Every array sent on an update replaces the whole list. Returns the created or updated Article as a single object, in the same format as GET /api/KBArticle/&#123;id&#125;. - An update response matches GET with includedetails=true - A create response returns IDs only for linked records, without names such as client_name or toplevel_name, and returns customfields only for the fields sent. Pass the array as `records`. It can publish the article to end users in the portal (kbentryclientaccess, kbentrytoplevelaccess, showforallroles, userroles) and make a share link (generatetoken).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.halopsa.api.kbArticles.createOrUpdate({
+	records: [{ name: 'How to connect to the VPN', description: 'Open the VPN client and sign in with your work account.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number,
+  name?: string | null,
+  description?: string | null,
+  view_count?: number | null,
+  useful_count?: number | null,
+  notuseful_count?: number | null,
+  date_created?: string | null,
+  date_edited?: string | null,
+  tag_string?: string | null,
+  inactive?: boolean | null,
+  type?: number | null,
+  next_review_date?: string | null,
+  customfields?: {
+  }[] | null,
+  systemfields?: {
+  }[] | null,
+  limit_start_date?: string | null,
+  limit_end_date?: string | null,
+  editor_type?: number | null,
+  kb_tags?: string | null,
+  agent_view_count?: number | null,
+  confluence_url?: string | null,
+  search_score?: number | null,
+  resolution_list?: string | null,
+  link?: string | null,
+  geo_restrictions?: {
+  }[] | null,
+  resolution?: string | null,
+  creator_id?: number | null,
+  creator_name?: string | null,
+  editor_id?: number | null,
+  editor_name?: string | null,
+  xrefkbentry?: number | null,
+  xreftype?: number | null,
+  xrefdoc?: number | null,
+  ticket_id?: number | null,
+  description_html?: string | null,
+  description_markdown?: string | null,
+  resolution_html?: string | null,
+  resolution_markdown?: string | null,
+  internalmemoagent?: string | null,
+  internalmemoagenthtml?: string | null,
+  internalmemomarkdown?: string | null,
+  tags?: {
+  }[] | null,
+  fields?: {
+  }[] | null,
+  teams?: {
+  }[] | null,
+  userroles?: {
+  }[] | null,
+  your_vote?: number | null,
+  showforall?: boolean | null,
+  attachments?: {
+  }[] | null,
+  _isimport?: boolean | null,
+  importfaqs?: string | null,
+  last_review_date?: string | null,
+  reviewed_by?: number | null,
+  reviewer_name?: string | null,
+  _reviewed?: boolean | null,
+  new_version_from_id?: number | null,
+  other_versions?: {
+  }[] | null,
+  servicenow_id?: string | null,
+  import_attachments?: {
+  }[] | null,
+  related_articles?: {
+  }[] | null,
+  your_comment?: string | null,
+  freshdesk_id?: string | null,
+  freshdesk_folder_name?: string | null,
+  freshdesk_category_name?: string | null,
+  translations?: {
+  }[] | null,
+  _print_generate?: boolean | null,
+  printhtml?: string | null,
+  pdf_attachment_id?: number | null,
+  pdftemplate_id?: number | null,
+  pdftemplate_name?: string | null,
+  kbentryclientaccess?: {
+  }[] | null,
+  kbentrytoplevelaccess?: {
+  }[] | null,
+  _warning?: string | null,
+  devices?: {
+  }[] | null,
+  faq_write?: boolean | null,
+  new_external_link?: {
+  },
+  _match_thirdparty_id?: string | null,
+  _match_additional_id?: string | null,
+  _match_integration_id?: number | null,
+  _match_integration_name?: string | null,
+  external_links?: {
+  }[] | null,
+  wordpress_tags?: Record<string, {
+    id?: number | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    post_count?: number | null,
+    parent?: number | null,
+    meta?: {
+      links?: {
+        counts?: string | null,
+        self?: string | null,
+        help?: string | null,
+        site?: string | null
+      },
+      next_page?: string | null,
+      wpcom?: boolean | null
+    }
+  }> | null,
+  wordpress_categories?: Record<string, {
+    id?: number | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    post_count?: number | null,
+    parent?: number | null,
+    meta?: {
+      links?: {
+        counts?: string | null,
+        self?: string | null,
+        help?: string | null,
+        site?: string | null
+      },
+      next_page?: string | null,
+      wpcom?: boolean | null
+    }
+  }> | null,
+  importtags?: string | null,
+  owners?: {
+  }[] | null,
+  search_index_sync_timestamp?: string | null,
+  search_index_sync_batches?: number | null,
+  kbpermalinks?: {
+  }[] | null,
+  negativeFeedbackTicket?: {
+  },
+  generatetoken?: boolean | null,
+  latestversion?: number | null,
+  creator_userid?: number | null,
+  permalink_type?: number | null,
+  custom_permalink?: string | null,
+  add_tags?: boolean | null,
+  add_faq_lists?: boolean | null,
+  style_profile_links?: {
+  }[] | null,
+  style_profile_rules?: {
+  }[] | null,
+  active_draft_id?: number | null,
+  _kbduplicate01_ok?: boolean | null,
+  ai_generated_summary?: string | null,
+  ai_summary?: string | null,
+  ai_created?: boolean | null,
+  ai_agent_id?: string | null,
+  _isclone?: boolean | null,
+  is_an_owner?: boolean | null,
+  doc_needs_processing?: boolean | null,
+  doc_processed?: boolean | null,
+  feedback_tickettype_anon?: boolean | null,
+  change_seq?: number | null,
+  last_change_agent?: number | null,
+  last_change_seq?: number | null,
+  ignore_change_seq?: boolean | null,
+  no_edit_allowed?: boolean | null,
+  access_control_level?: number | null,
+  meta?: string | null,
+  primary_faq_list?: number | null,
+  primary_faq_list_name?: string | null,
+  use?: string | null,
+  key?: number,
+  table?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 980 | 981 | 986 | 987 | 988 | 989 | 990 | 991 | 992 | 993 | 995 | 996 | 997 | 998 | 999 | 1001 | 1002 | 1003 | 1005 | 1006 | 1007 | 1008 | 1009 | 1010 | 1011 | 1012 | 1013 | 1014 | 1015 | 1016 | 1017 | 1018 | 1019 | 1020 | 1021 | 1022 | 1023 | 1024 | 1025 | 1026 | 1027 | 1029 | 1030 | 1031 | 1032 | 1033 | 1034 | 1035 | 1036 | 1037 | 1038 | 1039 | 1040 | 1041 | 1042 | -1,
+  ticket_template_id?: number | null,
+  faqdseq?: number | null,
+  faqliststr?: string | null,
+  faqlists?: {
+  }[] | null,
+  description_list?: string | null,
+  key_copy?: string | null,
+  all_version_view_count?: number | null,
+  search_count?: number | null,
+  showforallroles?: boolean | null,
+  is_draft?: boolean | null,
+  _importtypeid?: number | null,
+  _importthirdpartyid?: string | null,
+  _importtype?: string | null,
+  import_details_id?: number | null,
+  _isupdateimport?: boolean | null,
+  _match_integration_button_caption?: string | null,
+  _match_integration_button_url?: string | null,
+  _match_integration_button_icon?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `view_count` | `number \| null \| null` | No | — |
+| `useful_count` | `number \| null \| null` | No | — |
+| `notuseful_count` | `number \| null \| null` | No | — |
+| `date_created` | `string \| null \| null` | No | — |
+| `date_edited` | `string \| null \| null` | No | — |
+| `tag_string` | `string \| null \| null` | No | — |
+| `inactive` | `boolean \| null \| null` | No | — |
+| `type` | `number \| null \| null` | No | — |
+| `next_review_date` | `string \| null \| null` | No | — |
+| `customfields` | `object[] \| null` | No | — |
+| `systemfields` | `object[] \| null` | No | — |
+| `limit_start_date` | `string \| null \| null` | No | — |
+| `limit_end_date` | `string \| null \| null` | No | — |
+| `editor_type` | `number \| null \| null` | No | — |
+| `kb_tags` | `string \| null \| null` | No | — |
+| `agent_view_count` | `number \| null \| null` | No | — |
+| `confluence_url` | `string \| null \| null` | No | — |
+| `search_score` | `number \| null \| null` | No | — |
+| `resolution_list` | `string \| null \| null` | No | — |
+| `link` | `string \| null \| null` | No | — |
+| `geo_restrictions` | `object[] \| null` | No | — |
+| `resolution` | `string \| null \| null` | No | — |
+| `creator_id` | `number \| null \| null` | No | — |
+| `creator_name` | `string \| null \| null` | No | — |
+| `editor_id` | `number \| null \| null` | No | — |
+| `editor_name` | `string \| null \| null` | No | — |
+| `xrefkbentry` | `number \| null \| null` | No | — |
+| `xreftype` | `number \| null \| null` | No | — |
+| `xrefdoc` | `number \| null \| null` | No | — |
+| `ticket_id` | `number \| null \| null` | No | — |
+| `description_html` | `string \| null \| null` | No | — |
+| `description_markdown` | `string \| null \| null` | No | — |
+| `resolution_html` | `string \| null \| null` | No | — |
+| `resolution_markdown` | `string \| null \| null` | No | — |
+| `internalmemoagent` | `string \| null \| null` | No | — |
+| `internalmemoagenthtml` | `string \| null \| null` | No | — |
+| `internalmemomarkdown` | `string \| null \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `userroles` | `object[] \| null` | No | — |
+| `your_vote` | `number \| null \| null` | No | — |
+| `showforall` | `boolean \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `importfaqs` | `string \| null \| null` | No | — |
+| `last_review_date` | `string \| null \| null` | No | — |
+| `reviewed_by` | `number \| null \| null` | No | — |
+| `reviewer_name` | `string \| null \| null` | No | — |
+| `_reviewed` | `boolean \| null \| null` | No | — |
+| `new_version_from_id` | `number \| null \| null` | No | — |
+| `other_versions` | `object[] \| null` | No | — |
+| `servicenow_id` | `string \| null \| null` | No | — |
+| `import_attachments` | `object[] \| null` | No | — |
+| `related_articles` | `object[] \| null` | No | — |
+| `your_comment` | `string \| null \| null` | No | — |
+| `freshdesk_id` | `string \| null \| null` | No | — |
+| `freshdesk_folder_name` | `string \| null \| null` | No | — |
+| `freshdesk_category_name` | `string \| null \| null` | No | — |
+| `translations` | `object[] \| null` | No | — |
+| `_print_generate` | `boolean \| null \| null` | No | — |
+| `printhtml` | `string \| null \| null` | No | — |
+| `pdf_attachment_id` | `number \| null \| null` | No | — |
+| `pdftemplate_id` | `number \| null \| null` | No | — |
+| `pdftemplate_name` | `string \| null \| null` | No | — |
+| `kbentryclientaccess` | `object[] \| null` | No | — |
+| `kbentrytoplevelaccess` | `object[] \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `devices` | `object[] \| null` | No | — |
+| `faq_write` | `boolean \| null \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `wordpress_tags` | `object \| null` | No | — |
+| `wordpress_categories` | `object \| null` | No | — |
+| `importtags` | `string \| null \| null` | No | — |
+| `owners` | `object[] \| null` | No | — |
+| `search_index_sync_timestamp` | `string \| null \| null` | No | — |
+| `search_index_sync_batches` | `number \| null \| null` | No | — |
+| `kbpermalinks` | `object[] \| null` | No | — |
+| `negativeFeedbackTicket` | `object \| null` | No | A nested Faults record. |
+| `generatetoken` | `boolean \| null \| null` | No | — |
+| `latestversion` | `number \| null \| null` | No | — |
+| `creator_userid` | `number \| null \| null` | No | — |
+| `permalink_type` | `number \| null \| null` | No | — |
+| `custom_permalink` | `string \| null \| null` | No | — |
+| `add_tags` | `boolean \| null \| null` | No | — |
+| `add_faq_lists` | `boolean \| null \| null` | No | — |
+| `style_profile_links` | `object[] \| null` | No | — |
+| `style_profile_rules` | `object[] \| null` | No | — |
+| `active_draft_id` | `number \| null \| null` | No | — |
+| `_kbduplicate01_ok` | `boolean \| null \| null` | No | — |
+| `ai_generated_summary` | `string \| null \| null` | No | — |
+| `ai_summary` | `string \| null \| null` | No | — |
+| `ai_created` | `boolean \| null \| null` | No | — |
+| `ai_agent_id` | `string \| null \| null` | No | — |
+| `_isclone` | `boolean \| null \| null` | No | — |
+| `is_an_owner` | `boolean \| null \| null` | No | — |
+| `doc_needs_processing` | `boolean \| null \| null` | No | — |
+| `doc_processed` | `boolean \| null \| null` | No | — |
+| `feedback_tickettype_anon` | `boolean \| null \| null` | No | — |
+| `change_seq` | `number \| null \| null` | No | — |
+| `last_change_agent` | `number \| null \| null` | No | — |
+| `last_change_seq` | `number \| null \| null` | No | — |
+| `ignore_change_seq` | `boolean \| null \| null` | No | — |
+| `no_edit_allowed` | `boolean \| null \| null` | No | — |
+| `access_control_level` | `number \| null \| null` | No | — |
+| `meta` | `string \| null \| null` | No | — |
+| `primary_faq_list` | `number \| null \| null` | No | — |
+| `primary_faq_list_name` | `string \| null \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `key` | `number \| null` | No | — |
+| `table` | `number \| null` | No | — |
+| `ticket_template_id` | `number \| null \| null` | No | — |
+| `faqdseq` | `number \| null \| null` | No | — |
+| `faqliststr` | `string \| null \| null` | No | — |
+| `faqlists` | `object[] \| null` | No | — |
+| `description_list` | `string \| null \| null` | No | — |
+| `key_copy` | `string \| null \| null` | No | — |
+| `all_version_view_count` | `number \| null \| null` | No | — |
+| `search_count` | `number \| null \| null` | No | — |
+| `showforallroles` | `boolean \| null \| null` | No | — |
+| `is_draft` | `boolean \| null \| null` | No | — |
+| `_importtypeid` | `number \| null \| null` | No | — |
+| `_importthirdpartyid` | `string \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `_isupdateimport` | `boolean \| null \| null` | No | — |
+| `_match_integration_button_caption` | `string \| null \| null` | No | — |
+| `_match_integration_button_url` | `string \| null \| null` | No | — |
+| `_match_integration_button_icon` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="systemfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="geo_restrictions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="userroles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="other_versions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="import_attachments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="related_articles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="kbentryclientaccess full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="kbentrytoplevelaccess full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="devices full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="wordpress_tags full type">
+
+```text
+Record<string, {
+  id?: number | null | null,
+  name?: string | null | null,
+  slug?: string | null | null,
+  description?: string | null | null,
+  post_count?: number | null | null,
+  parent?: number | null | null,
+  meta?: {
+    links?: {
+      counts?: string | null | null,
+      self?: string | null | null,
+      help?: string | null | null,
+      site?: string | null | null
+    } | null,
+    next_page?: string | null | null,
+    wpcom?: boolean | null | null
+  } | null
+}> | null | null
+```
+</Accordion>
+
+<Accordion title="wordpress_categories full type">
+
+```text
+Record<string, {
+  id?: number | null | null,
+  name?: string | null | null,
+  slug?: string | null | null,
+  description?: string | null | null,
+  post_count?: number | null | null,
+  parent?: number | null | null,
+  meta?: {
+    links?: {
+      counts?: string | null | null,
+      self?: string | null | null,
+      help?: string | null | null,
+      site?: string | null | null
+    } | null,
+    next_page?: string | null | null,
+    wpcom?: boolean | null | null
+  } | null
+}> | null | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="kbpermalinks full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="negativeFeedbackTicket full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="style_profile_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="style_profile_rules full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="faqlists full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`kbArticles.delete`
+
+Delete a specific Article in Halo. Use this endpoint to delete one specific Article from Halo by appending that Article’s ID to the request URL. Note: Deleting an Article is permanent and cannot be undone. If successful, returns 200 OK and the deleted Article, in the same format as GET /api/KBArticle/&#123;id&#125;. No field confirms the deletion; a subsequent GET for the Article returns 404 Not Found. Note: Deleting an Article that does not exist returns 400 Bad Request, not 404 Not Found.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.halopsa.api.kbArticles.delete({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Article being deleted |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  view_count?: number | null | null,
+  useful_count?: number | null | null,
+  notuseful_count?: number | null | null,
+  date_created?: string | null | null,
+  date_edited?: string | null | null,
+  tag_string?: string | null | null,
+  inactive?: boolean | null | null,
+  type?: number | null | null,
+  next_review_date?: string | null | null,
+  customfields?: {
+  }[] | null | null,
+  systemfields?: {
+  }[] | null | null,
+  limit_start_date?: string | null | null,
+  limit_end_date?: string | null | null,
+  editor_type?: number | null | null,
+  kb_tags?: string | null | null,
+  agent_view_count?: number | null | null,
+  confluence_url?: string | null | null,
+  search_score?: number | null | null,
+  resolution_list?: string | null | null,
+  link?: string | null | null,
+  geo_restrictions?: {
+  }[] | null | null,
+  resolution?: string | null | null,
+  creator_id?: number | null | null,
+  creator_name?: string | null | null,
+  editor_id?: number | null | null,
+  editor_name?: string | null | null,
+  xrefkbentry?: number | null | null,
+  xreftype?: number | null | null,
+  xrefdoc?: number | null | null,
+  ticket_id?: number | null | null,
+  description_html?: string | null | null,
+  description_markdown?: string | null | null,
+  resolution_html?: string | null | null,
+  resolution_markdown?: string | null | null,
+  internalmemoagent?: string | null | null,
+  internalmemoagenthtml?: string | null | null,
+  internalmemomarkdown?: string | null | null,
+  tags?: {
+  }[] | null | null,
+  fields?: {
+  }[] | null | null,
+  teams?: {
+  }[] | null | null,
+  userroles?: {
+  }[] | null | null,
+  your_vote?: number | null | null,
+  showforall?: boolean | null | null,
+  attachments?: {
+  }[] | null | null,
+  _isimport?: boolean | null | null,
+  importfaqs?: string | null | null,
+  last_review_date?: string | null | null,
+  reviewed_by?: number | null | null,
+  reviewer_name?: string | null | null,
+  _reviewed?: boolean | null | null,
+  new_version_from_id?: number | null | null,
+  other_versions?: {
+  }[] | null | null,
+  servicenow_id?: string | null | null,
+  import_attachments?: {
+  }[] | null | null,
+  related_articles?: {
+  }[] | null | null,
+  your_comment?: string | null | null,
+  freshdesk_id?: string | null | null,
+  freshdesk_folder_name?: string | null | null,
+  freshdesk_category_name?: string | null | null,
+  translations?: {
+  }[] | null | null,
+  _print_generate?: boolean | null | null,
+  printhtml?: string | null | null,
+  pdf_attachment_id?: number | null | null,
+  pdftemplate_id?: number | null | null,
+  pdftemplate_name?: string | null | null,
+  kbentryclientaccess?: {
+  }[] | null | null,
+  kbentrytoplevelaccess?: {
+  }[] | null | null,
+  _warning?: string | null | null,
+  devices?: {
+  }[] | null | null,
+  faq_write?: boolean | null | null,
+  new_external_link?: {
+  } | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  external_links?: {
+  }[] | null | null,
+  wordpress_tags?: Record<string, {
+    id?: number | null | null,
+    name?: string | null | null,
+    slug?: string | null | null,
+    description?: string | null | null,
+    post_count?: number | null | null,
+    parent?: number | null | null,
+    meta?: {
+      links?: {
+        counts?: string | null | null,
+        self?: string | null | null,
+        help?: string | null | null,
+        site?: string | null | null
+      } | null,
+      next_page?: string | null | null,
+      wpcom?: boolean | null | null
+    } | null
+  }> | null | null,
+  wordpress_categories?: Record<string, {
+    id?: number | null | null,
+    name?: string | null | null,
+    slug?: string | null | null,
+    description?: string | null | null,
+    post_count?: number | null | null,
+    parent?: number | null | null,
+    meta?: {
+      links?: {
+        counts?: string | null | null,
+        self?: string | null | null,
+        help?: string | null | null,
+        site?: string | null | null
+      } | null,
+      next_page?: string | null | null,
+      wpcom?: boolean | null | null
+    } | null
+  }> | null | null,
+  importtags?: string | null | null,
+  owners?: {
+  }[] | null | null,
+  search_index_sync_timestamp?: string | null | null,
+  search_index_sync_batches?: number | null | null,
+  kbpermalinks?: {
+  }[] | null | null,
+  negativeFeedbackTicket?: {
+  } | null,
+  generatetoken?: boolean | null | null,
+  latestversion?: number | null | null,
+  creator_userid?: number | null | null,
+  permalink_type?: number | null | null,
+  custom_permalink?: string | null | null,
+  add_tags?: boolean | null | null,
+  add_faq_lists?: boolean | null | null,
+  style_profile_links?: {
+  }[] | null | null,
+  style_profile_rules?: {
+  }[] | null | null,
+  active_draft_id?: number | null | null,
+  _kbduplicate01_ok?: boolean | null | null,
+  ai_generated_summary?: string | null | null,
+  ai_summary?: string | null | null,
+  ai_created?: boolean | null | null,
+  ai_agent_id?: string | null | null,
+  _isclone?: boolean | null | null,
+  is_an_owner?: boolean | null | null,
+  doc_needs_processing?: boolean | null | null,
+  doc_processed?: boolean | null | null,
+  feedback_tickettype_anon?: boolean | null | null,
+  change_seq?: number | null | null,
+  last_change_agent?: number | null | null,
+  last_change_seq?: number | null | null,
+  ignore_change_seq?: boolean | null | null,
+  no_edit_allowed?: boolean | null | null,
+  access_control_level?: number | null | null,
+  meta?: string | null | null,
+  primary_faq_list?: number | null | null,
+  primary_faq_list_name?: string | null | null,
+  use?: string | null | null,
+  key?: number | null,
+  table?: number | null,
+  ticket_template_id?: number | null | null,
+  faqdseq?: number | null | null,
+  faqliststr?: string | null | null,
+  faqlists?: {
+  }[] | null | null,
+  description_list?: string | null | null,
+  key_copy?: string | null | null,
+  all_version_view_count?: number | null | null,
+  search_count?: number | null | null,
+  showforallroles?: boolean | null | null,
+  is_draft?: boolean | null | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`kbArticles.get`
+
+Retrieve all information on an Article in Halo. Use this endpoint to retrieve all information on one specific Article in Halo by appending that Article’s ID to the request URL. Note: Agent access to an Article and its custom fields are configured on its FAQ Lists. Use includedetails to return the FAQ Lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.kbArticles.get({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Article being retrieved |
+| `includedetails` | `boolean` | No | Includes the names of the Agents who created, edited and reviewed the Article, its owners, FAQ Lists, tags and access information |
+| `language_code` | `string` | No | — |
+| `language_override` | `string` | No | — |
+| `organisation_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `view_count` | `number \| null \| null` | No | — |
+| `useful_count` | `number \| null \| null` | No | — |
+| `notuseful_count` | `number \| null \| null` | No | — |
+| `date_created` | `string \| null \| null` | No | — |
+| `date_edited` | `string \| null \| null` | No | — |
+| `tag_string` | `string \| null \| null` | No | — |
+| `inactive` | `boolean \| null \| null` | No | — |
+| `type` | `number \| null \| null` | No | — |
+| `next_review_date` | `string \| null \| null` | No | — |
+| `customfields` | `object[] \| null` | No | — |
+| `systemfields` | `object[] \| null` | No | — |
+| `limit_start_date` | `string \| null \| null` | No | — |
+| `limit_end_date` | `string \| null \| null` | No | — |
+| `editor_type` | `number \| null \| null` | No | — |
+| `kb_tags` | `string \| null \| null` | No | — |
+| `agent_view_count` | `number \| null \| null` | No | — |
+| `confluence_url` | `string \| null \| null` | No | — |
+| `search_score` | `number \| null \| null` | No | — |
+| `resolution_list` | `string \| null \| null` | No | — |
+| `link` | `string \| null \| null` | No | — |
+| `geo_restrictions` | `object[] \| null` | No | — |
+| `resolution` | `string \| null \| null` | No | — |
+| `creator_id` | `number \| null \| null` | No | — |
+| `creator_name` | `string \| null \| null` | No | — |
+| `editor_id` | `number \| null \| null` | No | — |
+| `editor_name` | `string \| null \| null` | No | — |
+| `xrefkbentry` | `number \| null \| null` | No | — |
+| `xreftype` | `number \| null \| null` | No | — |
+| `xrefdoc` | `number \| null \| null` | No | — |
+| `ticket_id` | `number \| null \| null` | No | — |
+| `description_html` | `string \| null \| null` | No | — |
+| `description_markdown` | `string \| null \| null` | No | — |
+| `resolution_html` | `string \| null \| null` | No | — |
+| `resolution_markdown` | `string \| null \| null` | No | — |
+| `internalmemoagent` | `string \| null \| null` | No | — |
+| `internalmemoagenthtml` | `string \| null \| null` | No | — |
+| `internalmemomarkdown` | `string \| null \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `userroles` | `object[] \| null` | No | — |
+| `your_vote` | `number \| null \| null` | No | — |
+| `showforall` | `boolean \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `importfaqs` | `string \| null \| null` | No | — |
+| `last_review_date` | `string \| null \| null` | No | — |
+| `reviewed_by` | `number \| null \| null` | No | — |
+| `reviewer_name` | `string \| null \| null` | No | — |
+| `_reviewed` | `boolean \| null \| null` | No | — |
+| `new_version_from_id` | `number \| null \| null` | No | — |
+| `other_versions` | `object[] \| null` | No | — |
+| `servicenow_id` | `string \| null \| null` | No | — |
+| `import_attachments` | `object[] \| null` | No | — |
+| `related_articles` | `object[] \| null` | No | — |
+| `your_comment` | `string \| null \| null` | No | — |
+| `freshdesk_id` | `string \| null \| null` | No | — |
+| `freshdesk_folder_name` | `string \| null \| null` | No | — |
+| `freshdesk_category_name` | `string \| null \| null` | No | — |
+| `translations` | `object[] \| null` | No | — |
+| `_print_generate` | `boolean \| null \| null` | No | — |
+| `printhtml` | `string \| null \| null` | No | — |
+| `pdf_attachment_id` | `number \| null \| null` | No | — |
+| `pdftemplate_id` | `number \| null \| null` | No | — |
+| `pdftemplate_name` | `string \| null \| null` | No | — |
+| `kbentryclientaccess` | `object[] \| null` | No | — |
+| `kbentrytoplevelaccess` | `object[] \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `devices` | `object[] \| null` | No | — |
+| `faq_write` | `boolean \| null \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `wordpress_tags` | `object \| null` | No | — |
+| `wordpress_categories` | `object \| null` | No | — |
+| `importtags` | `string \| null \| null` | No | — |
+| `owners` | `object[] \| null` | No | — |
+| `search_index_sync_timestamp` | `string \| null \| null` | No | — |
+| `search_index_sync_batches` | `number \| null \| null` | No | — |
+| `kbpermalinks` | `object[] \| null` | No | — |
+| `negativeFeedbackTicket` | `object \| null` | No | A nested Faults record. |
+| `generatetoken` | `boolean \| null \| null` | No | — |
+| `latestversion` | `number \| null \| null` | No | — |
+| `creator_userid` | `number \| null \| null` | No | — |
+| `permalink_type` | `number \| null \| null` | No | — |
+| `custom_permalink` | `string \| null \| null` | No | — |
+| `add_tags` | `boolean \| null \| null` | No | — |
+| `add_faq_lists` | `boolean \| null \| null` | No | — |
+| `style_profile_links` | `object[] \| null` | No | — |
+| `style_profile_rules` | `object[] \| null` | No | — |
+| `active_draft_id` | `number \| null \| null` | No | — |
+| `_kbduplicate01_ok` | `boolean \| null \| null` | No | — |
+| `ai_generated_summary` | `string \| null \| null` | No | — |
+| `ai_summary` | `string \| null \| null` | No | — |
+| `ai_created` | `boolean \| null \| null` | No | — |
+| `ai_agent_id` | `string \| null \| null` | No | — |
+| `_isclone` | `boolean \| null \| null` | No | — |
+| `is_an_owner` | `boolean \| null \| null` | No | — |
+| `doc_needs_processing` | `boolean \| null \| null` | No | — |
+| `doc_processed` | `boolean \| null \| null` | No | — |
+| `feedback_tickettype_anon` | `boolean \| null \| null` | No | — |
+| `change_seq` | `number \| null \| null` | No | — |
+| `last_change_agent` | `number \| null \| null` | No | — |
+| `last_change_seq` | `number \| null \| null` | No | — |
+| `ignore_change_seq` | `boolean \| null \| null` | No | — |
+| `no_edit_allowed` | `boolean \| null \| null` | No | — |
+| `access_control_level` | `number \| null \| null` | No | — |
+| `meta` | `string \| null \| null` | No | — |
+| `primary_faq_list` | `number \| null \| null` | No | — |
+| `primary_faq_list_name` | `string \| null \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `key` | `number \| null` | No | — |
+| `table` | `number \| null` | No | — |
+| `ticket_template_id` | `number \| null \| null` | No | — |
+| `faqdseq` | `number \| null \| null` | No | — |
+| `faqliststr` | `string \| null \| null` | No | — |
+| `faqlists` | `object[] \| null` | No | — |
+| `description_list` | `string \| null \| null` | No | — |
+| `key_copy` | `string \| null \| null` | No | — |
+| `all_version_view_count` | `number \| null \| null` | No | — |
+| `search_count` | `number \| null \| null` | No | — |
+| `showforallroles` | `boolean \| null \| null` | No | — |
+| `is_draft` | `boolean \| null \| null` | No | — |
+| `_importtypeid` | `number \| null \| null` | No | — |
+| `_importthirdpartyid` | `string \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `_isupdateimport` | `boolean \| null \| null` | No | — |
+| `_match_integration_button_caption` | `string \| null \| null` | No | — |
+| `_match_integration_button_url` | `string \| null \| null` | No | — |
+| `_match_integration_button_icon` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="systemfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="geo_restrictions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="userroles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="other_versions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="import_attachments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="related_articles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="kbentryclientaccess full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="kbentrytoplevelaccess full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="devices full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="wordpress_tags full type">
+
+```text
+Record<string, {
+  id?: number | null | null,
+  name?: string | null | null,
+  slug?: string | null | null,
+  description?: string | null | null,
+  post_count?: number | null | null,
+  parent?: number | null | null,
+  meta?: {
+    links?: {
+      counts?: string | null | null,
+      self?: string | null | null,
+      help?: string | null | null,
+      site?: string | null | null
+    } | null,
+    next_page?: string | null | null,
+    wpcom?: boolean | null | null
+  } | null
+}> | null | null
+```
+</Accordion>
+
+<Accordion title="wordpress_categories full type">
+
+```text
+Record<string, {
+  id?: number | null | null,
+  name?: string | null | null,
+  slug?: string | null | null,
+  description?: string | null | null,
+  post_count?: number | null | null,
+  parent?: number | null | null,
+  meta?: {
+    links?: {
+      counts?: string | null | null,
+      self?: string | null | null,
+      help?: string | null | null,
+      site?: string | null | null
+    } | null,
+    next_page?: string | null | null,
+    wpcom?: boolean | null | null
+  } | null
+}> | null | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="kbpermalinks full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="negativeFeedbackTicket full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="style_profile_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="style_profile_rules full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="faqlists full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`kbArticles.list`
+
+Retrieve a list of Articles in Halo. Use this endpoint to retrieve a list of Articles in Halo. Note: By default, the response returns the first 50 active Articles, and record_count shows the number returned. To retrieve more, use count, or paginate with pageinate, page_size and page_no together. When paginating, record_count shows the total number of Articles and the order is unchanged.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.kbArticles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeinactive` | `string` | No | (string) Filter on active/inactive assets - comma seperated, first value being true or false for active, second for inactive. |
+| `advanced_search` | `string` | No | — |
+| `articletype` | `string` | No | (string) Filter on article type, comma seperated. |
+| `client_id` | `number` | No | (int) Filters by the specified client. |
+| `count` | `number` | No | Sets the maximum number of records to return; Not compatible with pagination |
+| `device_id` | `number` | No | — |
+| `faqlists` | `string` | No | (int) Filters response based on the Knowledge Base Article FAQ lists. |
+| `includeactive` | `boolean` | No | (bool) Include active Knowledge Base Entries in the response. |
+| `includeinactive` | `boolean` | No | Includes inactive Articles in the response; Inactive Articles are excluded by default |
+| `key` | `string` | No | (string) Filters response based on the knowledge base key. |
+| `language_code` | `string` | No | — |
+| `language_override` | `string` | No | — |
+| `needsreview` | `string` | No | (string) Filter on Knowdledge Base Articles that are past their next review date. |
+| `order` | `string` | No | Name of the field to sort by; Ascending by default |
+| `order2` | `string` | No | (string) The name of the field to order by second. |
+| `order3` | `string` | No | (string) The name of the field to order by third. |
+| `order4` | `string` | No | (string) The name of the field to order by fourth. |
+| `order5` | `string` | No | (string) The name of the field to order by fifth. |
+| `orderdesc` | `boolean` | No | Set to true to return records in descending order |
+| `orderdesc2` | `boolean` | No | (bool) Whether to order ascending or descending on second order. |
+| `orderdesc3` | `boolean` | No | (bool) Whether to order ascending or descending on third order. |
+| `orderdesc4` | `boolean` | No | (bool) Whether to order ascending or descending on fourth order. |
+| `orderdesc5` | `boolean` | No | (bool) Whether to order ascending or descending on fifth order. |
+| `organisation_id` | `number` | No | (int) Filters by Knowdledge Base Articles belonging to a particular organisation. |
+| `page_no` | `number` | No | Set the page number to return; Must be supplied with `pageinate` and `page_size` |
+| `page_size` | `number` | No | Set the number of records to be returned per page; Must be supplied with `pageinate` and `page_no` |
+| `pageinate` | `boolean` | No | Set to true to return the response in pages; Must be supplied with `page_size` and `page_no` |
+| `related_to` | `number` | No | (int) Filters response based on the related Knowledge Base Article. |
+| `related_to_ticket` | `number` | No | (int) Filters response based on the related ticket. |
+| `search` | `string` | No | (string) Filters response based on the search string. |
+| `site_id` | `number` | No | (int) Filters by the specified site. |
+| `type` | `number` | No | Filters Articles by type; `0` is Knowledge Base Article and `1` is News Article |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_no` | `number \| null \| null` | No | — |
+| `page_size` | `number \| null \| null` | No | — |
+| `record_count` | `number \| null` | No | — |
+| `articles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="articles full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  view_count?: number | null | null,
+  useful_count?: number | null | null,
+  notuseful_count?: number | null | null,
+  date_created?: string | null | null,
+  date_edited?: string | null | null,
+  tag_string?: string | null | null,
+  inactive?: boolean | null | null,
+  type?: number | null | null,
+  next_review_date?: string | null | null,
+  customfields?: {
+  }[] | null | null,
+  systemfields?: {
+  }[] | null | null,
+  limit_start_date?: string | null | null,
+  limit_end_date?: string | null | null,
+  editor_type?: number | null | null,
+  kb_tags?: string | null | null,
+  agent_view_count?: number | null | null,
+  confluence_url?: string | null | null,
+  search_score?: number | null | null,
+  resolution_list?: string | null | null,
+  link?: string | null | null,
+  geo_restrictions?: {
+  }[] | null | null,
+  use?: string | null | null,
+  key?: number | null,
+  table?: number | null,
+  ticket_template_id?: number | null | null,
+  faqdseq?: number | null | null,
+  faqliststr?: string | null | null,
+  faqlists?: {
+  }[] | null | null,
+  description_list?: string | null | null,
+  key_copy?: string | null | null,
+  all_version_view_count?: number | null | null,
+  search_count?: number | null | null,
+  access_control_level?: number | null | null,
+  showforallroles?: boolean | null | null,
+  is_draft?: boolean | null | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  new_external_link?: {
+  } | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

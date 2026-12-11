@@ -1,0 +1,2622 @@
+---
+title: "Zoho Expense API: Reports"
+sidebarTitle: "Reports"
+description: "Zoho Expense API reference for Reports: 46 `zohoexpense.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Expense API reference](/plugins/zohoexpense/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`reports.addComment`
+
+Add a comment to a report, optionally tying the comment to a specific expense line.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.addComment({ expense_report_id: '10004', organizationId: '10001', comments: 'Ready for review.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `expense_id` | `string` | No | Optional expense ID if the comment is tied to a specific line item. |
+| `comments` | `string` | Yes | Comment body. Supports rich text. Maximum 5000 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## addExpense
+
+`reports.addExpense`
+
+Attach a single expense to a report. Useful when the caller is operating in the context of an expense rather than a report.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.addExpense({ expense_id: '10003', organizationId: '10001', reportId: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `reportId` | `string` | Yes | Unique identifier of the report the expense should be attached to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## addExpenses
+
+`reports.addExpenses`
+
+Attach one or more existing expenses to a report.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.addExpenses({ expense_report_id: '10004', organizationId: '10001', expense_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `expense_ids` | `string` | Yes | Comma-separated list of expense IDs to attach to the report (max 200). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## approvalHistory
+
+`reports.approvalHistory`
+
+Retrieve the complete approval audit trail for a specific report by providing the report ID and the organization ID. The response returns a chronological list of all approval actions taken on the report, including each entry's status transition (previous status to new status), the approver's name and email, any comments left during approval or rejection, and the date and time of each action.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.reports.approvalHistory({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `show_resolved_duplicates` | `boolean` | No | When true, includes duplicate-detection audit entries that were later resolved. |
+| `show_policy_info` | `boolean` | No | When true, includes policy violation details for each history entry. |
+| `group_by` | `string` | No | Group history rows in the response (refer to the groupbyregex regex for accepted values). |
+| `show_bank_account_details` | `boolean` | No | When true, includes bank account details for reimbursement events. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `approval_history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="approval_history full type">
+
+```text
+{
+  approval_history_id?: string | null,
+  report_name?: string | null,
+  report_id?: string | null,
+  report_number?: string | null,
+  expense_id?: string | null,
+  comments?: string | null,
+  description?: string | null,
+  type?: string | null,
+  previous_status?: string | null,
+  approval_status?: string | null,
+  previous_approver_id?: string | null,
+  previous_approver_name?: string | null,
+  previous_approver_email?: string | null,
+  approver_id?: string | null,
+  approver_name?: string | null,
+  date?: string | null,
+  time?: string | null,
+  commented_by_id?: string | null,
+  commented_by?: string | null,
+  photo_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approve
+
+`reports.approve`
+
+Approve a submitted report by providing the report ID and the organization ID. The report must currently be in "submitted" status, and the user must be an authorized approver in the report's approval workflow. Upon success, the report's status transitions to "approved" and the submitter is notified.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.reports.approve({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## approveMany
+
+`reports.approveMany`
+
+Approve multiple submitted reports at once by providing the organization ID and an array of report IDs. All selected reports must currently be in "submitted" status, and the authenticated user must be an authorized approver for each of them. Upon success, all specified reports transition to "approved" status and the respective submitters are notified.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.reports.approveMany({ organizationId: '10001', report_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `report_ids` | `string` | Yes | Comma-separated list of report IDs to approve (max 200). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## archive
+
+`reports.archive`
+
+Archive a report.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.archive({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## archiveMany
+
+`reports.archiveMany`
+
+Archive multiple reports in a single request by providing the organization ID and an array of report IDs. Archiving moves completed or older reports out of the active view without deleting them, helping users keep their workspace organized. Archived reports can still be accessed and searched but will no longer appear in the default report listing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.archiveMany({ organizationId: '10001', report_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `report_ids` | `string` | Yes | Comma-separated list of report IDs to archive (max 200). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## associateTags
+
+`reports.associateTags`
+
+Associate or update tags on a report.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.associateTags({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `tags` | `object[]` | No | List of tag option associations to apply to the report. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: string,
+  tag_option_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## attachments.delete
+
+`reports.attachments.delete`
+
+Delete a specific attachment from a report. Set `unassociate=true` to detach the file from the report without deleting it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.reports.attachments.delete({ expense_report_id: '10004', document_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `document_id` | `string` | Yes | Unique identifier of the attachment document. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `unassociate` | `boolean` | No | When true, the document is detached from the report but not deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## cancelReimbursement
+
+`reports.cancelReimbursement`
+
+Cancel a previously recorded reimbursement on a report.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.reports.cancelReimbursement({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## changeStatus
+
+`reports.changeStatus`
+
+Apply a generic status change action to a report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.reports.changeStatus({ expense_report_id: '10004', action: 'approve', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `action` | `string` | Yes | Status action token (lowercase, e.g. submitted, approved). |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## changeStatusMany
+
+`reports.changeStatusMany`
+
+Apply a generic status change action to multiple reports in a single call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.reports.changeStatusMany({ action: 'approve', organizationId: '10001', report_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string` | Yes | Status action token (lowercase, e.g. submitted, approved). |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `report_ids` | `string` | Yes | Comma-separated list of report IDs to update (max 30). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## comments.delete
+
+`reports.comments.delete`
+
+Delete a comment from a report.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.reports.comments.delete({ expense_report_id: '10004', comment_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `comment_id` | `string` | Yes | Unique identifier of the comment. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`reports.create`
+
+Create a new report in your organization by providing the report name, start date, end date, and organization ID - all of which are mandatory. Optionally, you can include a description of the report's purpose, attach existing expenses by passing their expense IDs, associate the report with a customer or project, add custom field values, and apply tags for categorization. The expenses array accepts objects containing the expense_id and an order value to control sequencing within the report.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.create({
+	organizationId: '10001',
+	report_name: 'Zylker Orders',
+	start_date: '2026-04-01',
+	end_date: '2026-04-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `report_name` | `string` | Yes | Name of the report. |
+| `description` | `string` | No | Description of the report. |
+| `start_date` | `string` | Yes | Start date of the report. |
+| `end_date` | `string` | Yes | End date of the report. |
+| `expenses` | `object[]` | No | Expenses associated with User. |
+| `custom_fields` | `object[]` | No | Custom Fields related to Expense. |
+| `customer_id` | `string` | No | Unique Id for the Customer. |
+| `project_id` | `string` | No | Unique ID for project. |
+| `tags` | `object[]` | No | Tags associated with the Report. |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  expense_id: string,
+  order?: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customfield_id: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id: string,
+  tag_option_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expense_report` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense_report full type">
+
+```text
+{
+  report_id?: string | null,
+  report_name?: string | null,
+  description?: string | null,
+  report_number?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  currency_id?: string | null,
+  price_precision?: number | null,
+  currency_code?: string | null,
+  total?: number | null,
+  reimbursable_total?: number | null,
+  non_reimbursable_total?: number | null,
+  created_time?: string | null,
+  created_date?: string | null,
+  created_by_id?: string | null,
+  created_by_name?: string | null,
+  created_by_email?: string | null,
+  tags?: {
+    tag_id?: string | null,
+    tag_name?: string | null,
+    tag_option_id?: string | null,
+    tag_option_name?: string | null
+  }[] | null,
+  expenses?: {
+    date?: string | null,
+    receipt_name?: string | null,
+    tax_amount?: number | null,
+    start_reading?: string | null,
+    category_name?: string | null,
+    line_item_count?: number | null,
+    paid_through_account_id?: string | null,
+    documents?: {
+      file_name?: string | null,
+      file_size_formatted?: string | null,
+      attachment_order?: number | null,
+      document_id?: string | null
+    }[] | null,
+    project_name?: string | null,
+    per_diem_rate?: number | null,
+    per_diem_days?: number | null,
+    project_id?: string | null,
+    mileage_rate?: number | null,
+    order?: number | null,
+    expense_type?: string | null,
+    exchange_rate?: number | null,
+    is_inclusive_tax?: boolean | null,
+    custom_fields?: {
+      customfield_id?: string | null,
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    attendees?: string | null,
+    per_diem_name?: string | null,
+    merchant_name?: string | null,
+    transaction_description?: string | null,
+    reference_number?: string | null,
+    tax_id?: string | null,
+    is_personal?: boolean | null,
+    due_days?: string | null,
+    comments_count?: number | null,
+    distance?: number | null,
+    policy_id?: string | null,
+    description?: string | null,
+    merchant_id?: string | null,
+    currency_code?: string | null,
+    end_reading?: number | null,
+    bcy_total?: number | null,
+    total?: number | null,
+    category_id?: string | null,
+    receipt_type?: string | null,
+    maximum_allowed_amount?: number | null,
+    is_uncategorized?: boolean | null,
+    is_mandatory_fields_missing?: boolean | null,
+    paid_through_account_name?: string | null,
+    amount?: number | null,
+    payment_mode?: string | null,
+    last_modified_time?: string | null,
+    per_diem_id?: string | null,
+    tax_name?: string | null,
+    bcy_tax_amount?: number | null,
+    vehicle_type?: string | null,
+    is_billable?: boolean | null,
+    mileage_unit?: string | null,
+    is_expired?: boolean | null,
+    receipt_required_amount?: number | null,
+    is_reimbursable?: boolean | null,
+    expired_by?: string | null,
+    tax_percentage?: number | null,
+    location?: string | null,
+    customer_name?: string | null,
+    customer_id?: string | null,
+    expense_id?: string | null,
+    currency_id?: string | null
+  }[] | null,
+  expired_expense_count?: number | null,
+  reimbursable_expenses_count?: number | null,
+  non_reimbursable_expenses_count?: number | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  employee_number?: string | null,
+  department_id?: string | null,
+  department_name?: string | null,
+  policy_id?: string | null,
+  policy_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`reports.delete`
+
+Permanently delete a report by providing the organization ID and report ID. The report must typically be in "draft" or "rejected" status to be eligible for deletion - reports that have been submitted, approved, or reimbursed cannot be deleted. This action is irreversible and removes the report from the system. The expenses associated with the report will be listed as unreported expenses in the Expenses module, available to be added to a new report.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.reports.delete({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteMany
+
+`reports.deleteMany`
+
+Permanently delete multiple reports in a single request by providing the organization ID and report IDs. The reports must typically be in "draft" or "rejected" status to be eligible for deletion - reports that have been submitted, approved, or reimbursed cannot be deleted. This action is irreversible and removes the reports from the system. The expenses associated with the report will be listed as unreported expenses in the Expenses module, available to be added to a new report.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.reports.deleteMany({ organizationId: '10001', report_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `report_ids` | `string` | Yes | Comma-separated list of report IDs to delete (max 200). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## export
+
+`reports.export`
+
+Trigger an asynchronous export of a report.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.export({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `export_id` | `string \| null` | No | Identifier of the export job, used to poll status. |
+
+
+
+---
+
+## fieldUpdateMany
+
+`reports.fieldUpdateMany`
+
+Apply the same field updates to multiple reports in a single call (mass edit).
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.fieldUpdateMany({ organizationId: '10001', report_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `report_ids` | `string` | Yes | Comma-separated list of report IDs whose fields should be updated. |
+| `fields` | `object` | No | Map of field name to new value to apply to every listed report. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## forwardApproval
+
+`reports.forwardApproval`
+
+Forward the approval of a report to another approver.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.reports.forwardApproval({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `approver_id` | `string` | No | Unique ID for the current approver. |
+| `comments` | `string` | No | Note shown to the next approver explaining why approval is being forwarded. |
+| `approval_reason` | `string` | No | Reason recorded with the forward action in the audit trail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## forwardApprovalMany
+
+`reports.forwardApprovalMany`
+
+Forward the approval of multiple reports to another approver in a single call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.reports.forwardApprovalMany({ organizationId: '10001', report_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `report_ids` | `string` | Yes | Comma-separated list of report IDs to forward (max 200). |
+| `approver_id` | `string` | No | Unique ID for the current approver. |
+| `comments` | `string` | No | Note shown to the next approver for every forwarded report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Fetch the complete details of a specific report by providing the report ID and the organization ID. The response includes the full report metadata, all associated line-item expenses with their amounts, categories, merchants, receipts, tax details, and mileage information. It also returns the complete approval chain (current, next, and previous approver), any reimbursements already recorded, advance payments applied against the report, unreported expenses available to add, and the list of users involved in the workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.reports.get({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `print` | `boolean` | No | When true, returns the report formatted for printing. |
+| `group_by` | `string` | No | Group expense lines in the response (refer to the reportgroupby regex for accepted values). |
+| `template_id` | `string` | No | Use a specific PDF template for rendering the report. |
+| `isCallForOEmbed` | `boolean` | No | Internal flag indicating the request originates from an oEmbed context. |
+| `password` | `string` | No | Password to unlock a password-protected report. Sensitive value - prefer transport via header. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expense_report` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense_report full type">
+
+```text
+{
+  report_id?: string | null,
+  report_name?: string | null,
+  description?: string | null,
+  report_number?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  due_date?: string | null,
+  status?: string | null,
+  is_archived?: boolean | null,
+  due_days?: string | null,
+  submitted_date?: string | null,
+  last_submitted_date?: string | null,
+  currency_id?: string | null,
+  price_precision?: number | null,
+  currency_code?: string | null,
+  approver_id?: string | null,
+  approver_name?: string | null,
+  approver_email?: string | null,
+  approver_photo_url?: string | null,
+  submitted_to_id?: string | null,
+  submitted_to_name?: string | null,
+  submitted_to_email?: string | null,
+  submitted_to_employee_no?: string | null,
+  submitted_to_department_name?: string | null,
+  submitted_to_photo_url?: string | null,
+  submitted_by?: string | null,
+  submitter_name?: string | null,
+  submitter_email?: string | null,
+  submitter_photo_url?: string | null,
+  submitter_employee_no?: string | null,
+  submitter_department_name?: string | null,
+  total?: number | null,
+  reimbursable_total?: number | null,
+  non_reimbursable_total?: number | null,
+  created_time?: string | null,
+  created_date?: string | null,
+  last_modified_time?: string | null,
+  created_by_id?: string | null,
+  created_by_name?: string | null,
+  created_by_email?: string | null,
+  creator_photo_url?: string | null,
+  tags?: {
+    tag_id?: string | null,
+    tag_name?: string | null,
+    tag_option_id?: string | null,
+    tag_option_name?: string | null
+  }[] | null,
+  expenses?: {
+    date?: string | null,
+    receipt_name?: string | null,
+    tax_amount?: number | null,
+    start_reading?: string | null,
+    category_name?: string | null,
+    line_item_count?: number | null,
+    paid_through_account_id?: string | null,
+    documents?: {
+      file_name?: string | null,
+      file_size_formatted?: string | null,
+      attachment_order?: number | null,
+      document_id?: string | null
+    }[] | null,
+    project_name?: string | null,
+    per_diem_rate?: number | null,
+    per_diem_days?: number | null,
+    project_id?: string | null,
+    mileage_rate?: number | null,
+    order?: number | null,
+    expense_type?: string | null,
+    exchange_rate?: number | null,
+    is_inclusive_tax?: boolean | null,
+    custom_fields?: {
+      customfield_id?: string | null,
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    attendees?: string | null,
+    per_diem_name?: string | null,
+    merchant_name?: string | null,
+    transaction_description?: string | null,
+    reference_number?: string | null,
+    tax_id?: string | null,
+    is_personal?: boolean | null,
+    due_days?: string | null,
+    comments_count?: number | null,
+    distance?: number | null,
+    policy_id?: string | null,
+    description?: string | null,
+    merchant_id?: string | null,
+    currency_code?: string | null,
+    end_reading?: number | null,
+    bcy_total?: number | null,
+    total?: number | null,
+    category_id?: string | null,
+    receipt_type?: string | null,
+    maximum_allowed_amount?: number | null,
+    is_uncategorized?: boolean | null,
+    is_mandatory_fields_missing?: boolean | null,
+    paid_through_account_name?: string | null,
+    amount?: number | null,
+    payment_mode?: string | null,
+    last_modified_time?: string | null,
+    per_diem_id?: string | null,
+    tax_name?: string | null,
+    bcy_tax_amount?: number | null,
+    vehicle_type?: string | null,
+    is_billable?: boolean | null,
+    mileage_unit?: string | null,
+    is_expired?: boolean | null,
+    receipt_required_amount?: number | null,
+    is_reimbursable?: boolean | null,
+    expired_by?: string | null,
+    tax_percentage?: number | null,
+    location?: string | null,
+    customer_name?: string | null,
+    customer_id?: string | null,
+    expense_id?: string | null,
+    currency_id?: string | null
+  }[] | null,
+  expired_expense_count?: number | null,
+  reimbursable_expenses_count?: number | null,
+  non_reimbursable_expenses_count?: number | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  uncategorized_expense_count?: number | null,
+  policy_violated?: boolean | null,
+  reimbursements?: {
+    employee_reimbursement_id?: string | null,
+    date?: string | null,
+    amount?: number | null,
+    entity_type?: number | null,
+    bcy_amount?: number | null,
+    notes?: string | null,
+    currency_code?: string | null,
+    currency_id?: string | null
+  }[] | null,
+  advance_payments?: {
+    date?: string | null,
+    advance_payment_id?: string | null,
+    reimbursement_entity_id?: string | null,
+    currency_id?: string | null,
+    currency_code?: string | null,
+    exchange_rate?: number | null,
+    amount?: number | null,
+    bcy_amount?: number | null,
+    excess_amount?: number | null,
+    excess_bcy_amount?: number | null,
+    applied_amount?: number | null,
+    applied_bcy_amount?: number | null,
+    excess_applied_amount?: number | null,
+    excess_applied_bcy_amount?: number | null,
+    excess_unapplied_amount?: number | null,
+    excess_unapplied_bcy_amount?: number | null,
+    price_precision?: number | null
+  }[] | null,
+  is_advancepayment_allowed?: boolean | null,
+  amount_to_be_reimbursed?: number | null,
+  remaining_reimbursement_total?: number | null,
+  amount_to_be_refunded?: number | null,
+  advance_total?: number | null,
+  can_create_advance?: boolean | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  employee_number?: string | null,
+  department_id?: string | null,
+  department_name?: string | null,
+  next_approver_id?: string | null,
+  next_approver_email?: string | null,
+  next_approver_name?: string | null,
+  approver_employee_no?: string | null,
+  approver_department_name?: string | null,
+  previous_approver_id?: string | null,
+  previous_approver_name?: string | null,
+  previous_approver_employee_no?: string | null,
+  previous_approver_department_name?: string | null,
+  policy_id?: string | null,
+  policy_name?: string | null,
+  unreported_expenses_count?: number | null,
+  unreported_expenses?: {
+    expense_id?: string | null,
+    date?: string | null,
+    category_id?: string | null,
+    category_name?: string | null,
+    total?: number | null,
+    paid_through_account_id?: string | null,
+    paid_through_account_name?: string | null,
+    bcy_total?: number | null,
+    currency_code?: string | null,
+    currency_id?: string | null,
+    receipt_name?: string | null,
+    is_billable?: boolean | null,
+    customer_id?: string | null,
+    customer_name?: string | null,
+    project_id?: string | null,
+    project_name?: string | null,
+    is_reimbursable?: boolean | null,
+    merchant_id?: string | null,
+    merchant_name?: string | null,
+    distance?: number | null,
+    mileage_rate?: number | null,
+    mileage_unit?: string | null,
+    mileage_type?: string | null,
+    start_reading?: string | null,
+    end_reading?: number | null,
+    receipt_type?: string | null,
+    documents?: {
+      file_name?: string | null,
+      file_size_formatted?: string | null,
+      attachment_order?: number | null,
+      document_id?: string | null
+    }[] | null,
+    exchange_rate?: number | null,
+    is_uncategorized?: boolean | null,
+    due_days?: string | null,
+    expired_by?: string | null,
+    is_expired?: boolean | null,
+    payment_mode?: string | null,
+    transaction_description?: string | null
+  }[] | null,
+  users?: {
+    user_id?: string | null,
+    role_id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    default_approver_id?: string | null,
+    default_approver_name?: string | null,
+    user_role?: string | null,
+    can_approve?: boolean | null,
+    is_current_user?: boolean | null,
+    email_ids?: {
+      is_selected?: boolean | null,
+      email?: string | null
+    }[] | null,
+    status?: string | null,
+    photo_url?: string | null,
+    approves_to_id?: string | null,
+    approves_to_name?: string | null,
+    submission_amount_limit?: number | null,
+    approval_amount_limit?: number | null,
+    created_time?: string | null,
+    last_modified_time?: string | null,
+    policy_id?: string | null,
+    policy_name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`reports.getAttachment`
+
+Download a specific attachment file associated with a report.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.reports.getAttachment({ expense_report_id: '10004', document_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `document_id` | `string` | Yes | Unique identifier of the attachment document. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `image_size` | `xlarge \| large \| small \| tiny` | No | Render size for image attachments. |
+| `print` | `boolean` | No | When true, returns the file optimized for printing. |
+| `inline` | `boolean` | No | When true, returns the file inline (display) instead of as an attachment download. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getBudgetSummary
+
+`reports.getBudgetSummary`
+
+Retrieve the budget vs. actual summary for a report.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.reports.getBudgetSummary({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `budget_summary` | `object \| null` | No | Budget vs. actual summary for the report. |
+
+<AccordionGroup>
+<Accordion title="budget_summary full type">
+
+```text
+{
+  budget_amount?: number | null,
+  actual_amount?: number | null,
+  variance?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReceipt
+
+`reports.getReceipt`
+
+Download the receipt file associated with a report.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.reports.getReceipt({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `inline` | `boolean` | No | When true, returns the file inline (display) instead of as an attachment download. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getReimbursement
+
+`reports.getReimbursement`
+
+Retrieve the reimbursement details associated with a report.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.reports.getReimbursement({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `reimbursement` | `object \| null` | No | Reimbursement details for the report. |
+
+<AccordionGroup>
+<Accordion title="reimbursement full type">
+
+```text
+{
+  reimbursement_id?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  reimbursed_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+Retrieve a list of all reports belonging to your organization. You must provide the organization ID. You can narrow down results by filtering on report status (draft, submitted, approved, rejected, reimbursed, or recalled) using the filter_by query parameter. The response returns each report's summary information including report name, number, status, total amounts, submission and approval dates, approver details, policy info, and custom field values.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.reports.list({ organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `filter_by` | `string` | No | Filters the list of reports using dotted tokens combined with commas. You can combine multiple tokens to narrow results. Example: &lt;code&gt;Type.Approval,Status.Submitted&lt;/code&gt;.&lt;br&gt;Status tokens - filter by report status: &lt;br&gt;&lt;code&gt;Status.All&lt;/code&gt; - Displays reports of all statuses. &lt;br&gt;&lt;code&gt;Status.Draft&lt;/code&gt; - Displays reports that have been saved but not yet submitted. &lt;br&gt;&lt;code&gt;Status.Submitted&lt;/code&gt; - Displays reports that have been submitted for approval. &lt;br&gt;&lt;code&gt;Status.TakenBack&lt;/code&gt; - Displays reports that were recalled by the submitter after submission. &lt;br&gt;&lt;code&gt;Status.SendBack&lt;/code&gt; - Displays reports that were sent back to the submitter by an approver. &lt;br&gt;&lt;code&gt;Status.Approved&lt;/code&gt; - Displays reports that have been approved. &lt;br&gt;&lt;code&gt;Status.Rejected&lt;/code&gt; - Displays reports that have been rejected. &lt;br&gt;&lt;code&gt;Status.ApprovalInProgress&lt;/code&gt; - Displays reports that are currently in the approval process. &lt;br&gt;&lt;code&gt;Status.Reimbursed&lt;/code&gt; - Displays reports that have been reimbursed. &lt;br&gt;&lt;code&gt;Status.Archived&lt;/code&gt; - Displays reports that have been archived. &lt;br&gt;&lt;code&gt;Status.OverDue&lt;/code&gt; - Displays reports that are past their due date. &lt;br&gt;&lt;code&gt;Status.Unsubmitted&lt;/code&gt; - Displays reports that have not yet been submitted. &lt;br&gt;&lt;code&gt;Status.ModifiableReports&lt;/code&gt; - Displays reports that can still be edited. &lt;br&gt;&lt;code&gt;Status.Exported&lt;/code&gt; - Displays reports that have been exported. &lt;br&gt;&lt;code&gt;Status.Unexported&lt;/code&gt; - Displays reports that have not yet been exported. &lt;br&gt;Type tokens - filter by report view: &lt;br&gt;&lt;code&gt;Type.Report&lt;/code&gt; - Displays reports from the user's own reports view. &lt;br&gt;&lt;code&gt;Type.Approval&lt;/code&gt; - Displays reports pending the authenticated user's approval. &lt;br&gt;&lt;code&gt;Type.MyApproval&lt;/code&gt; - Displays reports assigned to the authenticated user for approval. &lt;br&gt;&lt;code&gt;Type.SharedReport&lt;/code&gt; - Displays reports shared with the authenticated user. &lt;br&gt;&lt;code&gt;Type.QBO&lt;/code&gt; - Displays reports filtered for QuickBooks Online. &lt;br&gt;&lt;code&gt;Type.QBD&lt;/code&gt; - Displays reports filtered for QuickBooks Desktop. &lt;br&gt;Financial-dimension tokens - filter by financial dimension run status: &lt;br&gt;&lt;code&gt;FDStatus.NotRun&lt;/code&gt; - Displays reports for which the financial dimension check has not been run. &lt;br&gt;&lt;code&gt;FDStatus.Completed&lt;/code&gt; - Displays reports for which the financial dimension check has been completed. |
+| `page` | `number \| string` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number \| string` | No | Number of records to be fetched per page. Default value is 200. |
+| `status` | `string` | No | Filter by report status (comma-separated, lowercase). Values: All, submitted, recalled, approved, unapproved, reimbursed, rejected, overdue, unsubmitted, draft, archived, modifiable. |
+| `type` | `report \| approval \| myapproval \| shared \| sharedreport \| trip \| request \| sharedrequest` | No | Selects the report view, that is, whose reports are listed and in which role. Equivalent to the &lt;code&gt;Type.*&lt;/code&gt; tokens of &lt;code&gt;filter_by&lt;/code&gt;; narrow the sharing dimension further with &lt;code&gt;report_shared_type&lt;/code&gt;. The &lt;code&gt;status&lt;/code&gt; filter applies independently to any view.&lt;br&gt;Possible Values: &lt;br&gt;&lt;code&gt;report&lt;/code&gt; - Displays reports from the user's own reports view. &lt;br&gt;&lt;code&gt;approval&lt;/code&gt; - Displays reports pending the authenticated user's approval. &lt;br&gt;&lt;code&gt;myapproval&lt;/code&gt; - Displays reports assigned to the authenticated user for approval. &lt;br&gt;&lt;code&gt;sharedreport&lt;/code&gt; or &lt;code&gt;shared&lt;/code&gt; - Displays reports shared with the authenticated user. &lt;br&gt;&lt;code&gt;trip&lt;/code&gt; - Displays trip-linked reports. &lt;br&gt;&lt;code&gt;request&lt;/code&gt; or &lt;code&gt;sharedrequest&lt;/code&gt; - Expense-request flow values, not specific to the report list. |
+| `search_text` | `string` | No | Free-text search across the report name, number, and description. |
+| `export_status` | `exported \| unexported` | No | Filter by export state. |
+| `sort_column` | `string` | No | Column to sort the list by. Supported values include start_date, end_date, approved_date, due_date, report_name, report_number, created_time, total, last_submitted_date, submitted_by, submitted_date, submitter_name, approver_id, approver_name, status, customer_name, project_name, reimbursable_total, last_modified_time, trip_status, trip_start_date, trip_end_date, claim_type_name, reimbursement_date. |
+| `report_shared_type` | `all \| own \| shared \| myapproval` | No | Filters the list of reports based on a selected criterion.&lt;br&gt;Possible Values: &lt;br&gt;&lt;code&gt;all&lt;/code&gt; - Displays all reports owned by you, along with reports submitted or shared with them. &lt;br&gt;&lt;code&gt;shared&lt;/code&gt; - Displays reports shared with you by other users in the organization. &lt;br&gt;&lt;code&gt;myapproval&lt;/code&gt; - Displays reports shared with you for approval. &lt;br&gt;&lt;code&gt;own&lt;/code&gt; - Displays all the reports you've created. |
+| `violation_type` | `All \| amount \| receipt \| uncategorized \| description` | No | Filter by policy violation type. |
+| `sub_status` | `string` | No | Filter by sub-status code (alphanumeric/underscore, up to 10 chars). |
+| `user_email` | `string` | No | Lookup reports by submitter email. Accepts a username, domain or full email. |
+| `ozs_name` | `crm \| projects \| desk \| people \| zworkerly \| zcampaigns \| qbo \| qbd \| xero` | No | Restrict to reports originating from a specific integration source. |
+| `user_agent` | `zcrm` | No | Hint about the calling user-agent context. |
+| `view_type` | `string` | No | Caller view-type context. Refer to the view_type regex in security configuration. |
+| `customview_id` | `string` | No | Apply a saved custom view's filter set. |
+| `user_id` | `string` | No | Filter by User Id. |
+| `customer_id` | `string` | No | Filter by Customer Id. |
+| `project_id` | `string` | No | Filter by Project Id. |
+| `policy_id` | `string` | No | Filter by Policy Id. |
+| `department_id` | `string` | No | Filter by Department Id. |
+| `approver_id` | `string` | No | Filter by Approver Id. |
+| `submitted_by` | `string` | No | Filter by Submitted By. |
+| `submitted_to` | `string` | No | Filter by Submitted To. |
+| `approved_by` | `string` | No | Filter by Approved By. |
+| `created_by` | `string` | No | Filter by Created By. |
+| `claim_type_id` | `string` | No | Filter by Claim Type Id. |
+| `trip_id` | `string` | No | Filter by Trip Id. |
+| `imprest_account_id` | `string` | No | Filter by Imprest Account Id. |
+| `rcy_currency_id` | `string` | No | Filter by Rcy Currency Id. |
+| `zcrm_account_id` | `string` | No | Filter by Crm Account Id. |
+| `zcrm_contact_id` | `string` | No | Filter by Crm Contact Id. |
+| `zcrm_potential_id` | `string` | No | Filter by Crm Potential Id. |
+| `is_imprest_report` | `boolean` | No | When true, returns only imprest reports. |
+| `is_user_view` | `boolean` | No | When true, restricts the list to the user view. |
+| `is_international` | `boolean` | No | When true, returns only international reports. |
+| `quickCreateReport` | `boolean` | No | Internal flag used by the quick-create flow. |
+| `search_criteria` | `boolean` | No | When true, applies the saved search criteria. |
+| `can_associate_report_to_batch` | `boolean` | No | Restrict to reports that can be associated to a payment batch. |
+| `user_ids` | `string` | No | Filter by multiple user IDs (comma-separated, up to 50). |
+| `policy_ids` | `string` | No | Filter by multiple policy IDs (comma-separated, up to 50; -1 allowed for "no policy"). |
+| `trip_status` | `string` | No | Filter by trip status (comma-separated, up to 8). Values: All, draft, submitted, approved, rejected, cancelled, closed, recalled. |
+| `tag_option_id1` | `string` | No | Tag slot 1: comma-separated list of tag option IDs (or `all`, `untagged`). Up to 100 values. |
+| `tag_option_id2` | `string` | No | Tag slot 2: comma-separated list of tag option IDs (or `all`, `untagged`). Up to 100 values. |
+| `tag_option_id3` | `string` | No | Tag slot 3: comma-separated list of tag option IDs (or `all`, `untagged`). Up to 100 values. |
+| `tag_option_id4` | `string` | No | Tag slot 4: comma-separated list of tag option IDs (or `all`, `untagged`). Up to 100 values. |
+| `tag_option_id5` | `string` | No | Tag slot 5: comma-separated list of tag option IDs (or `all`, `untagged`). Up to 100 values. |
+| `tag_option_id6` | `string` | No | Tag slot 6: comma-separated list of tag option IDs (or `all`, `untagged`). Up to 100 values. |
+| `tag_option_id7` | `string` | No | Tag slot 7: comma-separated list of tag option IDs (or `all`, `untagged`). Up to 100 values. |
+| `tag_option_id8` | `string` | No | Tag slot 8: comma-separated list of tag option IDs (or `all`, `untagged`). Up to 100 values. |
+| `tag_option_id9` | `string` | No | Tag slot 9: comma-separated list of tag option IDs (or `all`, `untagged`). Up to 100 values. |
+| `tag_option_id10` | `string` | No | Tag slot 10: comma-separated list of tag option IDs (or `all`, `untagged`). Up to 100 values. |
+| `name` | `string` | No | Search by name. Supports variants: &lt;code&gt;name_startswith&lt;/code&gt;, &lt;code&gt;name_contains&lt;/code&gt;, &lt;code&gt;name_in&lt;/code&gt; and &lt;code&gt;name_not_in&lt;/code&gt;. Maximum length is 100 characters per term. |
+| `report_number` | `string` | No | Search by report number. Supports variants: &lt;code&gt;report_number_startswith&lt;/code&gt;, &lt;code&gt;report_number_contains&lt;/code&gt;, &lt;code&gt;report_number_in&lt;/code&gt; and &lt;code&gt;report_number_not_in&lt;/code&gt;. Maximum length is 100 characters per term. |
+| `description` | `string` | No | Search by description. Supports variants: &lt;code&gt;description_startswith&lt;/code&gt;, &lt;code&gt;description_contains&lt;/code&gt;, &lt;code&gt;description_in&lt;/code&gt; and &lt;code&gt;description_not_in&lt;/code&gt;. Maximum length is 100 characters per term. |
+| `customer_name` | `string` | No | Search by customer name. Supports variants: &lt;code&gt;customer_name_startswith&lt;/code&gt;, &lt;code&gt;customer_name_contains&lt;/code&gt;, &lt;code&gt;customer_name_in&lt;/code&gt; and &lt;code&gt;customer_name_not_in&lt;/code&gt;. Maximum length is 100 characters per term. |
+| `project_name` | `string` | No | Search by project name. Supports variants: &lt;code&gt;project_name_startswith&lt;/code&gt;, &lt;code&gt;project_name_contains&lt;/code&gt;, &lt;code&gt;project_name_in&lt;/code&gt; and &lt;code&gt;project_name_not_in&lt;/code&gt;. Maximum length is 100 characters per term. |
+| `department_name` | `string` | No | Search by department name. Supports variants: &lt;code&gt;department_name_startswith&lt;/code&gt;, &lt;code&gt;department_name_contains&lt;/code&gt;, &lt;code&gt;department_name_in&lt;/code&gt; and &lt;code&gt;department_name_not_in&lt;/code&gt;. Maximum length is 100 characters per term. |
+| `start_date` | `string` | No | Start date of the report period (yyyy-mm-dd). Supports variants: &lt;code&gt;start_date_start&lt;/code&gt;, &lt;code&gt;start_date_end&lt;/code&gt;, &lt;code&gt;start_date_before&lt;/code&gt; and &lt;code&gt;start_date_after&lt;/code&gt;. |
+| `start_date_start` | `string` | No | Filter for reports where start_date is on or after the given date (yyyy-mm-dd). |
+| `start_date_end` | `string` | No | Filter for reports where start_date is on or before the given date (yyyy-mm-dd). |
+| `start_date_before` | `string` | No | Filter for reports where start_date is strictly before the given date (exclusive, yyyy-mm-dd). |
+| `start_date_after` | `string` | No | Filter for reports where start_date is strictly after the given date (exclusive, yyyy-mm-dd). |
+| `end_date` | `string` | No | End date of the report period (yyyy-mm-dd). Supports variants: &lt;code&gt;end_date_start&lt;/code&gt;, &lt;code&gt;end_date_end&lt;/code&gt;, &lt;code&gt;end_date_before&lt;/code&gt; and &lt;code&gt;end_date_after&lt;/code&gt;. |
+| `end_date_start` | `string` | No | Filter for reports where end_date is on or after the given date (yyyy-mm-dd). |
+| `end_date_end` | `string` | No | Filter for reports where end_date is on or before the given date (yyyy-mm-dd). |
+| `end_date_before` | `string` | No | Filter for reports where end_date is strictly before the given date (exclusive, yyyy-mm-dd). |
+| `end_date_after` | `string` | No | Filter for reports where end_date is strictly after the given date (exclusive, yyyy-mm-dd). |
+| `submitted_date` | `string` | No | Date the report was submitted for approval (yyyy-mm-dd). Supports variants: &lt;code&gt;submitted_date_start&lt;/code&gt;, &lt;code&gt;submitted_date_end&lt;/code&gt;, &lt;code&gt;submitted_date_before&lt;/code&gt; and &lt;code&gt;submitted_date_after&lt;/code&gt;. |
+| `submitted_date_start` | `string` | No | Filter for reports where submitted_date is on or after the given date (yyyy-mm-dd). |
+| `submitted_date_end` | `string` | No | Filter for reports where submitted_date is on or before the given date (yyyy-mm-dd). |
+| `submitted_date_before` | `string` | No | Filter for reports where submitted_date is strictly before the given date (exclusive, yyyy-mm-dd). |
+| `submitted_date_after` | `string` | No | Filter for reports where submitted_date is strictly after the given date (exclusive, yyyy-mm-dd). |
+| `due_date` | `string` | No | Due date for the report (yyyy-mm-dd). Supports variants: &lt;code&gt;due_date_start&lt;/code&gt;, &lt;code&gt;due_date_end&lt;/code&gt;, &lt;code&gt;due_date_before&lt;/code&gt; and &lt;code&gt;due_date_after&lt;/code&gt;. |
+| `due_date_start` | `string` | No | Filter for reports where due_date is on or after the given date (yyyy-mm-dd). |
+| `due_date_end` | `string` | No | Filter for reports where due_date is on or before the given date (yyyy-mm-dd). |
+| `due_date_before` | `string` | No | Filter for reports where due_date is strictly before the given date (exclusive, yyyy-mm-dd). |
+| `due_date_after` | `string` | No | Filter for reports where due_date is strictly after the given date (exclusive, yyyy-mm-dd). |
+| `date` | `string` | No | Report date (yyyy-mm-dd). Supports variants: &lt;code&gt;date_start&lt;/code&gt;, &lt;code&gt;date_end&lt;/code&gt;, &lt;code&gt;date_before&lt;/code&gt; and &lt;code&gt;date_after&lt;/code&gt;. |
+| `date_start` | `string` | No | Filter for reports where date is on or after the given date (yyyy-mm-dd). |
+| `date_end` | `string` | No | Filter for reports where date is on or before the given date (yyyy-mm-dd). |
+| `date_before` | `string` | No | Filter for reports where date is strictly before the given date (exclusive, yyyy-mm-dd). |
+| `date_after` | `string` | No | Filter for reports where date is strictly after the given date (exclusive, yyyy-mm-dd). |
+| `approved_date` | `string` | No | Date the report was approved (yyyy-mm-dd). Supports variants: &lt;code&gt;approved_date_start&lt;/code&gt;, &lt;code&gt;approved_date_end&lt;/code&gt;, &lt;code&gt;approved_date_before&lt;/code&gt; and &lt;code&gt;approved_date_after&lt;/code&gt;. |
+| `approved_date_start` | `string` | No | Filter for reports where approved_date is on or after the given date (yyyy-mm-dd). |
+| `approved_date_end` | `string` | No | Filter for reports where approved_date is on or before the given date (yyyy-mm-dd). |
+| `approved_date_before` | `string` | No | Filter for reports where approved_date is strictly before the given date (exclusive, yyyy-mm-dd). |
+| `approved_date_after` | `string` | No | Filter for reports where approved_date is strictly after the given date (exclusive, yyyy-mm-dd). |
+| `last_modified_date` | `string` | No | Date the report was last modified (yyyy-mm-dd). Supports variants: &lt;code&gt;last_modified_date_start&lt;/code&gt;, &lt;code&gt;last_modified_date_end&lt;/code&gt;, &lt;code&gt;last_modified_date_before&lt;/code&gt; and &lt;code&gt;last_modified_date_after&lt;/code&gt;. |
+| `last_modified_date_start` | `string` | No | Filter for reports where last_modified_date is on or after the given date (yyyy-mm-dd). |
+| `last_modified_date_end` | `string` | No | Filter for reports where last_modified_date is on or before the given date (yyyy-mm-dd). |
+| `last_modified_date_before` | `string` | No | Filter for reports where last_modified_date is strictly before the given date (exclusive, yyyy-mm-dd). |
+| `last_modified_date_after` | `string` | No | Filter for reports where last_modified_date is strictly after the given date (exclusive, yyyy-mm-dd). |
+| `last_modified_time` | `string` | No | Datetime the report was last modified (UTC). Supports variants: &lt;code&gt;last_modified_time_start&lt;/code&gt;, &lt;code&gt;last_modified_time_end&lt;/code&gt;, &lt;code&gt;last_modified_time_before&lt;/code&gt; and &lt;code&gt;last_modified_time_after&lt;/code&gt;. |
+| `last_modified_time_start` | `string` | No | Filter for reports where last_modified_time is start the given datetime (UTC). |
+| `last_modified_time_end` | `string` | No | Filter for reports where last_modified_time is end the given datetime (UTC). |
+| `last_modified_time_before` | `string` | No | Filter for reports where last_modified_time is before the given datetime (UTC). |
+| `last_modified_time_after` | `string` | No | Filter for reports where last_modified_time is after the given datetime (UTC). |
+| `amount` | `number` | No | Filter by total report amount. Supports variants: &lt;code&gt;amount_start&lt;/code&gt;, &lt;code&gt;amount_end&lt;/code&gt;, &lt;code&gt;amount_less_than&lt;/code&gt;, &lt;code&gt;amount_less_equals&lt;/code&gt;, &lt;code&gt;amount_greater_than&lt;/code&gt; and &lt;code&gt;amount_greater_equals&lt;/code&gt;. |
+| `amount_start` | `number` | No | Filter for reports where amount matches the start comparator. |
+| `amount_end` | `number` | No | Filter for reports where amount matches the end comparator. |
+| `amount_less_than` | `number` | No | Filter for reports where amount matches the less than comparator. |
+| `amount_less_equals` | `number` | No | Filter for reports where amount matches the less equals comparator. |
+| `amount_greater_than` | `number` | No | Filter for reports where amount matches the greater than comparator. |
+| `amount_greater_equals` | `number` | No | Filter for reports where amount matches the greater equals comparator. |
+| `reimbursable_amount` | `number` | No | Filter by reimbursable amount. Supports variants: &lt;code&gt;reimbursable_amount_start&lt;/code&gt;, &lt;code&gt;reimbursable_amount_end&lt;/code&gt;, &lt;code&gt;reimbursable_amount_less_than&lt;/code&gt;, &lt;code&gt;reimbursable_amount_less_equals&lt;/code&gt;, &lt;code&gt;reimbursable_amount_greater_than&lt;/code&gt; and &lt;code&gt;reimbursable_amount_greater_equals&lt;/code&gt;. |
+| `reimbursable_amount_start` | `number` | No | Filter for reports where reimbursable_amount matches the start comparator. |
+| `reimbursable_amount_end` | `number` | No | Filter for reports where reimbursable_amount matches the end comparator. |
+| `reimbursable_amount_less_than` | `number` | No | Filter for reports where reimbursable_amount matches the less than comparator. |
+| `reimbursable_amount_less_equals` | `number` | No | Filter for reports where reimbursable_amount matches the less equals comparator. |
+| `reimbursable_amount_greater_than` | `number` | No | Filter for reports where reimbursable_amount matches the greater than comparator. |
+| `reimbursable_amount_greater_equals` | `number` | No | Filter for reports where reimbursable_amount matches the greater equals comparator. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expense_reports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense_reports full type">
+
+```text
+{
+  report_id?: string | null,
+  report_name?: string | null,
+  description?: string | null,
+  report_number?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  is_archived?: boolean | null,
+  due_date?: string | null,
+  submitted_date?: string | null,
+  approved_date?: string | null,
+  last_submitted_date?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  approver_id?: string | null,
+  approver_name?: string | null,
+  approver_email?: string | null,
+  submitted_to_id?: string | null,
+  submitted_to_name?: string | null,
+  submitted_to_email?: string | null,
+  submitter_email?: string | null,
+  submitted_by?: string | null,
+  submitter_name?: string | null,
+  total?: number | null,
+  reimbursable_total?: number | null,
+  reimbursement_date?: string | null,
+  non_reimbursable_total?: number | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  created_by_id?: string | null,
+  created_by_name?: string | null,
+  comments_count?: number | null,
+  policy_violated?: boolean | null,
+  uncategorized_expense_count?: number | null,
+  customer_id?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  project_id?: string | null,
+  customer_name?: string | null,
+  project_name?: string | null,
+  policy_id?: string | null,
+  policy_name?: string | null,
+  due_days?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reimburse
+
+`reports.reimburse`
+
+Record a reimbursement for one approved report with an account that has reimbursement permission. Offline reimbursements that require an account_id are unsupported.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.reports.reimburse({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `notes` | `string` | No | Notes on Reimbursement. |
+| `date` | `string` | No | Date of Expense. |
+| `amount` | `number` | No | Total Amount. |
+| `reference_number` | `string` | No | Reference Number |
+| `currency_id` | `string` | No | Unique ID for currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expense_report_reimbursed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense_report_reimbursed full type">
+
+```text
+{
+  report_id?: string | null,
+  report_name?: string | null,
+  description?: string | null,
+  report_number?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  due_date?: string | null,
+  status?: string | null,
+  is_archived?: boolean | null,
+  due_days?: string | null,
+  submitted_date?: string | null,
+  last_submitted_date?: string | null,
+  currency_id?: string | null,
+  price_precision?: number | null,
+  currency_code?: string | null,
+  approver_id?: string | null,
+  approver_name?: string | null,
+  approver_email?: string | null,
+  approver_photo_url?: string | null,
+  submitted_to_id?: string | null,
+  submitted_to_name?: string | null,
+  submitted_to_email?: string | null,
+  submitted_to_employee_no?: string | null,
+  submitted_to_department_name?: string | null,
+  submitted_to_photo_url?: string | null,
+  submitted_by?: string | null,
+  submitter_name?: string | null,
+  submitter_email?: string | null,
+  submitter_photo_url?: string | null,
+  submitter_employee_no?: string | null,
+  submitter_department_name?: string | null,
+  total?: number | null,
+  reimbursable_total?: number | null,
+  non_reimbursable_total?: number | null,
+  created_time?: string | null,
+  created_date?: string | null,
+  last_modified_time?: string | null,
+  created_by_id?: string | null,
+  created_by_name?: string | null,
+  created_by_email?: string | null,
+  creator_photo_url?: string | null,
+  expenses?: {
+    date?: string | null,
+    receipt_name?: string | null,
+    tax_amount?: number | null,
+    start_reading?: string | null,
+    category_name?: string | null,
+    line_item_count?: number | null,
+    paid_through_account_id?: string | null,
+    documents?: {
+      file_name?: string | null,
+      file_size_formatted?: string | null,
+      attachment_order?: number | null,
+      document_id?: string | null
+    }[] | null,
+    project_name?: string | null,
+    per_diem_rate?: number | null,
+    per_diem_days?: number | null,
+    project_id?: string | null,
+    mileage_rate?: number | null,
+    order?: number | null,
+    expense_type?: string | null,
+    exchange_rate?: number | null,
+    is_inclusive_tax?: boolean | null,
+    custom_fields?: {
+      customfield_id?: string | null,
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    attendees?: string | null,
+    per_diem_name?: string | null,
+    merchant_name?: string | null,
+    transaction_description?: string | null,
+    reference_number?: string | null,
+    tax_id?: string | null,
+    is_personal?: boolean | null,
+    due_days?: string | null,
+    comments_count?: number | null,
+    distance?: number | null,
+    policy_id?: string | null,
+    description?: string | null,
+    merchant_id?: string | null,
+    currency_code?: string | null,
+    end_reading?: number | null,
+    bcy_total?: number | null,
+    total?: number | null,
+    category_id?: string | null,
+    receipt_type?: string | null,
+    maximum_allowed_amount?: number | null,
+    is_uncategorized?: boolean | null,
+    is_mandatory_fields_missing?: boolean | null,
+    paid_through_account_name?: string | null,
+    amount?: number | null,
+    payment_mode?: string | null,
+    last_modified_time?: string | null,
+    per_diem_id?: string | null,
+    tax_name?: string | null,
+    bcy_tax_amount?: number | null,
+    vehicle_type?: string | null,
+    is_billable?: boolean | null,
+    mileage_unit?: string | null,
+    is_expired?: boolean | null,
+    receipt_required_amount?: number | null,
+    is_reimbursable?: boolean | null,
+    expired_by?: string | null,
+    tax_percentage?: number | null,
+    location?: string | null,
+    customer_name?: string | null,
+    customer_id?: string | null,
+    expense_id?: string | null,
+    currency_id?: string | null
+  }[] | null,
+  expired_expense_count?: number | null,
+  reimbursable_expenses_count?: number | null,
+  non_reimbursable_expenses_count?: number | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  uncategorized_expense_count?: number | null,
+  policy_violated?: boolean | null,
+  reimbursements?: {
+    employee_reimbursement_id?: string | null,
+    date?: string | null,
+    amount?: number | null,
+    entity_type?: number | null,
+    bcy_amount?: number | null,
+    notes?: string | null,
+    currency_code?: string | null,
+    currency_id?: string | null
+  }[] | null,
+  advance_payments?: {
+    date?: string | null,
+    advance_payment_id?: string | null,
+    reimbursement_entity_id?: string | null,
+    currency_id?: string | null,
+    currency_code?: string | null,
+    exchange_rate?: number | null,
+    amount?: number | null,
+    bcy_amount?: number | null,
+    excess_amount?: number | null,
+    excess_bcy_amount?: number | null,
+    applied_amount?: number | null,
+    applied_bcy_amount?: number | null,
+    excess_applied_amount?: number | null,
+    excess_applied_bcy_amount?: number | null,
+    excess_unapplied_amount?: number | null,
+    excess_unapplied_bcy_amount?: number | null,
+    price_precision?: number | null
+  }[] | null,
+  is_advancepayment_allowed?: boolean | null,
+  amount_to_be_reimbursed?: number | null,
+  remaining_reimbursement_total?: number | null,
+  amount_to_be_refunded?: number | null,
+  advance_total?: number | null,
+  can_create_advance?: boolean | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  employee_number?: string | null,
+  department_id?: string | null,
+  department_name?: string | null,
+  next_approver_id?: string | null,
+  next_approver_email?: string | null,
+  next_approver_name?: string | null,
+  approver_employee_no?: string | null,
+  approver_department_name?: string | null,
+  previous_approver_id?: string | null,
+  previous_approver_name?: string | null,
+  previous_approver_employee_no?: string | null,
+  previous_approver_department_name?: string | null,
+  policy_id?: string | null,
+  policy_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reimburseMany
+
+`reports.reimburseMany`
+
+Record reimbursements for approved report IDs with an account that has reimbursement permission. Offline reimbursements that require an account_id are unsupported.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.reports.reimburseMany({ organizationId: '10001', report_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `report_ids` | `string` | Yes | Comma-separated list of report IDs to reimburse. |
+| `reimbursed_date` | `string` | No | Date the reimbursement was made (yyyy-mm-dd). |
+| `reference_number` | `string` | No | Optional payment reference recorded with the reimbursement. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## reject
+
+`reports.reject`
+
+Reject a submitted report by providing the report ID and the organization ID. You can optionally include a comments field in the request body explaining the reason for rejection (e.g., "Purpose is not valid."). The report must be in "submitted" status and the user must be an authorized approver. Once rejected, the report is sent back to the submitter who can then revise and resubmit it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.reports.reject({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `comments` | `string` | No | Comments on the report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## rejectExpense
+
+`reports.rejectExpense`
+
+Reject a single expense line item within a report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.reports.rejectExpense({ expense_report_id: '10004', expense_id: '10003', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `expense_id` | `string` | Yes | Unique identifier of the expense within the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `comments` | `string` | No | Reason for rejecting this expense line item. Recorded in the audit trail and visible to the submitter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## rejectExpensesMany
+
+`reports.rejectExpensesMany`
+
+Reject multiple expense line items within a report in a single call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.reports.rejectExpensesMany({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `comments` | `string` | No | Reason applied to every rejected expense. Recorded in the audit trail. |
+| `expense_ids` | `string` | No | Comma-separated list of expense IDs to reject (max 30). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## rejectMany
+
+`reports.rejectMany`
+
+Reject multiple submitted reports in a single request by providing the organization ID and an array of report IDs. The user can include a comment explaining the reason for rejection, which will apply to all the selected reports. All reports must be in "submitted" status and the authenticated user must be an authorized approver. Once rejected, the reports are sent back to their respective submitters for revision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.reports.rejectMany({ organizationId: '10001', report_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `report_ids` | `string` | Yes | Comma-separated list of report IDs to reject (max 200). |
+| `comments` | `string` | No | Reason applied to every rejected report. Recorded in the audit trail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## removeAdvancePayment
+
+`reports.removeAdvancePayment`
+
+Detach one or more advance payments from a report.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.removeAdvancePayment({ expense_report_id: '10004', organizationId: '10001', advance_payment_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `advance_payment_ids` | `string` | Yes | Comma-separated list of advance payment IDs to detach from the report (max 200). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## removeExpenses
+
+`reports.removeExpenses`
+
+Detach one or more expenses from a report.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.removeExpenses({ expense_report_id: '10004', organizationId: '10001', expense_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `expense_ids` | `string` | Yes | Comma-separated list of expense IDs to detach from the report (max 200). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## resetSubstatusMany
+
+`reports.resetSubstatusMany`
+
+Reset the substatus field for multiple reports in a single call.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.resetSubstatusMany({ organizationId: '10001', report_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `report_ids` | `string` | Yes | Comma-separated list of report IDs to reset substatus for (max 30). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## reuploadAttachment
+
+`reports.reuploadAttachment`
+
+Replace the contents of an existing attachment, optionally sourcing the new file from a cloud provider.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.reuploadAttachment({ expense_report_id: '10004', document_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `document_id` | `string` | Yes | Unique identifier of the attachment document. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `folderId` | `string` | No | Folder identifier when re-uploading from a cloud source. |
+| `docName` | `string` | No | New document name (max 5000 chars). |
+| `source` | `string` | No | Cloud source identifier (e.g. drive, dropbox). |
+| `doc` | `string` | No | Optional JSON metadata describing the re-upload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## share
+
+`reports.share`
+
+Share a report with other users in the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.reports.share({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `user_ids` | `string` | No | Comma-separated list of user IDs the report should be shared with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## submit
+
+`reports.submit`
+
+Submit a draft or recalled report for approval by providing the report ID and the organization ID. The user must select an approver to whom the report will be submitted and can specify email addresses of recipients to be CCed on submission. The report must be in "draft" or "recalled" status, should have at least one expense attached before submission can succeed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.reports.submit({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `approver_id` | `string` | No | Unique ID for the current approver. |
+| `cc_mail_ids` | `string[]` | No | Array of email address of the recipients to be cced |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## submitMany
+
+`reports.submitMany`
+
+Submit multiple reports for approval in a single request by providing the organization ID and an array of report IDs. The user must select an approver to whom the reports will be submitted and can specify email addresses of recipients to be CCed on the submission notification. All selected reports must be in "draft" or "recalled" status, should have at least one expense attached, and all mandatory fields must be complete before submission can succeed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.reports.submitMany({ organizationId: '10001', report_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `report_ids` | `string` | Yes | Comma-separated list of report IDs to submit (max 25). |
+| `approver_id` | `string` | No | Unique ID for the current approver. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## takeback
+
+`reports.takeback`
+
+Recall a submitted report.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.takeback({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `comments` | `string` | No | Reason for recalling the submitted report. Recorded in the audit trail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## unarchive
+
+`reports.unarchive`
+
+Unarchive a report.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.unarchive({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## unarchiveMany
+
+`reports.unarchiveMany`
+
+Restore multiple previously archived reports back to the active list by providing the organization ID and an array of report IDs. Once unarchived, the reports will reappear in the default report listing and resume their previous status. This action is useful when an archived report needs further action or review.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.unarchiveMany({ organizationId: '10001', report_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `report_ids` | `string` | Yes | Comma-separated list of report IDs to unarchive (max 200). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`reports.update`
+
+Update an existing report by providing its report ID and the organization ID. You can optionally update the report name, description, start date, end date, customer or project association, custom field values, and tags. Note that the report must typically be in a draft or recalled state to be editable - reports that have already been submitted or approved cannot be modified without first being recalled.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.update({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `report_name` | `string` | No | Name of the report. |
+| `description` | `string` | No | Description of the report. |
+| `start_date` | `string` | No | Start date of the report. |
+| `end_date` | `string` | No | End date of the report. |
+| `expenses` | `object[]` | No | Expenses associated with User. |
+| `custom_fields` | `object[]` | No | Custom Fields related to Expense. |
+| `customer_id` | `string` | No | Unique Id for the Customer. |
+| `project_id` | `string` | No | Unique ID for project. |
+| `tags` | `object[]` | No | Tags associated with the Report. |
+| `expense_id` | `string` | No | Unique Id of the Expense. |
+| `customfield_id` | `string` | No | Unique Id for the Custom Field. |
+| `value` | `string` | No | Value of the Custom Field. |
+| `tag_id` | `string` | No | Unique ID for Tag generated by the server. |
+| `tag_option_id` | `string` | No | Unique ID for Tag option generated by the server. |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  expense_id: string,
+  order?: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customfield_id: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id: string,
+  tag_option_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expense_report` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense_report full type">
+
+```text
+{
+  report_id?: string | null,
+  report_name?: string | null,
+  description?: string | null,
+  report_number?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  currency_id?: string | null,
+  price_precision?: number | null,
+  currency_code?: string | null,
+  total?: number | null,
+  reimbursable_total?: number | null,
+  non_reimbursable_total?: number | null,
+  created_time?: string | null,
+  created_date?: string | null,
+  created_by_id?: string | null,
+  created_by_name?: string | null,
+  created_by_email?: string | null,
+  last_modified_time?: string | null,
+  tags?: {
+    tag_id?: string | null,
+    tag_name?: string | null,
+    tag_option_id?: string | null,
+    tag_option_name?: string | null
+  }[] | null,
+  expenses?: {
+    date?: string | null,
+    receipt_name?: string | null,
+    tax_amount?: number | null,
+    start_reading?: string | null,
+    category_name?: string | null,
+    line_item_count?: number | null,
+    paid_through_account_id?: string | null,
+    documents?: {
+      file_name?: string | null,
+      file_size_formatted?: string | null,
+      attachment_order?: number | null,
+      document_id?: string | null
+    }[] | null,
+    project_name?: string | null,
+    per_diem_rate?: number | null,
+    per_diem_days?: number | null,
+    project_id?: string | null,
+    mileage_rate?: number | null,
+    order?: number | null,
+    expense_type?: string | null,
+    exchange_rate?: number | null,
+    is_inclusive_tax?: boolean | null,
+    custom_fields?: {
+      customfield_id?: string | null,
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    attendees?: string | null,
+    per_diem_name?: string | null,
+    merchant_name?: string | null,
+    transaction_description?: string | null,
+    reference_number?: string | null,
+    tax_id?: string | null,
+    is_personal?: boolean | null,
+    due_days?: string | null,
+    comments_count?: number | null,
+    distance?: number | null,
+    policy_id?: string | null,
+    description?: string | null,
+    merchant_id?: string | null,
+    currency_code?: string | null,
+    end_reading?: number | null,
+    bcy_total?: number | null,
+    total?: number | null,
+    category_id?: string | null,
+    receipt_type?: string | null,
+    maximum_allowed_amount?: number | null,
+    is_uncategorized?: boolean | null,
+    is_mandatory_fields_missing?: boolean | null,
+    paid_through_account_name?: string | null,
+    amount?: number | null,
+    payment_mode?: string | null,
+    last_modified_time?: string | null,
+    per_diem_id?: string | null,
+    tax_name?: string | null,
+    bcy_tax_amount?: number | null,
+    vehicle_type?: string | null,
+    is_billable?: boolean | null,
+    mileage_unit?: string | null,
+    is_expired?: boolean | null,
+    receipt_required_amount?: number | null,
+    is_reimbursable?: boolean | null,
+    expired_by?: string | null,
+    tax_percentage?: number | null,
+    location?: string | null,
+    customer_name?: string | null,
+    customer_id?: string | null,
+    expense_id?: string | null,
+    currency_id?: string | null
+  }[] | null,
+  expired_expense_count?: number | null,
+  reimbursable_expenses_count?: number | null,
+  non_reimbursable_expenses_count?: number | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  employee_number?: string | null,
+  department_id?: string | null,
+  department_name?: string | null,
+  policy_id?: string | null,
+  policy_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadAttachment
+
+`reports.uploadAttachment`
+
+Upload one or more attachments to a report. Supports common file types up to 10 MB each, with a max of 20 files per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.reports.uploadAttachment({
+	expense_report_id: '10004',
+	organizationId: '10001',
+	attachment: [{ base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `attachment` | `object[]` | Yes | File(s) to upload. Up to 20 files per request, 10 MB each. Allowed types include common image, document, and archive formats. |
+| `doc` | `string` | No | Optional JSON metadata describing the upload. |
+| `totalFiles` | `number \| string` | No | Total number of files being uploaded in this request. |
+| `document_ids` | `string` | No | Comma-separated list of existing document IDs to associate with this upload (max 10). |
+| `is_multi_page` | `boolean` | No | Set to true if the uploaded file represents a multi-page receipt. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## validate
+
+`reports.validate`
+
+Validate a report before submission. Returns any policy violations, missing-receipt warnings, or other issues that would block submission.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.reports.validate({ expense_report_id: '10004', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_report_id` | `string` | Yes | Unique identifier of the report. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `is_valid` | `boolean \| null` | No | Indicates whether the report is ready to be submitted. |
+| `violations` | `object[] \| null` | No | List of policy violations or warnings that would block submission. |
+
+<AccordionGroup>
+<Accordion title="violations full type">
+
+```text
+{
+  expense_id?: string | null,
+  violation_type?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

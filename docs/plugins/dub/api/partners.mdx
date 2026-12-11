@@ -1,0 +1,926 @@
+---
+title: "Dub API: Partners"
+sidebarTitle: "Partners"
+description: "Dub API reference for Partners: 12 `dub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dub API reference](/plugins/dub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analytics
+
+`partners.analytics`
+
+Retrieve analytics for a partner: retrieve analytics for a partner within a program. The response type vary based on the `groupBy` query parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.partners.analytics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string \| null` | No | The ID of the partner to create a link for. Will take precedence over `tenantId` if provided. |
+| `tenantId` | `string \| null` | No | The ID of the partner in your system. If both `partnerId` and `tenantId` are not provided, an error will be thrown. |
+| `interval` | `24h \| 7d \| 30d \| 90d \| 1y \| mtd \| qtd \| ytd \| all` | No | The interval to retrieve analytics for. If undefined, defaults to 24h. |
+| `start` | `string` | No | The start date and time when to retrieve analytics from. If set, takes precedence over `interval`. |
+| `end` | `string` | No | The end date and time when to retrieve analytics from. If not provided, defaults to the current date. If set along with `start`, takes precedence over `interval`. |
+| `timezone` | `string` | No | The IANA time zone code for aligning timeseries granularity (e.g. America/New_York). Defaults to UTC. |
+| `query` | `string` | No | Search the events by a custom metadata value. Only available for lead and sale events. Examples: `metadata['key']:'value'` |
+| `groupBy` | `top_links \| timeseries \| count` | No | The parameter to group the analytics data points by. Defaults to `count` if undefined. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  clicks?: number | null,
+  leads?: number | null,
+  sales?: number | null,
+  saleAmount?: number | null,
+  earnings?: number | null
+} | {
+  start?: string | null,
+  clicks?: number | null,
+  leads?: number | null,
+  sales?: number | null,
+  saleAmount?: number | null,
+  earnings?: number | null
+}[] | {
+  link?: string | null,
+  id?: string | null,
+  domain?: string | null,
+  key?: string | null,
+  shortLink?: string | null,
+  url?: string | null,
+  title?: string | null,
+  comments?: string | null,
+  folderId?: string | null,
+  partnerId?: string | null,
+  createdAt?: string | null,
+  clicks?: number | null,
+  leads?: number | null,
+  sales?: number | null,
+  saleAmount?: number | null,
+  earnings?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## attributeReferringPartner
+
+`partners.attributeReferringPartner`
+
+Attribute a referring partner: attribute a partner to the partner who referred them. Both partners must be approved in your program, and a partner can only be attributed once. When… (can create commissions for past events)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dub.api.partners.attributeReferringPartner({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string \| null` | No | The ID of the partner to attribute to a referring partner. Takes precedence over `tenantId` if both are provided. |
+| `tenantId` | `string \| null` | No | The ID in your system of the partner to attribute to a referring partner. Either `partnerId` or `tenantId` is required. |
+| `referredByPartnerId` | `string \| null` | No | The ID of the referring partner. Takes precedence over `referredByTenantId` if both are provided. |
+| `referredByTenantId` | `string \| null` | No | The ID in your system of the referring partner. Either `referredByPartnerId` or `referredByTenantId` is required. |
+| `createCommissionsForPastEvents` | `boolean` | No | Whether to create referral commissions for the partner's eligible past events. Skipped when the referring partner has no referral reward. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string \| null` | No | — |
+| `referredByPartnerId` | `string \| null` | No | — |
+
+
+
+---
+
+## ban
+
+`partners.ban`
+
+Ban a partner: ban a partner from your program. This will disable all links and mark all commissions as canceled. (bans the partner from the program)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dub.api.partners.ban({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string \| null` | No | The ID of the partner to create a link for. Will take precedence over `tenantId` if provided. |
+| `tenantId` | `string \| null` | No | The ID of the partner in your system. If both `partnerId` and `tenantId` are not provided, an error will be thrown. |
+| `reason` | `tos_violation \| inappropriate_content \| fake_traffic \| fraud \| spam \| brand_abuse` | Yes | The reason for banning the partner. |
+| `flagForFraud` | `boolean` | No | Whether to flag the partner for fraud review by the Dub team. |
+| `flagForFraudReason` | `string` | No | The reason for flagging the partner for fraud. Required when flagForFraud is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`partners.create`
+
+Create or update a partner: creates a partner and enrolls them in the program. If that email is already enrolled, the enrollment is returned unchanged, except a different `tenantId`…
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.partners.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The partner's full name. If undefined, the partner's email will be used in lieu of their name (e.g. `john@acme.com`) |
+| `email` | `string` | Yes | The partner's email address. Partners will be able to claim their profile by signing up at `partners.dub.co` with this email. |
+| `username` | `string \| null` | No | The partner's unique username in your system (max 100 characters). This will be used to create a short link for the partner using your program's default domain. If not provided, Dub will try to… |
+| `image` | `string \| null` | No | The partner's avatar image. If not provided, a default avatar will be used. |
+| `tenantId` | `string` | No | The partner's unique ID in your system. Useful for retrieving the partner's links and stats later on. If not provided, the partner will be created as a standalone partner. |
+| `groupId` | `string` | No | The group ID to add the partner to. If not provided, the partner will be added to the default group. |
+| `tagIds` | `string[]` | No | The IDs of the partner tags to assign when creating the partner. Existing tags are kept. Takes priority over `tagNames` only when it contains at least one ID. |
+| `tagNames` | `string[]` | No | The names of the partner tags to assign when creating the partner. Existing tags are kept. Ignored only when `tagIds` contains at least one ID. |
+| `country` | `string \| null` | No | The partner's country of residence. Must be passed as a 2-letter ISO 3166-1 country code. See https://d.to/geo for more information. |
+| `description` | `string \| null` | No | A brief description of the partner and their background. Max 5,000 characters. |
+| `linkProps` | `object` | No | Additional properties that you can pass to the partner's short link. Will be used to override the default link properties for this partner. |
+
+<AccordionGroup>
+<Accordion title="linkProps full type">
+
+```text
+{
+  externalId?: string | null,
+  tenantId?: string | null,
+  prefix?: string,
+  archived?: boolean,
+  tagIds?: string | string[],
+  tagNames?: string | string[],
+  comments?: string | null,
+  expiresAt?: string | null,
+  expiredUrl?: string | null,
+  password?: string | null,
+  proxy?: boolean,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  video?: string | null,
+  rewrite?: boolean,
+  ios?: string | null,
+  android?: string | null,
+  doIndex?: boolean,
+  testVariants?: {
+    url: string,
+    percentage: number
+  }[] | null,
+  testStartedAt?: string | null,
+  testCompletedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `networkStatus` | `string \| null` | No | — |
+| `defaultPayoutMethod` | `string \| null` | No | — |
+| `paypalEmail` | `string \| null` | No | — |
+| `stripeConnectId` | `string \| null` | No | — |
+| `payoutsEnabledAt` | `string \| null` | No | — |
+| `identityVerifiedAt` | `string \| null` | No | — |
+| `programId` | `string \| null` | No | — |
+| `groupId` | `string \| null` | No | — |
+| `partnerId` | `string \| null` | No | — |
+| `tenantId` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `totalCommissions` | `number \| null` | No | — |
+| `clickRewardId` | `string \| null` | No | — |
+| `leadRewardId` | `string \| null` | No | — |
+| `saleRewardId` | `string \| null` | No | — |
+| `referralRewardId` | `string \| null` | No | — |
+| `customRewardId` | `string \| null` | No | — |
+| `discountId` | `string \| null` | No | — |
+| `applicationId` | `string \| null` | No | — |
+| `bannedAt` | `string \| null` | No | — |
+| `bannedReason` | `string \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `totalClicks` | `number \| null` | No | — |
+| `totalLeads` | `number \| null` | No | — |
+| `totalConversions` | `number \| null` | No | — |
+| `totalSales` | `number \| null` | No | — |
+| `totalSaleAmount` | `number \| null` | No | — |
+| `netRevenue` | `number \| null` | No | — |
+| `earningsPerClick` | `number \| null` | No | — |
+| `averageLifetimeValue` | `number \| null` | No | — |
+| `clickToLeadRate` | `number \| null` | No | — |
+| `clickToConversionRate` | `number \| null` | No | — |
+| `leadToConversionRate` | `number \| null` | No | — |
+| `returnOnAdSpend` | `number \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `youtube` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `linkedin` | `string \| null` | No | — |
+| `instagram` | `string \| null` | No | — |
+| `tiktok` | `string \| null` | No | — |
+| `trustedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  id?: string | null,
+  domain?: string | null,
+  key?: string | null,
+  shortLink?: string | null,
+  url?: string | null,
+  clicks?: number | null,
+  leads?: number | null,
+  conversions?: number | null,
+  sales?: number | null,
+  saleAmount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  rejectionReason?: string | null,
+  rejectionNote?: string | null,
+  reviewedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLink
+
+`partners.createLink`
+
+Create a link for a partner: create a link for a partner that is enrolled in your program.
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.partners.createLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string \| null` | No | The ID of the partner to create a link for. Will take precedence over `tenantId` if provided. |
+| `tenantId` | `string \| null` | No | The ID of the partner in your system. If both `partnerId` and `tenantId` are not provided, an error will be thrown. |
+| `url` | `string \| null` | No | The URL to shorten (if not provided, the program's default URL will be used). |
+| `key` | `string` | No | The short link slug. If not provided, a random 7-character slug will be generated. |
+| `comments` | `string \| null` | No | The comments for the short link. |
+| `linkProps` | `object` | No | Additional properties that you can pass to the partner's short link. Will be used to override the default link properties for this partner. |
+
+<AccordionGroup>
+<Accordion title="linkProps full type">
+
+```text
+{
+  externalId?: string | null,
+  tenantId?: string | null,
+  prefix?: string,
+  archived?: boolean,
+  tagIds?: string | string[],
+  tagNames?: string | string[],
+  comments?: string | null,
+  expiresAt?: string | null,
+  expiredUrl?: string | null,
+  password?: string | null,
+  proxy?: boolean,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  video?: string | null,
+  rewrite?: boolean,
+  ios?: string | null,
+  android?: string | null,
+  doIndex?: boolean,
+  testVariants?: {
+    url: string,
+    percentage: number
+  }[] | null,
+  testStartedAt?: string | null,
+  testCompletedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `trackConversion` | `boolean \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `tenantId` | `string \| null` | No | — |
+| `programId` | `string \| null` | No | — |
+| `partnerId` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredUrl` | `string \| null` | No | — |
+| `disabledAt` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `proxy` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `video` | `string \| null` | No | — |
+| `rewrite` | `boolean \| null` | No | — |
+| `doIndex` | `boolean \| null` | No | — |
+| `ios` | `string \| null` | No | — |
+| `android` | `string \| null` | No | — |
+| `geo` | `Record<string, any> \| null` | No | — |
+| `publicStats` | `boolean \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `shortLink` | `string \| null` | No | — |
+| `qrCode` | `string \| null` | No | — |
+| `utm_source` | `string \| null` | No | — |
+| `utm_medium` | `string \| null` | No | — |
+| `utm_campaign` | `string \| null` | No | — |
+| `utm_term` | `string \| null` | No | — |
+| `utm_content` | `string \| null` | No | — |
+| `testVariants` | `object[] \| null` | No | — |
+| `testStartedAt` | `string \| null` | No | — |
+| `testCompletedAt` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `clicks` | `number \| null` | No | — |
+| `leads` | `number \| null` | No | — |
+| `conversions` | `number \| null` | No | — |
+| `sales` | `number \| null` | No | — |
+| `saleAmount` | `number \| null` | No | — |
+| `lastClicked` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="testVariants full type">
+
+```text
+{
+  url?: string | null,
+  percentage?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`partners.deactivate`
+
+Deactivate a partner: this will deactivate the partner from your program and disable all their active links. Their commissions and payouts will remain intact. You can reactivate… (removes the partner and disables their links)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dub.api.partners.deactivate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string \| null` | No | The ID of the partner to create a link for. Will take precedence over `tenantId` if provided. |
+| `tenantId` | `string \| null` | No | The ID of the partner in your system. If both `partnerId` and `tenantId` are not provided, an error will be thrown. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`partners.list`
+
+List all partners: list all partners for a partner program.
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.partners.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | No | A filter on the list based on the partner's `groupId` field. |
+| `status` | `pending \| approved \| rejected \| invited \| declined \| deactivated \| banned \| archived` | No | A filter on the list based on the partner's `status` field. |
+| `country` | `string` | No | A filter on the list based on the partner's `country` field. |
+| `sortBy` | `createdAt \| totalClicks \| totalLeads \| totalConversions \| totalSaleAmount \| totalCommissions \| netRevenue \| earningsPerClick \| averageLifetimeValue \| clickToLeadRate \| clickToConversionRate \| leadToConversionRate \| returnOnAdSpend` | No | The field to sort the partners by. The default is `totalSaleAmount`. |
+| `sortOrder` | `asc \| desc` | No | The sort order. The default is `desc`. |
+| `email` | `string` | No | Filter the partner list based on the partner's `email`. The value must be a string. Takes precedence over `search`. |
+| `tenantId` | `string` | No | Filter the partner list based on the partner's `tenantId`. The value must be a string. Combines with the other filters. |
+| `search` | `string` | No | A search query to filter partners by ID, name, email, company name, description, social platforms, or referral links. Partial matches are supported. |
+| `page` | `number` | No | The page number for pagination. The first page is `1`. |
+| `pageSize` | `number` | No | The number of items per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  email?: string | null,
+  image?: string | null,
+  description?: string | null,
+  country?: string | null,
+  companyName?: string | null,
+  networkStatus?: string | null,
+  defaultPayoutMethod?: string | null,
+  paypalEmail?: string | null,
+  stripeConnectId?: string | null,
+  payoutsEnabledAt?: string | null,
+  identityVerifiedAt?: string | null,
+  programId?: string | null,
+  groupId?: string | null,
+  partnerId?: string | null,
+  tenantId?: string | null,
+  createdAt?: string | null,
+  status?: string | null,
+  links?: {
+    id?: string | null,
+    domain?: string | null,
+    key?: string | null,
+    shortLink?: string | null,
+    url?: string | null,
+    clicks?: number | null,
+    leads?: number | null,
+    conversions?: number | null,
+    sales?: number | null,
+    saleAmount?: number | null
+  }[] | null,
+  totalCommissions?: number | null,
+  clickRewardId?: string | null,
+  leadRewardId?: string | null,
+  saleRewardId?: string | null,
+  referralRewardId?: string | null,
+  customRewardId?: string | null,
+  discountId?: string | null,
+  applicationId?: string | null,
+  bannedAt?: string | null,
+  bannedReason?: string | null,
+  application?: {
+    rejectionReason?: string | null,
+    rejectionNote?: string | null,
+    reviewedAt?: string | null
+  } | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  totalClicks?: number | null,
+  totalLeads?: number | null,
+  totalConversions?: number | null,
+  totalSales?: number | null,
+  totalSaleAmount?: number | null,
+  netRevenue?: number | null,
+  earningsPerClick?: number | null,
+  averageLifetimeValue?: number | null,
+  clickToLeadRate?: number | null,
+  clickToConversionRate?: number | null,
+  leadToConversionRate?: number | null,
+  returnOnAdSpend?: number | null,
+  website?: string | null,
+  youtube?: string | null,
+  twitter?: string | null,
+  linkedin?: string | null,
+  instagram?: string | null,
+  tiktok?: string | null,
+  trustedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLinks
+
+`partners.listLinks`
+
+Retrieve a partner's links: retrieve a partner's links by their partner ID or tenant ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.partners.listLinks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string \| null` | No | The ID of the partner to create a link for. Will take precedence over `tenantId` if provided. |
+| `tenantId` | `string \| null` | No | The ID of the partner in your system. If both `partnerId` and `tenantId` are not provided, an error will be thrown. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  domain?: string | null,
+  key?: string | null,
+  shortLink?: string | null,
+  url?: string | null,
+  clicks?: number | null,
+  leads?: number | null,
+  conversions?: number | null,
+  sales?: number | null,
+  saleAmount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNetwork
+
+`partners.listNetwork`
+
+List all partners in the network: list the partners in the Dub partner network for your program. The partner network must be enabled for the program.
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.partners.listNetwork({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `discover \| invited \| recruited \| ignored` | No | Filter the list of partners by their status for your program. `discover` returns the partners that are not in your program and that you have not ignored, ranked by relevance. |
+| `country` | `string` | No | Filter the list of partners by country (ISO 3166-1 alpha-2). |
+| `starred` | `boolean \| null` | No | Filter the list of partners by whether you starred them. Only applies to the `discover` status. |
+| `sortBy` | `relevance \| subscribers` | No | The field to sort the `discover` list by. `subscribers` needs `platform`. The other statuses are sorted by the most recent action. |
+| `platform` | `website \| youtube \| twitter \| linkedin \| instagram \| tiktok` | No | Only return partners with a verified profile on this platform. |
+| `partnerIds` | `string \| string[]` | No | Only return the partners with these IDs (comma-separated, up to 100). |
+| `page` | `number` | No | The page number for pagination. The first page is `1`. |
+| `pageSize` | `number` | No | The number of items per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  companyName?: string | null,
+  country?: string | null,
+  profileType?: string | null,
+  image?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  networkStatus?: string | null,
+  monthlyTraffic?: string | null,
+  preferredEarningStructures?: string[] | null,
+  salesChannels?: string[] | null,
+  identityVerificationStatus?: string | null,
+  identityVerifiedAt?: string | null,
+  starredAt?: string | null,
+  invitedAt?: string | null,
+  ignoredAt?: string | null,
+  recruitedAt?: string | null,
+  categories?: string[] | null,
+  platforms?: {
+    type?: string | null,
+    identifier?: string | null,
+    verifiedAt?: string | null,
+    subscribers?: number | null,
+    posts?: number | null,
+    views?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateGroup
+
+`partners.updateGroup`
+
+Update the group of partners: move up to 100 partners enrolled in your program into a group. They get the group's rewards and discount. Partners already in the group are skipped, unless…
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.partners.updateGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerIds` | `string[]` | No | The IDs of the partners to update, up to 100. Provide either `partnerIds` or `tenantIds`, not both. |
+| `tenantIds` | `string[]` | No | The tenant IDs of the partners to update, up to 100. Provide either `partnerIds` or `tenantIds`, not both. |
+| `groupId` | `string` | Yes | The ID of the group to move the partners to. |
+| `disableGroupMove` | `boolean` | No | Whether to stop the group's move rules from moving these partners to another group. `true` turns this on and requires an Advanced plan or above. `false` turns it off on any plan, and leaving it out… |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## updateTags
+
+`partners.updateTags`
+
+Update the tags of partners: add and remove partner tags on up to 100 partners enrolled in your program. Tags that a partner already has are not added again, and tags a partner does not…
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.partners.updateTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerIds` | `string[]` | No | The IDs of the partners to update, up to 100. Provide either `partnerIds` or `tenantIds`, not both. |
+| `tenantIds` | `string[]` | No | The tenant IDs of the partners to update, up to 100. Provide either `partnerIds` or `tenantIds`, not both. |
+| `addTagIds` | `string[]` | No | The IDs of the partner tags to add to the partners, up to 10. |
+| `removeTagIds` | `string[]` | No | The IDs of the partner tags to remove from the partners, up to 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added` | `number \| null` | No | — |
+| `removed` | `number \| null` | No | — |
+
+
+
+---
+
+## upsertLink
+
+`partners.upsertLink`
+
+Upsert a link for a partner: upsert a link for a partner that is enrolled in your program. If a link with the same URL already exists, return it (or update it if there are any changes).…
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.partners.upsertLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string \| null` | No | The ID of the partner to create a link for. Will take precedence over `tenantId` if provided. |
+| `tenantId` | `string \| null` | No | The ID of the partner in your system. If both `partnerId` and `tenantId` are not provided, an error will be thrown. |
+| `url` | `string` | Yes | The URL to upsert for. |
+| `key` | `string` | No | The short link slug. If not provided, a random 7-character slug will be generated. |
+| `comments` | `string \| null` | No | The comments for the short link. |
+| `linkProps` | `object` | No | Additional properties that you can pass to the partner's short link. Will be used to override the default link properties for this partner. |
+
+<AccordionGroup>
+<Accordion title="linkProps full type">
+
+```text
+{
+  externalId?: string | null,
+  tenantId?: string | null,
+  prefix?: string,
+  archived?: boolean,
+  tagIds?: string | string[],
+  tagNames?: string | string[],
+  comments?: string | null,
+  expiresAt?: string | null,
+  expiredUrl?: string | null,
+  password?: string | null,
+  proxy?: boolean,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  video?: string | null,
+  rewrite?: boolean,
+  ios?: string | null,
+  android?: string | null,
+  doIndex?: boolean,
+  testVariants?: {
+    url: string,
+    percentage: number
+  }[] | null,
+  testStartedAt?: string | null,
+  testCompletedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `trackConversion` | `boolean \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `tenantId` | `string \| null` | No | — |
+| `programId` | `string \| null` | No | — |
+| `partnerId` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredUrl` | `string \| null` | No | — |
+| `disabledAt` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `proxy` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `video` | `string \| null` | No | — |
+| `rewrite` | `boolean \| null` | No | — |
+| `doIndex` | `boolean \| null` | No | — |
+| `ios` | `string \| null` | No | — |
+| `android` | `string \| null` | No | — |
+| `geo` | `Record<string, any> \| null` | No | — |
+| `publicStats` | `boolean \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `shortLink` | `string \| null` | No | — |
+| `qrCode` | `string \| null` | No | — |
+| `utm_source` | `string \| null` | No | — |
+| `utm_medium` | `string \| null` | No | — |
+| `utm_campaign` | `string \| null` | No | — |
+| `utm_term` | `string \| null` | No | — |
+| `utm_content` | `string \| null` | No | — |
+| `testVariants` | `object[] \| null` | No | — |
+| `testStartedAt` | `string \| null` | No | — |
+| `testCompletedAt` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `clicks` | `number \| null` | No | — |
+| `leads` | `number \| null` | No | — |
+| `conversions` | `number \| null` | No | — |
+| `sales` | `number \| null` | No | — |
+| `saleAmount` | `number \| null` | No | — |
+| `lastClicked` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="testVariants full type">
+
+```text
+{
+  url?: string | null,
+  percentage?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

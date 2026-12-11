@@ -1,0 +1,133 @@
+---
+title: "Clientary API: Payments"
+sidebarTitle: "Payments"
+description: "Clientary API reference for Payments: 3 `clientary.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clientary API reference](/plugins/clientary/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payments.create`
+
+Record a payment
+
+**Risk:** `write`
+
+```ts
+await corsair.clientary.api.payments.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `number` | Yes | Invoice to apply the payment to |
+| `amount` | `number` | No | Payment amount |
+| `note` | `string` | No | Payment note |
+| `payment_profile_id` | `number` | No | Auto-charge this payment profile for the outstanding balance |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `invoice_id` | `number` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `note` | `string \| null` | No | — |
+| `received_on` | `string` | Yes | — |
+| `transaction_id` | `string \| null` | No | — |
+| `transaction_fee_amount` | `number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`payments.delete`
+
+Delete (void) a payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientary.api.payments.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `number` | Yes | Invoice the payment belongs to |
+| `id` | `number` | Yes | Payment ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+---
+
+## list
+
+`payments.list`
+
+List payments
+
+**Risk:** `read`
+
+```ts
+await corsair.clientary.api.payments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (starts at 1) |
+| `page_size` | `number` | No | Results per page (max 100) |
+| `sort` | `created_at` | No | Sort by record creation time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | Yes | — |
+| `page_count` | `number` | Yes | — |
+| `total_count` | `number` | Yes | — |
+| `payments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  id: number,
+  invoice_id: number,
+  amount: number,
+  note?: string | null,
+  received_on: string,
+  transaction_id?: string | null,
+  transaction_fee_amount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

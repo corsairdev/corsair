@@ -1,0 +1,104 @@
+---
+title: "VLM Run API: Videos"
+sidebarTitle: "Videos"
+description: "VLM Run API reference for Videos: 1 `vlmrun.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate
+
+`videos.generate`
+
+Generate a structured prediction for the given video file. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.videos.generate({ file_id: 'file_abc123', domain: 'video.transcription' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | No | Metadata for the request. Typically captured in &#123;"vlmrun": &#123;"metadata": &#123;"environment": &lt;environment&gt;, ...&#125;&#125;. |
+| `config` | `object` | No | Request configuration for image/document/video generation. |
+| `url` | `string \| null` | No | The URL of the file (provide either `file_id` or `url`). |
+| `file_id` | `string \| null` | No | The ID of the uploaded file (provide either `file_id` or `url`). |
+| `id` | `string` | No | Unique identifier of the request. |
+| `created_at` | `string` | No | Date and time when the request was created (in UTC timezone) |
+| `callback_url` | `string \| null` | No | The URL to call when the request is completed. |
+| `model` | `vlm-1 \| vlm-1:auto \| vlm-1:fast \| vlm-1:pro \| string` | No | The model to use for generating the response. |
+| `domain` | `video.transcription \| video.transcription-summary \| video.summary \| string \| null` | No | The domain identifier for the model (e.g. `video.transcription`). Optional when a skill is provided via config.skills. |
+| `batch` | `boolean` | No | Whether to process the document in batch mode (async). |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  environment?: dev | staging | prod,
+  session_id?: string | null,
+  allow_logging?: boolean,
+  allow_training?: boolean,
+  allow_retention?: boolean,
+  extra?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  prompt?: string | null,
+  detail?: auto | hi | lo,
+  json_schema?: {
+  } | null,
+  skills?: {
+    type?: string,
+    skill_id?: string | null,
+    skill_name?: string | null,
+    skill_version?: number | string,
+    version?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    source?: {
+      type?: base64,
+      media_type?: string,
+      data: string
+    } | null,
+    bundle?: string | null
+  }[] | null,
+  gql_stmt?: string | null,
+  max_retries?: number,
+  max_tokens?: number,
+  temperature?: number,
+  confidence?: boolean,
+  grounding?: boolean,
+  keyframes?: boolean,
+  video_segment_duration?: number | null,
+  video_frames_per_segment?: number | null,
+  video_model?: string | null,
+  video_input_mode?: frames | native_video | null,
+  video_transcribe_audio?: boolean,
+  chat_context?: string | null,
+  page_indices?: number[] | null,
+  use_context_cache?: boolean,
+  service_tier?: auto | default | standard | flex | priority | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+

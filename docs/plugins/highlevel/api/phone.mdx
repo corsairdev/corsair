@@ -1,0 +1,122 @@
+---
+title: "HighLevel API: Phone"
+sidebarTitle: "Phone"
+description: "HighLevel API reference for Phone: 3 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## numberPools.list
+
+`phone.numberPools.list`
+
+List number pools (GET /phone-system/number-pools).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.phone.numberPools.list({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID to scope the number pool list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HighLevel accepted the call; it answered with no body. |
+
+
+
+---
+
+## numbersLocation.get
+
+`phone.numbersLocation.get`
+
+List active numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.phone.numbersLocation.get({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | — |
+| `searchFilter` | `string` | No | Number search Filter |
+| `skipNumberPool` | `boolean` | No | When true, exclude numbers assigned to number pools from the list. |
+| `includeRcsSenderIds` | `boolean` | No | Include RCS Sender IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HighLevel accepted the call; it answered with no body. |
+
+
+
+---
+
+## numbersLocationPurchase.create
+
+`phone.numbersLocationPurchase.create`
+
+Purchase a phone number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.phone.numbersLocationPurchase.create({ locationId: '5DP41231LkQsiKESj6rh', phoneNumber: '+14155551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | The unique identifier of the location |
+| `phoneNumber` | `string` | Yes | The phone number to purchase |
+| `countryCode` | `string` | No | ISO 3166-1 alpha-2 country code of the number |
+| `numberType` | `local \| tollFree \| mobile` | No | Type of phone number |
+| `addressSid` | `string \| null` | No | Twilio address SID for compliance |
+| `bundleSid` | `string \| null` | No | Twilio bundle SID for regulatory compliance |
+| `locality` | `string \| null` | No | Locality where the number is being purchased |
+| `region` | `string \| null` | No | Region where the number is being purchased |
+| `fingerprintId` | `string \| null` | No | Unique request ID for idempotency (fingerprint of the purchase request) |
+| `skipLocationKYC` | `boolean \| null` | No | Skip location-level KYC verification if agency-level compliance has already been verified |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the Twilio account record |
+| `account_sid` | `string \| null` | No | Twilio Account SID |
+| `under_ghl_account` | `boolean \| null` | No | Whether this location is under a GHL-managed Twilio account |
+| `validate_sms` | `boolean \| null` | No | Whether SMS validation is enabled |
+| `location_id` | `string \| null` | No | The location ID this Twilio account belongs to |
+| `migration_status` | `string \| null \| null` | No | Current migration status of the account |
+| `migration_numbers` | `string[] \| null` | No | List of numbers being migrated |
+| `assigned_to_numbers` | `Record<string, string> \| null` | No | Map of phone numbers to assigned user IDs |
+| `numbers` | `Record<string, string> \| null` | No | Map of phone numbers to their service type (e.g. 'conversation') |
+| `number_name` | `Record<string, string> \| null` | No | Map of phone numbers to their friendly names |
+| `new_account_sid` | `string \| null \| null` | No | New account SID if the account has been migrated to new credentials |
+
+
+
+---
+

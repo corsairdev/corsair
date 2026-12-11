@@ -1,0 +1,572 @@
+---
+title: "Auth0 API: Roles"
+sidebarTitle: "Roles"
+description: "Auth0 API reference for Roles: 13 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Create a role (POST /roles).
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.roles.create({ name: 'Support Agent', description: 'Read customer accounts and respond to support requests.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the role. |
+| `description` | `string` | No | Description of the role. |
+| `type` | `tenant \| organization` | No | The type of the role |
+| `owner_id` | `string` | No | The ID of the organization that owns this role. Required when type is "organization". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID for this role. |
+| `name` | `string \| null` | No | Name of this role. |
+| `description` | `string \| null` | No | Description of this role. |
+| `type` | `string \| null` | No | The type of the role |
+| `owner_id` | `string \| string \| null` | No | The id of the entity that owns this role: an organization id, or "auth0" for Auth0-managed System Roles. |
+
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Delete a role (DELETE /roles/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.roles.delete({ id: 'rol_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the role to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`roles.get`
+
+Get a role (GET /roles/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.roles.get({ id: 'rol_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the role to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID for this role. |
+| `name` | `string \| null` | No | Name of this role. |
+| `description` | `string \| null` | No | Description of this role. |
+| `type` | `string \| null` | No | The type of the role |
+| `owner_id` | `string \| string \| null` | No | The id of the entity that owns this role: an organization id, or "auth0" for Auth0-managed System Roles. |
+
+
+
+---
+
+## groups.create
+
+`roles.groups.create`
+
+Assign groups to a role.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.roles.groups.create({
+	id: 'rol_0000000000000001',
+	groups: ['grp_123456789ABCDE'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the role (service-generated). |
+| `groups` | `string[]` | Yes | Array of group IDs to assign to the role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## groups.deleteMany
+
+`roles.groups.deleteMany`
+
+Remove groups from a role.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.roles.groups.deleteMany({
+	id: 'rol_0000000000000001',
+	groups: ['grp_123456789ABCDE'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the role (service-generated). |
+| `groups` | `string[]` | Yes | Array of group IDs to remove from the role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## groups.list
+
+`roles.groups.list`
+
+Get a role's groups (GET /roles/&#123;id&#125;/groups).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.roles.groups.list({ id: 'rol_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the role (service-generated). |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | A cursor to be used as the "from" query parameter for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_id?: string | null,
+  connection_id?: string | null,
+  tenant_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`roles.list`
+
+Get roles (GET /roles).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.roles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+| `name_filter` | `string` | No | Optional filter on name (case-insensitive). |
+| `type` | `tenant \| organization` | No | The type of the role |
+| `owner_id` | `string \| auth0` | No | Filter organization-level roles by owner ID. Use an organization ID to filter that organization's roles, or "auth0" to retrieve Auth0-managed System Roles. Required when type is "organization". |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  owner_id?: string | string | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  roles?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    owner_id?: string | string | null
+  }[] | null
+} | {
+  next?: string | null,
+  roles?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    owner_id?: string | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## permissions.create
+
+`roles.permissions.create`
+
+Associate permissions with a role.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.roles.permissions.create({
+	id: 'rol_0000000000000001',
+	permissions: [{ resource_server_identifier: 'https://mycompany.org/api', permission_name: 'read:users' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the role to add permissions to. |
+| `permissions` | `object[]` | Yes | array of resource_server_identifier, permission_name pairs. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  resource_server_identifier: string,
+  permission_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## permissions.deleteMany
+
+`roles.permissions.deleteMany`
+
+Remove permissions from a role.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.roles.permissions.deleteMany({
+	id: 'rol_0000000000000001',
+	permissions: [{ resource_server_identifier: 'https://mycompany.org/api', permission_name: 'read:users' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the role to remove permissions from. |
+| `permissions` | `object[]` | Yes | array of resource_server_identifier, permission_name pairs. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  resource_server_identifier: string,
+  permission_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## permissions.list
+
+`roles.permissions.list`
+
+Get permissions granted by role.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.roles.permissions.list({ id: 'rol_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the role to list granted permissions. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  resource_server_identifier?: string | null,
+  permission_name?: string | null,
+  resource_server_name?: string | null,
+  description?: string | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  permissions?: {
+    resource_server_identifier?: string | null,
+    permission_name?: string | null,
+    resource_server_name?: string | null,
+    description?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`roles.update`
+
+Update a role (PATCH /roles/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.roles.update({ id: 'rol_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the role to update. |
+| `name` | `string` | No | Name of this role. |
+| `description` | `string` | No | Description of this role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID for this role. |
+| `name` | `string \| null` | No | Name of this role. |
+| `description` | `string \| null` | No | Description of this role. |
+| `type` | `string \| null` | No | The type of the role |
+| `owner_id` | `string \| string \| null` | No | The id of the entity that owns this role: an organization id, or "auth0" for Auth0-managed System Roles. |
+
+
+
+---
+
+## users.create
+
+`roles.users.create`
+
+Assign users to a role.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.roles.users.create({
+	id: 'rol_0000000000000001',
+	users: ['auth0|507f1f77bcf86cd799439020'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the role to assign users to. |
+| `users` | `string[]` | Yes | user_id's of the users to assign the role to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.list
+
+`roles.users.list`
+
+Get a role's users (GET /roles/&#123;id&#125;/users).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.roles.users.list({ id: 'rol_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the role to retrieve a list of users associated with. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user_id?: string | null,
+  picture?: string | null,
+  name?: string | null,
+  email?: string | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  users?: {
+    user_id?: string | null,
+    picture?: string | null,
+    name?: string | null,
+    email?: string | null
+  }[] | null
+} | {
+  next?: string | null,
+  users?: {
+    user_id?: string | null,
+    picture?: string | null,
+    name?: string | null,
+    email?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

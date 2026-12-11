@@ -1,0 +1,265 @@
+---
+title: "VLM Run API: Agents"
+sidebarTitle: "Agents"
+description: "VLM Run API reference for Agents: 5 `vlmrun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`agents.create`
+
+Save an agent definition in the organization for use in later executions. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.agents.create({
+	name: 'invoice-review',
+	inputs: { prompt: 'Extract the invoice number and due date.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object` | No | Configuration for the agent creation request. |
+| `id` | `string` | No | Unique identifier of the request. |
+| `created_at` | `string` | No | Date and time when the request was created (in UTC timezone) |
+| `callback_url` | `string \| null` | No | The URL to call when the request is completed. |
+| `model` | `vlmrun-orion-1 \| vlmrun-orion-1:auto \| vlmrun-orion-1:fast \| vlmrun-orion-1:pro \| vlmrun-orion-2 \| vlmrun-orion-2:auto \| vlmrun-orion-2:pro \| string \| null` | No | VLM Run Agent model to use for agent creation. When omitted, the skill's vlmrun.yaml model is used; otherwise the agent default. |
+| `name` | `string \| null` | No | Name of the agent. If not provided, a pretty-name will be generated. |
+| `inputs` | `object \| null` | No | The inputs to the agent. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  prompt?: string | null,
+  json_schema?: {
+  } | null,
+  tools_type?: document | image | video | multimodal | null,
+  skills?: {
+    type?: string,
+    skill_id?: string | null,
+    skill_name?: string | null,
+    skill_version?: number | string,
+    version?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    source?: {
+      type?: base64,
+      media_type?: string,
+      data: string
+    } | null,
+    bundle?: string | null
+  }[] | null,
+  selected_tools?: string[] | null,
+  use_context_cache?: boolean,
+  service_tier?: auto | default | standard | flex | priority | null
+}
+```
+</Accordion>
+
+<Accordion title="inputs full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the agent |
+| `name` | `string \| null` | No | Name of the agent |
+| `status` | `string \| null` | No | The status of the job. |
+| `created_at` | `string \| null` | No | Date and time when the agent was created (in UTC timezone) |
+| `updated_at` | `string \| null` | No | Date and time when the agent was updated (in UTC timezone) |
+
+
+
+---
+
+## getModel
+
+`agents.getModel`
+
+Get model information. The request uses your VLM Run organization key.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.agents.getModel({ model: 'vlmrun-orion-2:auto' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `owned_by` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`agents.list`
+
+List the configured agents accessible to your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.agents.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  prompt?: string | null,
+  json_schema?: {
+  } | null | null,
+  json_sample?: {
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listModels
+
+`agents.listModels`
+
+List all available models.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.agents.listModels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `object` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  created?: number | null,
+  owned_by?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookup
+
+`agents.lookup`
+
+Find an existing agent using the lookup fields in the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.agents.lookup({ name: 'accounting-invoice:latest' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The full name of the agent (e.g. 'accounting-invoice:latest') |
+| `id` | `string \| null` | No | The ID of the agent (lookup either by name + version or by id alone) |
+| `prompt` | `string \| null` | No | The prompt of the agent (if not provided, the latest version will be returned). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the agent |
+| `name` | `string \| null` | No | Name of the agent |
+| `description` | `string \| null` | No | Description of the agent |
+| `prompt` | `string \| null` | No | The prompt of the agent |
+| `json_schema` | `object \| null` | No | The JSON schema of the agent's sample response |
+| `json_sample` | `object \| null` | No | The sample JSON response from the model. |
+| `created_at` | `string \| null` | No | Date and time when the agent was created (in UTC timezone) |
+| `updated_at` | `string \| null \| null` | No | Date and time when the agent was updated (in UTC timezone) |
+| `status` | `string \| null` | No | The status of the job. |
+
+<AccordionGroup>
+<Accordion title="json_schema full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="json_sample full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

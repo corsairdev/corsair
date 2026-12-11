@@ -1,0 +1,476 @@
+---
+title: "WorkOS API: Connect"
+sidebarTitle: "Connect"
+description: "WorkOS API reference for Connect: 8 `workos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applications.create
+
+`connect.applications.create`
+
+Create a Connect Application.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.connect.applications.create({ name: 'Foo Corporation', application_type: 'oauth' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the application. |
+| `application_type` | `oauth \| m2m` | Yes | The type of application to create. |
+| `description` | `string \| null` | No | A description for the application. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes granted to the application. |
+| `redirect_uris` | `object[] \| null` | No | Redirect URIs for the application. |
+| `cors_origins` | `string[] \| null` | No | Origins allowed to call the OAuth token endpoint for this application from a browser. |
+| `uses_pkce` | `boolean \| null` | No | Whether the application uses PKCE (Proof Key for Code Exchange). |
+| `is_first_party` | `boolean` | No | Whether this is a first-party application. Third-party applications require an organization_id. |
+| `organization_id` | `string \| null \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="redirect_uris full type">
+
+```text
+{
+  uri: string,
+  default?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  client_id?: string | null,
+  description?: string | null | null,
+  name?: string | null,
+  scopes?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}& (
+  {
+    application_type?: string | null,
+    redirect_uris?: {
+      uri?: string | null,
+      default?: boolean | null
+    }[] | null,
+    cors_origins?: string[] | null,
+    uses_pkce?: boolean | null
+  }& (
+    {
+      is_first_party?: boolean | null
+    } | {
+      is_first_party?: boolean | null,
+      was_dynamically_registered?: boolean | null,
+      organization_id?: string | null
+    } | {
+      is_first_party?: boolean | null,
+      was_dynamically_registered?: boolean | null
+    }
+  ) | {
+    application_type?: string | null,
+    organization_id?: string | null
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## applications.delete
+
+`connect.applications.delete`
+
+Delete a Connect Application.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.connect.applications.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The application ID or client ID of the Connect Application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+## applications.get
+
+`connect.applications.get`
+
+Get a Connect Application.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.connect.applications.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The application ID or client ID of the Connect Application. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  client_id?: string | null,
+  description?: string | null | null,
+  name?: string | null,
+  scopes?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}& (
+  {
+    application_type?: string | null,
+    redirect_uris?: {
+      uri?: string | null,
+      default?: boolean | null
+    }[] | null,
+    cors_origins?: string[] | null,
+    uses_pkce?: boolean | null
+  }& (
+    {
+      is_first_party?: boolean | null
+    } | {
+      is_first_party?: boolean | null,
+      was_dynamically_registered?: boolean | null,
+      organization_id?: string | null
+    } | {
+      is_first_party?: boolean | null,
+      was_dynamically_registered?: boolean | null
+    }
+  ) | {
+    application_type?: string | null,
+    organization_id?: string | null
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## applications.list
+
+`connect.applications.list`
+
+List Connect Applications.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.connect.applications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+| `registration_types` | `(dynamic \| authenticated)[]` | No | Filter Connect Applications by registration type. Specify multiple as a comma-separated list (e.g. `registration_types=dynamic,authenticated`). Defaults to `authenticated` only when not specified. |
+| `organization_id` | `string` | No | Filter Connect Applications by organization ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    object?: string | null,
+    id?: string | null,
+    client_id?: string | null,
+    description?: string | null | null,
+    name?: string | null,
+    scopes?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }& (
+    {
+      application_type?: string | null,
+      redirect_uris?: {
+        uri?: string | null,
+        default?: boolean | null
+      }[] | null,
+      cors_origins?: string[] | null,
+      uses_pkce?: boolean | null
+    }& (
+      {
+        is_first_party?: boolean | null
+      } | {
+        is_first_party?: boolean | null,
+        was_dynamically_registered?: boolean | null,
+        organization_id?: string | null
+      } | {
+        is_first_party?: boolean | null,
+        was_dynamically_registered?: boolean | null
+      }
+    ) | {
+      application_type?: string | null,
+      organization_id?: string | null
+    }
+  )
+)[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applications.replace
+
+`connect.applications.replace`
+
+Update a Connect Application.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.connect.applications.replace({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The application ID or client ID of the Connect Application. |
+| `name` | `string` | No | The name of the application. |
+| `description` | `string \| null` | No | A description for the application. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes granted to the application. |
+| `redirect_uris` | `object[] \| null` | No | Updated redirect URIs for the application. OAuth applications only. |
+| `cors_origins` | `string[] \| null` | No | Updated origins allowed to call the OAuth token endpoint for this application from a browser. Replaces the existing list. OAuth applications only. |
+
+<AccordionGroup>
+<Accordion title="redirect_uris full type">
+
+```text
+{
+  uri: string,
+  default?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  client_id?: string | null,
+  description?: string | null | null,
+  name?: string | null,
+  scopes?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}& (
+  {
+    application_type?: string | null,
+    redirect_uris?: {
+      uri?: string | null,
+      default?: boolean | null
+    }[] | null,
+    cors_origins?: string[] | null,
+    uses_pkce?: boolean | null
+  }& (
+    {
+      is_first_party?: boolean | null
+    } | {
+      is_first_party?: boolean | null,
+      was_dynamically_registered?: boolean | null,
+      organization_id?: string | null
+    } | {
+      is_first_party?: boolean | null,
+      was_dynamically_registered?: boolean | null
+    }
+  ) | {
+    application_type?: string | null,
+    organization_id?: string | null
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## applicationsClientSecrets.create
+
+`connect.applicationsClientSecrets.create`
+
+Create a new client secret for a Connect Application.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.connect.applicationsClientSecrets.create({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The application ID or client ID of the Connect Application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the connect application secret object. |
+| `id` | `string \| null` | No | The unique ID of the client secret. |
+| `secret_hint` | `string \| null` | No | A hint showing the last few characters of the secret value. |
+| `last_used_at` | `string \| null \| null` | No | The timestamp when the client secret was last used, or null if never used. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `secret` | `string \| null` | No | The plaintext secret value. Only returned at creation time and cannot be retrieved later. |
+
+
+
+---
+
+## applicationsClientSecrets.list
+
+`connect.applicationsClientSecrets.list`
+
+List Client Secrets for a Connect Application.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.connect.applicationsClientSecrets.list({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The application ID or client ID of the Connect Application. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  secret_hint?: string | null,
+  last_used_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clientSecrets.delete
+
+`connect.clientSecrets.delete`
+
+Delete a Client Secret.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.connect.clientSecrets.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the client secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+

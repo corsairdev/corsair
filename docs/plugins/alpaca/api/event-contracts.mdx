@@ -1,0 +1,647 @@
+---
+title: "Alpaca API: Event Contracts"
+sidebarTitle: "Event Contracts"
+description: "Alpaca API reference for Event Contracts: 11 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bars
+
+`eventContracts.bars`
+
+Returns historical bars for event contracts between the specified timestamps. Results are sorted by symbol first, then timestamp, so a page may contain data for only one symbol. Symbols without data in the requested interval, including unknown symbols, are omitted from the response. Daily, weekly and monthly bars start at midnight New York time. Weeks start on Monday.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.eventContracts.bars({
+	symbols: 'KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000',
+	exchange: 'kalshi',
+	start: '2026-08-07T00:00:00.123456789Z',
+	timeframe: '1Min',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of event contract symbols with a limit of 1000. |
+| `exchange` | `string` | Yes | Exchange name. Currently only "kalshi". |
+| `start` | `string` | Yes | The inclusive start of the interval as an RFC-3339 timestamp. |
+| `end` | `string` | No | The inclusive end of the interval as an RFC-3339 timestamp. Defaults to the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+| `timeframe` | `string` | Yes | The timeframe represented by each bar in aggregation. You can use any of the following values: `[1-59]Min` or `[1-59]T`, e.g. `5Min` or `5T` creates 5-minute aggregations; `[1-23]Hour` or `[1-23]H`, e.g. `12Hour` or `12H` creates 12-hour aggregations; `1Day` or `1D` creates 1-day aggregations; `1Week` or `1W` creates 1-week aggregations; `[1,2,3,4,6,12]Month` or `[1,2,3,4,6,12]M`, e.g. `3Month` or `3M` creates 3-month aggregations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bars` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+
+<AccordionGroup>
+<Accordion title="bars full type">
+
+```text
+Record<string, {
+  c?: string | null,
+  h?: string | null,
+  l?: string | null,
+  n?: number | null,
+  o?: string | null,
+  t?: string | null,
+  v?: string | null,
+  vw?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestBars
+
+`eventContracts.latestBars`
+
+Returns the latest bar for each requested event contract. Symbols without a bar, including unknown symbols, are omitted from the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.eventContracts.latestBars({ symbols: 'KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000', exchange: 'kalshi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of event contract symbols with a limit of 1000. |
+| `exchange` | `string` | Yes | Exchange name. Currently only "kalshi". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bars` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bars full type">
+
+```text
+Record<string, {
+  c?: string | null,
+  h?: string | null,
+  l?: string | null,
+  n?: number | null,
+  o?: string | null,
+  t?: string | null,
+  v?: string | null,
+  vw?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestQuotes
+
+`eventContracts.latestQuotes`
+
+Returns the latest quote for each requested event contract. Symbols without a quote, including unknown symbols, are omitted from the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.eventContracts.latestQuotes({ symbols: 'KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000', exchange: 'kalshi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of event contract symbols with a limit of 1000. |
+| `exchange` | `string` | Yes | Exchange name. Currently only "kalshi". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+Record<string, {
+  nap?: string | null,
+  nas?: string | null,
+  nbp?: string | null,
+  nbs?: string | null,
+  t?: string | null,
+  x?: string | null,
+  yap?: string | null,
+  yas?: string | null,
+  ybp?: string | null,
+  ybs?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestTrades
+
+`eventContracts.latestTrades`
+
+Returns the latest trade for each requested event contract. Symbols without a trade, including unknown symbols, are omitted from the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.eventContracts.latestTrades({ symbols: 'KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000', exchange: 'kalshi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of event contract symbols with a limit of 1000. |
+| `exchange` | `string` | Yes | Exchange name. Currently only "kalshi". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trades` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trades full type">
+
+```text
+Record<string, {
+  p?: string | null,
+  s?: string | null,
+  t?: string | null,
+  tks?: string | null,
+  x?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`eventContracts.listCategories`
+
+Returns the union of category/tag pairs found across series, grouped by category name.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.eventContracts.listCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchanges` | `string` | No | Comma-separated list of exchanges. Only `kalshi` is currently supported. |
+
+
+
+**Output:** `Record<string, string[]>`
+
+
+---
+
+## listContracts
+
+`eventContracts.listContracts`
+
+Returns a paginated list of event contracts.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.eventContracts.listContracts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchanges` | `string` | No | Comma-separated list of exchanges. Only `kalshi` is currently supported. |
+| `symbols` | `string` | No | Comma-separated list of contract symbols to return (subset filter). Use with `exchanges` when the same contract symbol can exist on multiple venues. |
+| `status` | `(inactive \| active \| closed \| settled)[]` | No | Comma-separated list of statuses to filter by. |
+| `event_symbols` | `string` | No | Comma-separated parent event symbols. |
+| `series_symbols` | `string` | No | Comma-separated list of parent series symbols. |
+| `categories` | `string` | No | Comma-separated list of categories. |
+| `settlement_ts_after` | `string` | No | RFC 3339 timestamp; filter by settlement_ts. |
+| `limit` | `number` | No | Maximum number of items to return in a response page. Use `next_page_token` to fetch the next page when more data is available. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contracts` | `object[] \| null` | No | The event contracts returned by the query. |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+
+<AccordionGroup>
+<Accordion title="contracts full type">
+
+```text
+{
+  can_close_early?: boolean | null,
+  categories?: string[] | null,
+  close_ts?: string | null,
+  contract_type?: string | null,
+  currency?: string | null,
+  event_symbol?: string | null,
+  exchange?: string | null,
+  exchange_status?: string | null,
+  expected_resolution_ts?: string | null,
+  latest_resolution_ts?: string | null,
+  open_ts?: string | null,
+  result?: string | null,
+  rules_primary?: string | null,
+  rules_secondary?: string | null,
+  settlement_ts?: string | null,
+  settlement_value?: string | null,
+  status?: string | null,
+  subtitle?: string | null,
+  symbol?: string | null,
+  tags?: string[] | null,
+  title?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`eventContracts.listEvents`
+
+Returns a paginated list of events. The categories filter resolves against the parent series only.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.eventContracts.listEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchanges` | `string` | No | Comma-separated list of exchanges. Only `kalshi` is currently supported. |
+| `symbols` | `string` | No | Comma-separated list of event symbols to return (subset filter). |
+| `series_symbols` | `string` | No | Comma-separated list of parent series symbols. |
+| `categories` | `string` | No | Comma-separated list of series categories (filters via parent series only). |
+| `has_open_contracts` | `boolean` | No | When true, restrict to events with at least one child contract in status active. |
+| `include_contracts` | `boolean` | No | When true, each event includes a contracts array of full contract objects for that event. |
+| `limit` | `number` | No | Maximum number of items to return in a response page. Use `next_page_token` to fetch the next page when more data is available. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | The event contract events returned by the query. |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  contracts?: {
+    can_close_early?: boolean | null,
+    categories?: string[] | null,
+    close_ts?: string | null,
+    contract_type?: string | null,
+    currency?: string | null,
+    event_symbol?: string | null,
+    exchange?: string | null,
+    exchange_status?: string | null,
+    expected_resolution_ts?: string | null,
+    latest_resolution_ts?: string | null,
+    open_ts?: string | null,
+    result?: string | null,
+    rules_primary?: string | null,
+    rules_secondary?: string | null,
+    settlement_ts?: string | null,
+    settlement_value?: string | null,
+    status?: string | null,
+    subtitle?: string | null,
+    symbol?: string | null,
+    tags?: string[] | null,
+    title?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  exchange?: string | null,
+  series_symbol?: string | null,
+  subtitle?: string | null,
+  symbol?: string | null,
+  title?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSeries
+
+`eventContracts.listSeries`
+
+Returns a paginated list of event contract series.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.eventContracts.listSeries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchanges` | `string` | No | Comma-separated list of exchanges. Only `kalshi` is currently supported. |
+| `symbols` | `string` | No | Comma-separated list of series symbols to return (subset filter). |
+| `categories` | `string` | No | Comma-separated list of categories. |
+| `tags` | `string` | No | Comma-separated list of tags, as returned by `/v1/event_contracts/categories`. Returns series that have at least one of the tags. Matching is exact and case-sensitive. Applied together with the other filters (logical AND). |
+| `limit` | `number` | No | Maximum number of items to return in a response page. Use `next_page_token` to fetch the next page when more data is available. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `series` | `object[] \| null` | No | The event contract series returned by the query. |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  categories?: string[] | null,
+  description?: string | null,
+  exchange?: string | null,
+  recurrence_label?: string | null,
+  series_type?: string | null,
+  subtitle?: string | null,
+  symbol?: string | null,
+  tags?: string[] | null,
+  title?: string | null,
+  updated_at?: string | null,
+  volume?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quotes
+
+`eventContracts.quotes`
+
+Returns historical quotes for event contracts between the specified timestamps. Results are sorted by symbol first, then timestamp, so a page may contain data for only one symbol. Symbols without data in the requested interval, including unknown symbols, are omitted from the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.eventContracts.quotes({ symbols: 'KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000', exchange: 'kalshi', start: '2026-08-07T00:00:00.123456789Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of event contract symbols with a limit of 1000. |
+| `exchange` | `string` | Yes | Exchange name. Currently only "kalshi". |
+| `start` | `string` | Yes | The inclusive start of the interval as an RFC-3339 timestamp. |
+| `end` | `string` | No | The inclusive end of the interval as an RFC-3339 timestamp. Defaults to the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `quotes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+Record<string, {
+  nap?: string | null,
+  nas?: string | null,
+  nbp?: string | null,
+  nbs?: string | null,
+  t?: string | null,
+  x?: string | null,
+  yap?: string | null,
+  yas?: string | null,
+  ybp?: string | null,
+  ybs?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snapshots
+
+`eventContracts.snapshots`
+
+Returns the latest trade, latest quote and the minute, daily and previous daily bars for each requested event contract. Missing fields are omitted. Symbols without any data, including unknown symbols, are omitted from the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.eventContracts.snapshots({ symbols: 'KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000', exchange: 'kalshi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of event contract symbols with a limit of 1000. |
+| `exchange` | `string` | Yes | Exchange name. Currently only "kalshi". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshots` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+Record<string, {
+  dailyBar?: {
+    c?: string | null,
+    h?: string | null,
+    l?: string | null,
+    n?: number | null,
+    o?: string | null,
+    t?: string | null,
+    v?: string | null,
+    vw?: string | null
+  } | null,
+  latestQuote?: {
+    nap?: string | null,
+    nas?: string | null,
+    nbp?: string | null,
+    nbs?: string | null,
+    t?: string | null,
+    x?: string | null,
+    yap?: string | null,
+    yas?: string | null,
+    ybp?: string | null,
+    ybs?: string | null
+  } | null,
+  latestTrade?: {
+    p?: string | null,
+    s?: string | null,
+    t?: string | null,
+    tks?: string | null,
+    x?: string | null
+  } | null,
+  minuteBar?: {
+    c?: string | null,
+    h?: string | null,
+    l?: string | null,
+    n?: number | null,
+    o?: string | null,
+    t?: string | null,
+    v?: string | null,
+    vw?: string | null
+  } | null,
+  prevDailyBar?: {
+    c?: string | null,
+    h?: string | null,
+    l?: string | null,
+    n?: number | null,
+    o?: string | null,
+    t?: string | null,
+    v?: string | null,
+    vw?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trades
+
+`eventContracts.trades`
+
+Returns historical trades for event contracts between the specified timestamps. Results are sorted by symbol first, then timestamp, so a page may contain data for only one symbol. Symbols without data in the requested interval, including unknown symbols, are omitted from the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.eventContracts.trades({ symbols: 'KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000', exchange: 'kalshi', start: '2026-08-07T00:00:00.123456789Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of event contract symbols with a limit of 1000. |
+| `exchange` | `string` | Yes | Exchange name. Currently only "kalshi". |
+| `start` | `string` | Yes | The inclusive start of the interval as an RFC-3339 timestamp. |
+| `end` | `string` | No | The inclusive end of the interval as an RFC-3339 timestamp. Defaults to the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `trades` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trades full type">
+
+```text
+Record<string, {
+  p?: string | null,
+  s?: string | null,
+  t?: string | null,
+  tks?: string | null,
+  x?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

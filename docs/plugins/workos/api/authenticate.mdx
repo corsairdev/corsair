@@ -1,0 +1,115 @@
+---
+title: "WorkOS API: Authenticate"
+sidebarTitle: "Authenticate"
+description: "WorkOS API reference for Authenticate: 1 `workos.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`authenticate.create`
+
+Authenticate (POST /user_management/authenticate).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.authenticate.create({ client_id: 'client_01HXYZ123456789ABCDEFGHIJ', grant_type: 'authorization_code', code: 'REPLACE_WITH_AUTHORIZATION_CODE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string` | Yes | The client ID of the application. |
+| `client_secret` | `string \| string` | No | — |
+| `grant_type` | `authorization_code \| password \| refresh_token \| urn:workos:oauth:grant-type:magic-auth:code \| urn:workos:oauth:grant-type:email-verification:code \| urn:workos:oauth:grant-type:mfa-totp \| urn:workos:oauth:grant-type:email-completion \| urn:workos:oauth:grant-type:organization-selection \| urn:workos:oauth:grant-type:radar-email-challenge:code \| urn:workos:oauth:grant-type:radar-sms-challenge:code \| urn:ietf:params:oauth:grant-type:device_code` | Yes | — |
+| `code` | `string \| string \| string \| string \| string \| string` | No | — |
+| `code_verifier` | `string` | No | The PKCE code verifier used to derive the code challenge passed to the authorization URL. |
+| `invitation_token` | `string` | No | An invitation token to accept during authentication. |
+| `ip_address` | `string \| string` | No | — |
+| `device_id` | `string` | No | A unique identifier for the device. |
+| `user_agent` | `string` | No | The user agent string from the user's browser. |
+| `signals_id` | `string` | No | An optional Radar signals ID to correlate client-side signals with this authentication attempt. |
+| `email` | `string \| string` | No | — |
+| `password` | `string` | No | The user's password. |
+| `radar_auth_attempt_id` | `string` | No | The ID of an existing Radar authentication attempt to associate with this authentication. |
+| `refresh_token` | `string` | No | The refresh token to exchange for new tokens. |
+| `organization_id` | `string \| string` | No | — |
+| `pending_authentication_token` | `string` | No | The pending authentication token from a previous authentication attempt. |
+| `authentication_challenge_id` | `string` | No | The ID of the MFA authentication challenge. |
+| `email_completion_token` | `string` | No | The token from the `email_completion_required` response. |
+| `radar_challenge_id` | `string` | No | The ID of the Radar email challenge being verified. |
+| `verification_id` | `string` | No | The ID of the Radar SMS verification being confirmed. Required for sign-up challenges; omitted for sign-in challenges, where the verification is resolved server-side. |
+| `phone_number` | `string` | No | The phone number the Radar SMS challenge was sent to. Required for sign-up challenges; omitted for sign-in challenges, where the phone number on file is resolved server-side. |
+| `device_code` | `string` | No | The device verification code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | The user object. |
+| `organization_id` | `string \| null` | No | The ID of the organization the user selected to sign in to. |
+| `authkit_authorization_code` | `string \| null` | No | An authorization code that can be exchanged for tokens by a different application. |
+| `access_token` | `string \| null` | No | A JWT containing information about the current session. |
+| `refresh_token` | `string \| null` | No | [Exchange this token](/reference/authkit/authentication/refresh-token) for a new access token. |
+| `authentication_method` | `string \| null` | No | The authentication method used to initiate the session. |
+| `impersonator` | `object \| null` | No | Information about the impersonator if this session was created via impersonation. |
+| `oauth_tokens` | `object \| null` | No | The OAuth tokens from the identity provider, if applicable. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  name?: string | null | null,
+  profile_picture_url?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  external_id?: string | null | null,
+  metadata?: Record<string, string> | null,
+  last_sign_in_at?: string | null | null,
+  locale?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="impersonator full type">
+
+```text
+{
+  email?: string | null,
+  reason?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oauth_tokens full type">
+
+```text
+{
+  provider?: string | null,
+  refresh_token?: string | null,
+  access_token?: string | null,
+  expires_at?: number | null,
+  scopes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

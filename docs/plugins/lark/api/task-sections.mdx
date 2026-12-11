@@ -1,0 +1,345 @@
+---
+title: "Lark API: Task Sections"
+sidebarTitle: "Task Sections"
+description: "Lark API reference for Task Sections: 6 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taskSections.create`
+
+Create Section. Scopes (any one): `task:section:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.taskSections.create({
+	name: 'reviewed tasks',
+	resource_type: 'tasklist',
+	resource_id: 'cc371766-6584-cf50-a222-c22cd9055004',
+	insert_before: 'e6e37dcc-f75a-5936-f589-12fb4b5c80c2',
+	insert_after: 'e6e37dcc-f75a-5936-f589-12fb4b5c80c2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `name` | `string` | Yes | Section name. Empty is not allowed. Supports up to 100 utf8 characters. |
+| `resource_type` | `tasklist \| my_tasks` | Yes | Resource type of new creation, supporting "tasklist" or "my_tasks" (Owned Tasks). |
+| `resource_id` | `string` | No | Specify the resource id to which the section belongs. When `resource_type` is "tasklist", the tasklist GUID needs to be spedified here; when `resource_type` is "my_tasks", no need to fill in. |
+| `insert_before` | `string` | No | The section_guid before which the new created section will be put. When neither `insert_before` nor `insert_after` is set, the new section is placed after all existing sections. If both `insert_before` and `insert_after` are set, the api will report an error. |
+| `insert_after` | `string` | No | The section_guid after which the new created section will be put. When neither `insert_before` nor `insert_after` is set, the new section is placed after all existing sections. If both `insert_before` and `insert_after` are set, the api will report an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `object \| null` | No | section data |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  is_default?: boolean | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  tasklist?: {
+    guid?: string | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taskSections.delete`
+
+Delete Section. Scopes (any one): `task:section:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.taskSections.delete({ section_guid: '9842501a-9f47-4ff5-a622-d319eeecb97f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section_guid` | `string` | Yes | section GUID to delete |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`taskSections.get`
+
+Get Section. Scopes (any one): `task:section:read`, `task:section:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.taskSections.get({ section_guid: '9842501a-9f47-4ff5-a622-d319eeecb97f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `section_guid` | `string` | Yes | Section GUID to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `object \| null` | No | Section data |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  is_default?: boolean | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  tasklist?: {
+    guid?: string | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taskSections.list`
+
+List Section. Scopes (any one): `task:section:read`, `task:section:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.taskSections.list({ resource_type: 'tasklist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | paging size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `resource_type` | `my_tasks \| tasklist` | Yes | The resource type to which the section belongs. Supports "my_tasks" (Owned Tasks) and "tasklist". When using tasklist, you need to provide the tasklist GUID by setting `resource_id` |
+| `resource_id` | `string` | No | If "resource_type" is "tasklist", you need to fill in the taslist GUID of which sections is going to list. |
+| `user_id_type` | `string` | No | User ID categories |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of section summaries. |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  is_default?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`taskSections.listTasks`
+
+List Tasks of Section. Scopes (any one): `task:section:read`, `task:section:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.taskSections.listTasks({ section_guid: '9842501a-9f47-4ff5-a622-d319eeecb97f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | paging size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `completed` | `boolean` | No | Filter by task status. If you don't fill it in, it means you don't filter by completion status. |
+| `created_from` | `string` | No | Start timestamp (ms) filtered by creation time. Optional, leaving empty means the creation time of the first task. |
+| `created_to` | `string` | No | The starting timestamp (ms) filtered by the creation time. Optional, leaving empty means the creation time of the first task. |
+| `section_guid` | `string` | Yes | section GUID of which tasks are listed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Task Summaries |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  completed_at?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  subtask_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taskSections.update`
+
+Patch Section. Scopes (any one): `task:section:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.taskSections.update({
+	section_guid: '9842501a-9f47-4ff5-a622-d319eeecb97f',
+	section: { name: 'reviewd section.', insert_before: 'e6e37dcc-f75a-5936-f589-12fb4b5c80c2', insert_after: 'e6e37dcc-f75a-5936-f589-12fb4b5c80c2' },
+	update_fields: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `section_guid` | `string` | Yes | section GUID to update |
+| `section` | `object` | Yes | The section data to update. |
+| `update_fields` | `string[]` | Yes | The field name to be updated. Currently supports: * `name`: section name; * `insert_before` - The section_guid before which current section will be put. * 'insert_after' - The section_guid after which current section will be put. |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```text
+{
+  name?: string,
+  insert_before?: string,
+  insert_after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `object \| null` | No | Updated section |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  is_default?: boolean | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  tasklist?: {
+    guid?: string | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

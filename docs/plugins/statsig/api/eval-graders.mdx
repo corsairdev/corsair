@@ -1,0 +1,481 @@
+---
+title: "Statsig API: Eval Graders"
+sidebarTitle: "Eval Graders"
+description: "Statsig API reference for Eval Graders: 5 `statsig.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`evalGraders.create`
+
+Create Eval Grader (POST /console/v1/eval_graders).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.evalGraders.create({
+	name: 'checkout_redesign',
+	prompt: { type: 'label_model' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Grader name, unique in the project. |
+| `prompt` | `object` | Yes | — |
+| `evalModel` | `string` | No | Model that judges a `label_model` grader, such as `gpt-6.1-terra` or `claude-sonnet-5.5`. It must be one of the models AI configs offer for `evalProvider`. Other grader types ignore it. An unsupported model returns a 400. Defaults to `gpt-6.1-terra` on create; omit it on update to keep the current model. |
+| `evalProvider` | `string` | No | Provider of `evalModel`: `openai`, `anthropic` or `google`. Defaults to `openai` on create; omit it on update to keep the current provider. |
+
+<AccordionGroup>
+<Accordion title="prompt full type">
+
+```text
+{
+  type: label_model | string_check | text_similarity,
+  content?: string | null,
+  operation?: eq | ne | like | ilike | null,
+  evaluation_metric?: fuzzy_match | bleu | gleu | meteor | rouge_1 | rouge_2 | rouge_3 | rouge_4 | rouge_5 | rouge_l | cosine | null,
+  column?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  isGlobal?: boolean | null,
+  prompt?: {
+    type?: string | null,
+    content?: string | null
+  } | {
+    type?: string | null,
+    operation?: string | null,
+    column?: string | null
+  } | {
+    type?: string | null,
+    evaluation_metric?: string | null,
+    column?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  evalModel?: string | null,
+  evalProvider?: string | null,
+  choiceScores?: Record<string, number> | null | null,
+  gradingRules?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    conditions?: {
+      field?: string | null,
+      key?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    }[] | null,
+    samplingRate?: number | null
+  }[] | null,
+  offlineTargets?: {
+    type?: string | null,
+    aiConfigID?: string | null,
+    isCritical?: boolean | null
+  }[] | null,
+  createdTime?: number | null,
+  lastModifiedTime?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`evalGraders.delete`
+
+Delete Eval Grader (DELETE /console/v1/eval_graders/&#123;name&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.evalGraders.delete({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`evalGraders.get`
+
+Get Eval Grader (GET /console/v1/eval_graders/&#123;name&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.evalGraders.get({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  isGlobal?: boolean | null,
+  prompt?: {
+    type?: string | null,
+    content?: string | null
+  } | {
+    type?: string | null,
+    operation?: string | null,
+    column?: string | null
+  } | {
+    type?: string | null,
+    evaluation_metric?: string | null,
+    column?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  evalModel?: string | null,
+  evalProvider?: string | null,
+  choiceScores?: Record<string, number> | null | null,
+  gradingRules?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    conditions?: {
+      field?: string | null,
+      key?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    }[] | null,
+    samplingRate?: number | null
+  }[] | null,
+  offlineTargets?: {
+    type?: string | null,
+    aiConfigID?: string | null,
+    isCritical?: boolean | null
+  }[] | null,
+  createdTime?: number | null,
+  lastModifiedTime?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`evalGraders.list`
+
+List Eval Graders (GET /console/v1/eval_graders).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.evalGraders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  isGlobal?: boolean | null,
+  prompt?: {
+    type?: string | null,
+    content?: string | null
+  } | {
+    type?: string | null,
+    operation?: string | null,
+    column?: string | null
+  } | {
+    type?: string | null,
+    evaluation_metric?: string | null,
+    column?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  evalModel?: string | null,
+  evalProvider?: string | null,
+  choiceScores?: Record<string, number> | null | null,
+  gradingRules?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    conditions?: {
+      field?: string | null,
+      key?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    }[] | null,
+    samplingRate?: number | null
+  }[] | null,
+  offlineTargets?: {
+    type?: string | null,
+    aiConfigID?: string | null,
+    isCritical?: boolean | null
+  }[] | null,
+  createdTime?: number | null,
+  lastModifiedTime?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`evalGraders.update`
+
+Update Eval Grader (partial).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.evalGraders.update({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+| `prompt` | `object` | No | Replaces the whole definition when present. |
+| `evalModel` | `string` | No | Model that judges a `label_model` grader, such as `gpt-6.1-terra` or `claude-sonnet-5.5`. It must be one of the models AI configs offer for `evalProvider`. Other grader types ignore it. An unsupported model returns a 400. Defaults to `gpt-6.1-terra` on create; omit it on update to keep the current model. |
+| `evalProvider` | `string` | No | Provider of `evalModel`: `openai`, `anthropic` or `google`. Defaults to `openai` on create; omit it on update to keep the current provider. |
+| `gradingRules` | `object[]` | No | Replaces the grader's ordered online grading rules. Enabled rules start online grading of matching live spans without attaching the grader to a prompt or turning on Auto Eval, so changing which rules are enabled needs a project or org admin. Only graders whose definition reads just &#123;&#123;input&#125;&#125;, &#123;&#123;output&#125;&#125; and &#123;&#123;trajectory&#125;&#125; can have rules. AI config and version IDs must exist. |
+| `offlineTargets` | `object[]` | No | AI configs (by aiConfigID) the grader scores in offline evals. Replaces the whole list when present. Detaching an AI config where the grader runs online is rejected; turn off online grading on the config first. |
+
+<AccordionGroup>
+<Accordion title="prompt full type">
+
+```text
+{
+  type: label_model | string_check | text_similarity,
+  content?: string | null,
+  operation?: eq | ne | like | ilike | null,
+  evaluation_metric?: fuzzy_match | bleu | gleu | meteor | rouge_1 | rouge_2 | rouge_3 | rouge_4 | rouge_5 | rouge_l | cosine | null,
+  column?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="gradingRules full type">
+
+```text
+{
+  id?: string,
+  enabled: boolean,
+  conditions: {
+    field: ai_config | config_version | environment | span_name | agent_name | model | span_attribute,
+    key?: string,
+    operator: is | is_not,
+    values: string[]
+  }[],
+  samplingRate: number
+}[]
+```
+</Accordion>
+
+<Accordion title="offlineTargets full type">
+
+```text
+{
+  type: ai_config,
+  aiConfigID: string,
+  isCritical: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  isGlobal?: boolean | null,
+  prompt?: {
+    type?: string | null,
+    content?: string | null
+  } | {
+    type?: string | null,
+    operation?: string | null,
+    column?: string | null
+  } | {
+    type?: string | null,
+    evaluation_metric?: string | null,
+    column?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  evalModel?: string | null,
+  evalProvider?: string | null,
+  choiceScores?: Record<string, number> | null | null,
+  gradingRules?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    conditions?: {
+      field?: string | null,
+      key?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    }[] | null,
+    samplingRate?: number | null
+  }[] | null,
+  offlineTargets?: {
+    type?: string | null,
+    aiConfigID?: string | null,
+    isCritical?: boolean | null
+  }[] | null,
+  createdTime?: number | null,
+  lastModifiedTime?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

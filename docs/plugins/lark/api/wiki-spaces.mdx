@@ -1,0 +1,358 @@
+---
+title: "Lark API: Wiki Spaces"
+sidebarTitle: "Wiki Spaces"
+description: "Lark API reference for Wiki Spaces: 7 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`wikiSpaces.addMember`
+
+Add Wiki space members. The person becomes a member or admin of the wiki space. Scopes (any one): `wiki:wiki`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.wikiSpaces.addMember({
+	space_id: '1565676577122621',
+	member_type: 'userid',
+	member_id: '1565676577122621',
+	member_role: 'admin',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | Wiki space id |
+| `need_notification` | `boolean` | No | Whether to notify the other party after adding permissions |
+| `member_type` | `string` | Yes | "Openchat" - group id "userid" - user id "email" - email "opendepartmentMentid" - department id "openid" - openid for application "unionid" - unionid |
+| `member_id` | `string` | Yes | User id |
+| `member_role` | `string` | Yes | Role: "admin" -admin "member" -member |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | Wiki Space Members |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  member_type?: string | null,
+  member_id?: string | null,
+  member_role?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`wikiSpaces.create`
+
+Create Wiki space. This interface is used to create a Wiki space. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `wiki:wiki`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.wikiSpaces.create({ name: 'Knowledge space', description: 'Knowledge space description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Wiki space name |
+| `description` | `string` | No | Wiki space description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space` | `object \| null` | No | Knowledge space |
+
+<AccordionGroup>
+<Accordion title="space full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  space_id?: string | null,
+  space_type?: string | null,
+  visibility?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`wikiSpaces.get`
+
+Access to Wiki space information. This interface is used to query the information of the Wiki space according to the Wiki space ID. Space type: Person Space: Managed by individuals. One person can only have one personal space, and no other administrators can be added. Team Space: Managed by a team (multiple people), multiple administrators can be added. Space visibility: Public Space: Visible to all users within the tenant and defaults to member permissions. Additional members cannot be added, but administrators can be added. Scopes (any one): `wiki:wiki`, `wiki:wiki:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.wikiSpaces.get({ space_id: '6870403571079249922' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | Knowledge space id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space` | `object \| null` | No | Wiki space |
+
+<AccordionGroup>
+<Accordion title="space full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  space_id?: string | null,
+  space_type?: string | null,
+  visibility?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNode
+
+`wikiSpaces.getNode`
+
+Get Wiki node information. Get wiki node inforamtion. Scopes (any one): `wiki:wiki`, `wiki:wiki:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.wikiSpaces.getNode({ token: 'wikcnKQ1k3pcuo5uSK4t8VN6kVf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | node token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `object \| null` | No | Node |
+
+<AccordionGroup>
+<Accordion title="node full type">
+
+```text
+{
+  space_id?: string | null,
+  node_token?: string | null,
+  obj_token?: string | null,
+  obj_type?: string | null,
+  parent_node_token?: string | null,
+  node_type?: string | null,
+  origin_node_token?: string | null,
+  origin_space_id?: string | null,
+  has_child?: boolean | null,
+  title?: string | null,
+  obj_create_time?: string | null,
+  obj_edit_time?: string | null,
+  node_create_time?: string | null,
+  creator?: string | null,
+  owner?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`wikiSpaces.list`
+
+Get a list of Wiki spaces. This interface is used to get a list of Wiki spaces that have permission to access. This interface is a paging interface. Due to permission filtering, the return list may be empty, but the paging flag (has_more) is true, and can continue the paging request. For the description of each attribute of the Wiki space, please refer to Access to Wiki space information. Scopes (any one): `wiki:wiki`, `wiki:wiki:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.wikiSpaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Data list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  space_id?: string | null,
+  space_type?: string | null,
+  visibility?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`wikiSpaces.removeMember`
+
+Delete Wiki space members. This method is used to delete Wiki space members. The person loses access to the wiki space. Scopes (any one): `wiki:wiki`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.wikiSpaces.removeMember({
+	space_id: '7008061636015554580',
+	member_id: 'g64fb7g7',
+	member_type: 'userid',
+	member_role: 'admin',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | Wiki space id |
+| `member_id` | `string` | Yes | Member id |
+| `member_type` | `string` | Yes | "Openchat" - group id "userid" - user id "email" - email "opendepartmentMentid" - department id "openid" - openid for application "unionid" - unionid |
+| `member_role` | `string` | Yes | Role: "admin" -admin "member" -member |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | Member Information |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  member_type?: string | null,
+  member_id?: string | null,
+  member_role?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`wikiSpaces.updateSettings`
+
+Update Wiki space settings. Update the public settings of the Wiki space according to space_id. It decides who may create pages and share the space. Scopes (any one): `wiki:wiki`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.wikiSpaces.updateSettings({
+	space_id: '1565676577122621',
+	create_setting: 'admin/admin_and_member',
+	security_setting: 'allow/not_allow',
+	comment_setting: 'allow/not_allow',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | Wiki space id |
+| `create_setting` | `string` | No | Who can create space level page: "admin_and_member" = admin and member "admin" - admin only |
+| `security_setting` | `string` | No | Readable user can create copy/print/export/copy: "allow" -allow "not_allow" -not allowed |
+| `comment_setting` | `string` | No | Readable user can comment: "allow" -allow "not_allow" -not allowed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setting` | `object \| null` | No | Knowledge space settings |
+
+<AccordionGroup>
+<Accordion title="setting full type">
+
+```text
+{
+  create_setting?: string | null,
+  security_setting?: string | null,
+  comment_setting?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

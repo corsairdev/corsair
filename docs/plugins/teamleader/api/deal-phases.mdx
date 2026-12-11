@@ -1,0 +1,259 @@
+---
+title: "Teamleader Focus API: Deal Phases"
+sidebarTitle: "Deal Phases"
+description: "Teamleader Focus API reference for Deal Phases: 5 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dealPhases.create`
+
+Create a new deal phase. Needs `name`, `deal_pipeline_id`, `requires_attention_after`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.dealPhases.create({
+	name: 'Investigation',
+	deal_pipeline_id: 'f350e48a-fbc3-0a79-e62a-53aa1ae86d44',
+	requires_attention_after: { amount: 7, unit: 'days' },
+	estimated_probability: 0.5,
+	follow_up_actions: ['create_event'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `deal_pipeline_id` | `string` | Yes | — |
+| `requires_attention_after` | `object` | Yes | — |
+| `estimated_probability` | `number` | No | — |
+| `follow_up_actions` | `(create_event \| create_call \| create_task)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="requires_attention_after full type">
+
+```text
+{
+  amount?: number,
+  unit?: days | weeks
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`dealPhases.delete`
+
+Delete a phase. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.dealPhases.delete({ id: 'f350e48a-fbc3-0a79-e62a-53aa1ae86d44', new_phase_id: '29648aea-52f9-09f7-8e1e-cc5c08b4c742' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `new_phase_id` | `string` | No | Phase to migrate deals to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`dealPhases.list`
+
+Get a list of all phases a deal can go through, sorted by their order in the flow. Takes `filter`, `page`. Filters: `ids`, `deal_pipeline_id`. Paged with `page.size` (20 by default) and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.dealPhases.list({
+	filter: {
+		ids: ['53a7e592-a136-4bae-ae15-517befd3d75d', 'bb50af79-55cd-4be0-8306-e9626c70a90f'],
+		deal_pipeline_id: '53a7e592-a136-4bae-ae15-517befd3d75d',
+	},
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  deal_pipeline_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    actions?: string[] | null,
+    requires_attention_after?: {
+      amount?: number | null,
+      unit?: string | null
+    }& any | null,
+    probability?: number | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`dealPhases.move`
+
+Move a phase to a new position in the pipeline. Needs `id`, `after_phase_id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.dealPhases.move({ id: 'f350e48a-fbc3-0a79-e62a-53aa1ae86d44', after_phase_id: '22364cbf-971e-022c-811b-a76c28000257' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `after_phase_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`dealPhases.update`
+
+Update a deal phase. Needs `id`, `requires_attention_after`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.dealPhases.update({
+	id: '22364cbf-971e-022c-811b-a76c28000257',
+	requires_attention_after: { amount: 7, unit: 'days' },
+	name: 'Preparation',
+	estimated_probability: 0.8,
+	follow_up_actions: ['create_event'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `requires_attention_after` | `object` | Yes | — |
+| `estimated_probability` | `number` | No | — |
+| `follow_up_actions` | `(create_event \| create_call \| create_task)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="requires_attention_after full type">
+
+```text
+{
+  amount?: number,
+  unit?: days | weeks
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

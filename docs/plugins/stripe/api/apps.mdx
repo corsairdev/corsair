@@ -1,0 +1,648 @@
+---
+title: "Stripe API: Apps"
+sidebarTitle: "Apps"
+description: "Stripe API reference for Apps: 9 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## installs.create
+
+`apps.installs.create`
+
+Create an app install. Creates an app install. An account installs its own private app with its own key; public and testing installs are made from the Dashboard. An app developer acting on a connected account through Stripe-Account installs or reinstalls its app there, and an embedding platform can do the same once the app’s developer approves its request to embed the app and the platform has accepted the Embedding Platform Terms and Conditions in the Dashboard. For a...
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.apps.installs.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | The ID of the app to install. |
+| `channel` | `private_live \| private_test \| public \| testing` | No | The distribution channel to install from. Defaults to `public`, which only app developers and embedding platforms can use. An account installing its own private app must pass `private_test` or `private_live`, matching the mode of the API key. |
+| `code_challenge` | `string` | No | For OAuth apps, the PKCE code challenge used to issue the `auth_code` returned on the install. Must be 43 to 128 characters and contain only letters, numbers, `-`, `.`, `_`, and `~`. Only applies to installs made by the app developer or an embedding platform; ignored when an account installs its own private app. |
+| `code_challenge_method` | `string` | No | The method used to derive `code_challenge`. Required when `code_challenge` is provided, and must be `S256`. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | The ID of the account that the app install belongs to. |
+| `app` | `string \| null` | No | The ID of the app installed. |
+| `approval_required` | `boolean \| null` | No | Whether the installer must authorize pending permissions, content security policy entries, or endpoints. For private apps, `approval_required` stays `false`; creating or reauthorizing the install through the API installs the newest completed upload and grants its permissions. |
+| `auth_code` | `string \| null \| null` | No | The authorization code for an oauth app install. |
+| `channel` | `private_live \| private_test \| public \| review \| testing \| string \| null` | No | The distribution channel associated with the app install. |
+| `content_security_policy_granted` | `object \| null` | No | — |
+| `content_security_policy_pending` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `created_by` | `string \| null \| null` | No | The ID of the embedding platform that created the install, if applicable. |
+| `endpoints_granted` | `(string \| null)[] \| null` | No | The endpoint URLs authorized by the installer. |
+| `endpoints_pending` | `(string \| null)[] \| null` | No | The endpoint URLs requested by the latest app version that the installer has not authorized. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `apps.install \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `permissions_granted` | `(string \| null)[] \| null` | No | The permissions authorized by the installer. |
+| `permissions_pending` | `(string \| null)[] \| null` | No | The permissions requested by the latest app version that the installer has not authorized. |
+| `status` | `install_failed \| installed \| installing \| uninstall_failed \| uninstalling \| string \| null` | No | The status of the app install. |
+
+<AccordionGroup>
+<Accordion title="content_security_policy_granted full type">
+
+```text
+{
+  connect_src?: (string | null)[] | null,
+  image_src?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content_security_policy_pending full type">
+
+```text
+{
+  connect_src?: (string | null)[] | null,
+  image_src?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## installs.get
+
+`apps.installs.get`
+
+Retrieve an app install. Retrieves an app install. The installing account, the app’s developer (with the keys of the account that owns the app or of the app’s managed sandbox), and the embedding platform that created the install can retrieve it.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.apps.installs.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `id` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | The ID of the account that the app install belongs to. |
+| `app` | `string \| null` | No | The ID of the app installed. |
+| `approval_required` | `boolean \| null` | No | Whether the installer must authorize pending permissions, content security policy entries, or endpoints. For private apps, `approval_required` stays `false`; creating or reauthorizing the install through the API installs the newest completed upload and grants its permissions. |
+| `auth_code` | `string \| null \| null` | No | The authorization code for an oauth app install. |
+| `channel` | `private_live \| private_test \| public \| review \| testing \| string \| null` | No | The distribution channel associated with the app install. |
+| `content_security_policy_granted` | `object \| null` | No | — |
+| `content_security_policy_pending` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `created_by` | `string \| null \| null` | No | The ID of the embedding platform that created the install, if applicable. |
+| `endpoints_granted` | `(string \| null)[] \| null` | No | The endpoint URLs authorized by the installer. |
+| `endpoints_pending` | `(string \| null)[] \| null` | No | The endpoint URLs requested by the latest app version that the installer has not authorized. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `apps.install \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `permissions_granted` | `(string \| null)[] \| null` | No | The permissions authorized by the installer. |
+| `permissions_pending` | `(string \| null)[] \| null` | No | The permissions requested by the latest app version that the installer has not authorized. |
+| `status` | `install_failed \| installed \| installing \| uninstall_failed \| uninstalling \| string \| null` | No | The status of the app install. |
+
+<AccordionGroup>
+<Accordion title="content_security_policy_granted full type">
+
+```text
+{
+  connect_src?: (string | null)[] | null,
+  image_src?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content_security_policy_pending full type">
+
+```text
+{
+  connect_src?: (string | null)[] | null,
+  image_src?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## installs.list
+
+`apps.installs.list`
+
+List all app installs. Returns a list of app installs. An app developer filtering by its own app with its own key sees that app’s installs across the accounts that installed it. An app developer acting on a connected account through Stripe-Account and filtering by its app sees that account’s installs of the app, and an embedding platform acting on a connected account sees only the installs it created there. Other callers see the installs on their own account. A live key...
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.apps.installs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | No | Only return installs made by this account. Only useful to an app developer filtering by its own app with its own key, whose list spans the accounts that installed the app; other lists only accept the authenticated account. |
+| `app` | `string` | No | Only return installs for the app specified by this app ID. |
+| `approval_required` | `boolean` | No | Only return installs whose installer must authorize pending permissions, content security policy entries, or endpoints. |
+| `channel` | `private_live \| private_test \| public \| testing` | No | Only return installs in the distribution channel specified by this channel name. |
+| `created` | `object \| number` | No | Only return app installs that were created during the given date interval. |
+| `created_by` | `string` | No | Only return installs created by the embedding platform specified by this account ID. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+| `status` | `install_failed \| installed \| installing \| uninstall_failed \| uninstalling` | No | Only return installs with the given status: `installed`, `installing`, `install_failed`, `uninstalling`, or `uninstall_failed`. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+} | number
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    account?: string | null,
+    app?: string | null,
+    approval_required?: boolean | null,
+    auth_code?: string | null | null,
+    channel?: private_live | private_test | public | review | testing | string | null,
+    content_security_policy_granted?: {
+      connect_src?: (string | null)[] | null,
+      image_src?: (string | null)[] | null
+    } | null,
+    content_security_policy_pending?: {
+      connect_src?: (string | null)[] | null,
+      image_src?: (string | null)[] | null
+    } | null,
+    created?: number | null,
+    created_by?: string | null | null,
+    endpoints_granted?: (string | null)[] | null,
+    endpoints_pending?: (string | null)[] | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    object?: apps.install | string | null,
+    permissions_granted?: (string | null)[] | null,
+    permissions_pending?: (string | null)[] | null,
+    status?: install_failed | installed | installing | uninstall_failed | uninstalling | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## installs.uninstall
+
+`apps.installs.uninstall`
+
+Uninstall an app install. Uninstalls an app from the account that installed it.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.apps.installs.uninstall({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | The ID of the account that the app install belongs to. |
+| `app` | `string \| null` | No | The ID of the app installed. |
+| `approval_required` | `boolean \| null` | No | Whether the installer must authorize pending permissions, content security policy entries, or endpoints. For private apps, `approval_required` stays `false`; creating or reauthorizing the install through the API installs the newest completed upload and grants its permissions. |
+| `auth_code` | `string \| null \| null` | No | The authorization code for an oauth app install. |
+| `channel` | `private_live \| private_test \| public \| review \| testing \| string \| null` | No | The distribution channel associated with the app install. |
+| `content_security_policy_granted` | `object \| null` | No | — |
+| `content_security_policy_pending` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `created_by` | `string \| null \| null` | No | The ID of the embedding platform that created the install, if applicable. |
+| `endpoints_granted` | `(string \| null)[] \| null` | No | The endpoint URLs authorized by the installer. |
+| `endpoints_pending` | `(string \| null)[] \| null` | No | The endpoint URLs requested by the latest app version that the installer has not authorized. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `apps.install \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `permissions_granted` | `(string \| null)[] \| null` | No | The permissions authorized by the installer. |
+| `permissions_pending` | `(string \| null)[] \| null` | No | The permissions requested by the latest app version that the installer has not authorized. |
+| `status` | `install_failed \| installed \| installing \| uninstall_failed \| uninstalling \| string \| null` | No | The status of the app install. |
+
+<AccordionGroup>
+<Accordion title="content_security_policy_granted full type">
+
+```text
+{
+  connect_src?: (string | null)[] | null,
+  image_src?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content_security_policy_pending full type">
+
+```text
+{
+  connect_src?: (string | null)[] | null,
+  image_src?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## installs.update
+
+`apps.installs.update`
+
+Update an app install. Reauthorizes an app install. The installer grants the permissions, content security policy entries, and endpoints that the version being installed requests. An account reauthorizes its own installs on any channel with its own key, which grants all of that access, so only give app_install_write to keys that may approve an app’s access. App developers and embedding platforms reauthorize installs on connected accounts through Stripe-Account. An app...
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.apps.installs.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | The ID of the account that the app install belongs to. |
+| `app` | `string \| null` | No | The ID of the app installed. |
+| `approval_required` | `boolean \| null` | No | Whether the installer must authorize pending permissions, content security policy entries, or endpoints. For private apps, `approval_required` stays `false`; creating or reauthorizing the install through the API installs the newest completed upload and grants its permissions. |
+| `auth_code` | `string \| null \| null` | No | The authorization code for an oauth app install. |
+| `channel` | `private_live \| private_test \| public \| review \| testing \| string \| null` | No | The distribution channel associated with the app install. |
+| `content_security_policy_granted` | `object \| null` | No | — |
+| `content_security_policy_pending` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `created_by` | `string \| null \| null` | No | The ID of the embedding platform that created the install, if applicable. |
+| `endpoints_granted` | `(string \| null)[] \| null` | No | The endpoint URLs authorized by the installer. |
+| `endpoints_pending` | `(string \| null)[] \| null` | No | The endpoint URLs requested by the latest app version that the installer has not authorized. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `apps.install \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `permissions_granted` | `(string \| null)[] \| null` | No | The permissions authorized by the installer. |
+| `permissions_pending` | `(string \| null)[] \| null` | No | The permissions requested by the latest app version that the installer has not authorized. |
+| `status` | `install_failed \| installed \| installing \| uninstall_failed \| uninstalling \| string \| null` | No | The status of the app install. |
+
+<AccordionGroup>
+<Accordion title="content_security_policy_granted full type">
+
+```text
+{
+  connect_src?: (string | null)[] | null,
+  image_src?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content_security_policy_pending full type">
+
+```text
+{
+  connect_src?: (string | null)[] | null,
+  image_src?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secrets.create
+
+`apps.secrets.create`
+
+Set a Secret. Create or replace a secret in the secret store.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.apps.secrets.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `expires_at` | `number` | No | The Unix timestamp for the expiry time of the secret, after which the secret deletes. |
+| `name` | `string` | Yes | A name for the secret that's unique within the scope. |
+| `payload` | `string` | Yes | The plaintext secret value to be stored. |
+| `scope` | `object` | Yes | Specifies the scoping of the secret. Requests originating from UI extensions can only access account-scoped secrets or secrets scoped to their own user. |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  type: account | user,
+  user?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `deleted` | `boolean \| null` | No | If true, indicates that this secret has been deleted |
+| `expires_at` | `number \| null \| null` | No | The Unix timestamp for the expiry time of the secret, after which the secret deletes. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `name` | `string \| null` | No | A name for the secret that's unique within the scope. |
+| `object` | `apps.secret \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `payload` | `string \| null \| null` | No | The plaintext secret value to be stored. |
+| `scope` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  type?: account | user | string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secrets.deleteWhere
+
+`apps.secrets.deleteWhere`
+
+Delete a Secret. Deletes a secret from the secret store by name and scope.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.apps.secrets.deleteWhere({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `name` | `string` | Yes | A name for the secret that's unique within the scope. |
+| `scope` | `object` | Yes | Specifies the scoping of the secret. Requests originating from UI extensions can only access account-scoped secrets or secrets scoped to their own user. |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  type: account | user,
+  user?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `deleted` | `boolean \| null` | No | If true, indicates that this secret has been deleted |
+| `expires_at` | `number \| null \| null` | No | The Unix timestamp for the expiry time of the secret, after which the secret deletes. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `name` | `string \| null` | No | A name for the secret that's unique within the scope. |
+| `object` | `apps.secret \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `payload` | `string \| null \| null` | No | The plaintext secret value to be stored. |
+| `scope` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  type?: account | user | string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secrets.find
+
+`apps.secrets.find`
+
+Find a Secret. Finds a secret in the secret store by name and scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.apps.secrets.find({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `name` | `string` | Yes | A name for the secret that's unique within the scope. |
+| `scope` | `object` | Yes | Specifies the scoping of the secret. Requests originating from UI extensions can only access account-scoped secrets or secrets scoped to their own user. |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  type: account | user,
+  user?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `deleted` | `boolean \| null` | No | If true, indicates that this secret has been deleted |
+| `expires_at` | `number \| null \| null` | No | The Unix timestamp for the expiry time of the secret, after which the secret deletes. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `name` | `string \| null` | No | A name for the secret that's unique within the scope. |
+| `object` | `apps.secret \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `payload` | `string \| null \| null` | No | The plaintext secret value to be stored. |
+| `scope` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  type?: account | user | string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secrets.list
+
+`apps.secrets.list`
+
+List secrets. List all secrets stored on the given scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.apps.secrets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `scope` | `object` | Yes | Specifies the scoping of the secret. Requests originating from UI extensions can only access account-scoped secrets or secrets scoped to their own user. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  type: account | user,
+  user?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    created?: number | null,
+    deleted?: boolean | null,
+    expires_at?: number | null | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    name?: string | null,
+    object?: apps.secret | string | null,
+    payload?: string | null | null,
+    scope?: {
+      type?: account | user | string | null,
+      user?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
