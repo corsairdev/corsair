@@ -641,6 +641,7 @@ export const BaseProviders = [
 	'maritime',
 	'marketstack',
 	'melo',
+	'mem',
 	'mem0',
 	'memberstack',
 	'memberspot',
@@ -1799,6 +1800,7 @@ export const ProviderDisplayNames = {
 	maritime: 'Maritime',
 	marketstack: 'Marketstack',
 	melo: 'Melo',
+	mem: 'Mem',
 	mem0: 'Mem0',
 	memberstack: 'Memberstack',
 	memberspot: 'MemberSpot',
@@ -2964,6 +2966,7 @@ export type AllProviders =
 	| 'maritime'
 	| 'marketstack'
 	| 'melo'
+	| 'mem'
 	| 'mem0'
 	| 'memberstack'
 	| 'memberspot'
