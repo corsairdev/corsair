@@ -65,6 +65,7 @@ export type MicrosoftPurviewOperationInputs = {
 			| 'retain'
 			| 'retainAsRecord'
 			| 'retainAsRegulatoryRecord';
+		retentionEventTypeId?: string;
 		retentionTrigger:
 			| 'dateLabeled'
 			| 'dateCreated'
@@ -128,9 +129,10 @@ export type MicrosoftPurviewOperationInputs = {
 	};
 };
 
-export type MicrosoftPurviewOperationOutputs = {
+type DocumentedOutputs = {
 	'auditQueries.create': {
 		id?: string | null;
+		isRecordCountLimitExceeded?: boolean | null;
 		status?: string | null;
 		displayName?: string | null;
 		filterStartDateTime?: string | null;
@@ -139,13 +141,12 @@ export type MicrosoftPurviewOperationOutputs = {
 		keywordFilter?: string | null;
 		serviceFilter?: string | null;
 		operationFilters?: Array<string> | null;
-		userPrincipalNameFilters?: Array<string> | null;
-		ipAddressFilters?: Array<string> | null;
 		objectIdFilters?: Array<string> | null;
 		administrativeUnitIdFilters?: Array<string> | null;
 	};
 	'auditQueries.get': {
 		id?: string | null;
+		isRecordCountLimitExceeded?: boolean | null;
 		status?: string | null;
 		displayName?: string | null;
 		filterStartDateTime?: string | null;
@@ -154,14 +155,13 @@ export type MicrosoftPurviewOperationOutputs = {
 		keywordFilter?: string | null;
 		serviceFilter?: string | null;
 		operationFilters?: Array<string> | null;
-		userPrincipalNameFilters?: Array<string> | null;
-		ipAddressFilters?: Array<string> | null;
 		objectIdFilters?: Array<string> | null;
 		administrativeUnitIdFilters?: Array<string> | null;
 	};
 	'auditQueries.list': {
 		value?: Array<{
 			id?: string | null;
+			isRecordCountLimitExceeded?: boolean | null;
 			status?: string | null;
 			displayName?: string | null;
 			filterStartDateTime?: string | null;
@@ -170,8 +170,6 @@ export type MicrosoftPurviewOperationOutputs = {
 			keywordFilter?: string | null;
 			serviceFilter?: string | null;
 			operationFilters?: Array<string> | null;
-			userPrincipalNameFilters?: Array<string> | null;
-			ipAddressFilters?: Array<string> | null;
 			objectIdFilters?: Array<string> | null;
 			administrativeUnitIdFilters?: Array<string> | null;
 		}> | null;
@@ -203,14 +201,13 @@ export type MicrosoftPurviewOperationOutputs = {
 		retentionTrigger?: string | null;
 		retentionDuration?: {
 			'@odata.type'?: string | null;
-			days?: number | null;
+			days?: number | string | null;
 		} | null;
 		defaultRecordBehavior?: string | null;
 		labelToBeApplied?: string | null;
 		dispositionReviewStages?: Array<{
 			stageNumber?: number | null;
 			name?: string | null;
-			reviewersEmailAddresses?: Array<string> | null;
 		}> | null;
 		createdDateTime?: string | null;
 		lastModifiedDateTime?: string | null;
@@ -229,17 +226,18 @@ export type MicrosoftPurviewOperationOutputs = {
 		retentionTrigger?: string | null;
 		retentionDuration?: {
 			'@odata.type'?: string | null;
-			days?: number | null;
+			days?: number | string | null;
 		} | null;
 		defaultRecordBehavior?: string | null;
 		labelToBeApplied?: string | null;
 		dispositionReviewStages?: Array<{
 			stageNumber?: number | null;
 			name?: string | null;
-			reviewersEmailAddresses?: Array<string> | null;
 		}> | null;
 		createdDateTime?: string | null;
 		lastModifiedDateTime?: string | null;
+		retentionEventType?: Record<string, MicrosoftPurviewJsonValue> | null;
+		descriptors?: Record<string, MicrosoftPurviewJsonValue> | null;
 	};
 	'retentionLabels.list': {
 		value?: Array<{
@@ -252,14 +250,13 @@ export type MicrosoftPurviewOperationOutputs = {
 			retentionTrigger?: string | null;
 			retentionDuration?: {
 				'@odata.type'?: string | null;
-				days?: number | null;
+				days?: number | string | null;
 			} | null;
 			defaultRecordBehavior?: string | null;
 			labelToBeApplied?: string | null;
 			dispositionReviewStages?: Array<{
 				stageNumber?: number | null;
 				name?: string | null;
-				reviewersEmailAddresses?: Array<string> | null;
 			}> | null;
 			createdDateTime?: string | null;
 			lastModifiedDateTime?: string | null;
@@ -267,26 +264,19 @@ export type MicrosoftPurviewOperationOutputs = {
 		'@odata.nextLink'?: string | null;
 		'@odata.count'?: number | null;
 	};
-	'retentionLabels.update': {
-		id?: string | null;
-		displayName?: string | null;
-		descriptionForAdmins?: string | null;
-		descriptionForUsers?: string | null;
-		actionAfterRetentionPeriod?: string | null;
-		behaviorDuringRetentionPeriod?: string | null;
-		retentionTrigger?: string | null;
-		retentionDuration?: {
-			'@odata.type'?: string | null;
-			days?: number | null;
-		} | null;
-		defaultRecordBehavior?: string | null;
-		labelToBeApplied?: string | null;
-		dispositionReviewStages?: Array<{
-			stageNumber?: number | null;
-			name?: string | null;
-			reviewersEmailAddresses?: Array<string> | null;
-		}> | null;
-		createdDateTime?: string | null;
-		lastModifiedDateTime?: string | null;
-	};
+	'retentionLabels.update': { success: true };
+};
+
+export type MicrosoftPurviewAcknowledgement = {
+	ok: true;
+	status: number;
+	response?: MicrosoftPurviewJsonValue;
+};
+
+export type MicrosoftPurviewOperationOutputs = {
+	[Id in MicrosoftPurviewOperationId]: DocumentedOutputs[Id] extends {
+		success: true;
+	}
+		? DocumentedOutputs[Id]
+		: DocumentedOutputs[Id] | MicrosoftPurviewAcknowledgement;
 };

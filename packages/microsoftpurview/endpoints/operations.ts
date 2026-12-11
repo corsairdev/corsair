@@ -1,12 +1,12 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { MicrosoftPurviewRequest } from '../client';
-import { makeMicrosoftPurviewRequest } from '../client';
+import { makeMicrosoftPurviewRequest, scrubContacts } from '../client';
 import type { MicrosoftPurviewContext } from '../index';
 import { filterPurviewOutput } from '../privacy';
 import {
+	getMicrosoftPurviewDocumentedOutputSchema,
 	getMicrosoftPurviewInputSchema,
-	getMicrosoftPurviewOutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
 	microsoftpurviewInputFields,
@@ -153,6 +153,7 @@ export function createMicrosoftPurviewOperation<
 				value,
 			]),
 		);
+		let continuation: string | undefined;
 		if (typeof nextLink === 'string') {
 			const url = new URL(nextLink);
 			const expectedPath = operation.path.replace(
@@ -170,7 +171,7 @@ export function createMicrosoftPurviewOperation<
 					'nextLink must be a Microsoft Graph continuation for this resource',
 				);
 			}
-			query = Object.fromEntries(url.searchParams);
+			continuation = nextLink;
 		}
 
 		const request: MicrosoftPurviewRequest = {
@@ -178,6 +179,7 @@ export function createMicrosoftPurviewOperation<
 			path: operation.path,
 			pathParameters,
 			query,
+			continuation,
 			headers,
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 		};
@@ -188,24 +190,54 @@ export function createMicrosoftPurviewOperation<
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
+		if (id === 'retentionLabels.create') {
+			const eventTypeId = body.retentionEventTypeId;
+			if (
+				body.retentionTrigger === 'dateOfEvent' &&
+				typeof eventTypeId !== 'string'
+			) {
+				throw new Error(
+					'An event-based retention label requires retentionEventTypeId',
+				);
+			}
+			if (typeof eventTypeId === 'string') {
+				body['retentionEventType@odata.bind'] =
+					`https://graph.microsoft.com/v1.0/security/triggerTypes/retentionEventTypes('${eventTypeId}')`;
+				body.retentionEventTypeId = undefined;
+			}
+		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		}
 
 		const result = await makeMicrosoftPurviewRequest(ctx, request);
-		if (operation.response === 'empty' || result === undefined) {
-			return { success: true } as MicrosoftPurviewOperationOutputs[Id];
-		}
-		const response = filterPurviewOutput(result);
+		const response = filterPurviewOutput(result.data);
 		const parsedOutput =
-			getMicrosoftPurviewOutputSchema(id).safeParse(response);
-		if (!parsedOutput.success) {
-			if (operation.method !== 'GET')
-				return { success: true } as MicrosoftPurviewOperationOutputs[Id];
+			getMicrosoftPurviewDocumentedOutputSchema(id).safeParse(response);
+		const acknowledge =
+			response === undefined ||
+			(!parsedOutput.success && operation.method !== 'GET');
+		if (
+			operation.response !== 'empty' &&
+			!parsedOutput.success &&
+			!acknowledge
+		) {
 			throw new Error(
-				`Microsoft Purview ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+				`MicrosoftPurview ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
+		const output =
+			operation.response === 'empty'
+				? { success: true }
+				: acknowledge
+					? {
+							ok: true,
+							status: result.status,
+							...(response === undefined
+								? {}
+								: { response: scrubContacts(response) }),
+						}
+					: parsedOutput.data;
 
 		// Inputs and results hold audit search and Microsoft 365 retention metadata: log only which operation ran.
 		await logEventFromContext(
@@ -214,6 +246,6 @@ export function createMicrosoftPurviewOperation<
 			{ operationId: id },
 			'completed',
 		);
-		return parsedOutput.data as MicrosoftPurviewOperationOutputs[Id];
+		return output as MicrosoftPurviewOperationOutputs[Id];
 	};
 }

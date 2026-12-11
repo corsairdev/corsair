@@ -103,18 +103,6 @@
               "type": "string"
             }
           },
-          "userPrincipalNameFilters": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "ipAddressFilters": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
           "objectIdFilters": {
             "type": "array",
             "items": {
@@ -126,6 +114,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "isRecordCountLimitExceeded": {
+            "type": "boolean"
           }
         },
         "required": [],
@@ -187,18 +178,6 @@
               "type": "string"
             }
           },
-          "userPrincipalNameFilters": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "ipAddressFilters": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
           "objectIdFilters": {
             "type": "array",
             "items": {
@@ -210,6 +189,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "isRecordCountLimitExceeded": {
+            "type": "boolean"
           }
         },
         "required": [],
@@ -284,18 +266,6 @@
                     "type": "string"
                   }
                 },
-                "userPrincipalNameFilters": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "ipAddressFilters": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
                 "objectIdFilters": {
                   "type": "array",
                   "items": {
@@ -307,6 +277,9 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "isRecordCountLimitExceeded": {
+                  "type": "boolean"
                 }
               },
               "required": [],
@@ -498,6 +471,11 @@
               "required": [],
               "additionalProperties": false
             }
+          },
+          "retentionEventTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Existing Graph retention event type ID, required for dateOfEvent."
           }
         },
         "additionalProperties": false,
@@ -557,8 +535,16 @@
                 ]
               },
               "days": {
-                "type": "integer",
-                "minimum": 1
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                  }
+                ]
               }
             },
             "required": ["@odata.type"],
@@ -582,12 +568,6 @@
                 },
                 "name": {
                   "type": "string"
-                },
-                "reviewersEmailAddresses": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
                 }
               },
               "required": [],
@@ -697,8 +677,16 @@
                 ]
               },
               "days": {
-                "type": "integer",
-                "minimum": 1
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                  }
+                ]
               }
             },
             "required": ["@odata.type"],
@@ -722,12 +710,6 @@
                 },
                 "name": {
                   "type": "string"
-                },
-                "reviewersEmailAddresses": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
                 }
               },
               "required": [],
@@ -739,6 +721,14 @@
           },
           "lastModifiedDateTime": {
             "type": "string"
+          },
+          "retentionEventType": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "descriptors": {
+            "type": "object",
+            "additionalProperties": true
           }
         },
         "required": [],
@@ -825,8 +815,16 @@
                       ]
                     },
                     "days": {
-                      "type": "integer",
-                      "minimum": 1
+                      "oneOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^[0-9]+$"
+                        }
+                      ]
                     }
                   },
                   "required": ["@odata.type"],
@@ -850,12 +848,6 @@
                       },
                       "name": {
                         "type": "string"
-                      },
-                      "reviewersEmailAddresses": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
                       }
                     },
                     "required": [],
@@ -891,7 +883,7 @@
       "tag": "Other",
       "summary": "Update a retention label",
       "request": "json",
-      "response": "json",
+      "response": "empty",
       "input": {
         "type": "object",
         "properties": {
@@ -986,97 +978,12 @@
       "output": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string"
-          },
-          "displayName": {
-            "type": "string"
-          },
-          "descriptionForAdmins": {
-            "type": "string"
-          },
-          "descriptionForUsers": {
-            "type": "string"
-          },
-          "actionAfterRetentionPeriod": {
-            "type": "string",
-            "enum": ["none", "delete", "startDispositionReview"]
-          },
-          "behaviorDuringRetentionPeriod": {
-            "type": "string",
-            "enum": [
-              "doNotRetain",
-              "retain",
-              "retainAsRecord",
-              "retainAsRegulatoryRecord"
-            ]
-          },
-          "retentionTrigger": {
-            "type": "string",
-            "enum": [
-              "dateLabeled",
-              "dateCreated",
-              "dateModified",
-              "dateOfEvent"
-            ]
-          },
-          "retentionDuration": {
-            "type": "object",
-            "properties": {
-              "@odata.type": {
-                "type": "string",
-                "enum": [
-                  "#microsoft.graph.security.retentionDurationInDays",
-                  "#microsoft.graph.security.retentionDurationForever"
-                ]
-              },
-              "days": {
-                "type": "integer",
-                "minimum": 1
-              }
-            },
-            "required": ["@odata.type"],
-            "additionalProperties": false
-          },
-          "defaultRecordBehavior": {
-            "type": "string",
-            "enum": ["startLocked", "startUnlocked"]
-          },
-          "labelToBeApplied": {
-            "type": "string"
-          },
-          "dispositionReviewStages": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "stageNumber": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "name": {
-                  "type": "string"
-                },
-                "reviewersEmailAddresses": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              },
-              "required": [],
-              "additionalProperties": false
-            }
-          },
-          "createdDateTime": {
-            "type": "string"
-          },
-          "lastModifiedDateTime": {
-            "type": "string"
+          "success": {
+            "type": "boolean",
+            "const": true
           }
         },
-        "required": [],
-        "additionalProperties": false
+        "required": ["success"]
       }
     }
   ],

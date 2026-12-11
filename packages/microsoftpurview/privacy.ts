@@ -1,5 +1,5 @@
 const confidentialField =
-	/(?:password|secret|credential|(?:access|refresh|session|auth)[-_]?token|private[-_]?key|connection[-_]?string|authorization|password|emailaddress|userprincipalname|clientip|ipaddress)/i;
+	/(?:password|secret|credential|(?:access|refresh|session|auth)[-_]?token|private[-_]?key|connection[-_]?string|authorization|password|emailaddress|userprincipalname|userid|clientip|ipaddress)/i;
 const secretLink =
 	/[?&](?:x-amz-[\w-]+|token|apiKey|key|signature|secret|sig)=/i;
 

@@ -29,7 +29,8 @@ function reply(
 
 test('passes a Graph continuation through only when it matches the current resource', async () => {
 	const route = audit + '/' + queryId + '/records';
-	const nextLink = origin + route + '?%24skiptoken=next-page';
+	const nextLink =
+		origin + route + '?%24skiptoken=next-page&repeated=1&repeated=2';
 	const fetcher = reply({
 		value: [{ id: 'audit-first', operation: 'FileAccessed' }],
 		'@odata.nextLink': nextLink,
@@ -100,13 +101,13 @@ test('does not retry the daily Audit Search submission quota', async () => {
 			error: { code: 'TooManyRequests', message: 'Please retry again later.' },
 		},
 		429,
-		{ 'Retry-After': '3600' },
-	);
+		{ 'Retry-After': '1' },
+	).mockResolvedValueOnce(Response.json({ id: queryId }));
 	const error = await api.auditQueries
 		.create(context, { displayName: 'SharePoint audit search' })
 		.catch((reason: unknown) => reason);
 	expect(error).toBeInstanceOf(ApiError);
-	expect(error).toMatchObject({ status: 429, retryAfter: 3_600_000 });
+	expect(error).toMatchObject({ status: 429, retryAfter: 1_000 });
 	expect(String(error)).toContain('TooManyRequests');
 	expect(fetcher).toHaveBeenCalledTimes(1);
 });
@@ -133,8 +134,9 @@ test('removes secret fields from serialized audit data', async () => {
 			{
 				id: 'audit-first',
 				operation: 'FileAccessed',
+				userId: 'test-actor',
 				auditData: {
-					raw: '{"Operation":"FileAccessed","connectionString":"AccountKey=mock-key","ClientIP":"192.0.2.1"}',
+					raw: '{"Operation":"FileAccessed","connectionString":"AccountKey=mock-key","ClientIP":"192.0.2.1","UserId":"test-actor"}',
 				},
 			},
 		],
@@ -150,4 +152,40 @@ test('removes secret fields from serialized audit data', async () => {
 			},
 		],
 	});
+});
+
+test('binds an event-based label to a validated Graph event type and acknowledges an empty update', async () => {
+	const fetcher = reply({ id: labelId }, 201).mockResolvedValueOnce(
+		new Response(null, { status: 204 }),
+	);
+	const fields = {
+		displayName: 'End of contract retention',
+		actionAfterRetentionPeriod: 'none' as const,
+		behaviorDuringRetentionPeriod: 'retain' as const,
+		retentionTrigger: 'dateOfEvent' as const,
+		retentionDuration: {
+			'@odata.type':
+				'#microsoft.graph.security.retentionDurationInDays' as const,
+			days: 365,
+		},
+	};
+	await expect(api.retentionLabels.create(context, fields)).rejects.toThrow(
+		'requires retentionEventTypeId',
+	);
+	expect(fetcher).not.toHaveBeenCalled();
+	await api.retentionLabels.create(context, {
+		...fields,
+		retentionEventTypeId: queryId,
+	});
+	const body = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body));
+	expect(body['retentionEventType@odata.bind']).toBe(
+		`${origin}/v1.0/security/triggerTypes/retentionEventTypes('${queryId}')`,
+	);
+	expect(body).not.toHaveProperty('retentionEventTypeId');
+	await expect(
+		api.retentionLabels.update(context, {
+			retentionLabelId: labelId,
+			descriptionForAdmins: 'Updated',
+		}),
+	).resolves.toEqual({ success: true });
 });

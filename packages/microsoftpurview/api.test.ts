@@ -16,6 +16,6 @@ if (!key)
 		const result = await corsair.microsoftpurview.api.retentionLabels.list({
 			top: 1,
 		});
-		expect(result.value).toBeDefined();
+		expect(result).toHaveProperty('value');
 	});
 });

@@ -511,7 +511,9 @@ function buildOutputSchema(
 	return schema;
 }
 
-export function getMicrosoftPurviewOutputSchema(id: string): z.ZodType {
+export function getMicrosoftPurviewDocumentedOutputSchema(
+	id: string,
+): z.ZodType {
 	let schema = outputSchemaCache.get(id);
 	if (!schema) {
 		schema = buildOutputSchema(microsoftpurviewOperationFor(id));
@@ -533,6 +535,23 @@ export function microsoftpurviewSchemaEntry(id: string): {
 			return getMicrosoftPurviewOutputSchema(id);
 		},
 	};
+}
+
+const acknowledgement = z.strictObject({
+	ok: z.literal(true),
+	status: z.number().int(),
+	response: z.json().optional(),
+});
+const acknowledgementSchemas = new Map<string, z.ZodType>();
+export function getMicrosoftPurviewOutputSchema(id: string): z.ZodType {
+	const documented = getMicrosoftPurviewDocumentedOutputSchema(id);
+	if (microsoftpurviewOperationFor(id).response === 'empty') return documented;
+	let output = acknowledgementSchemas.get(id);
+	if (!output) {
+		output = z.union([acknowledgement, documented]);
+		acknowledgementSchemas.set(id, output);
+	}
+	return output;
 }
 
 function lazyRecord(
