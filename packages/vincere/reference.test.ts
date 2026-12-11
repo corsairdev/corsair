@@ -286,3 +286,131 @@ it('routes signed SNS notifications through their stored topics and rejects alte
 		db.cleanup();
 	}
 });
+
+it('sends a second applications slice, email queries, and a bare list of contact expertise IDs', async () => {
+	const corsair = createCorsair({ plugins: [vincere(options)] });
+	const client = corsair.vincere.api;
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(tokenReply())
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(Response.json(true))
+		.mockImplementation(async () => Response.json({}));
+	await client.candidates.applications.list({ id: 42, index: 1 });
+	await client.users.exists.list({ email: 'member@example.test' });
+	await client.users.list({ email: 'member@example.test' });
+	await client.contacts.functionalexpertises.update({ id: 42, ids: [18, 22] });
+	expect(
+		fetch.mock.calls
+			.slice(1)
+			.map(([url, init]) => [url, init?.method, init?.body]),
+	).toEqual([
+		[
+			'https://zenith.vincere.io/api/v2/candidate/42/applications?index=1',
+			'GET',
+			undefined,
+		],
+		[
+			'https://zenith.vincere.io/api/v2/user/exists?email=member%40example.test',
+			'GET',
+			undefined,
+		],
+		[
+			'https://zenith.vincere.io/api/v2/user?email=member%40example.test',
+			'GET',
+			undefined,
+		],
+		[
+			'https://zenith.vincere.io/api/v2/contact/42/functionalexpertises',
+			'PUT',
+			'[18,22]',
+		],
+	]);
+});
+
+it('allows the activities search in a read-only scope', async () => {
+	const corsair = createCorsair({
+		plugins: [vincere({ ...options, permissions: { mode: 'readonly' } })],
+	});
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(tokenReply())
+		.mockResolvedValueOnce(Response.json({}));
+	await corsair.vincere.api.activities.activities.create({ index: 0 });
+	expect(fetch.mock.calls[1]?.[0]).toBe(
+		'https://zenith.vincere.io/api/v2/activities?index=0',
+	);
+	expect(fetch.mock.calls[1]?.[1]?.method).toBe('POST');
+});
+
+it('redacts salary numbers from provider error objects and prose', async () => {
+	const corsair = createCorsair({ plugins: [vincere(options)] });
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(tokenReply())
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					current_salary: 94283,
+					message: 'Invalid salary 94283',
+				},
+				{ status: 422 },
+			),
+		);
+	const error = await corsair.vincere.api.candidates
+		.create({
+			first_name: 'Casey',
+			last_name: 'Jones',
+			current_salary: 94283,
+			email: 'casey@example.test',
+			candidate_source_id: 99,
+			registration_date: '2026-01-15T00:00:00.000Z',
+		})
+		.catch((error: unknown) => error);
+	expect(error).toMatchObject({
+		status: 422,
+		body: { current_salary: '[REDACTED]' },
+	});
+	expect(JSON.stringify(error)).not.toContain('94283');
+});
+
+it('runs notification hooks only for verified metadata and omits the event record', async () => {
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			vincere({
+				webhookHooks: { events: { notification: { after } } },
+			}),
+		],
+	});
+	const body = {
+		Type: 'Notification',
+		MessageId: '63a3f6b6-d533-4a47-aef9-fcfcc21c8f55',
+		TopicArn: 'arn:aws:sns:us-east-2:111122223333:Fixture',
+		Timestamp: '2026-01-01T00:00:00Z',
+		Message: JSON.stringify({
+			entity_type: 'CONTACT',
+			action_type: 'UPDATE',
+			tenant: 'fixture',
+			timestamp: 1767225600,
+			entity_id: 42,
+			data: { email: 'private@example.test' },
+		}),
+	};
+	await expect(processWebhook(corsair, {}, body)).resolves.toMatchObject({
+		response: { statusCode: 401 },
+	});
+	expect(after).not.toHaveBeenCalled();
+	await processWebhook(corsair, {}, body, undefined, {
+		plugin: 'vincere',
+		hubVerified: true,
+	});
+	expect(after).toHaveBeenCalledTimes(1);
+	expect(after.mock.calls[0]?.[1]?.data).toEqual({
+		entity_type: 'CONTACT',
+		action_type: 'UPDATE',
+		tenant: 'fixture',
+		timestamp: 1767225600,
+		entity_id: 42,
+	});
+});

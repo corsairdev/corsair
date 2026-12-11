@@ -12,8 +12,8 @@ pnpm add @corsair-dev/vincere
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `activities.activities.create` | `vincere.api.activities.activities.create` | `destructive` | Search all activities. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
-| `activities.activities.createStatistics` | `vincere.api.activities.activities.createStatistics` | `write` | Get activity statistics for the connected Vincere tenant. |
+| `activities.activities.create` | `vincere.api.activities.activities.create` | `read` | Search all activities. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
+| `activities.activities.createStatistics` | `vincere.api.activities.activities.createStatistics` | `read` | Get activity statistics for the connected Vincere tenant. |
 | `activities.activities.get` | `vincere.api.activities.activities.get` | `read` | Get details of activity. |
 | `activities.comment.create` | `vincere.api.activities.comment.create` | `destructive` | NOTE: Depends on the value of field "main_entity_type": If "CANDIDATE", it is required that "candidate_ids" is set with ONLY 1 ID. If "COMPANY", it is required that "company_ids" is set with ONLY 1 ID. If "CONTACT", it is required that "contact_ids" is set with ONLY 1 ID. If "JOB", it is required that "position_ids" is set with ONLY 1 ID. If "DEAL", it is required that "deal_ids" is set with ONLY 1 ID. |
 | `activities.comment.createFiles` | `vincere.api.activities.comment.createFiles` | `destructive` | Upload a comment document. |
@@ -58,7 +58,7 @@ pnpm add @corsair-dev/vincere
 | `activities.task.patch` | `vincere.api.activities.task.patch` | `write` | Update partially task for the connected Vincere tenant. |
 | `activities.task.update` | `vincere.api.activities.task.update` | `write` | Update Task for the connected Vincere tenant. |
 | `activities.task.updateStatus` | `vincere.api.activities.task.updateStatus` | `write` | Complete the Task if not yet completed. |
-| `applications.actions.create` | `vincere.api.applications.actions.create` | `write` | Get application actions for the connected Vincere tenant. |
+| `applications.actions.create` | `vincere.api.applications.actions.create` | `read` | Get application actions for the connected Vincere tenant. |
 | `applications.bulk.create` | `vincere.api.applications.bulk.create` | `write` | Create new job applications by combining the given candidate Ids and job Ids. The maximum number of applications to be created is 10. You must choose either the shortlisted or sent stage for the application stage. To move the candidate along in the application stage, you will need to call another API object as shown below. Note: Please note that any updates to Stages via API may also trigger auto-creation of invoices (i.e. if you have Retained Invoice Schedule set up). |
 | `applications.create` | `vincere.api.applications.create` | `write` | Create a new job application. When creating a new job application in Vincere through our API v2 you must choose either the shortlisted or sent stage for the application stage. To move the candidate along in the application stage, you will need to call another API object as shown below. Note: Please note that any updates to Stages via API may also trigger auto-creation of invoices (i.e. if you have Retained Invoice Schedule set up). |
 | `applications.delete` | `vincere.api.applications.delete` | `destructive` | Delete a specific application. The applications must be in stage SHORTLISTED or SENT. |
@@ -79,9 +79,9 @@ pnpm add @corsair-dev/vincere
 | `applications.stage.createReject` | `vincere.api.applications.stage.createReject` | `destructive` | Reject the application. An application can only be rejected once. Currently, only possible to reject application in stage shortlisted or sent or in stage interviewing but does not have an on-going interview. |
 | `applications.substatus.list` | `vincere.api.applications.substatus.list` | `read` | Get defined substatus of application. |
 | `applications.substatus.update` | `vincere.api.applications.substatus.update` | `write` | Update substatus of an existing application. |
-| `candidates.activities.create` | `vincere.api.candidates.activities.create` | `write` | Search activities linked to a Candidate. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
+| `candidates.activities.create` | `vincere.api.candidates.activities.create` | `read` | Search activities linked to a Candidate. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
 | `candidates.application.countStageCount` | `vincere.api.candidates.application.countStageCount` | `read` | Get the number of candidate's applications which are in the given stages. |
-| `candidates.application.createStageList` | `vincere.api.candidates.application.createStageList` | `write` | Get candidate's applications which are in the given stages. Each call returns a slice of maximum 25 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
+| `candidates.application.createStageList` | `vincere.api.candidates.application.createStageList` | `read` | Get candidate's applications which are in the given stages. Each call returns a slice of maximum 25 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
 | `candidates.application.listActive` | `vincere.api.candidates.application.listActive` | `read` | Get the list of active applications Each call returns a slice of maximum 200 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
 | `candidates.applications.list` | `vincere.api.candidates.applications.list` | `read` | Get candidate's applications. Each call returns a slice of maximum 25 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. To filter out Floated Jobs use the parameter exclude_floated_job To filter out applications in "Application" stage use the parameter exclude_application_stage. |
 | `candidates.applications.listStatus` | `vincere.api.candidates.applications.listStatus` | `read` | Return the summary status of each application of this candidate To filter out Floated Jobs use the parameter exclude_floated_job. |
@@ -165,7 +165,7 @@ pnpm add @corsair-dev/vincere
 | `candidates.workexperiences.create` | `vincere.api.candidates.workexperiences.create` | `write` | Add to the candidate's work experiences. |
 | `candidates.workexperiences.list` | `vincere.api.candidates.workexperiences.list` | `read` | Get work experiences of the candidate. |
 | `candidates.workexperiences.update` | `vincere.api.candidates.workexperiences.update` | `write` | Create or update the work history of a candidate. |
-| `companies.activities.create` | `vincere.api.companies.activities.create` | `write` | Search activities linked to a Company. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
+| `companies.activities.create` | `vincere.api.companies.activities.create` | `read` | Search activities linked to a Company. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
 | `companies.branches.list` | `vincere.api.companies.branches.list` | `read` | Branches for the connected Vincere tenant. |
 | `companies.branches.update` | `vincere.api.companies.branches.update` | `write` | Set branches for a company. |
 | `companies.brands.list` | `vincere.api.companies.brands.list` | `read` | Brands for the connected Vincere tenant. |
@@ -197,7 +197,7 @@ pnpm add @corsair-dev/vincere
 | `companies.subindustries.list` | `vincere.api.companies.subindustries.list` | `read` | Get company's sub-industries. |
 | `companies.subindustries.update` | `vincere.api.companies.subindustries.update` | `write` | Set all industry and child sub-industry values for a company. |
 | `companies.update` | `vincere.api.companies.update` | `write` | Updates an existing company. The provide billing details will be set in the first of primary Billing Address location, first Billing Address location, or a new Billing Address location. |
-| `contacts.activities.create` | `vincere.api.contacts.activities.create` | `write` | Search activities linked to a Contact. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
+| `contacts.activities.create` | `vincere.api.contacts.activities.create` | `read` | Search activities linked to a Contact. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
 | `contacts.branches.list` | `vincere.api.contacts.branches.list` | `read` | Branches for the connected Vincere tenant. |
 | `contacts.branches.update` | `vincere.api.contacts.branches.update` | `write` | Set branches for a contact. |
 | `contacts.brands.list` | `vincere.api.contacts.brands.list` | `read` | Brands for the connected Vincere tenant. |
@@ -241,7 +241,7 @@ pnpm add @corsair-dev/vincere
 | `contacts.worklocations.update` | `vincere.api.contacts.worklocations.update` | `write` | Replace all work locations of the Contact by the given list of company locations. |
 | `distributionLists.contact.getUser` | `vincere.api.distributionLists.contact.getUser` | `read` | Get distribution lists of a contact based on user's permission. |
 | `distributionLists.contact.updateUser` | `vincere.api.distributionLists.contact.updateUser` | `write` | Update list of distribution list of a contact based on user's permission. |
-| `distributionLists.getContacts.create` | `vincere.api.distributionLists.getContacts.create` | `write` | Get list of contacts by a distribution list. |
+| `distributionLists.getContacts.create` | `vincere.api.distributionLists.getContacts.create` | `read` | Get list of contacts by a distribution list. |
 | `distributionLists.user.get` | `vincere.api.distributionLists.user.get` | `read` | Get distribution lists a user can use to add contacts to. |
 | `distributionLists.user.listContacts` | `vincere.api.distributionLists.user.listContacts` | `read` | Get list of contact details by a distribution list and user. |
 | `emailSubscriptions.subscription.update` | `vincere.api.emailSubscriptions.subscription.update` | `destructive` | Update email subscription status for the connected Vincere tenant. |
@@ -253,9 +253,9 @@ pnpm add @corsair-dev/vincere
 | `invoices.get` | `vincere.api.invoices.get` | `read` | Get invoice details for the connected Vincere tenant. |
 | `invoices.info.list` | `vincere.api.invoices.info.list` | `read` | The endpoint will provide the invoice's detail, items and documents. |
 | `invoices.items.list` | `vincere.api.invoices.items.list` | `read` | Get invoice items for the connected Vincere tenant. |
-| `jobs.activities.create` | `vincere.api.jobs.activities.create` | `write` | Search activities linked to a Position. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
+| `jobs.activities.create` | `vincere.api.jobs.activities.create` | `read` | Search activities linked to a Position. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
 | `jobs.application.countStageCount` | `vincere.api.jobs.application.countStageCount` | `read` | Get the number of job's applications which are in the given stages. |
-| `jobs.application.createStageList` | `vincere.api.jobs.application.createStageList` | `write` | Get job's applications which are in the given stages. Each call returns a slice of maximum 25 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
+| `jobs.application.createStageList` | `vincere.api.jobs.application.createStageList` | `read` | Get job's applications which are in the given stages. Each call returns a slice of maximum 25 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
 | `jobs.applications.list` | `vincere.api.jobs.applications.list` | `read` | Get job's applications. Each call returns a slice of maximum 25 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
 | `jobs.branches.list` | `vincere.api.jobs.branches.list` | `read` | Branches for the connected Vincere tenant. |
 | `jobs.branches.update` | `vincere.api.jobs.branches.update` | `write` | Branches for the connected Vincere tenant. |
@@ -402,13 +402,13 @@ pnpm add @corsair-dev/vincere
 | `settings.offerapproval.list` | `vincere.api.settings.offerapproval.list` | `read` | return the offer approval system option value. |
 | `talentPools.candidate.getUser` | `vincere.api.talentPools.candidate.getUser` | `read` | Get talent pools of a candidate based on user's permission. |
 | `talentPools.candidate.updateUser` | `vincere.api.talentPools.candidate.updateUser` | `write` | Update list of talent pools of a candidate based on user's permission. |
-| `talentPools.getCandidates.create` | `vincere.api.talentPools.getCandidates.create` | `write` | Get list of candidates by a talent pool. |
+| `talentPools.getCandidates.create` | `vincere.api.talentPools.getCandidates.create` | `read` | Get list of candidates by a talent pool. |
 | `talentPools.user.get` | `vincere.api.talentPools.user.get` | `read` | Get talent pools a user can use to add candidates to. |
 | `talentPools.user.listCandidates` | `vincere.api.talentPools.user.listCandidates` | `read` | Get list of candidate details by a talent pool and user. |
 | `timesheets.filter.search` | `vincere.api.timesheets.filter.search` | `read` | Search timesheets by the given filter. Each call returns a slice of maximum 25 timesheets. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, repeat the call with the index of the next slice. |
 | `umbrellaCompanies.get` | `vincere.api.umbrellaCompanies.get` | `read` | Get a specific umbrella company. |
 | `umbrellaCompanies.umbrellacompanies.list` | `vincere.api.umbrellaCompanies.umbrellacompanies.list` | `read` | Get Umbrella companies. Each call returns a slice of maximum 25 umbrella companies. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
-| `users.activities.create` | `vincere.api.users.activities.create` | `write` | Search activities linked to a User. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
+| `users.activities.create` | `vincere.api.users.activities.create` | `read` | Search activities linked to a User. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. |
 | `users.approvers.list` | `vincere.api.users.approvers.list` | `read` | All approvers for the connected Vincere tenant. |
 | `users.exists.list` | `vincere.api.users.exists.list` | `read` | Check if a user exists for the connected Vincere tenant. |
 | `users.list` | `vincere.api.users.list` | `read` | A user by email for the connected Vincere tenant. |

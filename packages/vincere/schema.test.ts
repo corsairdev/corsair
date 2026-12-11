@@ -151,22 +151,36 @@ describe('risk levels (R8)', () => {
 	it('marks every non-GET route other than the read POSTs as a change', () => {
 		// Routes that only read although they are not a GET (a search sent as POST).
 		const readPosts: string[] = [
+			'activities.activities.create',
+			'activities.activities.createStatistics',
 			'activities.search.search',
+			'applications.actions.create',
 			'applications.filter.countCount',
 			'applications.filter.search',
+			'candidates.activities.create',
 			'candidates.application.countStageCount',
+			'candidates.application.createStageList',
 			'candidates.document.searchFilter',
+			'companies.activities.create',
+			'contacts.activities.create',
+			'distributionLists.getContacts.create',
 			'invoices.filter.countCount',
 			'invoices.filter.search',
+			'jobs.activities.create',
 			'jobs.application.countStageCount',
+			'jobs.application.createStageList',
+			'talentPools.getCandidates.create',
 			'timesheets.filter.search',
+			'users.activities.create',
 		];
 		const wrong = vincereOperations
-			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
+			.filter((o) => o.method !== 'GET')
 			.filter(
 				(o) =>
-					vincereEndpointMeta[o.id as keyof typeof vincereEndpointMeta]
-						.riskLevel === 'read',
+					(vincereEndpointMeta[o.id as keyof typeof vincereEndpointMeta]
+						.riskLevel ===
+						'read') !==
+					readPosts.includes(o.id),
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);

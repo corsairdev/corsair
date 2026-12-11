@@ -267,6 +267,20 @@ export function scrubContacts(value: unknown, depth = 0): unknown {
  * Core also writes a bare status text ("Not Found") for the common statuses,
  * which hides Vincere's reason. The message is rebuilt from the error body.
  */
+function sentPayAmounts(value: unknown): string[] {
+	if (!value || typeof value !== 'object') return [];
+	if (Array.isArray(value)) return value.flatMap(sentPayAmounts);
+	return Object.entries(value).flatMap(([key, field]) => {
+		if (
+			typeof field === 'number' &&
+			/salary|pay.?rate|charge.?rate|compensation/i.test(key)
+		) {
+			return [String(field)];
+		}
+		return sentPayAmounts(field);
+	});
+}
+
 export function withoutRequestData(
 	error: ApiError,
 	key?: string,
@@ -278,6 +292,10 @@ export function withoutRequestData(
 			.filter((value): value is string => !!value)
 			.map((text) => ({ text, wholeWord: false })),
 		...sentStrings(error.request),
+		...sentPayAmounts(error.request.body).map((text) => ({
+			text,
+			wholeWord: true,
+		})),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
@@ -685,6 +703,7 @@ const ECHO_KEYS = new Set([
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
 function withoutEchoedValues(body: unknown, depth = 0): unknown {
+	if (typeof body === 'number') return REDACTED;
 	if (typeof body !== 'object' || body === null) return body;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (Array.isArray(body)) {

@@ -1716,12 +1716,12 @@ export const vincereEndpointSchemas = {
 
 export const vincereEndpointMeta = {
 	'activities.activities.create': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Search all activities. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.',
 	},
 	'activities.activities.createStatistics': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Get activity statistics for the connected Vincere tenant.',
 	},
 	'activities.activities.get': {
@@ -1911,7 +1911,7 @@ export const vincereEndpointMeta = {
 		description: 'Complete the Task if not yet completed.',
 	},
 	'applications.actions.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Get application actions for the connected Vincere tenant.',
 	},
 	'applications.bulk.create': {
@@ -2009,7 +2009,7 @@ export const vincereEndpointMeta = {
 		description: 'Update substatus of an existing application.',
 	},
 	'candidates.activities.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Search activities linked to a Candidate. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.',
 	},
@@ -2019,7 +2019,7 @@ export const vincereEndpointMeta = {
 			"Get the number of candidate's applications which are in the given stages.",
 	},
 	'candidates.application.createStageList': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			"Get candidate's applications which are in the given stages. Each call returns a slice of maximum 25 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.",
 	},
@@ -2383,7 +2383,7 @@ export const vincereEndpointMeta = {
 		description: 'Create or update the work history of a candidate.',
 	},
 	'companies.activities.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Search activities linked to a Company. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.',
 	},
@@ -2524,7 +2524,7 @@ export const vincereEndpointMeta = {
 			'Updates an existing company. The provide billing details will be set in the first of primary Billing Address location, first Billing Address location, or a new Billing Address location.',
 	},
 	'contacts.activities.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Search activities linked to a Contact. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.',
 	},
@@ -2717,7 +2717,7 @@ export const vincereEndpointMeta = {
 			"Update list of distribution list of a contact based on user's permission.",
 	},
 	'distributionLists.getContacts.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Get list of contacts by a distribution list.',
 	},
 	'distributionLists.user.get': {
@@ -2769,7 +2769,7 @@ export const vincereEndpointMeta = {
 		description: 'Get invoice items for the connected Vincere tenant.',
 	},
 	'jobs.activities.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Search activities linked to a Position. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.',
 	},
@@ -2779,7 +2779,7 @@ export const vincereEndpointMeta = {
 			"Get the number of job's applications which are in the given stages.",
 	},
 	'jobs.application.createStageList': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			"Get job's applications which are in the given stages. Each call returns a slice of maximum 25 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.",
 	},
@@ -3413,7 +3413,7 @@ export const vincereEndpointMeta = {
 			"Update list of talent pools of a candidate based on user's permission.",
 	},
 	'talentPools.getCandidates.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Get list of candidates by a talent pool.',
 	},
 	'talentPools.user.get': {
@@ -3439,7 +3439,7 @@ export const vincereEndpointMeta = {
 			'Get Umbrella companies. Each call returns a slice of maximum 25 umbrella companies. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.',
 	},
 	'users.activities.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Search activities linked to a User. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.',
 	},

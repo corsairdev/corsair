@@ -2,7 +2,6 @@ import { verify, X509Certificate } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
 import type { VincereContext } from '../index';
-import { maskVincereOutput } from '../privacy';
 
 const topicArn = z
 	.string()
@@ -25,14 +24,13 @@ const snsEnvelope = z.looseObject({
 	Token: z.string().optional(),
 });
 
-const eventPayload = z.looseObject({
+const eventPayload = z.object({
 	entity_type: z.string().min(1),
 	action_type: z.string().min(1),
 	tenant: z.string().min(1),
 	timestamp: z.union([z.string().min(1), z.number()]),
 	entity_id: z.union([z.string(), z.number()]),
 	user_id: z.union([z.string(), z.number()]).nullish(),
-	data: z.looseObject({}).nullish(),
 });
 const lifecycle = z.object({
 	type: z.enum(['SubscriptionConfirmation', 'UnsubscribeConfirmation']),
@@ -135,7 +133,7 @@ async function verifyDelivery(
 
 function parseNotification(message: string) {
 	try {
-		return eventPayload.safeParse(maskVincereOutput(JSON.parse(message)));
+		return eventPayload.safeParse(JSON.parse(message));
 	} catch {
 		return eventPayload.safeParse(undefined);
 	}

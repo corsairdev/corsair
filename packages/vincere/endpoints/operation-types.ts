@@ -10813,6 +10813,7 @@ export type VincereOperationInputs = {
 		exclude_floated_job?: boolean;
 		/** Exclude applications in "Application" stage when the value is true. Default is false. */
 		exclude_application_stage?: boolean;
+		index?: number;
 	};
 	'candidates.applications.listStatus': {
 		/** The ID of candidate */
@@ -12744,6 +12745,7 @@ export type VincereOperationInputs = {
 		id: number;
 		/** Internal id of functional expertise in Vincere */
 		func_id: number;
+		ids: number[];
 	};
 	'contacts.functionalexpertises.list': {
 		/** The ID of a contact */
@@ -12752,6 +12754,7 @@ export type VincereOperationInputs = {
 	'contacts.functionalexpertises.update': {
 		/** The ID of a contact */
 		id: number;
+		ids: number[];
 	};
 	'contacts.functionalexpertises.updateSubfunctionalexpertises': {
 		/** The ID of a contact */
@@ -12775,6 +12778,7 @@ export type VincereOperationInputs = {
 	'contacts.industries.update': {
 		/** The ID of a contact */
 		id: number;
+		ids: number[];
 	};
 	'contacts.jobs.list': {
 		/** The ID of a contact */
@@ -13430,6 +13434,7 @@ export type VincereOperationInputs = {
 		id: number;
 		/** Functional expertise id. */
 		func_id: number;
+		ids: number[];
 	};
 	'jobs.functionalexpertises.list': {
 		/** Job ID */
@@ -13438,6 +13443,7 @@ export type VincereOperationInputs = {
 	'jobs.functionalexpertises.update': {
 		/** Job ID */
 		id: number;
+		ids: number[];
 	};
 	'jobs.functionalexpertises.updateSubfunctionalexpertises': {
 		/** Job ID */
@@ -14253,11 +14259,11 @@ export type VincereOperationInputs = {
 	'users.approvers.list': Record<string, never>;
 	'users.exists.list': {
 		/** Email of user */
-		email: number;
+		email: string;
 	};
 	'users.list': {
 		/** Email of user */
-		email: number;
+		email: string;
 	};
 	'users.me.list': Record<string, never>;
 	'users.photo.create': {

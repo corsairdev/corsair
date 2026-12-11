@@ -29,6 +29,10 @@ import {
 	vincereWebhooks,
 } from './webhooks';
 
+type VincereEventHooks = NonNullable<
+	NonNullable<InternalVincerePlugin['webhookHooks']>['events']
+>;
+
 export type VincerePluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Use the API key issued for your Vincere application. Also connect the tenant and OAuth refresh credentials. */
@@ -38,6 +42,18 @@ export type VincerePluginOptions = {
 	clientId?: string;
 	refreshToken?: string;
 	snsTopicArn?: string;
+	webhookHooks?: {
+		events?: {
+			notification?: Pick<
+				NonNullable<VincereEventHooks['notification']>,
+				'after'
+			>;
+			subscription?: Pick<
+				NonNullable<VincereEventHooks['subscription']>,
+				'after'
+			>;
+		};
+	};
 	hooks?: InternalVincerePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof vincereEndpointsNested>;
@@ -120,6 +136,16 @@ export function vincere<const T extends VincerePluginOptions>(
 		endpoints: vincereEndpointsNested,
 		webhooks: vincereWebhooks,
 		webhookSchemas: vincereWebhookSchemas,
+		webhookHooks: {
+			events: {
+				notification: {
+					after: options.webhookHooks?.events?.notification?.after,
+				},
+				subscription: {
+					after: options.webhookHooks?.events?.subscription?.after,
+				},
+			},
+		},
 		authConfig: vincereAuthConfig,
 		endpointMeta: vincereEndpointMeta,
 		endpointSchemas: vincereEndpointSchemas,
