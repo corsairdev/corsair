@@ -273,6 +273,59 @@ test('keeps ordinary cells when a column is named token and masks signed URLs in
 	});
 });
 
+test('preserves linked-record columns while filtering credentials from cell metadata', async () => {
+	reply({
+		data: {
+			success: true,
+			records: [
+				{
+					id: 'us_rc_PARENT',
+					values: {
+						relation: {
+							value: 'us_rc_CHILD',
+							links: [
+								{
+									id: 'us_rc_CHILD',
+									values: { password: { value: 'column value' } },
+								},
+							],
+							metadata: {
+								links: [
+									{ id: 'fixture', values: { password: 'mock-meta-secret' } },
+								],
+							},
+						},
+					},
+				},
+			],
+		},
+	});
+	const output = await api.records.list(context, {
+		sheetId,
+		includeLinks: true,
+	});
+	expect(output).toMatchObject({
+		data: {
+			records: [
+				{
+					values: {
+						relation: {
+							links: [
+								{
+									id: 'us_rc_CHILD',
+									values: { password: { value: 'column value' } },
+								},
+							],
+							metadata: { links: [{ id: 'fixture', values: {} }] },
+						},
+					},
+				},
+			],
+		},
+	});
+	expect(JSON.stringify(output)).not.toContain('mock-meta-secret');
+});
+
 test('downloads an HTML file declared as binary content', async () => {
 	const html = '<!doctype html><p>Template</p>';
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(

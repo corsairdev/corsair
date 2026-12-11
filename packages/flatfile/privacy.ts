@@ -31,7 +31,7 @@ export function filterFlatfileOutput(
 					? Object.fromEntries(
 							Object.entries(child).map(([column, cell]) => [
 								column,
-								filterFlatfileOutput(cell, depth + 1),
+								filterFlatfileOutput(cell, depth + 2, ['links']),
 							]),
 						)
 					: filterFlatfileOutput(
