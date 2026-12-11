@@ -1,0 +1,181 @@
+---
+title: "Spendesk API: Cost Centers"
+sidebarTitle: "Cost Centers"
+description: "Spendesk API reference for Cost Centers: 4 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`costCenters.create`
+
+Allowed Scopes: `cost-center:manage` Create a new cost center.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.costCenters.create({
+	name: 'Marketing',
+	owner: '7j6mvn11rqf7j5',
+	coOwnerIds: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `coOwnerIds` | `string[]` | Yes | The IDs of the users who will be co-owners of the cost center. |
+| `name` | `string` | Yes | The name of the cost center. |
+| `owner` | `string` | Yes | The ID of the user who will own the cost center. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  coOwnerIds?: string[] | null,
+  id?: string | null,
+  name?: string | null,
+  owner?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`costCenters.delete`
+
+Allowed Scopes: `cost-center:manage` Delete an existing cost center.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.costCenters.delete({ costCenterId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `costCenterId` | `string` | Yes | ID of the cost center to delete. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Spendesk accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`costCenters.list`
+
+Allowed Scopes: `cost-center:read` Returns cost centers of the Spendesk entity (company). Cost centers data are cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.costCenters.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Cost center IDs to filter by. |
+| `includeArchived` | `boolean` | No | Whether to include archived cost centers in the response. Defaults to `false`. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    coOwnerIds?: string[] | null,
+    id?: string | null,
+    isArchived?: boolean | null,
+    name?: string | null,
+    owner?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`costCenters.update`
+
+Allowed Scopes: `cost-center:manage` Update an existing cost center.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.costCenters.update({
+	costCenterId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf',
+	name: 'Marketing',
+	owner: '7j6mvn11rqf7j5',
+	coOwnerIds: ['bc9cef35-401d-4ea4-b384-ed725e6685cf'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `costCenterId` | `string` | Yes | ID of the cost center to update. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `coOwnerIds` | `string[]` | Yes | The IDs of the users who will be co-owners of the cost center. |
+| `name` | `string` | Yes | The name of the cost center. |
+| `owner` | `string` | Yes | The ID of the user who will own the cost center. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Spendesk accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
