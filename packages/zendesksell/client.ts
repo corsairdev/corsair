@@ -1,10 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
-import {
-	ApiError,
-	downloadPublicFile,
-	FILE_OUTPUT_MAX_BYTES,
-	toFileOutput,
-} from 'corsair/http';
+import { ApiError, downloadPublicFile, toFileOutput } from 'corsair/http';
 import { zendesksellOperations } from './endpoints/manifest';
 
 /**
@@ -14,6 +9,7 @@ import { zendesksellOperations } from './endpoints/manifest';
 export const ZENDESKSELL_API_BASE = 'https://api.getbase.com';
 
 export const ZENDESKSELL_DEFAULT_TIMEOUT_MS = 60_000;
+const RECORDING_DOWNLOAD_LIMIT_BYTES = 20 * 1024 * 1024;
 
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
@@ -143,7 +139,7 @@ export async function makeZendeskSellRequest(
 					const chunk = await reader.read();
 					if (chunk.done) break;
 					bytes += chunk.value.byteLength;
-					if (bytes > FILE_OUTPUT_MAX_BYTES) {
+					if (bytes > RECORDING_DOWNLOAD_LIMIT_BYTES) {
 						await reader.cancel();
 						throw new Error(
 							'Zendesk Sell recording exceeds the file size limit',
@@ -165,7 +161,7 @@ export async function makeZendeskSellRequest(
 		};
 	}
 	const text = await response.text().catch(() => {
-		if (response.ok && options.method !== 'GET') return '';
+		if (!response.ok || options.method !== 'GET') return '';
 		throw new Error('Could not read the Zendesk Sell response');
 	});
 	let body: unknown = text || undefined;
@@ -463,7 +459,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
 	function visit(value: unknown, schema: unknown, field: string): void {
 		const spec = recordOf(schema);
-		const identifier = IDENTIFIER.test(field);
+		const identifier =
+			IDENTIFIER.test(field) ||
+			/^(?:first_name|last_name|middle_name|name)$/.test(field);
 		if (
 			typeof value === 'string' ||
 			(typeof value === 'number' && identifier)

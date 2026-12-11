@@ -274,15 +274,14 @@ it('rejects unknown nested fields before sending a write', async () => {
 	expect(fetchMock).not.toHaveBeenCalled();
 });
 
-it('reports empty 200 reads and empty 201 writes as success', async () => {
+it('rejects an empty 200 read and acknowledges an empty 201 write', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(response(null))
 		.mockResolvedValueOnce(response(null, 201));
-	await expect(endpoint('leads.list')(ctx, {})).resolves.toEqual({
-		ok: true,
-		status: 200,
-	});
+	await expect(endpoint('leads.list')(ctx, {})).rejects.toThrow(
+		'no readable response',
+	);
 	await expect(
 		endpoint('leads.create')(ctx, { data: { last_name: 'Johnson' } }),
 	).resolves.toEqual({ ok: true, status: 201 });
@@ -400,4 +399,36 @@ it('rejects an upsert without a matching filter', async () => {
 		}),
 	).rejects.toThrow(/requires at least one matching filter/);
 	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it.each(['contacts.list', 'leads.list', 'deals.list'])(
+	'encodes %s custom field queries with bracket keys',
+	async (id) => {
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response({ items: [] }));
+		await endpoint(id)(ctx, { custom_fields: { external_id: 'SKU01' } });
+		expect(
+			new URL(String(mock.mock.calls[0]?.[0])).searchParams.get(
+				'custom_fields[external_id]',
+			),
+		).toBe('SKU01');
+	},
+);
+
+it('preserves the status and retry delay when an error response body fails', async () => {
+	const body = new ReadableStream({
+		start(controller) {
+			controller.error(new Error('stream failed'));
+		},
+	});
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(body, { status: 429, headers: { 'Retry-After': '9' } }),
+		);
+	await expect(endpoint('contacts.list')(ctx, {})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 9000,
+	});
 });

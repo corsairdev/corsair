@@ -285,16 +285,19 @@
                 "data": {
                   "type": "object",
                   "properties": {
-                    "contact_id": {
-                      "type": "number"
-                    },
                     "created_at": {
                       "type": "string"
                     },
-                    "role": {
+                    "updated_at": {
                       "type": "string"
                     },
-                    "updated_at": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "creator_id": {
+                      "type": "integer"
+                    },
+                    "name": {
                       "type": "string"
                     }
                   }
@@ -912,7 +915,7 @@
               },
               "resource_type": {
                 "type": "string",
-                "enum": ["lead", "contact", "deal"],
+                "enum": ["lead", "contact", "deal", "sales_account"],
                 "description": "e.g. `\"collaborator_id\": \"2\"`"
               }
             },
@@ -1092,7 +1095,15 @@
           },
           "resource_type": {
             "type": "string",
-            "enum": ["lead", "contact", "deal", "leads", "contacts", "deals"],
+            "enum": [
+              "lead",
+              "contact",
+              "deal",
+              "leads",
+              "contacts",
+              "deals",
+              "sales_account"
+            ],
             "description": "Name of the type of resource calls are attached to. Possible valies: `lead`, `contact`, `deal`, `sales_account`. e.g. `?resource_type=lead`",
             "x-corsair-in": "query"
           }
@@ -1849,9 +1860,12 @@
             "x-corsair-in": "query"
           },
           "custom_fields": {
-            "type": "string",
+            "type": "object",
             "description": "Filterable custom field. Example: To find contacts with a custom field named \"external_id\" with a value of \"SKU01\", use the following: `?custom_fields[external_id]=SKU01`. Custom fields must be defined and have a **Filterable** property assigned to them. Supported custom field types: Number, Single Line Text, Dropdown, Multi Select.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "inclusive": {
             "type": "boolean",
@@ -4139,9 +4153,12 @@
             "x-corsair-in": "query"
           },
           "custom_fields": {
-            "type": "string",
+            "type": "object",
             "description": "Filterable custom field. Example: To find deals with a custom field named \"external_id\" with a value of \"SKU01\", use the following: `?custom_fields[external_id]=SKU01`. Custom fields must be defined and have a **Filterable** property assigned to them. Supported custom field types: Number, Single Line Text, Dropdown, Multi Select.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "inclusive": {
             "type": "boolean",
@@ -6248,9 +6265,12 @@
             "x-corsair-in": "query"
           },
           "custom_fields": {
-            "type": "string",
+            "type": "object",
             "description": "Filterable custom field. Example: To find leads with a custom field named \"external_id\" with a value of \"SKU01\", use the following: `?custom_fields[external_id]=SKU01`. Supported custom field types: Number, Single Line Text, Dropdown, Multi Select. Custom fields must be defined and have a **Filterable** property assigned to them.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "inclusive": {
             "type": "boolean",
@@ -9585,7 +9605,8 @@
                   "type": "integer",
                   "minimum": 1
                 },
-                "description": "Optional array with IDs of sequences to finish. If is empty or skipped then all ongoing sequences will be finished."
+                "description": "Optional array with IDs of sequences to finish. If is empty or skipped then all ongoing sequences will be finished.",
+                "nullable": true
               }
             },
             "required": []
@@ -12252,7 +12273,20 @@
       "response": "json",
       "input": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "x-corsair-in": "query"
+          }
+        }
       },
       "output": {
         "type": "object",
@@ -12322,7 +12356,62 @@
       "response": "json",
       "input": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "x-corsair-in": "query"
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": [
+              "id",
+              "id:asc",
+              "id:desc",
+              "visited_at",
+              "visited_at:asc",
+              "visited_at:desc"
+            ],
+            "x-corsair-in": "query"
+          },
+          "outcome_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "creator_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "resource_type": {
+            "type": "string",
+            "enum": ["lead", "contact"],
+            "x-corsair-in": "query"
+          },
+          "resource_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "rep_location_verification_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "resource_location_too_far",
+              "location_unknown",
+              "location_services_disabled"
+            ],
+            "x-corsair-in": "query"
+          }
+        }
       },
       "output": {
         "type": "object",

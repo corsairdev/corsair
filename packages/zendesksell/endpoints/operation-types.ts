@@ -243,7 +243,7 @@ export type ZendeskSellOperationInputs = {
 			/** e.g. `"resource_id": "1"` */
 			resource_id: number;
 			/** e.g. `"collaborator_id": "2"` */
-			resource_type: 'lead' | 'contact' | 'deal';
+			resource_type: 'lead' | 'contact' | 'deal' | 'sales_account';
 		};
 	};
 	'collaborations.delete': {
@@ -272,6 +272,7 @@ export type ZendeskSellOperationInputs = {
 			| 'lead'
 			| 'contact'
 			| 'deal'
+			| 'sales_account'
 			| 'leads'
 			| 'contacts'
 			| 'deals';
@@ -437,7 +438,7 @@ export type ZendeskSellOperationInputs = {
 			country?: string;
 		};
 		/** Filterable custom field. Example: To find contacts with a custom field named "external_id" with a value of "SKU01", use the following: `?custom_fields[external_id]=SKU01`. Custom fields must be defined and have a **Filterable** property assigned to them. Supported custom field types: Number,… */
-		custom_fields?: string;
+		custom_fields?: Record<string, string>;
 		/** Indicates how filters should be combine. `true` value, the default, uses AND logic. `false` value uses OR logic to combine filters. */
 		inclusive?: boolean;
 	};
@@ -844,7 +845,7 @@ export type ZendeskSellOperationInputs = {
 		/** Estimated close date of the deal. */
 		estimated_close_date?: string;
 		/** Filterable custom field. Example: To find deals with a custom field named "external_id" with a value of "SKU01", use the following: `?custom_fields[external_id]=SKU01`. Custom fields must be defined and have a **Filterable** property assigned to them. Supported custom field types: Number, Single… */
-		custom_fields?: string;
+		custom_fields?: Record<string, string>;
 		/** Indicates how filters should be combine. `true` value, the default, uses AND logic. `false` value uses OR logic to combine filters. */
 		inclusive?: boolean;
 	};
@@ -1169,7 +1170,7 @@ export type ZendeskSellOperationInputs = {
 		/** Country name. */
 		'address[country]'?: string;
 		/** Filterable custom field. Example: To find leads with a custom field named "external_id" with a value of "SKU01", use the following: `?custom_fields[external_id]=SKU01`. Supported custom field types: Number, Single Line Text, Dropdown, Multi Select. Custom fields must be defined and have a… */
-		custom_fields?: string;
+		custom_fields?: Record<string, string>;
 		/** Indicates how filters should be combine. `true` value, the default, uses AND logic. `false` value uses OR logic to combine filters. */
 		inclusive?: boolean;
 	};
@@ -1641,7 +1642,7 @@ export type ZendeskSellOperationInputs = {
 			/** Type of the resource, to finish the sequences for. Possible values: `lead`, `contact` */
 			resource_type?: 'lead' | 'contact';
 			/** Optional array with IDs of sequences to finish. If is empty or skipped then all ongoing sequences will be finished. */
-			sequence_ids?: Array<number>;
+			sequence_ids?: Array<number> | null;
 		};
 	};
 	'sequenceEnrollments.get': {
@@ -1864,8 +1865,27 @@ export type ZendeskSellOperationInputs = {
 		/** The user can be either a person (an agent) or an integration (an internal system user). Possible values: `person`, `integration` */
 		identity_type?: string;
 	};
-	'visitOutcomes.list': Record<string, never>;
-	'visits.list': Record<string, never>;
+	'visitOutcomes.list': { page?: number; per_page?: number };
+	'visits.list': {
+		page?: number;
+		per_page?: number;
+		sort_by?:
+			| 'id'
+			| 'id:asc'
+			| 'id:desc'
+			| 'visited_at'
+			| 'visited_at:asc'
+			| 'visited_at:desc';
+		outcome_id?: number;
+		creator_id?: number;
+		resource_type?: 'lead' | 'contact';
+		resource_id?: number;
+		rep_location_verification_status?:
+			| 'verified'
+			| 'resource_location_too_far'
+			| 'location_unknown'
+			| 'location_services_disabled';
+	};
 };
 
 export type ZendeskSellOperationOutputs = {
@@ -1921,9 +1941,10 @@ export type ZendeskSellOperationOutputs = {
 	'callOutcomes.list': {
 		items?: Array<{
 			data?: {
-				contact_id?: number | null;
+				id?: number | null;
+				creator_id?: number | null;
 				created_at?: string | null;
-				role?: string | null;
+				name?: string | null;
 				updated_at?: string | null;
 			} | null;
 			meta?: {

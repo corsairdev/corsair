@@ -132,6 +132,13 @@ export function createZendeskSellOperation<Id extends ZendeskSellOperationId>(
 					throw new Error('Unsupported Zendesk Sell request field location');
 			}
 		}
+		if (
+			id === 'visits.list' &&
+			query.resource_id !== undefined &&
+			query.resource_type === undefined
+		) {
+			throw new Error('Zendesk Sell visit resource_id requires resource_type');
+		}
 		if (id.endsWith('.upsert')) {
 			const hasFilter = Object.entries(query).some(
 				([name, value]) =>
@@ -160,11 +167,11 @@ export function createZendeskSellOperation<Id extends ZendeskSellOperationId>(
 			id === 'documents.download'
 				? await downloadZendeskSellDocument(response.body)
 				: maskOutput(response.body);
-		if (result === undefined)
-			return {
-				ok: true,
-				status: response.status,
-			} as const;
+		if (result === undefined) {
+			if (operation.method === 'GET')
+				throw new Error('Zendesk Sell returned no readable response');
+			return { ok: true, status: response.status } as const;
+		}
 		const parsedOutput = getZendeskSellOutputSchema(id).safeParse(result);
 		if (!parsedOutput.success) {
 			if (operation.method !== 'GET') {
