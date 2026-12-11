@@ -196,6 +196,52 @@ it('uses OAuth client credentials and queries the next People page with OData ke
 	).toBe('5');
 });
 
+it('removes face templates from member results and rejects biometric field selection', async () => {
+	const member = {
+		id: 'fixture-member',
+		'IPersonSetting/Embedding': 'mock-template',
+		'IFaceDataSettings/Embeddings': ['mock-template'],
+		'IFaceDataSettings/Embeddings@odata.type': '#Collection(String)',
+		settings: { Embedding: 'mock-template', Embeddings: ['mock-template'] },
+	};
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ value: [member] }));
+	const list = createJibbleOperation('members.list');
+
+	await expect(list(ctx, {})).resolves.toEqual({
+		value: [{ id: member.id, settings: {} }],
+	});
+	for (const field of [
+		'IPersonSetting/Embedding',
+		'IFaceDataSettings/Embeddings',
+	]) {
+		await expect(list(ctx, { select: field })).rejects.toThrow(
+			'restricted field',
+		);
+	}
+	expect(send).toHaveBeenCalledTimes(1);
+});
+
+it('returns a populated OData calendar page', async () => {
+	const page = {
+		value: [{ id: 'fixture-calendar', name: 'Fixture calendar' }],
+		'@odata.count': 1,
+		'@odata.nextLink': 'https://workspace.prod.jibble.io/v1/Calendars?$skip=1',
+	};
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(page));
+
+	await expect(
+		createJibbleOperation('calendars.list')(ctx, { count: true, top: 1 }),
+	).resolves.toEqual(page);
+	expect(send).toHaveBeenCalledWith(
+		'https://workspace.prod.jibble.io/v1/Calendars?%24count=true&%24top=1',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});
+
 it('deletes a holiday with an OData UUID key and treats a 204 as success', async () => {
 	const id = '56dcc932-43fc-435e-b449-1be8dfd03c70';
 	const send = jest

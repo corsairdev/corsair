@@ -66,7 +66,7 @@ export function createJibbleOperation<Id extends JibbleOperationId>(
 				if (
 					typeof value === 'string' &&
 					wire.startsWith('$') &&
-					/coordinates|locationPhoto|masterPinCode|authToken|accessToken|refreshToken|secret|password|screenshot|biometric|faceprint/i.test(
+					/coordinates|locationPhoto|masterPinCode|authToken|accessToken|refreshToken|secret|password|screenshot|biometric|faceprint|\bembeddings?\b/i.test(
 						value,
 					)
 				) {

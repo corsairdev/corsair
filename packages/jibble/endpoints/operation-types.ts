@@ -563,9 +563,10 @@ export type JibbleOperationOutputs = {
 		  };
 	'calendars.list':
 		| {
-				ok?: boolean | null;
-				status?: number | null;
-				body?: JibbleJsonValue | null;
+				value?: Array<Record<string, JibbleJsonValue>> | null;
+				'@odata.count'?: number | null;
+				'@odata.nextLink'?: string | null;
+				'@odata.context'?: string | null;
 		  }
 		| { ok: true; status: number; body?: unknown };
 	'clients.create':

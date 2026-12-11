@@ -30,7 +30,7 @@ export function asRecord(value: unknown): Record<string, unknown> {
 }
 
 const PRIVATE_FIELDS =
-	/^(?:masterpincode|pincode|personpin|clienttoken|facesignature|biometricdata|coordinates|latitude|longitude|screenshoturl|photo|photourl|kioskpin)$/i;
+	/^(?:masterpincode|pincode|personpin|clienttoken|facesignature|biometricdata|(?:(?:ipersonsetting|ifacedatasettings)\/)?embeddings?(?:@odata\.type)?|coordinates|latitude|longitude|screenshoturl|photo|photourl|kioskpin)$/i;
 
 export function maskOutput(value: unknown, token: string): unknown {
 	if (Array.isArray(value)) return value.map((item) => maskOutput(item, token));
