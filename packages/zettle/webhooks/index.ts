@@ -9,6 +9,10 @@ import { tryGetStoredKey } from '../client';
 import type { ZettleContext } from '../index';
 import { protectZettleOutput } from '../privacy';
 
+// Pusher retries deliveries. Keep the acceptance window wide enough for
+// delayed retries while rejecting stale signed payloads and future timestamps.
+const maxDeliveryAgeMs = 7 * 24 * 60 * 60 * 1000;
+const futureClockSkewMs = 5 * 60 * 1000;
 const organizationId = z.uuid();
 const envelope = z.object({
 	eventName: z.string(),
@@ -52,6 +56,13 @@ function validate(request: WebhookRequest, event: Event, key: string): boolean {
 		!key ||
 		typeof signature !== 'string' ||
 		!/^[0-9a-f]{64}$/i.test(signature)
+	)
+		return false;
+	const age = Date.now() - Date.parse(event.timestamp);
+	if (
+		!Number.isFinite(age) ||
+		age > maxDeliveryAgeMs ||
+		age < -futureClockSkewMs
 	)
 		return false;
 	const expected = createHmac('sha256', key)

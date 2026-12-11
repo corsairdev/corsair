@@ -180,3 +180,26 @@ it('uses the option organization with a stored webhook signing key', async () =>
 		db.cleanup();
 	}
 });
+
+it('rejects a stale signed delivery on the direct webhook path', async () => {
+	const signingKey = 'mock-webhook-signing-key';
+	const corsair = createCorsair({
+		plugins: [
+			zettle({
+				webhookSecret: signingKey,
+				webhookOrganizationId: organizationA,
+			}),
+		],
+	});
+	const delivery = {
+		...event(organizationA),
+		timestamp: new Date(Date.now() - 8 * 86_400_000).toISOString(),
+	};
+	await expect(
+		processWebhook(
+			corsair,
+			sign(delivery, signingKey),
+			JSON.stringify(delivery),
+		),
+	).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+});
