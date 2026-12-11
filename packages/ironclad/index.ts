@@ -11,7 +11,8 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { tryGetStoredKey } from './client';
+import type { IroncladBoundKeySnapshot } from './client';
+import { ironcladBoundKeyMatches, tryGetStoredKey } from './client';
 import {
 	ironcladEndpointMeta as generatedEndpointMeta,
 	ironcladEndpointSchemas,
@@ -53,7 +54,8 @@ export type IroncladContext = CorsairPluginContext<
 	IroncladPluginOptions,
 	undefined,
 	typeof ironcladAuthConfig
->;
+> &
+	IroncladBoundKeySnapshot;
 
 export type IroncladKeyBuilderContext = KeyBuilderContext<
 	IroncladPluginOptions,
@@ -147,10 +149,15 @@ export function ironclad<const T extends IroncladPluginOptions>(
 					: '';
 			}
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
-			if (storedKey) return storedKey;
-			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
-				return options.key;
-			throw new AuthMissingError('ironclad', 'api_key');
+			const selectedKey =
+				storedKey ||
+				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+			if (!selectedKey) throw new AuthMissingError('ironclad', 'api_key');
+			Object.assign(ctx, {
+				[ironcladBoundKeyMatches]: (current: string | undefined) =>
+					current === selectedKey,
+			});
+			return selectedKey;
 		},
 	} satisfies InternalIroncladPlugin;
 }

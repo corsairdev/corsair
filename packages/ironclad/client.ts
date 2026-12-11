@@ -3,6 +3,13 @@ import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
 import { ApiError } from 'corsair/http';
 import { ironcladDefinitions, ironcladOperations } from './endpoints/manifest';
 import type { IroncladContext } from './index';
+
+// The binder copies this request-local snapshot to the context passed to hooks.
+export const ironcladBoundKeyMatches = Symbol('ironcladBoundKeyMatches');
+export type IroncladBoundKeySnapshot = {
+	[ironcladBoundKeyMatches]?: (current: string | undefined) => boolean;
+};
+
 import { maskIroncladOutput } from './privacy';
 
 export const IRONCLAD_DEFAULT_TIMEOUT_MS = 60_000;
@@ -96,7 +103,11 @@ async function baseUrlOf(ctx: IroncladContext): Promise<string> {
 	const selectedKey =
 		storedKey ||
 		((ctx.tenantId ?? 'default') === 'default' ? ctx.options.key : undefined);
-	if (ctx.database && selectedKey !== ctx.key) {
+	const matchesBoundKey = ctx[ironcladBoundKeyMatches];
+	if (
+		ctx.database &&
+		!(matchesBoundKey?.(selectedKey) ?? selectedKey === ctx.key)
+	) {
 		throw new Error(
 			'The Ironclad account credential changed during request setup',
 		);

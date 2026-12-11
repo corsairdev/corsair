@@ -201,6 +201,7 @@ it('resolves the stored credential and regional origin independently', async () 
 	);
 	const { ironclad } = await import('./index');
 	const testDb = createTestDatabase();
+	let overrideKey = false;
 	try {
 		await createIntegrationAndAccount(testDb.db, 'ironclad', 'default');
 		const corsair = createCorsair({
@@ -208,6 +209,20 @@ it('resolves the stored credential and regional origin independently', async () 
 				ironclad({
 					apiOrigin: 'https://eu1.ironcladapp.com',
 					key: 'mock-options-credential',
+					hooks: {
+						workflows: {
+							list: {
+								before: (ctx, args) => ({
+									ctx: {
+										...ctx,
+										key: overrideKey ? 'mock-hook-credential' : ctx.key,
+									},
+									args,
+									continue: true,
+								}),
+							},
+						},
+					},
 				}),
 			],
 			database: testDb.db,
@@ -221,6 +236,7 @@ it('resolves the stored credential and regional origin independently', async () 
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(response())
 			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response())
 			.mockResolvedValueOnce(response());
 		await corsair.ironclad.api.workflows.list({});
 		const keys = corsair.ironclad.keys;
@@ -229,18 +245,26 @@ it('resolves the stored credential and regional origin independently', async () 
 		await corsair.ironclad.api.workflows.list({});
 		await keys.set_api_origin('https://other.ironcladapp.com');
 		await corsair.ironclad.api.workflows.list({});
-		const expected = (kind: 'options' | 'stored') =>
+		overrideKey = true;
+		await corsair.ironclad.api.workflows.list({});
+		const expected = (kind: 'options' | 'stored' | 'hook') =>
 			'Bearer mock-' + kind + '-credential';
 		expect(
 			outgoing.mock.calls.map(([, init]) =>
 				new Headers(init?.headers).get('authorization'),
 			),
-		).toEqual([expected('options'), expected('stored'), expected('stored')]);
+		).toEqual([
+			expected('options'),
+			expected('stored'),
+			expected('stored'),
+			expected('hook'),
+		]);
 		expect(
 			outgoing.mock.calls.map(([target]) => new URL(String(target)).origin),
 		).toEqual([
 			'https://eu1.ironcladapp.com',
 			'https://eu1.ironcladapp.com',
+			'https://other.ironcladapp.com',
 			'https://other.ironcladapp.com',
 		]);
 	} finally {
