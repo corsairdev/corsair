@@ -99,7 +99,7 @@ describe('QuickBooks Time API v1', () => {
 		},
 	);
 
-	it('sends a documented empty end for live clock-in and preserves mixed item statuses', async () => {
+	it('sends a clock-in with a history hint and preserves mixed item statuses', async () => {
 		const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			Response.json({
 				results: {
@@ -120,6 +120,7 @@ describe('QuickBooks Time API v1', () => {
 			type: 'regular' as const,
 			start: '2026-04-15T09:00:00-04:00',
 			end: '',
+			origin_hint: 'Imported from dispatch',
 		};
 		await expect(
 			client().tsheets.api.timesheets.create({
@@ -137,9 +138,9 @@ describe('QuickBooks Time API v1', () => {
 				},
 			},
 		});
-		expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).data[0].end).toBe(
-			'',
-		);
+		expect(
+			JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).data[0],
+		).toMatchObject({ end: '', origin_hint: draft.origin_hint });
 	});
 
 	it('leaves a five-minute rate-limit response to the caller', async () => {
@@ -299,6 +300,8 @@ it('validates clocked and manual entries against their own fields', async () => 
 					user_id: 1,
 					jobcode_id: 2,
 					type: 'manual',
+					date: '2026-04-15',
+					duration: 3600,
 					start: '2026-04-15T09:00:00-04:00',
 					end: '2026-04-15T17:00:00-04:00',
 				},
@@ -336,3 +339,49 @@ it('uses configured credentials with an empty database and prefers saved credent
 		db.cleanup();
 	}
 });
+
+it('keeps the project ID when supplemental filters are an empty array', async () => {
+	const result = {
+		results: { projects: { '1': { id: 12, _status_code: 200 } } },
+		supplemental_data: {
+			jobcodes: { '13': { id: 13, filtered_customfielditems: [] } },
+		},
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(result));
+	await expect(
+		client().tsheets.api.projects.create({ data: [{ name: 'Mock project' }] }),
+	).resolves.toMatchObject(result);
+});
+
+it('sends saved notes and entries by ID when updating a time-off request', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	const input = {
+		data: [
+			{ id: 1, time_off_request_notes: [2], time_off_request_entries: [3] },
+		],
+	};
+	await client().tsheets.api.timeOffRequests.update(input);
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual(input);
+});
+
+it.each(['empty', 'unreadable'])(
+	'asks callers to check the write outcome when a 200 body is %s',
+	async (kind) => {
+		const response = new Response(null, { status: 200 });
+		if (kind === 'unreadable')
+			jest
+				.spyOn(response, 'text')
+				.mockRejectedValueOnce(new Error('Connection reset'));
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response);
+		await expect(
+			client().tsheets.api.projects.create({
+				data: [{ name: 'Mock project' }],
+			}),
+		).rejects.toThrow(/HTTP 200.*Check the outcome before retrying/);
+		expect(fetch).toHaveBeenCalledTimes(1);
+	},
+);

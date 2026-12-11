@@ -121,9 +121,15 @@ export function createTsheetsOperation<Id extends TsheetsOperationId>(
 			operation.method === 'GET' && !operation.singleAttempt,
 		);
 
-		const raw = response.ok
-			? await readBody(response)
-			: await readBody(response).catch(() => undefined);
+		const invalidWrite = () =>
+			new Error(
+				`QuickBooks Time ${id} returned HTTP ${response.status} with a missing or invalid response. Check the outcome before retrying.`,
+			);
+		const raw = await readBody(response).catch((error: unknown) => {
+			if (!response.ok) return undefined;
+			if (operation.method === 'GET') throw error;
+			throw invalidWrite();
+		});
 		if (!response.ok)
 			throw providerError(
 				operation.method,
@@ -143,13 +149,15 @@ export function createTsheetsOperation<Id extends TsheetsOperationId>(
 					);
 		const done = { ok: true as const, status: response.status };
 		const result = scrubItemErrors(masked, echoes);
-		if (result === undefined) return done as TsheetsOperationOutputs[Id];
+		if (result === undefined) {
+			if (response.status === 204 || operation.emptyOk)
+				return done as TsheetsOperationOutputs[Id];
+			if (operation.method !== 'GET') throw invalidWrite();
+			throw new Error(`QuickBooks Time ${id} returned an empty response`);
+		}
 		const output = getTsheetsOutputSchema(id).safeParse(result);
 		if (output.success) return output.data as TsheetsOperationOutputs[Id];
-		if (operation.method !== 'GET')
-			throw new Error(
-				`QuickBooks Time ${id} returned HTTP ${response.status} with an invalid response. Check the outcome before retrying.`,
-			);
+		if (operation.method !== 'GET') throw invalidWrite();
 		throw new Error(
 			`QuickBooks Time ${id} response did not match its documented schema`,
 		);

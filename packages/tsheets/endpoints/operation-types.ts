@@ -1073,8 +1073,8 @@ export type TsheetsOperationInputs = {
 			user_ids?: string;
 			/** A comma-seperated list of group ids. Only time for users from these groups will be included. */
 			group_ids?: string;
-			/** A comma-seperated list of jobcode ids. Only time for these jobcodes will be included. */
-			jobcode_ids?: string;
+			/** Jobcode IDs as an array of strings or a comma-separated string. */
+			jobcode_ids?: string | Array<string>;
 			/** The type of jobcodes to include. 'regular', 'pto', 'unpaid_break', 'paid_break', or 'all'. Default is 'all' */
 			jobcode_type?: string;
 			/** An object with customfield_id as the properties, and each value being an array of customfielditem values. i.e. `"customfielditems": {` `"12437": [` `"ProjectX",` `"Wolverine"` `]` `}` */
@@ -1345,16 +1345,20 @@ export type TsheetsOperationInputs = {
 		data: Array<{
 			/** User id for the user that this time off request belongs to. */
 			user_id?: number;
-			time_off_request_notes?: Array<{
-				id?: number;
-				note: string;
-			}>;
-			time_off_request_entries?: Array<{
-				id?: number;
-				date?: string;
-				duration?: number;
-				jobcode_id?: number;
-			}>;
+			time_off_request_notes?:
+				| Array<{
+						id?: number;
+						note: string;
+				  }>
+				| Array<number>;
+			time_off_request_entries?:
+				| Array<{
+						id?: number;
+						date?: string;
+						duration?: number;
+						jobcode_id?: number;
+				  }>
+				| Array<number>;
 			/** One of: 'pending', 'approved', 'denied', or 'canceled'. */
 			status?: string;
 			/** If _true_, this time off request is active. If _false_, this time off request is archived. */
@@ -1380,10 +1384,8 @@ export type TsheetsOperationInputs = {
 					type: 'regular';
 					/** Attachment IDs. */
 					attached_files?: Array<number>;
-					/** `YYYY-MM-DD` formatted date string. Date you'd like the manual timesheet recorded against. */
-					date?: string;
-					/** Number of seconds that you'd like to record against this manual timesheet. Will get converted to hours, rounded to the nearest 2 decimal places when the timesheet is saved. */
-					duration?: number;
+					/** Text recorded in the timesheet history. */
+					origin_hint?: string;
 					/** Start time of the timesheet, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). Time should reflect the user's local time. */
 					start: string;
 					/** End time of the timesheet, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). Time should reflect the user's local time. */
@@ -1405,10 +1407,6 @@ export type TsheetsOperationInputs = {
 					date: string;
 					/** Number of seconds that you'd like to record against this manual timesheet. Will get converted to hours, rounded to the nearest 2 decimal places when the timesheet is saved. */
 					duration: number;
-					/** Start time of the timesheet, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). Time should reflect the user's local time. */
-					start?: string;
-					/** End time of the timesheet, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). Time should reflect the user's local time. */
-					end?: string;
 			  }
 		>;
 	};
@@ -3813,7 +3811,11 @@ export type TsheetsOperationOutputs = {
 							has_children?: boolean | null;
 							required_customfields?: Array<TsheetsJsonValue> | null;
 							filtered_customfielditems?:
-								| (string | Record<string, Array<number>>)
+								| (
+										| string
+										| Record<string, Array<number>>
+										| Array<TsheetsJsonValue>
+								  )
 								| null;
 							locations?: Array<TsheetsJsonValue> | null;
 							geofence_config_id?: TsheetsJsonValue | null;

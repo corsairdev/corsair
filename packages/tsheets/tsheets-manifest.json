@@ -8900,6 +8900,10 @@
                               "type": "integer"
                             }
                           }
+                        },
+                        {
+                          "type": "array",
+                          "items": {}
                         }
                       ]
                     },
@@ -9884,8 +9888,18 @@
                 "description": "A comma-seperated list of group ids. Only time for users from these groups will be included."
               },
               "jobcode_ids": {
-                "type": "string",
-                "description": "A comma-seperated list of jobcode ids. Only time for these jobcodes will be included."
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "description": "Jobcode IDs as an array of strings or a comma-separated string. Only time for these jobcodes will be included."
               },
               "jobcode_type": {
                 "type": "string",
@@ -12049,40 +12063,60 @@
                   "description": "User id for the user that this time off request belongs to."
                 },
                 "time_off_request_notes": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer"
-                      },
-                      "note": {
-                        "type": "string"
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "note": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["note"]
                       }
                     },
-                    "required": ["note"]
-                  }
-                },
-                "time_off_request_entries": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer"
-                      },
-                      "date": {
-                        "type": "string",
-                        "format": "date"
-                      },
-                      "duration": {
-                        "type": "integer"
-                      },
-                      "jobcode_id": {
+                    {
+                      "type": "array",
+                      "items": {
                         "type": "integer"
                       }
                     }
-                  }
+                  ]
+                },
+                "time_off_request_entries": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "duration": {
+                            "type": "integer"
+                          },
+                          "jobcode_id": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    }
+                  ]
                 },
                 "status": {
                   "type": "string",
@@ -12367,14 +12401,9 @@
                       },
                       "description": "Attachment IDs."
                     },
-                    "date": {
+                    "origin_hint": {
                       "type": "string",
-                      "format": "date",
-                      "description": "`YYYY-MM-DD` formatted date string. Date you'd like the manual timesheet recorded against."
-                    },
-                    "duration": {
-                      "type": "integer",
-                      "description": "Number of seconds that you'd like to record against this manual timesheet. Will get converted to hours, rounded to the nearest 2 decimal places when the timesheet is saved."
+                      "description": "Text recorded in the timesheet history."
                     },
                     "start": {
                       "type": "string",
@@ -12426,14 +12455,6 @@
                     "duration": {
                       "type": "integer",
                       "description": "Number of seconds that you'd like to record against this manual timesheet. Will get converted to hours, rounded to the nearest 2 decimal places when the timesheet is saved."
-                    },
-                    "start": {
-                      "type": "string",
-                      "description": "Start time of the timesheet, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). Time should reflect the user's local time."
-                    },
-                    "end": {
-                      "type": "string",
-                      "description": "End time of the timesheet, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). Time should reflect the user's local time."
                     }
                   },
                   "required": [
