@@ -1,0 +1,511 @@
+---
+title: "Revolut Business API: Counterparties"
+sidebarTitle: "Counterparties"
+description: "Revolut Business API reference for Counterparties: 7 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`counterparties.create`
+
+Create a new counterparty to transact with. ### Revtags in Sandbox In the Sandbox environment, you cannot add real people and businesses as Revolut counterparties. To help you simulate adding counterparties using Revtag, we created some test accounts of profile type `personal` that you can use. &lt;details id='test-accounts-for-sandbox'&gt; &lt;summary&gt; &lt;b&gt;Test accounts for Sandbox&lt;/b&gt; &lt;/summary&gt; To add a counterparty via Revtag, use one of these pairs for the `name` and `revtag` fields respectively: - `Test User 1` & `john1pvki` - `Test User 2` & `john2pvki` - ... - `Test User 9` & `john9pvki` &lt;/details&gt; ### Address field recommendations Some payment rails may have stricter requirements regarding the `address` field – for example, by also requiring the `region` field. This is why we recommend that you use all available address fields (including `street_line1`, `region` and `city`) when creating a counterparty. This significantly reduces the risk of any disruption to payments made via the API. ### Multiple counterparties with the same details You cannot create multiple counterparties with the same Revtag. This restriction does not apply to other details. For example: - Revtag: If you've already added `johnsmith` as a Revolut counterparty, you can't add another counterparty with the `johnsmith` Revtag. If you try to do so, you'll get an error. - Other details: If you've added John Smith as an individual UK counterparty using GBP with `sort_code=54-01-05` and `account_no=12345678`, you can still use the same details to create another counterparty. ### Counterparty name When creating a counterparty, ensure that you use the correct field to define the counterparty's name. &lt;table&gt; &lt;thead&gt; &lt;tr&gt; &lt;th rowSpan="2"&gt; Counterparty type&lt;/th&gt; &lt;th colSpan="2"&gt;Name field to use when added with:&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th&gt;Revtag&lt;/th&gt; &lt;th&gt;Other details&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt; &lt;th&gt;Individual&lt;/th&gt; &lt;td&gt;&lt;code&gt;name&lt;/code&gt; (string)&lt;/td&gt; &lt;td&gt;&lt;code&gt;individual_name&lt;/code&gt; (&lt;b&gt;object&lt;/b&gt; with string subfields for first and last name)&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th&gt;Company&lt;/th&gt; &lt;td&gt;&lt;code&gt;name&lt;/code&gt; (string)&lt;/td&gt; &lt;td&gt;&lt;code&gt;company_name&lt;/code&gt; (string)&lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt; --- For more information, see the guides: Create a counterparty (https://developer.revolut.com/docs/guides/manage-accounts/counterparties/create-a-counterparty).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.counterparties.create({ profile_type: 'personal', name: 'John Smith', revtag: 'johnsmith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_type` | `personal \| business` | No | The type of the Revolut profile. Indicates whether the counterparty is a personal or business account. Provide it when adding a Revolut counterparty via Revtag. |
+| `revtag` | `string` | No | The [Revtag](https://help.revolut.com/help/transfers/internal-transfers/username-payments/revtags/) of the counterparty to add. |
+| `name` | `string` | No | The name of the counterparty, provided when the counterparty is being added via **Revtag**. If specified, `individual_name` and `company_name` must be empty. :::note The name that you provide must match or closely match the actual name associated with the account that you're trying to add. Otherwise, the creation fails and a `404` error is returned. ::: |
+| `company_name` | `string` | No | The name of the counterparty, provided when the counterparty is a **company** (business account type) and is **not** being added via Revtag. If specified, `individual_name` and `name` must be empty. :::warning The `company_name` must contain at least 2 letters (not just characters). For example, names like `12` will fail validation because they are two characters but not two letters. ::: |
+| `individual_name` | `object` | No | The name of the counterparty, provided when the counterparty is an **individual** (personal account type) and is **not** being added via Revtag. If specified, `company_name` and `name` must be empty. |
+| `bank_country` | `string` | No | The country of the bank, provided as a 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) code. |
+| `currency` | `string` | No | [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case. |
+| `account_no` | `string` | No | The bank account number of the counterparty. |
+| `iban` | `string` | No | The IBAN number of the counterparty's account. This field is displayed for IBAN countries. |
+| `sort_code` | `string` | No | The sort code of the counterparty's account. This field is required for GBP accounts. |
+| `routing_number` | `string` | No | The routing number of the counterparty's account. This field is required for USD accounts. |
+| `bic` | `string` | No | The BIC number of the counterparty's account. This field is required for non-SEPA IBAN/SWIFT. |
+| `clabe` | `string` | No | The CLABE number of the counterparty's account. This field is required for SWIFT MX. |
+| `ifsc` | `string` | No | The IFSC number of the counterparty's account. This field is required for INR accounts. |
+| `bsb_code` | `string` | No | The BSB number of the counterparty's account. This field is required for AUD accounts. |
+| `address` | `object` | No | The address of the counterparty. |
+| `route` | `ach \| fedwire \| swift` | No | Routing method for US USD transfers. When omitted, defaults to `ach` for US-registered businesses and `fedwire` for non-US businesses. Required when `bank_country` is `US` and the desired routing method differs from the default. |
+| `bank_number` | `string` | No | Brazilian bank identification code (COMPE). Required for BR counterparties. |
+| `branch_code` | `string` | No | Brazilian branch (agência) code. Required for BR counterparties. |
+| `account_type` | `checking \| savings` | No | Bank account type. Defaults to `checking` for US ACH transfers when omitted. Required for BR, CO, and CL counterparties. |
+| `tax_id` | `string` | No | Tax identification number. Required and routed based on `bank_country` and recipient type: \| Country \| Recipient type \| Tax ID type \| Format \| Example \| \|-----------\|----------------------------------\|-----------------------------------------------\|-----------------------------------------------------\|------------------------------------------\| \| **BR** \| **Individual** \| CPF (Cadastro de Pessoas Físicas) \| `^\\d{11}$` or `^\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}$` \| `52998224725` or `529.982.247-25` \| \| **BR** \| **Company** \| CNPJ (Cadastro Nacional da Pessoa Jurídica) \| `^\\d{14}$` or `^\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}$` \| `12345678000195` or `12.345.678/0001-95` \| \| **CO** \| **Company** \| NIT (Número de Identificación Tributaria) \| `^\\d{10}$` \| `9012345678` \| \| **CL** \| **Individual**, **Company** \| RUT (Rol Único Tributario) \| `^\\d{7,8}[0-9Kk]$` \| `12345678K` \| |
+| `national_id` | `string` | No | National identification number. Required when `bank_country` is `CO` and `profile_type` is `personal`, must specify Colombian Cédula de Ciudadanía. |
+| `phone` | `string` | No | The phone number of the counterparty in [E.164](https://en.wikipedia.org/wiki/E.164) format. - For internal (Revolut) counterparties: the recipient's Revolut phone number used to look them up. - For external counterparties in CO, KR, and LK: the bank account phone number. Required when `bank_country` is `CO`, `KR`, or `LK`. Country-specific formats: \| Country \| Format description \| Format \| Example \| \|---------\|-----------------------------\|-----------------\|-----------------\| \| **CO** \| `+57` followed by 10 digits \| `^\\+?57\\d{10}$` \| `+573001234567` \| \| **KR** \| `+82` followed by 10 digits \| `^\\+?82\\d{10}$` \| `+821012345678` \| \| **LK** \| `+94` followed by 10 digits \| `^\\+?94\\d{10}$` \| `+941234567890` \| |
+| `business_registration_id` | `string` | No | Company registration number. Required for business LK counterparties (`profile_type`: `business`). |
+
+<AccordionGroup>
+<Accordion title="individual_name full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  street_line1?: string,
+  street_line2?: string,
+  region?: string,
+  city?: string,
+  country: string,
+  postcode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the counterparty. |
+| `name` | `string \| null` | No | The name of the counterparty. |
+| `revtag` | `string \| null` | No | The [Revtag](https://help.revolut.com/help/transfers/internal-transfers/username-payments/revtags/) of the counterparty. |
+| `profile_type` | `string \| null` | No | The type of the counterparty. Indicates whether the recipient is an individual or a company. |
+| `country` | `string \| null` | No | The counterparty's bank country, provided as a 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) code. |
+| `state` | `string \| null` | No | Indicates the state of the counterparty. |
+| `created_at` | `string \| null` | No | The date and time the counterparty was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updated_at` | `string \| null` | No | The date and time the counterparty was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `accounts` | `object[] \| null` | No | The list of public accounts associated with this counterparty. |
+| `cards` | `object[] \| null` | No | The list of cards associated with this counterparty. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  bank_country?: string | null,
+  currency?: string | null,
+  type?: string | null,
+  account_no?: string | null,
+  iban?: string | null,
+  sort_code?: string | null,
+  routing_number?: string | null,
+  bic?: string | null,
+  clabe?: string | null,
+  ifsc?: string | null,
+  bsb_code?: string | null,
+  route?: string | null,
+  bank_number?: string | null,
+  branch_code?: string | null,
+  account_type?: string | null,
+  tax_id?: string | null,
+  national_id?: string | null,
+  phone?: string | null,
+  business_registration_id?: string | null,
+  recipient_charges?: string | null,
+  address?: {
+    street_line1?: string | null,
+    street_line2?: string | null,
+    region?: string | null,
+    city?: string | null,
+    country?: string | null,
+    postcode?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cards full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  last_digits?: string | null,
+  scheme?: string | null,
+  country?: string | null,
+  currency?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`counterparties.delete`
+
+Delete a counterparty with the given ID. When a counterparty is deleted, you cannot make any payments to the counterparty.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.counterparties.delete({ counterparty_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `counterparty_id` | `string` | Yes | The ID of the counterparty to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`counterparties.get`
+
+Get the information about a specific counterparty by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.counterparties.get({ counterparty_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `counterparty_id` | `string` | Yes | The ID of the counterparty to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the counterparty. |
+| `name` | `string \| null` | No | The name of the counterparty. |
+| `revtag` | `string \| null` | No | The [Revtag](https://help.revolut.com/help/transfers/internal-transfers/username-payments/revtags/) of the counterparty. |
+| `profile_type` | `string \| null` | No | The type of the counterparty. Indicates whether the recipient is an individual or a company. |
+| `country` | `string \| null` | No | The counterparty's bank country, provided as a 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) code. |
+| `state` | `string \| null` | No | Indicates the state of the counterparty. |
+| `created_at` | `string \| null` | No | The date and time the counterparty was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updated_at` | `string \| null` | No | The date and time the counterparty was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `accounts` | `object[] \| null` | No | The list of public accounts associated with this counterparty. |
+| `cards` | `object[] \| null` | No | The list of cards associated with this counterparty. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  bank_country?: string | null,
+  currency?: string | null,
+  type?: string | null,
+  account_no?: string | null,
+  iban?: string | null,
+  sort_code?: string | null,
+  routing_number?: string | null,
+  bic?: string | null,
+  clabe?: string | null,
+  ifsc?: string | null,
+  bsb_code?: string | null,
+  route?: string | null,
+  bank_number?: string | null,
+  branch_code?: string | null,
+  account_type?: string | null,
+  tax_id?: string | null,
+  national_id?: string | null,
+  phone?: string | null,
+  business_registration_id?: string | null,
+  recipient_charges?: string | null,
+  address?: {
+    street_line1?: string | null,
+    street_line2?: string | null,
+    region?: string | null,
+    city?: string | null,
+    country?: string | null,
+    postcode?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cards full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  last_digits?: string | null,
+  scheme?: string | null,
+  country?: string | null,
+  currency?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRequirements
+
+`counterparties.getRequirements`
+
+Retrieve the list of conditionally required or applicable fields for creating a counterparty together with their constraints. This feature is not available in Sandbox. When creating a counterparty via the Create a counterparty endpoint (https://developer.revolut.com/docs/api/business#add-counterparty), certain fields (such as `first_name`, `last_name`, `company_name`, `tax_id`, `route`, or `account_type`) become required depending on the counterparty's bank country, currency, and profile type. This read-only endpoint allows you to discover these contextual fields dynamically, along with their validation rules and available options. Only the fields relevant to the specific context are returned. The input parameters (`country`, `currency`, and `recipient_type`) are intentionally excluded from the response. For more details, see the guide: Check counterparty field requirements section in Create a counterparty (https://developer.revolut.com/docs/guides/manage-accounts/counterparties/create-a-counterparty#check-counterparty-field-requirements).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.counterparties.getRequirements({ country: 'GB', currency: 'GBP', recipient_type: 'personal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | The country of the bank, provided as a 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) code. |
+| `currency` | `string` | Yes | [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case. |
+| `recipient_type` | `personal \| business` | Yes | The type of the counterparty profile. Indicates whether the counterparty is a personal or business account. |
+| `route` | `string` | No | The routing method for the corridor. When omitted, the response includes fields for the default route. For example, for USD to US, the default is `ach`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | A list of applicable and conditionally required fields for the specific counterparty context. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  required?: boolean | null,
+  regex?: {
+    pattern?: string | null,
+    description?: string | null
+  } | null,
+  options?: {
+    value?: string | null,
+    default?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`counterparties.list`
+
+Get all the counterparties that you have created, or use the query parameters to filter the results. The counterparties are sorted by the `created_at` date in reverse chronological order. The returned counterparties are paginated. The maximum number of counterparties returned per page is specified by the `limit` parameter. To get to the next page, make a new request and use the `created_at` date of the last counterparty returned in the previous response. For more information, see the guides: Retrieve counterparties (https://developer.revolut.com/docs/guides/manage-accounts/counterparties/retrieve-counterparties).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.counterparties.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the counterparty to retrieve. It does not need to be an exact match, partial match is also supported. :::note Special characters must be properly URL-encoded. ::: |
+| `account_no` | `string` | No | The exact account number of the counterparty to retrieve. |
+| `sort_code` | `string` | No | The exact sort code of the counterparty to retrieve. Only allowed in combination with the `account_no` parameter. |
+| `iban` | `string` | No | The exact IBAN of the counterparty to retrieve. |
+| `bic` | `string` | No | The exact BIC of the counterparty to retrieve. Only allowed in combination with the `iban` parameter. |
+| `created_before` | `string` | No | Retrieves counterparties with `created_at` &lt; `created_before`. The default value is the current date and time at which you are calling the endpoint. Provide it in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `limit` | `number` | No | The maximum number of counterparties returned per page. To get to the next page, make a new request and use the `created_at` date of the last counterparty returned in the previous response as the value for `created_before`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  revtag?: string | null,
+  profile_type?: string | null,
+  country?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  accounts?: {
+    id?: string | null,
+    name?: string | null,
+    bank_country?: string | null,
+    currency?: string | null,
+    type?: string | null,
+    account_no?: string | null,
+    iban?: string | null,
+    sort_code?: string | null,
+    routing_number?: string | null,
+    bic?: string | null,
+    clabe?: string | null,
+    ifsc?: string | null,
+    bsb_code?: string | null,
+    route?: string | null,
+    bank_number?: string | null,
+    branch_code?: string | null,
+    account_type?: string | null,
+    tax_id?: string | null,
+    national_id?: string | null,
+    phone?: string | null,
+    business_registration_id?: string | null,
+    recipient_charges?: string | null,
+    address?: {
+      street_line1?: string | null,
+      street_line2?: string | null,
+      region?: string | null,
+      city?: string | null,
+      country?: string | null,
+      postcode?: string | null
+    } | null
+  }[] | null,
+  cards?: {
+    id?: string | null,
+    name?: string | null,
+    last_digits?: string | null,
+    scheme?: string | null,
+    country?: string | null,
+    currency?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCountries
+
+`counterparties.listCountries`
+
+Retrieve all supported bank countries and their available currencies for counterparty creation. This feature is not available in Sandbox. Use this endpoint to discover which country and currency combinations are supported before checking field requirements with the Check counterparty field requirements endpoint (https://developer.revolut.com/docs/api/business#get-counterparty-requirements). For more details, see the guide: Check supported counterparty countries and currencies section in Create a counterparty (https://developer.revolut.com/docs/guides/manage-accounts/counterparties/create-a-counterparty#check-supported-counterparty-countries-and-currencies).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.counterparties.listCountries({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countries` | `object[] \| null` | No | A list of supported bank countries. |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  country?: string | null,
+  currencies?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePaymentMethod
+
+`counterparties.updatePaymentMethod`
+
+Update the address of a counterparty's payment method. A payment method is an individual account or card linked to a counterparty. When you retrieve a counterparty (https://developer.revolut.com/docs/api/business#get-counterparty), the response includes an `accounts` array and a `cards` array — each entry in these arrays is a payment method with its own `id`. As only bank account payment methods have an address, you can use this endpoint to update the address of a counterparty's bank account. To get the `payment_method_id` for the bank account, retrieve the counterparty (https://developer.revolut.com/docs/api/business#get-counterparty) and use the `id` from the `accounts` array in the response. You must provide the full address object — all required address fields must be present in the request. Omitted optional fields will retain their existing values. For more information, see the guide: Update a counterparty's payment method (https://developer.revolut.com/docs/guides/manage-accounts/counterparties/update-counterparty-payment-method).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.counterparties.updatePaymentMethod({
+	counterparty_id: '123e4567-e89b-12d3-a456-426614174000',
+	payment_method_id: '123e4567-e89b-12d3-a456-426614174000',
+	address: {
+		country: 'GB',
+		street_line1: '7 Revolut Street',
+		street_line2: 'Floor 3',
+		city: 'London',
+		postcode: 'EC2V 8PH',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `counterparty_id` | `string` | Yes | The ID of the counterparty. |
+| `payment_method_id` | `string` | Yes | The ID of the payment method to update. To get the `payment_method_id` for the bank account, [retrieve the counterparty](https://developer.revolut.com/docs/api/business#get-counterparty) and use the `id` from the `accounts` array in the response. |
+| `address` | `object` | Yes | The updated address for the counterparty's payment method. All required fields must be provided. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street_line1: string,
+  street_line2?: string,
+  region?: string,
+  city: string,
+  country: string,
+  postcode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
