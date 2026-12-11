@@ -30,11 +30,19 @@ import {
 	twentyCrmWebhooks,
 } from './webhooks';
 
+type AfterHooks<T> = {
+	[K in keyof T]?: 'after' extends keyof NonNullable<T[K]>
+		? Pick<NonNullable<T[K]>, 'after'>
+		: AfterHooks<NonNullable<T[K]>>;
+};
+
 export type TwentyCrmPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Use an API key created under Settings → Developers → API. */
 	key?: string;
-	webhookHooks?: InternalTwentyCrmPlugin['webhookHooks'];
+	webhookHooks?: AfterHooks<
+		NonNullable<InternalTwentyCrmPlugin['webhookHooks']>
+	>;
 	/**
 	 * Override the Twenty CRM API base URL for the default tenant, for example to use a proxy.
 	 */
@@ -118,7 +126,14 @@ export function twentycrm<const T extends TwentyCrmPluginOptions>(
 		hooks: options.hooks,
 		endpoints: twentycrmEndpointsNested,
 		webhooks: twentyCrmWebhooks,
-		webhookHooks: options.webhookHooks,
+		// Invoke caller hooks only after the handler authenticates a delivery.
+		webhookHooks: {
+			records: {
+				created: { after: options.webhookHooks?.records?.created?.after },
+				updated: { after: options.webhookHooks?.records?.updated?.after },
+				deleted: { after: options.webhookHooks?.records?.deleted?.after },
+			},
+		},
 		webhookSchemas: twentyCrmWebhookSchemas,
 		authConfig: twentycrmAuthConfig,
 		endpointMeta: twentycrmEndpointMeta,
