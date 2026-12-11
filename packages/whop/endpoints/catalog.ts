@@ -3,7 +3,7 @@ import type { RequiredPluginEndpointSchemas } from 'corsair/core';
 import { z } from 'zod';
 import { define } from './define';
 
-const invoiceItem = z.union([
+const invoiceItemShape = z.union([
 	z.strictObject({
 		variant_id: z.string().min(1),
 		quantity: z.int().min(1).max(999999).optional(),
@@ -191,6 +191,25 @@ const invoiceItem = z.union([
 		description: z.string().max(1000).nullish(),
 	}),
 ]);
+
+const invoiceItem = invoiceItemShape.refine(
+	(item) =>
+		!('variant' in item) ||
+		item.variant.allow_multiple_quantity !== false ||
+		(item.quantity ?? 1) <= 1,
+	'This invoice variant permits a quantity of one.',
+);
+
+const invoiceItems = z
+	.array(invoiceItem)
+	.min(1)
+	.max(50)
+	.refine((items) => {
+		const ids = items.flatMap((item) =>
+			'variant_id' in item ? [item.variant_id] : [],
+		);
+		return new Set(ids).size === ids.length;
+	}, 'Each invoice variant may appear only once. Use quantity for additional units.');
 
 const operations = {
 	'checkoutConfigurations.list': define(
@@ -1360,7 +1379,7 @@ const operations = {
 					.union([z.iso.datetime({ offset: true }), z.null()])
 					.optional(),
 				email_address: z.union([z.string(), z.null()]).optional(),
-				items: z.array(invoiceItem).min(1).max(50),
+				items: invoiceItems,
 				mailing_address_id: z.union([z.string(), z.null()]).optional(),
 				member_id: z.union([z.string(), z.null()]).optional(),
 				memo: z.union([z.string().max(1000), z.null()]).optional(),
@@ -2146,7 +2165,7 @@ const operations = {
 				due_at: z
 					.union([z.iso.datetime({ offset: true }), z.null()])
 					.optional(),
-				items: z.array(invoiceItem).min(1).max(50).optional(),
+				items: invoiceItems.optional(),
 				mailing_address_id: z.union([z.string(), z.null()]).optional(),
 				member_id: z.union([z.string(), z.null()]).optional(),
 				memo: z.union([z.string().max(1000), z.null()]).optional(),
@@ -5098,6 +5117,21 @@ const operations = {
 					renewal_price: z.number().optional(),
 					scheduled_variant_id: z.union([z.string(), z.null()]).optional(),
 				})
+				.refine(
+					(fields) =>
+						fields.current_period_end === undefined ||
+						Object.entries(fields).every(
+							([name, value]) =>
+								value === undefined ||
+								name === 'current_period_end' ||
+								name === 'renewal_price',
+						),
+					{
+						path: ['current_period_end'],
+						message:
+							'A renewal date change can only be combined with renewal_price.',
+					},
+				)
 				.optional(),
 		},
 		z.looseObject({

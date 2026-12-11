@@ -142,3 +142,21 @@ it('returns a sanitized signed event body from processWebhook', async () => {
 	expect(result.response).toMatchObject({ success: true });
 	expect(result.body).toHaveProperty('data', { id: 'pay_1', status: 'paid' });
 });
+
+it('filters invoice recipient and signer emails from a signed callback', async () => {
+	const c = createCorsair({ plugins: [whop({ accountId, webhookSecret })] });
+	const raw = JSON.stringify({
+		...example,
+		type: 'invoice.created',
+		account_id: accountId,
+		data: {
+			id: 'inv_1',
+			recipient_emails: ['recipient@example.test'],
+			signer_email: 'signer@example.test',
+			status: 'draft',
+		},
+	});
+	const result = await processWebhook(c, headers(raw), raw);
+	expect(result.response).toMatchObject({ success: true });
+	expect(result.body).toHaveProperty('data', { id: 'inv_1', status: 'draft' });
+});

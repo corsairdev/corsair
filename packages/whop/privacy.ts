@@ -1,6 +1,6 @@
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
-	/^(?:authorization|password|token|secret|(?:api|access|secret|client)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|(?:[a-z0-9]+[_-])*(?:key|secret|token|password|credential)|(?:(?:customer|buyer|recipient)[_-]?)?(?:email|phone)(?:[_-]?(?:address|number))?|(?:shipping|billing|mailing|ip)[_-]?address|recovery[_-]?url|manage[_-]?url|pdf[_-]?download[_-]?url|token[_-]?secret|latitude|longitude)$/i;
+	/^(?:authorization|password|token|secret|(?:api|access|secret|client)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|(?:[a-z0-9]+[_-])*(?:key|secret|token|password|credential)|(?:(?:customer|buyer|recipient|signer)[_-]?)?(?:emails?|phones?)(?:[_-]?(?:address|number))?|(?:shipping|billing|mailing|ip)[_-]?address|recovery[_-]?url|manage[_-]?url|pdf[_-]?download[_-]?url|token[_-]?secret|latitude|longitude)$/i;
 const email = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
 const phone =
 	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;
@@ -22,21 +22,25 @@ export function errorRedactor(
 		if (!alphanumeric.test(value)) return;
 		values.add(value);
 		values.add(encodeURIComponent(value.toWellFormed()));
+		values.add(new URLSearchParams({ v: value }).toString().slice(2));
 		values.add(JSON.stringify(value).slice(1, -1));
 	};
-	function visit(value: unknown, name: string) {
+	function visit(value: unknown, name: string, privateParent = false) {
 		if (overBudget) return;
+		const sensitive = privateParent || secretField.test(name);
 		if (typeof value === 'string') {
 			if (
+				!sensitive &&
 				/^(limit|offset|sort|mode|state|filter|type|post_format)$/i.test(name)
 			)
 				return;
-			if (secretField.test(name)) add(sentCredentials, value);
+			if (sensitive) add(sentCredentials, value);
 			else if (value.length >= 3) add(sent, value);
 		} else if (Array.isArray(value)) {
-			for (const item of value) visit(item, name);
+			for (const item of value) visit(item, name, sensitive);
 		} else if (typeof value === 'object' && value !== null) {
-			for (const [key, item] of Object.entries(value)) visit(item, key);
+			for (const [key, item] of Object.entries(value))
+				visit(item, key, sensitive);
 		}
 	}
 	for (const [name, value] of Object.entries(values)) visit(value, name);

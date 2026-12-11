@@ -14,6 +14,16 @@ type Options = {
 const empty = z.object({ ok: z.literal(true), status: z.number() });
 const fallback = empty.extend({ body: z.unknown() });
 
+function validationPath(path: PropertyKey[]) {
+	const record = path.findIndex(
+		(field) =>
+			field === 'metadata' ||
+			field === 'attributes' ||
+			field === 'checkout_styling',
+	);
+	return (record < 0 ? path : path.slice(0, record + 1)).join('.') || 'input';
+}
+
 export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	method: Verb,
 	route: string,
@@ -35,7 +45,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 					.map((issue) =>
 						issue.code === 'unrecognized_keys'
 							? 'Unknown input fields.'
-							: `${issue.path.join('.') || 'input'}: ${issue.message}`,
+							: `${validationPath(issue.path)}: ${issue.message}`,
 					)
 					.join(' ')}`,
 			);

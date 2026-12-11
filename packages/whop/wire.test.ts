@@ -266,3 +266,77 @@ it('uses the factory credential when the default database account has no stored 
 		await database.cleanup();
 	}
 });
+
+it('rejects invalid invoice variant combinations and renewal date updates', async () => {
+	await expect(
+		api().invoices.create({
+			body: {
+				account_id,
+				items: [
+					{
+						variant: { currency: 'usd', allow_multiple_quantity: false },
+						quantity: 2,
+					},
+				],
+			},
+		}),
+	).rejects.toThrow('permits a quantity of one');
+	await expect(
+		api().invoices.update({
+			id: 'inv_1',
+			body: {
+				items: [{ variant_id: 'plan_1' }, { variant_id: 'plan_1' }],
+			},
+		}),
+	).rejects.toThrow('Each invoice variant may appear only once');
+	await expect(
+		api().memberships.update({
+			id: 'mem_1',
+			body: {
+				current_period_end: '2027-01-15',
+				metadata: { seat: '42' },
+			},
+		}),
+	).rejects.toThrow('can only be combined with renewal_price');
+	expect(fetch).not.toHaveBeenCalled();
+	const body = { current_period_end: '2027-01-15', renewal_price: 29 };
+	reply({ id: 'mem_1' });
+	await api().memberships.update({ id: 'mem_1', body });
+	expect(
+		JSON.parse(String(request('PATCH', '/memberships/mem_1')?.body)),
+	).toEqual(body);
+});
+
+it('suppresses caller-owned metadata keys in validation diagnostics', async () => {
+	await expect(
+		api().memberships.update({
+			id: 'mem_1',
+			body: {
+				metadata: { 'sample@example.invalid': undefined },
+			},
+		} as never),
+	).rejects.toThrow(/^Invalid Whop input\. body\.metadata: /);
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('redacts serialized query tokens and billing address values embedded in errors', async () => {
+	reply({ message: 'Rejected token=sample+token.' }, 400);
+	await expect(
+		api().members.unsubscribe({ id: 'm_1', token: 'sample token' }),
+	).rejects.toThrow('Whop HTTP 400: Rejected token=[REDACTED].');
+	reply({ message: 'Rejected prefix12 Oak Roadsuffix.' }, 400);
+	await expect(
+		api().invoices.create({
+			body: {
+				account_id,
+				items: [{ variant_id: 'plan_1' }],
+				billing_address: {
+					line1: '12 Oak Road',
+					city: 'Demo',
+					country: 'US',
+					postal_code: '12345',
+				},
+			},
+		}),
+	).rejects.toThrow('Whop HTTP 400: Rejected prefix[REDACTED]suffix.');
+});
