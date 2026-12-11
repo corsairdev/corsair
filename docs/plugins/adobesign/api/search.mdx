@@ -1,0 +1,136 @@
+---
+title: "Adobe Acrobat Sign API: Search"
+sidebarTitle: "Search"
+description: "Adobe Acrobat Sign API reference for Search: 1 `adobesign.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Adobe Acrobat Sign API reference](/plugins/adobesign/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## resources
+
+`search.resources`
+
+Retrieves, searches, filters, and sorts agreements for the user in Acrobat Sign. OAuth scope options include agreement_read, library_read, widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.search.resources({
+	query: 'partnership agreement',
+	scope: ['AGREEMENT_ASSETS'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ownershipScope` | `string` | No | Ownership scope of the agreement documents to include in this search request (defaults to OWNED):OWNED - Fetch only agreement documents that belong to the requesting user (default). SHARED - Fetch all agreement documents that have been shared with the requesting user but exclude agreement documents that belong to him. SHARED_AND_OWNED - Fetch all agreements documents that have been shared with the requesting user and include the agreements that belong to him. |
+| `query` | `string` | No | This field provides text search capability against terms in the field values of agreements that are visible to the user making the request. To find more about how text searching works please refer here: How Adobe Sign Search Works (opens in separate window/tab). |
+| `scope` | `string[]` | Yes | ['AGREEMENT_ASSETS']: a resource scope. 'AGREEMENT_ASSETS' is the only value that is supported right now which includes the following resources: agreements, megaSigns, libraryDocuments and widgets. |
+| `agreementAssetsCriteria` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="agreementAssetsCriteria full type">
+
+```text
+{
+  role?: string[],
+  visibility?: string,
+  groupId?: string[],
+  externalId?: string[],
+  pageSize?: number,
+  subTypes?: string[],
+  participantEmail?: string[],
+  type?: string[],
+  userId?: string[],
+  parentId?: string[],
+  sortByField?: string,
+  startIndex?: number,
+  createdDate?: {
+    range: {
+      min?: string,
+      max?: string,
+      lt?: string,
+      gt?: string
+    }
+  },
+  sortOrder?: string,
+  modifiedDate?: {
+    range: {
+      min?: string,
+      max?: string,
+      lt?: string,
+      gt?: string
+    }
+  },
+  queryableFields?: string[],
+  id?: string[],
+  workflowId?: string[],
+  expirationDate?: {
+    range: {
+      min?: string,
+      max?: string,
+      lt?: string,
+      gt?: string
+    }
+  },
+  status?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agreementAssetsResults?: {
+    agreementAssetsResultList?: {
+      role?: string[] | null,
+      hidden?: boolean | null,
+      groupId?: string | null,
+      externalId?: string | null,
+      subTypes?: any[] | null,
+      type?: string | null,
+      userId?: string | null,
+      parentId?: string | null,
+      participantList?: any[] | null,
+      createdDate?: string | null,
+      modifiedDate?: string | null,
+      name?: string | null,
+      id?: string | null,
+      workflowId?: string | null,
+      expirationDate?: string | null,
+      status?: string | null
+    }[] | null,
+    totalHits?: number | null,
+    searchPageInfo?: {
+      nextIndex?: number | null
+    } | null,
+    status?: {
+      code?: number | null,
+      message?: string | null
+    } | null
+  } | null,
+  totalHits?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
