@@ -785,6 +785,7 @@ export const BaseProviders = [
 	'openseo',
 	'openweathermap',
 	'orbit',
+	'ordinal',
 	'oura',
 	'outline',
 	'outlook',
@@ -2018,6 +2019,7 @@ export const ProviderDisplayNames = {
 	openseo: 'OpenSEO',
 	openweathermap: 'OpenWeatherMap',
 	orbit: 'Orbit',
+	ordinal: 'Ordinal',
 	oura: 'Oura',
 	outline: 'Outline',
 	outlook: 'Outlook',
@@ -3258,6 +3260,7 @@ export type AllProviders =
 	| 'openseo'
 	| 'openweathermap'
 	| 'orbit'
+	| 'ordinal'
 	| 'oura'
 	| 'outline'
 	| 'outlook'
