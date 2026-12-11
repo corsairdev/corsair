@@ -84,7 +84,7 @@ export function queryValue(value: unknown, join?: string): unknown {
 			typeof item === 'object' && item !== null ? JSON.stringify(item) : item,
 		);
 	}
-	// A map goes through as is: core writes it as `name[key]=value` (deepObject).
+	// The request client encodes nested map keys in bracket notation.
 	return value;
 }
 

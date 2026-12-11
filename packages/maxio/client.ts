@@ -49,6 +49,22 @@ export type MaxioRequest = {
 	body?: unknown;
 };
 
+// Values vary by the provider's nested filter schema.
+function appendFilter(
+	params: URLSearchParams,
+	prefix: string,
+	filter: Record<string, unknown>,
+) {
+	for (const [field, value] of Object.entries(filter)) {
+		const name = `${prefix}[${field}]`;
+		if (value && typeof value === 'object' && !Array.isArray(value)) {
+			appendFilter(params, name, value as Record<string, unknown>);
+		} else {
+			params.append(name, String(value));
+		}
+	}
+}
+
 function requestUrl(base: string, options: MaxioRequest): URL {
 	const path = options.path.replace(/\{([^}]+)\}/g, (_, field: string) => {
 		const value = options.pathParameters[field];
@@ -59,8 +75,7 @@ function requestUrl(base: string, options: MaxioRequest): URL {
 	const url = new URL(path, base);
 	for (const [name, value] of Object.entries(options.query)) {
 		if (value && typeof value === 'object' && !Array.isArray(value)) {
-			for (const [field, item] of Object.entries(value))
-				url.searchParams.append(`${name}[${field}]`, String(item));
+			appendFilter(url.searchParams, name, value as Record<string, unknown>);
 			continue;
 		}
 		for (const part of Array.isArray(value) ? value : [value]) {

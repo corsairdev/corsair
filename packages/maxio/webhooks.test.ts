@@ -107,6 +107,35 @@ it('supports a default self-hosted connection and a trusted Hub replay', async (
 	});
 });
 
+it('removes customer contact fields from signed webhook results', async () => {
+	const c = createCorsair({ plugins: [maxio({ webhookSecret: secretA })] });
+	const payload = {
+		...standard,
+		payload: {
+			...standard.payload,
+			customer: {
+				id: 31,
+				cc_emails: ['billing@example.test'],
+				address_2: 'Unit 5',
+				organization: 'Customer Name',
+			},
+		},
+	};
+	const body = JSON.stringify(payload);
+	const result = await c.maxio.webhooks.billing.signupSuccess.handler({
+		payload,
+		rawBody: body,
+		headers: signed(body, secretA),
+	});
+	expect(result).toMatchObject({
+		success: true,
+		data: { payload: { customer: { id: 31 } } },
+	});
+	expect(JSON.stringify(result.data)).not.toMatch(
+		/cc_emails|address_2|organization/,
+	);
+});
+
 it('routes catalog event aliases with a raw signature and no site payload', async () => {
 	const c = createCorsair({
 		plugins: [maxio({ site: 'example', webhookSecret: secretA })],

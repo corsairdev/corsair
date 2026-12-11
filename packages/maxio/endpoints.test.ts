@@ -102,6 +102,38 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
+it('serializes nested product filters and keeps ID lists comma-separated', async () => {
+	reply(200, []);
+	await maxioEndpointsNested.products.list(ctx(), {
+		include: 'prepaid_product_price_point',
+		filter: {
+			ids: [1, 2],
+			prepaid_product_price_point: { product_price_point_id: 'not_null' },
+		},
+	});
+	const [call] = calls;
+	assert(call);
+	expect(Object.fromEntries(new URL(call.url).searchParams)).toEqual({
+		include: 'prepaid_product_price_point',
+		'filter[ids]': '1,2',
+		'filter[prepaid_product_price_point][product_price_point_id]': 'not_null',
+	});
+});
+
+it('reads a product family by its prefixed handle', async () => {
+	reply(200, { product_family: { id: 42, handle: 'billing-plans' } });
+	await expect(
+		maxioEndpointsNested.productFamilies.get(ctx(), {
+			id: 'handle:billing-plans',
+		}),
+	).resolves.toMatchObject({ product_family: { id: 42 } });
+	const [call] = calls;
+	assert(call);
+	expect(decodeURIComponent(new URL(call.url).pathname)).toBe(
+		'/product_families/handle:billing-plans.json',
+	);
+});
+
 describe('every operation', () => {
 	it.each(maxioOperations.map((o) => [o.id, o] as const))(
 		'%s sends its documented method, route and auth',

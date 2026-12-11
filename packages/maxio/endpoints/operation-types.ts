@@ -4745,7 +4745,8 @@ export type MaxioOperationInputs = {
 		product_family: MaxioCreateProductFamilySchemaInput;
 	};
 	'productFamilies.get': {
-		id: number;
+		/** The numeric product family ID or its handle prefixed with handle:. */
+		id: number | `handle:${string}`;
 	};
 	'productFamilies.list': {
 		date_field?: MaxioBasicDateFieldSchemaInput;
