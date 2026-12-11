@@ -1,0 +1,181 @@
+---
+title: "Jibble API: Time Off"
+sidebarTitle: "Time Off"
+description: "Jibble API reference for Time Off: 4 `jibble.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Jibble API reference](/plugins/jibble/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeOff.create`
+
+&lt;h3 id="create-time-off-request"&gt;Create Time Off request&lt;/h3&gt; &lt;p&gt;This endpoint allows you to create a new time off request for a person for a specific Time Off Policy.&lt;/p&gt; &lt;h4 id="request-body"&gt;Request Body&lt;/h4&gt; &lt;ul&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;startDate&lt;/code&gt; (string): For full day leave policies. The start date of the time off request.&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;endDate&lt;/code&gt; (string): For full day leave policies. The end date of the time off request.&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;startTime&lt;/code&gt; (string): For hourly leave policies. The start time of the time off request.&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;endTime&lt;/code&gt; (string): For hourly leave policies. The end time of the time off request.&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;note&lt;/code&gt; (string): Additional notes for the time off request.&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;personId&lt;/code&gt; (string): The ID of the person for whom the time off request is being created.&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;policyId&lt;/code&gt; (string): The ID of the policy associated with the time off request.&lt;/p&gt; &lt;/li&gt; &lt;/ul&gt;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jibble.api.timeOff.create({
+	startDate: '2024-02-11',
+	endDate: '2024-02-16',
+	note: 'Just a vacation',
+	personId: 'fbb1572e-e9fc-46bc-9d28-c28828a61400',
+	policyId: '3bfaa111-12a1-4257-a898-2ba5fe18cd30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `note` | `string` | No | — |
+| `personId` | `string` | Yes | — |
+| `policyId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`timeOff.list`
+
+&lt;p&gt;Get Time Offs. &lt;a href="https://learn.microsoft.com/en-us/odata/concepts/queryoptions-overview"&gt;OData query parameters&lt;/a&gt; are supported. Please see the request examples for the usage of the parameters.&lt;/p&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.jibble.api.timeOff.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | No | — |
+| `expand` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `count` | `boolean` | No | — |
+| `skip` | `number` | No | — |
+| `top` | `number` | No | — |
+| `orderby` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  value?: {
+  }[] | null,
+  @odata.count?: number | null,
+  @odata.nextLink?: string | null,
+  @odata.context?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`timeOff.update`
+
+Edit Time Off request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jibble.api.timeOff.update({
+	startDate: '2024-02-01',
+	endDate: '2024-02-07',
+	note: 'Updated note',
+	requestId: 'a8952806-67c2-4e62-8057-2788c5f06508',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `note` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateStatus
+
+`timeOff.updateStatus`
+
+&lt;p&gt;Possible values for &lt;code&gt;status&lt;/code&gt;: &lt;code&gt;Approved&lt;/code&gt;, &lt;code&gt;Cancelled&lt;/code&gt;, &lt;code&gt;Rejected&lt;/code&gt;, &lt;code&gt;Pending&lt;/code&gt;&lt;/p&gt;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jibble.api.timeOff.updateStatus({ status: 'Approved', requestId: '6f1c0767-6a2e-49ed-afeb-ca062c237d3b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `status` | `Approved \| Rejected \| Cancelled \| Pending` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
