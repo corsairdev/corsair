@@ -4,8 +4,6 @@
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
 
-import type { FileInput } from 'corsair/http';
-
 export type FactorialJsonValue =
 	| null
 	| boolean
@@ -12965,7 +12963,7 @@ export type FactorialOperationInputs = {
 		/** Description of the team */
 		description?: string;
 		/** Avatar of the team */
-		avatar?: FileInput;
+		avatar?: string;
 	};
 	'terminations.get': {
 		/** filter by termination incidence ids. */
@@ -13246,7 +13244,7 @@ export type FactorialOperationInputs = {
 		/** Attachments of the training */
 		attachments: Array<{
 			author_id: string;
-			file: FileInput;
+			file: string;
 			visibility: boolean;
 			title?: string;
 		}>;
