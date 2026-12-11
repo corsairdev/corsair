@@ -162,9 +162,11 @@ export function appveyor<const T extends AppVeyorPluginOptions>(
 				if (!secret) throw new AuthMissingError('appveyor', 'webhook_secret');
 				return secret;
 			}
-			if ((!ctx.tenantId || ctx.tenantId === 'default') && options.key)
-				return options.key;
-			const stored = await ctx.keys.get_api_key();
+			const stored = ctx.keys
+				? await ctx.keys.get_api_key()
+				: ctx.tenantId === 'default'
+					? options.key
+					: undefined;
 			if (!stored) throw new AuthMissingError('appveyor', 'api_key');
 			return stored;
 		},

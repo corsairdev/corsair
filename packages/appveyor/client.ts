@@ -41,8 +41,16 @@ function scrub(value: string, sensitive: readonly string[]): string {
 	);
 	const ranges: [number, number][] = [];
 	const mark = (start: number, end: number) => {
-		if (vendorSpans.some(([left, right]) => left <= start && end <= right))
-			return;
+		let low = 0;
+		let high = vendorSpans.length;
+		while (low < high) {
+			const mid = Math.floor((low + high) / 2);
+			const span = vendorSpans[mid];
+			if (span && span[0] <= start) low = mid + 1;
+			else high = mid;
+		}
+		const span = vendorSpans[low - 1];
+		if (span && end <= span[1]) return;
 		ranges.push([start, end]);
 	};
 	for (const match of value.matchAll(contact))
@@ -50,7 +58,7 @@ function scrub(value: string, sensitive: readonly string[]): string {
 	for (const item of new Set(sensitive)) {
 		// Empty or punctuation-only input can never enter the matching loop.
 		if (!/[\p{L}\p{N}]/u.test(item)) continue;
-		const encoded = encodeURIComponent(item);
+		const encoded = encodeURIComponent(item.toWellFormed());
 		for (const spelling of new Set([
 			item,
 			encoded,
@@ -95,11 +103,7 @@ export function appveyorApiError(
 			? top.code
 			: clean(top?.error_code ?? top?.code ?? top?.error);
 	const reasonText =
-		clean(top?.error_description ?? top?.message) ||
-		(typeof body === 'string' && !body.trimStart().startsWith('<')
-			? clean(body)
-			: '') ||
-		`HTTP ${response.status}`;
+		clean(top?.error_description ?? top?.message) || `HTTP ${response.status}`;
 	const reason = code ? `${reasonText} (${code})` : reasonText;
 	const header = response.headers.get('Retry-After');
 	const delay =

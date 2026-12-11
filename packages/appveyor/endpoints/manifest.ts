@@ -55,7 +55,7 @@ export type AppVeyorOpenApiSchema = z.infer<typeof OpenApiSchemaDocument>;
 type AppVeyorManifest = z.infer<typeof AppVeyorManifestSchema>;
 
 export const appveyorManifest =
-	// `unknown` is necessary because a JSON import's inferred type is too wide to assign directly; schema.test.ts parses the file with AppVeyorManifestSchema.
+	// `unknown` is necessary because a JSON import's inferred type is too wide to assign directly; endpoints.test.ts parses the file with AppVeyorManifestSchema.
 	appveyorManifestJson as unknown as AppVeyorManifest;
 
 export const appveyorOperations: readonly AppVeyorOperationDefinition[] =

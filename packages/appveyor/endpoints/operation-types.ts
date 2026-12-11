@@ -61,7 +61,7 @@ export type AppVeyorOperationInputs = {
 	};
 	'builds.rerun': {
 		buildId: number;
-		reRunIncomplete: boolean;
+		reRunIncomplete?: boolean;
 	};
 	'builds.start': {
 		accountName: string;

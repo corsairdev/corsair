@@ -1,6 +1,8 @@
 import { createCorsair } from 'corsair/core';
+import manifest from './appveyor-manifest.json';
 import { appveyorApiError } from './client';
 import { APPVEYOR_OPERATION_IDS, createAppVeyorOperation } from './endpoints';
+import { AppVeyorManifestSchema } from './endpoints/manifest';
 import type { AppVeyorOperationId } from './endpoints/operation-types';
 import type { AppVeyorContext } from './index';
 import { appveyor } from './index';
@@ -141,4 +143,46 @@ it('encodes slashes inside the branch route parameter and carries the build hist
 		host +
 			'/api/projects/appvyr/simple-web/history?recordsNumber=10&startBuildId=642688',
 	]);
+});
+
+it('lets AppVeyor default to a full rerun and rejects an oversized page before fetch', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	expect(
+		await createAppVeyorOperation('builds.rerun')(ctx, { buildId: 642688 }),
+	).toEqual({ ok: true, status: 204 });
+	expect(fetcher.mock.calls[0]?.[1]?.body).toBe('{"buildId":642688}');
+	await expect(
+		createAppVeyorOperation('builds.list')(ctx, {
+			accountName: 'appvyr',
+			projectSlug: 'simple-web',
+			recordsNumber: 101,
+		}),
+	).rejects.toThrow('Invalid input');
+	expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it('uses the selected storage key manager instead of a standalone token', async () => {
+	const plugin = appveyor({ key });
+	const scoped = {
+		authType: 'api_key',
+		tenantId: 'default',
+		options: plugin.options,
+		keys: { get_api_key: jest.fn().mockResolvedValue('selected-token') },
+	};
+	await expect(plugin.keyBuilder?.(scoped as never, 'endpoint')).resolves.toBe(
+		'selected-token',
+	);
+});
+
+it('validates the manifest and omits unstructured provider error text', () => {
+	expect(AppVeyorManifestSchema.parse(manifest).operations).toHaveLength(17);
+	const error = appveyorApiError(
+		{ url: '/api/projects', method: 'GET' },
+		new Response(null, { status: 400 }),
+		'Private client name',
+		[],
+	);
+	expect(error.message).toBe('AppVeyor 400: HTTP 400');
 });
