@@ -1,0 +1,313 @@
+---
+title: "Factorial API: Expensables"
+sidebarTitle: "Expensables"
+description: "Factorial API reference for Expensables: 4 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkSetToPaid
+
+`expensables.bulkSetToPaid`
+
+Bulk set to paids an Expensable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.expensables.bulkSetToPaid({
+	ids: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | The IDs of the expensables to set to paid |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  type?: string | null,
+  company_id?: string | null,
+  employee_id?: string | null,
+  group_id?: string | null,
+  legal_entity_id?: string | null,
+  created_at?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  status?: string | null,
+  description?: string | null,
+  reporter_id?: string | null,
+  status_updated_at?: string | null,
+  effective_on?: string | null,
+  review_request_at?: string | null,
+  paid_at?: string | null,
+  updated_at?: string | null,
+  reimbursable_amount?: number | null,
+  reimbursable_currency?: string | null,
+  reimbursement_method?: string | null,
+  internal_reference?: string | null,
+  expense_id?: string | null,
+  mileage_id?: string | null,
+  per_diem_id?: string | null,
+  budget_id?: string | null,
+  project_id?: string | null,
+  cost_center_ids?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`expensables.get`
+
+Reads a single Expensable.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.expensables.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Return only the expensables with these ids. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  type?: string | null,
+  company_id?: string | null,
+  employee_id?: string | null,
+  group_id?: string | null,
+  legal_entity_id?: string | null,
+  created_at?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  status?: string | null,
+  description?: string | null,
+  reporter_id?: string | null,
+  status_updated_at?: string | null,
+  effective_on?: string | null,
+  review_request_at?: string | null,
+  paid_at?: string | null,
+  updated_at?: string | null,
+  reimbursable_amount?: number | null,
+  reimbursable_currency?: string | null,
+  reimbursement_method?: string | null,
+  internal_reference?: string | null,
+  expense_id?: string | null,
+  mileage_id?: string | null,
+  per_diem_id?: string | null,
+  budget_id?: string | null,
+  project_id?: string | null,
+  cost_center_ids?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`expensables.list`
+
+Reads all Expensables. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.expensables.list({ include_grouped: false, include_attachments: false, include_manual_drafts: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Return only the expensables with these ids. |
+| `company_id` | `string` | No | — |
+| `group_ids` | `string[]` | No | Return only the expensables filed inside these expense groups, the report or trip bundles an employee submits several expensables in. |
+| `by_resources` | `object[]` | No | — |
+| `employee_ids` | `string[]` | No | Return only the expensables whose spending employee is one of these. When `reporter_ids` is given too the two are OR'ed, not intersected: the result holds the expensables owned by these employees plus the ones submitted by those reporters. |
+| `reporter_ids` | `string[]` | No | Return only the expensables submitted by these employees on somebody else's behalf, such as an assistant or an office manager. OR'ed with `employee_ids` when both are given. |
+| `status` | `(pending \| changes_requested \| approved \| paid \| rejected \| reversed \| draft \| in_payroll \| sent_to_pay)[]` | No | Return only the expensables in these states: `draft`, `pending`, `changes_requested`, `approved`, `rejected`, `reversed`, `in_payroll`, `sent_to_pay` or `paid`. |
+| `creation_type` | `string[]` | No | Return only the expensables created this way: `manual` (entered by a person) or `automatic` (raised from a card transaction). Those are the only two values the filter understands, and any other string makes the read return nothing at all rather than ignoring the filter. |
+| `from` | `string` | No | Start of the window of expense dates (`effective_on`) to return, inclusive. It only takes effect together with `to`: given on its own it is ignored and no date narrowing happens. |
+| `to` | `string` | No | End of the window of expense dates (`effective_on`) to return, inclusive. It only takes effect together with `from`. |
+| `search` | `string` | No | — |
+| `include_grouped` | `boolean` | Yes | — |
+| `include_attachments` | `boolean` | Yes | — |
+| `include_manual_drafts` | `boolean` | Yes | — |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+<AccordionGroup>
+<Accordion title="by_resources full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    type?: string | null,
+    company_id?: string | null,
+    employee_id?: string | null,
+    group_id?: string | null,
+    legal_entity_id?: string | null,
+    created_at?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    status?: string | null,
+    description?: string | null,
+    reporter_id?: string | null,
+    status_updated_at?: string | null,
+    effective_on?: string | null,
+    review_request_at?: string | null,
+    paid_at?: string | null,
+    updated_at?: string | null,
+    reimbursable_amount?: number | null,
+    reimbursable_currency?: string | null,
+    reimbursement_method?: string | null,
+    internal_reference?: string | null,
+    expense_id?: string | null,
+    mileage_id?: string | null,
+    per_diem_id?: string | null,
+    budget_id?: string | null,
+    project_id?: string | null,
+    cost_center_ids?: string[] | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateReimbursableAmount
+
+`expensables.updateReimbursableAmount`
+
+Update the reimbursable amount on an expensable. Only expense-type expensables with reimbursable payment are supported.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.expensables.updateReimbursableAmount({ id: '1', reimbursable_amount: 2000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the expensable |
+| `reimbursable_amount` | `number` | Yes | The reimbursable amount in cents |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  type?: string | null,
+  company_id?: string | null,
+  employee_id?: string | null,
+  group_id?: string | null,
+  legal_entity_id?: string | null,
+  created_at?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  status?: string | null,
+  description?: string | null,
+  reporter_id?: string | null,
+  status_updated_at?: string | null,
+  effective_on?: string | null,
+  review_request_at?: string | null,
+  paid_at?: string | null,
+  updated_at?: string | null,
+  reimbursable_amount?: number | null,
+  reimbursable_currency?: string | null,
+  reimbursement_method?: string | null,
+  internal_reference?: string | null,
+  expense_id?: string | null,
+  mileage_id?: string | null,
+  per_diem_id?: string | null,
+  budget_id?: string | null,
+  project_id?: string | null,
+  cost_center_ids?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
