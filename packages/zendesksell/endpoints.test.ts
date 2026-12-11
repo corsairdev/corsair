@@ -463,3 +463,18 @@ it('uses the inline key for an empty default account and prefers its stored key'
 		db.cleanup();
 	}
 });
+
+it.each(['Welcome offer', 1])(
+	'sends the sequence name substring %s',
+	async (name) => {
+		const corsair = createCorsair({
+			plugins: [zendesksell({ key: 'mock-access' })],
+		});
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response({ items: [] }));
+		await corsair.zendesksell.api.sequences.list({ name });
+		const url = new URL(String(mock.mock.calls[0]?.[0]));
+		expect(url.searchParams.get('name')).toBe(String(name));
+	},
+);

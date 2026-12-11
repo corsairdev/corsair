@@ -1677,7 +1677,7 @@ export type ZendeskSellOperationInputs = {
 		/** Comma-separated list of IDs to be returned in request. e.g. `?ids=1,2,3` */
 		ids?: string;
 		/** Sequence’s name substring. All matching sequence will be returned. e.g. `?name=1` */
-		name?: number;
+		name?: string | number;
 	};
 	'stages.list': {
 		/** The unique identifier of the pipeline that contains this stage. */
