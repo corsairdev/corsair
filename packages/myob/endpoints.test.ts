@@ -263,3 +263,19 @@ describe('errors', () => {
 		);
 	});
 });
+
+it('sends tracked-item counts inside buying and selling details', async () => {
+	reply(201, undefined);
+	const companyId = 'f440dfc5-8bf7-4f18-8c82-895c2eed46a3';
+	await endpointFor('items.create')(ctx(), {
+		companyId,
+		Number: 'MUG',
+		Name: 'Coffee Mug',
+		BuyingDetails: { ItemsPerBuyingUnit: 6 },
+		SellingDetails: { ItemsPerSellingUnit: 1 },
+	});
+	expect(JSON.parse(String(calls.at(-1)?.body))).toMatchObject({
+		BuyingDetails: { ItemsPerBuyingUnit: 6 },
+		SellingDetails: { ItemsPerSellingUnit: 1 },
+	});
+});

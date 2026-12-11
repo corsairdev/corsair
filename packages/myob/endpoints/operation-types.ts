@@ -973,11 +973,13 @@ export type MyobOperationInputs = {
 			DisplayID?: string;
 		};
 		BuyingDetails?: {
+			ItemsPerBuyingUnit?: number | null;
 			TaxCode?: {
 				UID?: string;
 			};
 		};
 		SellingDetails?: {
+			ItemsPerSellingUnit?: number | null;
 			TaxCode?: {
 				UID?: string;
 			};
@@ -1003,7 +1005,6 @@ export type MyobOperationInputs = {
 		StandardCost?: number;
 		StandardCostTaxInclusive?: boolean | null;
 		BuyingUnitOfMeasure?: string;
-		ItemsPerBuyingUnit?: number | null;
 		TaxCode?: {
 			UID: string;
 			Code?: string;
@@ -1018,7 +1019,6 @@ export type MyobOperationInputs = {
 		SupplierItemNumber?: string;
 		DefaultOrderQuantity?: number;
 		SellingUnitOfMeasure?: string;
-		ItemsPerSellingUnit?: number | null;
 		IsTaxInclusive?: boolean;
 		CalculateSalesTaxOn?:
 			| 'ActualSellingPrice'
@@ -1111,8 +1111,14 @@ export type MyobOperationInputs = {
 			Name?: string;
 			DisplayID?: string;
 		};
-		BuyingDetails?: MyobJsonValue;
-		SellingDetails?: MyobJsonValue;
+		BuyingDetails?: {
+			ItemsPerBuyingUnit?: number | null;
+			[key: string]: MyobJsonValue | undefined;
+		} | null;
+		SellingDetails?: {
+			ItemsPerSellingUnit?: number | null;
+			[key: string]: MyobJsonValue | undefined;
+		} | null;
 		LocationDetails?: Array<MyobJsonValue>;
 		DefaultSellLocation?: {
 			UID: string;
@@ -1134,7 +1140,6 @@ export type MyobOperationInputs = {
 		StandardCost?: number;
 		StandardCostTaxInclusive?: boolean | null;
 		BuyingUnitOfMeasure?: string;
-		ItemsPerBuyingUnit?: number | null;
 		TaxCode?: {
 			UID: string;
 			Code?: string;
@@ -1149,7 +1154,6 @@ export type MyobOperationInputs = {
 		SupplierItemNumber?: string;
 		DefaultOrderQuantity?: number;
 		SellingUnitOfMeasure?: string;
-		ItemsPerSellingUnit?: number | null;
 		IsTaxInclusive?: boolean;
 		CalculateSalesTaxOn?:
 			| 'ActualSellingPrice'
@@ -1247,6 +1251,8 @@ export type MyobOperationInputs = {
 				UID?: string;
 			};
 			Total?: number;
+			/** Line total in the bill currency. */
+			TotalForeign?: number | null;
 			Job?: MyobJsonValue;
 			TaxCode?: {
 				UID?: string;
@@ -1346,6 +1352,8 @@ export type MyobOperationInputs = {
 				UID?: string;
 			};
 			Total?: number;
+			/** Line total in the bill currency. */
+			TotalForeign?: number | null;
 			Job?: MyobJsonValue;
 			TaxCode?: {
 				UID?: string;
@@ -2080,9 +2088,9 @@ export type MyobOperationOutputs = {
 		success: true;
 	};
 	'companyFiles.get': {
-		CompanyName?: string;
-		ReadOnly?: boolean;
-		RowVersion?: string;
+		CompanyName?: string | null;
+		ReadOnly?: boolean | null;
+		RowVersion?: string | null;
 	};
 	'customers.create': {
 		/** Myob accepted the call; it answered with no body. */
