@@ -2,7 +2,6 @@ import { createPublicKey, createVerify } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
 import type { IroncladContext } from '../index';
-import { maskIroncladOutput } from '../privacy';
 
 const eventPayload = z.looseObject({ event: z.string().min(1) });
 const envelope = z.object({
@@ -86,11 +85,51 @@ export function matchIroncladTenant(request: RawWebhookRequest) {
 		: null;
 }
 
+const eventIdFields = new Set([
+	'eventId',
+	'workflowID',
+	'workflowId',
+	'recordID',
+	'recordId',
+	'ironcladID',
+	'ironcladId',
+	'entityID',
+	'entityId',
+	'obligationID',
+	'obligationId',
+	'templateID',
+	'templateId',
+	'commentID',
+	'commentId',
+	'signerID',
+	'signerId',
+]);
+
+function projectedEvent(data: z.output<typeof eventPayload>) {
+	return {
+		event: data.event,
+		...Object.fromEntries(
+			Object.entries(data).filter(
+				([name, value]) =>
+					eventIdFields.has(name) &&
+					typeof value === 'string' &&
+					/^[a-z0-9][a-z0-9_-]*$/i.test(value),
+			),
+		),
+	};
+}
+
+type WebhookData = Omit<z.output<typeof envelope>, 'payload'> & {
+	payload:
+		| ReturnType<typeof projectedEvent>
+		| ReturnType<typeof projectedEvent>[];
+};
+
 function event<Schema extends z.ZodType<z.output<typeof envelope>>>(
 	schema: Schema,
 	description: string,
 ) {
-	const webhook: CorsairWebhook<IroncladContext, unknown, z.output<Schema>> = {
+	const webhook: CorsairWebhook<IroncladContext, unknown, WebhookData> = {
 		match: (request) => schema.safeParse(parse(request.body)).success,
 		handler: async (ctx, request) => {
 			const raw = parse(request.rawBody ?? request.payload);
@@ -117,7 +156,12 @@ function event<Schema extends z.ZodType<z.output<typeof envelope>>>(
 			}
 			return {
 				success: true,
-				data: maskIroncladOutput(result.data) as z.output<Schema>,
+				data: {
+					...result.data,
+					payload: Array.isArray(result.data.payload)
+						? result.data.payload.map(projectedEvent)
+						: projectedEvent(result.data.payload),
+				},
 			};
 		},
 	};

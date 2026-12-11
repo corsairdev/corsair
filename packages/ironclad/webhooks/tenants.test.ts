@@ -14,6 +14,7 @@ const completed = {
 		event: 'workflow_completed',
 		templateID: '6063ac9e01a5542dafa3722b',
 		workflowID: '611fbd699f4a33b41d9f8295',
+		userEmail: 'signer@example.com',
 		ironcladID: 'IC-85',
 	},
 	timestamp: '2022-04-07T21:36:52.776Z',
@@ -116,6 +117,17 @@ it('routes single and batched deliveries by company while rejecting another comp
 			action: 'workflows.completed',
 			response: { success: true },
 		});
+		const result = await corsair
+			.withTenant('first')
+			.ironclad.webhooks.workflows.completed.handler({
+				headers: single.headers,
+				payload: completed,
+				rawBody: single.body,
+			});
+		expect(result.data).toMatchObject({
+			payload: { workflowID: completed.payload.workflowID },
+		});
+		expect(JSON.stringify(result.data)).not.toContain('signer@example.com');
 		const payload = [
 			{
 				event: 'contract_updated',
