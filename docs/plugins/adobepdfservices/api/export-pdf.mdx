@@ -1,0 +1,147 @@
+---
+title: "Adobe PDF Services API: Export Pdf"
+sidebarTitle: "Export Pdf"
+description: "Adobe PDF Services API reference for Export Pdf: 2 `adobepdfservices.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe PDF Services API reference](/plugins/adobepdfservices/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`exportPdf.getStatus`
+
+Read the export PDF job status and result.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobepdfservices.api.exportPdf.getStatus({ jobID: '00000000-0000-4000-8000-000000000034' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID of the request |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  status?: string | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null
+} | {
+  status?: string | null,
+  error?: {
+    status?: number | null,
+    code?: string | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`exportPdf.submit`
+
+Export a PDF file into a number of supported formats. Submitting consumes Adobe Document Transactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobepdfservices.api.exportPdf.submit({
+	job: { assetID: 'urn:aaid:AS:UE1:00000000-0000-4000-8000-000000000021', targetFormat: 'docx', ocrLang: 'en-US' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  assetID: string,
+  targetFormat: doc | docx | pptx | xlsx | rtf,
+  ocrLang?: en-GB | en-US | nl-NL | fr-FR | de-DE | it-IT | es-ES | sv-SE | da-DK | fi-FI | nb-NO | pt-BR | pt-PT | ca-CA | nn-NO | de-CH | ja-JP | bg-BG | hr-HR | cs-CZ | et-EE | el-GR | hu-HU | lv-LV | lt-LT | pl-PL | ro-RO | ru-RU | zh-CN | sl-SI | zh-Hant | tr-TR | ko-KR | sk-SK | eu-ES | gl-ES | mk-MK | mt-MT | sr-SR | uk-UA | iw-IL,
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+} | {
+  input: {
+    uri: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  output?: {
+    uri?: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  params: {
+    targetFormat: doc | docx | pptx | xlsx | rtf,
+    ocrLang?: en-GB | en-US | nl-NL | fr-FR | de-DE | it-IT | es-ES | sv-SE | da-DK | fi-FI | nb-NO | pt-BR | pt-PT | ca-CA | nn-NO | de-CH | ja-JP | bg-BG | hr-HR | cs-CZ | et-EE | el-GR | hu-HU | lv-LV | lt-LT | pl-PL | ro-RO | ru-RU | zh-CN | sl-SI | zh-Hant | tr-TR | ko-KR | sk-SK | eu-ES | gl-ES | mk-MK | mt-MT | sr-SR | uk-UA | iw-IL
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+
+
+
+---

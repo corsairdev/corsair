@@ -1,0 +1,191 @@
+---
+title: "Adobe PDF Services API: Page Manipulation"
+sidebarTitle: "Page Manipulation"
+description: "Adobe PDF Services API reference for Page Manipulation: 2 `adobepdfservices.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe PDF Services API reference](/plugins/adobepdfservices/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`pageManipulation.getStatus`
+
+Read the page manipulation job status and result.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobepdfservices.api.pageManipulation.getStatus({ jobID: '00000000-0000-4000-8000-000000000034' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID of the request |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  status?: string | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null
+} | {
+  status?: string | null,
+  error?: {
+    status?: number | null,
+    code?: string | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`pageManipulation.submit`
+
+Rotate and delete pages of a PDF File. Submitting consumes Adobe Document Transactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobepdfservices.api.pageManipulation.submit({
+	job: {
+		assetID: 'urn:aaid:AS:UE1:00000000-0000-4000-8000-000000000021',
+		pageActions: [{
+			rotate: {
+				angle: 270,
+				pageRanges: [{ start: 1, end: 2 }],
+			},
+		}, {
+			delete: {
+				pageRanges: [{ start: 1, end: 2 }],
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  assetID: string,
+  pageActions: (
+    {
+      delete: {
+        pageRanges: {
+          start: number,
+          end: number
+        }[]
+      }
+    } | {
+      rotate: {
+        angle: 90 | 180 | 270,
+        pageRanges: {
+          start: number,
+          end: number
+        }[]
+      }
+    }
+  )[],
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+} | {
+  input: {
+    uri: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  output?: {
+    uri?: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  params: {
+    pageActions: (
+      {
+        delete: {
+          pageRanges: {
+            start: number,
+            end: number
+          }[]
+        }
+      } | {
+        rotate: {
+          angle: 90 | 180 | 270,
+          pageRanges: {
+            start: number,
+            end: number
+          }[]
+        }
+      }
+    )[]
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+
+
+
+---

@@ -1,0 +1,169 @@
+---
+title: "Adobe PDF Services API: Split Pdf"
+sidebarTitle: "Split Pdf"
+description: "Adobe PDF Services API reference for Split Pdf: 2 `adobepdfservices.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe PDF Services API reference](/plugins/adobepdfservices/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`splitPdf.getStatus`
+
+Read the split pdf job status and result.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobepdfservices.api.splitPdf.getStatus({ jobID: '00000000-0000-4000-8000-000000000034' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID of the request |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  status?: string | null
+} | {
+  status?: string | null,
+  assetList?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null,
+    downloadUri?: string | null
+  }[] | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null
+} | {
+  status?: string | null,
+  error?: {
+    status?: number | null,
+    code?: string | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`splitPdf.submit`
+
+Split a PDF File into multiple PDF Files. Submitting consumes Adobe Document Transactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobepdfservices.api.splitPdf.submit({
+	job: {
+		assetID: 'urn:aaid:AS:UE1:00000000-0000-4000-8000-000000000021',
+		splitoption: {
+			pageRanges: [{ start: 1, end: 10 }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  assetID: string,
+  splitoption: {
+    fileCount: number
+  } | {
+    pageCount: number
+  } | {
+    pageRanges: {
+      start: number,
+      end: number
+    }[]
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+} | {
+  input: {
+    uri: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  output?: {
+    uri?: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  params: {
+    splitoption: {
+      fileCount: number
+    } | {
+      pageCount: number
+    } | {
+      pageRanges: {
+        start: number,
+        end: number
+      }[]
+    }
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+
+
+
+---

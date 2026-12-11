@@ -1,0 +1,194 @@
+---
+title: "Adobe PDF Services API: Pdf Properties"
+sidebarTitle: "Pdf Properties"
+description: "Adobe PDF Services API reference for Pdf Properties: 2 `adobepdfservices.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe PDF Services API reference](/plugins/adobepdfservices/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`pdfProperties.getStatus`
+
+Read the PDF properties job status and result.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobepdfservices.api.pdfProperties.getStatus({ jobID: '00000000-0000-4000-8000-000000000034' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID of the request |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  status?: string | null
+} | {
+  status?: string | null,
+  metadata?: {
+    document?: {
+      is_XFA?: boolean | null,
+      has_acroform?: boolean | null,
+      file_size?: string | null,
+      has_embedded_files?: boolean | null,
+      incremental_save_count?: number | null,
+      is_certified?: boolean | null,
+      is_signed?: boolean | null,
+      is_encrypted?: boolean | null,
+      is_linearized?: boolean | null,
+      is_portfolio?: boolean | null,
+      is_tagged?: boolean | null,
+      is_FTPDF?: boolean | null,
+      page_count?: number | null,
+      pdf_version?: string | null,
+      pdfa_compliance_level?: string | null,
+      pdfe_compliance_level?: string | null,
+      pdfua_compliance_level?: string | null,
+      pdfvt_compliance_level?: string | null,
+      pdfx_compliance_level?: string | null,
+      fonts?: {
+        font_type?: string | null,
+        family_name?: string | null,
+        name?: string | null
+      }[] | null,
+      XMP?: string | null,
+      info_dict?: {
+        CreationDate?: string | null,
+        Creator?: string | null,
+        ModDate?: string | null,
+        Producer?: string | null,
+        Author?: string | null,
+        Title?: string | null
+      } | null
+    } | null,
+    security_info?: {
+      encryption?: {
+        algorithm?: string | null,
+        bit_length?: number | null,
+        encrypt_attachments_only?: boolean | null,
+        encrypt_metadata?: boolean | null,
+        has_owner_password?: boolean | null,
+        has_user_password?: boolean | null
+      } | null,
+      permissions?: {
+        assistive_technology?: boolean | null,
+        form_filling?: boolean | null,
+        copying?: boolean | null,
+        page_extraction?: boolean | null,
+        document_assembly?: boolean | null,
+        commenting?: boolean | null,
+        printing?: string | null,
+        editing?: boolean | null
+      } | null
+    } | null,
+    pages?: {
+      page_number?: number | null,
+      is_scanned?: boolean | null,
+      has_structure?: boolean | null,
+      height?: number | null,
+      width?: number | null,
+      content?: {
+        is_empty?: boolean | null,
+        has_images?: boolean | null,
+        number_of_images?: number | null,
+        only_images?: boolean | null,
+        has_text?: boolean | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    status?: number | null,
+    code?: string | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`pdfProperties.submit`
+
+Extract basic information about a PDF document. Submitting consumes Adobe Document Transactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobepdfservices.api.pdfProperties.submit({
+	job: { assetID: 'urn:aaid:AS:UE1:00000000-0000-4000-8000-000000000021', pageLevel: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  assetID: string,
+  pageLevel?: boolean,
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+} | {
+  input: {
+    uri: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  params?: {
+    pageLevel?: boolean
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+
+
+
+---

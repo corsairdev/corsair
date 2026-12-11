@@ -20,6 +20,7 @@ export const BaseProviders = [
 	'accrediblecertificates',
 	'accuweather',
 	'activecampaign',
+	'adobepdfservices',
 	'adobesign',
 	'activetrail',
 	'acuityscheduling',
@@ -1253,6 +1254,7 @@ export const ProviderDisplayNames = {
 	accrediblecertificates: 'Accredible Certificates',
 	accuweather: 'AccuWeather',
 	activecampaign: 'ActiveCampaign',
+	adobepdfservices: 'Adobe PDF Services',
 	adobesign: 'Adobe Acrobat Sign',
 	activetrail: 'Active Trail',
 	acuityscheduling: 'Acuity Scheduling',
@@ -2493,6 +2495,7 @@ export type AllProviders =
 	| 'accrediblecertificates'
 	| 'accuweather'
 	| 'activecampaign'
+	| 'adobepdfservices'
 	| 'adobesign'
 	| 'activetrail'
 	| 'acuityscheduling'
