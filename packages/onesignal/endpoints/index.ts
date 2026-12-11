@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
 import type { OnesignalContext } from '..';
 import {
+	aliasPathValue,
 	defined,
 	onesignalRequest,
 	pathId,
@@ -127,7 +128,7 @@ const deleteAlias: Endpoint<
 	const parsed = DeleteAliasInput.parse(raw);
 	const body = await onesignalRequest<unknown>({
 		method: 'DELETE',
-		path: `/apps/${pathId(parsed.app_id, 'app_id')}/users/by/${pathId(parsed.alias_label, 'alias_label')}/${pathId(parsed.alias_id, 'alias_id')}/identity/${pathId(parsed.alias_label_to_delete, 'alias_label_to_delete')}`,
+		path: `/apps/${pathId(parsed.app_id, 'app_id')}/users/by/${pathId(parsed.alias_label, 'alias_label')}/${aliasPathValue(parsed.alias_id, 'alias_id')}/identity/${pathId(parsed.alias_label_to_delete, 'alias_label_to_delete')}`,
 		key: ctx.key,
 	});
 	return SuccessOutput.parse(projectSuccess(body));
@@ -140,7 +141,7 @@ const getIdentity: Endpoint<
 	const parsed = IdentityInput.parse(raw);
 	const body = await onesignalRequest<unknown>({
 		method: 'GET',
-		path: `/apps/${pathId(parsed.app_id, 'app_id')}/users/by/${pathId(parsed.alias_label, 'alias_label')}/${pathId(parsed.alias_id, 'alias_id')}/identity`,
+		path: `/apps/${pathId(parsed.app_id, 'app_id')}/users/by/${pathId(parsed.alias_label, 'alias_label')}/${aliasPathValue(parsed.alias_id, 'alias_id')}/identity`,
 		key: ctx.key,
 	});
 	return IdentityOutput.parse(projectIdentity(body));
@@ -235,7 +236,13 @@ const updateSubscription: Endpoint<
 		method: 'PATCH',
 		path: `/apps/${pathId(parsed.app_id, 'app_id')}/subscriptions/${pathId(parsed.subscription_id, 'subscription_id')}`,
 		key: ctx.key,
-		body: defined({ enabled: parsed.enabled }),
+		body: {
+			subscription: defined({
+				type: parsed.type,
+				token: parsed.token,
+				enabled: parsed.enabled,
+			}),
+		},
 	});
 	return SubscriptionOutput.parse(projectSubscription(body));
 };

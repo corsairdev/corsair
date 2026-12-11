@@ -10,7 +10,15 @@ export const WhisperInput = z.object({
 	mode: z.string().min(1).optional(),
 	output_mode: z.string().min(1).optional(),
 	tag: z.string().min(1).optional(),
-	webhook_name: z.string().min(1).optional(),
+	webhook_name: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('Registered webhook to call when extraction finishes'),
+	add_line_nos: z
+		.boolean()
+		.optional()
+		.describe('Save line metadata so highlights.get works for this document'),
 });
 export const WhisperOutput = z.object({
 	whisper_hash: z.string().optional(),
@@ -38,7 +46,9 @@ export const HighlightOutput = z.object({
 		z.object({
 			line: z.string(),
 			page: z.number().optional(),
+			base_y: z.number().optional().describe('Bottom y of the line box'),
 			height: z.number().optional(),
+			page_height: z.number().optional(),
 		}),
 	),
 });

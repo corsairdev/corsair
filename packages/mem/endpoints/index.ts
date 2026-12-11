@@ -17,6 +17,7 @@ import {
 	CollectionListInput,
 	CollectionListOutput,
 	CollectionRef,
+	CollectionSearchInput,
 	CreateCollectionInput,
 	CreateNoteInput,
 	NoteIdInput,
@@ -95,19 +96,14 @@ const listCollections: Endpoint<
 };
 
 const searchCollections: Endpoint<
-	typeof SearchInput,
+	typeof CollectionSearchInput,
 	typeof CollectionListOutput
 > = async (ctx, raw) => {
-	const parsed = SearchInput.parse(raw);
+	const parsed = CollectionSearchInput.parse(raw);
 	const body = await memRequest<unknown>({
 		method: 'POST',
 		path: '/v2/collections/search',
 		key: ctx.key,
-		query: {
-			limit: parsed.limit,
-			offset: parsed.offset,
-			snapshot_id: parsed.snapshot_id,
-		},
 		body: { query: parsed.query },
 	});
 	return CollectionListOutput.parse(projectCollections(body));

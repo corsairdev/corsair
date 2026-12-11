@@ -1,9 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
+import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
 /**
@@ -11,15 +7,6 @@ import { ApiError, request } from 'corsair/http';
  * Cloud and local servers share the query routes. The origin comes from plugin options
  * because each Cloud gateway has its own host.
  */
-const TRANSPORT_RETRY_CONFIG: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
-	isRateLimitError: (status) => status === 429,
-};
-
 export type HelixFlags = {
 	warm?: boolean;
 	require_writer?: boolean;
@@ -72,9 +59,8 @@ export async function helixRequest<T>(args: {
 						mediaType: 'application/json',
 					};
 	try {
-		return await request<T>(config, options, {
-			rateLimitConfig: TRANSPORT_RETRY_CONFIG,
-		});
+		// Core's default policy retries a 429 three times, honouring Retry-After.
+		return await request<T>(config, options);
 	} catch (error) {
 		if (error instanceof ApiError) throw withoutSecrets(error);
 		throw error;

@@ -1,24 +1,12 @@
 import { AuthMissingError } from 'corsair/core';
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
+import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
 /** Plausible Cloud. https://plausible.io/docs */
 export const PLAUSIBLE_BASE = 'https://plausible.io';
 
-const TRANSPORT_RETRY_CONFIG: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
-	isRateLimitError: (status) => status === 429,
-};
-
-const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,128}$/;
+/** Plausible site domains may hold Unicode letters (e.g. `münich.example`). */
+const ID = /^[\p{L}\p{N}][\p{L}\p{N}._-]{0,252}$/u;
 
 export function pathId(value: string, label: string): string {
 	if (!ID.test(value)) throw new Error(`plausible: invalid ${label}`);
@@ -33,6 +21,8 @@ export async function plausibleRequest<T>(args: {
 	body?: Record<string, unknown>;
 	auth?: 'bearer' | 'basic' | 'none';
 	headers?: Record<string, string>;
+	/** Resolve with this response header's value instead of the body. */
+	responseHeader?: string;
 }): Promise<T> {
 	if (!args.key.trim()) throw new AuthMissingError('plausible', 'api_key');
 	const query = definedQuery(args.query);
@@ -67,9 +57,13 @@ export async function plausibleRequest<T>(args: {
 						mediaType: 'application/json',
 					};
 	try {
-		return await request<T>(config, options, {
-			rateLimitConfig: TRANSPORT_RETRY_CONFIG,
-		});
+		// Core's default policy retries a 429 three times, honouring Retry-After.
+		return await request<T>(
+			config,
+			args.responseHeader
+				? { ...options, responseHeader: args.responseHeader }
+				: options,
+		);
 	} catch (error) {
 		if (error instanceof ApiError) throw withoutSecrets(error);
 		throw error;
@@ -176,8 +170,9 @@ export function projectHealth(): { ok: true } {
 	return { ok: true };
 }
 
-export function projectAccepted(): { accepted: true } {
-	return { accepted: true };
+/** Plausible answers 202 either way; `x-plausible-dropped: 1` means bot filtering dropped it. */
+export function projectAccepted(dropped: unknown): { accepted: boolean } {
+	return { accepted: String(dropped ?? '').trim() !== '1' };
 }
 
 export function projectRealtime(body: unknown): { visitors: number } {
@@ -192,18 +187,37 @@ export function projectBreakdown(body: unknown): {
 	return { results: rows(body, 'results').map(scalarRow) };
 }
 
+type Revenue = {
+	value?: number;
+	currency?: string;
+	short?: string;
+	long?: string;
+};
+type MetricValue = number | Revenue | null;
+
+/** Keeps each metric in its requested position; revenue metrics are objects or null. */
+function metricValue(value: unknown): MetricValue {
+	if (typeof value === 'number') return value;
+	const row = record(value);
+	if (!row) return null;
+	return defined({
+		value: typeof row.value === 'number' ? row.value : undefined,
+		currency: str(row.currency),
+		short: str(row.short),
+		long: str(row.long),
+	}) as Revenue;
+}
+
 export function projectQuery(body: unknown): {
 	results: {
-		metrics?: number[];
+		metrics?: MetricValue[];
 		dimensions?: string[];
 	}[];
 } {
 	const results = rows(body, 'results').map((item) => {
 		const row = record(item) ?? {};
 		const metrics = Array.isArray(row.metrics)
-			? row.metrics.filter(
-					(value): value is number => typeof value === 'number',
-				)
+			? row.metrics.map(metricValue)
 			: undefined;
 		const dimensions = Array.isArray(row.dimensions)
 			? row.dimensions.filter(
@@ -226,8 +240,16 @@ export function projectSites(body: unknown): {
 			timezone: str(row?.timezone),
 		});
 	});
+	return withCursor(body, { sites });
+}
+
+/** Adds `meta.after`, the cursor for the next page, when Plausible returns one. */
+function withCursor<T extends object>(
+	body: unknown,
+	out: T,
+): T & { after?: string } {
 	const after = str(record(record(body)?.meta)?.after);
-	return after ? { sites, after } : { sites };
+	return after ? { ...out, after } : out;
 }
 
 export function projectSite(body: unknown): {
@@ -250,6 +272,7 @@ export function projectSite(body: unknown): {
 
 export function projectTeams(body: unknown): {
 	teams: { id?: string; name?: string; api_available?: boolean }[];
+	after?: string;
 } {
 	const teams = rows(body, 'teams').map((item) => {
 		const row = record(item);
@@ -260,7 +283,7 @@ export function projectTeams(body: unknown): {
 			api_available: typeof api === 'boolean' ? api : undefined,
 		});
 	});
-	return { teams };
+	return withCursor(body, { teams });
 }
 
 export function projectGoals(body: unknown): {
@@ -271,6 +294,7 @@ export function projectGoals(body: unknown): {
 		event_name?: string;
 		page_path?: string;
 	}[];
+	after?: string;
 } {
 	const goals = rows(body, 'goals').map((item) => {
 		const row = record(item);
@@ -282,7 +306,7 @@ export function projectGoals(body: unknown): {
 			page_path: str(row?.page_path),
 		});
 	});
-	return { goals };
+	return withCursor(body, { goals });
 }
 
 export function projectProps(body: unknown): { properties: string[] } {
@@ -296,6 +320,7 @@ export function projectProps(body: unknown): { properties: string[] } {
 
 export function projectGuests(body: unknown): {
 	guests: { email?: string; role?: string; status?: string }[];
+	after?: string;
 } {
 	const guests = rows(body, 'guests').map((item) => {
 		const row = record(item);
@@ -305,7 +330,7 @@ export function projectGuests(body: unknown): {
 			status: str(row?.status),
 		});
 	});
-	return { guests };
+	return withCursor(body, { guests });
 }
 
 export function projectCapabilities(body: unknown): {

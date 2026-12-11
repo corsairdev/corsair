@@ -137,7 +137,9 @@ export function helixdb<const T extends HelixdbPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: HelixdbKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key;
+			// The inline key belongs to the default tenant; a named tenant uses its own stored key.
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key?.trim())
+				return options.key;
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
 			throw new AuthMissingError('helixdb', 'api_key');

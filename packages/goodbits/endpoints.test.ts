@@ -145,6 +145,25 @@ describe('goodbits endpoints', () => {
 		expect(api.body).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain('test-token');
 	});
+
+	it('drops the subscriber email from api errors', async () => {
+		const url = 'https://app.goodbits.io/api/v1/subscribers/jane%40example.org';
+		mockRequest.mockRejectedValue(
+			new ApiError(
+				{ method: 'DELETE', url },
+				{ url, ok: false, status: 404, statusText: 'Not Found', body: {} },
+				'missing',
+			),
+		);
+		const error = (await calls()
+			.subscribers.delete(ctx(), { email: 'jane@example.org' })
+			.catch((caught: unknown) => caught)) as ApiError;
+		expect(error.status).toBe(404);
+		expect(error.request.url).toBe(
+			'https://app.goodbits.io/api/v1/subscribers/{email}',
+		);
+		expect(JSON.stringify(error)).not.toContain('jane');
+	});
 });
 
 describe('goodbits risk levels', () => {

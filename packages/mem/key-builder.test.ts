@@ -10,6 +10,19 @@ function builder(options: Parameters<typeof mem>[0] = {}): Builder {
 }
 
 describe('mem key builder', () => {
+	it('does not give the inline key to a named tenant', async () => {
+		await expect(
+			builder({ key: 'opt-key' })(
+				{
+					authType: 'api_key',
+					tenantId: 'customer',
+					keys: { get_api_key: async () => 'tenant-key' },
+				},
+				'endpoint',
+			),
+		).resolves.toBe('tenant-key');
+	});
+
 	it('uses the key option first', async () => {
 		await expect(
 			builder({ key: 'opt-key' })(

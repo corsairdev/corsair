@@ -7,6 +7,20 @@ function builder(plugin: ReturnType<typeof goodbits>) {
 }
 
 describe('goodbits key builder', () => {
+	it('does not give the inline key to a named tenant', async () => {
+		const plugin = goodbits({ key: 'explicit-key' });
+		await expect(
+			builder(plugin)(
+				{
+					authType: 'api_key',
+					tenantId: 'customer',
+					keys: { get_api_key: async () => 'tenant-key' },
+				} as never,
+				'endpoint',
+			),
+		).resolves.toBe('tenant-key');
+	});
+
 	it('returns an explicit key', async () => {
 		const plugin = goodbits({ key: 'explicit-token' });
 		await expect(

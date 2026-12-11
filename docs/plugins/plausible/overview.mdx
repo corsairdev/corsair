@@ -8,7 +8,7 @@ Use **Plausible** through Corsair: one client, typed API calls.
 
 Create a Stats API key in Plausible settings and pass it as `key`. Stats and site reads send it as `Authorization: Bearer`.
 
-`plugins.capabilities` sends the same value as a Plugins API token, using HTTP Basic with an empty username. `events.record` does not send the key. Pass the visitor `user_agent`, and `forwarded_for` when the call is made from your server.
+`plugins.capabilities` sends `key` as a Plugins API token, using HTTP Basic with an empty username. A Plugins API token is a separate credential, created per site under Integrations; it is not the Stats API key. Since the plugin takes a single `key`, a Stats API key makes this call report `authorized: false`; use a plugin instance configured with a Plugins API token to check one. `events.record` does not send the key, and returns `accepted: false` when Plausible reports the event dropped (`x-plausible-dropped: 1`). Pass the visitor `user_agent`, and `forwarded_for` when the call is made from your server.
 
 Site reads return the domain and timezone. The tracker script configuration is not returned. Nothing is stored locally.
 

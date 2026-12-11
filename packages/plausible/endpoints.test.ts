@@ -107,6 +107,50 @@ const calls: {
 		expect: { results: [{ metrics: [10], dimensions: ['Google'] }] },
 	},
 	{
+		name: 'keeps revenue metrics in their positions',
+		run: () =>
+			api.stats.query(ctx as never, {
+				site_id: 'example.com',
+				metrics: ['total_revenue', 'visitors', 'average_revenue'],
+				date_range: '7d',
+			}),
+		method: 'POST',
+		url: '/api/v2/query',
+		headers: bearer,
+		response: {
+			results: [
+				{
+					metrics: [
+						null,
+						10,
+						{
+							short: '$1.2K',
+							long: '$1,234.56',
+							value: 1234.56,
+							currency: 'USD',
+						},
+					],
+				},
+			],
+		},
+		expect: {
+			results: [
+				{
+					metrics: [
+						null,
+						10,
+						{
+							short: '$1.2K',
+							long: '$1,234.56',
+							value: 1234.56,
+							currency: 'USD',
+						},
+					],
+				},
+			],
+		},
+	},
+	{
 		name: 'reads plugin capabilities',
 		run: () => api.plugins.capabilities(ctx as never, {}),
 		method: 'GET',
@@ -208,9 +252,11 @@ const calls: {
 		headers: bearer,
 		response: {
 			teams: [{ id: 'team-1', name: 'Personal', api_available: true }],
+			meta: { after: 'cursor-2', limit: 1 },
 		},
 		expect: {
 			teams: [{ id: 'team-1', name: 'Personal', api_available: true }],
+			after: 'cursor-2',
 		},
 	},
 	{
@@ -237,6 +283,24 @@ const calls: {
 		expect: { accepted: true },
 		hidden: 'test-key',
 	},
+	{
+		name: 'reports an event Plausible dropped',
+		run: () =>
+			api.events.record(ctx as never, {
+				domain: 'example.com',
+				name: 'pageview',
+				url: 'https://example.com/',
+				user_agent: 'Mozilla/5.0 test',
+			}),
+		method: 'POST',
+		url: '/api/event',
+		headers: {
+			Accept: 'application/json',
+			'User-Agent': 'Mozilla/5.0 test',
+		},
+		response: '1',
+		expect: { accepted: false },
+	},
 ];
 
 describe('plausible endpoints', () => {
@@ -261,6 +325,44 @@ describe('plausible endpoints', () => {
 			expect(JSON.stringify(sent?.[0]?.HEADERS)).not.toContain(call.hidden);
 			expect(JSON.stringify(sent?.[1]?.body ?? {})).not.toContain(call.hidden);
 		}
+	});
+
+	it('pages goals with a cursor', async () => {
+		mockRequest.mockResolvedValue({
+			goals: [{ id: '1', goal_type: 'event', display_name: 'Signup' }],
+			meta: { after: 'g-2' },
+		});
+		await expect(
+			api.goals.list(ctx as never, {
+				site_id: 'example.com',
+				limit: 1,
+				after: 'g-1',
+			}),
+		).resolves.toMatchObject({ after: 'g-2' });
+		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
+			query: { site_id: 'example.com', limit: 1, after: 'g-1' },
+		});
+	});
+
+	it('asks for the dropped-event header when recording', async () => {
+		mockRequest.mockResolvedValue({});
+		await api.events.record(ctx as never, {
+			domain: 'example.com',
+			name: 'pageview',
+			url: 'https://example.com/',
+			user_agent: 'Mozilla/5.0 test',
+		});
+		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
+			responseHeader: 'x-plausible-dropped',
+		});
+	});
+
+	it('reads a site with a Unicode domain', async () => {
+		mockRequest.mockResolvedValue({ domain: 'münich.example' });
+		await api.sites.get(ctx as never, { site_id: 'münich.example' });
+		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
+			url: `/api/v1/sites/${encodeURIComponent('münich.example')}`,
+		});
 	});
 
 	it('rejects a site id that contains a slash', async () => {

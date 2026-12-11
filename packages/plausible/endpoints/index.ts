@@ -25,6 +25,7 @@ import {
 	CapabilitiesOutput,
 	EmptyInput,
 	EventInput,
+	GoalListInput,
 	GoalListOutput,
 	GuestListInput,
 	GuestListOutput,
@@ -201,16 +202,21 @@ const listProps: Endpoint<typeof SiteInput, typeof PropListOutput> = async (
 	return PropListOutput.parse(projectProps(body));
 };
 
-const listGoals: Endpoint<typeof SiteInput, typeof GoalListOutput> = async (
+const listGoals: Endpoint<typeof GoalListInput, typeof GoalListOutput> = async (
 	ctx,
 	raw,
 ) => {
-	const parsed = SiteInput.parse(raw);
+	const parsed = GoalListInput.parse(raw);
 	const body = await plausibleRequest<unknown>({
 		method: 'GET',
 		path: '/api/v1/sites/goals',
 		key: ctx.key,
-		query: { site_id: parsed.site_id },
+		query: {
+			site_id: parsed.site_id,
+			limit: parsed.limit,
+			after: parsed.after,
+			before: parsed.before,
+		},
 	});
 	return GoalListOutput.parse(projectGoals(body));
 };
@@ -259,9 +265,10 @@ const recordEvent: Endpoint<typeof EventInput, typeof AcceptedOutput> = async (
 	const parsed = EventInput.parse(raw);
 	const headers: Record<string, string> = { 'User-Agent': parsed.user_agent };
 	if (parsed.forwarded_for) headers['X-Forwarded-For'] = parsed.forwarded_for;
-	await plausibleRequest({
+	const dropped = await plausibleRequest<unknown>({
 		method: 'POST',
 		path: '/api/event',
+		responseHeader: 'x-plausible-dropped',
 		key: ctx.key,
 		auth: 'none',
 		headers,
@@ -275,7 +282,7 @@ const recordEvent: Endpoint<typeof EventInput, typeof AcceptedOutput> = async (
 			interactive: parsed.interactive,
 		}),
 	});
-	return AcceptedOutput.parse(projectAccepted());
+	return AcceptedOutput.parse(projectAccepted(dropped));
 };
 
 export const plausibleEndpointsNested = {

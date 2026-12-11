@@ -9,6 +9,10 @@ import { ApiError, request } from 'corsair/http';
 /** Mem public API. https://docs.mem.ai */
 export const MEM_BASE = 'https://api.mem.ai';
 
+/**
+ * No transport retries on purpose: Mem also answers an exhausted monthly quota
+ * with 429 and a Retry-After set to the quota reset, which core would wait out.
+ */
 const TRANSPORT_RETRY_CONFIG: RateLimitConfig = {
 	enabled: true,
 	maxRetries: 0,

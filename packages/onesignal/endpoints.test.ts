@@ -51,14 +51,16 @@ const calls: {
 					id: 'n1',
 					successful: 2,
 					failed: 0,
-					queued_at: 't',
+					queued_at: 1557946098,
 					contents: { en: 'secret' },
 				},
 			],
 		},
 		expect: {
 			total_count: 1,
-			notifications: [{ id: 'n1', successful: 2, failed: 0, queued_at: 't' }],
+			notifications: [
+				{ id: 'n1', successful: 2, failed: 0, queued_at: 1557946098 },
+			],
 		},
 	},
 	{
@@ -191,11 +193,19 @@ const calls: {
 			api.subscriptions.update(ctx as never, {
 				app_id: app,
 				subscription_id: 'sub-1',
+				type: 'Email',
+				token: 'jane@example.org',
 				enabled: false,
 			}),
 		method: 'PATCH',
 		url: `/apps/${app}/subscriptions/sub-1`,
-		body: { enabled: false },
+		body: {
+			subscription: {
+				type: 'Email',
+				token: 'jane@example.org',
+				enabled: false,
+			},
+		},
 		response: { id: 'sub-1' },
 		expect: { id: 'sub-1' },
 	},
@@ -224,6 +234,9 @@ const calls: {
 				activity_id: 'order-1',
 				name: 'Order',
 				contents: { en: 'Out for delivery' },
+				headings: { en: 'Your order' },
+				event_attributes: { order: 'order-1' },
+				event_updates: { status: 'shipped' },
 			}),
 		method: 'POST',
 		url: `/apps/${app}/activities/activity/order_status`,
@@ -232,6 +245,9 @@ const calls: {
 			activity_id: 'order-1',
 			name: 'Order',
 			contents: { en: 'Out for delivery' },
+			headings: { en: 'Your order' },
+			event_attributes: { order: 'order-1' },
+			event_updates: { status: 'shipped' },
 		},
 		response: { id: 'act-1' },
 		expect: { id: 'act-1' },
@@ -267,6 +283,64 @@ describe('onesignal endpoints', () => {
 			api.apps.get(ctx as never, { app_id: 'app/../other' }),
 		).rejects.toThrow(/invalid app_id/);
 		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('accepts an email address as an alias id', async () => {
+		mockRequest.mockResolvedValue({ identity: { external_id: 'a+b@x.io' } });
+		await api.identity.get(ctx as never, {
+			app_id: app,
+			alias_label: 'external_id',
+			alias_id: 'a+b@x.io',
+		});
+		expect(mockRequest.mock.calls.at(-1)?.[1]).toMatchObject({
+			url: `/apps/${app}/users/by/external_id/a%2Bb%40x.io/identity`,
+		});
+		await expect(
+			api.identity.get(ctx as never, {
+				app_id: app,
+				alias_label: 'external_id',
+				alias_id: '..',
+			}),
+		).rejects.toThrow(/invalid alias_id/);
+	});
+
+	it('rejects a live activity without its required fields', async () => {
+		await expect(
+			api.activities.start(
+				ctx as never,
+				{
+					app_id: app,
+					activity_type: 'order_status',
+					activity_id: 'order-1',
+					name: 'Order',
+					contents: { en: 'Out for delivery' },
+				} as never,
+			),
+		).rejects.toThrow();
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('drops the alias id from a failed call', async () => {
+		const url = `https://api.onesignal.com/apps/${app}/users/by/external_id/jane%40example.org/identity`;
+		mockRequest.mockRejectedValue(
+			new ApiError(
+				{ method: 'GET', url },
+				{ url, ok: false, status: 404, statusText: 'Not Found', body: {} },
+				'missing',
+			),
+		);
+		const error = await api.identity
+			.get(ctx as never, {
+				app_id: app,
+				alias_label: 'external_id',
+				alias_id: 'jane@example.org',
+			})
+			.catch((e: unknown) => e);
+		expect(error).toMatchObject({ status: 404 });
+		expect(JSON.stringify(error)).not.toMatch(/jane/);
+		expect((error as ApiError).request.url).toBe(
+			`https://api.onesignal.com/apps/${app}/users/by/external_id/{alias_id}/identity`,
+		);
 	});
 
 	it('strips the provider body from a failed call', async () => {

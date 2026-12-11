@@ -19,7 +19,8 @@ const TRANSPORT_RETRY_CONFIG: RateLimitConfig = {
 	isRateLimitError: (status) => status === 429,
 };
 
-const HASH = /^[A-Za-z0-9_-]{8,200}$/;
+/** v2 hashes can hold a `|` (e.g. `37efd|e92b...`). */
+const HASH = /^[A-Za-z0-9_|-]{8,200}$/;
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$/;
 
 export function whisperHash(value: string): string {
@@ -74,6 +75,9 @@ export async function llmwhispererRequest<T>(args: {
 	mediaType?: string;
 }): Promise<T> {
 	if (!args.key.trim()) throw new AuthMissingError('llmwhisperer', 'api_key');
+	// A header-invalid key makes `new Headers` throw a TypeError that quotes it.
+	if (/[\r\n\0]/.test(args.key))
+		throw new Error('llmwhisperer: api key contains invalid characters');
 	const query = definedQuery(args.query);
 	const config: OpenAPIConfig = {
 		BASE: whisperBase(args.baseUrl),
@@ -233,18 +237,29 @@ export function projectText(body: unknown): { text: string } {
 }
 
 export function projectHighlights(body: unknown): {
-	lines: { line: string; page?: number; height?: number }[];
+	lines: {
+		line: string;
+		page?: number;
+		base_y?: number;
+		height?: number;
+		page_height?: number;
+	}[];
 } {
 	const lines = Object.entries(record(body) ?? {}).flatMap(([line, value]) => {
 		if (!/^\d+$/.test(line)) return [];
 		const row = record(value);
-		const page = num(row?.page);
-		const height = num(row?.height);
+		const box = {
+			page: num(row?.page),
+			base_y: num(row?.base_y),
+			height: num(row?.height),
+			page_height: num(row?.page_height),
+		};
 		return [
 			{
 				line,
-				...(page === undefined ? {} : { page }),
-				...(height === undefined ? {} : { height }),
+				...Object.fromEntries(
+					Object.entries(box).filter(([, v]) => v !== undefined),
+				),
 			},
 		];
 	});
