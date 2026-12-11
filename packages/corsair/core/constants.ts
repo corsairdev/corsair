@@ -1106,6 +1106,7 @@ export const BaseProviders = [
 	'tripadvisor',
 	'trustpilot',
 	'truvera',
+	'tsheets',
 	'tumblr',
 	'turbotpipes',
 	'turso',
@@ -2327,6 +2328,7 @@ export const ProviderDisplayNames = {
 	tripadvisor: 'Tripadvisor',
 	trustpilot: 'Trustpilot',
 	truvera: 'Truvera',
+	tsheets: 'QuickBooks Time',
 	tumblr: 'Tumblr',
 	turbotpipes: 'Turbot Pipes',
 	turso: 'Turso',
@@ -3555,6 +3557,7 @@ export type AllProviders =
 	| 'tripadvisor'
 	| 'trustpilot'
 	| 'truvera'
+	| 'tsheets'
 	| 'tumblr'
 	| 'turbotpipes'
 	| 'turso'

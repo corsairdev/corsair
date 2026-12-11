@@ -1,0 +1,181 @@
+---
+title: "QuickBooks Time API: Notifications"
+sidebarTitle: "Notifications"
+description: "QuickBooks Time API reference for Notifications: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notifications.create`
+
+Add one or more notifications. Inspect the per-item status before retrying a batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tsheets.api.notifications.create({
+	data: [{
+		user_id: 1242515,
+		method: 'push',
+		delivery_time: '2018-06-19T14:00:00+00:00',
+		precheck: 'off_the_clock',
+		message: 'Please clock in!',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: number,
+  message: string,
+  method?: string,
+  precheck?: string,
+  delivery_time?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`notifications.delete`
+
+Delete one or more notifications in your company. Inspect the per-item status before retrying a batch.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tsheets.api.notifications.delete({
+	ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | Comma separated list of notification ids you'd like to delete. Note that notifications are actually deleted, not archived. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    notifications?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: string | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`notifications.list`
+
+Retrieves a list of notifications associated with your company, with filters to narrow down the results. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.notifications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Comma separated list of one or more notification ids you'd like to filter on. Only notifications with an id set to one of these values will be returned. |
+| `delivery_before` | `string` | No | Only notifications with a delivery date/time before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `delivery_after` | `string` | No | Only notifications with a delivery date/time after this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `user_id` | `number` | No | Only notifications linked to this user ID will be returned. |
+| `msg_tracking_id` | `string` | No | Tracking ID string of a notification. Only the notification with this `msg_tracking_id` will be returned. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. Default is 1. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    notifications?: Record<string, {
+      id?: number | null,
+      msg_tracking_id?: string | null,
+      user_id?: number | null,
+      message?: string | null,
+      method?: string | null,
+      delivery_time?: string | null,
+      created?: string | null,
+      precheck?: string | null
+    }> | null,
+    more?: boolean | null
+  } | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
