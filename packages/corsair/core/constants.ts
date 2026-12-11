@@ -704,6 +704,7 @@ export const BaseProviders = [
 	'mux',
 	'mxtechnologies',
 	'mxtoolbox',
+	'myob',
 	'n8n',
 	'nango',
 	'nanonets',
@@ -1878,6 +1879,7 @@ export const ProviderDisplayNames = {
 	mux: 'Mux',
 	mxtechnologies: 'MX Technologies',
 	mxtoolbox: 'MXToolbox',
+	myob: 'MYOB',
 	n8n: 'n8n',
 	nango: 'Nango',
 	nanonets: 'Nanonets',
@@ -3059,6 +3061,7 @@ export type AllProviders =
 	| 'mux'
 	| 'mxtechnologies'
 	| 'mxtoolbox'
+	| 'myob'
 	| 'n8n'
 	| 'nango'
 	| 'nanonets'
