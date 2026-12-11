@@ -145,7 +145,7 @@ function cleanError(
 					!['input', 'value', 'values', 'received', 'ctx'].includes(field),
 			)
 			.map(([field, item]) => [
-				field,
+				diagnostic(field, key, echoes),
 				field === 'loc' && Array.isArray(item)
 					? item.map((part) =>
 							typeof part === 'number'
@@ -172,6 +172,7 @@ function describe(value: unknown): string | undefined {
 		return (
 			value.slice(0, 5).map(describe).filter(Boolean).join('; ') || undefined
 		);
+	if (!value || typeof value !== 'object') return undefined;
 	const fields = record(value);
 	const reason = describe(
 		fields.error_description ??

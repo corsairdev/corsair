@@ -77,7 +77,7 @@ describe('meistertask plugin', () => {
 					...context,
 					keys: {
 						...context.keys,
-						get_expires_at: async () => '2020-01-01T00:00:00Z',
+						get_expires_at: async () => '1577836800',
 					},
 				},
 				'endpoint',

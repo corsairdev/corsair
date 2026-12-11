@@ -87,75 +87,77 @@ describe('MeisterTask endpoint reference', () => {
 });
 
 describe('MeisterTask wire contracts', () => {
-	it('follows the next project page using the documented headers', async () => {
-		const projects = [
-			{
-				id: 123,
-				name: 'Getting Started with MeisterTask',
-				notes: 'This is just a demo project',
-				status: 1,
-				created_at: '2017-01-13T09:29:36.360375Z',
-				updated_at: '2017-01-16T10:10:21.460697Z',
-			},
-			{
-				id: 124,
-				name: 'Project X',
-				notes: null,
-				status: 1,
-				created_at: '2017-01-16T13:22:04.114709Z',
-				updated_at: '2017-01-16T15:40:16.676466Z',
-			},
-		];
-		const link =
-			'<https://www.meistertask.com/api/projects?page=2&items=1>; rel="next"';
-		const wire = jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(
-				mockResponse([projects[0]], 200, {
-					Link: link,
-					'Current-Page': '1',
-					'Page-Items': '1',
-				}),
-			)
-			.mockResolvedValueOnce(
-				mockResponse([projects[1]], 200, {
-					'Current-Page': '2',
-					'Page-Items': '1',
-				}),
+	it.each(['https://', ''])(
+		'follows the next project page for %j links',
+		async (scheme) => {
+			const projects = [
+				{
+					id: 123,
+					name: 'Getting Started with MeisterTask',
+					notes: 'This is just a demo project',
+					status: 1,
+					created_at: '2017-01-13T09:29:36.360375Z',
+					updated_at: '2017-01-16T10:10:21.460697Z',
+				},
+				{
+					id: 124,
+					name: 'Project X',
+					notes: null,
+					status: 1,
+					created_at: '2017-01-16T13:22:04.114709Z',
+					updated_at: '2017-01-16T15:40:16.676466Z',
+				},
+			];
+			const link = `<${scheme}www.meistertask.com/api/projects?page=2&items=1>; rel="next"`;
+			const wire = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					mockResponse([projects[0]], 200, {
+						Link: link,
+						'Current-Page': '1',
+						'Page-Items': '1',
+					}),
+				)
+				.mockResolvedValueOnce(
+					mockResponse([projects[1]], 200, {
+						'Current-Page': '2',
+						'Page-Items': '1',
+					}),
+				);
+			const api = connect();
+			const first = await api.projects.list({
+				items: 1,
+				page: 1,
+				status: 'active',
+			});
+			expect(first).toEqual({
+				items: [projects[0]],
+				nextPage: 2,
+				currentPage: 1,
+				pageItems: 1,
+				link,
+			});
+			if (!('nextPage' in first) || !first.nextPage)
+				throw new Error('Missing documented next page');
+			await expect(
+				api.projects.list({ items: 1, page: first.nextPage, status: 'active' }),
+			).resolves.toMatchObject({
+				items: [projects[1]],
+				nextPage: null,
+				currentPage: 2,
+			});
+			expect(String(wire.mock.calls[0]?.[0])).toBe(
+				'https://www.meistertask.com/api/projects?status=active&items=1&page=1',
 			);
-		const api = connect();
-		const first = await api.projects.list({
-			items: 1,
-			page: 1,
-			status: 'active',
-		});
-		expect(first).toEqual({
-			items: [projects[0]],
-			nextPage: 2,
-			currentPage: 1,
-			pageItems: 1,
-			link,
-		});
-		if (!('nextPage' in first) || !first.nextPage)
-			throw new Error('Missing documented next page');
-		await expect(
-			api.projects.list({ items: 1, page: first.nextPage, status: 'active' }),
-		).resolves.toMatchObject({
-			items: [projects[1]],
-			nextPage: null,
-			currentPage: 2,
-		});
-		expect(String(wire.mock.calls[0]?.[0])).toBe(
-			'https://www.meistertask.com/api/projects?status=active&items=1&page=1',
-		);
-		expect(String(wire.mock.calls[1]?.[0])).toBe(
-			'https://www.meistertask.com/api/projects?status=active&items=1&page=2',
-		);
-		expect(wire.mock.calls[0]?.[1]?.method).toBe('GET');
-		expect(
-			new Headers(wire.mock.calls[0]?.[1]?.headers).get('Authorization'),
-		).toBe(`Bearer ${mockKey}`);
-	});
+			expect(String(wire.mock.calls[1]?.[0])).toBe(
+				'https://www.meistertask.com/api/projects?status=active&items=1&page=2',
+			);
+			expect(wire.mock.calls[0]?.[1]?.method).toBe('GET');
+			expect(
+				new Headers(wire.mock.calls[0]?.[1]?.headers).get('Authorization'),
+			).toBe(`Bearer ${mockKey}`);
+		},
+	);
 
 	it('creates a task with its checklist in one JSON request', async () => {
 		const body = {
@@ -359,4 +361,62 @@ describe('MeisterTask wire contracts', () => {
 		expect(wire).toHaveBeenCalledTimes(1);
 		expect(Date.now() - start).toBeLessThan(process.env.CI ? 10_000 : 2_000);
 	});
+});
+
+it('keeps status and Retry-After when a vendor error has no message', async () => {
+	const readError = new Response(null, {
+		status: 429,
+		headers: { 'Retry-After': '2' },
+	});
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(readError);
+	await expect(connect().projects.list({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 2000,
+	});
+});
+
+it('removes personal data used as a diagnostic map key', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		mockResponse(
+			{
+				code: 'MISSING_PROJECT',
+				errors: { 'private@example.com': 'Project is missing' },
+			},
+			400,
+		),
+	);
+	const error = await connect()
+		.projects.list({})
+		.catch((caught: unknown) => caught);
+	expect(JSON.stringify(error)).not.toContain('private@example.com');
+});
+
+it('uses the configured PAT with an empty credential vault and the stored PAT after connection', async () => {
+	const { createIntegrationAndAccount, createTestDatabase } = await import(
+		'corsair/tests'
+	);
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'meistertask', 'default');
+		const corsair = createCorsair({
+			plugins: [meistertask({ key: 'mock-configured-pat' })],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const outgoing = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(mockResponse([]))
+			.mockResolvedValueOnce(mockResponse([]));
+		await corsair.meistertask.api.projects.list({});
+		await corsair.meistertask.keys.issue_new_dek();
+		await corsair.meistertask.keys.set_api_key('mock-stored-pat');
+		await corsair.meistertask.api.projects.list({});
+		expect(
+			outgoing.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual(['Bearer mock-configured-pat', 'Bearer mock-stored-pat']);
+	} finally {
+		testDb.cleanup();
+	}
 });

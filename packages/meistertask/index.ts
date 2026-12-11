@@ -143,18 +143,27 @@ export function meistertask<const T extends MeisterTaskPluginOptions>(
 					ctx.keys.get_expires_at(),
 				);
 				// MindMeister documents authorization_code and client_credentials only.
-				if (!token || (expiresAt && Date.parse(expiresAt) <= Date.now())) {
+				const expiresMs =
+					expiresAt && /^\d+$/.test(expiresAt)
+						? Number(expiresAt) * 1000
+						: expiresAt
+							? Date.parse(expiresAt)
+							: undefined;
+				if (
+					!token ||
+					(expiresMs !== undefined &&
+						Number.isFinite(expiresMs) &&
+						expiresMs <= Date.now())
+				) {
 					throw new AuthMissingError('meistertask', 'oauth_2');
 				}
 				return token;
 			}
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
+			if (storedKey) return storedKey;
 			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
 				return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('meistertask', 'api_key');
-			return storedKey;
+			throw new AuthMissingError('meistertask', 'api_key');
 		},
 	} satisfies InternalMeisterTaskPlugin;
 }

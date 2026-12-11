@@ -52,7 +52,10 @@ function pageInfo(headers: Headers, url: URL, key: string) {
 	let nextPage: number | null = null;
 	if (target) {
 		try {
-			const next = new URL(target, url);
+			const candidate = target.startsWith(`${url.host}/`)
+				? `https://${target}`
+				: target;
+			const next = new URL(candidate, url);
 			if (next.origin === url.origin && next.pathname === url.pathname) {
 				nextPage = positive(next.searchParams.get('page'));
 			}
@@ -114,7 +117,7 @@ export async function makeMeisterTaskRequest(
 		const { detail, message, statusText } = vendorError(
 			response.status,
 			response.statusText,
-			await responseBody(response),
+			await responseBody(response).catch(() => undefined),
 			key,
 			request.echoes,
 		);
