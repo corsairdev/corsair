@@ -993,6 +993,7 @@ export const BaseProviders = [
 	'sendfox',
 	'sendgrid',
 	'sendlane',
+	'sendspark',
 	'sensibo',
 	'sentry',
 	'seranking',
@@ -2253,6 +2254,7 @@ export const ProviderDisplayNames = {
 	sendfox: 'SendFox',
 	sendgrid: 'SendGrid',
 	sendlane: 'Sendlane',
+	sendspark: 'Sendspark',
 	sensibo: 'Sensibo',
 	sentry: 'Sentry',
 	seranking: 'SE Ranking',
@@ -3520,6 +3522,7 @@ export type AllProviders =
 	| 'sendfox'
 	| 'sendgrid'
 	| 'sendlane'
+	| 'sendspark'
 	| 'sensibo'
 	| 'sentry'
 	| 'seranking'
