@@ -250,6 +250,7 @@ export const BaseProviders = [
 	'constantcontact',
 	'contactout',
 	'contentfulgraphql',
+	'contentstack',
 	'contextdev',
 	'contextsevenmcp',
 	'conversiontools',
@@ -1424,6 +1425,7 @@ export const ProviderDisplayNames = {
 	constantcontact: 'Constant Contact',
 	contactout: 'ContactOut',
 	contentfulgraphql: 'Contentful GraphQL',
+	contentstack: 'Contentstack',
 	contextdev: 'Context.dev',
 	contextsevenmcp: 'Context7',
 	conversiontools: 'Conversion Tools',
@@ -2605,6 +2607,7 @@ export type AllProviders =
 	| 'constantcontact'
 	| 'contactout'
 	| 'contentfulgraphql'
+	| 'contentstack'
 	| 'contextdev'
 	| 'contextsevenmcp'
 	| 'conversiontools'

@@ -1,0 +1,112 @@
+displayName: Contentstack
+description: Manage CMS entries, assets, content types, locales, and publishing environments.
+category: marketing
+docsUrl: https://www.contentstack.com/docs/developers/apis/content-management-api
+recommendedAuth: api_key
+overviewNote: |
+  Use a stack API key and a Management Token with the required read or write permissions. Set region to the stack's login region. Use branch on requests that support it and leave it unset for the default branch.
+
+  For a named tenant, run setup with both credentials and the region:
+  `pnpm corsair setup --plugin=contentstack --tenant=acme api_key=<management-token> stack_key=<stack-api-key> region=aws-na`.
+  For a single stack, pass `key`, `stackKey`, and `region` to the factory.
+  With self-hosted webhook delivery, point each stack to your application's `processWebhook` receiver. For signed webhooks using organization HMAC signing, store its secret as contentstack_hmac_secret on the relevant stack account. For certificate-signed deliveries, Corsair reads the Contentstack public key for the account's region.
+examples:
+  read:
+    path: entries.list
+    title: List Article entries
+    args: {"content_type_uid": "article", "locale": "en-us", "include_publish_details": true, "limit": 25}
+  write:
+    path: entries.create
+    title: Create an entry with a reference field
+    args: {"content_type_uid": "article", "locale": "en-us", "entry": {"title": "Entry title", "reference_field_uid": [{"uid": "blt111000d1e110b001", "_content_type_uid": "referred_content_type_uid"}]}}
+exampleWebhook:
+  path: entry.updated
+apiExamples:
+  entries.list:
+    args: {"content_type_uid": "article", "locale": "en-us", "include_publish_details": true, "limit": 25}
+  entries.get:
+    args: {"content_type_uid": "article", "entry_uid": "blt8c734851da83deb2", "locale": "en-us"}
+  entries.create:
+    args: {"content_type_uid": "article", "locale": "en-us", "entry": {"title": "Entry title", "url": "Entry URL", "reference_field_uid": [{"uid": "blt111000d1e110b001", "_content_type_uid": "referred_content_type_uid"}]}}
+  entries.update:
+    args: {"content_type_uid": "article", "entry_uid": "blt8c734851da83deb2", "entry": {"taxonomies": [{"taxonomy_uid": "color", "term_uid": "blue"}, {"taxonomy_uid": "color", "term_uid": "yellow"}]}}
+  entries.delete:
+    args: {"content_type_uid": "article", "entry_uid": "blt8c734851da83deb2"}
+  entries.listVersions:
+    args: {"content_type_uid": "article", "entry_uid": "blt8c734851da83deb2", "locale": "en-us", "include_count": true}
+  entries.listReferences:
+    args: {"content_type_uid": "article", "entry_uid": "blt8c734851da83deb2", "locale": "en-us", "include_count": true}
+  entries.listLocales:
+    args: {"content_type_uid": "article", "entry_uid": "blt8c734851da83deb2"}
+  entries.publish:
+    args: {"content_type_uid": "article", "entry_uid": "blt8c734851da83deb2", "entry": {"environments": ["development"], "locales": ["en-us"]}, "locale": "en-us", "version": 1}
+  entries.unpublish:
+    args: {"content_type_uid": "article", "entry_uid": "blt8c734851da83deb2", "entry": {"environments": ["development"], "locales": ["en-us"]}, "locale": "en-us", "version": 1}
+  assets.list:
+    args: {"include_count": true, "include_folders": true, "limit": 25}
+  assets.get:
+    args: {"asset_uid": "blt8c734851da83deb2", "include_path": true}
+  assets.upload:
+    args: {"asset": {"file": {"base64": "aW1hZ2U=", "filename": "image.png"}, "title": "image.png"}}
+  assets.replace:
+    args: {"asset_uid": "blt8c734851da83deb2", "asset": {"file": {"base64": "aW1hZ2U=", "filename": "image.png"}, "title": "image.png"}}
+  assets.update:
+    args: {"asset_uid": "blt8c734851da83deb2", "asset": {"title": "Title", "description": "Description"}}
+  assets.delete:
+    args: {"asset_uid": "blt8c734851da83deb2"}
+  assets.listVersions:
+    args: {"asset_uid": "blt8c734851da83deb2"}
+  assets.listReferences:
+    args: {"asset_uid": "blt8c734851da83deb2"}
+  assets.publish:
+    args: {"asset_uid": "blt8c734851da83deb2", "asset": {"environments": ["development"], "locales": ["en-us"]}, "version": 1}
+  assets.unpublish:
+    args: {"asset_uid": "blt8c734851da83deb2", "asset": {"environments": ["development"], "locales": ["en-us"]}, "version": 1}
+  folders.get:
+    args: {"folder_uid": "blt8c734851da83deb2", "include_path": true}
+  folders.create:
+    args: {"asset": {"name": "Demo"}}
+  folders.update:
+    args: {"folder_uid": "blt8c734851da83deb2", "asset": {"name": "Demo"}}
+  folders.delete:
+    args: {"folder_uid": "blt8c734851da83deb2"}
+  contentTypes.list:
+    args: {"include_count": true, "limit": 25}
+  contentTypes.get:
+    args: {"content_type_uid": "sample_content"}
+  contentTypes.create:
+    args: {"content_type": {"uid": "sample_content", "title": "Sample Content", "schema": [{"display_name": "Title", "uid": "title", "data_type": "text", "mandatory": true}]}}
+  contentTypes.update:
+    args: {"content_type_uid": "sample_content", "content_type": {"uid": "sample_content", "title": "Sample Content", "schema": [{"display_name": "Title", "uid": "title", "data_type": "text", "mandatory": true}]}}
+  contentTypes.delete:
+    args: {"content_type_uid": "sample_content"}
+  globalFields.list:
+    args: {"include_count": true, "limit": 25}
+  globalFields.get:
+    args: {"global_field_uid": "nested_global_field"}
+  globalFields.create:
+    args: {"global_field": {"uid": "nested_global_field", "title": "Nested Global Field", "schema": [{"display_name": "Title", "uid": "title", "data_type": "text"}]}}
+  globalFields.update:
+    args: {"global_field_uid": "nested_global_field", "global_field": {"uid": "nested_global_field", "title": "Nested Global Field", "schema": [{"display_name": "Title", "uid": "title", "data_type": "text"}]}}
+  globalFields.delete:
+    args: {"global_field_uid": "nested_global_field"}
+  locales.list:
+    args: {"include_count": true, "limit": 25}
+  locales.get:
+    args: {"code": "ar-bh"}
+  locales.create:
+    args: {"locale": {"name": "Arabic - Bahrain", "code": "ar-bh", "fallback_locale": "en-us"}}
+  locales.update:
+    args: {"code": "ar-bh", "locale": {"name": "Arabic - Bahrain", "fallback_locale": "en-us"}}
+  locales.delete:
+    args: {"code": "ar-bh"}
+  environments.list:
+    args: {"include_count": true, "limit": 25}
+  environments.get:
+    args: {"environment_name": "development"}
+  environments.create:
+    args: {"environment": {"name": "development"}}
+  environments.update:
+    args: {"environment_name": "development", "environment": {"name": "development"}}
+  environments.delete:
+    args: {"environment_name": "development"}
