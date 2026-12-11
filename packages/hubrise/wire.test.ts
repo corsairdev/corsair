@@ -159,13 +159,23 @@ it('keeps guest order IDs nullable and accepts the documented waiting statuses',
 		).toEqual(body);
 	}
 });
-it('reports invalid custom fields without including record keys', async () => {
-	const input = {
+it('reports invalid record values without exposing customer-supplied keys', async () => {
+	const privateRecord = { 'contact@example.test': undefined };
+	const customer = {
 		customer_list_id: 'list1',
-		body: { custom_fields: { 'contact@example.test': undefined } },
+		body: { custom_fields: privateRecord },
 	};
-	await expect(api().customers.create(input as never)).rejects.toThrow(
+	await expect(api().customers.create(customer as never)).rejects.toThrow(
 		/^Invalid HubRise input\. body\.custom_fields: /,
+	);
+	const order = {
+		body: {
+			status: 'new',
+			payments: [{ name: 'test', amount: '1.00 EUR', info: privateRecord }],
+		},
+	};
+	await expect(api().orders.create(order as never)).rejects.toThrow(
+		/^Invalid HubRise input\. body\.payments\.0\.info: /,
 	);
 	expect(fetch).not.toHaveBeenCalled();
 });

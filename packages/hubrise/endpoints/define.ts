@@ -16,11 +16,10 @@ const empty = z.strictObject({ ok: z.literal(true), status: z.number() });
 const fallback = empty.extend({ body: z.unknown() });
 
 function validationPath(path: PropertyKey[]) {
-	const customFields = path.indexOf('custom_fields');
-	return (
-		(customFields < 0 ? path : path.slice(0, customFields + 1)).join('.') ||
-		'input'
+	const record = path.findIndex(
+		(field) => field === 'custom_fields' || field === 'info',
 	);
+	return (record < 0 ? path : path.slice(0, record + 1)).join('.') || 'input';
 }
 
 export function define<S extends z.ZodRawShape, O extends z.ZodType>(

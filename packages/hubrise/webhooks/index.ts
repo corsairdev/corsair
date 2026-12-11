@@ -65,18 +65,34 @@ function belongsToConnection(
 	);
 }
 
-function projectDelivery(delivery: unknown, projected: object) {
+function projectDelivery(delivery: unknown, sanitized: object) {
 	if (
 		delivery === null ||
 		typeof delivery !== 'object' ||
 		!Object.isExtensible(delivery)
 	)
-		return;
+		return false;
 	const prototype = Object.getPrototypeOf(delivery);
-	if (prototype !== Object.prototype && prototype !== null) return;
-	for (const key of Object.keys(delivery))
-		Reflect.deleteProperty(delivery, key);
-	Object.assign(delivery, projected);
+	if (prototype !== Object.prototype && prototype !== null) return false;
+	const projected = Object.getOwnPropertyDescriptors(sanitized);
+	const existing = Object.getOwnPropertyDescriptors(delivery);
+	const locked = Object.entries(existing).filter(
+		([, descriptor]) => !descriptor.configurable,
+	);
+	if (
+		locked.some(
+			([field, descriptor]) =>
+				!('value' in descriptor) ||
+				!Object.hasOwn(projected, field) ||
+				!Object.is(descriptor.value, projected[field]?.value),
+		)
+	)
+		return false;
+	for (const [field] of locked) delete projected[field];
+	for (const [field, descriptor] of Object.entries(existing))
+		if (descriptor.configurable) Reflect.deleteProperty(delivery, field);
+	Object.defineProperties(delivery, projected);
+	return true;
 }
 
 export function event<const R extends string, const T extends string>(
@@ -132,7 +148,12 @@ export function event<const R extends string, const T extends string>(
 				cleanHubRiseOutput(parsed.data, [secret], true),
 			);
 			// Core returns the dispatcher payload in addition to the handler result.
-			projectDelivery(request.payload, projected);
+			if (!projectDelivery(request.payload, projected))
+				return {
+					success: false,
+					statusCode: 400,
+					error: 'HubRise callback requires a mutable JSON payload.',
+				};
 			return { success: true, data: projected };
 		},
 	};
