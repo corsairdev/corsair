@@ -28,8 +28,24 @@ export function maskSavvycalOutput(
 	if (Array.isArray(value))
 		return value.map((item) => maskSavvycalOutput(item, key, depth + 1));
 	if (!value || typeof value !== 'object') return value;
+	const conferencing =
+		'conferencing' in value &&
+		value.conferencing &&
+		typeof value.conferencing === 'object'
+			? value.conferencing
+			: undefined;
+	const privateLocation =
+		conferencing && 'join_url' in conferencing
+			? conferencing.join_url
+			: undefined;
 	return Object.fromEntries(
 		Object.entries(value).flatMap(([name, item]) => {
+			if (
+				name === 'location' &&
+				typeof privateLocation === 'string' &&
+				item === privateLocation
+			)
+				return [];
 			const field = name
 				.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
 				.replaceAll('-', '_');

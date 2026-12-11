@@ -61,11 +61,11 @@ it('preserves an opaque cursor and the requested list size', async () => {
 	expect(url.searchParams.get('limit')).toBe('25');
 });
 
-it('escapes an IANA time zone in its path segment', async () => {
+it('keeps the slash in an IANA time-zone path', async () => {
 	const response = reply({ name: 'America/New_York' });
 	await api.timeZones.get({ time_zone: 'America/New_York' });
 	expect(String(response.mock.calls[0]?.[0])).toBe(
-		`${host}/v1/time_zones/America%2FNew_York`,
+		`${host}/v1/time_zones/America/New_York`,
 	);
 });
 
@@ -142,11 +142,64 @@ it.each(
 	expect(url.origin + url.pathname).toBe(
 		host +
 			operation.path.replace(/\{(\w+)\}/g, (_, name: string) =>
-				encodeURIComponent(String(args[name])),
+				id === 'timeZones.get'
+					? String(args[name]).split('/').map(encodeURIComponent).join('/')
+					: encodeURIComponent(String(args[name])),
 			),
 	);
 	expect(request?.method).toBe(operation.method);
 	expect(new Headers(request?.headers).get('authorization')).toBe(
 		`Bearer ${token}`,
 	);
+});
+
+it('uses a configured credential with an empty vault and the stored credential after connection', async () => {
+	const { createCorsair } = await import('corsair/core');
+	const { createIntegrationAndAccount, createTestDatabase } = await import(
+		'corsair/tests'
+	);
+	const { savvycal } = await import('./index');
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'savvycal', 'default');
+		const corsair = createCorsair({
+			plugins: [savvycal({ key: 'mock-options-credential' })],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const response = () =>
+			new Response(JSON.stringify({ id: 'mock-user' }), {
+				headers: { 'content-type': 'application/json' },
+			});
+		const outgoing = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response());
+		await corsair.savvycal.api.users.me({});
+		const keys = corsair.savvycal.keys;
+		await keys.issue_new_dek();
+
+		await keys.set_api_key('mock-stored-credential');
+		await corsair.savvycal.api.users.me({});
+		const expected = (kind: 'options' | 'stored') =>
+			'Bearer mock-' + kind + '-credential';
+		expect(
+			outgoing.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual([expected('options'), expected('stored')]);
+	} finally {
+		testDb.cleanup();
+	}
+});
+
+it('removes a private meeting link from both conferencing and the event location', async () => {
+	const url = 'https://video.example.com/private-appointment';
+	reply({
+		entries: [
+			{ id: 'mock-event', location: url, conferencing: { join_url: url } },
+		],
+	});
+	const result = await api.events.list({});
+	expect(JSON.stringify(result)).not.toContain(url);
 });

@@ -92,9 +92,13 @@ export async function makeSavvycalRequest(
 ): Promise<SavvycalResponse> {
 	if (!ctx.key) throw new AuthMissingError('savvycal', 'api_key');
 	const base = SAVVYCAL_API_BASE;
-	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
-		encodeSavvycalPathValue(options.pathParameters?.[name] ?? ''),
-	);
+	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) => {
+		const value = options.pathParameters?.[name] ?? '';
+		// SavvyCal's time-zone route mounts the IANA identifier as a path tail.
+		return options.path === '/v1/time_zones/{time_zone}'
+			? value.split('/').map(encodeSavvycalPathValue).join('/')
+			: encodeSavvycalPathValue(value);
+	});
 	const url = new URL(base + path);
 	for (const [name, value] of Object.entries(options.query ?? {})) {
 		if (value == null) continue;
