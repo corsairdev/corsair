@@ -652,7 +652,7 @@
           "spending_limits": {
             "description": "All spending limits to be set for the card. You can have at most 1 periodic (day/week/month/quarter/all-time) and 1 non-periodic (single transaction) limit at a time. If you try to specify 2 periodic limits at a time, it will result in an error. Use `null` as the value for a specific limit to erase that limit. Use `null` as the value for the `spending_limits` object to erase all limits.",
             "type": "object",
-            "$ref": "SpendingLimitsSchema",
+            "$ref": "SpendingLimitsUpdate",
             "nullable": true
           },
           "spending_period": {
@@ -666,7 +666,8 @@
             "description": "The list of merchant categories to be available for card spending. Use `null` to erase the value and reset to empty (all categories will be allowed).",
             "items": {
               "$ref": "BusinessMerchantCategory"
-            }
+            },
+            "nullable": true
           },
           "merchant_controls": {
             "description": "The merchant-level controls for card spending. They let you block or allow the card to only transact with specific merchants.",
@@ -1071,7 +1072,7 @@
           "spending_limits": {
             "description": "All spending limits set for the card. You can have at most 1 periodic (day/week/month/quarter/all-time) and 1 non-periodic (single transaction) limit at a time. If you try to specify 2 periodic limits at a time, it will result in an error. Use `null` as the value for a specific limit to erase that limit. Use `null` as the value for the `spending_limits` object to erase all limits. :::note Updating a spending limit does not reset the spending counter. For more information, see the guides: [Manage cards - Update a card](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#update-a-card). :::",
             "type": "object",
-            "$ref": "SpendingLimitsSchema",
+            "$ref": "SpendingLimitsUpdate",
             "nullable": true
           },
           "spending_period": {
@@ -5256,6 +5257,15 @@
         "$ref": "CardReference"
       }
     },
+    "CardReplacementReferences": {
+      "description": "References for the card. Up to 5 name-value pairs assigned to the card for tracking. :::info Each time the card is used, the references are recorded in the [transaction details](https://developer.revolut.com/docs/api/business#get-transaction#response) (`card.references`), helping track transactions made with this card. ::: The names must be unique. The references can be [amended](https://developer.revolut.com/docs/api/business#update-card-references) up to 10 times. References are only supported for cards owned by the business (i.e. [company](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) or [auto-issued cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards)). They are **not** supported for [team member cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) (i.e. with `holder_id` present). :::note The references recorded on a transaction are those assigned to the card at the time the transaction took place. If the references are amended, they will only be applied to future transactions. Existing transaction are not affected. :::",
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 5,
+      "items": {
+        "$ref": "CardReference"
+      }
+    },
     "CardResponse": {
       "type": "object",
       "properties": {
@@ -7088,6 +7098,46 @@
         }
       }
     },
+    "SpendingLimitsUpdate": {
+      "type": "object",
+      "properties": {
+        "single": {
+          "description": "The limit for a single transaction.",
+          "$ref": "SpendingLimitSingleTransaction",
+          "nullable": true
+        },
+        "day": {
+          "description": "The daily limit for transactions.",
+          "$ref": "SpendingLimitPeriodic",
+          "nullable": true
+        },
+        "week": {
+          "description": "The weekly limit for transactions.",
+          "$ref": "SpendingLimitPeriodic",
+          "nullable": true
+        },
+        "month": {
+          "description": "The monthly limit for transactions.",
+          "$ref": "SpendingLimitPeriodic",
+          "nullable": true
+        },
+        "quarter": {
+          "description": "The quarterly limit for transactions.",
+          "$ref": "SpendingLimitPeriodic",
+          "nullable": true
+        },
+        "year": {
+          "description": "The yearly limit for transactions.",
+          "$ref": "SpendingLimitPeriodic",
+          "nullable": true
+        },
+        "all_time": {
+          "description": "The all-time limit for transactions.",
+          "$ref": "SpendingLimitPeriodic",
+          "nullable": true
+        }
+      }
+    },
     "SpendingLimitsWithUsage": {
       "description": "All spending limits set for the card, including spending limit utilisation for periodic limits.",
       "type": "object",
@@ -7139,6 +7189,37 @@
           "type": "string",
           "enum": ["lock", "terminate"],
           "description": "The action to take after the end date of the spending period."
+        }
+      },
+      "anyOf": [
+        {
+          "required": ["start_date"]
+        },
+        {
+          "required": ["end_date", "end_date_action"]
+        }
+      ]
+    },
+    "SpendingPeriodUpdate": {
+      "type": "object",
+      "properties": {
+        "start_date": {
+          "type": "string",
+          "format": "date",
+          "description": "The start date (inclusive) of the spending period, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format (`YYYY-MM-DD`). Uses the [timezone set by the business](https://business.revolut.com/settings/appearance), or defaults to `Europe/London`.",
+          "nullable": true
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date",
+          "description": "The end date (inclusive) of the spending period, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format (`YYYY-MM-DD`). Uses the [timezone set by the business](https://business.revolut.com/settings/appearance), or defaults to `Europe/London`.",
+          "nullable": true
+        },
+        "end_date_action": {
+          "type": "string",
+          "enum": ["lock", "terminate"],
+          "description": "The action to take after the end date of the spending period.",
+          "nullable": true
         }
       },
       "anyOf": [
@@ -8006,11 +8087,11 @@
             },
             "recipient_country": {
               "type": "string",
-              "pattern": "^[A-Z]{2}$"
+              "const": "RO"
             },
             "recipient_currency": {
               "type": "string",
-              "pattern": "^[A-Z]{3}$"
+              "const": "RON"
             },
             "company_name": {
               "type": "string"
@@ -8054,7 +8135,7 @@
             },
             "recipient_currency": {
               "type": "string",
-              "pattern": "^[A-Z]{3}$"
+              "const": "EUR"
             },
             "company_name": {
               "type": "string"
@@ -8090,13 +8171,7 @@
       "properties": {
         "result_code": {
           "type": "string",
-          "enum": [
-            "matched",
-            "close_match",
-            "not_matched",
-            "cannot_be_checked",
-            "temporarily_unavailable"
-          ]
+          "description": "Provider result code. Known codes include matched, close_match, not_matched, cannot_be_checked, temporarily_unavailable."
         },
         "reason": {
           "type": "object",
@@ -8249,44 +8324,6 @@
       "items": {
         "$ref": "Webhook-v2-basic"
       }
-    },
-    "CardReplacementReferences": {
-      "description": "References for the card. Up to 5 name-value pairs assigned to the card for tracking. :::info Each time the card is used, the references are recorded in the [transaction details](https://developer.revolut.com/docs/api/business#get-transaction#response) (`card.references`), helping track transactions made with this card. ::: The names must be unique. The references can be [amended](https://developer.revolut.com/docs/api/business#update-card-references) up to 10 times. References are only supported for cards owned by the business (i.e. [company](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) or [auto-issued cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards)). They are **not** supported for [team member cards](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) (i.e. with `holder_id` present). :::note The references recorded on a transaction are those assigned to the card at the time the transaction took place. If the references are amended, they will only be applied to future transactions. Existing transaction are not affected. :::",
-      "type": "array",
-      "minItems": 0,
-      "maxItems": 5,
-      "items": {
-        "$ref": "CardReference"
-      }
-    },
-    "SpendingPeriodUpdate": {
-      "type": "object",
-      "properties": {
-        "start_date": {
-          "type": "string",
-          "format": "date",
-          "description": "The start date (inclusive) of the spending period, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format (`YYYY-MM-DD`). Uses the [timezone set by the business](https://business.revolut.com/settings/appearance), or defaults to `Europe/London`.",
-          "nullable": true
-        },
-        "end_date": {
-          "type": "string",
-          "format": "date",
-          "description": "The end date (inclusive) of the spending period, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format (`YYYY-MM-DD`). Uses the [timezone set by the business](https://business.revolut.com/settings/appearance), or defaults to `Europe/London`."
-        },
-        "end_date_action": {
-          "type": "string",
-          "enum": ["lock", "terminate"],
-          "description": "The action to take after the end date of the spending period."
-        }
-      },
-      "anyOf": [
-        {
-          "required": ["start_date"]
-        },
-        {
-          "required": ["end_date", "end_date_action"]
-        }
-      ]
     }
   }
 }

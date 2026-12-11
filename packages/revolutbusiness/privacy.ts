@@ -76,7 +76,8 @@ export function protectRevolutBusinessOutput(
 						!/(?:token|secret|privatekey)$/.test(key)) &&
 					!(operation.startsWith('webhooks.') && key === 'url') &&
 					!(
-						operation === 'webhooks.event' &&
+						(operation === 'webhooks.event' ||
+							operation === 'webhooks.listFailedEvents') &&
 						['reference', 'description'].includes(key)
 					)
 				);

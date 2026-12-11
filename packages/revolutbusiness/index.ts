@@ -150,13 +150,12 @@ export function revolutbusiness<const T extends RevolutBusinessPluginOptions>(
 				if (!route || !stored) return '';
 				return JSON.stringify({ route, secrets: JSON.parse(stored) });
 			}
-			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
-				return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('revolutbusiness', 'api_key');
-			return storedKey;
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
+			const key =
+				storedKey ||
+				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+			if (!key) throw new AuthMissingError('revolutbusiness', 'api_key');
+			return key;
 		},
 	} satisfies InternalRevolutBusinessPlugin;
 }

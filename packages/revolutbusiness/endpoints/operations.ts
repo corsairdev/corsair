@@ -181,7 +181,7 @@ export function createRevolutBusinessOperation<
 				response !== null &&
 				'result_code' in response &&
 				typeof response.result_code === 'string' &&
-				response.result_code.length > 0);
+				response.result_code.trim().length > 0);
 		if (!parsed.success || response === undefined || !hasAccountNameResult) {
 			if (id !== 'accountNames.validate' && operation.method !== 'GET') {
 				return {

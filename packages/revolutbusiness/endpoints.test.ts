@@ -11,6 +11,7 @@ import {
 } from './endpoints/manifest';
 import { queryValue } from './endpoints/operations';
 import type { RevolutBusinessContext } from './index';
+import { protectRevolutBusinessOutput } from './privacy';
 
 // Every call goes through the real client and core transport; only fetch is fake.
 
@@ -282,5 +283,36 @@ describe('errors', () => {
 		expect(
 			revolutbusinessErrorMessage(502, 'Bad Gateway', '<html></html>'),
 		).toBe('RevolutBusiness 502: Bad Gateway');
+	});
+});
+
+it('sends explicit card PATCH resets', async () => {
+	reply(200, {});
+	await endpointFor('cardInvitations.update')(ctx(), {
+		card_invitation_id: '4016b891-bb50-4bd2-8a1b-adb74f4aacdd',
+		categories: null,
+		spending_limits: { day: null },
+		spending_period: { end_date: null, end_date_action: null },
+	});
+	expect(JSON.parse(String(calls.at(-1)?.body))).toEqual({
+		categories: null,
+		spending_limits: { day: null },
+		spending_period: { end_date: null, end_date_action: null },
+	});
+});
+
+it('redacts free text from retrieved failed webhook deliveries', () => {
+	const event = {
+		payload: {
+			data: {
+				reference: 'Private customer',
+				legs: [{ description: 'Private description', amount: 12 }],
+			},
+		},
+	};
+	expect(
+		protectRevolutBusinessOutput(event, 'webhooks.listFailedEvents'),
+	).toEqual({
+		payload: { data: { legs: [{ amount: 12 }] } },
 	});
 });

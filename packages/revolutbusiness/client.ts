@@ -24,7 +24,7 @@ const NO_DEK_ERROR_PATTERN = /no dek found/i;
  * and propagates.
  */
 export async function tryGetStoredKey(
-	getter: () => Promise<string | null | undefined>,
+	getter: () => Promise<string | null | undefined> | undefined,
 ): Promise<string | undefined> {
 	try {
 		const value = await getter();
@@ -88,21 +88,18 @@ async function accountOptions(ctx: RevolutBusinessCallContext) {
 		Promise.resolve(ctx.keys?.get_environment?.()),
 	);
 	const environment =
-		isDefault && ctx.options.sandbox !== undefined
-			? ctx.options.sandbox
-				? 'sandbox'
-				: 'production'
-			: (storedEnvironment ?? 'production');
+		storedEnvironment ||
+		(isDefault && ctx.options.sandbox ? 'sandbox' : 'production');
 	if (environment !== 'sandbox' && environment !== 'production') {
 		throw new Error(
 			'Revolut Business environment must be sandbox or production',
 		);
 	}
+	const storedSigner = await tryGetStoredKey(() =>
+		Promise.resolve(ctx.keys?.get_signing_private_key?.()),
+	);
 	const signingPrivateKey =
-		(isDefault ? ctx.options.signingPrivateKey : undefined) ??
-		(await tryGetStoredKey(() =>
-			Promise.resolve(ctx.keys?.get_signing_private_key?.()),
-		));
+		storedSigner || (isDefault ? ctx.options.signingPrivateKey : undefined);
 	return {
 		base:
 			environment === 'sandbox' ? SANDBOX_API_BASE : REVOLUTBUSINESS_API_BASE,
