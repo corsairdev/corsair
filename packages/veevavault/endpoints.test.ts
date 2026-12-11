@@ -23,15 +23,13 @@ afterEach(() => jest.restoreAllMocks());
 it.each(veevavaultOperations)(
 	'sends the documented method and payload for $id',
 	async (operation) => {
-		const mock = jest
-			.spyOn(globalThis, 'fetch')
-			.mockImplementation(async () =>
-				operation.response === 'file'
-					? new Response(download, {
-							headers: { 'Content-Type': 'application/octet-stream' },
-						})
-					: Response.json({ responseStatus: 'SUCCESS', data: [] }),
-			);
+		const mock = jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+			operation.response === 'file'
+				? new Response(download, {
+						headers: { 'Content-Type': 'application/octet-stream' },
+					})
+				: Response.json({ responseStatus: 'SUCCESS', data: [] }),
+		);
 		const args = docs.apiExamples[operation.id]?.args;
 		expect(args).toBeDefined();
 		const ctx = {
