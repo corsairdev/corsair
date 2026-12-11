@@ -1002,6 +1002,7 @@ export const BaseProviders = [
 	'talenthr',
 	'tapfiliate',
 	'tally',
+	'taskade',
 	'tave',
 	'teamleader',
 	'telnyx',
@@ -2158,6 +2159,7 @@ export const ProviderDisplayNames = {
 	talenthr: 'TalentHR',
 	tapfiliate: 'Tapfiliate',
 	tally: 'Tally',
+	taskade: 'Taskade',
 	tave: 'Tave',
 	teamleader: 'Teamleader Focus',
 	telnyx: 'Telnyx',
@@ -3321,6 +3323,7 @@ export type AllProviders =
 	| 'talenthr'
 	| 'tapfiliate'
 	| 'tally'
+	| 'taskade'
 	| 'tave'
 	| 'teamleader'
 	| 'telnyx'
