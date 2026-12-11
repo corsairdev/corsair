@@ -415,6 +415,7 @@ export const BaseProviders = [
 	'formdesk',
 	'formsite',
 	'foursquare',
+	'frameio',
 	'fraudlabspro',
 	'freeagent',
 	'freshbooks',
@@ -1589,6 +1590,7 @@ export const ProviderDisplayNames = {
 	formdesk: 'Formdesk',
 	formsite: 'Formsite',
 	foursquare: 'Foursquare',
+	frameio: 'Frame.io',
 	fraudlabspro: 'FraudLabs Pro',
 	freeagent: 'FreeAgent',
 	freshbooks: 'FreshBooks',
@@ -2770,6 +2772,7 @@ export type AllProviders =
 	| 'formdesk'
 	| 'formsite'
 	| 'foursquare'
+	| 'frameio'
 	| 'fraudlabspro'
 	| 'freeagent'
 	| 'freshbooks'

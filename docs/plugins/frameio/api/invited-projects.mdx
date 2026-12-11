@@ -1,0 +1,87 @@
+---
+title: "Frame.io API: Invited Projects"
+sidebarTitle: "Invited Projects"
+description: "Frame.io API reference for Invited Projects: 1 `frameio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Frame.io API reference](/plugins/frameio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`invitedProjects.list`
+
+List projects that the current user has been invited to within the specified account, but does not have workspace-level access to. These are projects where the user has project-specific collaborator access without broader team/workspace permissions. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.invitedProjects.list({ account_id: '30917090-21c8-46db-9b3f-2cb36e4212ff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `include` | `owner` | No | Include query parameter for projects |
+| `sort` | `name_asc \| created_at_asc \| name_desc \| created_at_desc` | No | Sort projects by query params |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Projects |
+| `links` | `object \| null` | No | Links to paginated data |
+| `total_count` | `number \| null \| null` | No | Total count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adobe_id?: string | null | null,
+  created_at?: string | null,
+  id?: string | null,
+  image?: string | null | null,
+  name?: string | null,
+  restricted?: boolean | null,
+  root_folder_id?: string | null,
+  status?: string | null,
+  storage?: number | null,
+  updated_at?: string | null,
+  view_url?: string | null,
+  workspace_id?: string | null,
+  description?: string | null | null,
+  owner?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
