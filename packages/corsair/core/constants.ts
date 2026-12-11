@@ -650,6 +650,7 @@ export const BaseProviders = [
 	'mapbox',
 	'maritime',
 	'marketstack',
+	'meistertask',
 	'melo',
 	'mem',
 	'mem0',
@@ -1824,6 +1825,7 @@ export const ProviderDisplayNames = {
 	mapbox: 'Mapbox',
 	maritime: 'Maritime',
 	marketstack: 'Marketstack',
+	meistertask: 'MeisterTask',
 	melo: 'Melo',
 	mem: 'Mem',
 	mem0: 'Mem0',
@@ -3005,6 +3007,7 @@ export type AllProviders =
 	| 'mapbox'
 	| 'maritime'
 	| 'marketstack'
+	| 'meistertask'
 	| 'melo'
 	| 'mem'
 	| 'mem0'

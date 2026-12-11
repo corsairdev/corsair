@@ -1,0 +1,169 @@
+---
+title: "MeisterTask API: Comments"
+sidebarTitle: "Comments"
+description: "MeisterTask API reference for Comments: 4 `meistertask.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MeisterTask API reference](/plugins/meistertask/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Create a comment. Posting a comment can notify task subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meistertask.api.comments.create({ task_id: 123, text: 'This is a comment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | The ID of the parent task. |
+| `text` | `string` | Yes | Comment text - supports Markdown |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `task_id` | `number \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `text_html` | `string \| null` | No | — |
+| `person_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Delete a comment. Supply the record identifier to remove it from MeisterTask.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meistertask.api.comments.delete({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Get a comment. Supply the record identifier to retrieve its current details.
+
+**Risk:** `read`
+
+```ts
+await corsair.meistertask.api.comments.get({ id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `task_id` | `number \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `text_html` | `string \| null` | No | — |
+| `person_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`comments.list`
+
+Get all comments of a task. The response includes page metadata and the next page number when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.meistertask.api.comments.list({ task_id: 123, page: 1, items: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | The ID of the parent task. |
+| `items` | `number` | No | Controls how many items should be shown on each page. See [Pagination](doc:pagination) for more information. |
+| `page` | `number` | No | Controls which page to view. See [Pagination](doc:pagination) for more information. |
+| `sort` | `string` | No | Controls how to sort results. See [Sorting](doc:sorting) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageItems` | `number \| null` | No | — |
+| `nextPage` | `number \| null` | No | — |
+| `link` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  task_id?: number | null,
+  text?: string | null,
+  text_html?: string | null,
+  person_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
