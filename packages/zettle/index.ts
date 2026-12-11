@@ -158,15 +158,17 @@ export function zettle<const T extends ZettlePluginOptions>(
 				ctx.keys?.get_access_token(),
 			);
 			if (storedToken) return storedToken;
-			const [assertion, clientId] = await Promise.all([
+			const [assertion, storedClientId] = await Promise.all([
 				tryGetStoredKey(() => ctx.keys?.get_api_key()),
 				tryGetStoredKey(() => ctx.keys?.get_client_id()),
 			]);
+			const clientId =
+				storedClientId ?? (useOptions ? options.clientId : undefined);
 			if (assertion && clientId)
 				return getAccessToken(ctx.tenantId, clientId, assertion);
 			if (useOptions && options.accessToken) return options.accessToken;
-			if (useOptions && options.key && options.clientId)
-				return getAccessToken(ctx.tenantId, options.clientId, options.key);
+			if (useOptions && options.key && clientId)
+				return getAccessToken(ctx.tenantId, clientId, options.key);
 			throw new AuthMissingError('zettle', 'api_key');
 		},
 	} satisfies InternalZettlePlugin;

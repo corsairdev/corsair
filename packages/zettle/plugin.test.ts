@@ -105,7 +105,7 @@ it('falls back to option credentials with a database and prefers stored credenti
 	}
 });
 
-it('uses the complete option credential pair when no stored pair exists', async () => {
+it('uses the option client ID with a stored secret until the client ID is stored', async () => {
 	const db = createTestDatabase();
 	const credentials: string[] = [];
 	const fetchMock = jest
@@ -133,11 +133,13 @@ it('uses the complete option credential pair when no stored pair exists', async 
 		const { keys } = c.zettle;
 		await keys.issue_new_dek();
 		await c.zettle.api.account.get({});
-		await keys.set_client_id('mock-stored-app');
 		await keys.set_api_key('mock-stored-secret');
+		await c.zettle.api.account.get({});
+		await keys.set_client_id('mock-stored-app');
 		await c.zettle.api.account.get({});
 		expect(credentials).toEqual([
 			'mock-option-app:mock-option-secret',
+			'mock-option-app:mock-stored-secret',
 			'mock-stored-app:mock-stored-secret',
 		]);
 	} finally {

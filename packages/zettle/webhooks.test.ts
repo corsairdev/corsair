@@ -139,3 +139,44 @@ it('returns masked webhook data to an SDK handler', async () => {
 		},
 	});
 });
+
+it('uses the option organization with a stored webhook signing key', async () => {
+	const db = createTestDatabase();
+	const signingKey = 'mock-stored-webhook-key';
+	const after = jest.fn();
+	try {
+		await createIntegrationAndAccount(db.db, 'zettle');
+		const corsair = createCorsair({
+			plugins: [
+				zettle({
+					webhookOrganizationId: organizationA,
+					webhookHooks: { products: { updated: { after } } },
+				}),
+			],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		await corsair.zettle.keys.issue_new_dek();
+		await corsair.zettle.keys.set_webhook_signature(signingKey);
+		const delivery = event(organizationA);
+		await expect(
+			processWebhook(
+				corsair,
+				sign(delivery, signingKey),
+				JSON.stringify(delivery),
+			),
+		).resolves.toMatchObject({
+			action: 'products.updated',
+			response: { success: true },
+		});
+		expect(after).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({
+				data: expect.objectContaining({ organizationUuid: organizationA }),
+			}),
+			undefined,
+		);
+	} finally {
+		db.cleanup();
+	}
+});
