@@ -309,3 +309,54 @@ describe('errors', () => {
 		);
 	});
 });
+
+it('uses a configured credential with an empty vault and the stored credential after connection', async () => {
+	const { createCorsair } = await import('corsair/core');
+	const { createIntegrationAndAccount, createTestDatabase } = await import(
+		'corsair/tests'
+	);
+	const { guru } = await import('./index');
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'guru', 'default');
+		const corsair = createCorsair({
+			plugins: [
+				guru({
+					username: 'fixture@example.com',
+					key: 'mock-options-credential',
+				}),
+			],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const response = () =>
+			new Response(JSON.stringify([]), {
+				headers: { 'content-type': 'application/json' },
+			});
+		const outgoing = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response());
+		await corsair.guru.api.teams.list({});
+		const keys = corsair.guru.keys;
+		await keys.issue_new_dek();
+		await keys.set_username('stored@example.com');
+		await keys.set_api_key('mock-stored-credential');
+		await corsair.guru.api.teams.list({});
+		const expected = (kind: 'options' | 'stored') =>
+			'Basic ' +
+			Buffer.from(
+				(kind === 'options' ? 'fixture@example.com' : 'stored@example.com') +
+					':mock-' +
+					kind +
+					'-credential',
+			).toString('base64');
+		expect(
+			outgoing.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual([expected('options'), expected('stored')]);
+	} finally {
+		testDb.cleanup();
+	}
+});

@@ -61,20 +61,30 @@ export type GuruRequest = {
 export const GURU_API_BASE = 'https://api.getguru.com';
 
 async function resolveUsername(ctx: GuruContext): Promise<string> {
-	const stored = await tryGetStoredKey(
-		() => ctx.keys?.get_username() ?? Promise.resolve(null),
-	);
-	const username =
-		stored ??
-		((ctx.tenantId ?? 'default') === 'default'
+	const [storedKey, storedValue] = ctx.database
+		? await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
+				tryGetStoredKey(() => ctx.keys?.get_username?.()),
+			])
+		: [undefined, undefined];
+	if (storedKey && storedKey !== ctx.key) {
+		throw new Error('The Guru account credential changed during request setup');
+	}
+	const supplied =
+		(ctx.tenantId ?? 'default') === 'default'
 			? ctx.options.username
-			: undefined);
-	if (!username?.trim() || username.includes(':')) {
+			: undefined;
+	const value = storedKey
+		? storedValue
+		: !ctx.database
+			? ((await tryGetStoredKey(() => ctx.keys?.get_username?.())) ?? supplied)
+			: supplied;
+	if (!value?.trim() || value.includes(':')) {
 		throw new Error(
 			'Configure the Guru user email or collection ID for this account',
 		);
 	}
-	return username.trim();
+	return value.trim();
 }
 
 /**

@@ -124,13 +124,11 @@ export function guru<const T extends GuruPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: GuruKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
+			if (storedKey) return storedKey;
 			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
 				return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('guru', 'api_key');
-			return storedKey;
+			throw new AuthMissingError('guru', 'api_key');
 		},
 	} satisfies InternalGuruPlugin;
 }
