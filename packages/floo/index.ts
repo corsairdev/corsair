@@ -112,8 +112,7 @@ export type BaseFlooPlugin<T extends FlooPluginOptions> = CorsairPlugin<
 	'api_key'
 >;
 export type InternalFlooPlugin = BaseFlooPlugin<FlooPluginOptions>;
-export type ExternalFlooPlugin<T extends FlooPluginOptions> =
-	BaseFlooPlugin<T>;
+export type ExternalFlooPlugin<T extends FlooPluginOptions> = BaseFlooPlugin<T>;
 export function floo<const T extends FlooPluginOptions>(
 	incomingOptions: FlooPluginOptions & T = {} as FlooPluginOptions & T,
 ): ExternalFlooPlugin<T> {
@@ -148,5 +147,5 @@ export function floo<const T extends FlooPluginOptions>(
 		},
 	} satisfies InternalFlooPlugin;
 }
-export * from './endpoints/types';
 export { FLOO_MCP_URL } from './client';
+export * from './endpoints/types';

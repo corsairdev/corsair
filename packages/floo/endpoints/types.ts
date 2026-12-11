@@ -3,10 +3,7 @@ import { z } from 'zod';
 const id = z
 	.string()
 	.min(1)
-	.refine(
-		(s) => s !== '.' && s !== '..' && !/[\\/\"']/.test(s),
-		'Invalid id',
-	);
+	.refine((s) => s !== '.' && s !== '..' && !/[\\/\"']/.test(s), 'Invalid id');
 
 // Every Floo MCP tool returns content the plugin does not control the shape
 // of beyond the tool name, so outputs keep the parsed result as unknown and
