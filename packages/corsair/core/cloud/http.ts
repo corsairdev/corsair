@@ -97,7 +97,7 @@ export async function cloudRequest<T>(
 	// server that predates per-account modes reads only this one.
 	const mode = activeMode();
 	const scopes = currentModeScopes();
-	const perAccount = scopes.some(
+	const perScope = scopes.some(
 		(s) =>
 			typeof s !== 'string' &&
 			(s.accounts !== undefined || s.plugins !== undefined),
@@ -123,7 +123,7 @@ export async function cloudRequest<T>(
 				// The scope is process-local, so the mode travels for the server to
 				// judge an operation by it.
 				...(mode ? { 'x-corsair-mode': mode } : {}),
-				...(perAccount ? { 'x-corsair-mode-scopes': asciiJson(scopes) } : {}),
+				...(perScope ? { 'x-corsair-mode-scopes': asciiJson(scopes) } : {}),
 			},
 			body: body === undefined ? undefined : JSON.stringify(body),
 			signal: controller.signal,
