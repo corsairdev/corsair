@@ -1629,7 +1629,7 @@ export const fleetioEndpointMeta = {
 			"Mark a Motor Pool Reservation's Vehicle as returned. Only valid while the reservation's `status` is `checked_out`.",
 	},
 	'motorPoolReservations.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Updates an existing Motor Pool Reservation. The fields accepted depend on the reservation's current `status`: - `requested`: `motor_pool_id`, `vehicle_type_ids`, `reason_for_trip`, `pick_up_at`, `drop_off_at`, `custom_fields`. - `approved`: `reason_for_trip`, `vehicle_id`, `pick_up_at`, `drop_off_at`, `custom_fields`, `motor_pool_reservation_line_items_attributes`, `vehicle_assignment`. - `checked_out`, `returned`, or `completed`: the same fields as `approved`, except `vehicle_id` can no longer be changed. Fields outside the current status's set are silently ignored rather than raising an error. `denied` and `canceled` reservations cannot be updated at all.",
 	},
@@ -1819,7 +1819,7 @@ export const fleetioEndpointMeta = {
 			'Returns a paginated list of Repair Order Notification Policies for a Payment Profile belonging to your account. In the Fleetio UI, this top-level configuration may be labeled as a "subscription". In this API, the top-level resource is a Repair Order Notification Policy. This list response is intentionally lightweight. Use the show endpoint for full group and recipient details. Pass next_cursor as start_cursor to continue paging.',
 	},
 	'repairOrderNotificationPolicies.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Updates an existing Repair Order Notification Policy on your account. This endpoint updates the top-level policy configuration, even if the Fleetio UI refers to that configuration more broadly as a "subscription". Groups are updated by replacing the full `group_ids` set. Send the complete desired set of Group ids, or an empty array to remove all Groups. Subscription recipients are specified by `contact_id`. Contacts can only be added as recipients if they belong to the current account and have an associated User. Existing subscription settings can be updated by `id` alone without sending `contact_id` when the recipient is not changing.',
 	},

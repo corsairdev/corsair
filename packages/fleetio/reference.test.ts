@@ -255,16 +255,20 @@ it('uses configured credentials with an empty database and prefers saved credent
 		await account.keys.set_api_key('   ');
 		await account.keys.set_account_token('   ');
 		await account.api.vehicles.list({});
+		await account.keys.set_account_token(null);
+		await expect(account.keys.get_account_token()).resolves.toBeNull();
 		await account.keys.set_api_key('mock-stored-credential');
+		await account.api.vehicles.list({});
 		await account.keys.set_account_token('mock-stored-secondary-credential');
 		await account.api.vehicles.list({});
-		expect(fetch).toHaveBeenCalledTimes(4);
-		const [uninitialized, fallback, blank, saved] = fetch.mock.calls.map(
-			([, init]) => new Headers(init?.headers),
-		);
+		expect(fetch).toHaveBeenCalledTimes(5);
+		const [uninitialized, fallback, blank, savedKey, saved] =
+			fetch.mock.calls.map(([, init]) => new Headers(init?.headers));
 		expect(uninitialized?.get('Authorization')).toBe(`Token ${TOKEN}`);
 		expect(fallback?.get('Authorization')).toBe(`Token ${TOKEN}`);
 		expect(blank?.get('Authorization')).toBe(`Token ${TOKEN}`);
+		expect(savedKey?.get('Authorization')).toBe('Token mock-stored-credential');
+		expect(savedKey?.get('Account-Token')).toBe(ACCOUNT);
 		expect(saved?.get('Authorization')).toBe('Token mock-stored-credential');
 		expect(fallback?.get('Account-Token')).toBe(ACCOUNT);
 		expect(blank?.get('Account-Token')).toBe(ACCOUNT);

@@ -181,12 +181,12 @@ export function fleetio<const T extends FleetioPluginOptions>(
 			if (local?.trim()) {
 				const keys = ctx.authType === 'oauth_2' ? ctx.keys : undefined;
 				if (!keys) return JSON.stringify([scheme, local, account]);
-				const [stored, refreshToken] = await Promise.all([
+				const [stored, refreshToken, expiresAt] = await Promise.all([
 					storedKey(() => keys.get_access_token()),
 					storedKey(() => keys.get_refresh_token()),
+					storedKey(() => keys.get_expires_at()),
 				]);
 				const canRefresh =
-					stored &&
 					refreshToken &&
 					(ctx.hub ||
 						(await storedKey(
@@ -196,7 +196,13 @@ export function fleetio<const T extends FleetioPluginOptions>(
 								).client_secret,
 						)));
 				if (!canRefresh)
-					return JSON.stringify([scheme, stored || local, account]);
+					return JSON.stringify([
+						scheme,
+						stored && (!expiresAt || Number(expiresAt) > Date.now() / 1000)
+							? stored
+							: local,
+						account,
+					]);
 			}
 			if (!ctx.keys || ctx.authType !== 'oauth_2')
 				throw new AuthMissingError('fleetio', 'oauth_2');
@@ -213,7 +219,7 @@ export function fleetio<const T extends FleetioPluginOptions>(
 			if (refresh)
 				refreshContext._refreshAuth = async () =>
 					JSON.stringify([scheme, await refresh(), account]);
-			return JSON.stringify([scheme, token, account]);
+			return JSON.stringify([scheme, token.trim() || local || token, account]);
 		},
 	} satisfies InternalFleetioPlugin;
 }
