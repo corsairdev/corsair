@@ -5,6 +5,7 @@ import type {
 	FortnoxOperationDefinition,
 } from './manifest';
 import { fortnoxDefinitions, fortnoxOperations } from './manifest';
+import type { FortnoxOperationInputs } from './operation-types';
 
 // `unknown` is necessary because raw OpenAPI documents contain arbitrary provider schema keywords.
 type OpenApiDocument = Record<string, unknown>;
@@ -461,8 +462,37 @@ export function fortnoxOperationFor(id: string): FortnoxOperationDefinition {
 	return operation;
 }
 
+function validBundleAdjustment(input: unknown): boolean {
+	const { BundlePriceCalculation } =
+		input as FortnoxOperationInputs['articles.calculateBundlePrices'];
+	return BundlePriceCalculation.Rows.every(({ Quantity, Bundle }) => {
+		const rows = Bundle.SubRows;
+		const adjustment = rows.some(
+			({ BundleSubItem }) => BundleSubItem.PriceAdjustment,
+		);
+		if (
+			adjustment &&
+			(Quantity === undefined || rows.some((row) => row.Quantity === undefined))
+		)
+			return false;
+		return rows.every(
+			({ BundleSubItem }) =>
+				BundleSubItem.PriceAdjustment ||
+				(BundleSubItem.AmountInBundle !== undefined &&
+					BundleSubItem.SalesPriceInBundle !== undefined),
+		);
+	});
+}
+
 function buildInputSchema(operation: FortnoxOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'articles.calculateBundlePrices') {
+		return schema.refine(validBundleAdjustment, {
+			path: ['BundlePriceCalculation', 'Rows'],
+			message:
+				'Specify the amount and price of each subitem, and include all row quantities when using a price adjustment.',
+		});
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

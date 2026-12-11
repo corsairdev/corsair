@@ -405,11 +405,21 @@ function textOf(value: unknown): string | undefined {
 				const text =
 					textOf(entry.Message) ?? textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(
+								(part) => typeof part === 'string' || typeof part === 'number',
+							)
+							.filter((part) => part !== 'body')
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path
+									.filter(
+										(part) =>
+											typeof part === 'string' || typeof part === 'number',
+									)
+									.join('.')
 							: undefined;
 				const code = entry.ErrorCode;
 				const suffix =

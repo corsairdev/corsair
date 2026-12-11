@@ -2742,7 +2742,7 @@ export type FortnoxOperationInputs = {
 	'articles.update': {
 		/** identifies the article */
 		ArticleNumber: string | number;
-		Article?: FortnoxFortnoxArticleV2SinglePayloadItemInput;
+		Article?: Partial<FortnoxFortnoxArticleV2SinglePayloadItemInput>;
 	};
 	'companyInformation.get': Record<string, never>;
 	'costCenters.create': {

@@ -3,6 +3,7 @@ import { ApiError } from 'corsair/http';
 import { FORTNOX_API_BASE, fortnoxErrorMessage } from './client';
 import { fortnoxEndpointsNested } from './endpoints/catalog';
 import { fortnoxDefinitions, fortnoxOperations } from './endpoints/manifest';
+import { getFortnoxInputSchema } from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { FortnoxContext } from './index';
 
@@ -244,4 +245,41 @@ describe('errors', () => {
 			'Fortnox 502: Bad Gateway',
 		);
 	});
+});
+
+it('sends an article price patch without requiring the original description', async () => {
+	reply(200, { Article: { ArticleNumber: '001', SalesPrice: 12 } });
+	await endpointFor('articles.update')(ctx(), {
+		ArticleNumber: '001',
+		Article: { SalesPrice: 12 },
+	});
+	expect(JSON.parse(String(calls.at(-1)?.body))).toEqual({
+		Article: { SalesPrice: 12 },
+	});
+});
+
+it('checks quantities only when bundle price adjustment is requested', () => {
+	const schema = getFortnoxInputSchema('articles.calculateBundlePrices');
+	const standard = {
+		BundleSubItem: { AmountInBundle: 2, SalesPriceInBundle: 0 },
+	};
+	const adjustment = { Quantity: 1, BundleSubItem: { PriceAdjustment: true } };
+	const data = (subRows: unknown[]) => ({
+		BundlePriceCalculation: {
+			Rows: [{ Price: 12, Bundle: { SubRows: subRows } }],
+		},
+	});
+	expect(schema.safeParse(data([standard])).success).toBe(true);
+	expect(schema.safeParse(data([standard, adjustment])).success).toBe(false);
+	expect(schema.safeParse(data([{ BundleSubItem: {} }])).success).toBe(false);
+});
+
+it('keeps the provider reason when a diagnostic path contains an object', () => {
+	expect(
+		fortnoxErrorMessage(429, 'Too Many Requests', {
+			detail: [
+				{ loc: ['body', { toString: null }, 'Price'], msg: 'Try again' },
+			],
+		}),
+	).toContain('Price: Try again');
 });
