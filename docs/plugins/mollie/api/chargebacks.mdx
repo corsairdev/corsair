@@ -1,0 +1,298 @@
+---
+title: "Mollie API: Chargebacks"
+sidebarTitle: "Chargebacks"
+description: "Mollie API reference for Chargebacks: 3 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`chargebacks.get`
+
+Retrieve a single payment chargeback by its ID and the ID of its parent payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.chargebacks.get({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo', chargebackId: 'chb_xFzwUN4ci8HAmSGUACS4J' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string` | Yes | — |
+| `chargebackId` | `string` | Yes | — |
+| `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a chargeback object. Will always contain the string `chargeback` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this chargeback. Example: `chb_n9z0tp`. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `reason` | `object \| null` | No | Reason for the chargeback as given by the bank. Only available for chargebacks of SEPA Direct Debit payments. |
+| `paymentId` | `string \| null` | No | The unique identifier of the payment this chargeback was created for. For example: `tr_5B8cwPMGnU6qLbRvo7qEZo`. The full payment object can be retrieved via the payment URL in the `_links` object. |
+| `settlementId` | `string \| null \| null` | No | The identifier referring to the settlement this payment was settled with. For example, `stl_BkEjN2eBb`. This field is omitted if the refund is not settled (yet). |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `reversedAt` | `string \| null \| null` | No | The date and time the chargeback was reversed if applicable, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reason full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  payment?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  settlement?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`chargebacks.list`
+
+Retrieve the chargebacks initiated for a specific payment. The results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.chargebacks.list({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string` | Yes | — |
+| `from` | `string` | No | — |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  chargebacks?: {
+    resource?: string | null,
+    id?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    reason?: {
+      code?: string | null,
+      description?: string | null
+    } | null | null,
+    paymentId?: string | null,
+    settlementId?: string | null | null,
+    createdAt?: string | null,
+    reversedAt?: string | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      settlement?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`chargebacks.listAll`
+
+Retrieve all chargebacks initiated for all your payments. The results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.chargebacks.listAll({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | — |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
+| `sort` | `asc \| desc` | No | — |
+| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  chargebacks?: {
+    resource?: string | null,
+    id?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    reason?: {
+      code?: string | null,
+      description?: string | null
+    } | null | null,
+    paymentId?: string | null,
+    settlementId?: string | null | null,
+    createdAt?: string | null,
+    reversedAt?: string | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      settlement?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

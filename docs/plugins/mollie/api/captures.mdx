@@ -1,0 +1,328 @@
+---
+title: "Mollie API: Captures"
+sidebarTitle: "Captures"
+description: "Mollie API reference for Captures: 3 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`captures.create`
+
+Capture an *authorized* payment. Some payment methods allow you to first collect a customer's authorization, and capture the amount at a later point. By default, Mollie captures payments automatically. If however you configured your payment with `captureMode: manual`, you can capture the payment using this endpoint after having collected the customer's authorization. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.captures.create({
+	paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo',
+	description: 'Capture for cart #12345',
+	amount: { currency: 'EUR', value: '35.95' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `description` | `string` | No | The description of the capture. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: string,
+  value: string
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+string | number | {
+} | string[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a capture object. Will always contain the string `capture` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this capture. Example: `cpt_mNepDkEtco6ah3QNPUGYH`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `description` | `string \| null` | No | The description of the capture. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `status` | `string \| null` | No | The capture's status. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `paymentId` | `string \| null` | No | The unique identifier of the payment this capture was created for. For example: `tr_5B8cwPMGnU6qLbRvo7qEZo`. The full payment object can be retrieved via the payment URL in the `_links` object. |
+| `shipmentId` | `string \| null \| null` | No | The unique identifier of the shipment that triggered the creation of this capture, if applicable. For example: `shp_gNapNy9qQTUFZYnCrCF7J`. |
+| `settlementId` | `string \| null \| null` | No | The identifier referring to the settlement this capture was settled with. For example, `stl_BkEjN2eBb`. This field is omitted if the capture is not settled (yet). |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+string | number | {
+} | string[] | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  payment?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  settlement?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  shipment?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`captures.get`
+
+Retrieve a single payment capture by its ID and the ID of its parent payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.captures.get({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo', captureId: 'cpt_vytxeTZskVKR7C7WgdSP3d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string` | Yes | — |
+| `captureId` | `string` | Yes | — |
+| `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a capture object. Will always contain the string `capture` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this capture. Example: `cpt_mNepDkEtco6ah3QNPUGYH`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `description` | `string \| null` | No | The description of the capture. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `status` | `string \| null` | No | The capture's status. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `paymentId` | `string \| null` | No | The unique identifier of the payment this capture was created for. For example: `tr_5B8cwPMGnU6qLbRvo7qEZo`. The full payment object can be retrieved via the payment URL in the `_links` object. |
+| `shipmentId` | `string \| null \| null` | No | The unique identifier of the shipment that triggered the creation of this capture, if applicable. For example: `shp_gNapNy9qQTUFZYnCrCF7J`. |
+| `settlementId` | `string \| null \| null` | No | The identifier referring to the settlement this capture was settled with. For example, `stl_BkEjN2eBb`. This field is omitted if the capture is not settled (yet). |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+string | number | {
+} | string[] | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  payment?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  settlement?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  shipment?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`captures.list`
+
+Retrieve a list of all captures created for a specific payment. The results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.captures.list({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string` | Yes | — |
+| `from` | `string` | No | — |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  captures?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    description?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    status?: string | null,
+    metadata?: string | number | {
+    } | string[] | null | null,
+    paymentId?: string | null,
+    shipmentId?: string | null | null,
+    settlementId?: string | null | null,
+    createdAt?: string | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      settlement?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null,
+      shipment?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

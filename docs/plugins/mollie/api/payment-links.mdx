@@ -1,0 +1,1336 @@
+---
+title: "Mollie API: Payment Links"
+sidebarTitle: "Payment Links"
+description: "Mollie API reference for Payment Links: 6 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentLinks.create`
+
+With the Payment links API you can generate payment links that by default, unlike regular payments, do not expire. The payment link can be shared with your customers and will redirect them to them the payment page where they can complete the payment. A payment will only be created once the customer initiates the payment. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.paymentLinks.create({
+	description: 'Bicycle tires',
+	amount: { currency: 'EUR', value: '24.95' },
+	redirectUrl: 'https://shop.harborcoffee.co/thanks',
+	webhookUrl: 'https://shop.harborcoffee.co/payment-links/webhook',
+	expiresAt: '2023-06-06T11:00:00+00:00',
+	reusable: false,
+	allowedMethods: ['ideal'],
+	sequenceType: 'first',
+	customerId: 'cst_vsKJpSsabw',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `mode` | `live \| test` | No | Whether this entity was created in live mode or in test mode. |
+| `description` | `string` | Yes | A short description of the payment link. The description is visible in the Dashboard and will be shown on the customer's bank or card statement when possible. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `minimumAmount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `redirectUrl` | `string \| null` | No | The URL your customer will be redirected to after completing the payment process. If no redirect URL is provided, the customer will be shown a generic message after completing the payment. |
+| `webhookUrl` | `string \| null` | No | The webhook URL where we will send payment status updates to. The webhookUrl is optional, but without a webhook you will miss out on important status changes to any payments resulting from the payment link. The webhookUrl must be reachable from Mollie's point of view, so you cannot use `localhost`. If you want to use webhook during development on `localhost`, you must use a tool like ngrok to have the webhooks delivered to your local machine. |
+| `lines` | `object[] \| null` | No | Optionally provide the order lines for the payment. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the payment. Required for payment methods `billie`, `in3`, `klarna`, `riverty` and `voucher`. |
+| `billingAddress` | `object` | No | — |
+| `shippingAddress` | `object` | No | — |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `reusable` | `boolean \| null` | No | Indicates whether the payment link is reusable. If this field is set to `true`, customers can make multiple payments using the same link. If no value is specified, the field defaults to `false`, allowing only a single payment per link. |
+| `createdAt` | `string` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `expiresAt` | `string \| null` | No | The date and time the payment link is set to expire, in ISO 8601 format. If no expiry date was provided up front, the payment link will not expire automatically. |
+| `allowedMethods` | `(applepay \| bacs \| bancomatpay \| bancontact \| banktransfer \| belfius \| billie \| blik \| creditcard \| eps \| giftcard \| googlepay \| ideal \| in3 \| kbc \| klarna \| mbway \| multibanco \| mybank \| paybybank \| paypal \| paysafecard \| pointofsale \| przelewy24 \| riverty \| satispay \| swish \| trustly \| twint \| voucher \| wero)[] \| null` | No | An array of payment methods that are allowed to be used for this payment link. When this parameter is not provided or is an empty array, all enabled payment methods will be available. |
+| `applicationFee` | `object` | No | With Mollie Connect you can charge fees on payment links that your app is processing on behalf of other Mollie merchants. If you use OAuth to create payment links on a connected merchant's account, you can charge a fee using this `applicationFee` parameter. If a payment on the payment link succeeds, the fee will be deducted from the merchant's balance and sent to your own account balance. |
+| `sequenceType` | `oneoff \| first` | No | — |
+| `customerId` | `string \| null` | No | **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. |
+| `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: string,
+  value: string
+} | null
+```
+</Accordion>
+
+<Accordion title="minimumAmount full type">
+
+```text
+{
+  currency: string,
+  value: string
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  type?: physical | digital | shipping_fee | discount | store_credit | gift_card | surcharge | tip,
+  description: string,
+  quantity: number,
+  quantityUnit?: string,
+  unitPrice: {
+    currency: string,
+    value: string
+  },
+  discountAmount?: {
+    currency: string,
+    value: string
+  },
+  totalAmount: {
+    currency: string,
+    value: string
+  },
+  vatRate?: string,
+  vatAmount?: {
+    currency: string,
+    value: string
+  },
+  sku?: string,
+  categories?: (eco | gift | meal | sport_culture | additional | consume)[],
+  imageUrl?: string,
+  productUrl?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  title?: string,
+  givenName?: string,
+  familyName?: string,
+  organizationName?: string,
+  streetAndNumber?: string,
+  streetAdditional?: string,
+  postalCode?: string,
+  email?: string,
+  phone?: string,
+  city?: string,
+  region?: string,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  title?: string,
+  givenName?: string,
+  familyName?: string,
+  organizationName?: string,
+  streetAndNumber?: string,
+  streetAdditional?: string,
+  postalCode?: string,
+  email?: string,
+  phone?: string,
+  city?: string,
+  region?: string,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="applicationFee full type">
+
+```text
+{
+  amount: {
+    currency: string,
+    value: string
+  },
+  description: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a payment link object. Will always contain the string `payment-link` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this payment link. Example: `pl_4Y0eZitmBnQ6IDoMqZQKh`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `description` | `string \| null` | No | A short description of the payment link. The description is visible in the Dashboard and will be shown on the customer's bank or card statement when possible. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `minimumAmount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `archived` | `boolean \| null` | No | Whether the payment link is archived. Customers will not be able to complete payments on archived payment links. |
+| `redirectUrl` | `string \| null \| null` | No | The URL your customer will be redirected to after completing the payment process. If no redirect URL is provided, the customer will be shown a generic message after completing the payment. |
+| `webhookUrl` | `string \| null \| null` | No | The webhook URL where we will send payment status updates to. The webhookUrl is optional, but without a webhook you will miss out on important status changes to any payments resulting from the payment link. The webhookUrl must be reachable from Mollie's point of view, so you cannot use `localhost`. If you want to use webhook during development on `localhost`, you must use a tool like ngrok to have the webhooks delivered to your local machine. |
+| `lines` | `object[] \| null` | No | Optionally provide the order lines for the payment. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the payment. Required for payment methods `billie`, `in3`, `klarna`, `riverty` and `voucher`. |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `profileId` | `string \| null \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `reusable` | `boolean \| null \| null` | No | Indicates whether the payment link is reusable. If this field is set to `true`, customers can make multiple payments using the same link. If no value is specified, the field defaults to `false`, allowing only a single payment per link. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `paidAt` | `string \| null \| null` | No | The date and time the payment link became paid, in ISO 8601 format. |
+| `expiresAt` | `string \| null \| null` | No | The date and time the payment link is set to expire, in ISO 8601 format. If no expiry date was provided up front, the payment link will not expire automatically. |
+| `allowedMethods` | `string[] \| null \| null` | No | An array of payment methods that are allowed to be used for this payment link. When this parameter is not provided or is an empty array, all enabled payment methods will be available. |
+| `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payment links that your app is processing on behalf of other Mollie merchants. If you use OAuth to create payment links on a connected merchant's account, you can charge a fee using this `applicationFee` parameter. If a payment on the payment link succeeds, the fee will be deducted from the merchant's balance and sent to your own account balance. |
+| `sequenceType` | `string \| null` | No | — |
+| `customerId` | `string \| null \| null` | No | **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="minimumAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  quantity?: number | null,
+  quantityUnit?: string | null,
+  unitPrice?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  discountAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  totalAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  vatRate?: string | null,
+  vatAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  sku?: string | null,
+  categories?: string[] | null,
+  imageUrl?: string | null,
+  productUrl?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  title?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  organizationName?: string | null,
+  streetAndNumber?: string | null,
+  streetAdditional?: string | null,
+  postalCode?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  title?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  organizationName?: string | null,
+  streetAndNumber?: string | null,
+  streetAdditional?: string | null,
+  postalCode?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applicationFee full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  paymentLink?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`paymentLinks.delete`
+
+Payment links which have not been opened and no payments have been made yet can be deleted entirely. This can be useful for removing payment links that have been incorrectly configured or that are no longer relevant. Once deleted, the payment link will no longer show up in the API or Mollie dashboard. To simply disable a payment link without fully deleting it, you can use the `archived` parameter on the Update payment link endpoint instead. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mollie.api.paymentLinks.delete({ paymentLinkId: 'pl_4Y0eZitmBnQ6IDoMqZQKh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentLinkId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `testmode` | `boolean \| null` | No | Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mollie accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`paymentLinks.get`
+
+Retrieve a single payment link by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.paymentLinks.get({ paymentLinkId: 'pl_4Y0eZitmBnQ6IDoMqZQKh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentLinkId` | `string` | Yes | — |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a payment link object. Will always contain the string `payment-link` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this payment link. Example: `pl_4Y0eZitmBnQ6IDoMqZQKh`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `description` | `string \| null` | No | A short description of the payment link. The description is visible in the Dashboard and will be shown on the customer's bank or card statement when possible. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `minimumAmount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `archived` | `boolean \| null` | No | Whether the payment link is archived. Customers will not be able to complete payments on archived payment links. |
+| `redirectUrl` | `string \| null \| null` | No | The URL your customer will be redirected to after completing the payment process. If no redirect URL is provided, the customer will be shown a generic message after completing the payment. |
+| `webhookUrl` | `string \| null \| null` | No | The webhook URL where we will send payment status updates to. The webhookUrl is optional, but without a webhook you will miss out on important status changes to any payments resulting from the payment link. The webhookUrl must be reachable from Mollie's point of view, so you cannot use `localhost`. If you want to use webhook during development on `localhost`, you must use a tool like ngrok to have the webhooks delivered to your local machine. |
+| `lines` | `object[] \| null` | No | Optionally provide the order lines for the payment. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the payment. Required for payment methods `billie`, `in3`, `klarna`, `riverty` and `voucher`. |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `profileId` | `string \| null \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `reusable` | `boolean \| null \| null` | No | Indicates whether the payment link is reusable. If this field is set to `true`, customers can make multiple payments using the same link. If no value is specified, the field defaults to `false`, allowing only a single payment per link. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `paidAt` | `string \| null \| null` | No | The date and time the payment link became paid, in ISO 8601 format. |
+| `expiresAt` | `string \| null \| null` | No | The date and time the payment link is set to expire, in ISO 8601 format. If no expiry date was provided up front, the payment link will not expire automatically. |
+| `allowedMethods` | `string[] \| null \| null` | No | An array of payment methods that are allowed to be used for this payment link. When this parameter is not provided or is an empty array, all enabled payment methods will be available. |
+| `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payment links that your app is processing on behalf of other Mollie merchants. If you use OAuth to create payment links on a connected merchant's account, you can charge a fee using this `applicationFee` parameter. If a payment on the payment link succeeds, the fee will be deducted from the merchant's balance and sent to your own account balance. |
+| `sequenceType` | `string \| null` | No | — |
+| `customerId` | `string \| null \| null` | No | **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="minimumAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  quantity?: number | null,
+  quantityUnit?: string | null,
+  unitPrice?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  discountAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  totalAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  vatRate?: string | null,
+  vatAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  sku?: string | null,
+  categories?: string[] | null,
+  imageUrl?: string | null,
+  productUrl?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  title?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  organizationName?: string | null,
+  streetAndNumber?: string | null,
+  streetAdditional?: string | null,
+  postalCode?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  title?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  organizationName?: string | null,
+  streetAndNumber?: string | null,
+  streetAdditional?: string | null,
+  postalCode?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applicationFee full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  paymentLink?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentLinks.list`
+
+Retrieve a list of all payment links. The results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.paymentLinks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | — |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  payment_links?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    description?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    minimumAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    archived?: boolean | null,
+    redirectUrl?: string | null | null,
+    webhookUrl?: string | null | null,
+    lines?: {
+      type?: string | null,
+      description?: string | null,
+      quantity?: number | null,
+      quantityUnit?: string | null,
+      unitPrice?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      discountAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      totalAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      vatRate?: string | null,
+      vatAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      sku?: string | null,
+      categories?: string[] | null,
+      imageUrl?: string | null,
+      productUrl?: string | null
+    }[] | null | null,
+    billingAddress?: {
+      title?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      organizationName?: string | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      city?: string | null,
+      region?: string | null,
+      country?: string | null
+    } | null,
+    shippingAddress?: {
+      title?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      organizationName?: string | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      city?: string | null,
+      region?: string | null,
+      country?: string | null
+    } | null,
+    profileId?: string | null | null,
+    reusable?: boolean | null | null,
+    createdAt?: string | null,
+    paidAt?: string | null | null,
+    expiresAt?: string | null | null,
+    allowedMethods?: string[] | null | null,
+    applicationFee?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      description?: string | null
+    } | null,
+    sequenceType?: string | null,
+    customerId?: string | null | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      paymentLink?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayments
+
+`paymentLinks.listPayments`
+
+Retrieve the list of payments for a specific payment link. The results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.paymentLinks.listPayments({ paymentLinkId: 'pl_4Y0eZitmBnQ6IDoMqZQKh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentLinkId` | `string` | Yes | — |
+| `from` | `string` | No | — |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `sort` | `asc \| desc` | No | — |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  payments?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    description?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountRefunded?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountRemaining?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountCaptured?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountChargedBack?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    redirectUrl?: string | null | null,
+    cancelUrl?: string | null | null,
+    webhookUrl?: string | null | null,
+    lines?: {
+      type?: string | null,
+      description?: string | null,
+      quantity?: number | null,
+      quantityUnit?: string | null,
+      unitPrice?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      discountAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      totalAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      vatRate?: string | null,
+      vatAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      sku?: string | null,
+      categories?: string[] | null,
+      imageUrl?: string | null,
+      productUrl?: string | null,
+      recurring?: {
+        description?: string | null,
+        interval?: string | null,
+        amount?: {
+          currency?: string | null,
+          value?: string | null
+        } | null,
+        times?: number | null,
+        startDate?: string | null | null
+      } | null
+    }[] | null | null,
+    billingAddress?: {
+      title?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      organizationName?: string | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      city?: string | null,
+      region?: string | null,
+      country?: string | null
+    } | null,
+    shippingAddress?: {
+      title?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      organizationName?: string | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      city?: string | null,
+      region?: string | null,
+      country?: string | null
+    } | null,
+    locale?: string | null | null,
+    countryCode?: string | null | null,
+    method?: string | null | null,
+    issuer?: string | null | null,
+    restrictPaymentMethodsToCountry?: string | null | null,
+    metadata?: string | number | {
+    } | string[] | null | null,
+    captureMode?: string | null | null,
+    captureDelay?: string | null | null,
+    captureBefore?: string | null | null,
+    applicationFee?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      description?: string | null
+    } | null | null,
+    routing?: {
+      resource?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      destination?: {
+        type?: string | null,
+        organizationId?: string | null
+      } | null,
+      createdAt?: string | null,
+      releaseDate?: string | null | null,
+      _links?: {
+        self?: {
+          href?: string | null,
+          type?: string | null
+        } | null,
+        payment?: {
+          href?: string | null,
+          type?: string | null
+        } | null
+      } | null
+    }[] | null | null,
+    sequenceType?: string | null,
+    subscriptionId?: string | null | null,
+    mandateId?: string | null | null,
+    customerId?: string | null,
+    profileId?: string | null,
+    settlementId?: string | null | null,
+    orderId?: string | null | null,
+    status?: string | null,
+    statusReason?: {
+      code?: string & (string | string | string | string) | null,
+      message?: string | null
+    } | null | null,
+    isCancelable?: boolean | null | null,
+    details?: {
+      consumerName?: string | null | null,
+      consumerAccount?: string | null | null,
+      consumerBic?: string | null | null,
+      shippingAddress?: {
+      } | null | null,
+      cardNumber?: string | null | null,
+      bankName?: string | null,
+      bankAccount?: string | null,
+      bankBic?: string | null,
+      transferReference?: string | null | null,
+      bizumReference?: string | null | null,
+      cardFingerprint?: string | null | null,
+      cardHolder?: string | null | null,
+      cardAudience?: string | null | null,
+      cardLabel?: string | null | null,
+      cardCountryCode?: string | null | null,
+      cardExpiryDate?: string | null | null,
+      cardFunding?: string | null | null,
+      cardSecurity?: string | null | null,
+      feeRegion?: string | null | null,
+      cardMaskedNumber?: string | null | null,
+      card3dsEci?: string | null | null,
+      cardBin?: string | null | null,
+      cardIssuer?: string | null | null,
+      failureReason?: string | null | null,
+      failureMessage?: string | null | null,
+      wallet?: string | null | null,
+      multibancoReference?: string | null | null,
+      multibancoEntity?: string | null | null,
+      paypalReference?: string | null | null,
+      paypalPayerId?: string | null | null,
+      sellerProtection?: string | null | null,
+      paypalFee?: {
+        currency?: string | null,
+        value?: string | null
+      } | null | null,
+      customerReference?: string | null,
+      terminalId?: string | null,
+      maskedNumber?: string | null | null,
+      creditorIdentifier?: string | null | null,
+      dueDate?: string | null | null,
+      signatureDate?: string | null | null,
+      bankReasonCode?: string | null | null,
+      bankReason?: string | null | null,
+      endToEndIdentifier?: string | null | null,
+      mandateReference?: string | null | null,
+      batchReference?: string | null | null,
+      fileReference?: string | null | null,
+      qrCode?: {
+        height?: number | null,
+        width?: number | null,
+        src?: string | null
+      } | null,
+      voucherNumber?: string | null,
+      giftcards?: {
+      }[] | null,
+      issuer?: string | null,
+      vouchers?: {
+      }[] | null,
+      remainderAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      remainderMethod?: string | null,
+      remainderDetails?: {
+      } | null
+    } | null | null,
+    createdAt?: string | null,
+    authorizedAt?: string | null | null,
+    paidAt?: string | null | null,
+    canceledAt?: string | null | null,
+    expiresAt?: string | null | null,
+    expiredAt?: string | null | null,
+    failedAt?: string | null | null,
+    dueDate?: string | null | null,
+    storeCredentials?: boolean | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      checkout?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      mobileAppCheckout?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      changePaymentState?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null,
+      dashboard?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      refunds?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      chargebacks?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      captures?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      settlement?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      customer?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      mandate?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      subscription?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      order?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      terminal?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      status?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payOnline?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`paymentLinks.update`
+
+Certain details of an existing payment link can be updated. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.paymentLinks.update({
+	paymentLinkId: 'pl_4Y0eZitmBnQ6IDoMqZQKh',
+	description: 'Bicycle tires',
+	minimumAmount: { currency: 'EUR', value: '24.95' },
+	archived: true,
+	allowedMethods: ['creditcard'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentLinkId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `description` | `string` | No | A short description of the payment link. The description is visible in the Dashboard and will be shown on the customer's bank or card statement when possible. Updating the description does not affect any previously existing payments created for this payment link. |
+| `minimumAmount` | `object` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `archived` | `boolean` | No | Whether the payment link is archived. Customers will not be able to complete payments on archived payment links. |
+| `allowedMethods` | `(applepay \| bacs \| bancomatpay \| bancontact \| banktransfer \| belfius \| billie \| blik \| creditcard \| eps \| giftcard \| googlepay \| ideal \| in3 \| kbc \| klarna \| mbway \| multibanco \| mybank \| paybybank \| paypal \| paysafecard \| pointofsale \| przelewy24 \| riverty \| satispay \| swish \| trustly \| twint \| voucher \| wero)[] \| null` | No | An array of payment methods that are allowed to be used for this payment link. When this parameter is not provided or is an empty array, all enabled payment methods will be available. |
+| `lines` | `object[] \| null` | No | Optionally provide the order lines for the payment. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the payment. Required for payment methods `billie`, `in3`, `klarna`, `riverty` and `voucher`. |
+| `billingAddress` | `object` | No | — |
+| `shippingAddress` | `object` | No | — |
+| `testmode` | `boolean` | No | Whether the entity was created in test mode or live mode. This field does not update the mode of the entity. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+
+<AccordionGroup>
+<Accordion title="minimumAmount full type">
+
+```text
+{
+  currency: string,
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  type?: physical | digital | shipping_fee | discount | store_credit | gift_card | surcharge | tip,
+  description: string,
+  quantity: number,
+  quantityUnit?: string,
+  unitPrice: {
+    currency: string,
+    value: string
+  },
+  discountAmount?: {
+    currency: string,
+    value: string
+  },
+  totalAmount: {
+    currency: string,
+    value: string
+  },
+  vatRate?: string,
+  vatAmount?: {
+    currency: string,
+    value: string
+  },
+  sku?: string,
+  categories?: (eco | gift | meal | sport_culture | additional | consume)[],
+  imageUrl?: string,
+  productUrl?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  title?: string,
+  givenName?: string,
+  familyName?: string,
+  organizationName?: string,
+  streetAndNumber?: string,
+  streetAdditional?: string,
+  postalCode?: string,
+  email?: string,
+  phone?: string,
+  city?: string,
+  region?: string,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  title?: string,
+  givenName?: string,
+  familyName?: string,
+  organizationName?: string,
+  streetAndNumber?: string,
+  streetAdditional?: string,
+  postalCode?: string,
+  email?: string,
+  phone?: string,
+  city?: string,
+  region?: string,
+  country?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a payment link object. Will always contain the string `payment-link` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this payment link. Example: `pl_4Y0eZitmBnQ6IDoMqZQKh`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `description` | `string \| null` | No | A short description of the payment link. The description is visible in the Dashboard and will be shown on the customer's bank or card statement when possible. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `minimumAmount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `archived` | `boolean \| null` | No | Whether the payment link is archived. Customers will not be able to complete payments on archived payment links. |
+| `redirectUrl` | `string \| null \| null` | No | The URL your customer will be redirected to after completing the payment process. If no redirect URL is provided, the customer will be shown a generic message after completing the payment. |
+| `webhookUrl` | `string \| null \| null` | No | The webhook URL where we will send payment status updates to. The webhookUrl is optional, but without a webhook you will miss out on important status changes to any payments resulting from the payment link. The webhookUrl must be reachable from Mollie's point of view, so you cannot use `localhost`. If you want to use webhook during development on `localhost`, you must use a tool like ngrok to have the webhooks delivered to your local machine. |
+| `lines` | `object[] \| null` | No | Optionally provide the order lines for the payment. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the payment. Required for payment methods `billie`, `in3`, `klarna`, `riverty` and `voucher`. |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `profileId` | `string \| null \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `reusable` | `boolean \| null \| null` | No | Indicates whether the payment link is reusable. If this field is set to `true`, customers can make multiple payments using the same link. If no value is specified, the field defaults to `false`, allowing only a single payment per link. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `paidAt` | `string \| null \| null` | No | The date and time the payment link became paid, in ISO 8601 format. |
+| `expiresAt` | `string \| null \| null` | No | The date and time the payment link is set to expire, in ISO 8601 format. If no expiry date was provided up front, the payment link will not expire automatically. |
+| `allowedMethods` | `string[] \| null \| null` | No | An array of payment methods that are allowed to be used for this payment link. When this parameter is not provided or is an empty array, all enabled payment methods will be available. |
+| `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payment links that your app is processing on behalf of other Mollie merchants. If you use OAuth to create payment links on a connected merchant's account, you can charge a fee using this `applicationFee` parameter. If a payment on the payment link succeeds, the fee will be deducted from the merchant's balance and sent to your own account balance. |
+| `sequenceType` | `string \| null` | No | — |
+| `customerId` | `string \| null \| null` | No | **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="minimumAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  quantity?: number | null,
+  quantityUnit?: string | null,
+  unitPrice?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  discountAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  totalAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  vatRate?: string | null,
+  vatAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  sku?: string | null,
+  categories?: string[] | null,
+  imageUrl?: string | null,
+  productUrl?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  title?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  organizationName?: string | null,
+  streetAndNumber?: string | null,
+  streetAdditional?: string | null,
+  postalCode?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  title?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  organizationName?: string | null,
+  streetAndNumber?: string | null,
+  streetAdditional?: string | null,
+  postalCode?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applicationFee full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  paymentLink?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

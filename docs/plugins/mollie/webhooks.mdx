@@ -1,0 +1,2011 @@
+---
+title: "Mollie webhooks"
+sidebarTitle: "Webhooks"
+description: "Mollie incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Mollie plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/mollie/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `balanceTransaction`
+  - `created` (`balanceTransaction.created`)
+- `businessAccountTransfer`
+  - `blocked` (`businessAccountTransfer.blocked`)
+  - `failed` (`businessAccountTransfer.failed`)
+  - `initiated` (`businessAccountTransfer.initiated`)
+  - `pendingReview` (`businessAccountTransfer.pendingReview`)
+  - `processed` (`businessAccountTransfer.processed`)
+  - `requested` (`businessAccountTransfer.requested`)
+  - `returned` (`businessAccountTransfer.returned`)
+- `capture`
+  - `failed` (`capture.failed`)
+  - `succeeded` (`capture.succeeded`)
+- `chargeback`
+  - `received` (`chargeback.received`)
+  - `reversed` (`chargeback.reversed`)
+- `connectBalanceTransfer`
+  - `failed` (`connectBalanceTransfer.failed`)
+  - `succeeded` (`connectBalanceTransfer.succeeded`)
+- `dispute`
+  - `created` (`dispute.created`)
+  - `resolved` (`dispute.resolved`)
+  - `updated` (`dispute.updated`)
+- `file`
+  - `accepted` (`file.accepted`)
+  - `failed` (`file.failed`)
+  - `rejected` (`file.rejected`)
+- `other`
+  - `event` (`other.event`)
+- `payment`
+  - `authorized` (`payment.authorized`)
+  - `canceled` (`payment.canceled`)
+  - `expired` (`payment.expired`)
+  - `failed` (`payment.failed`)
+  - `paid` (`payment.paid`)
+  - `pending` (`payment.pending`)
+- `paymentLink`
+  - `paid` (`paymentLink.paid`)
+- `payout`
+  - `canceled` (`payout.canceled`)
+  - `completed` (`payout.completed`)
+  - `failed` (`payout.failed`)
+  - `initiated` (`payout.initiated`)
+  - `processingAtBank` (`payout.processingAtBank`)
+- `refund`
+  - `canceled` (`refund.canceled`)
+  - `failed` (`refund.failed`)
+  - `pending` (`refund.pending`)
+  - `processing` (`refund.processing`)
+  - `queued` (`refund.queued`)
+  - `refunded` (`refund.refunded`)
+- `salesInvoice`
+  - `canceled` (`salesInvoice.canceled`)
+  - `created` (`salesInvoice.created`)
+  - `issued` (`salesInvoice.issued`)
+  - `paid` (`salesInvoice.paid`)
+- `unmatchedCreditTransfer`
+  - `expired` (`unmatchedCreditTransfer.expired`)
+  - `matched` (`unmatchedCreditTransfer.matched`)
+  - `received` (`unmatchedCreditTransfer.received`)
+  - `returned` (`unmatchedCreditTransfer.returned`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Balance Transaction
+
+### Created
+
+`balanceTransaction.created`
+
+Mollie `balance-transaction.created` event: A balance transaction is now created. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        balanceTransaction: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Business Account Transfer
+
+### Blocked
+
+`businessAccountTransfer.blocked`
+
+Mollie `business-account-transfer.blocked` event: A business account transfer (beta) is now blocked. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        businessAccountTransfer: {
+            blocked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`businessAccountTransfer.failed`
+
+Mollie `business-account-transfer.failed` event: A business account transfer (beta) is now failed. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        businessAccountTransfer: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Initiated
+
+`businessAccountTransfer.initiated`
+
+Mollie `business-account-transfer.initiated` event: A business account transfer (beta) is now initiated. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        businessAccountTransfer: {
+            initiated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pending Review
+
+`businessAccountTransfer.pendingReview`
+
+Mollie `business-account-transfer.pending-review` event: A business account transfer (beta) is now pending review. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        businessAccountTransfer: {
+            pendingReview: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Processed
+
+`businessAccountTransfer.processed`
+
+Mollie `business-account-transfer.processed` event: A business account transfer (beta) is now processed. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        businessAccountTransfer: {
+            processed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Requested
+
+`businessAccountTransfer.requested`
+
+Mollie `business-account-transfer.requested` event: A business account transfer (beta) is now requested. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        businessAccountTransfer: {
+            requested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Returned
+
+`businessAccountTransfer.returned`
+
+Mollie `business-account-transfer.returned` event: A business account transfer (beta) is now returned. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        businessAccountTransfer: {
+            returned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Capture
+
+### Failed
+
+`capture.failed`
+
+Mollie `capture.failed` event: A capture is now failed. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        capture: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Succeeded
+
+`capture.succeeded`
+
+Mollie `capture.succeeded` event: A capture is now succeeded. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        capture: {
+            succeeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Chargeback
+
+### Received
+
+`chargeback.received`
+
+Mollie `chargeback.received` event: A chargeback is now received. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        chargeback: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reversed
+
+`chargeback.reversed`
+
+Mollie `chargeback.reversed` event: A chargeback is now reversed. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        chargeback: {
+            reversed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Connect Balance Transfer
+
+### Failed
+
+`connectBalanceTransfer.failed`
+
+Mollie `connect-balance-transfer.failed` event: A Connect balance transfer is now failed. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        connectBalanceTransfer: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Succeeded
+
+`connectBalanceTransfer.succeeded`
+
+Mollie `connect-balance-transfer.succeeded` event: A Connect balance transfer is now succeeded. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        connectBalanceTransfer: {
+            succeeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Dispute
+
+### Created
+
+`dispute.created`
+
+Mollie `dispute.created` event: A dispute is now created. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        dispute: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Resolved
+
+`dispute.resolved`
+
+Mollie `dispute.resolved` event: A dispute is now resolved. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        dispute: {
+            resolved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`dispute.updated`
+
+Mollie `dispute.updated` event: A dispute is now updated. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        dispute: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## File
+
+### Accepted
+
+`file.accepted`
+
+Mollie `file.accepted` event: An uploaded file is now accepted. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        file: {
+            accepted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`file.failed`
+
+Mollie `file.failed` event: An uploaded file is now failed. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        file: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rejected
+
+`file.rejected`
+
+Mollie `file.rejected` event: An uploaded file is now rejected. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        file: {
+            rejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Other
+
+### Event
+
+`other.event`
+
+Any other Mollie event type (one added after this plugin was built, or a test event): checked like the others and answered 200, handing over the type, id, entity id and date only, since its embedded entity could hold fields this plugin does not mask.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unhandled` | `string` | Yes | The event's type, which this plugin has no schema for. |
+| `id` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        other: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payment
+
+### Authorized
+
+`payment.authorized`
+
+Mollie `payment.authorized` event: A payment is now authorized. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        payment: {
+            authorized: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Canceled
+
+`payment.canceled`
+
+Mollie `payment.canceled` event: A payment is now canceled. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        payment: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`payment.expired`
+
+Mollie `payment.expired` event: A payment is now expired. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        payment: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`payment.failed`
+
+Mollie `payment.failed` event: A payment is now failed. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        payment: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paid
+
+`payment.paid`
+
+Mollie `payment.paid` event: A payment is now paid. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        payment: {
+            paid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pending
+
+`payment.pending`
+
+Mollie `payment.pending` event: A payment is now pending. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        payment: {
+            pending: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payment Link
+
+### Paid
+
+`paymentLink.paid`
+
+Mollie `payment-link.paid` event: A payment link is now paid. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        paymentLink: {
+            paid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payout
+
+### Canceled
+
+`payout.canceled`
+
+Mollie `payout.canceled` event: A payout is now canceled. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        payout: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`payout.completed`
+
+Mollie `payout.completed` event: A payout is now completed. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        payout: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`payout.failed`
+
+Mollie `payout.failed` event: A payout is now failed. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        payout: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Initiated
+
+`payout.initiated`
+
+Mollie `payout.initiated` event: A payout is now initiated. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        payout: {
+            initiated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Processing At Bank
+
+`payout.processingAtBank`
+
+Mollie `payout.processing-at-bank` event: A payout is now processing at bank. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        payout: {
+            processingAtBank: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Refund
+
+### Canceled
+
+`refund.canceled`
+
+Mollie `refund.canceled` event: A refund is now canceled. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        refund: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`refund.failed`
+
+Mollie `refund.failed` event: A refund is now failed. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        refund: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pending
+
+`refund.pending`
+
+Mollie `refund.pending` event: A refund is now pending. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        refund: {
+            pending: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Processing
+
+`refund.processing`
+
+Mollie `refund.processing` event: A refund is now processing. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        refund: {
+            processing: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Queued
+
+`refund.queued`
+
+Mollie `refund.queued` event: A refund is now queued. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        refund: {
+            queued: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refunded
+
+`refund.refunded`
+
+Mollie `refund.refunded` event: A refund is now refunded. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        refund: {
+            refunded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Sales Invoice
+
+### Canceled
+
+`salesInvoice.canceled`
+
+Mollie `sales-invoice.canceled` event: A sales invoice is now canceled. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        salesInvoice: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`salesInvoice.created`
+
+Mollie `sales-invoice.created` event: A sales invoice is now created. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        salesInvoice: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Issued
+
+`salesInvoice.issued`
+
+Mollie `sales-invoice.issued` event: A sales invoice is now issued. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        salesInvoice: {
+            issued: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paid
+
+`salesInvoice.paid`
+
+Mollie `sales-invoice.paid` event: A sales invoice is now paid. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        salesInvoice: {
+            paid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Unmatched Credit Transfer
+
+### Expired
+
+`unmatchedCreditTransfer.expired`
+
+Mollie `unmatched-credit-transfer.expired` event: An unmatched credit transfer is now expired. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        unmatchedCreditTransfer: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Matched
+
+`unmatchedCreditTransfer.matched`
+
+Mollie `unmatched-credit-transfer.matched` event: An unmatched credit transfer is now matched. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        unmatchedCreditTransfer: {
+            matched: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received
+
+`unmatchedCreditTransfer.received`
+
+Mollie `unmatched-credit-transfer.received` event: An unmatched credit transfer is now received. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        unmatchedCreditTransfer: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Returned
+
+`unmatchedCreditTransfer.returned`
+
+Mollie `unmatched-credit-transfer.returned` event: An unmatched credit transfer is now returned. The resource snapshot sits in `_embedded.entity` (IBANs, bank account and VAT numbers masked to the last 4).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `event` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `entityId` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `_embedded` | `Record<string, any> \| null` | No | — |
+| `_links` | `Record<string, any>` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+mollie({
+    webhookHooks: {
+        unmatchedCreditTransfer: {
+            returned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

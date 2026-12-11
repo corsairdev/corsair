@@ -1,0 +1,352 @@
+---
+title: "Mollie API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Mollie API reference for Webhooks: 6 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+A webhook must have a name, an url and a list of event types. You can also create webhooks in the webhooks settings section of the Dashboard. Needs an organization access token (`access_...`); an API key is refused. The subscription's signing secret is stored on the connected account for the webhook signature check and is never returned (`webhookSecretStored`). Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.webhooks.create({
+	name: 'Payment notification',
+	url: 'https://hooks.harborcoffee.co/mollie',
+	eventTypes: ['payment-link.paid'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `name` | `string` | Yes | A name that identifies the webhook. |
+| `url` | `string` | Yes | The URL Mollie will send the events to. This URL must be publicly accessible. |
+| `eventTypes` | `(payment.paid \| payment.authorized \| payment.failed \| payment.canceled \| payment.expired \| payment.pending \| refund.queued \| refund.pending \| refund.processing \| refund.refunded \| refund.failed \| refund.canceled \| chargeback.received \| chargeback.reversed \| capture.succeeded \| capture.failed \| payment-link.paid \| balance-transaction.created \| payout.initiated \| payout.processing-at-bank \| payout.completed \| payout.canceled \| payout.failed \| sales-invoice.created \| sales-invoice.issued \| sales-invoice.canceled \| sales-invoice.paid \| sales-invoice.e-invoice-failed \| sales-invoice.e-invoice-issued \| business-account-transfer.requested \| business-account-transfer.initiated \| business-account-transfer.pending-review \| business-account-transfer.processed \| business-account-transfer.failed \| business-account-transfer.blocked \| business-account-transfer.returned \| business-account-draft-transfer.created \| business-account-draft-transfer.approved \| business-account-draft-transfer.declined \| business-account.created \| unmatched-credit-transfer.received \| unmatched-credit-transfer.matched \| unmatched-credit-transfer.returned \| unmatched-credit-transfer.expired \| unmatched-credit-transfer.match.completed \| unmatched-credit-transfer.match.failed \| unmatched-credit-transfer.return.completed \| unmatched-credit-transfer.return.failed \| report.completed \| report.failed \| dispute.created \| dispute.updated \| dispute.resolved \| file.accepted \| file.rejected \| file.failed \| *)[] \| payment.paid \| payment.authorized \| payment.failed \| payment.canceled \| payment.expired \| payment.pending \| refund.queued \| refund.pending \| refund.processing \| refund.refunded \| refund.failed \| refund.canceled \| chargeback.received \| chargeback.reversed \| capture.succeeded \| capture.failed \| payment-link.paid \| balance-transaction.created \| payout.initiated \| payout.processing-at-bank \| payout.completed \| payout.canceled \| payout.failed \| sales-invoice.created \| sales-invoice.issued \| sales-invoice.canceled \| sales-invoice.paid \| sales-invoice.e-invoice-failed \| sales-invoice.e-invoice-issued \| business-account-transfer.requested \| business-account-transfer.initiated \| business-account-transfer.pending-review \| business-account-transfer.processed \| business-account-transfer.failed \| business-account-transfer.blocked \| business-account-transfer.returned \| business-account-draft-transfer.created \| business-account-draft-transfer.approved \| business-account-draft-transfer.declined \| business-account.created \| unmatched-credit-transfer.received \| unmatched-credit-transfer.matched \| unmatched-credit-transfer.returned \| unmatched-credit-transfer.expired \| unmatched-credit-transfer.match.completed \| unmatched-credit-transfer.match.failed \| unmatched-credit-transfer.return.completed \| unmatched-credit-transfer.return.failed \| report.completed \| report.failed \| dispute.created \| dispute.updated \| dispute.resolved \| file.accepted \| file.rejected \| file.failed \| *` | Yes | — |
+| `testmode` | `boolean` | No | Whether to create the entity in test mode or live mode. You can enable test mode by setting `testmode` to `true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a webhook subscription object. Will always contain the string `webhook` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this subscription. |
+| `url` | `string \| null` | No | The subscription's events destination. |
+| `profileId` | `string \| null \| null` | No | The identifier uniquely referring to the profile that created the subscription. |
+| `createdAt` | `string \| null` | No | The subscription's date time of creation. |
+| `name` | `string \| null` | No | The subscription's name. |
+| `eventTypes` | `string[] \| null` | No | The events types that are subscribed. |
+| `status` | `string \| null` | No | The subscription's current status. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+| `webhookSecretStored` | `boolean \| null` | No | Whether the subscription's signing secret (Mollie's `webhookSecret`) was stored on the connected account for the webhook signature check. The secret itself is never returned. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a single webhook object by its webhook ID. Needs an organization access token (`access_...`); an API key is refused. The stored signing secret of the subscription is removed too. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.webhooks.delete({ webhookId: 'hook_B2EyhTH5N4KWUnoYPcgiH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `testmode` | `boolean` | No | You can enable test mode by setting `testmode` to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mollie accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Retrieve a single webhook object by its ID. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.webhooks.get({ webhookId: 'hook_B2EyhTH5N4KWUnoYPcgiH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a webhook subscription object. Will always contain the string `webhook` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this subscription. |
+| `url` | `string \| null` | No | The subscription's events destination. |
+| `profileId` | `string \| null \| null` | No | The identifier uniquely referring to the profile that created the subscription. |
+| `createdAt` | `string \| null` | No | The subscription's date time of creation. |
+| `name` | `string \| null` | No | The subscription's name. |
+| `eventTypes` | `string[] \| null` | No | The events types that are subscribed. |
+| `status` | `string \| null` | No | The subscription's current status. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Returns a paginated list of your webhooks. If no webhook endpoints are available, the resulting array will be empty. This request should never throw an error. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `sort` | `asc \| desc` | No | — |
+| `eventTypes` | `payment.paid \| payment.authorized \| payment.failed \| payment.canceled \| payment.expired \| payment.pending \| refund.queued \| refund.pending \| refund.processing \| refund.refunded \| refund.failed \| refund.canceled \| chargeback.received \| chargeback.reversed \| capture.succeeded \| capture.failed \| payment-link.paid \| balance-transaction.created \| payout.initiated \| payout.processing-at-bank \| payout.completed \| payout.canceled \| payout.failed \| sales-invoice.created \| sales-invoice.issued \| sales-invoice.canceled \| sales-invoice.paid \| sales-invoice.e-invoice-failed \| sales-invoice.e-invoice-issued \| business-account-transfer.requested \| business-account-transfer.initiated \| business-account-transfer.pending-review \| business-account-transfer.processed \| business-account-transfer.failed \| business-account-transfer.blocked \| business-account-transfer.returned \| business-account-draft-transfer.created \| business-account-draft-transfer.approved \| business-account-draft-transfer.declined \| business-account.created \| unmatched-credit-transfer.received \| unmatched-credit-transfer.matched \| unmatched-credit-transfer.returned \| unmatched-credit-transfer.expired \| unmatched-credit-transfer.match.completed \| unmatched-credit-transfer.match.failed \| unmatched-credit-transfer.return.completed \| unmatched-credit-transfer.return.failed \| report.completed \| report.failed \| dispute.created \| dispute.updated \| dispute.resolved \| file.accepted \| file.rejected \| file.failed \| *` | No | The list of events to enable for this webhook. You may specify `'*'` to add all events, except those that require explicit selection. |
+| `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  webhooks?: {
+    resource?: string | null,
+    id?: string | null,
+    url?: string | null,
+    profileId?: string | null | null,
+    createdAt?: string | null,
+    name?: string | null,
+    eventTypes?: string[] | null,
+    status?: string | null,
+    mode?: string | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Sends a test event to the webhook to verify the endpoint is working as expected. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.mollie.api.webhooks.test({ webhookId: 'hook_B2EyhTH5N4KWUnoYPcgiH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `testmode` | `boolean` | No | You can enable test mode by setting `testmode` to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mollie accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Updates the webhook. You may edit the name, url and the list of subscribed event types. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.webhooks.update({
+	webhookId: 'hook_B2EyhTH5N4KWUnoYPcgiH',
+	name: 'Payment notification',
+	url: 'https://hooks.harborcoffee.co/mollie',
+	eventTypes: ['payment-link.paid', 'sales-invoice.paid'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `name` | `string` | No | A name that identifies the webhook. |
+| `url` | `string` | No | The URL Mollie will send the events to. This URL must be publicly accessible. |
+| `eventTypes` | `(payment.paid \| payment.authorized \| payment.failed \| payment.canceled \| payment.expired \| payment.pending \| refund.queued \| refund.pending \| refund.processing \| refund.refunded \| refund.failed \| refund.canceled \| chargeback.received \| chargeback.reversed \| capture.succeeded \| capture.failed \| payment-link.paid \| balance-transaction.created \| payout.initiated \| payout.processing-at-bank \| payout.completed \| payout.canceled \| payout.failed \| sales-invoice.created \| sales-invoice.issued \| sales-invoice.canceled \| sales-invoice.paid \| sales-invoice.e-invoice-failed \| sales-invoice.e-invoice-issued \| business-account-transfer.requested \| business-account-transfer.initiated \| business-account-transfer.pending-review \| business-account-transfer.processed \| business-account-transfer.failed \| business-account-transfer.blocked \| business-account-transfer.returned \| business-account-draft-transfer.created \| business-account-draft-transfer.approved \| business-account-draft-transfer.declined \| business-account.created \| unmatched-credit-transfer.received \| unmatched-credit-transfer.matched \| unmatched-credit-transfer.returned \| unmatched-credit-transfer.expired \| unmatched-credit-transfer.match.completed \| unmatched-credit-transfer.match.failed \| unmatched-credit-transfer.return.completed \| unmatched-credit-transfer.return.failed \| report.completed \| report.failed \| dispute.created \| dispute.updated \| dispute.resolved \| file.accepted \| file.rejected \| file.failed \| *)[] \| payment.paid \| payment.authorized \| payment.failed \| payment.canceled \| payment.expired \| payment.pending \| refund.queued \| refund.pending \| refund.processing \| refund.refunded \| refund.failed \| refund.canceled \| chargeback.received \| chargeback.reversed \| capture.succeeded \| capture.failed \| payment-link.paid \| balance-transaction.created \| payout.initiated \| payout.processing-at-bank \| payout.completed \| payout.canceled \| payout.failed \| sales-invoice.created \| sales-invoice.issued \| sales-invoice.canceled \| sales-invoice.paid \| sales-invoice.e-invoice-failed \| sales-invoice.e-invoice-issued \| business-account-transfer.requested \| business-account-transfer.initiated \| business-account-transfer.pending-review \| business-account-transfer.processed \| business-account-transfer.failed \| business-account-transfer.blocked \| business-account-transfer.returned \| business-account-draft-transfer.created \| business-account-draft-transfer.approved \| business-account-draft-transfer.declined \| business-account.created \| unmatched-credit-transfer.received \| unmatched-credit-transfer.matched \| unmatched-credit-transfer.returned \| unmatched-credit-transfer.expired \| unmatched-credit-transfer.match.completed \| unmatched-credit-transfer.match.failed \| unmatched-credit-transfer.return.completed \| unmatched-credit-transfer.return.failed \| report.completed \| report.failed \| dispute.created \| dispute.updated \| dispute.resolved \| file.accepted \| file.rejected \| file.failed \| *` | No | — |
+| `testmode` | `boolean` | No | Whether the entity was created in test mode or live mode. This field does not update the mode of the entity. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a webhook subscription object. Will always contain the string `webhook` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this subscription. |
+| `url` | `string \| null` | No | The subscription's events destination. |
+| `profileId` | `string \| null \| null` | No | The identifier uniquely referring to the profile that created the subscription. |
+| `createdAt` | `string \| null` | No | The subscription's date time of creation. |
+| `name` | `string \| null` | No | The subscription's name. |
+| `eventTypes` | `string[] \| null` | No | The events types that are subscribed. |
+| `status` | `string \| null` | No | The subscription's current status. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

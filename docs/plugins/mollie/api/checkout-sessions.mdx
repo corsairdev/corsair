@@ -1,0 +1,516 @@
+---
+title: "Mollie API: Checkout Sessions"
+sidebarTitle: "Checkout Sessions"
+description: "Mollie API reference for Checkout Sessions: 2 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checkoutSessions.create`
+
+Beta: the specification may still change. Create a Checkout Session to start a checkout process with Mollie Components. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.checkoutSessions.create({
+	amount: { currency: 'EUR', value: '10.00' },
+	description: 'Order #12345',
+	lines: [{
+		description: 'T-shirt',
+		quantity: 1,
+		unitPrice: { currency: 'EUR', value: '10.00' },
+		totalAmount: { currency: 'EUR', value: '10.00' },
+	}],
+	redirectUrl: 'https://shop.harborcoffee.co/order/12345/',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `amount` | `object` | Yes | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `description` | `string` | Yes | A user-friendly description of the Checkout Session that may be shown to the customer during the checkout process. Any payment created for the Checkout Session will use the same description. |
+| `lines` | `object[]` | Yes | List of items the customer will pay for in this Checkout Session. The sum of all line items must equal the Checkout Session's amount. All lines must have the same currency as the Checkout Session. |
+| `redirectUrl` | `string` | Yes | The URL your customer will be redirected to after the payment process. It could make sense for the redirectUrl to contain a unique identifier – like your order ID – so you can show the right page referencing the order when your customer returns. |
+| `requiredCustomerDetails` | `(email \| billing-address \| shipping-address)[]` | No | &gt; 🚧 Private beta &gt; &gt; This property is currently in private beta, and the final specification may still change. Declare which customer details should be collected during checkout. Mollie can collect these details for you with the Express Component and returns them on the Checkout Session's and payment's `billingAddress` and `shippingAddress`. |
+| `billingAddress` | `object` | No | — |
+| `shippingAddress` | `object` | No | — |
+| `shipping` | `object` | No | &gt; 🚧 Private beta &gt; &gt; This property is currently in private beta, and the final specification may still change. Shipping information for the Checkout Session. Provide either `options` or `callbackUrl`, not both. The `lines` of the Checkout Session must not contain a line with type `shipping_fee`. When `shipping` is set, `requiredCustomerDetails` must contain `shipping-address`. |
+| `customerId` | `string` | No | — |
+| `sequenceType` | `oneoff \| first` | No | — |
+| `metadata` | `object` | No | Provide any data you like in a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. Any payment created for the Checkout Session will use the same metadata. |
+| `payment` | `object` | No | — |
+| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: string,
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  type?: physical | digital | shipping_fee | discount | store_credit | gift_card | surcharge | tip,
+  description: string,
+  quantity: number,
+  quantityUnit?: string,
+  unitPrice: {
+    currency: string,
+    value: string
+  },
+  discountAmount?: {
+    currency: string,
+    value: string
+  },
+  totalAmount: {
+    currency: string,
+    value: string
+  },
+  vatRate?: string,
+  vatAmount?: {
+    currency: string,
+    value: string
+  },
+  sku?: string,
+  imageUrl?: string,
+  productUrl?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  title?: string,
+  givenName?: string,
+  familyName?: string,
+  organizationName?: string,
+  streetAndNumber?: string,
+  streetAdditional?: string,
+  postalCode?: string,
+  email?: string,
+  phone?: string,
+  city?: string,
+  region?: string,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  title?: string,
+  givenName?: string,
+  familyName?: string,
+  organizationName?: string,
+  streetAndNumber?: string,
+  streetAdditional?: string,
+  postalCode?: string,
+  email?: string,
+  phone?: string,
+  city?: string,
+  region?: string,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  options?: {
+    description: string,
+    reference: string,
+    amount: {
+      currency: string,
+      value: string
+    }
+  }[],
+  callbackUrl?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  webhookUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | The resource type of the object. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this Checkout Session. Mollie assigns this identifier at Checkout Session creation time. Mollie will always refer to the Checkout Session by this ID. Example: `sess_5B8cwPMGnU6qLbRvo7qEZo`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `clientAccessToken` | `string \| null` | No | The client access token for the Checkout Session. Use the client access token to initialize Mollie Components. |
+| `status` | `string \| null` | No | The Checkout Session's status. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `description` | `string \| null` | No | A user-friendly description of the Checkout Session that may be shown to the customer during the checkout process. Any payment created for the Checkout Session will use the same description. |
+| `lines` | `object[] \| null` | No | List of items the customer will pay for in this Checkout Session. The sum of all line items must equal the Checkout Session's amount. All lines must have the same currency as the Checkout Session. |
+| `redirectUrl` | `string \| null` | No | The URL your customer will be redirected to after the payment process. It could make sense for the redirectUrl to contain a unique identifier – like your order ID – so you can show the right page referencing the order when your customer returns. |
+| `requiredCustomerDetails` | `string[] \| null` | No | &gt; 🚧 Private beta &gt; &gt; This property is currently in private beta, and the final specification may still change. Declare which customer details should be collected during checkout. Mollie can collect these details for you with the Express Component and returns them on the Checkout Session's and payment's `billingAddress` and `shippingAddress`. |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `shipping` | `object \| null` | No | &gt; 🚧 Private beta &gt; &gt; This property is currently in private beta, and the final specification may still change. Shipping information for the Checkout Session. Provide either `options` or `callbackUrl`, not both. The `lines` of the Checkout Session must not contain a line with type `shipping_fee`. When `shipping` is set, `requiredCustomerDetails` must contain `shipping-address`. |
+| `customerId` | `string \| null` | No | — |
+| `sequenceType` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | Provide any data you like in a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. Any payment created for the Checkout Session will use the same metadata. |
+| `payment` | `object \| null` | No | — |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `expiredAt` | `string \| null \| null` | No | The date and time the Checkout Session expired, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Omitted if the Checkout Session has not expired. |
+| `completedAt` | `string \| null \| null` | No | The date and time the Checkout Session was completed, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Omitted if the Checkout Session has not been completed. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  quantity?: number | null,
+  quantityUnit?: string | null,
+  unitPrice?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  discountAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  totalAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  vatRate?: string | null,
+  vatAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  sku?: string | null,
+  imageUrl?: string | null,
+  productUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  title?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  organizationName?: string | null,
+  streetAndNumber?: string | null,
+  streetAdditional?: string | null,
+  postalCode?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  title?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  organizationName?: string | null,
+  streetAndNumber?: string | null,
+  streetAdditional?: string | null,
+  postalCode?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  options?: {
+    description?: string | null,
+    reference?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  callbackUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  webhookUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`checkoutSessions.get`
+
+Beta: the specification may still change. Retrieve a Checkout Session to view its details and status to inform your customers about the checkout process. `clientAccessToken` (it initializes Mollie Components) is left out; it comes back from checkoutSessions.create only.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.checkoutSessions.get({ sessionId: 'sess_CQBQJqxubaq4w6oresxMJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | The resource type of the object. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this Checkout Session. Mollie assigns this identifier at Checkout Session creation time. Mollie will always refer to the Checkout Session by this ID. Example: `sess_5B8cwPMGnU6qLbRvo7qEZo`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `clientAccessToken` | `string \| null` | No | The client access token for the Checkout Session. Use the client access token to initialize Mollie Components. |
+| `status` | `string \| null` | No | The Checkout Session's status. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `description` | `string \| null` | No | A user-friendly description of the Checkout Session that may be shown to the customer during the checkout process. Any payment created for the Checkout Session will use the same description. |
+| `lines` | `object[] \| null` | No | List of items the customer will pay for in this Checkout Session. The sum of all line items must equal the Checkout Session's amount. All lines must have the same currency as the Checkout Session. |
+| `redirectUrl` | `string \| null` | No | The URL your customer will be redirected to after the payment process. It could make sense for the redirectUrl to contain a unique identifier – like your order ID – so you can show the right page referencing the order when your customer returns. |
+| `requiredCustomerDetails` | `string[] \| null` | No | &gt; 🚧 Private beta &gt; &gt; This property is currently in private beta, and the final specification may still change. Declare which customer details should be collected during checkout. Mollie can collect these details for you with the Express Component and returns them on the Checkout Session's and payment's `billingAddress` and `shippingAddress`. |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `shipping` | `object \| null` | No | &gt; 🚧 Private beta &gt; &gt; This property is currently in private beta, and the final specification may still change. Shipping information for the Checkout Session. Provide either `options` or `callbackUrl`, not both. The `lines` of the Checkout Session must not contain a line with type `shipping_fee`. When `shipping` is set, `requiredCustomerDetails` must contain `shipping-address`. |
+| `customerId` | `string \| null` | No | — |
+| `sequenceType` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | Provide any data you like in a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. Any payment created for the Checkout Session will use the same metadata. |
+| `payment` | `object \| null` | No | — |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `expiredAt` | `string \| null \| null` | No | The date and time the Checkout Session expired, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Omitted if the Checkout Session has not expired. |
+| `completedAt` | `string \| null \| null` | No | The date and time the Checkout Session was completed, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Omitted if the Checkout Session has not been completed. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  quantity?: number | null,
+  quantityUnit?: string | null,
+  unitPrice?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  discountAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  totalAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  vatRate?: string | null,
+  vatAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  sku?: string | null,
+  imageUrl?: string | null,
+  productUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  title?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  organizationName?: string | null,
+  streetAndNumber?: string | null,
+  streetAdditional?: string | null,
+  postalCode?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  title?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  organizationName?: string | null,
+  streetAndNumber?: string | null,
+  streetAdditional?: string | null,
+  postalCode?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  options?: {
+    description?: string | null,
+    reference?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  callbackUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  webhookUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
