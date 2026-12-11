@@ -117,6 +117,9 @@ it('falls back to option credentials with a database and prefers stored credenti
 			companyId: 'f440dfc5-8bf7-4f18-8c82-895c2eed46a3',
 		});
 		await keys.set_access_token(storedKey);
+		await c.myob.api.companyFiles.get({
+			companyId: 'f440dfc5-8bf7-4f18-8c82-895c2eed46a3',
+		});
 		await keys.set_myob_client_id('mock-stored-myob-client-id');
 		await c.myob.api.companyFiles.get({
 			companyId: 'f440dfc5-8bf7-4f18-8c82-895c2eed46a3',
@@ -127,14 +130,14 @@ it('falls back to option credentials with a database and prefers stored credenti
 				companyId: 'f440dfc5-8bf7-4f18-8c82-895c2eed46a3',
 			}),
 		).rejects.toThrow();
-		expect(fetchMock).toHaveBeenCalledTimes(2);
-		for (const [i, key] of [optionKey, storedKey].entries()) {
+		expect(fetchMock).toHaveBeenCalledTimes(3);
+		for (const [i, key] of [optionKey, storedKey, storedKey].entries()) {
 			const init = fetchMock.mock.calls[i]?.[1];
 			expect(new Headers(init?.headers).get('Authorization')).toEqual(
 				`Bearer ${key}`,
 			);
 			expect(new Headers(init?.headers).get('x-myobapi-key')).toEqual(
-				i === 0 ? 'mock-myob-client-id' : 'mock-stored-myob-client-id',
+				i === 2 ? 'mock-stored-myob-client-id' : 'mock-myob-client-id',
 			);
 		}
 	} finally {
