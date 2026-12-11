@@ -39,7 +39,7 @@ const HOW = [
 	},
 	{
 		title: 'Paste one prompt into your agent',
-		body: 'Corsair gives you the prompt. Your agent saves the skill, runs it once and, for daily jobs, sets the schedule.',
+		body: 'Corsair gives you the prompt. Your agent runs it once. Accounts with a Corsair repo also save the skill and, for daily jobs, set the schedule.',
 	},
 ] as const;
 
