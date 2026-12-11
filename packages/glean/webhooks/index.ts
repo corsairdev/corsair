@@ -2,7 +2,6 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
 import type { GleanContext } from '../index';
-import { maskGleanOutput } from '../privacy';
 
 const base = z.looseObject({
 	version: z.literal('1'),
@@ -107,7 +106,7 @@ export function verifyGleanSignature(
 function event<Schema extends typeof document | typeof schedule>(
 	schema: Schema,
 	type: 'DOCUMENT_CHANGE' | 'CONTENT_SCHEDULE',
-): CorsairWebhook<GleanContext, unknown, z.output<Schema>> {
+): CorsairWebhook<GleanContext> {
 	return {
 		match: (request) => eventType(request) === type,
 		handler: async (ctx, request) => {
@@ -141,7 +140,19 @@ function event<Schema extends typeof document | typeof schedule>(
 			}
 			return {
 				success: true,
-				data: maskGleanOutput(parsed.data) as z.output<Schema>,
+				data: {
+					event_type: parsed.data.event_type,
+					trigger_id: parsed.data.trigger_id,
+					doc_type: parsed.data.doc_type,
+					doc_id: parsed.data.doc_id,
+					event_time: parsed.data.event_time,
+					...('time_offset_seconds' in parsed.data
+						? { time_offset_seconds: parsed.data.time_offset_seconds }
+						: {}),
+					...('content_truncated' in parsed.data
+						? { content_truncated: parsed.data.content_truncated }
+						: {}),
+				},
 			};
 		},
 	};

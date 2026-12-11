@@ -146,12 +146,11 @@ export function glean<const T extends GleanPluginOptions>(
 				return triggerId && secret ? JSON.stringify({ triggerId, secret }) : '';
 			}
 			if (source !== 'endpoint') return '';
-			if (ctx.tenantId === 'default' && options.key) return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('glean', 'api_key');
-			return storedKey;
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
+			if (storedKey) return storedKey;
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
+				return options.key;
+			throw new AuthMissingError('glean', 'api_key');
 		},
 	} satisfies InternalGleanPlugin;
 }

@@ -81,14 +81,28 @@ export function validateGleanServer(value: string | undefined): string {
 }
 
 export async function baseUrlOf(ctx: GleanContext): Promise<string> {
-	const stored = await tryGetStoredKey(
-		() => ctx.keys?.get_server_url() ?? Promise.resolve(null),
-	);
-	const fallback =
+	const [storedKey, storedValue] = ctx.database
+		? await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
+				tryGetStoredKey(() => ctx.keys?.get_server_url?.()),
+			])
+		: [undefined, undefined];
+	if (storedKey && storedKey !== ctx.key) {
+		throw new Error(
+			'The Glean account credential changed during request setup',
+		);
+	}
+	const supplied =
 		(ctx.tenantId ?? 'default') === 'default'
 			? ctx.options.serverUrl
 			: undefined;
-	return validateGleanServer(stored ?? fallback);
+	const value = storedKey
+		? storedValue
+		: !ctx.database
+			? ((await tryGetStoredKey(() => ctx.keys?.get_server_url?.())) ??
+				supplied)
+			: supplied;
+	return validateGleanServer(value);
 }
 
 /**

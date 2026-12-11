@@ -2940,6 +2940,8 @@ export type GleanOperationInputs = {
 		target: GleanPlatformUsageTargetInput;
 		/** At most 20 configured threshold actions per assignment. */
 		actions?: Array<{
+			type: GleanPlatformUsageLimitActionTypeInput;
+			at_percent: number;
 			/** Model allowlist with bounds for new assignments. */
 			allow?: {
 				/** Distinct, nonblank model IDs for a new premium policy. */
@@ -3357,10 +3359,12 @@ export type GleanOperationInputs = {
 			| {
 					/** Caller evaluation, including when identity is omitted. */
 					type?: 'USER';
+					client_id?: string;
 			  }
 			| {
 					/** Aggregate agent evaluation with explicit client context. */
 					type: 'AGENT';
+					client_id?: string;
 			  };
 		/** Evaluation period. */
 		period: GleanPlatformPeriodInput;

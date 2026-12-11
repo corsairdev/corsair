@@ -315,3 +315,49 @@ describe('errors', () => {
 		);
 	});
 });
+
+it('keeps the code-configured bearer and backend together until a stored connection is configured', async () => {
+	const { createCorsair } = await import('corsair/core');
+	const { createIntegrationAndAccount, createTestDatabase } = await import(
+		'corsair/tests'
+	);
+	const { glean } = await import('./index');
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'glean', 'default');
+		const client = createCorsair({
+			plugins: [glean({ key: 'mock-options-token', serverUrl: SERVER_URL })],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		reply(200, {});
+		await client.glean.api.searchFilters.list({});
+		const keys = client.glean.keys;
+		await keys.issue_new_dek();
+		await keys.set_server_url('https://other-be.glean.com');
+		await keys.set_api_key('mock-stored-token');
+		reply(200, {});
+		await client.glean.api.searchFilters.list({});
+		expect(
+			calls.map((call) => [
+				new URL(call.url).origin,
+				call.headers.authorization,
+			]),
+		).toEqual([
+			[SERVER_URL, 'Bearer mock-options-token'],
+			['https://other-be.glean.com', 'Bearer mock-stored-token'],
+		]);
+	} finally {
+		testDb.cleanup();
+	}
+});
+
+it('preserves notification threshold fields on a single admin usage write', async () => {
+	reply(200, {});
+	const input = {
+		...(docs.apiExamples['adminUsageLimits.upsert']?.args ?? {}),
+		actions: [{ type: 'NOTIFY', at_percent: 80 }],
+	};
+	await endpointFor('adminUsageLimits.upsert')(ctx(), input);
+	expect(JSON.parse(String(calls[0]?.body)).actions).toEqual(input.actions);
+});

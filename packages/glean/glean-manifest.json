@@ -601,10 +601,25 @@
             "description": "At most 20 configured threshold actions per assignment.",
             "items": {
               "type": "object",
+              "additionalProperties": false,
+              "description": "Phase 1 accepts NOTIFY only on ordinary ORGANIZATION, DEFAULT_USER, and DEFAULT_AGENT policies. Its at_percent must be an integer in (0, 100] and allow must be omitted. RESTRICT_MODELS is accepted only as the single DEFAULT_USER/* action, requires allow, and uses at_percent in [0, 100). BLOCK is response-only. Restricted continuation at 100 is not supported.",
+              "required": ["type", "at_percent"],
               "properties": {
+                "type": {
+                  "$ref": "PlatformUsageLimitActionType",
+                  "description": "Action kind; BLOCK cannot be configured."
+                },
+                "at_percent": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "description": "Percent that triggers the action. RESTRICT_MODELS uses the resolved limit plus current-period approved increases; NOTIFY uses the resolved base limit, matching the existing notification service."
+                },
                 "allow": {
                   "type": "object",
-                  "description": "Model allowlist with bounds for new assignments.",
+                  "additionalProperties": false,
+                  "description": "Nonempty allowlist of model IDs. Reads preserve legacy policies, including IDs and list sizes accepted by older writers. Model tiers are deferred.",
+                  "required": ["models"],
                   "properties": {
                     "models": {
                       "type": "array",
@@ -7551,39 +7566,64 @@
     },
     "PlatformUsageLimitWrite": {
       "type": "object",
-      "description": "Usage limit assignment with bounds for new actions and model allowlists. Responses preserve legacy policies accepted by earlier writers.",
-      "allOf": [
-        {
-          "$ref": "PlatformUsageLimit"
+      "description": "A configured usage limit. Ordinary limits require value and their existing allocation mode. Phase 1 exposes the workspace premium policy only at DEFAULT_USER with client_id *. That key forbids value and allocation_mode and requires actions, containing zero or one RESTRICT_MODELS action. Ordinary actions-only policies, per-rule model restrictions, model targets, usage filters, daily windows, and restricted continuation are not supported.",
+      "additionalProperties": false,
+      "required": ["target", "period"],
+      "properties": {
+        "target": {
+          "$ref": "PlatformUsageTarget",
+          "description": "Population and spend client governed by this limit."
         },
-        {
-          "type": "object",
-          "properties": {
-            "actions": {
-              "type": "array",
-              "maxItems": 20,
-              "description": "At most 20 configured threshold actions per assignment.",
-              "items": {
+        "period": {
+          "$ref": "PlatformPeriod",
+          "description": "Reset cadence for counted usage."
+        },
+        "allocation_mode": {
+          "$ref": "PlatformAllocationMode",
+          "description": "SHARED_POOL for ORGANIZATION and PER_MEMBER for ordinary DEFAULT_USER and DEFAULT_AGENT. Forbidden for USER, AGENT, and DEFAULT_USER/*."
+        },
+        "value": {
+          "$ref": "PlatformUsageLimitValue",
+          "description": "Required for ordinary limits; forbidden for DEFAULT_USER/*."
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 20,
+          "description": "At most 20 configured threshold actions per assignment.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Phase 1 accepts NOTIFY only on ordinary ORGANIZATION, DEFAULT_USER, and DEFAULT_AGENT policies. Its at_percent must be an integer in (0, 100] and allow must be omitted. RESTRICT_MODELS is accepted only as the single DEFAULT_USER/* action, requires allow, and uses at_percent in [0, 100). BLOCK is response-only. Restricted continuation at 100 is not supported.",
+            "required": ["type", "at_percent"],
+            "properties": {
+              "type": {
+                "$ref": "PlatformUsageLimitActionType",
+                "description": "Action kind; BLOCK cannot be configured."
+              },
+              "at_percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percent that triggers the action. RESTRICT_MODELS uses the resolved limit plus current-period approved increases; NOTIFY uses the resolved base limit, matching the existing notification service."
+              },
+              "allow": {
                 "type": "object",
+                "additionalProperties": false,
+                "description": "Nonempty allowlist of model IDs. Reads preserve legacy policies, including IDs and list sizes accepted by older writers. Model tiers are deferred.",
+                "required": ["models"],
                 "properties": {
-                  "allow": {
-                    "type": "object",
-                    "description": "Model allowlist with bounds for new assignments.",
-                    "properties": {
-                      "models": {
-                        "type": "array",
-                        "minItems": 1,
-                        "maxItems": 100,
-                        "description": "Distinct, nonblank model IDs for a new premium policy.",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 256,
-                          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$",
-                          "not": {
-                            "pattern": "^[ \\t-\\r   -     　]*$"
-                          }
-                        }
+                  "models": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "description": "Distinct, nonblank model IDs for a new premium policy.",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$",
+                      "not": {
+                        "pattern": "^[ \\t-\\r   -     　]*$"
                       }
                     }
                   }
@@ -7591,6 +7631,186 @@
               }
             }
           }
+        }
+      },
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "required": ["actions"],
+              "properties": {
+                "target": {
+                  "description": "Workspace-wide premium model policy.",
+                  "required": ["client_id"],
+                  "properties": {
+                    "type": {
+                      "description": "All-clients per-user default.",
+                      "enum": ["DEFAULT_USER"]
+                    },
+                    "client_id": {
+                      "type": "string",
+                      "description": "Reserved all-clients policy key, not an aggregate counter.",
+                      "maxLength": 1,
+                      "pattern": "^\\*$"
+                    }
+                  }
+                },
+                "actions": {
+                  "description": "Zero or one premium restriction; an empty list clears it.",
+                  "maxItems": 1
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": ["value"]
+                  },
+                  {
+                    "required": ["allocation_mode"]
+                  }
+                ]
+              }
+            },
+            {
+              "required": ["value"],
+              "properties": {
+                "target": {
+                  "description": "Ordinary policy; * is reserved for the premium policy.",
+                  "properties": {
+                    "client_id": {
+                      "description": "Concrete spend client.",
+                      "not": {
+                        "type": "string",
+                        "maxLength": 1,
+                        "pattern": "^\\*$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "target": {
+                  "description": "Actions-only workspace premium policy.",
+                  "required": ["client_id"],
+                  "properties": {
+                    "type": {
+                      "description": "All-clients per-user default.",
+                      "enum": ["DEFAULT_USER"]
+                    },
+                    "client_id": {
+                      "type": "string",
+                      "description": "Reserved premium policy key.",
+                      "maxLength": 1,
+                      "pattern": "^\\*$"
+                    }
+                  }
+                }
+              },
+              "not": {
+                "required": ["allocation_mode"]
+              }
+            },
+            {
+              "required": ["allocation_mode"],
+              "properties": {
+                "target": {
+                  "description": "Organization pool.",
+                  "properties": {
+                    "type": {
+                      "description": "Organization policy.",
+                      "enum": ["ORGANIZATION"]
+                    }
+                  }
+                },
+                "allocation_mode": {
+                  "description": "Shared organization budget.",
+                  "enum": ["SHARED_POOL"]
+                }
+              }
+            },
+            {
+              "required": ["allocation_mode"],
+              "properties": {
+                "target": {
+                  "description": "Per-member default.",
+                  "properties": {
+                    "type": {
+                      "description": "User or agent default.",
+                      "enum": ["DEFAULT_USER", "DEFAULT_AGENT"]
+                    },
+                    "client_id": {
+                      "description": "Concrete client when present.",
+                      "not": {
+                        "type": "string",
+                        "maxLength": 1,
+                        "pattern": "^\\*$"
+                      }
+                    }
+                  }
+                },
+                "allocation_mode": {
+                  "description": "Separate member budgets.",
+                  "enum": ["PER_MEMBER"]
+                }
+              }
+            },
+            {
+              "properties": {
+                "target": {
+                  "description": "Individual policy; actions are unavailable in phase 1.",
+                  "properties": {
+                    "type": {
+                      "description": "User or agent policy.",
+                      "enum": ["USER", "AGENT"]
+                    }
+                  }
+                }
+              },
+              "not": {
+                "required": ["allocation_mode"]
+              }
+            }
+          ]
+        },
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "target": {
+                  "description": "Client-scoped policy.",
+                  "required": ["client_id"],
+                  "properties": {
+                    "type": {
+                      "description": "Client-scoped population.",
+                      "enum": ["ORGANIZATION", "DEFAULT_USER", "USER"]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "target": {
+                  "description": "Aggregate agent policy.",
+                  "properties": {
+                    "type": {
+                      "description": "Aggregate agent population.",
+                      "enum": ["DEFAULT_AGENT", "AGENT"]
+                    }
+                  },
+                  "not": {
+                    "required": ["client_id"]
+                  }
+                }
+              }
+            }
+          ]
         }
       ]
     },
