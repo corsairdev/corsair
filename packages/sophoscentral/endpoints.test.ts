@@ -257,3 +257,28 @@ it('keeps short group names out of provider errors and checks page size locally'
 	).rejects.toThrow('Invalid input');
 	expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+it('uses factory credentials for an empty default key manager only', async () => {
+	const plugin = sophoscentral({ clientId, clientSecret });
+	const scoped = {
+		authType: 'api_key',
+		tenantId: 'default',
+		options: plugin.options,
+		keys: {
+			get_client_id: jest.fn().mockResolvedValue(null),
+			get_client_secret: jest.fn().mockResolvedValue(null),
+		},
+	};
+	const send = jest.spyOn(globalThis, 'fetch');
+	mockExchange(send);
+	await plugin.keyBuilder?.(scoped as never, 'endpoint');
+	const form = new URLSearchParams(String(send.mock.calls[0]?.[1]?.body));
+	expect(form.get('client_id')).toBe(clientId);
+	expect(form.get('client_secret')).toBe(clientSecret);
+	await expect(
+		plugin.keyBuilder?.(
+			{ ...scoped, tenantId: 'another-tenant' } as never,
+			'endpoint',
+		),
+	).rejects.toThrow();
+});

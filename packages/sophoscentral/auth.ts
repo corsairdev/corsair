@@ -142,13 +142,14 @@ export function createSophosCentralConnectionResolver() {
 			options: SophosCentralCredentials,
 			keys?: Keys,
 		) {
-			const direct = tenant === 'default' && !keys;
-			const [clientId, clientSecret] = direct
-				? [options.clientId, options.clientSecret]
-				: await Promise.all([
-						stored(keys?.get_client_id),
-						stored(keys?.get_client_secret),
-					]);
+			const [storedId, storedSecret] = await Promise.all([
+				stored(keys?.get_client_id),
+				stored(keys?.get_client_secret),
+			]);
+			const [clientId, clientSecret] =
+				tenant === 'default' && !storedId && !storedSecret
+					? [options.clientId, options.clientSecret]
+					: [storedId, storedSecret];
 			if (!clientId?.trim() || !clientSecret?.trim())
 				throw new AuthMissingError(
 					'sophoscentral',
