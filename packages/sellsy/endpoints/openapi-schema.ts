@@ -518,6 +518,22 @@ export function getSellsyInputSchema(
 	return schema;
 }
 
+const wireOutputSchemas = new Map<string, z.ZodType>();
+
+/** Wire responses do not use the SDK's acknowledgment alternatives. */
+export function getSellsyWireOutputSchema(id: string): z.ZodType {
+	const existing = wireOutputSchemas.get(id);
+	if (existing) return existing;
+	const operation = sellsyOperationFor(id);
+	const schema = schemaFromOpenApi(
+		operation.output,
+		'response',
+		definitionCache,
+	);
+	wireOutputSchemas.set(id, schema);
+	return schema;
+}
+
 function buildOutputSchema(operation: SellsyOperationDefinition): z.ZodType {
 	const acknowledgment = SellsyEmptyResponseSchema.extend({
 		unconfirmedResponse: z.literal(true).optional(),
@@ -526,13 +542,7 @@ function buildOutputSchema(operation: SellsyOperationDefinition): z.ZodType {
 			: { rawResponse: z.unknown().optional() }),
 	});
 	if (operation.response === 'empty') return acknowledgment;
-	// The top-level response stays non-null: a null or empty body is malformed,
-	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
+	const schema = getSellsyWireOutputSchema(operation.id);
 	return z.union([schema, acknowledgment]);
 }
 

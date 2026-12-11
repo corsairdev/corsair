@@ -108,6 +108,14 @@ it('sends the company body and deletes a contact with an empty success', async (
 	expect(mock.mock.calls[2]?.[1]?.method).toBe('DELETE');
 });
 
+it('rejects an SDK acknowledgment returned in place of the scopes list', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(token())
+		.mockResolvedValueOnce(Response.json({ success: true }));
+	await expect(api().scopes.list({})).rejects.toThrow(/documented schema/);
+});
+
 it.each(['', ' '])(
 	'keeps the provider reason when the company name is %j',
 	async (name) => {

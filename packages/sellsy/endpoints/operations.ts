@@ -6,7 +6,7 @@ import type { SellsyContext } from '../index';
 import { maskSellsyOutput } from '../privacy';
 import {
 	getSellsyInputSchema,
-	getSellsyOutputSchema,
+	getSellsyWireOutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
 	sellsyInputFields,
@@ -224,7 +224,7 @@ export function createSellsyOperation<Id extends SellsyOperationId>(
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
 		const masked = maskSellsyOutput(response);
-		const parsedOutput = getSellsyOutputSchema(id).safeParse(masked);
+		const parsedOutput = getSellsyWireOutputSchema(id).safeParse(masked);
 		if (!parsedOutput.success && read) {
 			throw new Error(
 				`Sellsy ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
