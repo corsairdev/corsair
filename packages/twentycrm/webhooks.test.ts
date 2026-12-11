@@ -113,13 +113,11 @@ it('routes each workspace with its own stored signing secret and tenant base URL
 		const tenant = corsair.withTenant('northside').twentycrm;
 		await tenant.keys.set_api_key('unit-northside');
 		await tenant.keys.set_base_url('https://north.crm.test');
-		const fetchMock = jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(
-				new Response('{"data":{"people":[]}}', {
-					headers: { 'Content-Type': 'application/json' },
-				}),
-			);
+		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response('{"data":{"people":[]}}', {
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
 		await tenant.api.people.list({ limit: 1 });
 		expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
 			'https://north.crm.test/rest/people?limit=1',
