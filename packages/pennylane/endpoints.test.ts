@@ -273,3 +273,10 @@ it.each([123456789, '123456789'])(
 		});
 	},
 );
+
+it('rejects a successful list response without a body', async () => {
+	reply(200, undefined);
+	await expect(endpointFor('customers.list')(ctx(), {})).rejects.toThrow(
+		'PENNYLANE customers.list response did not match',
+	);
+});

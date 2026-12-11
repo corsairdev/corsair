@@ -128,11 +128,12 @@ export async function makePennylaneRequest(
 				try {
 					content = JSON.parse(plain);
 				} catch {
-					if (!response.ok) content = plain;
+					if (response.ok) throw new Error('Pennylane returned invalid JSON');
+					content = plain;
 				}
 			}
 		} catch (error) {
-			if (!response.ok) throw error;
+			if (response.ok) throw error;
 		}
 		if (response.ok) {
 			const location = safeLocation(response.headers.get('Location'));
