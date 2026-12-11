@@ -26,6 +26,7 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { FactorialSchema } from './schema';
 import {
+	factorialWebhookAuthorized,
 	factorialWebhookSchemas,
 	factorialWebhooks,
 	matchFactorial,
@@ -112,6 +113,9 @@ export function factorial<const T extends FactorialPluginOptions>(
 		options.environment ?? 'production',
 	);
 	const identity = ID_HOSTS[environment];
+	const receivedHooks = options.webhookHooks?.notifications?.received;
+	const before = receivedHooks?.before;
+
 	return {
 		id: 'factorial',
 		schema: FactorialSchema,
@@ -120,7 +124,19 @@ export function factorial<const T extends FactorialPluginOptions>(
 		endpoints: factorialEndpointsNested,
 		webhooks: factorialWebhooks,
 		webhookSchemas: factorialWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: before
+			? {
+					notifications: {
+						received: {
+							...receivedHooks,
+							before: (ctx, request) =>
+								factorialWebhookAuthorized(ctx.key, request)
+									? before(ctx, request)
+									: { ctx, args: request, continue: true as const },
+						},
+					},
+				}
+			: options.webhookHooks,
 		authConfig: factorialAuthConfig,
 		oauthConfig: {
 			providerName: 'Factorial',

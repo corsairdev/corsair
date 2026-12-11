@@ -50,13 +50,19 @@ describe('Factorial webhook challenge', () => {
 				} as never)
 				.execute();
 			const seen: string[] = [];
+			const verified = jest.fn();
 			const corsair = createCorsair({
 				plugins: [
 					factorial({
 						webhookHooks: {
 							notifications: {
 								received: {
-									after: async (ctx) => {
+									before: (ctx, args) => {
+										verified();
+										return { ctx, args, continue: true };
+									},
+									after: async (ctx, result) => {
+										expect(JSON.stringify(result)).not.toContain('Ana');
 										seen.push(ctx.tenantId ?? 'default');
 									},
 								},
@@ -97,6 +103,7 @@ describe('Factorial webhook challenge', () => {
 				response: { success: false, statusCode: 401 },
 			});
 			expect(seen).toEqual(['harbor', 'northside']);
+			expect(verified).toHaveBeenCalledTimes(2);
 		} finally {
 			db.cleanup();
 		}

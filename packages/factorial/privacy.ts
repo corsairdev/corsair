@@ -45,7 +45,8 @@ export function maskOutput(
 				const name = normalized(key);
 				return (
 					!isCredentialField(name) &&
-					(!webhook || !CONTACT_FIELD.test(name)) &&
+					(!webhook ||
+						(!CONTACT_FIELD.test(name) && !PERSON_NAME.test(name))) &&
 					(!list ||
 						!/^(?:case(?:no|number)|garnishmentcaseid|childsupportcaseid|courtordernumber|ordernumber)$/i.test(
 							name,

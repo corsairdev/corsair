@@ -61,6 +61,19 @@ function acceptedChallenge(
 	);
 }
 
+export function factorialWebhookAuthorized(
+	key: string,
+	request: Pick<
+		Parameters<CorsairWebhook<FactorialContext, unknown>['handler']>[1],
+		'headers' | 'query' | 'payload' | 'hubVerified'
+	>,
+) {
+	return (
+		request.hubVerified === true ||
+		acceptedChallenge(key, request, companyId(readObject(request.payload)))
+	);
+}
+
 function matches(request: RawWebhookRequest) {
 	return eventType.safeParse(request.query?.event).success;
 }
@@ -69,10 +82,7 @@ const received: CorsairWebhook<FactorialContext, unknown> = {
 	match: matches,
 	handler: async (ctx, request) => {
 		const body = readObject(request.payload);
-		if (
-			!request.hubVerified &&
-			!acceptedChallenge(ctx.key, request, companyId(body))
-		) {
+		if (!factorialWebhookAuthorized(ctx.key, request)) {
 			return {
 				success: false,
 				statusCode: 401,

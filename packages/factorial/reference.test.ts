@@ -221,3 +221,35 @@ describe('Factorial wire examples', () => {
 		expect(fetch).toHaveBeenCalledTimes(1);
 	});
 });
+
+it('sends the documented deep-object evaluation filter with both values', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await client().factorial.api.reviewEvaluations.list({
+		with_targets_managed_by_filter: {
+			manager_employee_id: '5',
+			only_direct_reports: true,
+		},
+	});
+	const [url] = fetch.mock.calls[0] ?? [];
+	const params = new URL(String(url)).searchParams;
+	expect(
+		params.get('with_targets_managed_by_filter[manager_employee_id]'),
+	).toBe('5');
+	expect(
+		params.get('with_targets_managed_by_filter[only_direct_reports]'),
+	).toBe('true');
+});
+
+it('propagates a successful response stream interruption', async () => {
+	const stream = new ReadableStream({
+		start(controller) {
+			controller.error(new Error('Mock body read failure'));
+		},
+	});
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(stream));
+	await expect(client().factorial.api.employees.list({})).rejects.toThrow(
+		'Mock body read failure',
+	);
+});

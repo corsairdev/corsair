@@ -16,6 +16,26 @@ import type {
 	FactorialOperationOutputs,
 } from './operation-types';
 
+function appendFilter(
+	query: URLSearchParams,
+	name: string,
+	value: unknown,
+	join?: unknown,
+) {
+	if (Array.isArray(value)) {
+		if (!value.length)
+			throw new Error(
+				`Factorial query filter ${name} requires at least one value`,
+			);
+		if (typeof join === 'string') query.append(name, value.join(join));
+		else for (const item of value) appendFilter(query, name, item);
+	} else if (value !== null && typeof value === 'object') {
+		for (const [key, field] of Object.entries(value))
+			appendFilter(query, `${name}[${key}]`, field);
+	} else if (value !== null && value !== undefined)
+		query.append(name, String(value));
+}
+
 export function createFactorialOperation<Id extends FactorialOperationId>(
 	id: Id,
 ): CorsairEndpoint<
@@ -73,10 +93,7 @@ export function createFactorialOperation<Id extends FactorialOperationId>(
 				path = path.replace(`{${wire}}`, encodeURIComponent(String(value)));
 				if (typeof bodyCopy === 'string') body[bodyCopy] = value;
 			} else if (location === 'query') {
-				if (Array.isArray(value)) {
-					if (typeof join === 'string') query.append(wire, value.join(join));
-					else for (const entry of value) query.append(wire, String(entry));
-				} else if (value !== null) query.append(wire, String(value));
+				appendFilter(query, wire, value, join);
 			} else body[wire] = value;
 		}
 		if (
@@ -113,7 +130,9 @@ export function createFactorialOperation<Id extends FactorialOperationId>(
 			operation.method === 'GET',
 		);
 
-		const raw = await readBody(response).catch(() => undefined);
+		const raw = response.ok
+			? await readBody(response)
+			: await readBody(response).catch(() => undefined);
 		if (!response.ok)
 			throw providerError(
 				operation.method,
