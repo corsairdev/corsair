@@ -625,6 +625,7 @@ export const BaseProviders = [
 	'krea',
 	'kroger',
 	'labs64netlicensing',
+	'lagrowthmachine',
 	'langfuse',
 	'laposta',
 	'lark',
@@ -1872,6 +1873,7 @@ export const ProviderDisplayNames = {
 	krea: 'Krea',
 	kroger: 'Kroger',
 	labs64netlicensing: 'Labs64 NetLicensing',
+	lagrowthmachine: 'La Growth Machine',
 	langfuse: 'Langfuse',
 	laposta: 'Laposta',
 	lark: 'Lark',
@@ -3126,6 +3128,7 @@ export type AllProviders =
 	| 'krea'
 	| 'kroger'
 	| 'labs64netlicensing'
+	| 'lagrowthmachine'
 	| 'langfuse'
 	| 'laposta'
 	| 'lark'
