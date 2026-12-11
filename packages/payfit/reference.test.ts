@@ -1,0 +1,182 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { createCorsair } from 'corsair/core';
+import { createPayfitOperation } from './endpoints';
+import { PayfitManifestSchema, payfitManifest } from './endpoints/manifest';
+import type { PayfitOperationId } from './endpoints/operation-types';
+import type { PayfitContext } from './index';
+import { payfit } from './index';
+import wire from './wire-fixtures.json';
+
+const BASE = 'https://partner-api.payfit.com';
+const TOKEN = 'mock-payfit-access-token';
+const COMPANY = '602e441f3e724b4d74a9cc87';
+const client = () => createCorsair({ plugins: [payfit({ key: TOKEN })] });
+
+describe('published PayFit partner routes', () => {
+	it('has a wire fixture for each operation', () => {
+		expect(
+			PayfitManifestSchema.parse(payfitManifest)
+				.operations.map(({ id }) => id)
+				.sort(),
+		).toEqual(wire.map(({ id }) => id).sort());
+	});
+
+	it.each(wire)(
+		'sends $method $url',
+		async ({ id, input, method, url, body }) => {
+			const fetch = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(new Response(null, { status: 204 }));
+			const invoke = createPayfitOperation(
+				id as PayfitOperationId,
+			) as CorsairEndpoint<PayfitContext, unknown, unknown>;
+			await expect(
+				invoke({ key: TOKEN } as PayfitContext, input),
+			).resolves.toEqual({ ok: true, status: 204 });
+			expect(fetch).toHaveBeenCalledTimes(1);
+			const [address, request] = fetch.mock.calls[0] ?? [];
+			expect(address).toBe(`${BASE}${url}`);
+			expect(request?.method).toBe(method);
+			expect(new Headers(request?.headers).get('Authorization')).toBe(
+				`Bearer ${TOKEN}`,
+			);
+			expect(
+				request?.body === undefined ? null : JSON.parse(String(request.body)),
+			).toEqual(body);
+		},
+	);
+});
+
+describe('PayFit partner contract', () => {
+	it('follows nextPageToken across collaborator list calls', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({
+					collaborators: [
+						{ id: '60338ee124967118913b745b', firstName: 'Jane' },
+					],
+					nextPageToken: 'page-two',
+				}),
+			)
+			.mockResolvedValueOnce(Response.json({ collaborators: [] }));
+		const api = client().payfit.api;
+		await expect(
+			api.collaborators.list({ companyId: COMPANY, maxResults: '1' }),
+		).resolves.toMatchObject({ nextPageToken: 'page-two' });
+		await expect(
+			api.collaborators.list({
+				companyId: COMPANY,
+				maxResults: '1',
+				nextPageToken: 'page-two',
+			}),
+		).resolves.toMatchObject({ collaborators: [] });
+		expect(fetch.mock.calls[0]?.[0]).toBe(
+			`${BASE}/companies/${COMPANY}/collaborators?maxResults=1`,
+		);
+		expect(
+			new URL(String(fetch.mock.calls[1]?.[0])).searchParams.get(
+				'nextPageToken',
+			),
+		).toBe('page-two');
+	});
+
+	it('writes the documented nested absence dates', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ id: '60338ee124967118913b745c' }, { status: 201 }),
+			);
+		const input = {
+			contractId: '5b59e7b282ddef55f860d322',
+			type: 'fr_conges_payes',
+			startDate: { date: '2026-07-01', moment: 'beginning-of-day' },
+			endDate: { date: '2026-07-02', moment: 'end-of-day' },
+		} as const;
+		await expect(
+			client().payfit.api.absences.create({ companyId: COMPANY, ...input }),
+		).resolves.toMatchObject({ id: '60338ee124967118913b745c' });
+		const [address, request] = fetch.mock.calls[0] ?? [];
+		expect(address).toBe(`${BASE}/companies/${COMPANY}/absences`);
+		expect(request?.method).toBe('POST');
+		expect(JSON.parse(String(request?.body))).toEqual(input);
+	});
+
+	it('sends the cancellation comment with the absence deletion', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(null, { status: 204 }));
+		await expect(
+			client().payfit.api.absences.delete({
+				companyId: COMPANY,
+				absenceId: '60338ee124967118913b745c',
+				comment: 'Cancelled by partner',
+			}),
+		).resolves.toEqual({ ok: true, status: 204 });
+		const [address, request] = fetch.mock.calls[0] ?? [];
+		expect(address).toBe(
+			`${BASE}/companies/${COMPANY}/absences/60338ee124967118913b745c`,
+		);
+		expect(request?.method).toBe('DELETE');
+		expect(JSON.parse(String(request?.body))).toEqual({
+			comment: 'Cancelled by partner',
+		});
+	});
+
+	it('preserves the documented rate limit message and Retry-After', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ message: 'API rate limit exceeded' },
+					{ status: 429, headers: { 'Retry-After': '60' } },
+				),
+			);
+		const promise = client().payfit.api.companies.get({ companyId: COMPANY });
+		await expect(promise).rejects.toThrow(
+			'PayFit HTTP 429: API rate limit exceeded',
+		);
+		await expect(promise).rejects.toMatchObject({ retryAfter: 60_000 });
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+
+	it.each(['', ' '])(
+		'preserves an error for a blank cancellation comment (%j)',
+		async (comment) => {
+			jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					Response.json(
+						{ message: 'A cancellation comment is required.' },
+						{ status: 400 },
+					),
+				);
+			await expect(
+				client().payfit.api.absences.delete({
+					companyId: COMPANY,
+					absenceId: '60338ee124967118913b745c',
+					comment,
+				}),
+			).rejects.toThrow('PayFit HTTP 400: A cancellation comment is required.');
+		},
+	);
+
+	it('rejects unknown nested absence inputs before calling the API', async () => {
+		const fetch = jest.spyOn(globalThis, 'fetch');
+		const startDate = {
+			date: '2026-07-01',
+			moment: 'beginning-of-day' as const,
+			override: true,
+		};
+		await expect(
+			client().payfit.api.absences.create({
+				companyId: COMPANY,
+				contractId: '5b59e7b282ddef55f860d322',
+				type: 'fr_conges_payes',
+				startDate,
+				endDate: { date: '2026-07-02', moment: 'end-of-day' },
+			}),
+		).rejects.toThrow(/startDate: unrecognized input fields/);
+		expect(fetch).not.toHaveBeenCalled();
+	});
+});

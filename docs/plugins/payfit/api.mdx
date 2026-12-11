@@ -1,0 +1,1528 @@
+---
+title: "PayFit API reference"
+sidebarTitle: "API"
+description: "API reference for the PayFit plugin in Corsair: every `payfit.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Absences
+
+### create
+
+`absences.create`
+
+Creates a validated absence for a collaborator in a company and returns the new absence ID.  **Required scopes**: *time:write*.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payfit.api.absences.create({
+	companyId: '602e441f3e724b4d74a9cc87',
+	contractId: '5b59e7b282ddef55f860d322',
+	type: 'fr_conges_payes',
+	startDate: { date: '2026-07-01', moment: 'beginning-of-day' },
+	endDate: { date: '2026-07-02', moment: 'end-of-day' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `contractId` | `string` | Yes | Contract ID of the absence owner. |
+| `type` | `fr_conges_payes \| fr_rtt \| fr_repos \| fr_sans_solde \| fr_teletravail \| fr_ecole \| fr_maladie_ordinaire \| fr_mariage_salarie \| fr_pacs_salarie \| fr_mariage_enfant \| fr_mariage_frere_ou_soeur \| fr_mariage_beau_frere_ou_belle_soeur \| fr_mariage_ascendant \| fr_mariage_petit_enfant \| fr_deces_beau_pere_ou_belle_mere \| fr_deces_conjoint \| fr_deces_enfant \| fr_deces_frere_ou_soeur \| fr_deces_grand_parent \| fr_deces_pere_ou_mere \| fr_deces_beau_frere_ou_belle_soeur \| fr_deces_gendre_ou_belle_fille \| fr_deces_petit_enfant \| fr_demenagement \| fr_echographie_prenatale \| fr_conjoint_malade_ou_hospitalise \| fr_handicap_enfant \| fr_examen_professionnel_formation_continue \| fr_appel_preparation_defense \| fr_ceremonie_enfant_communion_solennelle \| fr_demarches_adoption \| es_huelga \| es_permiso_por_convenio_no_remunerado \| es_permiso_parental \| es_vacaciones \| es_teletrabajo \| es_descanso_horas_extras \| es_descanso_por_festivo_trabajado \| es_visita_medica \| es_permiso_por_matrimonio \| es_deber_inexcusable \| es_examenes_prenatales \| es_tecnicas_de_preparacion_al_parto \| es_adopcion \| es_mudanza \| es_permiso_por_examenes \| es_permiso_por_formacion \| es_asuntos_propios \| es_jornada_de_licencia \| es_lactancia_acumulada \| es_prematuros_hospitalizados \| es_permiso_especial_fuerza_mayor \| es_otro_asunto_personal \| es_fallecimiento_pariente_de_primer_grado_de_consanguinidad \| es_fallecimiento_pariente_de_segundo_grado_de_consanguinidad \| es_hospitalizacion_de_un_familiar \| es_intervencion_quirurgica_sin_hospitalizacion \| es_accidente_o_enfermedad_grave \| es_permiso_asistencia_a_matrimonio \| es_fallecimiento_pariente_de_tercer_grado_de_consanguinidad \| es_otro_asunto_familiar \| es_permiso_por_horas \| uk_annual_leave \| uk_remote \| uk_sick_leave \| uk_unpaid_leave \| uk_compassionate_leave \| uk_custom_leave_1 \| uk_custom_leave_2 \| uk_custom_leave_3 \| uk_custom_leave_4 \| uk_custom_leave_5` | Yes | Type of absence to create. |
+| `startDate` | `object` | Yes | Date and moment of the day when the absence starts. |
+| `endDate` | `object` | Yes | Date and moment of the day when the absence ends. |
+
+<AccordionGroup>
+<Accordion title="startDate full type">
+
+```text
+{
+  date: string,
+  moment: beginning-of-day | middle-of-day | end-of-day
+}
+```
+</Accordion>
+
+<Accordion title="endDate full type">
+
+```text
+{
+  date: string,
+  moment: beginning-of-day | middle-of-day | end-of-day
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`absences.delete`
+
+Cancels an existing absence in a company.  **Required scopes**: *time:write*.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.payfit.api.absences.delete({ companyId: '602e441f3e724b4d74a9cc87', absenceId: '60338ee124967118913b745c', comment: 'Cancelled by partner' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `absenceId` | `string` | Yes | The ID of the absence. |
+| `comment` | `string` | No | Optional comment recorded on the absence cancellation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+### list
+
+`absences.list`
+
+Returns the absences in a company. This list is paginated. The output can be filtered given some fields like contractId. By default, only approved absences are returned, but this can be changed by setting `status` filter.  **Required scopes**: *time:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.absences.list({ companyId: '602e441f3e724b4d74a9cc87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `nextPageToken` | `string` | No | The encoded pagination token |
+| `maxResults` | `string` | No | Allows to define the maximum number of items to fetch at once. (Max: 50, Default: 10) |
+| `contractId` | `string` | No | Filter by contractId. |
+| `status` | `string` | No | Filter by status. Defaults to `approved`. Multiple statuses can be provided, separated by commas, for example `status=approved,pending_approval`. If `all` is provided, all absences will be returned, regardless of their status. Possible statuses are: - approved - pending_approval - declined - cancelled - pending_cancellation |
+| `beginDate` | `string` | No | Defines the minimal begin date of absences to fetch. Every absences with params.beginDate &lt;= absences.endDate will be included. |
+| `endDate` | `string` | No | Defines the maximal end date of absences to fetch. Every absences with params.endDate &gt;= absences.startDate will be included. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  absences?: {
+    id?: string | null,
+    contractId?: string | null,
+    startDate?: {
+      date?: string | null,
+      moment?: string | null
+    } | null,
+    endDate?: {
+      date?: string | null,
+      moment?: string | null
+    } | null,
+    type?: string | null,
+    status?: string | null
+  }[] | null,
+  meta?: {
+    nextPageToken?: string | null | null,
+    count?: number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Accounting
+
+### list
+
+`accounting.list`
+
+Only available for FR. Returns accounting data of the company for a given month. For French companies, the data returned is the same than the one in the automatic accounting exports, so the company accounting exports have to be configured properly in order to get details by analytical code, and by employee.  **Required scopes**: *accounting:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.accounting.list({ companyId: '602e441f3e724b4d74a9cc87', date: '202212' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `date` | `string` | Yes | The month to fetch the data for. This must be in the format YYYYMM, January being the month "01". |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  operationDate?: string | null,
+  analyticCodes?: {
+    type?: string | null | null,
+    code?: string | null | null,
+    value?: string | null | null
+  }[] | null,
+  employeeFullName?: string | null | null,
+  contractId?: string | null | null,
+  accountId?: string | null,
+  accountName?: string | null,
+  debit?: number | null | null,
+  credit?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Billing Declarations
+
+### create
+
+`billingDeclarations.create`
+
+Create declaration on a partner company for billing. (Only for partners)  **Required scopes**: None.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payfit.api.billingDeclarations.create({
+	companyId: '602e441f3e724b4d74a9cc87',
+	monthOfApplication: '202212',
+	quantityByProducts: [{ productName: 'meal-vouchers', quantity: 1000 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `monthOfApplication` | `string` | Yes | The month of declaration application. This must be in the format YYYYMM, January being the month "01". |
+| `quantityByProducts` | `object[]` | No | Quantity for each product. |
+| `employeesByProducts` | `object[]` | No | Number of employees in the company per product. |
+
+<AccordionGroup>
+<Accordion title="quantityByProducts full type">
+
+```text
+{
+  productName: string,
+  quantity: number
+}[]
+```
+</Accordion>
+
+<Accordion title="employeesByProducts full type">
+
+```text
+{
+  productName: string,
+  numberOfEmployees: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## Collaborators
+
+### create
+
+`collaborators.create`
+
+Create a collaborator and return its ID. The created collaborator won't have a contract, and therefore won't appear in the collaborators list in the PayFit app. In order to create a contract, use the create contract endpoint.  **Required scopes**: *collaborators:write*.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payfit.api.collaborators.create({
+	companyId: '602e441f3e724b4d74a9cc87',
+	firstName: 'Jane',
+	lastName: 'Doe',
+	personalEmail: 'jane.doe@example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `firstName` | `string` | Yes | First name of the employee. |
+| `lastName` | `string` | Yes | Last name of the employee. |
+| `otherName` | `string` | No | Additional name information of an employee. In France it can be the "nom d'usage", in Spain it can be the "segundo apellido", in UK it can be the "middle name". |
+| `personalEmail` | `string` | Yes | Personal email of the employee. |
+| `socialSecurityNumber` | `string` | No | Social security number of the employee. Length allowed by country: GB: 12, ES: 14, FR: 15 |
+| `personalAddress` | `object` | No | Personal address of the employee. |
+| `birthInformation` | `object` | No | Birth information of the employee. |
+| `personalPhoneNumber` | `string` | No | Personal phone number of the employee. |
+| `numberOfChildren` | `number` | No | The number of children must be an integer between 0 and 20. |
+| `gender` | `MALE \| FEMALE` | No | Gender of the employee. |
+| `inviteCollaborator` | `boolean` | No | Reserved for internal use. Do not use this field; omit it or set it to false. |
+
+<AccordionGroup>
+<Accordion title="personalAddress full type">
+
+```text
+{
+  streetNumber: number,
+  addressFirstLine: string,
+  addressSecondLine?: string,
+  city: string,
+  state?: string,
+  postCode: string,
+  country: AD | AE | AF | AG | AI | AL | AM | AN | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BU | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CS | CU | CV | CW | CX | CY | CZ | DD | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FQ | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | HV | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | JT | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MI | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NH | NI | NL | NO | NP | NQ | NR | NT | NU | NZ | OM | PA | PC | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PU | PW | PY | PZ | QA | RE | RH | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SU | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VD | VE | VG | VI | VN | VU | WF | WK | WS | XK | YD | YE | YT | YU | ZA | ZM | ZR | ZW
+}
+```
+</Accordion>
+
+<Accordion title="birthInformation full type">
+
+```text
+{
+  birthDate: string,
+  birthPlace?: string,
+  birthCountry?: AD | AE | AF | AG | AI | AL | AM | AN | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BU | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CS | CU | CV | CW | CX | CY | CZ | DD | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FQ | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | HV | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | JT | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MI | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NH | NI | NL | NO | NP | NQ | NR | NT | NU | NZ | OM | PA | PC | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PU | PW | PY | PZ | QA | RE | RH | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SU | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VD | VE | VG | VI | VN | VU | WF | WK | WS | XK | YD | YE | YT | YU | ZA | ZM | ZR | ZW
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  collaboratorId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`collaborators.get`
+
+Returns the collaborator by ID.  **Required scopes**: *collaborators:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.collaborators.get({ companyId: '602e441f3e724b4d74a9cc87', collaboratorId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `collaboratorId` | `string` | Yes | The id of collaborator to fetch |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  matricule?: string | null | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  secondLastName?: string | null | null,
+  birthName?: string | null | null,
+  birthDate?: string | null | null,
+  startDateInCompany?: string | null | null,
+  annualGrossSalary?: number | null | null,
+  terminationDate?: string | null | null,
+  gender?: string | null | null,
+  nationality?: string | null | null,
+  countryOfBirth?: string | null | null,
+  nationalIdentificationNumber?: string | null | null,
+  nationalIdentificationType?: string | null | null,
+  socialSecurityNumber?: string | null | null,
+  temporaryTechnicalNumber?: string | null | null,
+  bic?: string | null | null,
+  iban?: string | null | null,
+  emails?: {
+    email?: string | null,
+    type?: string | null
+  }[] | null,
+  phoneNumbers?: {
+    phoneNumber?: string | null,
+    type?: string | null
+  }[] | null,
+  addresses?: {
+    address?: string | null,
+    postcode?: string | null,
+    city?: string | null,
+    country?: string | null,
+    type?: string | null
+  }[] | null,
+  managerId?: string | null | null,
+  teamName?: string | null | null,
+  contracts?: {
+    id?: string | null,
+    startDate?: string | null | null,
+    endDate?: string | null | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`collaborators.list`
+
+Returns the collaborators of the company. This list is paginated. The output can be filtered given some fields. ⚠️ Pay attention that only collaborators with a working agreement will be returned.  **Required scopes**: *collaborators:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.collaborators.list({ companyId: '602e441f3e724b4d74a9cc87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `nextPageToken` | `string` | No | The encoded pagination token |
+| `maxResults` | `string` | No | Allows to define the maximum number of items to fetch at once. (Max: 50, Default: 10) |
+| `email` | `string` | No | Filter by email. Important note: only emails in the collaborator's contracts are used for the search, so you can't filter by the login email. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  collaborators?: {
+    id?: string | null,
+    matricule?: string | null | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    secondLastName?: string | null | null,
+    birthName?: string | null | null,
+    birthDate?: string | null | null,
+    startDateInCompany?: string | null | null,
+    annualGrossSalary?: number | null | null,
+    terminationDate?: string | null | null,
+    gender?: string | null | null,
+    nationality?: string | null | null,
+    countryOfBirth?: string | null | null,
+    nationalIdentificationNumber?: string | null | null,
+    nationalIdentificationType?: string | null | null,
+    socialSecurityNumber?: string | null | null,
+    temporaryTechnicalNumber?: string | null | null,
+    bic?: string | null | null,
+    iban?: string | null | null,
+    emails?: {
+      email?: string | null,
+      type?: string | null
+    }[] | null,
+    phoneNumbers?: {
+      phoneNumber?: string | null,
+      type?: string | null
+    }[] | null,
+    addresses?: {
+      address?: string | null,
+      postcode?: string | null,
+      city?: string | null,
+      country?: string | null,
+      type?: string | null
+    }[] | null,
+    managerId?: string | null | null,
+    teamName?: string | null | null,
+    contracts?: {
+      id?: string | null,
+      startDate?: string | null | null,
+      endDate?: string | null | null,
+      status?: string | null
+    }[] | null
+  }[] | null,
+  meta?: {
+    nextPageToken?: string | null | null,
+    count?: number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Companies
+
+### get
+
+`companies.get`
+
+Returns the basic information of the company.  **Required scopes**: None.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.companies.get({ companyId: '602e441f3e724b4d74a9cc87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  country?: string | null,
+  identificationNumber?: string | null,
+  address?: string | null,
+  city?: string | null,
+  postalCode?: string | null,
+  nbActiveContracts?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getFrench
+
+`companies.getFrench`
+
+Returns the basic information of the company with french specific data.  **Required scopes**: None.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.companies.getFrench({ companyId: '602e441f3e724b4d74a9cc87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  country?: string | null,
+  identificationNumber?: string | null,
+  address?: string | null,
+  city?: string | null,
+  postalCode?: string | null,
+  nbActiveContracts?: number | null,
+  siren?: string | null,
+  siret?: string | null,
+  healthInsuranceProrationMethod?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Contracts
+
+### create
+
+`contracts.create`
+
+Create a basic contract on a collaborator and return its ID. Important notes: 1. **Contract completion**: the created contract won't be finalized, and the employee won't be available for payroll while their information is not set by an admin in the PayFit app. 2. **Multiple Contracts**: While it is technically possible to create multiple contracts for an employee, it is strongly recommended to avoid this during the initialization phase. It will be difficult for the HR manager to identify which contract needs to be updated. We encourage implementing a control to prevent initializing a new contract if one is already in progress. If your use case requires multiple contracts, proceed with caution and ensure proper identification and management. 3. **Country availability**: Currently, this functionality is only available for France. It will be made available for Spain and the United Kingdom in the future.  **Required scopes**: *collaborators:contracts:write*.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payfit.api.contracts.create({
+	companyId: '602e441f3e724b4d74a9cc87',
+	collaboratorId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	jobTitle: 'Software Engineer',
+	startDate: '2021-07-18',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `collaboratorId` | `string` | Yes | The id of the collaborator |
+| `jobTitle` | `string` | Yes | Job title on the contract. |
+| `startDate` | `string` | Yes | Start date of a contract in the format YYYY-MM-DD. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`contracts.get`
+
+Returns a contract information by ID.  **Required scopes**: *contracts:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.contracts.get({ companyId: '602e441f3e724b4d74a9cc87', contractId: '60338ee124967118913b745a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `contractId` | `string` | Yes | The id of the contract |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  standardWeeklyHours?: number | null | null,
+  fullTimeEquivalent?: number | null | null,
+  isFullTime?: boolean | null | null,
+  contractId?: string | null,
+  companyId?: string | null,
+  startDate?: string | null | null,
+  endDate?: string | null | null,
+  probationEndDate?: string | null | null,
+  jobName?: string | null | null,
+  status?: string | null,
+  collaboratorId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getFrench
+
+`contracts.getFrench`
+
+Returns a contract information by ID with french specific data.  **Required scopes**: *contracts:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.contracts.getFrench({ companyId: '602e441f3e724b4d74a9cc87', contractId: '60338ee124967118913b745a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `contractId` | `string` | Yes | The id of the contract |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  standardWeeklyHours?: number | null | null,
+  fullTimeEquivalent?: number | null | null,
+  isFullTime?: boolean | null | null,
+  contractId?: string | null,
+  companyId?: string | null,
+  startDate?: string | null | null,
+  endDate?: string | null | null,
+  probationEndDate?: string | null | null,
+  jobName?: string | null | null,
+  status?: string | null,
+  collaboratorId?: string | null,
+  natureContratDsn?: string | null | null,
+  motifRuptureDeContratDsn?: string | null | null,
+  statutConventionnelDsn?: string | null | null,
+  idcc?: string | null | null,
+  healthInsuranceContractIds?: string[] | null | null,
+  providentFundContractIds?: string[] | null | null,
+  estCadreDirigeant?: boolean | null,
+  workingTimeModality?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`contracts.list`
+
+Returns all Contracts. This list is paginated.  **Required scopes**: *contracts:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.contracts.list({ companyId: '602e441f3e724b4d74a9cc87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `nextPageToken` | `string` | No | The encoded pagination token |
+| `maxResults` | `string` | No | Allows to define the maximum number of items to fetch at once. (Max: 50, Default: 10) |
+| `includeInProgressContracts` | `string` | No | Allow to returns the in progress contracts (or in creation) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  contracts?: {
+    standardWeeklyHours?: number | null | null,
+    fullTimeEquivalent?: number | null | null,
+    isFullTime?: boolean | null | null,
+    contractId?: string | null,
+    companyId?: string | null,
+    startDate?: string | null | null,
+    endDate?: string | null | null,
+    probationEndDate?: string | null | null,
+    jobName?: string | null | null,
+    status?: string | null,
+    collaboratorId?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    birthName?: string | null,
+    birthDate?: string | null | null,
+    contactEmail?: string | null | null,
+    address?: string | null | null,
+    city?: string | null | null,
+    postalCode?: string | null | null
+  }[] | null,
+  meta?: {
+    nextPageToken?: string | null | null,
+    count?: number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listFrench
+
+`contracts.listFrench`
+
+Returns all Contracts with french specific data. This list is paginated.  **Required scopes**: *contracts:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.contracts.listFrench({ companyId: '602e441f3e724b4d74a9cc87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `nextPageToken` | `string` | No | The encoded pagination token |
+| `maxResults` | `string` | No | Allows to define the maximum number of items to fetch at once. (Max: 50, Default: 10) |
+| `fields` | `securite-sociale[]` | No | Deprecated. The groups of fields to include in the response, in addition to the default fields. \| Possible values are "securite-sociale" (it will require the `collaborators:social-security:read` oauth scope) |
+| `includeInProgressContracts` | `string` | No | Allow to returns the in progress contracts (or in creation) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  contracts?: {
+    standardWeeklyHours?: number | null | null,
+    fullTimeEquivalent?: number | null | null,
+    isFullTime?: boolean | null | null,
+    contractId?: string | null,
+    companyId?: string | null,
+    startDate?: string | null | null,
+    endDate?: string | null | null,
+    probationEndDate?: string | null | null,
+    jobName?: string | null | null,
+    status?: string | null,
+    collaboratorId?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    birthName?: string | null,
+    birthDate?: string | null | null,
+    contactEmail?: string | null | null,
+    address?: string | null | null,
+    city?: string | null | null,
+    postalCode?: string | null | null,
+    natureContratDsn?: string | null | null,
+    motifRuptureDeContratDsn?: string | null | null,
+    statutConventionnelDsn?: string | null | null,
+    idcc?: string | null | null,
+    healthInsuranceContractIds?: string[] | null | null,
+    providentFundContractIds?: string[] | null | null,
+    estCadreDirigeant?: boolean | null,
+    workingTimeModality?: string | null | null,
+    numeroTechniqueTemporaire?: string | null | null,
+    numeroSecuriteSociale?: string | null | null
+  }[] | null,
+  meta?: {
+    nextPageToken?: string | null | null,
+    count?: number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Contract Time
+
+### list
+
+`contractTime.list`
+
+Returns the worked time for every contract for the given pay period. This list is paginated.  **Required scopes**: *time:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.contractTime.list({ companyId: '602e441f3e724b4d74a9cc87', date: '202212' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `nextPageToken` | `string` | No | The encoded pagination token |
+| `maxResults` | `string` | No | Allows to define the maximum number of items to fetch at once. (Max: 50, Default: 10) |
+| `date` | `string` | Yes | The month to fetch the data for. This must be in the format YYYYMM, January being the month "01". |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  contracts?: {
+    effectiveWorkedTime?: number | null | null,
+    payedWorkedTime?: number | null | null,
+    workTimeUnit?: string | null | null,
+    contractId?: string | null
+  }[] | null,
+  meta?: {
+    nextPageToken?: string | null | null,
+    count?: number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Health Insurance
+
+### regularize
+
+`healthInsurance.regularize`
+
+In case an affiliation was applied too late in PayFit, a regularization can be requested. Note: this endpoint is only available for PayFit partners  **Required scopes**: *health-insurance:write*.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payfit.api.healthInsurance.regularize({
+	companyId: '602e441f3e724b4d74a9cc87',
+	contractId: '60338ee124967118913b745a',
+	healthInsuranceContractIds: ['REG'],
+	effectiveDate: '2024-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `contractId` | `string` | Yes | The id of the contract |
+| `healthInsuranceContractIds` | `string[]` | Yes | — |
+| `effectiveDate` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+### updateAffiliation
+
+`healthInsurance.updateAffiliation`
+
+Allows the affiliation of an health insurance to an employee contract.  **Required scopes**: *health-insurance:write*.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payfit.api.healthInsurance.updateAffiliation({
+	companyId: '602e441f3e724b4d74a9cc87',
+	contractId: '60338ee124967118913b745a',
+	healthInsuranceContractIds: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `contractId` | `string` | Yes | The id of the contract |
+| `healthInsuranceContractIds` | `string[]` | Yes | — |
+| `employeeIsExempted` | `boolean` | No | Whether the employee is exempted from health insurance |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## Health Insurance Contracts
+
+### list
+
+`healthInsuranceContracts.list`
+
+Returns all Health Insurance contracts.  **Required scopes**: *health-insurance:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.healthInsuranceContracts.list({ companyId: '602e441f3e724b4d74a9cc87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  contracts?: {
+    idContrat?: string | null,
+    refContrat?: string | null | null,
+    codePopulation?: string | null | null,
+    codeOption?: string | null | null,
+    affiliatedContractIds?: string[] | null,
+    modeCalculCotisation?: string | null | null,
+    baseDeCotisation?: string | null | null,
+    tauxCotisationPatronale?: number | null | null,
+    tauxCotisationSalariale?: number | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Income Tax Documents
+
+### list
+
+`incomeTaxDocuments.list`
+
+Returns all the documents related to income taxes (P45, P60, P11D). This endpoint should only be used for UK companies.  **Required scopes**: *contracts:payslips:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.incomeTaxDocuments.list({ companyId: '602e441f3e724b4d74a9cc87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  documents?: {
+    documentId?: string | null,
+    createdAt?: string | null,
+    contractId?: string | null,
+    type?: string | null,
+    year?: string | null,
+    month?: string | null,
+    documentUrl?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Meal Vouchers
+
+### list
+
+`mealVouchers.list`
+
+Returns all Collaborators Meal Vouchers for a given month. Only available for french companies.  **Required scopes**: *collaborators:meal-vouchers:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.mealVouchers.list({ companyId: '602e441f3e724b4d74a9cc87', date: '202212' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `date` | `string` | Yes | The month to fetch the data for. This must be in the format YYYYMM, January being the month "01". |
+| `nextPageToken` | `string` | No | The encoded pagination token |
+| `maxResults` | `string` | No | Allows to define the maximum number of items to fetch at once. (Max: 50, Default: 10) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  mealVouchers?: {
+    collaboratorId?: string | null,
+    vouchersCount?: number | null,
+    voucherAmount?: number | null,
+    dayOffEligibility?: boolean | null,
+    voucherCompanyPartAmount?: number | null,
+    voucherEmployeePartAmount?: number | null
+  }[] | null,
+  meta?: {
+    nextPageToken?: string | null | null,
+    count?: number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Net Pay
+
+### get
+
+`netPay.get`
+
+Returns the sum of available current payslip preview net pay values for the collaborator's active contracts in the company's open pay period. Values from other periods are excluded. Missing values contribute zero. A valid value of zero is returned as zero. Past or definitive payslips are not used. Supported countries are France, Spain and Great Britain. Currency is derived from the country. Preview amounts reflect values at the time of the request and may change before payroll is finalized.  **Required scopes**: *contracts:compensation:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.netPay.get({ companyId: '602e441f3e724b4d74a9cc87', collaboratorId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `collaboratorId` | `string` | Yes | The ID of the collaborator. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  amount?: number | null,
+  currency?: string | null,
+  payPeriod?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Payroll Status
+
+### get
+
+`payrollStatus.get`
+
+Returns the payroll status on a given pay period.  **Required scopes**: None.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.payrollStatus.get({ companyId: '602e441f3e724b4d74a9cc87', date: '202212' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `date` | `string` | Yes | The month to fetch the data for. This must be in the format YYYYMM, January being the month "01". |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null,
+  executionEndDate?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Payslips
+
+### list
+
+`payslips.list`
+
+Returns all the payslips of a collaborator by ID.  **Required scopes**: *contracts:payslips:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.payslips.list({ companyId: '602e441f3e724b4d74a9cc87', collaboratorId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `collaboratorId` | `string` | Yes | The id of collaborator to fetch payslips |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  payslips?: {
+    year?: string | null,
+    month?: string | null,
+    contractId?: string | null,
+    payslipId?: string | null,
+    payslipUrl?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Pension Documents
+
+### list
+
+`pensionDocuments.list`
+
+Returns the all documents related to auto enrolment. This endpoint should only be used for UK companies.  **Required scopes**: *pension:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.pensionDocuments.list({ companyId: '602e441f3e724b4d74a9cc87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  documents?: {
+    documentId?: string | null,
+    createdAt?: string | null,
+    contractId?: string | null,
+    year?: string | null,
+    month?: string | null,
+    documentUrl?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Provident Fund
+
+### updateAffiliation
+
+`providentFund.updateAffiliation`
+
+Allows the affiliation of a provident fund to an employee contract.  **Required scopes**: *health-insurance:write*.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payfit.api.providentFund.updateAffiliation({
+	companyId: '602e441f3e724b4d74a9cc87',
+	contractId: '60338ee124967118913b745a',
+	providentFundContractIds: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+| `contractId` | `string` | Yes | The id of the contract |
+| `providentFundContractIds` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## Provident Fund Contracts
+
+### list
+
+`providentFundContracts.list`
+
+Returns all Provident Fund contracts.  **Required scopes**: *health-insurance:read*.
+
+**Risk:** `read`
+
+```ts
+await corsair.payfit.api.providentFundContracts.list({ companyId: '602e441f3e724b4d74a9cc87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The id of the company |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  contracts?: {
+    idContrat?: string | null,
+    refContrat?: string | null | null,
+    codePopulation?: string | null | null,
+    codeOption?: string | null | null,
+    affiliatedContractIds?: string[] | null,
+    modeCalculCotisation?: string | null | null,
+    baseDeCotisation?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
