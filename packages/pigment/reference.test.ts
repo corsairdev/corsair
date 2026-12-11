@@ -88,3 +88,56 @@ describe('Pigment public API contract', () => {
 		});
 	});
 });
+
+it('rejects a JSON error response from the view CSV download', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ error: 'ExportUnavailable' }));
+	try {
+		const c = createCorsair({
+			plugins: [pigment({ exportKey: 'mock-export-key' })],
+		});
+		await expect(
+			c.pigment.api.exports.downloadView({ viewId: applicationId }),
+		).rejects.toThrow('answered without a file');
+		expect(fetch).toHaveBeenCalledTimes(1);
+	} finally {
+		fetch.mockRestore();
+	}
+});
+
+it('declines an oversized file response before treating it as a download', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('fixture', {
+			headers: { 'Content-Length': String(100 * 1024 * 1024) },
+		}),
+	);
+	try {
+		const c = createCorsair({
+			plugins: [pigment({ filesKey: 'mock-files-key' })],
+		});
+		await expect(
+			c.pigment.api.files.download({ applicationId, fileId: dataFlowId }),
+		).rejects.toThrow('download limit');
+	} finally {
+		fetch.mockRestore();
+	}
+});
+
+it('requires the selected export filter operands before making a request', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	try {
+		const c = createCorsair({
+			plugins: [pigment({ exportKey: 'mock-export-key' })],
+		});
+		await expect(
+			c.pigment.api.exports.downloadMetric({
+				metricId: applicationId,
+				exportFilter: { type: 'Value' },
+			}),
+		).rejects.toThrow(/exportFilter/);
+		expect(fetch).not.toHaveBeenCalled();
+	} finally {
+		fetch.mockRestore();
+	}
+});

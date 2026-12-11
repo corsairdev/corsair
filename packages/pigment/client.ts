@@ -123,7 +123,8 @@ export async function makePigmentRequest(
 	ctx: PigmentCallContext,
 	options: PigmentRequest,
 ): Promise<{ status: number; body: unknown }> {
-	if (!ctx.key) throw new AuthMissingError('pigment', 'api_key');
+	if (!ctx.key || /[\s\p{Cc}]/u.test(ctx.key))
+		throw new AuthMissingError('pigment', 'api_key');
 	const base = baseUrlOf(ctx);
 	const path = options.path.replace(/\{([^}]+)\}/g, (_, name: string) => {
 		const value = options.pathParameters?.[name];
@@ -176,7 +177,7 @@ export async function makePigmentRequest(
 			attempt < PIGMENT_RATE_LIMIT_CONFIG.maxRetries &&
 			waited + wait <= MAX_RATE_LIMIT_WAIT_MS
 		) {
-			await response.body?.cancel();
+			await response.body?.cancel().catch(() => undefined);
 			waited += wait;
 			await new Promise<void>((resolve) => setTimeout(resolve, wait));
 			continue;
@@ -185,7 +186,7 @@ export async function makePigmentRequest(
 			return {
 				status: response.status,
 				body: {
-					bytes: new Uint8Array(await response.arrayBuffer()),
+					bytes: await readDownload(response),
 					contentType: response.headers.get('content-type'),
 				},
 			};
@@ -220,8 +221,58 @@ export async function makePigmentRequest(
 			`Pigment ${response.status}`,
 			{ retryAfter: Number.isFinite(retryAfter) ? retryAfter : undefined },
 		);
+		if (options.path === '/api/v1/import/push/csv') {
+			const reason = 'CSV import request failed';
+			throw new ApiError(
+				{ method: 'POST', url: options.path },
+				{
+					url: base + options.path,
+					ok: false,
+					status: response.status,
+					statusText: '',
+					body: { error: reason },
+				},
+				`Pigment ${response.status}: ${reason}`,
+				{ retryAfter: error.retryAfter },
+			);
+		}
 		throw withoutRequestData(error, ctx.key, base);
 	}
+}
+
+const DOWNLOAD_BUFFER_LIMIT = 64 * 1024 * 1024;
+
+async function readDownload(response: Response): Promise<Uint8Array> {
+	const size = Number(response.headers.get('Content-Length'));
+	if (size > DOWNLOAD_BUFFER_LIMIT) {
+		await response.body?.cancel().catch(() => undefined);
+		throw new Error('Pigment file exceeds the 64 MiB SDK download limit');
+	}
+	if (!response.body) return new Uint8Array();
+	const reader = response.body.getReader();
+	const parts: Uint8Array[] = [];
+	let length = 0;
+	try {
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			length += value.byteLength;
+			if (length > DOWNLOAD_BUFFER_LIMIT) {
+				await reader.cancel().catch(() => undefined);
+				throw new Error('Pigment file exceeds the 64 MiB SDK download limit');
+			}
+			parts.push(value);
+		}
+	} finally {
+		reader.releaseLock();
+	}
+	const bytes = new Uint8Array(length);
+	let offset = 0;
+	for (const part of parts) {
+		bytes.set(part, offset);
+		offset += part.byteLength;
+	}
+	return bytes;
 }
 
 const REDACTED = '[REDACTED]';
@@ -685,12 +736,17 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' ? child : scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result: Record<string, unknown> = Object.create(null);
+		let renamed = 0;
+		for (const [field, child] of Object.entries(value)) {
+			const masked = scrubSent(field, sent, depth + 1);
+			const name =
+				masked === field
+					? field
+					: replacementKey(result, value, () => renamed++);
+			result[name] = scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }

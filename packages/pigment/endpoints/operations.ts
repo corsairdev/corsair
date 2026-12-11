@@ -192,6 +192,7 @@ export function isUsableFile(
 ): boolean {
 	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
 	if (operation.id === 'files.download') return true;
+	if (type === 'application/json' || type.endsWith('+json')) return false;
 	if (type.includes('html')) return false;
 	// An empty file is a file when it comes back with a type the route
 	// documents; an empty body without one is a proxy or a dropped answer.
@@ -335,7 +336,24 @@ export function createPigmentOperation<Id extends PigmentOperationId>(
 			result = protectPigmentOutput(result, ctx.key);
 		}
 		const parsed = getPigmentOutputSchema(id).safeParse(result);
-		if (!parsed.success) {
+		const executionField =
+			id === 'dataFlows.trigger'
+				? 'dataFlowExecutionId'
+				: [
+							'imports.trigger',
+							'imports.triggerLooker',
+							'imports.uploadCsv',
+						].some((operation) => operation === id)
+					? 'importId'
+					: undefined;
+		const executionId =
+			executionField && result && typeof result === 'object'
+				? (result as Record<string, unknown>)[executionField]
+				: undefined;
+		const hasExecutionId =
+			!executionField ||
+			(typeof executionId === 'string' && executionId.trim().length > 0);
+		if (!parsed.success || !hasExecutionId) {
 			if (operation.method === 'POST' && operation.response !== 'file') {
 				return {
 					success: true,
@@ -344,7 +362,7 @@ export function createPigmentOperation<Id extends PigmentOperationId>(
 				} as PigmentOperationOutputs[Id];
 			}
 			throw new Error(
-				`Pigment ${id} response did not match its documented schema: ${describeIssues(id, parsed.error.issues, 'output', 3)}`,
+				`Pigment ${id} response did not match its documented schema: ${describeIssues(id, parsed.error?.issues ?? [], 'output', 3)}`,
 			);
 		}
 		return parsed.data as PigmentOperationOutputs[Id];

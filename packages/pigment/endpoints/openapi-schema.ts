@@ -281,7 +281,8 @@ function schemaFromOpenApi(
 		const members = value.enum.filter((member) => member !== null);
 		schema = strict ? enumSchema(members) : openScalarSchema(type, members);
 	} else if (type === 'string') {
-		let stringSchema = z.string();
+		let stringSchema =
+			strict && value.format === 'uuid' ? z.guid() : z.string();
 		// JSON Schema counts characters (code points), not UTF-16 units: an emoji is
 		// one. Counted in place, since a value can be a data URI of many megabytes.
 		const minLength = value.minLength;
@@ -448,13 +449,78 @@ export function pigmentOperationFor(id: string): PigmentOperationDefinition {
 	return operation;
 }
 
+const exportFilterBranch = {
+	And: 'and',
+	Or: 'or',
+	Dimension: 'dimension',
+	Value: 'value',
+} as const;
+
+function validExportFilter(filter: unknown): boolean {
+	const pending = [filter];
+	while (pending.length) {
+		const clause = pending.pop();
+		if (
+			!isRecord(clause) ||
+			typeof clause.type !== 'string' ||
+			!Object.hasOwn(exportFilterBranch, clause.type)
+		)
+			return false;
+		const branch =
+			exportFilterBranch[clause.type as keyof typeof exportFilterBranch];
+		const operand = clause[branch];
+		if (
+			operand === null ||
+			operand === undefined ||
+			Object.values(exportFilterBranch).some(
+				(key) => key !== branch && clause[key] != null,
+			)
+		)
+			return false;
+		if (branch === 'and' || branch === 'or') {
+			if (!Array.isArray(operand)) return false;
+			for (const child of operand) pending.push(child);
+		}
+		if (branch === 'value') {
+			if (!isRecord(operand) || !isRecord(operand.condition)) return false;
+			const condition = operand.condition;
+			const scalar = condition.value !== undefined && condition.value !== null;
+			const set = Array.isArray(condition.values);
+			if (
+				condition.type === 'IsNotBlank'
+					? scalar || set
+					: condition.type === 'In' || condition.type === 'NotIn'
+						? !set || scalar
+						: !scalar || set
+			)
+				return false;
+		}
+	}
+	return true;
+}
+
 function buildInputSchema(operation: PigmentOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	const input =
+		operation.request === 'none' && schema instanceof z.ZodObject
+			? schema.strict()
+			: schema;
+	return input.superRefine((value, ctx) => {
+		if (
+			isRecord(value) &&
+			value.exportFilter != null &&
+			!validExportFilter(value.exportFilter)
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['exportFilter'],
+				message:
+					'Provide only the operand required by each export filter and comparison type',
+			});
+		}
+	});
 }
 
 // `unknown` is necessary because each operation's input has its own fields.
