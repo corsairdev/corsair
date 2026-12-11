@@ -1198,7 +1198,10 @@ const operations = {
 				feed_url: z.url({ protocol: /^https?$/ }).optional(),
 				title: z.string().optional(),
 				body: z.string().optional(),
-				link: z.url({ protocol: /^https?$/ }).optional(),
+				link: z
+					.union([z.url({ protocol: /^https?$/ }), z.literal('{rss_link}')])
+					.describe('HTTP(S) URL or the {rss_link} campaign variable.')
+					.optional(),
 				customIcon: z.string().optional(),
 				customImage: z.string().optional(),
 				status: z.union([z.literal(1), z.literal(2)]),
@@ -1382,7 +1385,12 @@ const operations = {
 			body: z.strictObject({
 				title: z.string(),
 				body: z.string(),
-				link: z.url({ protocol: /^https?$/ }),
+				link: z
+					.union([
+						z.url({ protocol: /^https?$/ }),
+						z.string().regex(/^\{website_url\}(?:[/?#][^\s]*)?$/),
+					])
+					.describe('HTTP(S) URL or {website_url} with an optional suffix.'),
 				status: z.enum(['0', '1']),
 				customIcon: z.string().optional(),
 				customImage: z.string().optional(),

@@ -107,6 +107,38 @@ it('deletes the documented campaign by ID and with an empty body', async () => {
 	expect(init?.body).toBeUndefined();
 });
 
+it.each([
+	['{rss_link}', '{website_url}'],
+	['https://example.org/article', 'https://example.org/welcome'],
+	['{rss_link}', '{website_url}/blog'],
+])(
+	'sends RSS link %s and welcome link %s unchanged',
+	async (rssLink, welcomeLink) => {
+		const fetch = jest.mocked(globalThis.fetch);
+		fetch.mockImplementation(async () => Response.json({ result: 'success' }));
+		const api = client();
+		await api.rssCampaigns.update({
+			id: '80',
+			body: { link: rssLink, status: 1 },
+		});
+		await api.welcomeCampaigns.upsert({
+			idSite: '179',
+			body: {
+				title: 'Welcome',
+				body: 'Read our latest news.',
+				link: welcomeLink,
+				status: '0',
+			},
+		});
+		expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toMatchObject({
+			link: rssLink,
+		});
+		expect(JSON.parse(String(fetch.mock.calls[1]?.[1]?.body))).toMatchObject({
+			link: welcomeLink,
+		});
+	},
+);
+
 it('rejects an unscoped send and keeps the vendor message for empty values', async () => {
 	const fetch = jest.mocked(globalThis.fetch);
 	const body = {
