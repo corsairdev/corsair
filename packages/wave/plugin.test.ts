@@ -184,3 +184,57 @@ it('rejects an expired stored OAuth token without a refresh token', async () => 
 		),
 	).rejects.toBeInstanceOf(AuthMissingError);
 });
+
+it('uses the option redirect for a stored OAuth grant until a redirect is stored', async () => {
+	const db = createTestDatabase();
+	const optionRedirect = 'https://option.example.test/wave';
+	const storedRedirect = 'https://stored.example.test/wave';
+	const tokenRequests: URLSearchParams[] = [];
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async (url, init) => {
+			if (String(url) === 'https://api.waveapps.com/oauth2/token/') {
+				tokenRequests.push(new URLSearchParams(String(init?.body)));
+				return Response.json({
+					access_token: 'mock-refreshed-token',
+					expires_in: 3600,
+				});
+			}
+			return Response.json({
+				data: { businesses: { edges: [], pageInfo: {} } },
+			});
+		});
+	try {
+		await createIntegrationAndAccount(db.db, 'wave');
+		const createClient = () =>
+			createCredentialTestClient({
+				plugins: [
+					wave({ authType: 'oauth_2', oauthRedirectUri: optionRedirect }),
+				],
+				database: db.db,
+				kek: '0123456789abcdef0123456789abcdef',
+			});
+		const c = createClient();
+		await c.keys.wave.issue_new_dek();
+		await c.keys.wave.set_client_id('mock-wave-app');
+		await c.keys.wave.set_client_secret('mock-wave-secret');
+		await c.wave.keys.issue_new_dek();
+		await c.wave.keys.set_refresh_token('mock-stored-refresh-token');
+
+		await c.wave.api.businesses.list({ page: 1, pageSize: 2 });
+		await c.keys.wave.set_redirect_url(storedRedirect);
+		await c.wave.keys.set_expires_at('1');
+		await createClient().wave.api.businesses.list({ page: 1, pageSize: 2 });
+
+		expect(tokenRequests.map((params) => params.get('redirect_uri'))).toEqual([
+			optionRedirect,
+			storedRedirect,
+		]);
+		for (const params of tokenRequests) {
+			expect(params.get('refresh_token')).toBe('mock-stored-refresh-token');
+		}
+	} finally {
+		fetchMock.mockRestore();
+		db.cleanup();
+	}
+});

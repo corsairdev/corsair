@@ -200,7 +200,8 @@ export function wave<const T extends WavePluginOptions>(
 				if (refreshToken) {
 					const credentials = await ctx.keys.get_integration_credentials();
 					const redirectUri =
-						options.oauthRedirectUri ?? credentials.redirect_url;
+						credentials.redirect_url ??
+						(useOptions ? options.oauthRedirectUri : undefined);
 					return getOAuthAccessToken(ctx, {
 						plugin: 'wave',
 						tokenUrl: 'https://api.waveapps.com/oauth2/token/',
