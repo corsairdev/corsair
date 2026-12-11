@@ -1,0 +1,136 @@
+---
+title: "Paycor API: Legal Entity Custom Fields"
+sidebarTitle: "Legal Entity Custom Fields"
+description: "Paycor API reference for Legal Entity Custom Fields: 2 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listForLegalEntities
+
+`legalEntityCustomFields.listForLegalEntities`
+
+View custom fields across multiple Legal Entities Validation Rules: - At least one Legal Entity ID is required - Either FieldNames or FieldValues must be provided (but not both). Pass the response continuationToken to fetch the next page.
+
+**Risk:** `write`
+
+```ts
+await corsair.paycor.api.legalEntityCustomFields.listForLegalEntities({
+	legalEntityIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | Token to get the next set of results |
+| `legalEntityIds` | `number[] \| null` | No | List of Legal Entity IDs for which custom fields are requested. |
+| `fieldNames` | `string[] \| null` | No | List of custom field names to retrieve for the legal entities. |
+| `fieldValues` | `Record<string, string>[] \| null` | No | List that representing custom field values for the legal entities. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    personId?: string | null,
+    personAssignmentId?: string | null,
+    legalEntityId?: number | null,
+    employeeId?: string | null,
+    fieldValues?: Record<string, string> | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForLegalEntity
+
+`legalEntityCustomFields.listForLegalEntity`
+
+Legal Entity CustomFields Validation Rules: - Filters are optional; if omitted, all custom fields are returned - If filters are provided, each filter's FieldName must be non-null and non-empty - If FieldValue is set on a filter, FieldName must also be set - Use continuationToken to retrieve subsequent pages. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `write`
+
+```ts
+await corsair.paycor.api.legalEntityCustomFields.listForLegalEntity({
+	legalEntityId: 501123,
+	filters: [{ fieldName: 'REG' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | Legal entity identifier |
+| `continuationToken` | `string \| null` | No | Token to get the next set of results |
+| `filters` | `object[] \| null` | No | Optional filters for narrowing custom field results. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldName?: string | null,
+  fieldValue?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    customFieldId?: string | null,
+    legalEntityId?: number | null,
+    fieldName?: string | null | null,
+    dataType?: string | null,
+    value?: string | null | null,
+    isRequired?: boolean | null,
+    dateModified?: string | null | null,
+    employee?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
