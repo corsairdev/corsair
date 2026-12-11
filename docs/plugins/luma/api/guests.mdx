@@ -1,0 +1,475 @@
+---
+title: "Luma API: Guests"
+sidebarTitle: "Guests"
+description: "Luma API reference for Guests: 6 `luma.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Luma API reference](/plugins/luma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`guests.add`
+
+Add guests to the event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.guests.add({
+	body: {
+		event_id: 'evt-example',
+		guests: [{ email: 'sample@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_id: string,
+  guests: {
+    email: string,
+    name?: string | null,
+    registration_answers?: {
+      question_id: string,
+      value: string | boolean | string[] | {
+        company?: string | null,
+        job_title?: string | null
+      }
+    }[] | null
+  }[],
+  ticket?: {
+    event_ticket_type_id: string
+  } | null,
+  tickets?: {
+    event_ticket_type_id: string
+  }[] | null,
+  approval_status?: approved | pending_approval | waitlist | null,
+  notify_guests?: boolean | null,
+  send_email?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  skipped?: {
+    email?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`guests.get`
+
+Get detailed information for an event guest by looking them up by their ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.luma.api.guests.get({ event_id: 'evt-example', id: 'evt-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `event_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  user_id?: string | null,
+  user_email?: string | null,
+  user_name?: string | null | null,
+  user_first_name?: string | null | null,
+  user_last_name?: string | null | null,
+  approval_status?: string | null,
+  invited_at?: string | null | null,
+  joined_at?: string | null | null,
+  registered_at?: string | null | null,
+  registration_answers?: (
+    {
+      label?: any | null,
+      question_id?: any | null,
+      value?: any | null,
+      question_type?: any | null
+    } | {
+      label?: any | null,
+      question_id?: any | null,
+      job_title_label?: any | null,
+      value?: any | null,
+      question_type?: any | null
+    } | {
+      label?: any | null,
+      question_id?: any | null,
+      value?: any | null,
+      question_type?: any | null,
+      multiple?: any | null
+    } | {
+      label?: any | null,
+      question_id?: any | null,
+      value?: any | null,
+      question_type?: any | null,
+      multiline?: any | null
+    }
+  )[] | null | null,
+  utm_source?: string | null | null,
+  attribution_params?: Record<string, string> | null | null,
+  event_tickets?: {
+    id?: string | null,
+    amount?: number | null,
+    amount_discount?: number | null,
+    amount_tax?: number | null,
+    currency?: string | null | null,
+    checked_in_at?: string | null | null,
+    event_ticket_type_id?: string | null,
+    is_captured?: boolean | null,
+    name?: string | null
+  }[] | null,
+  event_ticket_orders?: {
+    id?: string | null,
+    amount?: number | null,
+    amount_discount?: number | null,
+    amount_tax?: number | null,
+    currency?: string | null | null,
+    coupon_info?: {
+      api_id?: any | null,
+      percent_off?: any | null,
+      cents_off?: any | null,
+      currency?: any | null,
+      code?: any | null
+    } | null | null,
+    is_captured?: boolean | null,
+    amount_refunded?: number | null
+  }[] | null,
+  is_ticket_key_invalidated?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`guests.list`
+
+Get list of guests who have registered or been invited to an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.luma.api.guests.list({ event_id: 'evt-example', pagination_cursor: 'cursor-2', pagination_limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `event_id` | `string` | Yes | — |
+| `approval_status` | `approved \| session \| pending_approval \| invited \| declined \| waitlist` | No | — |
+| `pagination_cursor` | `string` | No | — |
+| `pagination_limit` | `number` | No | — |
+| `sort_column` | `name \| email \| created_at \| registered_at \| checked_in_at` | No | — |
+| `sort_direction` | `asc \| desc \| asc nulls last \| desc nulls last` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entries?: {
+    id?: string | null,
+    user_id?: string | null,
+    user_email?: string | null,
+    user_name?: string | null | null,
+    user_first_name?: string | null | null,
+    user_last_name?: string | null | null,
+    approval_status?: string | null,
+    invited_at?: string | null | null,
+    joined_at?: string | null | null,
+    registered_at?: string | null | null,
+    registration_answers?: any[] | null | null,
+    utm_source?: string | null | null,
+    attribution_params?: Record<string, any> | null | null,
+    event_tickets?: {
+      id?: any | null,
+      amount?: any | null,
+      amount_discount?: any | null,
+      amount_tax?: any | null,
+      currency?: any | null,
+      checked_in_at?: any | null,
+      event_ticket_type_id?: any | null,
+      is_captured?: any | null,
+      name?: any | null
+    }[] | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendInvites
+
+`guests.sendInvites`
+
+Send guests an invite to an event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.guests.sendInvites({
+	body: {
+		event_id: 'evt-example',
+		guests: [{ email: 'sample@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_id: string,
+  guests: {
+    email: string,
+    name?: string | null
+  }[],
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  skipped?: {
+    email?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateStatus
+
+`guests.updateStatus`
+
+Update a guest’s status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.guests.updateStatus({
+	body: { event_id: 'evt-example', guest_id: 'example', status: 'approved' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_id: string,
+  guest_id: string,
+  status: approved | declined | pending_approval | waitlist,
+  should_refund?: boolean,
+  notify_guest?: boolean | null,
+  send_email?: boolean | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTickets
+
+`guests.updateTickets`
+
+Add or remove tickets from an existing guest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.guests.updateTickets({
+	body: { event_id: 'evt-example', guest_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_id: string,
+  guest_id: string,
+  ticket_ids_to_remove?: string[],
+  should_refund?: boolean | null,
+  tickets_to_add?: {
+    event_ticket_type_id: string
+  }[],
+  notify_guest?: boolean | null,
+  send_email?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  refunds?: {
+    event_ticket_order_id?: string | null,
+    amount?: number | null,
+    currency?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
