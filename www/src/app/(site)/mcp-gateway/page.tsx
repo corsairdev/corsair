@@ -214,7 +214,9 @@ export default function McpGatewayPage() {
 									<div>
 										<p>{c.text}</p>
 										{'code' in c ? (
-											<code className="mg-code">{c.code}</code>
+											<code className="mg-code" tabIndex={0}>
+												{c.code}
+											</code>
 										) : null}
 										{'note' in c ? <small>{c.note}</small> : null}
 									</div>
