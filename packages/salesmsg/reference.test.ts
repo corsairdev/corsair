@@ -213,3 +213,27 @@ it('uses the inline key for an empty default account and prefers its stored key'
 		db.cleanup();
 	}
 });
+
+it('removes linked provider credentials from the integration response', async () => {
+	const corsair = createCorsair({
+		plugins: [salesmsg({ key: 'mock-api-key' })],
+	});
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			activecampaign: [
+				{
+					id: 12,
+					token: 'mock-provider-token',
+					user_credential: [{ id: 15, third_token: 'mock-linked-token' }],
+				},
+			],
+		}),
+	);
+	const integration = await corsair.salesmsg.api.users.getIntegration({});
+	expect(integration).toMatchObject({
+		activecampaign: [{ id: 12, user_credential: [{ id: 15 }] }],
+	});
+	expect(JSON.stringify(integration)).not.toMatch(
+		/mock-provider-token|mock-linked-token|third_token|"token"/,
+	);
+});

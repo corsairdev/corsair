@@ -1,5 +1,5 @@
 const credential =
-	/^(?:authorization|x[-_]?api[-_]?key|api[-_]?key|access[-_]?token|refresh[-_]?token|auth[-_]?token|client[-_]?secret|webhook[-_]?secret|secret|password|pin|signature)$/i;
+	/^(?:authorization|x[-_]?api[-_]?key|api[-_]?key|access[-_]?token|refresh[-_]?token|auth[-_]?token|third[-_]?token|token|client[-_]?secret|webhook[-_]?secret|secret|password|pin|signature)$/i;
 const signedParameter =
 	/^(?:sig|signature|token|x-amz-signature|x-goog-signature)$/i;
 
