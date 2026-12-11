@@ -170,6 +170,7 @@ export const BaseProviders = [
 	'bugsnag',
 	'buildkite',
 	'builtwith',
+	'bullhorn',
 	'bunnycdn',
 	'businesscentral',
 	'bytedance',
@@ -1367,6 +1368,7 @@ export const ProviderDisplayNames = {
 	bugsnag: 'BugSnag',
 	buildkite: 'Buildkite',
 	builtwith: 'BuiltWith',
+	bullhorn: 'Bullhorn',
 	bunnycdn: 'Bunnycdn',
 	businesscentral: 'Business Central',
 	bytedance: 'ByteDance',
@@ -2571,6 +2573,7 @@ export type AllProviders =
 	| 'bugsnag'
 	| 'buildkite'
 	| 'builtwith'
+	| 'bullhorn'
 	| 'bunnycdn'
 	| 'businesscentral'
 	| 'bytedance'
