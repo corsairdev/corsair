@@ -1149,15 +1149,17 @@ const FACES = [
 	{
 		name: 'Michroma',
 		job: 'Display and signs',
+		weights: 'Regular 400',
 		className: 'font-display',
-		sample: 'corsair.dev',
-		use: 'The wordmark, headings, and signs: uppercase, wide tracking, three words or fewer, such as INTEGRATIONS.',
+		sample: 'INTEGRATIONS · GATE B4',
+		use: 'The wordmark, headings, and signs: uppercase, wide tracking, three words or fewer.',
 		never: 'Body copy, buttons, fields or anything set below 11 px.',
 		url: 'https://fonts.google.com/specimen/Michroma',
 	},
 	{
 		name: 'Manrope',
 		job: 'Body and controls',
+		weights: '400 · 500 · 600',
 		className: 'font-sans',
 		sample: 'Connect every app to your agent.',
 		use: 'Everything people read and every control: copy, buttons, fields, tabs, table heads. Sentence case.',
@@ -1167,6 +1169,7 @@ const FACES = [
 	{
 		name: 'IBM Plex Mono',
 		job: 'Data',
+		weights: '400 · 500',
 		className: 'font-mono',
 		sample: 'ada.lug.dev/work · 14:02:51',
 		use: 'IDs, timestamps, code, URLs, and numbers in tables.',
@@ -1175,24 +1178,36 @@ const FACES = [
 	},
 ] as const;
 
+// The sizes corsair.dev ships ((site)/site.css: .wordmark + .wm, .pg h1, h2, h3, .eyebrow, body).
+// Where hub's DESIGN.md gives a fixed size, the site uses a fluid one; the site wins here.
 const SCALE = [
 	{
-		role: 'Display / hero',
-		spec: '64 · +12% · Michroma',
-		cls: 'font-display text-[40px] md:text-[56px] tracking-[0.12em] leading-none',
-		text: 'corsair',
+		role: 'Wordmark / hero',
+		spec: '30–80 fluid · +5% · Michroma, lowercase',
+		cls: 'font-display text-[clamp(30px,6vw,64px)] tracking-[0.05em] leading-none',
+		text: (
+			<>
+				corsair<span className="text-primary">.</span>dev
+			</>
+		),
 	},
 	{
-		role: 'Display / H1',
-		spec: '32 · +6% · Michroma',
-		cls: 'font-display text-[28px] md:text-[32px] tracking-[0.06em]',
-		text: 'Page title',
+		role: 'Page title / H1',
+		spec: '24–38 fluid · +6% · Michroma, caps',
+		cls: 'font-display text-[clamp(24px,3.4vw,38px)] uppercase tracking-[0.06em] leading-[1.2]',
+		text: 'Pricing',
 	},
 	{
-		role: 'Display / H2',
-		spec: '20 · +12% · Michroma, caps',
-		cls: 'font-display text-[20px] uppercase tracking-[0.12em]',
-		text: 'Section',
+		role: 'Section / H2',
+		spec: '20–26 fluid · +12% · Michroma, caps',
+		cls: 'font-display text-[clamp(20px,2.4vw,26px)] uppercase tracking-[0.12em]',
+		text: 'How it works',
+	},
+	{
+		role: 'Card title / H3',
+		spec: '13 · +16% · Michroma, caps',
+		cls: 'font-display text-[13px] uppercase tracking-[0.16em]',
+		text: 'Webhooks',
 	},
 	{
 		role: 'Sign / label',
@@ -1202,20 +1217,20 @@ const SCALE = [
 	},
 	{
 		role: 'Body',
-		spec: '16 / 1.6 · Manrope',
-		cls: 'font-sans text-base leading-[1.6]',
+		spec: '16 / 1.55 · Manrope 400',
+		cls: 'font-sans text-base leading-[1.55]',
 		text: 'The size everything else is judged against.',
 	},
 	{
 		role: 'Small',
-		spec: '13.5 / 1.5 · Manrope',
-		cls: 'font-sans text-[13.5px] leading-normal',
+		spec: '14 / 1.5 · Manrope 400',
+		cls: 'font-sans text-sm leading-normal',
 		text: 'Captions, helper text, dense tables.',
 	},
 	{
 		role: 'Mono / data',
-		spec: '13.5 · IBM Plex Mono',
-		cls: 'font-mono text-[13.5px]',
+		spec: '12–13.5 · IBM Plex Mono 400',
+		cls: 'font-mono text-[13px]',
 		text: 'run_01HZX4 · 2026-12-11',
 	},
 ] as const;
@@ -1237,6 +1252,9 @@ function Type() {
 						<span className="eyebrow">{f.job}</span>
 						<p className={`${f.className} text-2xl text-foreground`}>
 							{f.name}
+						</p>
+						<p className="-mt-3 font-mono text-xs text-muted-foreground">
+							{f.weights}
 						</p>
 						<p className={`${f.className} text-[15px] text-foreground/85`}>
 							{f.sample}
