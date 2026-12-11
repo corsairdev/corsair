@@ -72,7 +72,11 @@ export function createPayfitOperation<Id extends PayfitOperationId>(
 				} else if (value !== null) query.append(wire, String(value));
 			} else body[wire] = value;
 		}
-		if (operation.request === 'json' && Object.keys(body).length === 0) {
+		if (
+			operation.request === 'json' &&
+			id !== 'absences.delete' &&
+			Object.keys(body).length === 0
+		) {
 			throw new Error(
 				`Invalid Payfit input for ${id}: provide at least one request body field`,
 			);
@@ -95,7 +99,9 @@ export function createPayfitOperation<Id extends PayfitOperationId>(
 			operation.method === 'GET',
 		);
 
-		const raw = await readBody(response).catch(() => undefined);
+		const raw = response.ok
+			? await readBody(response)
+			: await readBody(response).catch(() => undefined);
 		if (!response.ok)
 			throw providerError(
 				operation.method,

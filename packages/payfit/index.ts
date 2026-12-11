@@ -35,6 +35,8 @@ export type PayfitPluginOptions = {
 	authType?: PickAuth<'oauth_2'>;
 	/** PayFit company access token for the default tenant. */
 	key?: string;
+	/** Scopes approved for this PayFit partner application. */
+	scopes?: readonly string[];
 	webhookHooks?: InternalPayfitPlugin['webhookHooks'];
 	hooks?: InternalPayfitPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -114,7 +116,7 @@ export function payfit<const T extends PayfitPluginOptions>(
 			providerName: 'PayFit',
 			authUrl: 'https://oauth.payfit.com/authorize',
 			tokenUrl: 'https://oauth.payfit.com/token',
-			scopes: [...PAYFIT_OAUTH_SCOPES],
+			scopes: [...(options.scopes ?? PAYFIT_OAUTH_SCOPES)],
 			tokenAuthMethod: 'body',
 			requiresRegisteredRedirect: true,
 		},

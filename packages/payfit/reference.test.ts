@@ -180,3 +180,61 @@ describe('PayFit partner contract', () => {
 		expect(fetch).not.toHaveBeenCalled();
 	});
 });
+
+it('requests only the partner-approved OAuth scopes', () => {
+	expect(payfit({ scopes: ['contracts:read'] }).oauthConfig?.scopes).toEqual([
+		'contracts:read',
+	]);
+});
+
+it('sends a note-free absence cancellation with a JSON body', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const corsair = createCorsair({
+		plugins: [payfit({ key: 'mock-payfit-token' })],
+	});
+	await expect(
+		corsair.payfit.api.absences.delete({
+			companyId: '602e441f3e724b4d74a9cc87',
+			absenceId: '60338ee124967118913b745c',
+		}),
+	).resolves.toEqual({ ok: true, status: 204 });
+	expect(fetch.mock.calls[0]?.[1]?.body).toBe('{}');
+});
+
+it('propagates an interrupted read after successful headers', async () => {
+	const broken = new ReadableStream({
+		start(controller) {
+			controller.error(new Error('Mock body read failure'));
+		},
+	});
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(broken));
+	const corsair = createCorsair({
+		plugins: [payfit({ key: 'mock-payfit-token' })],
+	});
+	await expect(
+		corsair.payfit.api.companies.get({ companyId: '602e441f3e724b4d74a9cc87' }),
+	).rejects.toThrow('Mock body read failure');
+});
+
+it('removes French social-security identifiers from the contracts response', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			contracts: [
+				{
+					id: '60338ee124967118913b745a',
+					numeroSecuriteSociale: 'mock-sensitive-ssn',
+					numeroTechniqueTemporaire: 'mock-sensitive-temporary-id',
+				},
+			],
+		}),
+	);
+	const corsair = createCorsair({
+		plugins: [payfit({ key: 'mock-payfit-token' })],
+	});
+	const response = await corsair.payfit.api.contracts.listFrench({
+		companyId: COMPANY,
+	});
+	expect(JSON.stringify(response)).not.toContain('mock-sensitive-');
+});

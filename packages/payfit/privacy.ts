@@ -3,7 +3,7 @@ const HAS_TEXT = /[\p{L}\p{N}]/u;
 const CREDENTIAL =
 	/^(?:authorization|cookie|setcookie|clientsecret|secret|password|pin|signature|(?:access|refresh|auth|bearer)?token|(?:api|access|private|encryption|signing)key)$/i;
 const FINANCIAL_ID =
-	/^(?:(?:employee|employer|federal|national|bank|primary|secondary)*)(?:ssn|socialsecurity(?:number)?|(?:federal)?(?:employer)?identificationnumber|(?:bank)?(?:account|routing|routingtransit)(?:number|no)|aba(?:number)?|iban|(?:ein|tin|taxid)(?:number)?|passport(?:id|number)?|nationalid(?:number)?|driverslicense(?:number)?|accountnumberunmasked|banknumber|bic|swiftbic|nationalinsurancenumber|nino|nationalidentitynumber|socialsecurityid|nir)$/i;
+	/^(?:(?:employee|employer|federal|national|bank|primary|secondary)*)(?:ssn|socialsecurity(?:number)?|(?:federal)?(?:employer)?identificationnumber|(?:bank)?(?:account|routing|routingtransit)(?:number|no)|aba(?:number)?|iban|(?:ein|tin|taxid)(?:number)?|passport(?:id|number)?|nationalid(?:number)?|driverslicense(?:number)?|accountnumberunmasked|banknumber|bic|swiftbic|nationalinsurancenumber|nino|nationalidentitynumber|socialsecurityid|nir|numerosecuritesociale|numerotechniquetemporaire)$/i;
 const CONTACT_FIELD =
 	/(?:email|phone|pager|addressline|streetaddress|postaladdress|latitude|longitude)/i;
 const CONTACT_VALUE =
@@ -125,7 +125,7 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		if (!HAS_TEXT.test(text)) continue;
 		const spellings = new Set([
 			text,
-			encodeURIComponent(text),
+			encodeURIComponent(Buffer.from(text).toString()),
 			new URLSearchParams({ v: text }).toString().slice(2),
 		]);
 		for (const spelling of spellings) {
