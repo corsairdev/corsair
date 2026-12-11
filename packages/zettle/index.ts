@@ -147,12 +147,12 @@ export function zettle<const T extends ZettlePluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: ZettleKeyBuilderContext, source) => {
-			const useOptions = ctx.tenantId === 'default';
+			const useOptions = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
-				return secret ?? (useOptions ? options.webhookSecret : undefined) ?? '';
+				return secret || (useOptions ? options.webhookSecret : undefined) || '';
 			}
 			const storedToken = await tryGetStoredKey(() =>
 				ctx.keys?.get_access_token(),
@@ -162,11 +162,8 @@ export function zettle<const T extends ZettlePluginOptions>(
 				tryGetStoredKey(() => ctx.keys?.get_api_key()),
 				tryGetStoredKey(() => ctx.keys?.get_client_id()),
 			]);
-			if (assertion || clientId) {
-				if (!assertion || !clientId)
-					throw new AuthMissingError('zettle', 'api_key');
+			if (assertion && clientId)
 				return getAccessToken(ctx.tenantId, clientId, assertion);
-			}
 			if (useOptions && options.accessToken) return options.accessToken;
 			if (useOptions && options.key && options.clientId)
 				return getAccessToken(ctx.tenantId, options.clientId, options.key);
