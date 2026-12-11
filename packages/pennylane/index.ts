@@ -159,10 +159,9 @@ export function pennylane<const T extends PennylanePluginOptions>(
 						? (await ctx.keys.get_integration_credentials()).webhook_secret
 						: undefined,
 				);
-				const secrets = [stored, integration].filter(Boolean);
-				if (secrets.length === 0 && useOptions && options.webhookSecret)
-					secrets.push(options.webhookSecret);
-				return JSON.stringify(secrets);
+				const appSecret =
+					integration || (useOptions ? options.webhookSecret : undefined);
+				return JSON.stringify([stored, appSecret].filter(Boolean));
 			}
 			if (ctx.authType === 'oauth_2') {
 				const storedToken = await tryGetStoredKey(() =>

@@ -85,3 +85,32 @@ it('matches a Hub retry without the Pennylane signature header', async () => {
 		response: { success: true },
 	});
 });
+
+it('accepts both the default company secret and the configured app secret', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'pennylane');
+		const appSecret = 'mock-default-app-secret';
+		const companySecret = 'mock-stored-company-secret';
+		const corsair = createCorsair({
+			plugins: [pennylane({ webhookSecret: appSecret })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const { keys } = corsair.pennylane;
+		await keys.issue_new_dek();
+		await keys.set_webhook_company_id('abc-123');
+		await keys.set_webhook_signature(companySecret);
+		const raw = event('abc-123');
+		for (const secret of [appSecret, companySecret]) {
+			await expect(
+				processWebhook(corsair, sign(raw, secret), raw),
+			).resolves.toMatchObject({
+				action: 'customerInvoices.eInvoicingStatusUpdated',
+				response: { success: true },
+			});
+		}
+	} finally {
+		db.cleanup();
+	}
+});
