@@ -133,3 +133,33 @@ it('uses option credentials and account ID until encrypted values are stored', a
 		db.cleanup();
 	}
 });
+
+it('uses the documented creation-time query selectors and account link on a team member', async () => {
+	mockFetch.mockResolvedValueOnce(Response.json([]));
+	await client().bookings.query({
+		from: '2026-12-01T00:00:00Z',
+		searchTimeRangeCriteria: 'createdAt',
+		sortBy: 'createdAt',
+	});
+	const query = new URL(String(mockFetch.mock.calls[0]?.[0])).searchParams;
+	expect(query.get('searchTimeRangeCriteria')).toBe('createdAt');
+	expect(query.get('sortBy')).toBe('createdAt');
+	mockFetch.mockResolvedValueOnce(Response.json({}));
+	await client().teamMembers.create({
+		profileId: 'example-profile',
+		body: { name: 'Sample', account: 'member-account' },
+	});
+	expect(JSON.parse(String(mockFetch.mock.calls[1]?.[1]?.body))).toMatchObject({
+		account: 'member-account',
+	});
+});
+
+it('rejects embedded separators inside a batch permission identifier', async () => {
+	await expect(
+		client().permissions.sendMany({
+			permissionIds: ['prm-example,prm-other'],
+			body: { requestedAction: 'pushRequest' },
+		}),
+	).rejects.toThrow('Invalid YouCanBookMe input');
+	expect(mockFetch).not.toHaveBeenCalled();
+});

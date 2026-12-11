@@ -473,6 +473,7 @@ const operations = {
 			order: z.int().optional(),
 			profileId: z.string().min(1),
 			body: z.strictObject({
+				account: z.string().min(1).optional(),
 				id: z.string().optional(),
 				name: z.string().optional(),
 				description: z.string().optional(),
@@ -1617,10 +1618,10 @@ const operations = {
 				.array(z.enum(['title', 'form', 'ref']))
 				.min(1)
 				.optional(),
-			searchTimeRangeCriteria: z.literal('startsAt').optional(),
+			searchTimeRangeCriteria: z.enum(['startsAt', 'createdAt']).optional(),
 			searchText: z.string().optional(),
 			direction: z.enum(['forwards', 'backwards']).optional(),
-			sortBy: z.literal('startsAt').optional(),
+			sortBy: z.enum(['startsAt', 'createdAt']).optional(),
 			pageSize: z.int().min(10).max(500).optional(),
 		},
 		z.object({
@@ -1710,7 +1711,7 @@ const operations = {
 		'PATCH',
 		'/v1/permissions/batch',
 		{
-			permissionIds: z.array(z.string().min(1)).min(1),
+			permissionIds: z.array(z.string().regex(/^[a-zA-Z0-9_-]+$/)).min(1),
 			body: z.strictObject({ requestedAction: z.literal('pushRequest') }),
 		},
 		z.looseObject({}),
