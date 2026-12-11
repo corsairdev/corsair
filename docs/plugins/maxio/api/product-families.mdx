@@ -1,0 +1,316 @@
+---
+title: "Maxio API: Product Families"
+sidebarTitle: "Product Families"
+description: "Maxio API reference for Product Families: 4 `maxio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maxio API reference](/plugins/maxio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`productFamilies.create`
+
+Creates a Product Family within your site. Full documentation on how Product Families operate within the Advanced Billing UI can be located here (https://docs.maxio.com/billing/catalog/plans/organize-product-families).
+
+**Risk:** `write`
+
+```ts
+await corsair.maxio.api.productFamilies.create({
+	product_family: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `product_family` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product_family full type">
+
+```text
+{
+  name: string,
+  handle?: string | null,
+  description?: string | null,
+  surcharging?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product_family?: {
+    id?: number | null,
+    name?: string | null,
+    handle?: string | null,
+    accounting_code?: string | null | null,
+    description?: string | null | null,
+    surcharging?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`productFamilies.get`
+
+Retrieves a Product Family via the `product_family_id`. The response will contain a Product Family object. The product family can be specified either with the id number, or with the `handle:my-family` format.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.productFamilies.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product_family?: {
+    id?: number | null,
+    name?: string | null,
+    handle?: string | null,
+    accounting_code?: string | null | null,
+    description?: string | null | null,
+    surcharging?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`productFamilies.list`
+
+Lists Product Families for a site.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.productFamilies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_field` | `updated_at \| created_at` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `start_datetime` | `string` | No | — |
+| `end_datetime` | `string` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product_family?: {
+    id?: number | null,
+    name?: string | null,
+    handle?: string | null,
+    accounting_code?: string | null | null,
+    description?: string | null | null,
+    surcharging?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProducts
+
+`productFamilies.listProducts`
+
+Retrieves a list of Products belonging to a Product Family.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.productFamilies.listProducts({ productFamilyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productFamilyId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `date_field` | `updated_at \| created_at` | No | — |
+| `filter` | `object` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `start_datetime` | `string` | No | — |
+| `end_datetime` | `string` | No | — |
+| `include_archived` | `boolean` | No | — |
+| `include` | `prepaid_product_price_point` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: number[],
+  prepaid_product_price_point?: {
+    product_price_point_id: string
+  },
+  use_site_exchange_rate?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    id?: number | null,
+    name?: string | null,
+    handle?: string | null | null,
+    description?: string | null | null,
+    accounting_code?: string | null | null,
+    request_credit_card?: boolean | null,
+    expiration_interval?: number | null | null,
+    expiration_interval_unit?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    price_in_cents?: number | null,
+    interval?: number | null,
+    interval_unit?: string | null,
+    initial_charge_in_cents?: number | null | null,
+    trial_price_in_cents?: number | null | null,
+    trial_interval?: number | null | null,
+    trial_interval_unit?: string | null | null,
+    archived_at?: string | null | null,
+    require_credit_card?: boolean | null,
+    return_params?: string | null | null,
+    taxable?: boolean | null,
+    update_return_url?: string | null | null,
+    initial_charge_after_trial?: boolean | null | null,
+    version_number?: number | null,
+    update_return_params?: string | null | null,
+    product_family?: {
+      id?: number | null,
+      name?: string | null,
+      handle?: string | null,
+      accounting_code?: string | null | null,
+      description?: string | null | null,
+      surcharging?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      archived_at?: string | null | null
+    } | null,
+    public_signup_pages?: {
+      id?: number | null,
+      return_url?: string | null | null,
+      return_params?: string | null | null,
+      url?: string | null
+    }[] | null,
+    product_price_point_name?: string | null,
+    request_billing_address?: boolean | null,
+    require_billing_address?: boolean | null,
+    require_shipping_address?: boolean | null,
+    tax_code?: string | null | null,
+    default_product_price_point_id?: number | null,
+    use_site_exchange_rate?: boolean | null | null,
+    item_category?: string | null | null,
+    product_price_point_id?: number | null,
+    product_price_point_handle?: string | null | null,
+    product_price_point_list_price_point_id?: number | null | null,
+    product_price_point_list_price_point_handle?: string | null | null,
+    unspsc_code?: string | null | null,
+    features?: {
+      id?: number | null,
+      feature_template_id?: number | null,
+      feature_key?: string | null,
+      feature_name?: string | null,
+      feature_kind?: string | null,
+      value?: string | null,
+      periodicity_interval?: number | null | null,
+      periodicity_unit?: string | null | null,
+      price_point_type?: string | null | null,
+      price_point_id?: number | null | null,
+      archived_at?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
