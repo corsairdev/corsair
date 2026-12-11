@@ -535,6 +535,7 @@ export const BaseProviders = [
 	'htmlcsstoimage',
 	'htmltoimage',
 	'hubplanner',
+	'hubrise',
 	'hubspot',
 	'huggingface',
 	'humanitix',
@@ -1747,6 +1748,7 @@ export const ProviderDisplayNames = {
 	htmlcsstoimage: 'HTML/CSS to Image',
 	htmltoimage: 'HtmlToImage',
 	hubplanner: 'Hub Planner',
+	hubrise: 'HubRise',
 	hubspot: 'HubSpot',
 	huggingface: 'Hugging Face',
 	humanitix: 'Humanitix',
@@ -2966,6 +2968,7 @@ export type AllProviders =
 	| 'htmlcsstoimage'
 	| 'htmltoimage'
 	| 'hubplanner'
+	| 'hubrise'
 	| 'hubspot'
 	| 'huggingface'
 	| 'humanitix'
