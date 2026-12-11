@@ -107,11 +107,6 @@ function diagnostics(value: unknown, echoes: readonly Echo[]): string[] {
 				return [string(code), string(description)].filter(Boolean).join(' ');
 			})
 		: [];
-	const source = Object.entries(asRecord(info.source))
-		.slice(0, 5)
-		.flatMap(([field, issue]) =>
-			typeof issue === 'string' ? [`${field}: ${issue}`] : [],
-		);
 	const context = string(info.correlationId);
 	const detail =
 		info.title && info.detail && info.title !== info.detail
@@ -123,7 +118,6 @@ function diagnostics(value: unknown, echoes: readonly Echo[]): string[] {
 		message,
 		detail,
 		options.join(', '),
-		source.join('; '),
 		context && `correlation ID ${context}`,
 	]
 		.filter(Boolean)
@@ -209,18 +203,45 @@ async function refresh(credentials: Credentials): Promise<Token> {
 	};
 }
 
+type RefreshEntry = {
+	credentials: Credentials;
+	pending: Promise<Token>;
+	stored: boolean;
+	storing?: Promise<void>;
+};
+
 export function createTokenResolver() {
-	const requests = new Map<
-		string,
-		{ credentials: Credentials; pending: Promise<Token> }
-	>();
+	const requests = new Map<string, RefreshEntry>();
 	return async (
 		tenant: string,
 		credentials: Credentials,
-		storeRefresh: (token: string) => Promise<void>,
+		storeRefresh: (token: string, previous: string) => Promise<void>,
 	) => {
-		const current = requests.get(tenant);
+		async function persist(entry: RefreshEntry, token: Token) {
+			if (requests.get(tenant) !== entry)
+				throw new Error('Paycor activation changed during token refresh');
+			if (
+				entry.stored ||
+				token.refreshToken === entry.credentials.refreshToken
+			) {
+				entry.stored = true;
+				return;
+			}
+			entry.storing ??= storeRefresh(
+				token.refreshToken,
+				entry.credentials.refreshToken,
+			)
+				.then(() => {
+					entry.stored = true;
+				})
+				.finally(() => {
+					entry.storing = undefined;
+				});
+			await entry.storing;
+		}
+
 		let refreshToken = credentials.refreshToken;
+		const current = requests.get(tenant);
 		if (
 			current &&
 			current.credentials.clientId === credentials.clientId &&
@@ -233,6 +254,7 @@ export function createTokenResolver() {
 				current.credentials.refreshToken === refreshToken ||
 				active.refreshToken === refreshToken
 			) {
+				await persist(current, active);
 				if (active.expiresAt > Date.now() + 30_000) return active.token;
 				refreshToken = active.refreshToken;
 				const newer = requests.get(tenant);
@@ -241,29 +263,37 @@ export function createTokenResolver() {
 					newer !== current &&
 					newer.credentials.refreshToken === refreshToken
 				) {
-					return (await newer.pending).token;
+					const refreshed = await newer.pending;
+					await persist(newer, refreshed);
+					return refreshed.token;
 				}
 			}
 		}
-		const pending = refresh({ ...credentials, refreshToken }).then(
-			async (token) => {
-				if (token.refreshToken !== refreshToken)
-					await storeRefresh(token.refreshToken);
-				return token;
-			},
-		);
+
+		const input = { ...credentials, refreshToken };
+		const entry: RefreshEntry = {
+			credentials: input,
+			pending: refresh(input),
+			stored: false,
+		};
 		requests.delete(tenant);
-		requests.set(tenant, { credentials, pending });
+		requests.set(tenant, entry);
 		if (requests.size > 256) {
-			const oldest = requests.keys().next().value;
-			if (oldest !== undefined) requests.delete(oldest);
+			for (const [key, candidate] of requests) {
+				if (!candidate.stored || key === tenant) continue;
+				requests.delete(key);
+				break;
+			}
 		}
+		let token: Token;
 		try {
-			return (await pending).token;
+			token = await entry.pending;
 		} catch (error) {
-			if (requests.get(tenant)?.pending === pending) requests.delete(tenant);
+			if (requests.get(tenant) === entry) requests.delete(tenant);
 			throw error;
 		}
+		await persist(entry, token);
+		return token.token;
 	};
 }
 

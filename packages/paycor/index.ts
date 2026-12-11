@@ -185,8 +185,13 @@ export function paycor<const T extends PaycorPluginOptions>(
 								refreshToken,
 								environment,
 							},
-							async (next) => {
-								await ctx.keys.set_refresh_token(next);
+							async (next, previous) => {
+								const current = await ctx.keys.get_refresh_token();
+								if (current !== previous && current !== next)
+									throw new Error(
+										'Paycor activation changed during token refresh',
+									);
+								if (current !== next) await ctx.keys.set_refresh_token(next);
 							},
 						)
 					: accessToken;

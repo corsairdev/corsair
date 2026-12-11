@@ -1,6 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { createTokenResolver, providerError } from './client';
 import { createPaycorOperation } from './endpoints';
 import { PaycorManifestSchema, paycorManifest } from './endpoints/manifest';
 import type { PaycorOperationId } from './endpoints/operation-types';
@@ -265,4 +266,100 @@ describe('Paycor HCM contract', () => {
 			testDb.cleanup();
 		}
 	});
+});
+
+it('retains a rotated Paycor token across a temporary write failure', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			access_token: 'mock-first-access',
+			refresh_token: 'mock-rotated',
+			expires_in: 600,
+		}),
+	);
+	const resolve = createTokenResolver();
+	const details = {
+		clientId: 'mock-client-id',
+		clientSecret: 'mock-client-secret',
+		subscriptionKey: 'mock-subscription',
+		refreshToken: 'mock-refresh',
+		environment: 'sandbox' as const,
+	};
+	const store = jest
+		.fn()
+		.mockRejectedValueOnce(new Error('Mock temporary storage error'))
+		.mockResolvedValueOnce(undefined);
+	await expect(resolve('harbor', details, store)).rejects.toThrow(
+		'Mock temporary storage error',
+	);
+	await expect(resolve('harbor', details, store)).resolves.toBe(
+		'mock-first-access',
+	);
+	expect(store).toHaveBeenLastCalledWith('mock-rotated', 'mock-refresh');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('does not persist a refresh from a superseded Paycor activation', async () => {
+	let resolveOld: (value: Response) => void = () => {};
+	const oldBody = new Promise<Response>((resolve) => {
+		resolveOld = resolve;
+	});
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockReturnValueOnce(oldBody)
+		.mockResolvedValueOnce(
+			Response.json({
+				access_token: 'mock-new-access',
+				refresh_token: 'mock-new-rotated',
+				expires_in: 600,
+			}),
+		);
+	const resolve = createTokenResolver();
+	const details = {
+		clientId: 'mock-old-client-id',
+		clientSecret: 'mock-old-client-secret',
+		subscriptionKey: 'mock-subscription',
+		refreshToken: 'mock-old-refresh',
+		environment: 'sandbox' as const,
+	};
+	const store = jest.fn().mockResolvedValue(undefined);
+	const old = resolve('harbor', details, store);
+	await expect(
+		resolve(
+			'harbor',
+			{
+				...details,
+				clientId: 'mock-new-client-id',
+				refreshToken: 'mock-new-refresh',
+			},
+			store,
+		),
+	).resolves.toBe('mock-new-access');
+	resolveOld(
+		Response.json({
+			access_token: 'mock-old-access',
+			refresh_token: 'mock-old-rotated',
+			expires_in: 600,
+		}),
+	);
+	await expect(old).rejects.toThrow(
+		'Paycor activation changed during token refresh',
+	);
+	expect(store).toHaveBeenCalledTimes(1);
+	expect(store).toHaveBeenCalledWith('mock-new-rotated', 'mock-new-refresh');
+});
+
+it('keeps structured Paycor validation messages and omits provider-echoed source values', () => {
+	const error = providerError(
+		'POST',
+		'/v2/validation',
+		new Response(null, { status: 400 }),
+		{
+			message: 'A date is required.',
+			field: 'date',
+			source: { employeeName: 'Example Private Person' },
+		},
+		[],
+	);
+	expect(error.message).toContain('date: A date is required.');
+	expect(error.message).not.toContain('Example Private Person');
 });

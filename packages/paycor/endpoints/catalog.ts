@@ -1305,7 +1305,7 @@ export const paycorEndpointMeta = {
 			'To make this call you will need the Job Costing or Workforce Management Service. Data Access: View Labor Categories by Legal Entity Id. Pass the response continuationToken to fetch the next page.',
 	},
 	'laborCodes.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"This immediately creates a new labor code related to a Legal Entity in Paycor's system. There is no way to undo or reverse this operation. * Required body attributes: * LaborCategoryId * Code * LaborCodeName To make this call you will need the Job Costing or Workforce Management Service. Data Access: Create and Update Labor Codes.",
 	},
