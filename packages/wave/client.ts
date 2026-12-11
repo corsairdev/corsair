@@ -201,8 +201,8 @@ export async function makeWaveRequest(
 		try {
 			plain = await response.text();
 			if (plain) result = record(JSON.parse(plain));
-		} catch (error) {
-			if (!response.ok && !plain) throw error;
+		} catch {
+			// Keep the status and rate-limit headers if the server already answered.
 		}
 		const data = document.result.reduce<unknown>(
 			(node, field) => record(node)?.[field],

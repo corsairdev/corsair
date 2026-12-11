@@ -33,6 +33,7 @@ export type WavePluginOptions = {
 	oauthRedirectUri?: string;
 	/** Signing secret for this Wave developer application. */
 	webhookSecret?: string;
+	webhookHooks?: InternalWavePlugin['webhookHooks'];
 	hooks?: InternalWavePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof waveEndpointsNested>;
@@ -42,7 +43,6 @@ export type WavePluginOptions = {
 export const waveAuthConfig = {
 	api_key: {
 		account: ['webhook_business_id'],
-		integration: ['webhook_secret'],
 	},
 	oauth_2: {
 		account: ['webhook_business_id'],
@@ -129,6 +129,7 @@ export function wave<const T extends WavePluginOptions>(
 		schema: WaveSchema,
 		options: options,
 		hooks: options.hooks,
+		webhookHooks: options.webhookHooks,
 		endpoints: waveEndpointsNested,
 		webhooks: waveWebhooks,
 		webhookSchemas: waveWebhookSchemas,
@@ -175,8 +176,13 @@ export function wave<const T extends WavePluginOptions>(
 		})(),
 		keyBuilder: async (ctx: WaveKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
 				const keys = ctx.keys;
+				const stored = await tryGetStoredKey(() =>
+					keys.get_webhook_signature(),
+				);
+				if (stored) return stored;
+				if (ctx.tenantId === 'default' && options.webhookSecret)
+					return options.webhookSecret;
 				if (keys && 'get_integration_credentials' in keys) {
 					return (
 						(await tryGetStoredKey(

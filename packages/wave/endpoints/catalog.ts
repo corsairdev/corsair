@@ -311,7 +311,7 @@ export const waveEndpointMeta = {
 			'Clone an estimate. Runs the documented Wave GraphQL mutation.',
 	},
 	'estimates.convertToInvoice': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Convert an estimate into an invoice. Runs the documented Wave GraphQL mutation.',
 	},

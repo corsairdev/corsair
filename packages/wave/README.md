@@ -38,7 +38,7 @@ pnpm add @corsair-dev/wave
 | `estimatePayments.update` | `wave.api.estimatePayments.update` | `destructive` | Update manual payment for an estimate deposit. Runs the documented Wave GraphQL mutation. |
 | `estimates.approve` | `wave.api.estimates.approve` | `destructive` | Approve an estimate. Runs the documented Wave GraphQL mutation. |
 | `estimates.clone` | `wave.api.estimates.clone` | `write` | Clone an estimate. Runs the documented Wave GraphQL mutation. |
-| `estimates.convertToInvoice` | `wave.api.estimates.convertToInvoice` | `write` | Convert an estimate into an invoice. Runs the documented Wave GraphQL mutation. |
+| `estimates.convertToInvoice` | `wave.api.estimates.convertToInvoice` | `destructive` | Convert an estimate into an invoice. Runs the documented Wave GraphQL mutation. |
 | `estimates.create` | `wave.api.estimates.create` | `destructive` | Create an estimate. Runs the documented Wave GraphQL mutation. |
 | `estimates.delete` | `wave.api.estimates.delete` | `destructive` | Delete an estimate. Runs the documented Wave GraphQL mutation. |
 | `estimates.get` | `wave.api.estimates.get` | `read` | Get a single estimate for a business. Runs the documented Wave GraphQL query. |

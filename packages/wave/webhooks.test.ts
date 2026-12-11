@@ -31,7 +31,7 @@ function signed(body: string, key: string) {
 	};
 }
 
-it('routes Wave deliveries by raw business ID and verifies the shared app secret', async () => {
+it('routes Wave deliveries by raw business ID and verifies the connected account secret', async () => {
 	const db = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db.db, 'wave', 'ledger-a');
@@ -49,7 +49,7 @@ it('routes Wave deliveries by raw business ID and verifies the shared app secret
 			} as never)
 			.execute();
 		const corsair = createCorsair({
-			plugins: [wave({ webhookSecret: secret })],
+			plugins: [wave()],
 			database: db.db,
 			multiTenancy: true,
 			kek: '0123456789abcdef0123456789abcdef',
@@ -61,17 +61,25 @@ it('routes Wave deliveries by raw business ID and verifies the shared app secret
 			const { keys } = corsair.withTenant(tenant).wave;
 			await keys.issue_new_dek();
 			await keys.set_webhook_business_id(id);
+			await keys.set_webhook_signature(`${secret}-${tenant}`);
 		}
-		for (const id of [a, b]) {
+		for (const [id, tenant] of [
+			[a, 'ledger-a'],
+			[b, 'ledger-b'],
+		] as const) {
 			await expect(
-				processWebhook(corsair, signed(raw(id), secret), raw(id)),
+				processWebhook(
+					corsair,
+					signed(raw(id), `${secret}-${tenant}`),
+					raw(id),
+				),
 			).resolves.toMatchObject({
 				action: 'invoices.partiallyPaid',
 				response: { success: true },
 			});
 		}
 		await expect(
-			processWebhook(corsair, signed(raw(b), 'wrong-app-secret'), raw(b)),
+			processWebhook(corsair, signed(raw(b), `${secret}-ledger-a`), raw(b)),
 		).resolves.toMatchObject({ response: { statusCode: 401 } });
 	} finally {
 		db.cleanup();
