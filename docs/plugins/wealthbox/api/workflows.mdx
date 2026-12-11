@@ -1,0 +1,766 @@
+---
+title: "Wealthbox API: Workflows"
+sidebarTitle: "Workflows"
+description: "Wealthbox API reference for Workflows: 4 `wealthbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wealthbox API reference](/plugins/wealthbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflows.create`
+
+Create a new workflow. in the connected Wealthbox workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wealthbox.api.workflows.create({
+	label: 'Onboard a new client to the firm',
+	linked_to: { id: 1, type: 'Contact', name: 'Kevin Anderson' },
+	workflow_template: 2,
+	starts_at: '2019-02-25 3:00pm',
+	workflow_milestones: [{ id: 'abcdef', name: 'Onboarding', milestone_date: '2015-05-24 10:00 AM -0400' }, { id: 'ghijkl', name: 'Account Opening', milestone_date: '2015-06-24 10:00 AM -0400' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | No | A short name for the workflow |
+| `linked_to` | `object` | No | An object that is linked to this workflow |
+| `workflow_template` | `number` | Yes | The id of the workflow template this workflow is based on |
+| `starts_at` | `string` | No | The date (time is optional) you want the workflow to start |
+| `workflow_milestones` | `object[]` | No | An array of all workflow milestones needed for the provided workflow template |
+
+<AccordionGroup>
+<Accordion title="linked_to full type">
+
+```text
+{
+  id: number,
+  type: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="workflow_milestones full type">
+
+```text
+{
+  id: string,
+  name: string,
+  milestone_date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `creator` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `linked_to` | `object \| null` | No | — |
+| `visible_to` | `string \| null` | No | — |
+| `workflow_template` | `object \| null` | No | — |
+| `workflow_steps` | `object[] \| null` | No | — |
+| `workflow_milestones` | `object[] \| null` | No | — |
+| `starts_at` | `string \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_to full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow_template full type">
+
+```text
+{
+  id?: number | null,
+  creator?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  sequential?: boolean | null,
+  description?: string | null,
+  description_html?: string | null,
+  ready?: boolean | null,
+  workflow_milestones?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  workflow_steps?: {
+    name?: string | null,
+    due_date_set?: boolean | null,
+    priority?: string | null,
+    due_based_on?: string | null,
+    due_later?: string | null,
+    description?: string | null,
+    description_html?: string | null,
+    workflow_milestone_id?: string | null,
+    subtasks?: {
+      id?: number | null,
+      creator?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      due_date?: string | null,
+      name?: string | null,
+      frame?: string | null,
+      complete?: boolean | null,
+      repeats?: boolean | null,
+      description?: string | null,
+      description_html?: string | null,
+      priority?: string | null,
+      due_later?: string | null,
+      completer?: number | null,
+      category?: string | null,
+      linked_to?: {
+        id?: number | null,
+        type?: string | null,
+        name?: string | null
+      }[] | null,
+      parent?: {
+        id?: number | null,
+        type?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow_steps full type">
+
+```text
+{
+  id?: number | null,
+  creator?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  description?: string | null,
+  description_html?: string | null,
+  workflow?: number | null,
+  assigned_to?: number | null,
+  assigned_to_team?: number | null,
+  due_based_on?: string | null,
+  due_date_set?: boolean | null,
+  due_later?: string | null,
+  due_date?: string | null,
+  priority?: string | null,
+  workflow_outcomes?: {
+    id?: number | null,
+    workflow_step_id?: number | null,
+    name?: string | null,
+    action?: string | null,
+    go_to_step_id?: number | null,
+    due_date_set?: boolean | null,
+    due_later?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  workflow_milestone_id?: number | null,
+  subtasks?: {
+    id?: number | null,
+    creator?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    due_date?: string | null,
+    name?: string | null,
+    frame?: string | null,
+    complete?: boolean | null,
+    repeats?: boolean | null,
+    description?: string | null,
+    description_html?: string | null,
+    priority?: string | null,
+    due_later?: string | null,
+    completer?: number | null,
+    category?: string | null,
+    linked_to?: {
+      id?: number | null,
+      type?: string | null,
+      name?: string | null
+    }[] | null,
+    parent?: {
+      id?: number | null,
+      type?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="workflow_milestones full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  milestone_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Delete an existing workflow from your account (workspace). This workflow will not be available to you going forward in the future.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wealthbox.api.workflows.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `creator` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `linked_to` | `object \| null` | No | — |
+| `visible_to` | `string \| null` | No | — |
+| `workflow_template` | `object \| null` | No | — |
+| `workflow_steps` | `object[] \| null` | No | — |
+| `workflow_milestones` | `object[] \| null` | No | — |
+| `starts_at` | `string \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_to full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow_template full type">
+
+```text
+{
+  id?: number | null,
+  creator?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  sequential?: boolean | null,
+  description?: string | null,
+  description_html?: string | null,
+  ready?: boolean | null,
+  workflow_milestones?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  workflow_steps?: {
+    name?: string | null,
+    due_date_set?: boolean | null,
+    priority?: string | null,
+    due_based_on?: string | null,
+    due_later?: string | null,
+    description?: string | null,
+    description_html?: string | null,
+    workflow_milestone_id?: string | null,
+    subtasks?: {
+      id?: number | null,
+      creator?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      due_date?: string | null,
+      name?: string | null,
+      frame?: string | null,
+      complete?: boolean | null,
+      repeats?: boolean | null,
+      description?: string | null,
+      description_html?: string | null,
+      priority?: string | null,
+      due_later?: string | null,
+      completer?: number | null,
+      category?: string | null,
+      linked_to?: {
+        id?: number | null,
+        type?: string | null,
+        name?: string | null
+      }[] | null,
+      parent?: {
+        id?: number | null,
+        type?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow_steps full type">
+
+```text
+{
+  id?: number | null,
+  creator?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  description?: string | null,
+  description_html?: string | null,
+  workflow?: number | null,
+  assigned_to?: number | null,
+  assigned_to_team?: number | null,
+  due_based_on?: string | null,
+  due_date_set?: boolean | null,
+  due_later?: string | null,
+  due_date?: string | null,
+  priority?: string | null,
+  workflow_outcomes?: {
+    id?: number | null,
+    workflow_step_id?: number | null,
+    name?: string | null,
+    action?: string | null,
+    go_to_step_id?: number | null,
+    due_date_set?: boolean | null,
+    due_later?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  workflow_milestone_id?: number | null,
+  subtasks?: {
+    id?: number | null,
+    creator?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    due_date?: string | null,
+    name?: string | null,
+    frame?: string | null,
+    complete?: boolean | null,
+    repeats?: boolean | null,
+    description?: string | null,
+    description_html?: string | null,
+    priority?: string | null,
+    due_later?: string | null,
+    completer?: number | null,
+    category?: string | null,
+    linked_to?: {
+      id?: number | null,
+      type?: string | null,
+      name?: string | null
+    }[] | null,
+    parent?: {
+      id?: number | null,
+      type?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="workflow_milestones full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  milestone_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workflows.get`
+
+Retrieve a specific workflow using its unique identifier. The workflow returned will include the attributes listed below.
+
+**Risk:** `read`
+
+```ts
+await corsair.wealthbox.api.workflows.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `creator` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `linked_to` | `object \| null` | No | — |
+| `visible_to` | `string \| null` | No | — |
+| `workflow_template` | `object \| null` | No | — |
+| `workflow_steps` | `object[] \| null` | No | — |
+| `workflow_milestones` | `object[] \| null` | No | — |
+| `starts_at` | `string \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_to full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow_template full type">
+
+```text
+{
+  id?: number | null,
+  creator?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  sequential?: boolean | null,
+  description?: string | null,
+  description_html?: string | null,
+  ready?: boolean | null,
+  workflow_milestones?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  workflow_steps?: {
+    name?: string | null,
+    due_date_set?: boolean | null,
+    priority?: string | null,
+    due_based_on?: string | null,
+    due_later?: string | null,
+    description?: string | null,
+    description_html?: string | null,
+    workflow_milestone_id?: string | null,
+    subtasks?: {
+      id?: number | null,
+      creator?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      due_date?: string | null,
+      name?: string | null,
+      frame?: string | null,
+      complete?: boolean | null,
+      repeats?: boolean | null,
+      description?: string | null,
+      description_html?: string | null,
+      priority?: string | null,
+      due_later?: string | null,
+      completer?: number | null,
+      category?: string | null,
+      linked_to?: {
+        id?: number | null,
+        type?: string | null,
+        name?: string | null
+      }[] | null,
+      parent?: {
+        id?: number | null,
+        type?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow_steps full type">
+
+```text
+{
+  id?: number | null,
+  creator?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  description?: string | null,
+  description_html?: string | null,
+  workflow?: number | null,
+  assigned_to?: number | null,
+  assigned_to_team?: number | null,
+  due_based_on?: string | null,
+  due_date_set?: boolean | null,
+  due_later?: string | null,
+  due_date?: string | null,
+  priority?: string | null,
+  workflow_outcomes?: {
+    id?: number | null,
+    workflow_step_id?: number | null,
+    name?: string | null,
+    action?: string | null,
+    go_to_step_id?: number | null,
+    due_date_set?: boolean | null,
+    due_later?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  workflow_milestone_id?: number | null,
+  subtasks?: {
+    id?: number | null,
+    creator?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    due_date?: string | null,
+    name?: string | null,
+    frame?: string | null,
+    complete?: boolean | null,
+    repeats?: boolean | null,
+    description?: string | null,
+    description_html?: string | null,
+    priority?: string | null,
+    due_later?: string | null,
+    completer?: number | null,
+    category?: string | null,
+    linked_to?: {
+      id?: number | null,
+      type?: string | null,
+      name?: string | null
+    }[] | null,
+    parent?: {
+      id?: number | null,
+      type?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="workflow_milestones full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  milestone_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+This endpoint will retrieve all of the workflows that are accessible by the user. This way the user can not access any workflows they don’t have access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.wealthbox.api.workflows.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `number` | No | The id of the resource being searched for |
+| `resource_type` | `string` | No | The type of resource being searched for |
+| `status` | `active \| completed \| scheduled` | No | Only returns workflows whose status match the specified value |
+| `updated_since` | `string` | No | Only returns workflows updated on or after this timestamp |
+| `updated_before` | `string` | No | Only returns workflows updated on or before this timestamp |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workflows full type">
+
+```text
+{
+  id?: number | null,
+  creator?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  label?: string | null,
+  linked_to?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  visible_to?: string | null,
+  workflow_template?: {
+    id?: number | null,
+    creator?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    sequential?: boolean | null,
+    description?: string | null,
+    description_html?: string | null,
+    ready?: boolean | null,
+    workflow_milestones?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    workflow_steps?: {
+      name?: string | null,
+      due_date_set?: boolean | null,
+      priority?: string | null,
+      due_based_on?: string | null,
+      due_later?: string | null,
+      description?: string | null,
+      description_html?: string | null,
+      workflow_milestone_id?: string | null,
+      subtasks?: {
+        id?: number | null,
+        creator?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        due_date?: string | null,
+        name?: string | null,
+        frame?: string | null,
+        complete?: boolean | null,
+        repeats?: boolean | null,
+        description?: string | null,
+        description_html?: string | null,
+        priority?: string | null,
+        due_later?: string | null,
+        completer?: number | null,
+        category?: string | null,
+        linked_to?: {
+          id?: number | null,
+          type?: string | null,
+          name?: string | null
+        }[] | null,
+        parent?: {
+          id?: number | null,
+          type?: string | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    kind?: string | null
+  } | null,
+  workflow_steps?: {
+    id?: number | null,
+    creator?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    description?: string | null,
+    description_html?: string | null,
+    workflow?: number | null,
+    assigned_to?: number | null,
+    assigned_to_team?: number | null,
+    due_based_on?: string | null,
+    due_date_set?: boolean | null,
+    due_later?: string | null,
+    due_date?: string | null,
+    priority?: string | null,
+    workflow_outcomes?: {
+      id?: number | null,
+      workflow_step_id?: number | null,
+      name?: string | null,
+      action?: string | null,
+      go_to_step_id?: number | null,
+      due_date_set?: boolean | null,
+      due_later?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    workflow_milestone_id?: number | null,
+    subtasks?: {
+      id?: number | null,
+      creator?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      due_date?: string | null,
+      name?: string | null,
+      frame?: string | null,
+      complete?: boolean | null,
+      repeats?: boolean | null,
+      description?: string | null,
+      description_html?: string | null,
+      priority?: string | null,
+      due_later?: string | null,
+      completer?: number | null,
+      category?: string | null,
+      linked_to?: {
+        id?: number | null,
+        type?: string | null,
+        name?: string | null
+      }[] | null,
+      parent?: {
+        id?: number | null,
+        type?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  workflow_milestones?: {
+    id?: string | null,
+    name?: string | null,
+    milestone_date?: string | null
+  }[] | null,
+  starts_at?: string | null,
+  started_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

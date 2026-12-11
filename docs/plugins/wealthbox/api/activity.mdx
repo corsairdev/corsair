@@ -1,0 +1,64 @@
+---
+title: "Wealthbox API: Activity"
+sidebarTitle: "Activity"
+description: "Wealthbox API reference for Activity: 1 `wealthbox.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Wealthbox API reference](/plugins/wealthbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`activity.list`
+
+This endpoint will return all of the activity stream items for the user who has authenticated with their access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.wealthbox.api.activity.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `number` | No | The id of the contact whose stream items you are requesting |
+| `cursor` | `string` | No | Use cursor to retrieve the next page of stream items. Page-based activity stream pagination is deprecated and will be removed in a later Wealthbox API version. |
+| `type` | `Contact \| StatusUpdate \| DropboxEmail \| PhoneCall \| Task \| Event \| Workflow \| WorkflowStep \| Opportunity \| DataFile \| MailMerge \| Project \| User \| Meeting \| CustomObject` | No | Only returns stream items whose linked document is of this type. Matches the linked_to.type value in the response. |
+| `updated_since` | `string` | No | Only returns stream items updated on or after this timestamp |
+| `updated_before` | `string` | No | Only returns stream items updated on or before this timestamp |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stream_items full type">
+
+```text
+{
+  id?: number | null,
+  creator?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  body?: string | null,
+  linked_to?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  icon?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
