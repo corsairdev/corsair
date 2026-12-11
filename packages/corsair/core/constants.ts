@@ -734,6 +734,7 @@ export const BaseProviders = [
 	'mxtoolbox',
 	'myob',
 	'n8n',
+	'namely',
 	'nango',
 	'nanonets',
 	'nasa',
@@ -1967,6 +1968,7 @@ export const ProviderDisplayNames = {
 	mxtoolbox: 'MXToolbox',
 	myob: 'MYOB',
 	n8n: 'n8n',
+	namely: 'Namely',
 	nango: 'Nango',
 	nanonets: 'Nanonets',
 	nasa: 'NASA',
@@ -3207,6 +3209,7 @@ export type AllProviders =
 	| 'mxtoolbox'
 	| 'myob'
 	| 'n8n'
+	| 'namely'
 	| 'nango'
 	| 'nanonets'
 	| 'nasa'
