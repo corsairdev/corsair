@@ -1,0 +1,537 @@
+---
+title: "Tempo Timesheets API: Accounts"
+sidebarTitle: "Accounts"
+description: "Tempo Timesheets API reference for Accounts: 7 `tempo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tempo Timesheets API reference](/plugins/tempo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accounts.create`
+
+Creates a new Account using the provided input and returns the newly created Account.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.accounts.create({
+	key: 'CLOUDBAY_DEVELOPMENT',
+	leadAccountId: '123456:01234567-89ab-cdef-0123-456789abcdef',
+	name: 'Cloudbay: Development',
+	status: 'OPEN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryKey` | `string` | No | A set of characters that uniquely identify a category |
+| `contactAccountId` | `string` | No | 'accountId' of the contact, if the contact is a registered Jira user |
+| `customerKey` | `string` | No | A set of characters that uniquely identify a customer |
+| `externalContactName` | `string` | No | Name of the contact, if the contact is not a registered Jira user |
+| `global` | `boolean` | No | — |
+| `key` | `string` | Yes | A set of character that uniquely identify the account |
+| `leadAccountId` | `string` | Yes | 'accountId' of the lead on the account |
+| `monthlyBudget` | `number` | No | — |
+| `name` | `string` | Yes | Name of the account |
+| `status` | `CLOSED \| OPEN \| ARCHIVED` | Yes | The status of the account |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  category?: {
+    id?: number | null,
+    key?: string | null,
+    name?: string | null,
+    self?: string | null,
+    type?: {
+      name?: string | null
+    } | null
+  } | null,
+  contact?: {
+    accountId?: string | null,
+    self?: string | null,
+    type?: string | null
+  } | {
+    displayName?: string | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    id?: number | null,
+    key?: string | null,
+    name?: string | null,
+    self?: string | null
+  } | null,
+  global?: boolean | null,
+  id?: number | null,
+  key?: string | null,
+  lead?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  monthlyBudget?: number | null,
+  name?: string | null,
+  self?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`accounts.delete`
+
+Deletes an existing Account for the given key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tempo.api.accounts.delete({ key: 'DEV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A set of character that uniquely identify the Account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`accounts.get`
+
+Retrieves an existing Account for the given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.accounts.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | An integer uniquely identifies the Account |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  category?: {
+    id?: number | null,
+    key?: string | null,
+    name?: string | null,
+    self?: string | null,
+    type?: {
+      name?: string | null
+    } | null
+  } | null,
+  contact?: {
+    accountId?: string | null,
+    self?: string | null,
+    type?: string | null
+  } | {
+    displayName?: string | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    id?: number | null,
+    key?: string | null,
+    name?: string | null,
+    self?: string | null
+  } | null,
+  global?: boolean | null,
+  id?: number | null,
+  key?: string | null,
+  lead?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  monthlyBudget?: number | null,
+  name?: string | null,
+  self?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`accounts.list`
+
+Retrieves a list of OPEN and CLOSED Accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.accounts.list({ offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    category?: {
+      id?: number | null,
+      key?: string | null,
+      name?: string | null,
+      self?: string | null,
+      type?: {
+        name?: string | null
+      } | null
+    } | null,
+    contact?: {
+      accountId?: string | null,
+      self?: string | null,
+      type?: string | null
+    } | {
+      displayName?: string | null,
+      type?: string | null
+    } | null,
+    customer?: {
+      id?: number | null,
+      key?: string | null,
+      name?: string | null,
+      self?: string | null
+    } | null,
+    global?: boolean | null,
+    id?: number | null,
+    key?: string | null,
+    lead?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    links?: {
+      self?: string | null
+    } | null,
+    monthlyBudget?: number | null,
+    name?: string | null,
+    self?: string | null,
+    status?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLinks
+
+`accounts.listLinks`
+
+Retrieves a list of all existing links associated to the provided Account.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.accounts.listLinks({ key: 'DEV', offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+| `key` | `string` | Yes | A set of character that uniquely identify the Account |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    account?: {
+      self?: string | null
+    } | null,
+    default?: boolean | null,
+    id?: number | null,
+    scope?: {
+      id?: number | null,
+      self?: string | null,
+      type?: string | null
+    } | null,
+    self?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`accounts.search`
+
+Retrieves a list of existing Accounts that matches the given search parameters.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.accounts.search({ global: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+| `global` | `boolean` | No | An optional boolean to indicate if the account should be global or not |
+| `ids` | `number[]` | No | A list of `Account` ids |
+| `keys` | `string[]` | No | A list of `Account` keys |
+| `statuses` | `OPEN \| CLOSED \| ARCHIVED` | No | A list of `Account` statuses |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    category?: {
+      id?: number | null,
+      key?: string | null,
+      name?: string | null,
+      self?: string | null,
+      type?: {
+        name?: string | null
+      } | null
+    } | null,
+    contact?: {
+      accountId?: string | null,
+      self?: string | null,
+      type?: string | null
+    } | {
+      displayName?: string | null,
+      type?: string | null
+    } | null,
+    customer?: {
+      id?: number | null,
+      key?: string | null,
+      name?: string | null,
+      self?: string | null
+    } | null,
+    global?: boolean | null,
+    id?: number | null,
+    key?: string | null,
+    lead?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    links?: {
+      self?: string | null
+    } | null,
+    monthlyBudget?: number | null,
+    name?: string | null,
+    self?: string | null,
+    status?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`accounts.update`
+
+Updates an existing Account for the given key using the provided input and returns the updated Account.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.accounts.update({
+	key: 'DEV',
+	leadAccountId: '123456:01234567-89ab-cdef-0123-456789abcdef',
+	name: 'Cloudbay: Development',
+	status: 'OPEN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A set of character that uniquely identify the account to be updated |
+| `categoryKey` | `string` | No | A set of characters that uniquely identify a category |
+| `contactAccountId` | `string` | No | 'accountId' of the contact, if the contact is a registered Jira user |
+| `customerKey` | `string` | No | A set of characters that uniquely identify a customer |
+| `externalContactName` | `string` | No | Name of the contact, if the contact is not a registered Jira user |
+| `global` | `boolean` | No | — |
+| `leadAccountId` | `string` | Yes | 'accountId' of the lead on the account |
+| `monthlyBudget` | `number` | No | — |
+| `name` | `string` | Yes | Name of the account |
+| `status` | `CLOSED \| OPEN \| ARCHIVED` | Yes | The status of the account |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  category?: {
+    id?: number | null,
+    key?: string | null,
+    name?: string | null,
+    self?: string | null,
+    type?: {
+      name?: string | null
+    } | null
+  } | null,
+  contact?: {
+    accountId?: string | null,
+    self?: string | null,
+    type?: string | null
+  } | {
+    displayName?: string | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    id?: number | null,
+    key?: string | null,
+    name?: string | null,
+    self?: string | null
+  } | null,
+  global?: boolean | null,
+  id?: number | null,
+  key?: string | null,
+  lead?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  monthlyBudget?: number | null,
+  name?: string | null,
+  self?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

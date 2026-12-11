@@ -1,0 +1,245 @@
+---
+title: "Tempo Timesheets API: Skill Assignments"
+sidebarTitle: "Skill Assignments"
+description: "Tempo Timesheets API reference for Skill Assignments: 5 `tempo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tempo Timesheets API reference](/plugins/tempo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMany
+
+`skillAssignments.createMany`
+
+Assigns a list of Skills for the given Resource using the provided input and returns a list of the Resource's assigned Skills.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.skillAssignments.createMany({ assigneeId: '123456:01234567-89ab-cdef-0123-456789abcdef | 5', assigneeType: 'USER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigneeId` | `string` | Yes | A set of characters that uniquely identify a resource |
+| `assigneeType` | `USER \| GENERIC` | Yes | A string that identify the resource type |
+| `skillIds` | `number[]` | No | A list of `Skill` ids |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  name?: string | null,
+  self?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`skillAssignments.delete`
+
+Deletes an existing Skill for the given Resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tempo.api.skillAssignments.delete({ assigneeId: '712020:33c2f5ef-5063-4f26-9f7c-21de949205bd', assigneeType: 'Development', skillId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigneeId` | `string` | Yes | A string that uniquely identifies the resource |
+| `assigneeType` | `string` | Yes | A string that identifies the resource type, which can be USER or GENERIC |
+| `skillId` | `number` | Yes | An id that uniquely identify the Skill |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`skillAssignments.get`
+
+Retrieves a list of Skill Assignments for the given Resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.skillAssignments.get({ assigneeId: '712020:33c2f5ef-5063-4f26-9f7c-21de949205bd', assigneeType: 'Development' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigneeId` | `string` | Yes | A string that uniquely identifies the resource |
+| `assigneeType` | `string` | Yes | A string that identifies the resource type, which can be USER or GENERIC |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  name?: string | null,
+  self?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`skillAssignments.replace`
+
+Replaces Skills for the given Resource using the provided input and returns a list of the Resource's assigned Skills.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.skillAssignments.replace({ assigneeId: '123456:01234567-89ab-cdef-0123-456789abcdef | 5', assigneeType: 'USER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigneeId` | `string` | Yes | A set of characters that uniquely identify a resource |
+| `assigneeType` | `USER \| GENERIC` | Yes | A string that identify the resource type |
+| `skillIds` | `number[]` | No | A list of `Skill` ids |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  name?: string | null,
+  self?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`skillAssignments.search`
+
+Retrieves a list of Skill Assignments for the given Resources.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.skillAssignments.search({
+	assignees: [{ assigneeId: '123456:01234567-89ab-cdef-0123-456789abcdef | 5', assigneeType: 'USER' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignees` | `object[]` | Yes | List of assignees to fetch skill assignments for |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  assigneeId: string,
+  assigneeType: USER | GENERIC
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    assigneeId?: string | null,
+    assigneeType?: string | null,
+    self?: string | null,
+    skills?: {
+      id?: number | null,
+      name?: string | null,
+      self?: string | null
+    }[] | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

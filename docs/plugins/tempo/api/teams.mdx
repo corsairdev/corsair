@@ -1,0 +1,563 @@
+---
+title: "Tempo Timesheets API: Teams"
+sidebarTitle: "Teams"
+description: "Tempo Timesheets API reference for Teams: 7 `tempo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tempo Timesheets API reference](/plugins/tempo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Creates a new Team using the provided input and returns the newly created Team.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.teams.create({ name: 'Development' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administrative` | `boolean` | No | Determine if this is an administrative team |
+| `leadAccountId` | `string` | No | The id of Lead Account related to the `Team` |
+| `name` | `string` | Yes | The `Team` name |
+| `programId` | `number` | No | The id of program related to the `Team` |
+| `public` | `boolean` | No | Determine if this entity could be public |
+| `summary` | `string` | No | The summary of the `Team` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  administrative?: boolean | null,
+  id?: number | null,
+  lead?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  members?: {
+    self?: string | null,
+    teamMembers?: {
+      accountId?: string | null,
+      memberships?: {
+        commitment?: number | null,
+        endDate?: string | null,
+        id?: number | null,
+        role?: {
+          id?: number | null,
+          name?: string | null,
+          self?: string | null
+        } | null,
+        startDate?: string | null
+      }[] | null,
+      self?: string | null
+    }[] | null
+  } | null,
+  name?: string | null,
+  permissions?: {
+    self?: string | null
+  } | null,
+  program?: {
+    id?: number | null,
+    name?: string | null,
+    self?: string | null
+  } | null,
+  public?: boolean | null,
+  self?: string | null,
+  status?: string | null,
+  summary?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Deletes the Team for the given id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tempo.api.teams.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An id that uniquely identifies the Team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Retrieves an existing Team for the given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.teams.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An id that uniquely identifies the Team. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  administrative?: boolean | null,
+  id?: number | null,
+  lead?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  members?: {
+    self?: string | null,
+    teamMembers?: {
+      accountId?: string | null,
+      memberships?: {
+        commitment?: number | null,
+        endDate?: string | null,
+        id?: number | null,
+        role?: {
+          id?: number | null,
+          name?: string | null,
+          self?: string | null
+        } | null,
+        startDate?: string | null
+      }[] | null,
+      self?: string | null
+    }[] | null
+  } | null,
+  name?: string | null,
+  permissions?: {
+    self?: string | null
+  } | null,
+  program?: {
+    id?: number | null,
+    name?: string | null,
+    self?: string | null
+  } | null,
+  public?: boolean | null,
+  self?: string | null,
+  status?: string | null,
+  summary?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`teams.list`
+
+Retrieves a list of all existing Teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.teams.list({ offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query. |
+| `limit` | `number` | No | Limit the number of elements on the response. |
+| `teamMembers` | `string[]` | No | Jira user account ids of the user team members you want to get teams for. |
+| `name` | `string` | No | The name of the teams you are looking for. |
+| `teamIds` | `number[]` | No | The ids of the teams you want to retrieve. |
+| `includeMemberships` | `boolean` | No | Include team members with their memberships in the response. |
+| `status` | `string` | No | Filter teams by status (`ACTIVE`, `ARCHIVED`, or `ALL`). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    administrative?: boolean | null,
+    id?: number | null,
+    lead?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    links?: {
+      self?: string | null
+    } | null,
+    members?: {
+      self?: string | null,
+      teamMembers?: {
+        accountId?: string | null,
+        memberships?: {
+          commitment?: number | null,
+          endDate?: string | null,
+          id?: number | null,
+          role?: {
+            id?: number | null,
+            name?: string | null,
+            self?: string | null
+          } | null,
+          startDate?: string | null
+        }[] | null,
+        self?: string | null
+      }[] | null
+    } | null,
+    name?: string | null,
+    permissions?: {
+      self?: string | null
+    } | null,
+    program?: {
+      id?: number | null,
+      name?: string | null,
+      self?: string | null
+    } | null,
+    public?: boolean | null,
+    self?: string | null,
+    status?: string | null,
+    summary?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLinks
+
+`teams.listLinks`
+
+Retrieves a list of all Links for the given Team.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.teams.listLinks({ id: '1', offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An id that uniquely identifies the Team. |
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query. |
+| `limit` | `number` | No | Limit the number of elements on the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    id?: number | null,
+    scope?: {
+      id?: number | null,
+      self?: string | null,
+      type?: string | null
+    } | null,
+    self?: string | null,
+    team?: {
+      administrative?: boolean | null,
+      id?: number | null,
+      lead?: {
+        accountId?: string | null,
+        self?: string | null
+      } | null,
+      links?: {
+        self?: string | null
+      } | null,
+      members?: {
+        self?: string | null,
+        teamMembers?: {
+          accountId?: string | null,
+          memberships?: {
+            commitment?: number | null,
+            endDate?: string | null,
+            id?: number | null,
+            role?: {
+              id?: number | null,
+              name?: string | null,
+              self?: string | null
+            } | null,
+            startDate?: string | null
+          }[] | null,
+          self?: string | null
+        }[] | null
+      } | null,
+      name?: string | null,
+      permissions?: {
+        self?: string | null
+      } | null,
+      program?: {
+        id?: number | null,
+        name?: string | null,
+        self?: string | null
+      } | null,
+      public?: boolean | null,
+      self?: string | null,
+      status?: string | null,
+      summary?: string | null
+    } | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`teams.listMembers`
+
+Retrieves a list of users with their active membership. Meaning that they are currently (today) members of this team via said membership.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.teams.listMembers({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    member?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    memberships?: {
+      active?: {
+        commitmentPercent?: number | null,
+        from?: string | null,
+        id?: number | null,
+        inclusiveTo?: string | null,
+        member?: {
+          self?: string | null
+        } | null,
+        role?: {
+          id?: number | null,
+          name?: string | null,
+          self?: string | null
+        } | null,
+        self?: string | null,
+        team?: {
+          self?: string | null
+        } | null,
+        to?: string | null
+      } | null,
+      self?: string | null
+    } | null,
+    team?: {
+      self?: string | null
+    } | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`teams.update`
+
+Updates the Team for the given id using the provided input, and returns the updated Team.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.teams.update({ id: '1', name: 'Development' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An id that uniquely identifies the Team. |
+| `administrative` | `boolean` | No | Determine if this is an administrative team |
+| `leadAccountId` | `string` | No | The id of Lead Account related to the `Team` |
+| `name` | `string` | Yes | The `Team` name |
+| `programId` | `number` | No | The id of program related to the `Team` |
+| `public` | `boolean` | No | Determine if this entity could be public |
+| `status` | `string` | No | The status of the `Team`. Setting status to `ARCHIVED` ends all active and future memberships: active memberships have their end date set to yesterday, and future memberships are deleted. Archived teams and their data (e.g. memberships) cannot be edited. An archived team can be restored by setting status back to `ACTIVE`. |
+| `summary` | `string` | No | The summary of the `Team` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  administrative?: boolean | null,
+  id?: number | null,
+  lead?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  members?: {
+    self?: string | null,
+    teamMembers?: {
+      accountId?: string | null,
+      memberships?: {
+        commitment?: number | null,
+        endDate?: string | null,
+        id?: number | null,
+        role?: {
+          id?: number | null,
+          name?: string | null,
+          self?: string | null
+        } | null,
+        startDate?: string | null
+      }[] | null,
+      self?: string | null
+    }[] | null
+  } | null,
+  name?: string | null,
+  permissions?: {
+    self?: string | null
+  } | null,
+  program?: {
+    id?: number | null,
+    name?: string | null,
+    self?: string | null
+  } | null,
+  public?: boolean | null,
+  self?: string | null,
+  status?: string | null,
+  summary?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

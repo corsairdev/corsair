@@ -1,0 +1,75 @@
+---
+title: "Tempo Timesheets API: Audit Events"
+sidebarTitle: "Audit Events"
+description: "Tempo Timesheets API reference for Audit Events: 1 `tempo.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Tempo Timesheets API reference](/plugins/tempo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`auditEvents.search`
+
+Retrieves a list of audit logs matching the specified search parameters.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.auditEvents.search({ from: '2023-05-08T15:03:35.786Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string` | No | The token for a page to fetch. The 'nextPageToken' is not required when fetching the first page |
+| `limit` | `number` | No | The maximum number of items to return per page |
+| `action` | `(Created \| Deleted \| Updated \| Synced)[]` | No | A list of actions performed on the entities you wish to retrieve the audit log events for |
+| `author` | `string[]` | No | A list of Jira user accounts who performed action on the entities you wish to retrieve the audit log events for |
+| `entityType` | `(account \| accountcategory \| accountlink \| allocation \| bulkeditworklog \| customer \| customfieldconfiguration \| flexplan \| globalconfiguration \| holiday \| holidaymembership \| holidayscheme \| internalissue \| issuetypecategory \| iterationcycle \| jiraissueviewconfiguration \| oauthapp \| period \| periodconfiguration \| permissiongroup \| planapproval \| program \| project \| role \| skill \| skillassignment \| storypointscheme \| team \| teamcadence \| teamlink \| teammembership \| teamstorypointscheme \| tenantpreference \| workattribute \| workload \| workloadmembership \| worklog)[]` | No | A list of entity types you wish to retrieve the audit log events for |
+| `from` | `string` | Yes | This is a date time in ISO 8601 format to retrieve the audit log events from. The date must be within the last 180 days. |
+| `to` | `string` | No | The end date time in ISO 8601 format to retrieve the audit log events that are equal to or earlier than this date time |
+| `worker` | `string[]` | No | A list of Jira user accounts who are either the 'worker' of a worklog or the 'assignee' of a plan. This parameter applies only to 'worklog' and 'allocation' entity types |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    limit?: number | null,
+    nextPageToken?: string | null,
+    nextPageUrl?: string | null
+  } | null,
+  results?: {
+    action?: string | null,
+    author?: string | null,
+    changes?: {
+      field?: string | null,
+      new?: string | null | null,
+      previous?: string | null | null
+    }[] | null,
+    entityId?: string | null,
+    entityType?: string | null,
+    parentId?: string | null,
+    timestamp?: string | null,
+    worker?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

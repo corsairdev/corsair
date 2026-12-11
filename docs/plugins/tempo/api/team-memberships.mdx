@@ -1,0 +1,369 @@
+---
+title: "Tempo Timesheets API: Team Memberships"
+sidebarTitle: "Team Memberships"
+description: "Tempo Timesheets API reference for Team Memberships: 6 `tempo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tempo Timesheets API reference](/plugins/tempo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teamMemberships.create`
+
+Creates a new Membership using the provided input and returns the newly created Membership.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.teamMemberships.create({ accountId: '1111aaaa2222bbbb3333cccc', teamId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | The account id of the `Member` |
+| `commitmentPercent` | `number` | No | The percentage of the `Commitment` |
+| `from` | `string` | No | The start date of the `Membership` |
+| `roleId` | `number` | No | The role id of the `Member` |
+| `teamId` | `number` | Yes | The id of the `Team` |
+| `to` | `string` | No | The end date of the `Membership` |
+| `useInclusiveEndDate` | `boolean` | No | For backwards compatibility reasons the `to` (end date) field is exclusive, meaning that it represents the day after the last day of the membership. Set this param to true if you want to use an inclusive end date instead. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  commitmentPercent?: number | null,
+  from?: string | null,
+  id?: number | null,
+  inclusiveTo?: string | null,
+  member?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  role?: {
+    id?: number | null,
+    name?: string | null,
+    self?: string | null
+  } | null,
+  self?: string | null,
+  team?: {
+    id?: number | null,
+    name?: string | null,
+    self?: string | null
+  } | null,
+  to?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`teamMemberships.delete`
+
+Deletes an existing Membership for the given id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tempo.api.teamMemberships.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`teamMemberships.get`
+
+Retrieves an existing Membership for the given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.teamMemberships.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  commitmentPercent?: number | null,
+  from?: string | null,
+  id?: number | null,
+  inclusiveTo?: string | null,
+  member?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  role?: {
+    id?: number | null,
+    name?: string | null,
+    self?: string | null
+  } | null,
+  self?: string | null,
+  team?: {
+    id?: number | null,
+    name?: string | null,
+    self?: string | null
+  } | null,
+  to?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByTeam
+
+`teamMemberships.listByTeam`
+
+Retrieves a list of all the Memberships for the given Team.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.teamMemberships.listByTeam({ teamId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null
+  } | null,
+  results?: {
+    commitmentPercent?: number | null,
+    from?: string | null,
+    id?: number | null,
+    inclusiveTo?: string | null,
+    member?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    role?: {
+      id?: number | null,
+      name?: string | null,
+      self?: string | null
+    } | null,
+    self?: string | null,
+    team?: {
+      id?: number | null,
+      name?: string | null,
+      self?: string | null
+    } | null,
+    to?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`teamMemberships.search`
+
+Retrieves a list of existing Team Memberships that matches the search parameters.Inactive memberships will also be included in the list.Only teams that the user can view will be accounted.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.teamMemberships.search({
+	accountIds: ['123456:01234567-89ab-cdef-0123-456789abcdef'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+| `accountIds` | `string[]` | No | A list of Jira account ids |
+| `roleIds` | `number[]` | No | A list of Tempo role ids |
+| `teamIds` | `number[]` | No | A list of Tempo team ids |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    commitmentPercent?: number | null,
+    from?: string | null,
+    id?: number | null,
+    inclusiveTo?: string | null,
+    member?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    role?: {
+      id?: number | null,
+      name?: string | null,
+      self?: string | null
+    } | null,
+    self?: string | null,
+    team?: {
+      id?: number | null,
+      name?: string | null,
+      self?: string | null
+    } | null,
+    to?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`teamMemberships.update`
+
+Updates an existing Membership using the provided input and returns the updated Membership.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.teamMemberships.update({ id: '1', commitmentPercent: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `commitmentPercent` | `number` | No | — |
+| `from` | `string` | No | The start date of the `Membership` |
+| `roleId` | `number` | No | The Role Id of the `Membership` |
+| `to` | `string` | No | The end date of the `Membership` |
+| `useInclusiveEndDate` | `boolean` | No | For backwards compatibility reasons the `to` (end date) field is exclusive, meaning that it represents the day after the last day of the membership. Set this param to true if you want to use an inclusive end date instead. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  commitmentPercent?: number | null,
+  from?: string | null,
+  id?: number | null,
+  inclusiveTo?: string | null,
+  member?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  role?: {
+    id?: number | null,
+    name?: string | null,
+    self?: string | null
+  } | null,
+  self?: string | null,
+  team?: {
+    id?: number | null,
+    name?: string | null,
+    self?: string | null
+  } | null,
+  to?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

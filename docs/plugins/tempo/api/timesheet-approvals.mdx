@@ -1,0 +1,840 @@
+---
+title: "Tempo Timesheets API: Timesheet Approvals"
+sidebarTitle: "Timesheet Approvals"
+description: "Tempo Timesheets API reference for Timesheet Approvals: 10 `tempo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tempo Timesheets API reference](/plugins/tempo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`timesheetApprovals.approve`
+
+Approves a Timesheet for the given User in the given period and returns the approved Timesheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.timesheetApprovals.approve({ accountId: '712020:33c2f5ef-5063-4f26-9f7c-21de949205bd', from: 'Development', comment: 'This is a generic comment about this timesheet.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `from` | `string` | Yes | The Start Date in format yyyy-mm-dd |
+| `to` | `string` | No | The End Date in format yyyy-mm-dd |
+| `comment` | `string` | No | A comment about the timesheet |
+| `reviewerAccountId` | `string` | No | Deprecated. The Account id of the reviewer. This field is ignored for this action and will be removed in a future version |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  actions?: {
+    approve?: {
+      self?: string | null
+    } | null,
+    recall?: {
+      self?: string | null
+    } | null,
+    reject?: {
+      self?: string | null
+    } | null,
+    reopen?: {
+      self?: string | null
+    } | null,
+    submit?: {
+      self?: string | null
+    } | null
+  } | null,
+  period?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  requiredSeconds?: number | null,
+  reviewer?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  self?: string | null,
+  status?: {
+    actor?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    comment?: string | null,
+    key?: string | null,
+    requiredSecondsAtSubmit?: number | null,
+    timeSpentSecondsAtSubmit?: number | null,
+    updatedAt?: string | null
+  } | null,
+  timeSpentSeconds?: number | null,
+  user?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  worklogs?: {
+    self?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`timesheetApprovals.list`
+
+Retrieves a list of all Timesheets within past 12 months waiting for approval where the user is a reviewer.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.timesheetApprovals.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null
+  } | null,
+  results?: {
+    actions?: {
+      approve?: {
+        self?: string | null
+      } | null,
+      recall?: {
+        self?: string | null
+      } | null,
+      reject?: {
+        self?: string | null
+      } | null,
+      reopen?: {
+        self?: string | null
+      } | null,
+      submit?: {
+        self?: string | null
+      } | null
+    } | null,
+    period?: {
+      from?: string | null,
+      to?: string | null
+    } | null,
+    requiredSeconds?: number | null,
+    reviewer?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    self?: string | null,
+    status?: {
+      actor?: {
+        accountId?: string | null,
+        self?: string | null
+      } | null,
+      comment?: string | null,
+      key?: string | null,
+      requiredSecondsAtSubmit?: number | null,
+      timeSpentSecondsAtSubmit?: number | null,
+      updatedAt?: string | null
+    } | null,
+    timeSpentSeconds?: number | null,
+    user?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    worklogs?: {
+      self?: string | null
+    } | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByTeam
+
+`timesheetApprovals.listByTeam`
+
+Retrieves the current Timesheet Approval for a Team in the given period.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.timesheetApprovals.listByTeam({ teamId: '1', from: 'Development' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `from` | `string` | Yes | The Start Date in format yyyy-mm-dd |
+| `to` | `string` | No | The End Date in format yyyy-mm-dd |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null
+  } | null,
+  results?: {
+    actions?: {
+      approve?: {
+        self?: string | null
+      } | null,
+      recall?: {
+        self?: string | null
+      } | null,
+      reject?: {
+        self?: string | null
+      } | null,
+      reopen?: {
+        self?: string | null
+      } | null,
+      submit?: {
+        self?: string | null
+      } | null
+    } | null,
+    period?: {
+      from?: string | null,
+      to?: string | null
+    } | null,
+    requiredSeconds?: number | null,
+    reviewer?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    self?: string | null,
+    status?: {
+      actor?: {
+        accountId?: string | null,
+        self?: string | null
+      } | null,
+      comment?: string | null,
+      key?: string | null,
+      requiredSecondsAtSubmit?: number | null,
+      timeSpentSecondsAtSubmit?: number | null,
+      updatedAt?: string | null
+    } | null,
+    timeSpentSeconds?: number | null,
+    user?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    worklogs?: {
+      self?: string | null
+    } | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByUser
+
+`timesheetApprovals.listByUser`
+
+Retrieves the current Timesheet approval for a User in the given period.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.timesheetApprovals.listByUser({ accountId: '712020:33c2f5ef-5063-4f26-9f7c-21de949205bd', from: 'Development' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `from` | `string` | Yes | The Start Date in format yyyy-mm-dd |
+| `to` | `string` | No | The End Date in format yyyy-mm-dd |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  actions?: {
+    approve?: {
+      self?: string | null
+    } | null,
+    recall?: {
+      self?: string | null
+    } | null,
+    reject?: {
+      self?: string | null
+    } | null,
+    reopen?: {
+      self?: string | null
+    } | null,
+    submit?: {
+      self?: string | null
+    } | null
+  } | null,
+  period?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  requiredSeconds?: number | null,
+  reviewer?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  self?: string | null,
+  status?: {
+    actor?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    comment?: string | null,
+    key?: string | null,
+    requiredSecondsAtSubmit?: number | null,
+    timeSpentSecondsAtSubmit?: number | null,
+    updatedAt?: string | null
+  } | null,
+  timeSpentSeconds?: number | null,
+  user?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  worklogs?: {
+    self?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## recall
+
+`timesheetApprovals.recall`
+
+Recalls a Timesheet for the given User in the given period and returns the recalled Timesheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.timesheetApprovals.recall({ accountId: '712020:33c2f5ef-5063-4f26-9f7c-21de949205bd', from: 'Development', comment: 'This is a generic comment about this timesheet.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `from` | `string` | Yes | The Start Date in format yyyy-mm-dd |
+| `to` | `string` | No | The End Date in format yyyy-mm-dd |
+| `comment` | `string` | No | A comment about the timesheet |
+| `reviewerAccountId` | `string` | No | Deprecated. The Account id of the reviewer. This field is ignored for this action and will be removed in a future version |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  actions?: {
+    approve?: {
+      self?: string | null
+    } | null,
+    recall?: {
+      self?: string | null
+    } | null,
+    reject?: {
+      self?: string | null
+    } | null,
+    reopen?: {
+      self?: string | null
+    } | null,
+    submit?: {
+      self?: string | null
+    } | null
+  } | null,
+  period?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  requiredSeconds?: number | null,
+  reviewer?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  self?: string | null,
+  status?: {
+    actor?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    comment?: string | null,
+    key?: string | null,
+    requiredSecondsAtSubmit?: number | null,
+    timeSpentSecondsAtSubmit?: number | null,
+    updatedAt?: string | null
+  } | null,
+  timeSpentSeconds?: number | null,
+  user?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  worklogs?: {
+    self?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reject
+
+`timesheetApprovals.reject`
+
+Rejects a Timesheet for the given User in the given period and returns the rejected Timesheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.timesheetApprovals.reject({ accountId: '712020:33c2f5ef-5063-4f26-9f7c-21de949205bd', from: 'Development', comment: 'This is a generic comment about this timesheet.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `from` | `string` | Yes | The Start Date in format yyyy-mm-dd |
+| `to` | `string` | No | The End Date in format yyyy-mm-dd |
+| `comment` | `string` | No | A comment about the timesheet |
+| `reviewerAccountId` | `string` | No | Deprecated. The Account id of the reviewer. This field is ignored for this action and will be removed in a future version |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  actions?: {
+    approve?: {
+      self?: string | null
+    } | null,
+    recall?: {
+      self?: string | null
+    } | null,
+    reject?: {
+      self?: string | null
+    } | null,
+    reopen?: {
+      self?: string | null
+    } | null,
+    submit?: {
+      self?: string | null
+    } | null
+  } | null,
+  period?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  requiredSeconds?: number | null,
+  reviewer?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  self?: string | null,
+  status?: {
+    actor?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    comment?: string | null,
+    key?: string | null,
+    requiredSecondsAtSubmit?: number | null,
+    timeSpentSecondsAtSubmit?: number | null,
+    updatedAt?: string | null
+  } | null,
+  timeSpentSeconds?: number | null,
+  user?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  worklogs?: {
+    self?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reopen
+
+`timesheetApprovals.reopen`
+
+Reopens a Timesheet for the given User in the given period and returns the reopened Timesheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.timesheetApprovals.reopen({ accountId: '712020:33c2f5ef-5063-4f26-9f7c-21de949205bd', from: 'Development', comment: 'This is a generic comment about this timesheet.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `from` | `string` | Yes | The Start Date in format yyyy-mm-dd |
+| `to` | `string` | No | The End Date in format yyyy-mm-dd |
+| `comment` | `string` | No | A comment about the timesheet |
+| `reviewerAccountId` | `string` | No | Deprecated. The Account id of the reviewer. This field is ignored for this action and will be removed in a future version |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  actions?: {
+    approve?: {
+      self?: string | null
+    } | null,
+    recall?: {
+      self?: string | null
+    } | null,
+    reject?: {
+      self?: string | null
+    } | null,
+    reopen?: {
+      self?: string | null
+    } | null,
+    submit?: {
+      self?: string | null
+    } | null
+  } | null,
+  period?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  requiredSeconds?: number | null,
+  reviewer?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  self?: string | null,
+  status?: {
+    actor?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    comment?: string | null,
+    key?: string | null,
+    requiredSecondsAtSubmit?: number | null,
+    timeSpentSecondsAtSubmit?: number | null,
+    updatedAt?: string | null
+  } | null,
+  timeSpentSeconds?: number | null,
+  user?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  worklogs?: {
+    self?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`timesheetApprovals.search`
+
+Retrieves Timesheet Approval Logs for users.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.timesheetApprovals.search({ updatedFrom: '2022-05-17T01:06:01Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string` | No | The token for a page to fetch. The 'nextPageToken' is not required when fetching the first page |
+| `limit` | `number` | No | Limit the number of elements on the response |
+| `updatedFrom` | `string` | No | Retrieve results that have been updated from this date(e.g "2023-11-16") or date time (e.g "2023-11-06T16:48:59Z"). The 'updatedFrom' must be within past 2 years |
+| `userAccountIds` | `string[]` | No | Account ids of the users you want to search approval logs for |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    limit?: number | null,
+    nextPageToken?: string | null,
+    nextPageUrl?: string | null
+  } | null,
+  results?: {
+    period?: {
+      from?: string | null,
+      to?: string | null
+    } | null,
+    reviewer?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    status?: {
+      actor?: {
+        accountId?: string | null,
+        self?: string | null
+      } | null,
+      comment?: string | null,
+      key?: string | null,
+      requiredSecondsAtSubmit?: number | null,
+      timeSpentSecondsAtSubmit?: number | null,
+      updatedAt?: string | null
+    } | null,
+    user?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`timesheetApprovals.submit`
+
+Submits a Timesheet for the given User in the given period and returns the submitted Timesheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.timesheetApprovals.submit({ accountId: '712020:33c2f5ef-5063-4f26-9f7c-21de949205bd', from: 'Development', comment: 'This is a generic comment about this timesheet.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `from` | `string` | Yes | The Start Date in format yyyy-mm-dd |
+| `to` | `string` | No | The End Date in format yyyy-mm-dd |
+| `comment` | `string` | No | A comment about the timesheet |
+| `reviewerAccountId` | `string` | No | The Account id of the reviewer |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  actions?: {
+    approve?: {
+      self?: string | null
+    } | null,
+    recall?: {
+      self?: string | null
+    } | null,
+    reject?: {
+      self?: string | null
+    } | null,
+    reopen?: {
+      self?: string | null
+    } | null,
+    submit?: {
+      self?: string | null
+    } | null
+  } | null,
+  period?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  requiredSeconds?: number | null,
+  reviewer?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  self?: string | null,
+  status?: {
+    actor?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    comment?: string | null,
+    key?: string | null,
+    requiredSecondsAtSubmit?: number | null,
+    timeSpentSecondsAtSubmit?: number | null,
+    updatedAt?: string | null
+  } | null,
+  timeSpentSeconds?: number | null,
+  user?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  worklogs?: {
+    self?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## timesheetReviewersForUser
+
+`timesheetApprovals.timesheetReviewersForUser`
+
+Retrieves a list of the Timesheet reviewers for the given User.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.timesheetApprovals.timesheetReviewersForUser({ accountId: '712020:33c2f5ef-5063-4f26-9f7c-21de949205bd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null
+  } | null,
+  results?: {
+    accountId?: string | null,
+    self?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

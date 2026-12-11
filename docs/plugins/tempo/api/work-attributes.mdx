@@ -1,0 +1,248 @@
+---
+title: "Tempo Timesheets API: Work Attributes"
+sidebarTitle: "Work Attributes"
+description: "Tempo Timesheets API reference for Work Attributes: 5 `tempo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tempo Timesheets API reference](/plugins/tempo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workAttributes.create`
+
+Creates a new Work Attribute using the provided input and returns the newly created Work Attribute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.workAttributes.create({ key: '_Attr_1_', name: 'Attr 1', type: 'STATIC_LIST' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSecret` | `string` | No | This field is only relevant when type is `DYNAMIC_DROPDOWN`. It should include at least one number, one uppercase letter, one lowercase letter, and one special character. Refer to [Validation using client secret](https://apidocs.tempo.io/#tag/Validation-using-client-secret) document for more details. |
+| `externalUrl` | `string` | No | This field is only relevant when type is `DYNAMIC_DROPDOWN`. The external URL for retrieving dynamic data. |
+| `key` | `string` | Yes | The key of the `WorkAttribute` |
+| `name` | `string` | Yes | The name of the `WorkAttribute` |
+| `required` | `boolean` | No | Whether this `WorkAttribute` is required. If not provided, the default value is `false` |
+| `type` | `ACCOUNT \| CHECKBOX \| INPUT_FIELD \| INPUT_NUMERIC \| STATIC_LIST` | Yes | The type of the `WorkAttribute` |
+| `values` | `string[]` | No | Only relevant when type is `STATIC_LIST`. These values are immutable. Their UI representation can be looked up in the `names` object below |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  key?: string | null,
+  name?: string | null,
+  names?: Record<string, string> | null,
+  required?: boolean | null,
+  self?: string | null,
+  type?: string | null,
+  values?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`workAttributes.delete`
+
+Deletes an existing Work Attribute for the given key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tempo.api.workAttributes.delete({ key: 'DEV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`workAttributes.get`
+
+Retrieves an existing Work Attribute for the given key.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.workAttributes.get({ key: 'DEV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  key?: string | null,
+  name?: string | null,
+  names?: Record<string, string> | null,
+  required?: boolean | null,
+  self?: string | null,
+  type?: string | null,
+  values?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`workAttributes.list`
+
+Retrieves a list of all Work Attributes.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.workAttributes.list({ offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    key?: string | null,
+    name?: string | null,
+    names?: Record<string, string> | null,
+    required?: boolean | null,
+    self?: string | null,
+    type?: string | null,
+    values?: string[] | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workAttributes.update`
+
+Updates an existing Work Attribute for the given key using the provided input and returns the updated Work Attribute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.workAttributes.update({ key: 'DEV', name: 'Attr 1', type: 'STATIC_LIST' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `clientSecret` | `string` | No | This field is only relevant when type is `DYNAMIC_DROPDOWN`. It should include at least one number, one uppercase letter, one lowercase letter, and one special character. Refer to [Validation using client secret](https://apidocs.tempo.io/#tag/Validation-using-client-secret) document for more details. |
+| `externalUrl` | `string` | No | This field is only relevant when type is `DYNAMIC_DROPDOWN`. The external URL for retrieving dynamic data. |
+| `name` | `string` | Yes | The name of the `WorkAttribute` |
+| `required` | `boolean` | No | Whether this `WorkAttribute` is required. If not provided, the default value is `false` |
+| `type` | `ACCOUNT \| CHECKBOX \| INPUT_FIELD \| INPUT_NUMERIC \| STATIC_LIST` | Yes | The type of the `WorkAttribute` |
+| `values` | `string[]` | No | Only relevant when type is `STATIC_LIST`. These values are immutable. Their UI representation can be looked up in the `names` object below |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  key?: string | null,
+  name?: string | null,
+  names?: Record<string, string> | null,
+  required?: boolean | null,
+  self?: string | null,
+  type?: string | null,
+  values?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
