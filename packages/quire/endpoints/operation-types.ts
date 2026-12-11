@@ -1376,6 +1376,12 @@ export type QuireTag = {
 };
 
 export type QuireTask = {
+	/** Pass this opaque cursor with the same filters to read the next page. */
+	cursor?: string | null;
+	/** The nested tasks included when the request walks a subtree. */
+	tasks?: Array<QuireTask> | null;
+	/** True when the subtree result omits further siblings at this level. */
+	cropped?: boolean | null;
 	/** Tags applied to this task. */
 	tags?: Array<QuireSimpleTaggingEntity> | null;
 	/** IDs of tasks that depend on this task, as `#` strings. Omitted if none. For ID-based access, prefer `successorRefs`, which returns `{oid, id}` pairs. */

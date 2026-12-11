@@ -1,6 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
-import { ApiError, FILE_OUTPUT_MAX_BYTES } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import { quireDefinitions, quireOperations } from './endpoints/manifest';
 
 /**
@@ -13,6 +13,7 @@ export const QUIRE_DEFAULT_TIMEOUT_MS = 60_000;
 
 /** Largest file the upload routes send. */
 export const QUIRE_UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
+const QUIRE_DOWNLOAD_MAX_BYTES = 25 * 1024 * 1024;
 
 /**
  * Path values are ids and names. Core's default encodeURI keeps `/` and `..`,
@@ -62,8 +63,8 @@ async function downloadBytes(response: Response): Promise<Uint8Array> {
 			const { value, done } = await reader.read();
 			if (done) break;
 			size += value.byteLength;
-			if (size > FILE_OUTPUT_MAX_BYTES) {
-				await reader.cancel();
+			if (size > QUIRE_DOWNLOAD_MAX_BYTES) {
+				await reader.cancel().catch(() => undefined);
 				throw new Error('Quire attachment exceeds the Corsair file size limit');
 			}
 			chunks.push(value);

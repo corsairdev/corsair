@@ -172,6 +172,31 @@ it('downloads a byte range and preserves the ETag and content-range headers', as
 	expect(sent(mock, 1).headers.get('if-none-match')).toBe('"v1"');
 });
 
+it('reads the documented 1 MiB attachment range even when inline output is capped', async () => {
+	const size = 1024 * 1024;
+	queue(
+		new Response(new Uint8Array(size), {
+			status: 206,
+			headers: {
+				'Content-Type': 'application/pdf',
+				'Content-Range': 'bytes 0-1048575/2097152',
+			},
+		}),
+	);
+	await expect(
+		createQuireOperation('attachments.download')(ctx, {
+			type: 'Ta',
+			ownerOid: 'sdcQOGgeUtyaFFzb9p0IwAgi',
+			key: 'qfqVmUtC',
+			name: 'report.pdf',
+			range: 'bytes=0-1048575',
+		}),
+	).resolves.toMatchObject({
+		status: 206,
+		file: { byteLength: size, contentOmitted: 'over_limit' },
+	});
+});
+
 it('preserves the documented file error code and reason', async () => {
 	queue(json({ code: 404, message: 'Not found.' }, 404));
 	await expect(

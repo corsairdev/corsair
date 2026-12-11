@@ -1,0 +1,537 @@
+---
+title: "Quire API: Tasks, part 2 of 2"
+sidebarTitle: "Tasks (2/2)"
+description: "Quire API reference for Tasks, part 2 of 2: 5 `quire.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `tasks.updateManyById` to `tasks.uploadAttachmentById`. Part of the [Quire API reference](/plugins/quire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updateManyById
+
+`tasks.updateManyById`
+
+Example: `PUT /task/bulk-update/id/my_project?return=compact` Updates up to 300 tasks in one transaction. Body is a top-level JSON array of `BulkUpdateTaskItem` — each item carries exactly one of `oid` / `id` — `id` may be an integer or a `"#42"` string — plus the `UpdateTaskBody`-shape fields to apply. Both or neither is rejected with `400`. Request body: Tags must exist already in the project (or be global tags of its organization); an unknown tag is rejected with `400`. Response (compact mode; slot for a not-found item is `null`): In full mode, each slot is the full updated task record, `parent` included. Atomic: a per-item validation, permission, or DB error rolls back the whole batch and returns `{code, message}` with an `items[i]: ` prefix naming the offending item. Fix the value and retry. Example error: Skip-not-found: a ref that doesn't resolve to a live task in the project (already removed, never existed, a mistyped OID, cascade-removed by an earlier item, etc.) is skipped — its response slot is `null` and the rest of the batch proceeds. This makes the endpoint idempotent for agents — safe to re-submit after a partial network failure without diffing state first. Only a ref that is neither a string nor an integer is rejected with `400`. Dry-run: pass `?dry-run=true` to preview the call without persisting any changes. Same per-item validation and permission checks as a real call; same response body shape on success and same `{code, message}` (with `items[i]:` prefix) on failure. A `200` from a dry-run is a strong signal that re-issuing the identical body without `?dry-run` will succeed (subject to concurrent edits between the two calls). Only `true`, `1`, or an empty value turns it on; any other value, even `yes`, makes a real write. Rate-limit cost: 1 unit per item, charged upfront — for `bulk-add`, per task created, nested `tasks` included. `?dry-run=true` costs `ceil(N / 2)` units (minimum 1). Skipped items are charged too. See Rate Limits. Batch size: at most 300 items per call, and no more than the plan's per-minute rate limit — e.g. 50 on the Free plan, or 25 in a personal project on the Free plan (see Rate Limits). A batch over the plan's cap is rejected with `402` (`code` `469`), one over 300 with `400`; split it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.tasks.updateManyById({
+	projectId: 'my_project',
+	items: [{ oid: 'iuRRiKoyrxdBFhFTTo' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID. Specify `-` for your personal tasks (those in My Tasks that belong to no project). |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) gives each item's full task record; `compact` gives only `{"oid": …, "id": …}` per item. Recommended for large batches. Any other value returns `400 Bad Request`. |
+| `dry-run` | `true \| false` | No | (Optional) Set to `true` to preview the call without persisting any changes. Same validation, permissions, and response shape as a real call, at half the rate-limit cost (`ceil(N / 2)` units). Only `true`, `1`, or an empty value turns it on; any other value, even `yes`, makes a real write. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  oid?: string,
+  id?: number,
+  description?: string,
+  tags?: string[],
+  due?: string,
+  peekaboo?: {
+  },
+  removeAssignees?: string[],
+  assignees?: string[],
+  partner?: string,
+  start?: string,
+  recurrence?: {
+    freq?: daily | weekly | monthly | yearly,
+    interval?: number,
+    byweekday?: number[],
+    byweekno?: number,
+    bydayno?: number,
+    bymonth?: number,
+    dupsubtasks?: boolean,
+    sincelatest?: boolean,
+    until?: string
+  },
+  section?: boolean,
+  milestone?: boolean,
+  asUser?: boolean,
+  followers?: string[],
+  successors?: string[],
+  yourField?: {
+  },
+  addTags?: string[],
+  removeTags?: string[],
+  addAssignees?: string[],
+  addFollowers?: string[],
+  removeFollowers?: string[],
+  addSuccessors?: string[],
+  removeSuccessors?: string[],
+  name?: string,
+  status?: number,
+  etc?: number,
+  priority?: -1 | 0 | 1 | 2,
+  sourceRef?: Record<string, {
+  }>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tags?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  successors?: string[] | null,
+  predecessorRefs?: {
+    id?: number | null,
+    oid?: string | null
+  }[] | null,
+  predecessors?: string[] | null,
+  successorRefs?: {
+    id?: number | null,
+    oid?: string | null
+  }[] | null,
+  oid?: string | null,
+  id?: number | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  etc?: number | null,
+  recurrence?: {
+    seriesId?: string | null,
+    freq?: string | null,
+    interval?: number | null,
+    byweekday?: number[] | null,
+    byweekno?: number | null,
+    bydayno?: number | null,
+    bymonth?: number | null,
+    dupsubtasks?: boolean | null,
+    sincelatest?: boolean | null,
+    until?: string | null
+  } | null,
+  timelogs?: {
+    start?: string | null,
+    end?: string | null,
+    user?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null,
+    billable?: boolean | null,
+    note?: string | null
+  }[] | null,
+  status?: {
+    value?: number | null,
+    name?: string | null,
+    color?: string | null
+  } | null,
+  due?: string | null,
+  start?: string | null,
+  priority?: {
+    value?: number | null,
+    name?: string | null
+  } | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  assignors?: {
+    name?: string | null,
+    id?: string | null,
+    oid?: string | null
+  }[] | null,
+  partnerBy?: {
+    name?: string | null,
+    id?: string | null,
+    oid?: string | null
+  } | null,
+  assignees?: {
+    name?: string | null,
+    id?: string | null,
+    oid?: string | null
+  }[] | null,
+  order?: number | null,
+  cover?: string | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  childCount?: number | null,
+  peekaboo?: boolean | null,
+  section?: boolean | null,
+  milestone?: boolean | null,
+  url?: string | null,
+  followers?: {
+    name?: string | null,
+    id?: string | null,
+    oid?: string | null
+  }[] | null,
+  favorites?: {
+    name?: string | null,
+    id?: string | null,
+    oid?: string | null
+  }[] | null,
+  mutes?: {
+    name?: string | null,
+    id?: string | null,
+    oid?: string | null
+  }[] | null,
+  sourceRef?: Record<string, {
+  }> | null,
+  toggledAt?: string | null,
+  toggledBy?: {
+    name?: string | null,
+    id?: string | null,
+    oid?: string | null
+  } | null,
+  editedAt?: string | null,
+  commentedAt?: string | null,
+  approval?: {
+    toggledAt?: string | null,
+    approver?: string | null,
+    requester?: string | null,
+    requesterRef?: {
+      id?: string | null,
+      oid?: string | null
+    } | null,
+    approverRef?: {
+      id?: string | null,
+      oid?: string | null
+    } | null,
+    category?: string | null,
+    state?: string | null
+  } | null,
+  archivedAt?: string | null,
+  archivedBy?: {
+    name?: string | null,
+    id?: string | null,
+    oid?: string | null
+  } | null,
+  reshowAt?: string | null,
+  parent?: {
+    id?: number | null,
+    oid?: string | null,
+    parent?: {
+      id?: number | null,
+      oid?: string | null,
+      parent?: (recursive) | null
+    } | null
+  } | null,
+  yourField?: {
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    name?: string | null,
+    id?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTimelog
+
+`tasks.updateTimelog`
+
+Updates an existing time log on the task. The log to update is located by the `start`, `end`, and (optional) `user` query parameters — that triple is the log's identity. The body carries new values; any field omitted or set to `null` preserves the existing value (so an agent that always includes every field with `null` for unchanged ones is safe). To clear `note`, send an empty string. Sub-second precision in time values is truncated to whole seconds (in both query params and body). On success returns the task's full timelogs array. If the project hides time logs from guests (its default), a guest member or a non-member gets an empty array, as `timelogs` is omitted from the task records they get. Example: See also the by-ID form `PUT /task/update-timelog/id/{projectId}/{taskId}`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.tasks.updateTimelog({
+	oid: 'YxjapXXRCOYxoaiCT4tT3OQm',
+	start: '2026-04-26T09:00:00Z',
+	end: '2026-04-26T10:30:00Z',
+	newEnd: '2026-04-26T10:45:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Task OID. |
+| `start` | `string` | Yes | Start timestamp of the existing log (identifies the log together with `end` and `user`). ISO 8601, UTC. |
+| `end` | `string` | Yes | End timestamp of the existing log. ISO 8601, UTC. |
+| `user` | `string` | No | (Optional) User the existing log is credited to (OID, ID, or email). Omitted defaults to the authenticated caller. |
+| `newEnd` | `string` | No | (Optional) New end timestamp (ISO 8601, UTC). Must be on or after the (new or existing) start. Sub-second precision is truncated to whole seconds. Omit or set `null` to preserve. |
+| `newStart` | `string` | No | (Optional) New start timestamp (ISO 8601, UTC). Sub-second precision is truncated to whole seconds. Omit or set `null` to preserve. |
+| `newUser` | `string` | No | (Optional) New user the log is credited to (OID, ID, or email). Omit or set `null` to preserve. Send empty string to reset to the authenticated caller. |
+| `billable` | `boolean` | No | (Optional) New billable flag. Omit or set `null` to preserve. |
+| `note` | `string` | No | (Optional) New note. Omit or set `null` to preserve. Send empty string to clear. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  user?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  billable?: boolean | null,
+  note?: string | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTimelogById
+
+`tasks.updateTimelogById`
+
+Updates an existing time log on the task. The log to update is located by the `start`, `end`, and (optional) `user` query parameters — that triple is the log's identity. The body carries new values; any field omitted or set to `null` preserves the existing value (so an agent that always includes every field with `null` for unchanged ones is safe). To clear `note`, send an empty string. Sub-second precision in time values is truncated to whole seconds (in both query params and body). On success returns the task's full timelogs array. If the project hides time logs from guests (its default), a guest member or a non-member gets an empty array, as `timelogs` is omitted from the task records they get. Example:.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.tasks.updateTimelogById({
+	projectId: 'my_project',
+	taskId: 42,
+	start: '2026-04-26T09:00:00Z',
+	end: '2026-04-26T10:30:00Z',
+	newEnd: '2026-04-26T10:45:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID. |
+| `taskId` | `number` | Yes | Task ID. |
+| `start` | `string` | Yes | Start timestamp of the existing log (identifies the log together with `end` and `user`). ISO 8601, UTC. |
+| `end` | `string` | Yes | End timestamp of the existing log. ISO 8601, UTC. |
+| `user` | `string` | No | (Optional) User the existing log is credited to (OID, ID, or email). Omitted defaults to the authenticated caller. |
+| `newEnd` | `string` | No | (Optional) New end timestamp (ISO 8601, UTC). Must be on or after the (new or existing) start. Sub-second precision is truncated to whole seconds. Omit or set `null` to preserve. |
+| `newStart` | `string` | No | (Optional) New start timestamp (ISO 8601, UTC). Sub-second precision is truncated to whole seconds. Omit or set `null` to preserve. |
+| `newUser` | `string` | No | (Optional) New user the log is credited to (OID, ID, or email). Omit or set `null` to preserve. Send empty string to reset to the authenticated caller. |
+| `billable` | `boolean` | No | (Optional) New billable flag. Omit or set `null` to preserve. |
+| `note` | `string` | No | (Optional) New note. Omit or set `null` to preserve. Send empty string to clear. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  user?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  billable?: boolean | null,
+  note?: string | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadAttachment
+
+`tasks.uploadAttachment`
+
+Uploads an attachment to an existing task. The request body is the raw file content. To upload into one of the task's File custom fields instead, pass the field's name as `field`: the file is added to the files the field holds. Executable files (`.exe`, `.com`, `.bat`) are rejected unless the project has enabled uploading executable files. A file over the plan's per-file size limit, or one that would take the organization past its storage quota, is rejected with `402` (`code` `469`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.tasks.uploadAttachment({
+	taskOid: 'YxjapXXRCOYxoaiCT4tT3OQm',
+	filename: 'readme.txt',
+	file: { base64: 'IyBRdWlyZSBhdHRhY2htZW50Cg==', filename: 'readme.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskOid` | `string` | Yes | Task OID. |
+| `filename` | `string` | Yes | Attachment file name, e.g., `readme.txt`. Percent-encode it, e.g., `My%20Report.pdf` for `My Report.pdf`. It can't contain `/` or `\\`. Provide a meaningful extension so the browser can recognize the MIME type (e.g., `revenue.pdf`, `contacts.json`). Alternatively, set the MIME type via the `Content-Type` header. |
+| `field` | `string` | No | (Optional) Name of a File custom field to upload into, instead of the task's attachments. Percent-encode it, e.g. `Signed%20Contracts` for `Signed Contracts`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  length?: number | null,
+  name?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadAttachmentById
+
+`tasks.uploadAttachmentById`
+
+Uploads an attachment to an existing task. The request body is the raw file content. To upload into one of the task's File custom fields instead, pass the field's name as `field`: the file is added to the files the field holds. Executable files (`.exe`, `.com`, `.bat`) are rejected unless the project has enabled uploading executable files. A file over the plan's per-file size limit, or one that would take the organization past its storage quota, is rejected with `402` (`code` `469`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.tasks.uploadAttachmentById({
+	projectId: 'my_project',
+	taskId: 42,
+	filename: 'readme.txt',
+	file: { base64: 'IyBRdWlyZSBhdHRhY2htZW50Cg==', filename: 'readme.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | ID of the task's project. Specify "-" for personal tasks in My Tasks. |
+| `taskId` | `number` | Yes | Task ID. |
+| `filename` | `string` | Yes | Attachment file name, e.g., `readme.txt`. Percent-encode it, e.g., `My%20Report.pdf` for `My Report.pdf`. It can't contain `/` or `\\`. Provide a meaningful extension so the browser can recognize the MIME type (e.g., `revenue.pdf`, `contacts.json`). Alternatively, set the MIME type via the `Content-Type` header. |
+| `field` | `string` | No | (Optional) Name of a File custom field to upload into, instead of the task's attachments. Percent-encode it, e.g. `Signed%20Contracts` for `Signed Contracts`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  length?: number | null,
+  name?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
