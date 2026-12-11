@@ -1,6 +1,9 @@
 import { z } from 'zod';
-import type { NmbrsOpenApiSchema, NmbrsOperationDefinition } from './manifest';
-import { nmbrsDefinitions, nmbrsOperations } from './manifest';
+import type {
+	NmbrsOpenApiSchema,
+	NmbrsOperationDefinition,
+} from './manifest.js';
+import { nmbrsDefinitions, nmbrsOperations } from './manifest.js';
 
 // `unknown` is necessary because raw OpenAPI documents contain arbitrary provider schema keywords.
 type OpenApiDocument = Record<string, unknown>;

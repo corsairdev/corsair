@@ -11,18 +11,18 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
-import { NMBRS_TOKEN_URL, storedKey } from './client';
+import { NMBRS_TOKEN_URL, storedKey } from './client.js';
 import {
 	nmbrsEndpointMeta as generatedEndpointMeta,
 	nmbrsEndpointSchemas,
 	nmbrsEndpointsNested,
-} from './endpoints/catalog';
+} from './endpoints/catalog.js';
 import type {
 	NmbrsEndpointInputs,
 	NmbrsEndpointOutputs,
-} from './endpoints/types';
-import { errorHandlers } from './error-handlers';
-import { NmbrsSchema } from './schema';
+} from './endpoints/types.js';
+import { errorHandlers } from './error-handlers.js';
+import { NmbrsSchema } from './schema/index.js';
 export type NmbrsPluginOptions = {
 	authType?: PickAuth<'oauth_2'>;
 	/** The OAuth access token for a local default connection. It expires without a refresh token. */
@@ -190,14 +190,14 @@ export {
 	getNmbrsInputSchema,
 	getNmbrsOutputSchema,
 	NMBRS_OPERATION_IDS,
-} from './endpoints';
+} from './endpoints/index.js';
 export type {
 	NmbrsEndpointInputs,
 	NmbrsEndpointOutputs,
 	NmbrsJsonValue,
 	NmbrsOperationId,
-} from './endpoints/types';
+} from './endpoints/types.js';
 export {
 	NmbrsEndpointInputSchemas,
 	NmbrsEndpointOutputSchemas,
-} from './endpoints/types';
+} from './endpoints/types.js';

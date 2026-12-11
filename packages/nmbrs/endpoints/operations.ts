@@ -7,21 +7,21 @@ import {
 	providerError,
 	readBody,
 	send,
-} from '../client';
-import type { NmbrsContext } from '../index';
-import type { Echo } from '../privacy';
-import { asRecord, collectEcho, maskOutput, scrubText } from '../privacy';
+} from '../client.js';
+import type { NmbrsContext } from '../index.js';
+import type { Echo } from '../privacy.js';
+import { asRecord, collectEcho, maskOutput, scrubText } from '../privacy.js';
 import {
 	getNmbrsInputSchema,
 	getNmbrsOutputSchema,
 	nmbrsInputFields,
 	nmbrsOperationFor,
-} from './openapi-schema';
+} from './openapi-schema.js';
 import type {
 	NmbrsOperationId,
 	NmbrsOperationInputs,
 	NmbrsOperationOutputs,
-} from './operation-types';
+} from './operation-types.js';
 
 export function createNmbrsOperation<Id extends NmbrsOperationId>(
 	id: Id,

@@ -1,4 +1,4 @@
-import { nmbrsDefinitions } from './endpoints/manifest';
+import { nmbrsDefinitions } from './endpoints/manifest.js';
 
 const REDACTED = '[REDACTED]';
 const HAS_TEXT = /[\p{L}\p{N}]/u;

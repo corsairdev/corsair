@@ -2,8 +2,8 @@ import { setTimeout as wait } from 'node:timers/promises';
 import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
-import type { Echo } from './privacy';
-import { asRecord, scrubText } from './privacy';
+import type { Echo } from './privacy.js';
+import { asRecord, scrubText } from './privacy.js';
 
 export const NMBRS_TOKEN_URL =
 	'https://identityservice.nmbrs.com/connect/token';

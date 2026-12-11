@@ -1,9 +1,9 @@
 import type { z } from 'zod';
-import { nmbrsInputSchemas, nmbrsOutputSchemas } from './openapi-schema';
+import { nmbrsInputSchemas, nmbrsOutputSchemas } from './openapi-schema.js';
 import type {
 	NmbrsOperationInputs,
 	NmbrsOperationOutputs,
-} from './operation-types';
+} from './operation-types.js';
 
 // Inputs and outputs keyed by their Nmbrs operation name.
 
@@ -13,7 +13,7 @@ export type NmbrsEndpointOutputs = NmbrsOperationOutputs;
 export type {
 	NmbrsJsonValue,
 	NmbrsOperationId,
-} from './operation-types';
+} from './operation-types.js';
 
 /**
  * Every operation's zod schemas by id. Each key is a getter that builds its

@@ -5,8 +5,8 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { nmbrsSchemaEntry } from './openapi-schema';
-import { createNmbrsOperation as op } from './operations';
+import { nmbrsSchemaEntry } from './openapi-schema.js';
+import { createNmbrsOperation as op } from './operations.js';
 
 export const nmbrsEndpointsNested = {
 	absenceManagers: {

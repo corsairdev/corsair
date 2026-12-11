@@ -2,10 +2,10 @@ export {
 	nmbrsEndpointMeta,
 	nmbrsEndpointSchemas,
 	nmbrsEndpointsNested,
-} from './catalog';
+} from './catalog.js';
 export {
 	getNmbrsInputSchema,
 	getNmbrsOutputSchema,
-} from './openapi-schema';
-export { NMBRS_OPERATION_IDS } from './operation-types';
-export { createNmbrsOperation } from './operations';
+} from './openapi-schema.js';
+export { NMBRS_OPERATION_IDS } from './operation-types.js';
+export { createNmbrsOperation } from './operations.js';
