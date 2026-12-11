@@ -1128,6 +1128,7 @@ export const BaseProviders = [
 	'wachete',
 	'waiverfile',
 	'wakatime',
+	'walmart',
 	'wati',
 	'wave',
 	'webex',
@@ -2320,6 +2321,7 @@ export const ProviderDisplayNames = {
 	wachete: 'Wachete',
 	waiverfile: 'WaiverFile',
 	wakatime: 'WakaTime',
+	walmart: 'Walmart Marketplace',
 	wati: 'Wati',
 	wave: 'Wave',
 	webex: 'Webex',
@@ -3519,6 +3521,7 @@ export type AllProviders =
 	| 'wachete'
 	| 'waiverfile'
 	| 'wakatime'
+	| 'walmart'
 	| 'wati'
 	| 'wave'
 	| 'webex'
