@@ -12,7 +12,13 @@ const payload = {
 	id: 101,
 	table: 'contract',
 	event_type: 'Update',
-	nested: { password: 'mock-private', status: 'active' },
+	email: 'owner@example.com',
+	nested: {
+		password: 'mock-private',
+		contact_full_name0: 'Fixture Contact',
+		status: 'active',
+		alert: 'Contact owner@example.com',
+	},
 };
 
 it('returns the documented verification header', () => {
@@ -82,7 +88,7 @@ it('uses the named tenant secret and echoes verification only on authenticated d
 				id: 101,
 				table: 'contract',
 				event_type: 'Update',
-				nested: { status: 'active' },
+				nested: { status: 'active', alert: 'Contact [REDACTED]' },
 			});
 		}
 		await expect(

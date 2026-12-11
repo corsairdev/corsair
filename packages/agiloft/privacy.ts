@@ -55,19 +55,28 @@ const SENSITIVE_OUTPUT = new Set([
 	'genproject',
 ]);
 const SSN_VALUE = /\b\d{3}-\d{2}-\d{4}\b/g;
+const EVENT_CONTACT_FIELD =
+	/(?:email|phone|mobile|fax|(?:first|last|full|given|family)name|streetaddress|mailingaddress|dateofbirth)\d*$/i;
 
-export function maskOutput(value: unknown, token: string): unknown {
-	if (Array.isArray(value)) return value.map((item) => maskOutput(item, token));
+export function maskOutput(
+	value: unknown,
+	token: string,
+	event = false,
+): unknown {
+	if (Array.isArray(value))
+		return value.map((item) => maskOutput(item, token, event));
 	if (typeof value === 'string') {
 		if (/^\s*[{[]/.test(value)) {
 			try {
-				return JSON.stringify(maskOutput(JSON.parse(value), token));
+				return JSON.stringify(maskOutput(JSON.parse(value), token, event));
 			} catch {
 				// Provider text can begin with a bracket without being JSON.
 			}
 		}
 		const cleaned = token ? value.replaceAll(token, REDACTED) : value;
-		return cleaned.replace(SSN_VALUE, REDACTED).replace(SIGNED_LINK, REDACTED);
+		return cleaned
+			.replace(event ? CONTACT_VALUE : SSN_VALUE, REDACTED)
+			.replace(SIGNED_LINK, REDACTED);
 	}
 	if (value === null || typeof value !== 'object') return value;
 	return Object.fromEntries(
@@ -76,9 +85,10 @@ export function maskOutput(value: unknown, token: string): unknown {
 				([key]) =>
 					(!token || !key.includes(token)) &&
 					!isCredentialField(key) &&
+					!(event && EVENT_CONTACT_FIELD.test(normalized(key))) &&
 					!SENSITIVE_OUTPUT.has(normalized(key).toLowerCase()),
 			)
-			.map(([key, child]) => [key, maskOutput(child, token)]),
+			.map(([key, child]) => [key, maskOutput(child, token, event)]),
 	);
 }
 

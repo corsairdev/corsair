@@ -39,7 +39,9 @@ const receive: CorsairWebhook<AgiloftContext, unknown, AgiloftEvent> = {
 				statusCode: 403,
 				error: 'Invalid Agiloft webhook authorization',
 			};
-		const result = payload.safeParse(maskOutput(request.payload, ctx.key));
+		const result = payload.safeParse(
+			maskOutput(request.payload, ctx.key, true),
+		);
 		if (!result.success || !Object.keys(result.data).length) {
 			return {
 				success: false,
