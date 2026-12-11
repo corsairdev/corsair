@@ -379,14 +379,13 @@ describe('KoboToolbox API contract', () => {
 				},
 			],
 		});
-		await expect(
-			endpointFor('submissions.list')(ctx(), {
-				uid_asset: 'aExample',
-				query: '{"group/region":"north"}',
-				limit: 10,
-				start: 3,
-			}),
-		).resolves.toMatchObject({
+		const result = await endpointFor('submissions.list')(ctx(), {
+			uid_asset: 'aExample',
+			query: '{"group/region":"north"}',
+			limit: 10,
+			start: 3,
+		});
+		expect(result).toMatchObject({
 			results: [
 				{
 					_id: 9,
@@ -395,6 +394,7 @@ describe('KoboToolbox API contract', () => {
 				},
 			],
 		});
+		expect(JSON.stringify(result)).not.toContain('download_url');
 		const request = new URL(calls[0]?.url ?? '');
 		expect(request.pathname).toBe('/api/v2/assets/aExample/data/');
 		expect(request.searchParams.get('query')).toBe('{"group/region":"north"}');
@@ -417,6 +417,7 @@ describe('KoboToolbox API contract', () => {
 		).resolves.toEqual({
 			ok: true,
 			status: 201,
+			responseVerified: false,
 			response: [{ created: true }],
 		});
 	});
@@ -438,4 +439,42 @@ describe('KoboToolbox API contract', () => {
 			);
 		},
 	);
+});
+
+it('paginates organization assets and accepts limited-count markers', async () => {
+	reply(200, { count: 'many', results: [] });
+	await expect(
+		endpointFor('organizations.listAssets')(ctx(), {
+			uid_organization: 'orgTest',
+			start: 10,
+			limit: 5,
+		}),
+	).resolves.toEqual({ count: 'many', results: [] });
+	const url = new URL(calls[0]?.url ?? '');
+	expect(url.searchParams.get('start')).toBe('10');
+	expect(url.searchParams.get('limit')).toBe('5');
+});
+
+it('uses numeric submission IDs and accepts Unix validation timestamps', async () => {
+	const status = {
+		timestamp: 1_700_000_000,
+		uid: 'validation_status_on_hold',
+		label: 'On hold',
+		by_whom: 'operator',
+	};
+	reply(200, status);
+	await expect(
+		endpointFor('validation.update')(ctx(), {
+			uid_asset: 'aExample',
+			id: 9,
+			'validation_status.uid': 'validation_status_on_hold',
+		}),
+	).resolves.toEqual(status);
+	expect(new URL(calls[0]?.url ?? '').pathname).toBe(
+		'/api/v2/assets/aExample/data/9/validation_status/',
+	);
+	reply(200, status);
+	await expect(
+		endpointFor('validation.get')(ctx(), { uid_asset: 'aExample', id: 9 }),
+	).resolves.toEqual(status);
 });

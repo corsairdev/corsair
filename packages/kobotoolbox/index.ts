@@ -29,6 +29,7 @@ import {
 	kobotoolboxWebhooks,
 	matchKoboToolboxTenant,
 	matchKoboToolboxWebhook,
+	verifyKoboToolboxWebhook,
 } from './webhooks';
 
 export type KoboToolboxPluginOptions = {
@@ -102,6 +103,31 @@ export type InternalKoboToolboxPlugin =
 export type ExternalKoboToolboxPlugin<T extends KoboToolboxPluginOptions> =
 	BaseKoboToolboxPlugin<T>;
 
+type SubmissionHooks = NonNullable<
+	NonNullable<
+		NonNullable<InternalKoboToolboxPlugin['webhookHooks']>['submissions']
+	>['created']
+>;
+
+function verifiedHooks(hooks?: SubmissionHooks): SubmissionHooks {
+	return {
+		after: hooks?.after,
+		before: hooks?.before
+			? async (ctx, request) => {
+					if (await verifyKoboToolboxWebhook(ctx, request))
+						return (
+							hooks.before?.(ctx, request) ?? {
+								continue: true,
+								ctx,
+								args: request,
+							}
+						);
+					return { continue: true, ctx, args: request };
+				}
+			: undefined,
+	};
+}
+
 export function kobotoolbox<const T extends KoboToolboxPluginOptions>(
 	// Safe: every KoboToolboxPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: KoboToolboxPluginOptions &
@@ -121,7 +147,7 @@ export function kobotoolbox<const T extends KoboToolboxPluginOptions>(
 		webhookSchemas: kobotoolboxWebhookSchemas,
 		webhookHooks: options.webhookHooks && {
 			submissions: {
-				created: { after: options.webhookHooks.submissions?.created?.after },
+				created: verifiedHooks(options.webhookHooks.submissions?.created),
 			},
 		},
 		pluginTenantWebhookMatcher: matchKoboToolboxTenant,

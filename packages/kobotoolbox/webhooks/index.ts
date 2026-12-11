@@ -63,24 +63,30 @@ export function matchKoboToolboxTenant(request: RawWebhookRequest) {
 	return asset ? { linkType: 'webhook_asset', externalId: asset } : null;
 }
 
+type KoboWebhook = CorsairWebhook<KoboToolboxContext, unknown, SubmissionEvent>;
+
+export async function verifyKoboToolboxWebhook(
+	ctx: KoboToolboxContext,
+	request: Parameters<KoboWebhook['handler']>[1],
+): Promise<boolean> {
+	if (request.hubVerified) return true;
+	const asset = await tryGetStoredKey(() => ctx.keys?.get_webhook_asset?.());
+	return (
+		Boolean(asset) &&
+		verified(request.headers, ctx.key) &&
+		header(request.headers, assetHeader) === asset
+	);
+}
+
 const created: CorsairWebhook<KoboToolboxContext, unknown, SubmissionEvent> = {
 	match: (request) => parse(request.body).success,
 	handler: async (ctx, request) => {
-		if (!request.hubVerified) {
-			const asset = await tryGetStoredKey(() =>
-				ctx.keys?.get_webhook_asset?.(),
-			);
-			if (
-				!asset ||
-				!verified(request.headers, ctx.key) ||
-				header(request.headers, assetHeader) !== asset
-			) {
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Invalid KoboToolbox webhook credentials',
-				};
-			}
+		if (!(await verifyKoboToolboxWebhook(ctx, request))) {
+			return {
+				success: false,
+				statusCode: 401,
+				error: 'Invalid KoboToolbox webhook credentials',
+			};
 		}
 		const event = parse(request.rawBody ?? request.payload);
 		if (!event.success) {

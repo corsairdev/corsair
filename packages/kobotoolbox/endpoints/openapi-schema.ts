@@ -467,6 +467,37 @@ function buildInputSchema(
 	operation: KoboToolboxOperationDefinition,
 ): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'assets.create') {
+		return schema.refine(
+			(value) =>
+				isRecord(value) &&
+				(value.clone_from === undefined) !== (value.settings === undefined),
+			{
+				message:
+					'Supply either settings for a new asset or clone_from for a copy',
+			},
+		);
+	}
+	if (operation.id === 'assets.update') {
+		return schema.refine(
+			(value) =>
+				isRecord(value) &&
+				(value.name !== undefined || value.content !== undefined),
+			{ message: 'Supply name or content to update the KoboToolbox asset' },
+		);
+	}
+	if (operation.id === 'deployments.update') {
+		return schema.refine(
+			(value) =>
+				isRecord(value) &&
+				(value.active !== undefined || value.version_id !== undefined),
+			{
+				message:
+					'Supply active or version_id to update the KoboToolbox deployment',
+			},
+		);
+	}
+
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject
@@ -526,15 +557,15 @@ export function kobotoolboxSchemaEntry(id: string): {
 	};
 }
 
-const acknowledgement = z.object({
+const acknowledgement = z.strictObject({
 	ok: z.literal(true),
 	status: z.number().int(),
 	response: z.json().optional(),
+	responseVerified: z.literal(false).optional(),
 });
 const acknowledgementSchemas = new Map<string, z.ZodType>();
 export function getKoboToolboxOutputSchema(id: string): z.ZodType {
 	const documented = getKoboToolboxDocumentedOutputSchema(id);
-	if (kobotoolboxOperationFor(id).response === 'empty') return documented;
 	let output = acknowledgementSchemas.get(id);
 	if (!output) {
 		output = z.union([acknowledgement, documented]);

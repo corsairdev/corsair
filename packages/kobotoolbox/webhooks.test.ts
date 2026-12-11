@@ -38,12 +38,20 @@ test('verifies a REST Service delivery against the stored credentials of the rou
 			} as never)
 			.execute();
 		const after = jest.fn();
+		const before = jest.fn(async (ctx, args) => ({
+			continue: true as const,
+			ctx,
+			args,
+			passToAfter: 'verified',
+		}));
 		const corsair = createCorsair({
 			database: db.db,
 			kek: '0123456789abcdef0123456789abcdef',
 			multiTenancy: true,
 			plugins: [
-				kobotoolbox({ webhookHooks: { submissions: { created: { after } } } }),
+				kobotoolbox({
+					webhookHooks: { submissions: { created: { after, before } } },
+				}),
 			],
 		});
 		for (const tenant of ['north', 'south']) {
@@ -75,6 +83,8 @@ test('verifies a REST Service delivery against the stored credentials of the rou
 			headers('unknown', 'mock-north-secret'),
 			event,
 		);
+		expect(before).toHaveBeenCalledTimes(2);
+		expect(after.mock.calls[0]?.[2]).toBe('verified');
 		expect(after.mock.calls.map(([ctx]) => ctx.tenantId)).toEqual([
 			'north',
 			'south',

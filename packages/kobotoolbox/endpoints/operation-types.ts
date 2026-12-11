@@ -378,6 +378,7 @@ export type KoboToolboxAssetTypeEnum = string;
 export type KoboToolboxAuthLevelEnum = string;
 
 export type KoboToolboxContentResponse = {
+	uid_asset?: string | null;
 	kind?: string | null;
 	uid?: string | null;
 	data?: {
@@ -387,6 +388,7 @@ export type KoboToolboxContentResponse = {
 };
 
 export type KoboToolboxDataResponse = {
+	[question: string]: KoboToolboxJsonValue | undefined;
 	_id?: number | null;
 	'formhub/uuid'?: string | null;
 	__version__?: string | null;
@@ -423,7 +425,7 @@ export type KoboToolboxDataValidationStatusLabelEnum = string;
 export type KoboToolboxDataValidationStatusUidEnum = string;
 
 export type KoboToolboxDataValidationStatusUpdateResponse = {
-	timestamp?: string | null;
+	timestamp?: string | number | null;
 	uid?: string | null;
 	by_whom?: string | null;
 	label?: string | null;
@@ -521,7 +523,7 @@ export type KoboToolboxOrganizationResponse = {
 export type KoboToolboxOrganizationTypeEnum = string;
 
 export type KoboToolboxPaginatedAssetList = {
-	count?: number | null;
+	count?: number | 'many' | 'unknown' | null;
 	next?: string | null;
 	previous?: string | null;
 	results?: Array<KoboToolboxAsset> | null;
@@ -723,6 +725,8 @@ export type KoboToolboxOperationInputs = {
 		start?: number;
 	};
 	'organizations.listAssets': {
+		start?: number;
+		limit?: number;
 		/** A unique value identifying this organization. */
 		uid_organization: string;
 	};
@@ -755,13 +759,13 @@ export type KoboToolboxOperationInputs = {
 	};
 	'submissions.delete': {
 		/** Integer ID (PK) or rootUuid */
-		id: string;
+		id: string | number;
 		/** UID of the parent asset */
 		uid_asset: string;
 	};
 	'submissions.duplicate': {
 		/** Integer ID (PK) or rootUuid */
-		id: string;
+		id: string | number;
 		/** UID of the parent asset */
 		uid_asset: string;
 	};
@@ -787,19 +791,19 @@ export type KoboToolboxOperationInputs = {
 	};
 	'validation.clear': {
 		/** Integer ID (PK) or rootUuid */
-		id: string;
+		id: string | number;
 		/** UID of the parent asset */
 		uid_asset: string;
 	};
 	'validation.get': {
 		/** Integer ID (PK) or rootUuid */
-		id: string;
+		id: string | number;
 		/** UID of the parent asset */
 		uid_asset: string;
 	};
 	'validation.update': {
 		/** Integer ID (PK) or rootUuid */
-		id: string;
+		id: string | number;
 		/** UID of the parent asset */
 		uid_asset: string;
 		'validation_status.uid':
@@ -880,12 +884,11 @@ export type KoboToolboxAcknowledgement = {
 	ok: true;
 	status: number;
 	response?: KoboToolboxJsonValue;
+	responseVerified?: false;
 };
 
 export type KoboToolboxOperationOutputs = {
-	[Id in KoboToolboxOperationId]: DocumentedOutputs[Id] extends {
-		success: true;
-	}
-		? DocumentedOutputs[Id]
-		: DocumentedOutputs[Id] | KoboToolboxAcknowledgement;
+	[Id in KoboToolboxOperationId]:
+		| DocumentedOutputs[Id]
+		| KoboToolboxAcknowledgement;
 };

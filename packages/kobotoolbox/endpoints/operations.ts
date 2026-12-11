@@ -156,30 +156,6 @@ export function createKoboToolboxOperation<Id extends KoboToolboxOperationId>(
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
-		if (
-			id === 'assets.create' &&
-			(body.clone_from === undefined) === (body.settings === undefined)
-		) {
-			throw new Error(
-				'Supply either settings for a new asset or clone_from for a copy',
-			);
-		}
-		if (
-			id === 'assets.update' &&
-			body.name === undefined &&
-			body.content === undefined
-		) {
-			throw new Error('Supply name or content to update the KoboToolbox asset');
-		}
-		if (
-			id === 'deployments.update' &&
-			body.active === undefined &&
-			body.version_id === undefined
-		) {
-			throw new Error(
-				'Supply active or version_id to update the KoboToolbox deployment',
-			);
-		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		}
@@ -201,12 +177,19 @@ export function createKoboToolboxOperation<Id extends KoboToolboxOperationId>(
 			);
 		}
 		const output =
-			operation.response === 'empty'
+			operation.response === 'empty' &&
+			response === undefined &&
+			!result.bodyUnavailable
 				? { success: true }
-				: acknowledge
+				: acknowledge || operation.response === 'empty'
 					? {
 							ok: true,
 							status: result.status,
+							...((response !== undefined && !parsedOutput.success) ||
+							result.bodyUnavailable ||
+							operation.response === 'empty'
+								? { responseVerified: false as const }
+								: {}),
 							...(response === undefined
 								? {}
 								: { response: scrubContacts(response) }),

@@ -96,7 +96,8 @@ export async function makeKoboToolboxRequest(
 	ctx: KoboToolboxCallContext,
 	options: KoboToolboxRequest,
 ) {
-	if (!ctx.key) throw new AuthMissingError('kobotoolbox', 'api_key');
+	if (!ctx.key || /[^\x21-\x7e]/.test(ctx.key))
+		throw new AuthMissingError('kobotoolbox', 'api_key');
 	const key = ctx.key;
 	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
 		encodeKoboToolboxPathValue(options.pathParameters?.[name] ?? ''),
@@ -176,6 +177,7 @@ export async function makeKoboToolboxRequest(
 					? maskServices(data, key)
 					: maskResponse(data, key),
 				status: result.status,
+				bodyUnavailable: raw === undefined,
 			};
 		},
 		{
@@ -287,7 +289,10 @@ export async function withCappedRateLimitWaits<T>(
 					error.status === 429 ||
 					rateLimit.isRateLimitError?.(error.status, error.body) === true
 				) ||
-				attempt >= rateLimit.maxRetries
+				attempt >= rateLimit.maxRetries ||
+				/(?:daily|monthly).{0,40}(?:quota|limit).{0,40}(?:exceeded|exhausted|reached)/i.test(
+					kobotoolboxErrorMessage(error.status, '', error.body),
+				)
 			) {
 				throw error;
 			}
@@ -588,7 +593,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const add = (text: string, secret: boolean, wholeWord = false) => {
 		if (
 			/[\p{L}\p{N}]/u.test(text) &&
-			text.length >= (secret ? 1 : 3) &&
+			text.length >= (secret ? 1 : 2) &&
 			!found.has(text)
 		) {
 			found.set(text, wholeWord || text.length < WHOLE_WORD_BELOW);

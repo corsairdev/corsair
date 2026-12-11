@@ -579,6 +579,16 @@
             "minLength": 1,
             "description": "A unique value identifying this organization.",
             "x-corsair-in": "path"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
           }
         },
         "required": ["uid_organization"]
@@ -725,9 +735,18 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Integer ID (PK) or rootUuid",
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:[1-9][0-9]*|[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})$"
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            ],
+            "description": "Positive numeric ID or UUID of a submission.",
             "x-corsair-in": "path"
           },
           "uid_asset": {
@@ -752,9 +771,18 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Integer ID (PK) or rootUuid",
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:[1-9][0-9]*|[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})$"
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            ],
+            "description": "Positive numeric ID or UUID of a submission.",
             "x-corsair-in": "path"
           },
           "uid_asset": {
@@ -785,7 +813,7 @@
             "oneOf": [
               {
                 "type": "string",
-                "minLength": 1
+                "pattern": "^(?:[1-9][0-9]*|[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})$"
               },
               {
                 "type": "integer",
@@ -793,7 +821,7 @@
                 "maximum": 9007199254740991
               }
             ],
-            "description": "Integer ID (PK) or rootUuid",
+            "description": "Positive numeric ID or UUID of a submission.",
             "x-corsair-in": "path"
           },
           "uid_asset": {
@@ -872,9 +900,18 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Integer ID (PK) or rootUuid",
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:[1-9][0-9]*|[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})$"
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            ],
+            "description": "Positive numeric ID or UUID of a submission.",
             "x-corsair-in": "path"
           },
           "uid_asset": {
@@ -899,9 +936,18 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Integer ID (PK) or rootUuid",
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:[1-9][0-9]*|[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})$"
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            ],
+            "description": "Positive numeric ID or UUID of a submission.",
             "x-corsair-in": "path"
           },
           "uid_asset": {
@@ -929,9 +975,18 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Integer ID (PK) or rootUuid",
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:[1-9][0-9]*|[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})$"
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            ],
+            "description": "Positive numeric ID or UUID of a submission.",
             "x-corsair-in": "path"
           },
           "uid_asset": {
@@ -2238,6 +2293,9 @@
               "type": "object"
             }
           }
+        },
+        "uid_asset": {
+          "type": "string"
         }
       },
       "required": ["data", "kind"]
@@ -2368,7 +2426,14 @@
       "type": "object",
       "properties": {
         "timestamp": {
-          "type": "string"
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
         },
         "uid": {
           "type": "string"
@@ -2707,7 +2772,15 @@
       "required": ["count", "results"],
       "properties": {
         "count": {
-          "type": "integer"
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "enum": ["many", "unknown"]
+            }
+          ]
         },
         "next": {
           "type": "string",
