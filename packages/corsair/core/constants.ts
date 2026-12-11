@@ -196,6 +196,7 @@ export const BaseProviders = [
 	'cdrplatform',
 	'celigo',
 	'censusbureau',
+	'centralstationcrm',
 	'certifier',
 	'certspotter',
 	'chargebee',
@@ -1440,6 +1441,7 @@ export const ProviderDisplayNames = {
 	cdrplatform: 'CDR Platform',
 	celigo: 'Celigo',
 	censusbureau: 'US Census Bureau',
+	centralstationcrm: 'CentralStationCRM',
 	certifier: 'Certifier',
 	certspotter: 'SSLMate Cert Spotter',
 	chargebee: 'Chargebee',
@@ -2691,6 +2693,7 @@ export type AllProviders =
 	| 'cdrplatform'
 	| 'celigo'
 	| 'censusbureau'
+	| 'centralstationcrm'
 	| 'certifier'
 	| 'certspotter'
 	| 'chargebee'
