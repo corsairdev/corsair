@@ -1,5 +1,5 @@
 import { ApiError, request } from 'corsair/http';
-import { goodbits } from '.';
+import { goodbits, goodbitsEndpointMeta } from '.';
 
 jest.mock('corsair/http', () => {
 	const actual = jest.requireActual('corsair/http');
@@ -144,5 +144,16 @@ describe('goodbits endpoints', () => {
 		expect(api.url).toBe('');
 		expect(api.body).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain('test-token');
+	});
+});
+
+describe('goodbits risk levels', () => {
+	it('marks status changes and deletes destructive', () => {
+		expect(goodbitsEndpointMeta['subscribers.update'].riskLevel).toBe(
+			'destructive',
+		);
+		expect(goodbitsEndpointMeta['subscribers.delete'].riskLevel).toBe(
+			'destructive',
+		);
 	});
 });

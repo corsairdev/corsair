@@ -72,7 +72,9 @@ const destructive = (description: string) =>
 export const goodbitsEndpointMeta = {
 	'newsletter.get': read('Read the newsletter id and name'),
 	'subscribers.create': write('Add a subscriber email'),
-	'subscribers.update': write('Change a subscriber status'),
+	'subscribers.update': destructive(
+		'Unsubscribe or delete a subscriber; the API cannot set them active again',
+	),
 	'subscribers.delete': destructive('Mark a subscriber deleted'),
 	'links.create': write('Save an article URL in the content library'),
 } as const satisfies RequiredPluginEndpointMeta<typeof goodbitsEndpointsNested>;
