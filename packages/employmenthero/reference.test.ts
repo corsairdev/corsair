@@ -158,56 +158,63 @@ describe('Employment Hero HR response contracts', () => {
 		);
 	});
 
-	it('refreshes the per-tenant access token and persists the rotated refresh token', async () => {
-		const db = createTestDatabase();
-		try {
-			await createIntegrationAndAccount(db.db, 'employmenthero', 'harbor');
-			const corsair = createCorsair({
-				plugins: [employmenthero()],
-				database: db.db,
-				kek: '0123456789abcdef0123456789abcdef',
-				multiTenancy: true,
-			});
-			await corsair.keys.employmenthero.issue_new_dek();
-			await corsair.keys.employmenthero.set_client_id('mock-client');
-			await corsair.keys.employmenthero.set_client_secret('mock-client-secret');
-			const tenant = corsair.withTenant('harbor').employmenthero;
-			await tenant.keys.issue_new_dek();
-			await tenant.keys.set_refresh_token('mock-expiring-refresh');
-			const fetch = jest
-				.spyOn(globalThis, 'fetch')
-				.mockResolvedValueOnce(
-					Response.json({
-						access_token: TOKEN,
-						refresh_token: 'mock-rotated-refresh',
-						expires_in: 900,
-					}),
-				)
-				.mockResolvedValueOnce(new Response(null, { status: 204 }));
-			await expect(tenant.api.organisations.list({})).resolves.toEqual({
-				ok: true,
-				status: 204,
-			});
-			const [request, init] = fetch.mock.calls[0] ?? [];
-			expect(request).toBe('https://oauth.employmenthero.com/oauth2/token');
-			expect(
-				Object.fromEntries(new URLSearchParams(String(init?.body))),
-			).toEqual({
-				client_id: 'mock-client',
-				client_secret: 'mock-client-secret',
-				grant_type: 'refresh_token',
-				refresh_token: 'mock-expiring-refresh',
-			});
-			expect(
-				new Headers(fetch.mock.calls[1]?.[1]?.headers).get('Authorization'),
-			).toBe(`Bearer ${TOKEN}`);
-			await expect(tenant.keys.get_refresh_token()).resolves.toBe(
-				'mock-rotated-refresh',
-			);
-		} finally {
-			db.cleanup();
-		}
-	});
+	it.each(['harbor', 'default'])(
+		'refreshes the per-tenant access token and persists the rotated refresh token for %s',
+		async (tenantId) => {
+			const db = createTestDatabase();
+			try {
+				await createIntegrationAndAccount(db.db, 'employmenthero', tenantId);
+				const corsair = createCorsair({
+					plugins: [employmenthero({ key: 'mock-option-fallback' })],
+					database: db.db,
+					kek: '0123456789abcdef0123456789abcdef',
+					multiTenancy: true,
+				});
+				await corsair.keys.employmenthero.issue_new_dek();
+				await corsair.keys.employmenthero.set_client_id('mock-client');
+				await corsair.keys.employmenthero.set_client_secret(
+					'mock-client-secret',
+				);
+				const tenant = corsair.withTenant(tenantId).employmenthero;
+				await tenant.keys.issue_new_dek();
+				await tenant.keys.set_access_token('mock-expired-token');
+				await tenant.keys.set_expires_at('1');
+				await tenant.keys.set_refresh_token('mock-expiring-refresh');
+				const fetch = jest
+					.spyOn(globalThis, 'fetch')
+					.mockResolvedValueOnce(
+						Response.json({
+							access_token: TOKEN,
+							refresh_token: 'mock-rotated-refresh',
+							expires_in: 900,
+						}),
+					)
+					.mockResolvedValueOnce(new Response(null, { status: 204 }));
+				await expect(tenant.api.organisations.list({})).resolves.toEqual({
+					ok: true,
+					status: 204,
+				});
+				const [request, init] = fetch.mock.calls[0] ?? [];
+				expect(request).toBe('https://oauth.employmenthero.com/oauth2/token');
+				expect(
+					Object.fromEntries(new URLSearchParams(String(init?.body))),
+				).toEqual({
+					client_id: 'mock-client',
+					client_secret: 'mock-client-secret',
+					grant_type: 'refresh_token',
+					refresh_token: 'mock-expiring-refresh',
+				});
+				expect(
+					new Headers(fetch.mock.calls[1]?.[1]?.headers).get('Authorization'),
+				).toBe(`Bearer ${TOKEN}`);
+				await expect(tenant.keys.get_refresh_token()).resolves.toBe(
+					'mock-rotated-refresh',
+				);
+			} finally {
+				db.cleanup();
+			}
+		},
+	);
 });
 
 it.each(['', ' '])(
@@ -296,14 +303,17 @@ it('uses configured credentials with an empty database and prefers saved credent
 		await account.keys.issue_new_dek();
 		await expect(account.keys.get_access_token()).resolves.toBeNull();
 		await account.api.organisations.list({});
+		await account.keys.set_access_token('   ');
+		await account.api.organisations.list({});
 		await account.keys.set_access_token('mock-stored-credential');
 		await account.api.organisations.list({});
-		expect(fetch).toHaveBeenCalledTimes(3);
-		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+		expect(fetch).toHaveBeenCalledTimes(4);
+		const [uninitialized, fallback, blank, saved] = fetch.mock.calls.map(
 			([, init]) => new Headers(init?.headers),
 		);
 		expect(uninitialized?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
 		expect(fallback?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(blank?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
 		expect(saved?.get('Authorization')).toBe('Bearer mock-stored-credential');
 	} finally {
 		db.cleanup();
