@@ -31,13 +31,25 @@ import {
 	zeplinWebhooks,
 } from './webhooks';
 
+type ZeplinEventHooks = NonNullable<
+	NonNullable<InternalZeplinPlugin['webhookHooks']>['events']
+>;
+
 export type ZeplinPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** A Zeplin personal access token. */
 	key?: string;
 	/** Signing secret for the default Zeplin connection. */
 	webhookSecret?: string;
-	webhookHooks?: InternalZeplinPlugin['webhookHooks'];
+	/** Runs after the provider callback is authenticated. */
+	webhookHooks?: {
+		events?: {
+			[Name in keyof ZeplinEventHooks]?: Pick<
+				NonNullable<ZeplinEventHooks[Name]>,
+				'after'
+			>;
+		};
+	};
 	hooks?: InternalZeplinPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof zeplinEndpointsNested>;
