@@ -489,7 +489,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/(?:^|_)(?:password|secret|token|credential|otp|pin|phone|email|address|iban|bic|account_no|sort_code|id|idempotency_key)(?:_|$)/i;
+	/(?:^|_)(?:password|secret|token|credential|otp|pin|phone|email|address|name|first_?name|last_?name|display_?name|company_?name|iban|bic|account_no|sort_code|id|idempotency_key)(?:_|$)/i;
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -607,6 +607,20 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	}
 	visit(request.headers, root, 0, true);
 	visit(request.query, root, 0, false);
+	const filter = request.query?.filter;
+	if (typeof filter === 'string') {
+		try {
+			const clauses: unknown = JSON.parse(filter);
+			if (Array.isArray(clauses)) {
+				for (const clause of clauses) {
+					const item = recordOf(clause);
+					if (item?.field === 'reg_no') visit(item.value, [], 0, true);
+				}
+			}
+		} catch {
+			// Input validation rejects malformed filter JSON before this transport.
+		}
+	}
 	visit(request.path, root, 0, false);
 	return [...found].map(([text, wholeWord]) => ({ text, wholeWord }));
 }
@@ -640,12 +654,17 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' ? child : scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result: Record<string, unknown> = Object.create(null);
+		let renamed = 0;
+		for (const [field, child] of Object.entries(value)) {
+			const masked = scrubSent(field, sent, depth + 1);
+			const name =
+				masked === field
+					? field
+					: replacementKey(result, value, () => renamed++);
+			result[name] = scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }
@@ -683,6 +702,7 @@ export function withoutQuery(url: string): string {
 const ECHO_KEYS = new Set([
 	'value',
 	'values',
+	'reg_no',
 	'input',
 	'received',
 	'params',

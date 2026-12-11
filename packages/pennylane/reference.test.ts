@@ -94,10 +94,36 @@ it.each(['', ' ', '-'])(
 	},
 );
 
-it('rejects a privacy-sensitive OData-style filter before it can reach the vendor', async () => {
+it('rejects a privacy-sensitive filter before it can reach the vendor', async () => {
 	await expect(
 		api().customers.list({
-			filter: '[{"field":"reg_no","operator":"eq","value":"123456789"}]',
+			filter: '[{"field":"iban","operator":"eq","value":"mock-bank-account"}]',
 		}),
 	).rejects.toThrow(/supported field/);
+});
+
+it('sends a documented registration-number filter and redacts its value from errors', async () => {
+	const reg = '123456789';
+	const filter = JSON.stringify([
+		{ field: 'reg_no', operator: 'eq', value: reg },
+	]);
+	const fetch = reply(
+		{
+			detail: [
+				{ loc: ['query', reg], msg: 'Unrecognized registration number.' },
+			],
+		},
+		422,
+	);
+	const error = await api()
+		.customers.list({ filter })
+		.catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		status: 422,
+		message: expect.stringContaining('Unrecognized registration number.'),
+	});
+	expect(JSON.stringify(error)).not.toContain(reg);
+	expect(
+		new URL(String(fetch.mock.calls[0]?.[0])).searchParams.get('filter'),
+	).toBe(filter);
 });

@@ -36,6 +36,7 @@ export type PennylanePluginOptions = {
 	/** Signing secret for an OAuth application-wide subscription. */
 	webhookSecret?: string;
 	hooks?: InternalPennylanePlugin['hooks'];
+	webhookHooks?: InternalPennylanePlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof pennylaneEndpointsNested>;
 };
@@ -111,6 +112,7 @@ export function pennylane<const T extends PennylanePluginOptions>(
 		schema: PennylaneSchema,
 		options: options,
 		hooks: options.hooks,
+		webhookHooks: options.webhookHooks,
 		endpoints: pennylaneEndpointsNested,
 		webhooks: pennylaneWebhooks,
 		webhookSchemas: pennylaneWebhookSchemas,
@@ -122,7 +124,7 @@ export function pennylane<const T extends PennylanePluginOptions>(
 			tokenAuthMethod: 'body',
 			requiresRegisteredRedirect: true,
 			scopes: [
-				'bank_accounts:all customer_invoices:all customers:all journals:all ledger_accounts:all ledger_entries:all products:all quotes:all supplier_invoices:all suppliers:all transactions:all',
+				'bank_accounts:all customer_invoices:all customers:all journals:all ledger_accounts:all ledger_entries:all products:all quotes:all supplier_invoices:all suppliers:all transactions:all companies:webhook_subscriptions:all dms_files:readonly',
 			],
 		},
 		endpointMeta: pennylaneEndpointMeta,

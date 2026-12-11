@@ -173,7 +173,13 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 			}
 		}
 	}
-	return { type: 'object', properties, required };
+	const first = members.length === 1 ? resolve(members[0]) : undefined;
+	return {
+		type: 'object',
+		properties,
+		required,
+		...(isRecord(first) && first.nullable === true ? { nullable: true } : {}),
+	};
 }
 
 /** References being built right now (conversion is synchronous). */
@@ -494,7 +500,7 @@ function buildInputSchema(operation: PennylaneOperationDefinition): z.ZodType {
 						!isRecord(entry) ||
 						typeof entry.field !== 'string' ||
 						!/^\w+$/.test(entry.field) ||
-						/(?:token|secret|password|iban|vat|tax_id|reg_no|social_security)/i.test(
+						/(?:token|secret|password|iban|vat|tax_id|social_security)/i.test(
 							entry.field,
 						) ||
 						typeof entry.operator !== 'string' ||
