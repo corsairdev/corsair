@@ -150,7 +150,7 @@ describe("BTCPay Server's documented errors", () => {
 			'BTCPay Server 400: This destination is already in use by another payout (duplicate-destination)',
 		],
 	])(
-		'%s %i keeps the reason and its code',
+		'%s answers its documented error and keeps the reason and its code',
 		async (id, input, status, body, message) => {
 			answers([status, body]);
 			const error = await failure(id, input);
