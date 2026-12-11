@@ -234,7 +234,7 @@ Activates a named external event trigger for a specified contact. ### `event_tim
 **Risk:** `destructive`
 
 ```ts
-await corsair.emarsys.api.events.trigger({ eventId: 1, key_id: 'example' });
+await corsair.emarsys.api.events.trigger({ eventId: 1, key_id: 'email', external_id: 'fixture@example.test' });
 ```
 
 **Input**
@@ -244,6 +244,11 @@ await corsair.emarsys.api.events.trigger({ eventId: 1, key_id: 'example' });
 | `eventId` | `number` | Yes | The identifier of the external event. |
 | `key_id` | `string \| number` | Yes | Identifies the contact by their `id`, `uid`, or the name/integer id of a custom field, such as `email`. When `id` or `uid` is used as identifier, provide value in this parameter and specify the the actual `id` or `uid` in the `external_id` parameter. |
 | `contacts` | `object[]` | No | The contacts to trigger in a batch call. |
+| `external_id` | `string` | No | The external identifier of the field specified in the `key_id` parameter. **Tip:** Get the contact identifier at the [Get Contact Data](/reference/openapi.json/paths/~1v3~1contact~1getdata/post) endpoint. |
+| `trigger_id` | `string` | No | An **optional** unique identifier for each trigger, used for deduplication in Interactions. If an event is sent multiple times with the same `trigger_id` in Interactions, only the first one will be processed. If these IDs differ or are missing, the triggers are considered different, and all of them will be processed. We are adding the same functionality to AC programs, so you need to send different IDs, or not send any. Otherwise some events may not be processed in AC programs because of the identical IDs. Only send the same ID again if a previously failed trigger needs to be retried. `trigger_id` is different from `event_id`. `trigger_id` identifies an individual request **not** the source event. |
+| `data` | `object` | No | The external data used for the trigger. The example payload shows the following scenario. If the email template is prepared properly, the `itemName`and `itemPrice` placeholders is replaced by the values in the email campaign, which is sent to the specified contacts. |
+| `attachment` | `string \| object[]` | No | — |
+| `event_time` | `string` | No | If the format matches one of these: 2007-03-01T13:00:00Z or 2007-03-01T13:00:00.000Z, we will use that as event time in Interactions. If event time is not provided, we will continue to use the time when the event was processed by us. If invalid event time is provided (it is set, but not matching the above formats) an error will be provided and the event won't trigger either email, AC program, or be used in Interactions. Event time is checked at the same level as trigger_id, e.g. in the first level for single contact case and within the contacts array for batch use case. |
 
 <AccordionGroup>
 <Accordion title="contacts full type">
@@ -254,8 +259,29 @@ await corsair.emarsys.api.events.trigger({ eventId: 1, key_id: 'example' });
   trigger_id?: string,
   data?: {
   },
-  attachment?: string,
+  attachment?: string | {
+    filename: string,
+    data: string
+  }[],
   event_time?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+string | {
+  filename: string,
+  data: string
 }[]
 ```
 </Accordion>

@@ -187,6 +187,18 @@ export function createEmarsysOperation<Id extends EmarsysOperationId>(
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 		};
+		if (
+			id === 'segments.listSegments' &&
+			pathParameters.segmentId === undefined
+		) {
+			request.path = '/v3/filter';
+		}
+		if (
+			id === 'trackedLinks.listTrackedLinksInEmailCampaign' &&
+			pathParameters.relativeId === undefined
+		) {
+			request.path = '/v3/email/{emailId}/trackedlinks';
+		}
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
 		// `unknown` because each body field keeps its validated type.
@@ -218,6 +230,15 @@ export function createEmarsysOperation<Id extends EmarsysOperationId>(
 			body.identifiers = undefined;
 		}
 
+		if (
+			id === 'events.trigger' &&
+			body.external_id !== undefined &&
+			body.contacts !== undefined
+		) {
+			throw new Error(
+				'Emarsys events require either one contact or the batch list',
+			);
+		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		}

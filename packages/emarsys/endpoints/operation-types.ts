@@ -581,9 +581,9 @@ export type EmarsysOperationInputs = {
 		/** The category identifier that the email is assigned to. Provide the value *0* if the email campaign does not have a category. For details, see [Get Email Campaign Categories](https://dev.emarsys.com/docs/core-api-reference/bu4dpp9za0832-get-email-campaign-categories). */
 		email_category: string;
 		/** The HTML body of the email. **Note:** Not available for template-based campaigns. */
-		html_source: string;
+		html_source?: string;
 		/** The plain text source of the email. **Note:** Not available for template-based campaigns. */
-		text_source: string;
+		text_source?: string;
 		/** The identifier of the external event for the email. If provided, creates an email campaign with an *External Event* as the recipient source. */
 		external_event_id?: number;
 		/** The segment identifier for the email. If provided, creates an email campaign with a *Segment* as the recipient source. */
@@ -667,7 +667,7 @@ export type EmarsysOperationInputs = {
 		/** Specifies whether the campaign supports Interactions. **Accepted values:** `true`, `false` */
 		is_rti?: boolean;
 		/** The identifier of the campaign. **Note:** Multiple values are allowed, separated by a comma without whitespace. */
-		email_category?: number;
+		email_category?: number | string;
 		/** The channel type. */
 		behavior_channel?: 'batch_email' | 'transactional_email';
 		/** The identifier of the parent campaign. Set to *0* if the email campaign is not a recurring child campaign. */
@@ -682,7 +682,7 @@ export type EmarsysOperationInputs = {
 			| 'multilanguage'
 			| 'broadcast';
 		/** The type of the content. **Note:** Multiple values are allowed, separated by a comma without whitespace. */
-		content_type?: 'html' | 'template' | 'block';
+		content_type?: 'html' | 'template' | 'block' | `${string},${string}`;
 		/** The identifier of the template. Set to *0* if there is no template. */
 		template?: number;
 		/** The identifier of the root campaign ID. Set to *0* if the campaign is not versioned. */
@@ -754,9 +754,9 @@ export type EmarsysOperationInputs = {
 		/** The list of recipient email addresses. Multiple values are allowed, separated by a comma without whitespace. **Note:** Provide either a `recipientlist`, `filter_id` or `contactlist_id`. Do not combine. */
 		recipientlist?: string;
 		/** The identifier of the recipient segment. Multiple values are allowed, separated by a comma without whitespace. **Note:** Provide either a `recipientlist`, `filter_id` or `contactlist_id`. Do not combine. */
-		filter_id?: number;
+		filter_id?: number | string;
 		/** The identifier of the recipient contact list. Multiple values are allowed, separated by a comma without whitespace. **Note:** Provide either a `recipientlist`, `filter_id` or `contactlist_id`. Do not combine. */
-		contactlist_id?: number;
+		contactlist_id?: number | string;
 	};
 	'emailCampaigns.stopEmailCampaign': {
 		/** The identifier of the email campaign. */
@@ -843,6 +843,11 @@ export type EmarsysOperationInputs = {
 		eventId: number;
 		/** Identifies the contact by their `id`, `uid`, or the name/integer id of a custom field, such as `email`. When `id` or `uid` is used as identifier, provide value in this parameter and specify the the actual `id` or `uid` in the `external_id` parameter. */
 		key_id: string | number;
+		external_id?: string;
+		trigger_id?: string;
+		data?: Record<string, EmarsysJsonValue>;
+		attachment?: string | Array<{ filename: string; data: string }>;
+		event_time?: string;
 		/** The contacts to trigger in a batch call. */
 		contacts?: Array<{
 			/** The external identifier of the field specified in the `key_id` parameter. **Tip:** Get the contact identifier at the [Get Contact Data](/reference/openapi.json/paths/~1v3~1contact~1getdata/post) endpoint. */
@@ -852,7 +857,7 @@ export type EmarsysOperationInputs = {
 			/** The external data used for the trigger. The example payload shows the following scenario. If the email template is prepared properly, the `itemName`and `itemPrice` placeholders is replaced by the values in the email campaign, which is sent to the specified contacts. */
 			data?: Record<string, EmarsysJsonValue>;
 			/** The email attachment. **Note:** For details and limitations, see [Using Attachments](https://help.sap.com/docs/SAP_EMARSYS/f8e2fafeea804018a954a8857d9dfff3/40362d6f01ef4317b377d4a2af6e6885.html). */
-			attachment?: string;
+			attachment?: string | Array<{ filename: string; data: string }>;
 			/** If the format matches one of these: 2007-03-01T13:00:00Z or 2007-03-01T13:00:00.000Z, we will use that as event time in Interactions. If event time is not provided, we will continue to use the time when the event was processed by us. If invalid event time is provided (it is set, but not matching… */
 			event_time?: string;
 		}>;
@@ -1259,6 +1264,9 @@ export type EmarsysOperationInputs = {
 		contactCriteria?: {
 			/** Defines the function of each node. - The grouping operator that defines the relationship between filter nodes. - The value `critera` indicates that the node is a contact criteria. */
 			type?: 'and' | 'or' | 'criteria';
+			children?: NonNullable<
+				EmarsysOperationInputs['segments.createSegment']['contactCriteria']
+			>[];
 			/** The field_id used as criterion. For more information, see the [SAP Emarsys system fields](https://help.sap.com/docs/SAP_EMARSYS/5d44574160f44536b0130abf58cb87cc/fdf56fb974c110149470d0c1a7fb5ee9.html?locale=en-US). */
 			field_id?: string;
 			/** The logical operator for comparing the specified field and its value. */
@@ -1277,6 +1285,9 @@ export type EmarsysOperationInputs = {
 			time_restriction?: string;
 			/** Defines the function of each node. - The grouping operator that defines the relationship between filter nodes. - The value `critera` indicates that the node is a contact criteria. */
 			type?: 'and' | 'or' | 'criteria';
+			children?: NonNullable<
+				EmarsysOperationInputs['segments.createSegment']['contactCriteria']
+			>[];
 		};
 	};
 	'segments.deleteSegment': {
@@ -1289,7 +1300,7 @@ export type EmarsysOperationInputs = {
 	};
 	'segments.listSegments': {
 		/** The identifier of the segment. If provided, returns the details of the specified only. */
-		segmentId: string;
+		segmentId?: string;
 	};
 	'segments.lookUpContactInSegment': {
 		/** The contact identifier (`id`). */
@@ -1324,6 +1335,7 @@ export type EmarsysOperationInputs = {
 		children?: Array<{
 			/** Defines the function of each node. - The grouping operator that defines the relationship between filter nodes. - The value `critera` indicates that the node is a contact criteria. */
 			type?: 'and' | 'or' | 'criteria';
+			children?: EmarsysOperationInputs['segments.updateContactCriteriaInSegment']['children'];
 			/** The field name used as criterion. */
 			field?: string;
 			/** The logical operator for comparing the specified field and its value. */
@@ -1343,7 +1355,7 @@ export type EmarsysOperationInputs = {
 	'trackedLinks.listLinkCategories': Record<string, never>;
 	'trackedLinks.listTrackedLinksInEmailCampaign': {
 		/** If provided, returns the data of a specific tracked link. */
-		relativeId: number;
+		relativeId?: number;
 		/** The identifier of the email campaign. */
 		emailId: number;
 	};
@@ -1764,7 +1776,7 @@ export type EmarsysOperationOutputs = {
 					/** List of any errors that occurred during the update. The error message is returned with the value of the `key_id`. */
 					errors?: Record<string, EmarsysJsonValue> | null;
 					/** Array of the `id`s of the contacts updated successfully. */
-					ids?: Array<string | Array<string>> | null;
+					ids?: Array<string | number | Array<string>> | null;
 				} | null;
 				/** The Emarsys [response code](docs/response-codes/error-codes.md). */
 				replyCode?: number | null;
@@ -2527,16 +2539,19 @@ export type EmarsysOperationOutputs = {
 		}> | null;
 	};
 	'programs.deleteProgram': {
-		/** The response body as text. */
-		text: string;
-		/** The content type Emarsys answered with. */
-		contentType: string | null;
+		replyCode?: number | null;
+		replyText?: string | null;
+		data?: EmarsysJsonValue[] | null;
 	};
 	'programs.listPrograms': {
-		/** The response body as text. */
-		text: string;
-		/** The content type Emarsys answered with. */
-		contentType: string | null;
+		replyCode?: number | null;
+		replyText?: string | null;
+		data?: Array<{
+			id?: number | null;
+			name?: string | null;
+			status?: string | null;
+			parent_id?: number | null;
+		}> | null;
 	};
 	'reporting.requestEmailReportingV2CampaignsResponseSummaryFilter': EmarsysResponseSummaryBulkResponseSummaryResponse;
 	'sections.createSectionInTemplateBasedEmailCampaign': EmarsysSectionsDefaultResponse;

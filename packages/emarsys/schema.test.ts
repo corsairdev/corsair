@@ -64,7 +64,15 @@ describe('emarsys-manifest.json', () => {
 				(operation.input.required as string[] | undefined) ?? [],
 			);
 			for (const [name, schema] of Object.entries(properties)) {
-				if (schema['x-corsair-in'] === 'path' && !required.has(name)) {
+				if (
+					schema['x-corsair-in'] === 'path' &&
+					!required.has(name) &&
+					!(operation.id === 'segments.listSegments' && name === 'segmentId') &&
+					!(
+						operation.id === 'trackedLinks.listTrackedLinksInEmailCampaign' &&
+						name === 'relativeId'
+					)
+				) {
 					loose.push(`${operation.id}.${name}`);
 				}
 			}
@@ -100,7 +108,7 @@ describe('schemas', () => {
 		for (const operation of emarsysOperations) {
 			if (operation.request !== 'none') continue;
 			const schema = getEmarsysInputSchema(operation.id);
-			if (/\{[\w.-]+\}/.test(operation.path)) {
+			if ((operation.input.required as string[] | undefined)?.length) {
 				expect(schema.safeParse({}).success).toBe(false);
 			}
 			const result = schema.safeParse({ __not_a_field__: 1 });
@@ -152,7 +160,7 @@ describe('risk levels (R8)', () => {
 		// Routes that only read although they are not a GET (a search sent as POST).
 		const readPosts: string[] = [
 			'contacts.getData',
-			'contacts.verifyIds',
+			'reporting.requestEmailReportingV2CampaignsResponseSummaryFilter',
 			'emailCampaigns.getUrlLaunchedEmailCampaignContent',
 			'emailCampaigns.listEmailCampaignLaunches',
 			'emailCampaigns.previewEmailCampaignContents',

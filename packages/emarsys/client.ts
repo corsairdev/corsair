@@ -6,6 +6,7 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import { emarsysDefinitions, emarsysOperations } from './endpoints/manifest';
+import { maskEmarsysOutput } from './privacy';
 
 /**
  * Emarsys's HTTP API (https://dev.emarsys.com/docs/core-api-reference/g617t4kfs4y69-create-contact). Every route takes the account's OAuth token in
@@ -331,7 +332,9 @@ export function withoutRequestData(
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
+	const body = maskEmarsysOutput(
+		scrubContacts(scrubSent(withoutEchoedValues(error.body), sent)),
+	);
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
 	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
 	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
@@ -682,12 +685,16 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result = Object.create(null) as Record<string, unknown>;
+		let counter = 0;
+		for (const [field, child] of Object.entries(value)) {
+			const key =
+				scrubSent(field, sent, depth + 1) === field
+					? field
+					: replacementKey(result, value, () => ++counter);
+			result[key] = field === 'loc' ? true : scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }

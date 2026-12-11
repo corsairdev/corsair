@@ -6,7 +6,8 @@ beforeEach(() => {
 	unexpectedFetch = undefined;
 	if (
 		basename(expect.getState().testPath) === 'api.test.ts' &&
-		process.env.EMARSYS_API_KEY
+		process.env.EMARSYS_CLIENT_ID &&
+		process.env.EMARSYS_CLIENT_SECRET
 	) {
 		return;
 	}

@@ -301,3 +301,67 @@ it('masks a credential in an unexpected successful write reply', async () => {
 		}),
 	).resolves.toEqual([{ id: 9 }]);
 });
+
+it('lists segments and tracked links without a detail identifier', async () => {
+	const corsair = createCorsair({ plugins: [emarsys(options)] });
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(token())
+		.mockResolvedValueOnce(ok([]))
+		.mockResolvedValueOnce(ok([]));
+	await corsair.emarsys.api.segments.listSegments({});
+	await corsair.emarsys.api.trackedLinks.listTrackedLinksInEmailCampaign({
+		emailId: 42,
+	});
+	expect(mock.mock.calls.slice(1).map(([url]) => url)).toEqual([
+		base + '/filter',
+		base + '/email/42/trackedlinks',
+	]);
+});
+
+it('sends comma-separated filters and campaign IDs above the batch size', async () => {
+	const corsair = createCorsair({ plugins: [emarsys(options)] });
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(token())
+		.mockResolvedValueOnce(ok([]))
+		.mockResolvedValueOnce(ok([]));
+	await corsair.emarsys.api.emailCampaigns.list({
+		campaign_type: 'adhoc,recurring',
+		email_category: '1,2',
+	});
+	await corsair.emarsys.api.reporting.requestEmailReportingV2CampaignsResponseSummaryFilter(
+		{ campaignIds: [213110] },
+	);
+	const url = new URL(String(mock.mock.calls[1]?.[0]));
+	expect(url.searchParams.get('campaign_type')).toBe('adhoc,recurring');
+	expect(url.searchParams.get('email_category')).toBe('1,2');
+	expect(JSON.parse(String(mock.mock.calls[2]?.[1]?.body))).toEqual({
+		campaignIds: [213110],
+	});
+});
+
+it('sends a single event or a batch containing an attachment', async () => {
+	const corsair = createCorsair({ plugins: [emarsys(options)] });
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(token())
+		.mockResolvedValueOnce(ok({}))
+		.mockResolvedValueOnce(ok({}));
+	const ext = 'fixture@example.test';
+	const single = { key_id: 'email', external_id: ext };
+	const batch = {
+		key_id: 'email',
+		contacts: [
+			{
+				external_id: ext,
+				attachment: [{ filename: 'fixture.txt', data: 'dGVzdA==' }],
+			},
+		],
+	};
+	await corsair.emarsys.api.events.trigger({ eventId: 7, ...single });
+	await corsair.emarsys.api.events.trigger({ eventId: 7, ...batch });
+	expect(
+		mock.mock.calls.slice(1).map(([, init]) => JSON.parse(String(init?.body))),
+	).toEqual([single, batch]);
+});

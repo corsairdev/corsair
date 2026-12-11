@@ -42,7 +42,7 @@
           },
           "default_upages_lang": {
             "type": "string",
-            "description": "The default language of the www.emarsys.net/u/… links of the launched email campaigns."
+            "description": "The default language of the www.emarsys.net/u/\u2026 links of the launched email campaigns."
           },
           "first_name": {
             "type": "string",
@@ -143,7 +143,7 @@
               },
               "default_upages_lang": {
                 "type": "string",
-                "description": "The default language of the www.emarsys.net/u/… links of the launched email campaigns."
+                "description": "The default language of the www.emarsys.net/u/\u2026 links of the launched email campaigns."
               },
               "access_level": {
                 "type": "integer",
@@ -276,7 +276,7 @@
               },
               "default_upages_lang": {
                 "type": "string",
-                "description": "The default language of the www.emarsys.net/u/… links of the launched email campaigns."
+                "description": "The default language of the www.emarsys.net/u/\u2026 links of the launched email campaigns."
               },
               "access_level": {
                 "type": "integer",
@@ -500,7 +500,7 @@
                 },
                 "default_upages_lang": {
                   "type": "string",
-                  "description": "The default language of the www.emarsys.net/u/… links of the launched email campaigns."
+                  "description": "The default language of the www.emarsys.net/u/\u2026 links of the launched email campaigns."
                 },
                 "access_level": {
                   "type": "integer",
@@ -612,7 +612,7 @@
           },
           "default_upages_lang": {
             "type": "string",
-            "description": "The default language of the www.emarsys.net/u/… links of the launched email campaigns."
+            "description": "The default language of the www.emarsys.net/u/\u2026 links of the launched email campaigns."
           },
           "first_name": {
             "type": "string",
@@ -692,7 +692,7 @@
               },
               "default_upages_lang": {
                 "type": "string",
-                "description": "The default language of the www.emarsys.net/u/… links of the launched email campaigns."
+                "description": "The default language of the www.emarsys.net/u/\u2026 links of the launched email campaigns."
               },
               "access_level": {
                 "type": "integer",
@@ -1928,7 +1928,7 @@
                       "items": {
                         "type": "string"
                       },
-                      "type": ["string", "array"]
+                      "type": ["string", "array", "integer"]
                     },
                     "type": "array"
                   }
@@ -2261,9 +2261,15 @@
           "fromemail",
           "fromname",
           "subject",
-          "email_category",
-          "html_source",
-          "text_source"
+          "email_category"
+        ],
+        "anyOf": [
+          {
+            "required": ["template"]
+          },
+          {
+            "required": ["html_source", "text_source"]
+          }
         ]
       },
       "output": {
@@ -2844,9 +2850,17 @@
             "x-corsair-in": "query"
           },
           "email_category": {
-            "type": "integer",
             "description": "The identifier of the campaign. **Note:** Multiple values are allowed, separated by a comma without whitespace.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+(?:,[0-9]+)+$"
+              }
+            ]
           },
           "behavior_channel": {
             "type": "string",
@@ -2860,24 +2874,40 @@
             "x-corsair-in": "query"
           },
           "campaign_type": {
-            "type": "string",
-            "enum": [
-              "adhoc",
-              "recurring",
-              "newsletter",
-              "onevent",
-              "testmail",
-              "multilanguage",
-              "broadcast"
-            ],
             "description": "The type of the campaign. **Note:** Multiple values are allowed, separated by a comma without whitespace.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "adhoc",
+                  "recurring",
+                  "newsletter",
+                  "onevent",
+                  "testmail",
+                  "multilanguage",
+                  "broadcast"
+                ]
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:adhoc|recurring|newsletter|onevent|testmail|multilanguage|broadcast)(?:,(?:adhoc|recurring|newsletter|onevent|testmail|multilanguage|broadcast))+$"
+              }
+            ]
           },
           "content_type": {
-            "type": "string",
-            "enum": ["html", "template", "block"],
             "description": "The type of the content. **Note:** Multiple values are allowed, separated by a comma without whitespace.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": ["html", "template", "block"]
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:html|template|block)(?:,(?:html|template|block))+$"
+              }
+            ]
           },
           "template": {
             "type": "integer",
@@ -3427,12 +3457,28 @@
             "description": "The list of recipient email addresses. Multiple values are allowed, separated by a comma without whitespace. **Note:** Provide either a `recipientlist`, `filter_id` or `contactlist_id`. Do not combine."
           },
           "filter_id": {
-            "type": "integer",
-            "description": "The identifier of the recipient segment. Multiple values are allowed, separated by a comma without whitespace. **Note:** Provide either a `recipientlist`, `filter_id` or `contactlist_id`. Do not combine."
+            "description": "The identifier of the recipient segment. Multiple values are allowed, separated by a comma without whitespace. **Note:** Provide either a `recipientlist`, `filter_id` or `contactlist_id`. Do not combine.",
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+(?:,[0-9]+)+$"
+              }
+            ]
           },
           "contactlist_id": {
-            "type": "integer",
-            "description": "The identifier of the recipient contact list. Multiple values are allowed, separated by a comma without whitespace. **Note:** Provide either a `recipientlist`, `filter_id` or `contactlist_id`. Do not combine."
+            "description": "The identifier of the recipient contact list. Multiple values are allowed, separated by a comma without whitespace. **Note:** Provide either a `recipientlist`, `filter_id` or `contactlist_id`. Do not combine.",
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+(?:,[0-9]+)+$"
+              }
+            ]
           }
         },
         "required": ["emailId"]
@@ -4165,21 +4211,92 @@
                 },
                 "data": {
                   "type": "object",
-                  "description": "The external data used for the trigger. The example payload shows the following scenario. If the email template is prepared properly, the `itemName`and `itemPrice` placeholders is replaced by the values in the email campaign, which is sent to the specified contacts."
+                  "description": "The external data used for the trigger. The example payload shows the following scenario. If the email template is prepared properly, the `itemName`and `itemPrice` placeholders is replaced by the values in the email campaign, which is sent to the specified contacts.",
+                  "additionalProperties": true
                 },
                 "attachment": {
-                  "type": "string",
-                  "description": "The email attachment. **Note:** For details and limitations, see [Using Attachments](https://help.sap.com/docs/SAP_EMARSYS/f8e2fafeea804018a954a8857d9dfff3/40362d6f01ef4317b377d4a2af6e6885.html)."
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "filename": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "data": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": ["filename", "data"]
+                      }
+                    }
+                  ]
                 },
                 "event_time": {
                   "type": "string",
                   "description": "If the format matches one of these: 2007-03-01T13:00:00Z or 2007-03-01T13:00:00.000Z, we will use that as event time in Interactions. If event time is not provided, we will continue to use the time when the event was processed by us. If invalid event time is provided (it is set, but not matching the above formats) an error will be provided and the event won't trigger either email, AC program, or be used in Interactions. Event time is checked at the same level as trigger_id, e.g. in the first level for single contact case and within the contacts array for batch use case."
                 }
               }
-            }
+            },
+            "minItems": 1
+          },
+          "external_id": {
+            "type": "string",
+            "description": "The external identifier of the field specified in the `key_id` parameter. **Tip:** Get the contact identifier at the [Get Contact Data](/reference/openapi.json/paths/~1v3~1contact~1getdata/post) endpoint."
+          },
+          "trigger_id": {
+            "type": "string",
+            "description": "An **optional** unique identifier for each trigger, used for deduplication in Interactions. If an event is sent multiple times with the same `trigger_id` in Interactions, only the first one will be processed. If these IDs differ or are missing, the triggers are considered different, and all of them will be processed. We are adding the same functionality to AC programs, so you need to send different IDs, or not send any. Otherwise some events may not be processed in AC programs because of the identical IDs. Only send the same ID again if a previously failed trigger needs to be retried. `trigger_id` is different from `event_id`. `trigger_id` identifies an individual request **not** the source event."
+          },
+          "data": {
+            "type": "object",
+            "description": "The external data used for the trigger. The example payload shows the following scenario. If the email template is prepared properly, the `itemName`and `itemPrice` placeholders is replaced by the values in the email campaign, which is sent to the specified contacts.",
+            "additionalProperties": true
+          },
+          "attachment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "filename": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "data": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": ["filename", "data"]
+                }
+              }
+            ]
+          },
+          "event_time": {
+            "type": "string",
+            "description": "If the format matches one of these: 2007-03-01T13:00:00Z or 2007-03-01T13:00:00.000Z, we will use that as event time in Interactions. If event time is not provided, we will continue to use the time when the event was processed by us. If invalid event time is provided (it is set, but not matching the above formats) an error will be provided and the event won't trigger either email, AC program, or be used in Interactions. Event time is checked at the same level as trigger_id, e.g. in the first level for single contact case and within the contacts array for batch use case."
           }
         },
-        "required": ["eventId", "key_id"]
+        "required": ["eventId", "key_id"],
+        "anyOf": [
+          {
+            "required": ["external_id"]
+          },
+          {
+            "required": ["contacts"]
+          }
+        ]
       },
       "output": {
         "anyOf": [
@@ -4360,7 +4477,7 @@
                 },
                 "wishlist_content": {
                   "type": "array",
-                  "description": "**Wishlist Content Overview** The wishlist content reflects the items **currently present** in the user's wishlist after an update has occurred. Please note that not only the new items, but also the remaining items of the wishlist need to be included here. Please also note the following important details: **What to Expect When the Wishlist is Empty:** - **Empty Wishlist Possibility**: _The wishlist content can sometimes be empty_. This might happen when a user has cleared their wishlist or hasn't added any items yet. - **Impact on Automated Programs**: If your automated programs are designed to send communications based on wishlist updates, an empty wishlist can cause the program to go to fail-safe. This means that if you haven't filtered out empty wishlist events, your program may halt. An empty wishlist event will not be automatically filtered out or handled appropriately by the system unless you have configured it to do so. Manual intervention or specific program settings are required to handle such scenarios effectively. **Preventing Issues with Empty Wishlists:** - **Read More**: Please read the following resource: [Excluding contacts with empty wishlists from programs](https://help.sap.com/docs/SAP_EMARSYS/f8e2fafeea804018a954a8857d9dfff3/fdeef18074c11014a7ff9aa4c9055c52.html?advPhr=Wishlist+Event#excluding-contacts-with-empty-wishlists-from-programs). This guide provides important information on how to exclude contacts with empty wishlists—an essential step if you plan to maintain meaningful interactions and avoid fail-safe. - **Program Configuration**: Ensure that your marketing automation programs are configured to filter out or handle empty wishlist events properly. This can mean setting up conditional filters, alternative content paths, or exclusion rules to maintain the quality and relevance of your communications. By taking these steps, you can ensure that your marketing efforts remain effective and avoid the pitfalls associated with empty wishlist events.",
+                  "description": "**Wishlist Content Overview** The wishlist content reflects the items **currently present** in the user's wishlist after an update has occurred. Please note that not only the new items, but also the remaining items of the wishlist need to be included here. Please also note the following important details: **What to Expect When the Wishlist is Empty:** - **Empty Wishlist Possibility**: _The wishlist content can sometimes be empty_. This might happen when a user has cleared their wishlist or hasn't added any items yet. - **Impact on Automated Programs**: If your automated programs are designed to send communications based on wishlist updates, an empty wishlist can cause the program to go to fail-safe. This means that if you haven't filtered out empty wishlist events, your program may halt. An empty wishlist event will not be automatically filtered out or handled appropriately by the system unless you have configured it to do so. Manual intervention or specific program settings are required to handle such scenarios effectively. **Preventing Issues with Empty Wishlists:** - **Read More**: Please read the following resource: [Excluding contacts with empty wishlists from programs](https://help.sap.com/docs/SAP_EMARSYS/f8e2fafeea804018a954a8857d9dfff3/fdeef18074c11014a7ff9aa4c9055c52.html?advPhr=Wishlist+Event#excluding-contacts-with-empty-wishlists-from-programs). This guide provides important information on how to exclude contacts with empty wishlists\u2014an essential step if you plan to maintain meaningful interactions and avoid fail-safe. - **Program Configuration**: Ensure that your marketing automation programs are configured to filter out or handle empty wishlist events properly. This can mean setting up conditional filters, alternative content paths, or exclusion rules to maintain the quality and relevance of your communications. By taking these steps, you can ensure that your marketing efforts remain effective and avoid the pitfalls associated with empty wishlist events.",
                   "items": {
                     "type": "object",
                     "required": ["item_id"],
@@ -5424,8 +5541,7 @@
             "maxItems": 3000,
             "items": {
               "type": "integer",
-              "minimum": 1,
-              "maximum": 3000
+              "minimum": 1
             }
           }
         },
@@ -6074,27 +6190,7 @@
             "description": "Creates a segment based on a contact list. **Note**: Use the value *0* to use all available contacts."
           },
           "contactCriteria": {
-            "type": "object",
-            "description": "The new contact criteria.",
-            "properties": {
-              "type": {
-                "enum": ["and", "or", "criteria"],
-                "description": "Defines the function of each node. - The grouping operator that defines the relationship between filter nodes. - The value `critera` indicates that the node is a contact criteria.",
-                "default": "and"
-              },
-              "field_id": {
-                "type": "string",
-                "description": "The field_id used as criterion. For more information, see the [SAP Emarsys system fields](https://help.sap.com/docs/SAP_EMARSYS/5d44574160f44536b0130abf58cb87cc/fdf56fb974c110149470d0c1a7fb5ee9.html?locale=en-US)."
-              },
-              "operator": {
-                "type": "string",
-                "description": "The logical operator for comparing the specified field and its value."
-              },
-              "value": {
-                "type": "string",
-                "description": "The value of the specified field."
-              }
-            }
+            "$ref": "segment_contact_criteria_create"
           },
           "behaviourCriteria": {
             "type": "object",
@@ -6233,8 +6329,7 @@
             "description": "The identifier of the segment. If provided, returns the details of the specified only.",
             "x-corsair-in": "path"
           }
-        },
-        "required": ["segmentId"]
+        }
       },
       "output": {
         "type": "object",
@@ -6595,25 +6690,7 @@
             "type": "array",
             "description": "Contains the defined criteria. **Note:** Additional conjunctions can be added as a separate children branch.",
             "items": {
-              "type": "object",
-              "properties": {
-                "type": {
-                  "enum": ["and", "or", "criteria"],
-                  "description": "Defines the function of each node. - The grouping operator that defines the relationship between filter nodes. - The value `critera` indicates that the node is a contact criteria."
-                },
-                "field": {
-                  "type": "string",
-                  "description": "The field name used as criterion."
-                },
-                "operator": {
-                  "type": "string",
-                  "description": "The logical operator for comparing the specified field and its value."
-                },
-                "value": {
-                  "type": "string",
-                  "description": "The value of the specified field."
-                }
-              }
+              "$ref": "segment_contact_criteria_update"
             }
           }
         },
@@ -6784,7 +6861,7 @@
             "x-corsair-in": "path"
           }
         },
-        "required": ["relativeId", "emailId"]
+        "required": ["emailId"]
       },
       "output": {
         "type": "object",
@@ -7178,6 +7255,62 @@
             "": {
               "type": "object"
             }
+          }
+        }
+      }
+    },
+    "segment_contact_criteria_create": {
+      "type": "object",
+      "description": "The new contact criteria.",
+      "properties": {
+        "type": {
+          "enum": ["and", "or", "criteria"],
+          "description": "Defines the function of each node. - The grouping operator that defines the relationship between filter nodes. - The value `critera` indicates that the node is a contact criteria.",
+          "default": "and"
+        },
+        "field_id": {
+          "type": "string",
+          "description": "The field_id used as criterion. For more information, see the [SAP Emarsys system fields](https://help.sap.com/docs/SAP_EMARSYS/5d44574160f44536b0130abf58cb87cc/fdf56fb974c110149470d0c1a7fb5ee9.html?locale=en-US)."
+        },
+        "operator": {
+          "type": "string",
+          "description": "The logical operator for comparing the specified field and its value."
+        },
+        "value": {
+          "type": "string",
+          "description": "The value of the specified field."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "segment_contact_criteria_create"
+          }
+        }
+      }
+    },
+    "segment_contact_criteria_update": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": ["and", "or", "criteria"],
+          "description": "Defines the function of each node. - The grouping operator that defines the relationship between filter nodes. - The value `critera` indicates that the node is a contact criteria."
+        },
+        "field": {
+          "type": "string",
+          "description": "The field name used as criterion."
+        },
+        "operator": {
+          "type": "string",
+          "description": "The logical operator for comparing the specified field and its value."
+        },
+        "value": {
+          "type": "string",
+          "description": "The value of the specified field."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "segment_contact_criteria_update"
           }
         }
       }

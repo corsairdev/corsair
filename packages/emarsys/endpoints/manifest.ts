@@ -66,7 +66,7 @@ export const emarsysDefinitions: Record<string, EmarsysOpenApiSchema> =
 
 const readPosts = new Set([
 	'contacts.getData',
-	'contacts.verifyIds',
+	'reporting.requestEmailReportingV2CampaignsResponseSummaryFilter',
 	'emailCampaigns.getUrlLaunchedEmailCampaignContent',
 	'emailCampaigns.listEmailCampaignLaunches',
 	'emailCampaigns.previewEmailCampaignContents',
