@@ -62,6 +62,7 @@ export const BaseProviders = [
 	'amplitude',
 	'anchorbrowser',
 	'anonyflow',
+	'anrok',
 	'anthropicadministrator',
 	'anyapi',
 	'anymailfinder',
@@ -1303,6 +1304,7 @@ export const ProviderDisplayNames = {
 	amplitude: 'Amplitude',
 	anchorbrowser: 'Anchor Browser',
 	anonyflow: 'Anonyflow',
+	anrok: 'Anrok',
 	anthropicadministrator: 'Anthropic Administrator',
 	anyapi: 'AnyAPI',
 	anymailfinder: 'Anymail Finder',
@@ -2551,6 +2553,7 @@ export type AllProviders =
 	| 'amplitude'
 	| 'anchorbrowser'
 	| 'anonyflow'
+	| 'anrok'
 	| 'anthropicadministrator'
 	| 'anyapi'
 	| 'anymailfinder'
