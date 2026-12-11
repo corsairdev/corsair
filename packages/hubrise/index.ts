@@ -9,14 +9,22 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import type { z } from 'zod';
 import { endpointSchemas, endpoints, meta } from './endpoints/catalog';
+import { callbackScope } from './endpoints/shapes';
 import { errorHandlers } from './error-handlers';
 import { HubRiseSchema } from './schema';
 import { matchHubRise, matchRoute } from './webhooks';
 import { webhookSchemas, webhooks } from './webhooks/catalog';
 
 const authConfig = {
-	oauth_2: { account: ['hubrise_route', 'hubrise_callback_secret'] },
+	oauth_2: {
+		account: [
+			'hubrise_route',
+			'hubrise_callback_secret',
+			'hubrise_callback_scope',
+		],
+	},
 } as const satisfies PluginAuthConfig;
 const endpointMeta = meta satisfies RequiredPluginEndpointMeta<
 	typeof endpoints
@@ -38,6 +46,8 @@ export type HubRiseOptions = {
 	scope?: string;
 	webhookRoute?: string;
 	webhookSecret?: string;
+	/** Signed HubRise resource IDs allowed for the default callback connection. */
+	webhookScope?: z.input<typeof callbackScope>;
 	webhookHooks?: Plugin<HubRiseOptions>['webhookHooks'];
 	hooks?: Plugin<HubRiseOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -120,7 +130,21 @@ export function hubrise<const T extends HubRiseOptions>(
 				const secret =
 					(await getKey(() => ctx.keys?.get_hubrise_callback_secret())) ??
 					local?.webhookSecret;
-				return route && secret ? JSON.stringify([route, secret]) : '';
+				const storedScope = await getKey(() =>
+					ctx.keys?.get_hubrise_callback_scope(),
+				);
+				let scope: unknown = local?.webhookScope;
+				if (storedScope) {
+					try {
+						scope = JSON.parse(storedScope);
+					} catch {
+						return '';
+					}
+				}
+				const parsed = callbackScope.safeParse(scope);
+				return route && secret && parsed.success
+					? JSON.stringify([route, secret, parsed.data])
+					: '';
 			}
 			const key =
 				(await getKey(() => ctx.keys?.get_access_token())) ??

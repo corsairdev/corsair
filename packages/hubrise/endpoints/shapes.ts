@@ -217,13 +217,12 @@ const deliveryStatus = z.enum([
 	'pending',
 	'pickup_enroute',
 	'pickup_approaching',
-	'pickup_arrived',
+	'pickup_waiting',
 	'dropoff_enroute',
 	'dropoff_approaching',
-	'dropoff_arrived',
+	'dropoff_waiting',
 	'delivered',
 	'cancelled',
-	'failed',
 ]);
 export const deliveryInput = z.strictObject({
 	carrier: z.string(),
@@ -298,6 +297,7 @@ export const catalog = named.extend({
 export const catalogItem = named.extend({ description: z.string().nullish() });
 export const customerList = named.extend({ created_at: z.string().optional() });
 export const customer = resource.extend({
+	id: id.nullish(),
 	customer_list_id: z.string().optional(),
 	anonymised: z.boolean().optional(),
 	loyalty_cards: z.array(resource).optional(),
@@ -358,6 +358,35 @@ export const callbackEvent = z.looseObject({
 	resource_type: z.string(),
 	event_type: z.string(),
 	created_at: dateTime,
+});
+const callbackScopeFields = z.enum([
+	'account_id',
+	'location_id',
+	'catalog_id',
+	'customer_list_id',
+]);
+export const callbackScope = z
+	.partialRecord(callbackScopeFields, z.array(id).min(1))
+	.refine(
+		(scope) => Object.keys(scope).length > 0,
+		'Provide at least one callback scope.',
+	);
+const callbackState = z.object({
+	id: id.nullish(),
+	status: z.union([orderStatus, deliveryStatus]).optional().catch(undefined),
+});
+export const callbackDelivery = z.object({
+	...callbackEvent.shape,
+	account_id: id.nullish(),
+	location_id: id.nullish(),
+	catalog_id: id.nullish(),
+	customer_list_id: id.nullish(),
+	customer_id: id.nullish(),
+	order_id: id.nullish(),
+	delivery_id: id.nullish(),
+	inventory_id: id.nullish(),
+	new_state: callbackState.nullish(),
+	previous_state: callbackState.nullish(),
 });
 export const pageOf = <T extends z.ZodType>(schema: T) =>
 	z.object({ items: z.array(schema), nextCursor: z.string().optional() });

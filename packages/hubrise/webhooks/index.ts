@@ -5,12 +5,16 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
-import { callbackEvent } from '../endpoints/shapes';
+import { callbackDelivery, callbackScope } from '../endpoints/shapes';
 import type { HubRiseContext } from '../index';
 import { cleanHubRiseOutput } from '../privacy';
 
 const header = 'x-hubrise-hmac-sha256';
-const credentials = z.tuple([z.string().min(1), z.string().min(1)]);
+const credentials = z.tuple([
+	z.string().min(1),
+	z.string().min(1),
+	callbackScope,
+]);
 function route(query: RawWebhookRequest['query']) {
 	const value = query?.hubrise_route;
 	return typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value)
@@ -42,12 +46,44 @@ const unauthorized = {
 	statusCode: 401,
 	error: 'Invalid HubRise callback signature.',
 } as const;
+const unmatched = {
+	success: false,
+	statusCode: 200,
+	error: 'HubRise callback did not match a connected site.',
+} as const;
+
+function belongsToConnection(
+	event: z.output<typeof callbackDelivery>,
+	scope: z.output<typeof callbackScope>,
+) {
+	const signedFields = (Object.keys(scope) as Array<keyof typeof scope>).filter(
+		(field) => event[field] != null,
+	);
+	return (
+		signedFields.length > 0 &&
+		signedFields.every((field) => scope[field]?.includes(event[field] ?? ''))
+	);
+}
+
+function projectDelivery(delivery: unknown, projected: object) {
+	if (
+		delivery === null ||
+		typeof delivery !== 'object' ||
+		!Object.isExtensible(delivery)
+	)
+		return;
+	const prototype = Object.getPrototypeOf(delivery);
+	if (prototype !== Object.prototype && prototype !== null) return;
+	for (const key of Object.keys(delivery))
+		Reflect.deleteProperty(delivery, key);
+	Object.assign(delivery, projected);
+}
 
 export function event<const R extends string, const T extends string>(
 	resource: R,
 	type: T,
 ) {
-	const payload = callbackEvent.extend({
+	const payload = callbackDelivery.extend({
 		resource_type: z.literal(resource),
 		event_type: z.literal(type),
 	});
@@ -62,12 +98,8 @@ export function event<const R extends string, const T extends string>(
 				? credentials.safeParse(JSON.parse(ctx.key))
 				: undefined;
 			if (!stored?.success || stored.data[0] !== route(request.query))
-				return {
-					success: false,
-					statusCode: 200,
-					error: 'HubRise callback did not match a connected site.',
-				};
-			const secret = stored.data[1];
+				return unmatched;
+			const [, secret, scope] = stored.data;
 			let body = request.payload;
 			if (!request.hubVerified) {
 				const supplied = signature(request.headers);
@@ -88,16 +120,20 @@ export function event<const R extends string, const T extends string>(
 					};
 				}
 			}
-			const parsed = payload.safeParse(
-				cleanHubRiseOutput(body, [secret], true),
-			);
+			const parsed = payload.safeParse(body);
 			if (!parsed.success)
 				return {
 					success: false,
 					statusCode: 400,
 					error: 'Invalid HubRise callback payload.',
 				};
-			return { success: true, data: parsed.data };
+			if (!belongsToConnection(parsed.data, scope)) return unmatched;
+			const projected = payload.parse(
+				cleanHubRiseOutput(parsed.data, [secret], true),
+			);
+			// Core returns the dispatcher payload in addition to the handler result.
+			projectDelivery(request.payload, projected);
+			return { success: true, data: projected };
 		},
 	};
 	return { webhook, payload };

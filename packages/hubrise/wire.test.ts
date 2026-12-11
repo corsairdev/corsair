@@ -140,6 +140,34 @@ it('redacts phone access codes and order collection codes at any depth', async (
 		delivery: {},
 	});
 });
+it('keeps guest order IDs nullable and accepts the documented waiting statuses', async () => {
+	reply({ id: 'ord1', customer: { id: null } });
+	await expect(
+		api().orders.getCurrent({ order_id: 'ord1' }),
+	).resolves.toHaveProperty('customer.id', null);
+	for (const status of ['pickup_waiting', 'dropoff_waiting'] as const) {
+		const body = { carrier: 'mock-carrier', status };
+		reply({ id: 'delivery1', status });
+		await expect(
+			api().deliveries.create({ location_id: 'loc1', order_id: 'ord1', body }),
+		).resolves.toHaveProperty('status', status);
+		expect(
+			JSON.parse(
+				String(request('POST', '/locations/loc1/orders/ord1/delivery')?.body),
+			),
+		).toEqual(body);
+	}
+});
+it('reports invalid custom fields without including record keys', async () => {
+	const input = {
+		customer_list_id: 'list1',
+		body: { custom_fields: { 'contact@example.test': undefined } },
+	};
+	await expect(api().customers.create(input as never)).rejects.toThrow(
+		/^Invalid HubRise input\. body\.custom_fields: /,
+	);
+	expect(fetch).not.toHaveBeenCalled();
+});
 it('returns a long rate limit immediately and preserves the vendor error', async () => {
 	reply({ message: 'Too many requests' }, 429, { 'Retry-After': '500' });
 	await expect(api().orders.list({})).rejects.toThrow(

@@ -6,6 +6,7 @@ import { hubrise } from './index';
 
 const route = 'mock-location';
 const secret = 'test-hubrise secret';
+const scope = { location_id: ['loc1'], customer_list_id: ['list1'] };
 const raw = JSON.stringify(
 	{
 		id: 'ev1',
@@ -28,7 +29,13 @@ function sig(body: string, key = secret) {
 }
 it('verifies a signed order event over the original body', async () => {
 	const c = createCorsair({
-		plugins: [hubrise({ webhookRoute: route, webhookSecret: secret })],
+		plugins: [
+			hubrise({
+				webhookRoute: route,
+				webhookSecret: secret,
+				webhookScope: scope,
+			}),
+		],
 	});
 	const query = { hubrise_route: route };
 	await expect(processWebhook(c, sig(raw), raw, query)).resolves.toMatchObject({
@@ -41,6 +48,12 @@ it('verifies a signed order event over the original body', async () => {
 	await expect(
 		processWebhook(c, sig(raw), raw, { hubrise_route: 'another' }),
 	).resolves.toMatchObject({ response: { success: false } });
+	const otherLocation = raw.replace('loc1', 'loc2');
+	await expect(
+		processWebhook(c, sig(otherLocation), otherLocation, query),
+	).resolves.toMatchObject({
+		response: { success: false },
+	});
 });
 it('uses the connected tenant’s callback secret and OAuth token', async () => {
 	const db = createTestDatabase();
@@ -62,6 +75,7 @@ it('uses the connected tenant’s callback secret and OAuth token', async () => 
 		await keys.issue_new_dek();
 		await keys.set_hubrise_route('loc1');
 		await keys.set_hubrise_callback_secret('loc1-key');
+		await keys.set_hubrise_callback_scope(JSON.stringify(scope));
 		await keys.set_access_token('loc1-token');
 		const query = { hubrise_route: 'loc1' };
 		await expect(
@@ -82,9 +96,15 @@ it('uses the connected tenant’s callback secret and OAuth token', async () => 
 	}
 });
 
-it('keeps resource IDs and removes first and last names from callback states', async () => {
+it('projects customer callback state to safe fields in the dispatcher and handler', async () => {
 	const c = createCorsair({
-		plugins: [hubrise({ webhookRoute: route, webhookSecret: secret })],
+		plugins: [
+			hubrise({
+				webhookRoute: route,
+				webhookSecret: secret,
+				webhookScope: scope,
+			}),
+		],
 	});
 	const payload = {
 		id: 'event_2',
@@ -92,9 +112,26 @@ it('keeps resource IDs and removes first and last names from callback states', a
 		event_type: 'update',
 		created_at: '2026-12-11T09:00:00Z',
 		customer_id: 'c_1',
-		new_state: { id: 'c_1', first_name: 'Jo', last_name: 'Doe' },
+		customer_list_id: 'list1',
+		new_state: {
+			id: 'c_1',
+			first_name: 'Jo',
+			last_name: 'Doe',
+			delivery_notes: 'Call jo@example.test',
+			custom_fields: { instructions: 'Deliver privately' },
+		},
 	};
 	const input = JSON.stringify(payload);
+	const clean = { ...payload, new_state: { id: 'c_1' } };
+	await expect(
+		processWebhook(c, sig(input), input, { hubrise_route: route }),
+	).resolves.toMatchObject({
+		response: { success: true },
+		body: clean,
+	});
+	expect(
+		(await processWebhook(c, sig(input), input, { hubrise_route: route })).body,
+	).toEqual(clean);
 	await expect(
 		c.hubrise.webhooks.customers.updated.handler({
 			payload,
@@ -104,6 +141,6 @@ it('keeps resource IDs and removes first and last names from callback states', a
 		}),
 	).resolves.toEqual({
 		success: true,
-		data: { ...payload, new_state: { id: 'c_1' } },
+		data: clean,
 	});
 });
