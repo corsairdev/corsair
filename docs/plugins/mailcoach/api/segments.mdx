@@ -1,0 +1,294 @@
+---
+title: "Mailcoach API: Segments"
+sidebarTitle: "Segments"
+description: "Mailcoach API reference for Segments: 5 `mailcoach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailcoach API reference](/plugins/mailcoach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segments.create`
+
+Create a segment with positive and negative tag conditions.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailcoach.api.segments.create({
+	emailListUuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f',
+	body: {
+		name: 'Readers',
+		all_positive_tags_required: false,
+		all_negative_tags_required: false,
+		positive_tags: ['reader'],
+		negative_tags: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  all_positive_tags_required?: boolean,
+  all_negative_tags_required?: boolean,
+  positive_tags?: string[],
+  negative_tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  email_list_uuid?: string,
+  positive_tags?: string[],
+  negative_tags?: string[],
+  all_positive_tags_required?: boolean,
+  all_negative_tags_required?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete a segment from an email list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.segments.delete({ emailListUuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f', segmentUuid: '4efdbe3c-25e2-46b0-b799-1e1b6b5c28e6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUuid` | `string` | Yes | — |
+| `segmentUuid` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`segments.get`
+
+Get a tag-based segment by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.segments.get({ emailListUuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f', segmentUuid: '4efdbe3c-25e2-46b0-b799-1e1b6b5c28e6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUuid` | `string` | Yes | — |
+| `segmentUuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  email_list_uuid?: string,
+  positive_tags?: string[],
+  negative_tags?: string[],
+  all_positive_tags_required?: boolean,
+  all_negative_tags_required?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List tag-based segments belonging to an email list.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.segments.list({ emailListUuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUuid` | `string` | Yes | — |
+| `next` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  email_list_uuid?: string,
+  positive_tags?: string[],
+  negative_tags?: string[],
+  all_positive_tags_required?: boolean,
+  all_negative_tags_required?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`segments.update`
+
+Replace a segment name and its complete tag conditions.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailcoach.api.segments.update({
+	emailListUuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f',
+	segmentUuid: '4efdbe3c-25e2-46b0-b799-1e1b6b5c28e6',
+	body: {
+		name: 'Readers',
+		all_positive_tags_required: false,
+		all_negative_tags_required: false,
+		positive_tags: ['reader'],
+		negative_tags: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUuid` | `string` | Yes | — |
+| `segmentUuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Send the complete desired positive and negative tag conditions; updates replace existing conditions.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  all_positive_tags_required: boolean,
+  all_negative_tags_required: boolean,
+  positive_tags: string[],
+  negative_tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  email_list_uuid?: string,
+  positive_tags?: string[],
+  negative_tags?: string[],
+  all_positive_tags_required?: boolean,
+  all_negative_tags_required?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

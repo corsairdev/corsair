@@ -1,0 +1,665 @@
+---
+title: "Meta Ads API: Audiences"
+sidebarTitle: "Audiences"
+description: "Meta Ads API reference for Audiences: 14 `metaads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meta Ads API reference](/plugins/metaads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptTerms
+
+`audiences.acceptTerms`
+
+Accept custom-audience terms for an account or business
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.audiences.acceptTerms({ accountId: '1234567890', termsId: '1234567896' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `termsId` | `string` | Yes | — |
+| `businessId` | `string` | No | — |
+
+Accepts the provider's custom-audience terms for the specified ad account; this legal acceptance is marked destructive.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## adAccountsList
+
+`audiences.adAccountsList`
+
+List ad accounts with access to a custom audience
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.audiences.adAccountsList({ audienceId: "120000000000005", permissions: "targeting" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | — |
+| `permissions` | `targeting \| targeting_and_insights` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists shared ad-account IDs and can filter by targeting or targeting_and_insights permission.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## adAccountsShare
+
+`audiences.adAccountsShare`
+
+Share a custom audience with specified ad accounts
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.audiences.adAccountsShare({ audienceId: "120000000000005", adAccountIds: ["1234567890"], permissions: "targeting" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | — |
+| `adAccountIds` | `string[]` | Yes | — |
+| `permissions` | `targeting \| targeting_and_insights` | Yes | — |
+| `replace` | `boolean` | No | — |
+
+Requires a business to claim both the owner and recipient accounts. Sharing grants cross-account access and is a destructive operation; use explicit recipient IDs.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sharing_data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sharing_data full type">
+
+```text
+{
+  ad_acct_id: string,
+  business_id?: string | number,
+  audience_share_status?: string,
+  errors?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## adAccountsUnshare
+
+`audiences.adAccountsUnshare`
+
+Revoke ad account access to a shared custom audience
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.audiences.adAccountsUnshare({
+	audienceId: '120000000000005',
+	adAccountIds: ['1234567890'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | — |
+| `adAccountIds` | `string[]` | Yes | — |
+
+Revoking access may stop recipient ads using the audience, and Meta says those ads cannot be restarted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## adsList
+
+`audiences.adsList`
+
+List ads using a custom audience
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.audiences.adsList({ audienceId: '120000000000005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists ads associated with the custom audience; this is a read-only edge and requires permission to read the audience and its ads.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id?: string,
+  name?: string | null,
+  status?: string | null,
+  configured_status?: string | null,
+  effective_status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`audiences.create`
+
+Create a custom audience object
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.audiences.create({ accountId: '1234567890', name: 'Sample audience' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `customerFileSource` | `USER_PROVIDED_ONLY \| PARTNER_PROVIDED_ONLY \| BOTH_USER_AND_PARTNER_PROVIDED` | No | — |
+| `subtype` | `CUSTOM` | No | Defaults to "CUSTOM". |
+
+Creates a blank CUSTOM audience. Pass customerFileSource (USER_PROVIDED_ONLY, PARTNER_PROVIDED_ONLY, or BOTH_USER_AND_PARTNER_PROVIDED) for customer-file uploads; the field is optional in the general create reference, though Meta's Customer File guide says to specify it for that workflow. Add or remove members later with usersAdd/usersRemove; only single-key SHA-256 email or phone hashes are accepted, up to 10000 per request. Adds also require upload-session and batch metadata. Raw identifiers and multi-key matching are not exposed. Request payloads are omitted from propagated error metadata and echoed invalid-entry samples are stripped from successful results.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## delete
+
+`audiences.delete`
+
+Permanently delete a custom audience
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.audiences.delete({ audienceId: '120000000000005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | — |
+
+Deletion is permanent and ads using the audience stop; they cannot be restarted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`audiences.get`
+
+Retrieve a custom audience by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.audiences.get({ audienceId: '120000000000005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `account_id` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `configured_status` | `string \| null` | No | — |
+| `effective_status` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`audiences.list`
+
+List custom audiences for an ad account
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.audiences.list({ accountId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id?: string,
+  name?: string | null,
+  status?: string | null,
+  configured_status?: string | null,
+  effective_status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessionsList
+
+`audiences.sessionsList`
+
+List upload sessions for a custom audience
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.audiences.sessionsList({ audienceId: '120000000000005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | — |
+| `sessionId` | `number \| string` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Reads documented upload session status fields; it does not upload audience members.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  end_time?: string,
+  num_invalid_entries?: string,
+  num_matched?: string,
+  num_received?: string,
+  progress?: string,
+  session_id?: string,
+  stage?: string,
+  start_time?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`audiences.update`
+
+Change custom audience metadata
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.audiences.update({ audienceId: '120000000000005', name: 'Updated audience' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## usersAdd
+
+`audiences.usersAdd`
+
+Upload a batch of SHA-256 customer hashes to a custom audience
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.audiences.usersAdd({
+  audienceId: "120000000000005",
+  schema: "EMAIL_SHA256",
+  hashes: ["f1904cf1a9d73a55fa5de0ac823c4403ded71afd4c3248d00bdcd0866552bb79"],
+  sessionId: 123456789,
+  batchSequence: 1,
+  lastBatch: true,
+  estimatedTotal: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | — |
+| `schema` | `EMAIL_SHA256 \| PHONE_SHA256` | Yes | — |
+| `hashes` | `string[]` | Yes | — |
+| `sessionId` | `number` | Yes | — |
+| `batchSequence` | `number` | Yes | — |
+| `lastBatch` | `boolean` | Yes | — |
+| `estimatedTotal` | `number` | No | — |
+
+Set schema to EMAIL_SHA256 or PHONE_SHA256; only single-key SHA-256 hashes are accepted, up to 10000 per batch. Use a unique ad-account session ID and sequential batch numbers; input payloads are omitted from propagated error metadata and invalid-entry samples are stripped from results.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
+| `num_received` | `number` | Yes | — |
+| `num_invalid_entries` | `number` | Yes | — |
+
+
+
+---
+
+## usersRemove
+
+`audiences.usersRemove`
+
+Remove a batch of SHA-256 customer hashes from a custom audience
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.audiences.usersRemove({
+  audienceId: "120000000000005",
+  schema: "EMAIL_SHA256",
+  hashes: ["f1904cf1a9d73a55fa5de0ac823c4403ded71afd4c3248d00bdcd0866552bb79"],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | — |
+| `schema` | `EMAIL_SHA256 \| PHONE_SHA256` | Yes | — |
+| `hashes` | `string[]` | Yes | — |
+
+Set schema to EMAIL_SHA256 or PHONE_SHA256; removes up to 10000 single-key SHA-256 hashes. Input payloads are omitted from propagated error metadata.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
+| `num_received` | `number` | Yes | — |
+| `num_invalid_entries` | `number` | Yes | — |
+
+
+
+---
+
+## usersReplace
+
+`audiences.usersReplace`
+
+Replace a custom audience membership batch with hashed records
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.audiences.usersReplace({
+  audienceId: "120000000000005",
+  schema: "EMAIL_SHA256",
+  hashes: ["f1904cf1a9d73a55fa5de0ac823c4403ded71afd4c3248d00bdcd0866552bb79"],
+  sessionId: 123456790,
+  batchSequence: 1,
+  lastBatch: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | — |
+| `schema` | `EMAIL_SHA256 \| PHONE_SHA256` | Yes | — |
+| `hashes` | `string[]` | Yes | — |
+| `sessionId` | `number` | Yes | — |
+| `batchSequence` | `number` | Yes | — |
+| `lastBatch` | `boolean` | Yes | — |
+| `estimatedTotal` | `number` | No | — |
+
+Replaces audience members in a unique upload session using only single-key SHA-256 email or phone hashes. This is a destructive membership operation; request values and echoed samples are redacted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `audience_id` | `string` | No | — |
+| `session_id` | `string \| number` | Yes | — |
+| `num_received` | `number` | Yes | — |
+| `num_invalid_entries` | `number` | Yes | — |
+
+
+
+---
+

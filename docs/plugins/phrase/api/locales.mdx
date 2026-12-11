@@ -1,0 +1,468 @@
+---
+title: "Phrase Strings API: Locales"
+sidebarTitle: "Locales"
+description: "Phrase Strings API reference for Locales: 6 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`locales.create`
+
+Creates a locale (language version) in a project: a name unique in the project, an ISO code, and whether it is the default or a main locale. Optional: source and fallback locale, branch, unverify rules for new and updated translations (Advanced Workflows) and autotranslate, which fills the locale with machine translation right after it is created (it uses the account's machine translation allowance). Returns the locale.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.locales.create({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', name: 'checkout-flow', code: 'de-DE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `name` | `string` | Yes | Locale name. Must be unique per project. |
+| `code` | `string` | Yes | Locale ISO code. Unlike `name`, `code` is not required to be unique per project - creating a locale whose `code` duplicates an existing locale's `code` in the same project will succeed rather than error, resulting in two locales that share the same code. |
+| `default` | `boolean` | No | Indicates whether locale is the default locale. If set to true, the previous default locale the project is no longer the default locale. |
+| `main` | `boolean` | No | Indicates whether locale is a main locale. Main locales are part of the [Verification System](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `rtl` | `boolean` | No | Indicates whether locale is a RTL (Right-to-Left) locale. |
+| `source_locale_id` | `string` | No | Source locale. Can be the name or id of the locale. Preferred is id. |
+| `fallback_locale_id` | `string` | No | Fallback locale for empty translations. Can be a locale name or id. |
+| `unverify_new_translations` | `boolean` | No | Indicates that new translations for this locale should be marked as unverified. Part of the [Advanced Workflows](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `unverify_updated_translations` | `boolean` | No | Indicates that updated translations for this locale should be marked as unverified. Part of the [Advanced Workflows](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `unverify_on_source_changes` | `boolean` | No | Indicates that translations for this locale should be marked as unverified when the source language has been changed. |
+| `autotranslate` | `boolean` | No | If set, translations for this locale will be fetched automatically, right after creation. |
+| `language_ai_profile` | `string` | No | Identifier of the Language AI profile to use for this locale. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | — |
+| `main` | `boolean \| null` | No | — |
+| `rtl` | `boolean \| null` | No | — |
+| `plural_forms` | `string[] \| null` | No | — |
+| `ordinal_plural_forms` | `string[] \| null` | No | — |
+| `source_locale` | `object \| null` | No | — |
+| `fallback_locale` | `object \| null` | No | — |
+| `language_ai_profile` | `string \| null` | No | — |
+| `unverify_new_translations` | `boolean \| null` | No | Indicates that new translations for this locale are marked as unverified. Only applies to locales using the basic verification workflow. Part of the [Advanced Workflows](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `unverify_updated_translations` | `boolean \| null` | No | Indicates that updated translations for this locale are marked as unverified. Only applies to locales using the basic verification workflow. Part of the [Advanced Workflows](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `unverify_on_source_changes` | `boolean \| null` | No | Indicates that translations for this locale are marked as unverified when the source language has been changed. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source_locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fallback_locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  keys_total_count?: number | null,
+  keys_untranslated_count?: number | null,
+  words_total_count?: number | null,
+  translations_completed_count?: number | null,
+  translations_unverified_count?: number | null,
+  unverified_words_count?: number | null,
+  missing_words_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`locales.delete`
+
+Delete an existing locale.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.locales.delete({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | Locale ID or locale name |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`locales.download`
+
+Download a locale in a specific file format.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.locales.download({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | Locale ID or locale name |
+| `branch` | `string` | No | specify the branch to use |
+| `file_format` | `string` | No | File format name. See the [format guide](https://support.phrase.com/hc/en-us/sections/6111343326364) for all supported file formats. |
+| `tags` | `string` | No | Limit results to keys tagged with a list of comma separated tag names. |
+| `tag` | `string` | No | Limit download to tagged keys. This parameter is deprecated. Please use the "tags" parameter instead |
+| `include_empty_translations` | `boolean` | No | Indicates whether keys without translations should be included in the output as well. |
+| `exclude_empty_zero_forms` | `boolean` | No | Indicates whether zero forms should be included when empty in pluralized keys. |
+| `include_translated_keys` | `boolean` | No | Include translated keys in the locale file. Use in combination with include_empty_translations to obtain only untranslated keys. |
+| `keep_notranslate_tags` | `boolean` | No | Indicates whether [NOTRANSLATE] tags should be kept. |
+| `convert_emoji` | `boolean` | No | This option is obsolete. Projects that were created on or after Nov 29th 2019 or that did not contain emoji by then will not require this flag any longer since emoji are now supported natively. |
+| `format_options` | `object` | No | Additional formatting and render options. See the [format guide](https://support.phrase.com/hc/en-us/sections/6111343326364) for a list of options available for each format. Specify format options like this: `...&format_options[foo]=bar` |
+| `encoding` | `string` | No | Enforces a specific encoding on the file contents. Valid options are "UTF-8", "UTF-16" and "ISO-8859-1". |
+| `skip_unverified_translations` | `boolean` | No | Indicates whether the locale file should skip all unverified translations. This parameter is deprecated and should be replaced with `include_unverified_translations`. |
+| `include_unverified_translations` | `boolean` | No | if set to false unverified translations are excluded |
+| `use_last_reviewed_version` | `boolean` | No | If set to true the last reviewed version of a translation is used. This is only available if the review workflow is enabled for the project. |
+| `fallback_locale_id` | `string` | No | If a key has no translation in the locale being downloaded, the translation in the fallback locale will be used. Provide the ID of the locale that should be used as the fallback. Requires `include_empty_translations` to be set to `true` unless `fallback_for_unverified_translations` is also set to `true`. Mutually exclusive with `use_locale_fallback`. |
+| `use_locale_fallback` | `boolean` | No | If a key has no translation in the locale being downloaded, the translation in the fallback locale will be used. Fallback locale is defined in [locale's settings](/en/api/strings/locales/update-a-locale#body-fallback-locale-id). Requires `include_empty_translations` to be set to `true` unless `fallback_for_unverified_translations` is also set to `true`. Mutually exclusive with `fallback_locale_id`. |
+| `fallback_for_unverified_translations` | `boolean` | No | If set to `true`, translations in a non-final state are replaced by the fallback locale's translation at export time. In the simple workflow, "non-final" means `unverified`. In the review workflow, it additionally includes `translated` (awaiting review). No stored translations are modified. Requires `fallback_locale_id` or `use_locale_fallback` to be set; a `422` validation error is returned otherwise. |
+| `source_locale_id` | `string` | No | Provides the source language of a corresponding job as the source language of the generated locale file. This parameter will be ignored unless used in combination with a `tag` parameter indicating a specific job. |
+| `translation_key_prefix` | `string` | No | Download all translation keys, and remove the specified prefix where possible. Warning: this may create duplicate key names if other keys share the same name after the prefix is removed. |
+| `filter_by_prefix` | `boolean` | No | Only download translation keys containing the prefix specified by `translation_key_prefix`, and remove that prefix from the generated file. Requires `translation_key_prefix` to be set. |
+| `custom_metadata_filters` | `object` | No | Custom metadata filters. Provide the name of the metadata field and the value to filter by. Only keys with matching metadata will be included in the download. |
+| `locale_ids` | `string[]` | No | Locale IDs or locale names |
+| `updated_since` | `string` | No | Only include translations and keys that have been updated since the given date. The date must be in ISO 8601 format (e.g., `2023-01-01T00:00:00Z`). |
+
+<AccordionGroup>
+<Accordion title="format_options full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="custom_metadata_filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`locales.get`
+
+Get details on a single locale for a given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.locales.get({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | Locale ID or locale name |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | — |
+| `main` | `boolean \| null` | No | — |
+| `rtl` | `boolean \| null` | No | — |
+| `plural_forms` | `string[] \| null` | No | — |
+| `ordinal_plural_forms` | `string[] \| null` | No | — |
+| `source_locale` | `object \| null` | No | — |
+| `fallback_locale` | `object \| null` | No | — |
+| `language_ai_profile` | `string \| null` | No | — |
+| `unverify_new_translations` | `boolean \| null` | No | Indicates that new translations for this locale are marked as unverified. Only applies to locales using the basic verification workflow. Part of the [Advanced Workflows](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `unverify_updated_translations` | `boolean \| null` | No | Indicates that updated translations for this locale are marked as unverified. Only applies to locales using the basic verification workflow. Part of the [Advanced Workflows](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `unverify_on_source_changes` | `boolean \| null` | No | Indicates that translations for this locale are marked as unverified when the source language has been changed. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source_locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fallback_locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  keys_total_count?: number | null,
+  keys_untranslated_count?: number | null,
+  words_total_count?: number | null,
+  translations_completed_count?: number | null,
+  translations_unverified_count?: number | null,
+  unverified_words_count?: number | null,
+  missing_words_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`locales.list`
+
+List all locales for the given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.locales.list({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `sort_by` | `string` | No | Sort locales. Valid options are "name_asc", "name_desc", "default_asc", "default_desc". |
+| `branch` | `string` | No | specify the branch to use |
+| `q` | `string` | No | Specify a query to filter locales. Currently supports `name` argument, filtering only locales with names starting with the given string. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  default?: boolean | null,
+  main?: boolean | null,
+  rtl?: boolean | null,
+  plural_forms?: string[] | null,
+  ordinal_plural_forms?: string[] | null,
+  source_locale?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  fallback_locale?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  language_ai_profile?: string | null,
+  unverify_new_translations?: boolean | null,
+  unverify_updated_translations?: boolean | null,
+  unverify_on_source_changes?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`locales.update`
+
+Update an existing locale.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.locales.update({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | Locale ID or locale name |
+| `branch` | `string` | No | specify the branch to use |
+| `name` | `string` | No | Locale name |
+| `code` | `string` | No | Locale ISO code |
+| `default` | `boolean` | No | Indicates whether locale is the default locale. If set to true, the previous default locale the project is no longer the default locale. |
+| `main` | `boolean` | No | Indicates whether locale is a main locale. Main locales are part of the [Verification System](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `rtl` | `boolean` | No | Indicates whether locale is a RTL (Right-to-Left) locale. |
+| `source_locale_id` | `string` | No | Source locale. Can be the name or id of the locale. Preferred is id. |
+| `fallback_locale_id` | `string \| null` | No | Fallback locale for empty translations. Can be a locale name or id. Send an empty string or `null` to clear the value; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `unverify_new_translations` | `boolean` | No | Indicates that new translations for this locale should be marked as unverified. Part of the [Advanced Workflows](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `unverify_updated_translations` | `boolean` | No | Indicates that updated translations for this locale should be marked as unverified. Part of the [Advanced Workflows](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `unverify_on_source_changes` | `boolean` | No | Indicates that translations for this locale should be marked as unverified when the source language has been changed. |
+| `autotranslate` | `boolean` | No | If set, translations for this locale will be fetched automatically, right after creation. |
+| `language_ai_profile` | `string \| null` | No | Identifier of the Language AI profile to use for this locale. Send an empty string or `null` to clear the value; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | — |
+| `main` | `boolean \| null` | No | — |
+| `rtl` | `boolean \| null` | No | — |
+| `plural_forms` | `string[] \| null` | No | — |
+| `ordinal_plural_forms` | `string[] \| null` | No | — |
+| `source_locale` | `object \| null` | No | — |
+| `fallback_locale` | `object \| null` | No | — |
+| `language_ai_profile` | `string \| null` | No | — |
+| `unverify_new_translations` | `boolean \| null` | No | Indicates that new translations for this locale are marked as unverified. Only applies to locales using the basic verification workflow. Part of the [Advanced Workflows](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `unverify_updated_translations` | `boolean \| null` | No | Indicates that updated translations for this locale are marked as unverified. Only applies to locales using the basic verification workflow. Part of the [Advanced Workflows](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `unverify_on_source_changes` | `boolean \| null` | No | Indicates that translations for this locale are marked as unverified when the source language has been changed. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source_locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fallback_locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  keys_total_count?: number | null,
+  keys_untranslated_count?: number | null,
+  words_total_count?: number | null,
+  translations_completed_count?: number | null,
+  translations_unverified_count?: number | null,
+  unverified_words_count?: number | null,
+  missing_words_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

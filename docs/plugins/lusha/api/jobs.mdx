@@ -1,0 +1,138 @@
+---
+title: "Lusha API: Jobs"
+sidebarTitle: "Jobs"
+description: "Lusha API reference for Jobs: 1 `lusha.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lusha API reference](/plugins/lusha/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getContactsEnrichJob
+
+`jobs.getContactsEnrichJob`
+
+Where a partial contacts enrich job stands: processing (poll again after retryAfter seconds), complete (contacts to merge by id plus creditsCharged), or the terminal expired and failed. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.lusha.api.jobs.getContactsEnrichJob({ jobId: 'wf_3f2b9c1e-4a7d-4f3b-9c2e-1d6a5b8c7e90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | The job id from a partial enrichContacts response. |
+
+Free. Takes the `jobId` from a partial enrich response. `processing` carries `retryAfter` (seconds) and `covers`; `complete` carries `contacts` and `creditsCharged`; `expired` and `failed` (with `reason`) are terminal and keep what enrich already returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | — |
+| `status` | `processing \| complete \| expired \| failed` | Yes | — |
+| `requestId` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `retryAfter` | `number \| null` | No | — |
+| `covers` | `object[] \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="covers full type">
+
+```text
+{
+  contactId?: string | null,
+  refId?: string | null,
+  dataPoints?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  clientReferenceId?: string | null,
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  fullName?: string | null,
+  jobTitle?: {
+    title?: string | null,
+    departments?: string[] | null,
+    seniority?: string | null,
+    startDate?: string | null
+  } | null,
+  location?: {
+    country?: string | null,
+    countryIso2?: string | null,
+    continent?: string | null,
+    state?: string | null,
+    stateCode?: string | null,
+    city?: string | null,
+    zipCode?: string | null,
+    coordinates?: number[] | null,
+    isEuContact?: boolean | null
+  } | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null
+  }[] | null,
+  emails?: {
+    email?: string | null,
+    type?: string | null,
+    confidence?: string | null,
+    updateDate?: string | null,
+    dataSource?: string | null,
+    credits?: number | null
+  }[] | null,
+  phones?: {
+    number?: string | null,
+    type?: string | null,
+    doNotCall?: boolean | null,
+    updateDate?: string | null,
+    dataSource?: string | null,
+    credits?: number | null
+  }[] | null,
+  company?: {
+    id?: string | null,
+    name?: string | null,
+    domain?: string | null,
+    industry?: string | null
+  } | null,
+  socialLinks?: {
+    linkedin?: string | null,
+    xUrl?: string | null
+  } | null,
+  previousEmployment?: Record<string, any>[] | null,
+  linkedinFollowers?: number | null,
+  linkedinConnections?: number | null,
+  partialProfile?: boolean | null,
+  updateDate?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  missingDataPoints?: {
+    type?: string | null,
+    status?: string | null,
+    description?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,529 @@
+---
+title: "LaunchDarkly API: Feature Flags"
+sidebarTitle: "Feature Flags"
+description: "LaunchDarkly API reference for Feature Flags: 7 `launchdarkly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LaunchDarkly API reference](/plugins/launchdarkly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`featureFlags.create`
+
+Create a new feature flag in a project
+
+**Risk:** `write`
+
+```ts
+await corsair.launchdarkly.api.featureFlags.create({ projectKey: 'default', key: 'new-feature', name: 'New Feature' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `clone` | `string` | No | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `variations` | `object[]` | No | — |
+| `temporary` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `includeInSnippet` | `boolean` | No | — |
+| `clientSideAvailability` | `object` | No | — |
+| `defaults` | `object` | No | — |
+| `customProperties` | `object` | No | — |
+| `purpose` | `migration \| holdout` | No | — |
+| `migrationSettings` | `object` | No | — |
+| `maintainerId` | `string` | No | — |
+| `maintainerTeamKey` | `string` | No | — |
+| `initialPrerequisites` | `object[]` | No | — |
+| `isFlagOn` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="variations full type">
+
+```text
+{
+  value: any,
+  name?: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="clientSideAvailability full type">
+
+```text
+{
+  usingMobileKey?: boolean,
+  usingEnvironmentId?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="defaults full type">
+
+```text
+{
+  onVariation?: number,
+  offVariation?: number
+}
+```
+</Accordion>
+
+<Accordion title="customProperties full type">
+
+```text
+Record<string, {
+  name: string,
+  value: string[]
+}>
+```
+</Accordion>
+
+<Accordion title="migrationSettings full type">
+
+```text
+{
+  contextKind?: string,
+  stageCount: 2 | 4 | 6
+}
+```
+</Accordion>
+
+<Accordion title="initialPrerequisites full type">
+
+```text
+{
+  key: string,
+  variationId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `kind` | `string` | No | — |
+| `description` | `string` | No | — |
+| `creationDate` | `number` | No | — |
+| `archived` | `boolean` | No | — |
+| `temporary` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `variations` | `object[]` | No | — |
+| `_version` | `number` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="variations full type">
+
+```text
+{
+  _id?: string,
+  value: any,
+  name?: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`featureFlags.delete`
+
+Permanently delete a feature flag
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.launchdarkly.api.featureFlags.delete({ projectKey: 'default', featureFlagKey: 'temp-feature' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `featureFlagKey` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`featureFlags.get`
+
+Get details of a feature flag
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.featureFlags.get({ projectKey: 'default', featureFlagKey: 'enable-feature' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `featureFlagKey` | `string` | Yes | — |
+| `env` | `string` | No | — |
+| `expand` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `kind` | `string` | No | — |
+| `description` | `string` | No | — |
+| `creationDate` | `number` | No | — |
+| `archived` | `boolean` | No | — |
+| `temporary` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `variations` | `object[]` | No | — |
+| `_version` | `number` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="variations full type">
+
+```text
+{
+  _id?: string,
+  value: any,
+  name?: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`featureFlags.getStatus`
+
+Get the status of a feature flag in an environment
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.featureFlags.getStatus({ projectKey: 'default', environmentKey: 'production', featureFlagKey: 'enable-feature' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `environmentKey` | `string` | Yes | — |
+| `featureFlagKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `lastRequested` | `string \| null` | No | — |
+| `default` | `any` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`featureFlags.list`
+
+List feature flags in a project
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.featureFlags.list({ projectKey: 'default' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `env` | `string` | No | — |
+| `tag` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `archived` | `boolean` | No | — |
+| `summary` | `boolean` | No | — |
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `filterEnv` | `string` | No | — |
+| `expand` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  key: string,
+  name: string,
+  kind?: string,
+  description?: string,
+  creationDate?: number,
+  archived?: boolean,
+  temporary?: boolean,
+  tags?: string[],
+  variations?: {
+    _id?: string,
+    value: any,
+    name?: string,
+    description?: string
+  }[],
+  _version?: number,
+  _links?: Record<string, {
+    href?: string,
+    type?: string
+  }>
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatuses
+
+`featureFlags.listStatuses`
+
+List statuses for all feature flags in an environment
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.featureFlags.listStatuses({ projectKey: 'default', environmentKey: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `environmentKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  lastRequested?: string | null,
+  default?: any,
+  _links?: Record<string, {
+    href?: string,
+    type?: string
+  }>
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`featureFlags.update`
+
+Update feature flag rules and variations via JSON Patch (turning a flag on or off, or changing targeting, changes what live apps serve)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.launchdarkly.api.featureFlags.update({
+	projectKey: 'default',
+	featureFlagKey: 'new-feature',
+	patch: [{ op: 'replace', path: '/description', value: 'Updated description' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `featureFlagKey` | `string` | Yes | — |
+| `patch` | `object[]` | Yes | — |
+| `comment` | `string` | No | — |
+| `ignoreConflicts` | `boolean` | No | — |
+| `dryRun` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+(
+  {
+    op: add | replace | test,
+    path: string,
+    value: any
+  } | {
+    op: remove,
+    path: string
+  } | {
+    op: move | copy,
+    from: string,
+    path: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `kind` | `string` | No | — |
+| `description` | `string` | No | — |
+| `creationDate` | `number` | No | — |
+| `archived` | `boolean` | No | — |
+| `temporary` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `variations` | `object[]` | No | — |
+| `_version` | `number` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="variations full type">
+
+```text
+{
+  _id?: string,
+  value: any,
+  name?: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

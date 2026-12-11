@@ -1,0 +1,409 @@
+---
+title: "Fireworks AI API: Batch Inference Jobs"
+sidebarTitle: "Batch Inference Jobs"
+description: "Fireworks AI API reference for Batch Inference Jobs: 4 `fireworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`batchInferenceJobs.create`
+
+Create Batch Inference Job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.batchInferenceJobs.create({ account_id: 'fireworks', model: 'accounts/fireworks/models/llama-v3p1-8b-instruct', inputDatasetId: 'customer-support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchInferenceJobId` | `string` | No | ID of the batch inference job. |
+| `account_id` | `string` | Yes | The Account Id |
+| `displayName` | `string` | No | — |
+| `model` | `string` | No | The name of the model to use for inference. This is required, except when continued_from_job_name is specified. |
+| `inputDatasetId` | `string` | No | The name of the dataset used for inference. This is required, except when continued_from_job_name is specified. |
+| `outputDatasetId` | `string` | No | The name of the dataset used for storing the results. This will also contain the error file. |
+| `systemPrompt` | `string` | No | Optional job-level system prompt. When set, it is injected as a leading system message into every input row that does NOT already begin with a system message (a row's own leading system message takes precedence). This lets callers avoid repeating a large, static system prompt on every row of the input dataset, shrinking the upload. Because the injected prefix is byte-identical across rows, prompt caching still applies. |
+| `inferenceParameters` | `object` | No | — |
+| `inferenceEndpoint` | `INFERENCE_ENDPOINT_UNSPECIFIED \| CHAT_COMPLETIONS \| EMBEDDINGS` | No | The inference API endpoint used for every row in this job. The control plane constructs the gateway URL from this value; dataset row URLs are validated but never used as transport destinations. Unspecified defaults to CHAT_COMPLETIONS for backwards compatibility. |
+| `precision` | `PRECISION_UNSPECIFIED \| FP16 \| FP8 \| FP8_MM \| FP8_AR \| FP8_MM_KV_ATTN \| FP8_KV \| FP8_MM_V2 \| FP8_V2 \| FP8_MM_KV_ATTN_V2 \| NF4 \| FP4 \| BF16 \| FP4_BLOCKSCALED_MM \| FP4_MX_MOE` | No | — |
+| `continuedFromJobName` | `string` | No | The resource name of the batch inference job that this job continues from. Used for lineage tracking to understand job continuation chains. |
+| `placement` | `object` | No | The desired geographic region where the deployment must be placed. Exactly one field will be specified. |
+| `maxJobDuration` | `string` | No | The customer-requested wall-clock run window for the job: how long it may run before it is expired. This is the single public input that controls the job's lifetime. The server bounds it to [12h, 72h]; if unset it defaults to 24h. The resulting concrete deadline is surfaced as expire_time (= create_time + the bounded window) and the job is expired once that deadline passes. A duration (relative) is used rather than an absolute timestamp because the client does not know create_time at submit time. Customer-visible input. |
+
+<AccordionGroup>
+<Accordion title="inferenceParameters full type">
+
+```text
+{
+  maxTokens?: number,
+  temperature?: number,
+  topP?: number,
+  n?: number,
+  extraBody?: string,
+  topK?: number
+}
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  region?: REGION_UNSPECIFIED | US_IOWA_1 | US_VIRGINIA_1 | US_VIRGINIA_2 | US_ILLINOIS_1 | AP_TOKYO_1 | US_ARIZONA_1 | US_TEXAS_1 | US_ILLINOIS_2 | EU_FRANKFURT_1 | US_TEXAS_2 | EU_ICELAND_2 | US_WASHINGTON_1 | US_WASHINGTON_2 | US_WASHINGTON_3 | AP_TOKYO_2 | US_CALIFORNIA_1 | US_UTAH_1 | US_ARIZONA_3 | US_GEORGIA_1 | US_GEORGIA_2 | US_WASHINGTON_4 | NA_BRITISHCOLUMBIA_1 | US_GEORGIA_4 | US_NEWYORK_1 | EU_NETHERLANDS_1 | US_WASHINGTON_5 | US_MINNESOTA_1 | US_CALIFORNIA_2 | NA_BRITISHCOLUMBIA_2 | AP_MALAYSIA_2 | US_OREGON_1 | NA_BRITISHCOLUMBIA_3 | AP_NEWSOUTHWALES_1 | AP_TAIWAN_1 | AP_INDIA_1 | AP_MALAYSIA_3 | AP_INDIA_3,
+  multiRegion?: MULTI_REGION_UNSPECIFIED | GLOBAL | US | EUROPE | APAC | CANADA | NOT_US | NA,
+  regions?: (REGION_UNSPECIFIED | US_IOWA_1 | US_VIRGINIA_1 | US_VIRGINIA_2 | US_ILLINOIS_1 | AP_TOKYO_1 | US_ARIZONA_1 | US_TEXAS_1 | US_ILLINOIS_2 | EU_FRANKFURT_1 | US_TEXAS_2 | EU_ICELAND_2 | US_WASHINGTON_1 | US_WASHINGTON_2 | US_WASHINGTON_3 | AP_TOKYO_2 | US_CALIFORNIA_1 | US_UTAH_1 | US_ARIZONA_3 | US_GEORGIA_1 | US_GEORGIA_2 | US_WASHINGTON_4 | NA_BRITISHCOLUMBIA_1 | US_GEORGIA_4 | US_NEWYORK_1 | EU_NETHERLANDS_1 | US_WASHINGTON_5 | US_MINNESOTA_1 | US_CALIFORNIA_2 | NA_BRITISHCOLUMBIA_2 | AP_MALAYSIA_2 | US_OREGON_1 | NA_BRITISHCOLUMBIA_3 | AP_NEWSOUTHWALES_1 | AP_TAIWAN_1 | AP_INDIA_1 | AP_MALAYSIA_3 | AP_INDIA_3)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | The creation time of the batch inference job. |
+| `expireTime` | `string \| null` | No | The time when the batch inference job will expire (stop running); any completed requests will have been written to the output dataset by then. This is the job's effective execution deadline, derived by the server as create_time + the bounded run window (see max_job_duration). It is exposed so customers can read back the concrete deadline without recomputing it client-side. OUTPUT_ONLY: it is always computed server-side and any client-supplied value is ignored (previously this was a SUPERUSER_ONLY input that overlapped with max_job_duration; the two are now unified as one public input (duration) + one public derived deadline (this timestamp)). |
+| `createdBy` | `string \| null` | No | The email address of the user who initiated this batch inference job. |
+| `state` | `string \| null` | No | JobState represents the state an asynchronous job can be in. - JOB_STATE_PAUSED: Job is paused, typically due to account suspension or manual intervention. - JOB_STATE_DELETED: Job has been deleted. - JOB_STATE_ARCHIVED: User-facing state for jobs whose row is retained post-delete (e.g. RLOR trainers within the checkpoint retention window). The internal row is still in JOB_STATE_DELETED; the gateway translates it to ARCHIVED on public responses. |
+| `status` | `object \| null` | No | — |
+| `model` | `string \| null` | No | The name of the model to use for inference. This is required, except when continued_from_job_name is specified. |
+| `inputDatasetId` | `string \| null` | No | The name of the dataset used for inference. This is required, except when continued_from_job_name is specified. |
+| `outputDatasetId` | `string \| null` | No | The name of the dataset used for storing the results. This will also contain the error file. |
+| `systemPrompt` | `string \| null` | No | Optional job-level system prompt. When set, it is injected as a leading system message into every input row that does NOT already begin with a system message (a row's own leading system message takes precedence). This lets callers avoid repeating a large, static system prompt on every row of the input dataset, shrinking the upload. Because the injected prefix is byte-identical across rows, prompt caching still applies. |
+| `inferenceParameters` | `object \| null` | No | — |
+| `inferenceEndpoint` | `string \| null` | No | The inference API endpoint used for every row in this job. The control plane constructs the gateway URL from this value; dataset row URLs are validated but never used as transport destinations. Unspecified defaults to CHAT_COMPLETIONS for backwards compatibility. |
+| `updateTime` | `string \| null` | No | The update time for the batch inference job. |
+| `precision` | `string \| null` | No | — |
+| `jobProgress` | `object \| null` | No | Progress of a job, e.g. RLOR, EVJ, BIJ etc. |
+| `continuedFromJobName` | `string \| null` | No | The resource name of the batch inference job that this job continues from. Used for lineage tracking to understand job continuation chains. |
+| `placement` | `object \| null` | No | The desired geographic region where the deployment must be placed. Exactly one field will be specified. |
+| `maxJobDuration` | `string \| null` | No | The customer-requested wall-clock run window for the job: how long it may run before it is expired. This is the single public input that controls the job's lifetime. The server bounds it to [12h, 72h]; if unset it defaults to 24h. The resulting concrete deadline is surfaced as expire_time (= create_time + the bounded window) and the job is expired once that deadline passes. A duration (relative) is used rather than an absolute timestamp because the client does not know create_time at submit time. Customer-visible input. |
+| `lifecycle` | `object \| null` | No | Observed execution milestone timestamps for the job, grouped into one sub-message so the job's lifecycle reads as a single cohesive unit rather than a scatter of top-level time fields. All OUTPUT_ONLY. |
+| `waitingOnCapacity` | `boolean \| null` | No | True while the job is waiting for compute capacity. Set when a job that had started is interrupted by preemption or a stockout, and when a job that has not started is still waiting for its deployment to be scheduled. A job that is downloading or initializing its model is not waiting on capacity. Output only. Cleared once the job is running again or reaches a terminal state. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inferenceParameters full type">
+
+```text
+{
+  maxTokens?: number | null,
+  temperature?: number | null,
+  topP?: number | null,
+  n?: number | null,
+  extraBody?: string | null,
+  topK?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobProgress full type">
+
+```text
+{
+  percent?: number | null,
+  epoch?: number | null,
+  totalInputRequests?: number | null,
+  totalProcessedRequests?: number | null,
+  successfullyProcessedRequests?: number | null,
+  failedRequests?: number | null,
+  outputRows?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null,
+  cachedInputTokenCount?: number | null,
+  lengthCappedRequests?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  region?: string | null,
+  multiRegion?: string | null,
+  regions?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lifecycle full type">
+
+```text
+{
+  validatedTime?: string | null,
+  runStartTime?: string | null,
+  endTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`batchInferenceJobs.delete`
+
+Delete Batch Inference Job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.batchInferenceJobs.delete({ account_id: 'fireworks', batch_inference_job_id: 'support-classification' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `batch_inference_job_id` | `string` | Yes | The Batch Inference Job Id |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`batchInferenceJobs.get`
+
+Get Batch Inference Job.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.batchInferenceJobs.get({ account_id: 'fireworks', batch_inference_job_id: 'support-classification' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+| `batch_inference_job_id` | `string` | Yes | The Batch Inference Job Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | The creation time of the batch inference job. |
+| `expireTime` | `string \| null` | No | The time when the batch inference job will expire (stop running); any completed requests will have been written to the output dataset by then. This is the job's effective execution deadline, derived by the server as create_time + the bounded run window (see max_job_duration). It is exposed so customers can read back the concrete deadline without recomputing it client-side. OUTPUT_ONLY: it is always computed server-side and any client-supplied value is ignored (previously this was a SUPERUSER_ONLY input that overlapped with max_job_duration; the two are now unified as one public input (duration) + one public derived deadline (this timestamp)). |
+| `createdBy` | `string \| null` | No | The email address of the user who initiated this batch inference job. |
+| `state` | `string \| null` | No | JobState represents the state an asynchronous job can be in. - JOB_STATE_PAUSED: Job is paused, typically due to account suspension or manual intervention. - JOB_STATE_DELETED: Job has been deleted. - JOB_STATE_ARCHIVED: User-facing state for jobs whose row is retained post-delete (e.g. RLOR trainers within the checkpoint retention window). The internal row is still in JOB_STATE_DELETED; the gateway translates it to ARCHIVED on public responses. |
+| `status` | `object \| null` | No | — |
+| `model` | `string \| null` | No | The name of the model to use for inference. This is required, except when continued_from_job_name is specified. |
+| `inputDatasetId` | `string \| null` | No | The name of the dataset used for inference. This is required, except when continued_from_job_name is specified. |
+| `outputDatasetId` | `string \| null` | No | The name of the dataset used for storing the results. This will also contain the error file. |
+| `systemPrompt` | `string \| null` | No | Optional job-level system prompt. When set, it is injected as a leading system message into every input row that does NOT already begin with a system message (a row's own leading system message takes precedence). This lets callers avoid repeating a large, static system prompt on every row of the input dataset, shrinking the upload. Because the injected prefix is byte-identical across rows, prompt caching still applies. |
+| `inferenceParameters` | `object \| null` | No | — |
+| `inferenceEndpoint` | `string \| null` | No | The inference API endpoint used for every row in this job. The control plane constructs the gateway URL from this value; dataset row URLs are validated but never used as transport destinations. Unspecified defaults to CHAT_COMPLETIONS for backwards compatibility. |
+| `updateTime` | `string \| null` | No | The update time for the batch inference job. |
+| `precision` | `string \| null` | No | — |
+| `jobProgress` | `object \| null` | No | Progress of a job, e.g. RLOR, EVJ, BIJ etc. |
+| `continuedFromJobName` | `string \| null` | No | The resource name of the batch inference job that this job continues from. Used for lineage tracking to understand job continuation chains. |
+| `placement` | `object \| null` | No | The desired geographic region where the deployment must be placed. Exactly one field will be specified. |
+| `maxJobDuration` | `string \| null` | No | The customer-requested wall-clock run window for the job: how long it may run before it is expired. This is the single public input that controls the job's lifetime. The server bounds it to [12h, 72h]; if unset it defaults to 24h. The resulting concrete deadline is surfaced as expire_time (= create_time + the bounded window) and the job is expired once that deadline passes. A duration (relative) is used rather than an absolute timestamp because the client does not know create_time at submit time. Customer-visible input. |
+| `lifecycle` | `object \| null` | No | Observed execution milestone timestamps for the job, grouped into one sub-message so the job's lifecycle reads as a single cohesive unit rather than a scatter of top-level time fields. All OUTPUT_ONLY. |
+| `waitingOnCapacity` | `boolean \| null` | No | True while the job is waiting for compute capacity. Set when a job that had started is interrupted by preemption or a stockout, and when a job that has not started is still waiting for its deployment to be scheduled. A job that is downloading or initializing its model is not waiting on capacity. Output only. Cleared once the job is running again or reaches a terminal state. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inferenceParameters full type">
+
+```text
+{
+  maxTokens?: number | null,
+  temperature?: number | null,
+  topP?: number | null,
+  n?: number | null,
+  extraBody?: string | null,
+  topK?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobProgress full type">
+
+```text
+{
+  percent?: number | null,
+  epoch?: number | null,
+  totalInputRequests?: number | null,
+  totalProcessedRequests?: number | null,
+  successfullyProcessedRequests?: number | null,
+  failedRequests?: number | null,
+  outputRows?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null,
+  cachedInputTokenCount?: number | null,
+  lengthCappedRequests?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  region?: string | null,
+  multiRegion?: string | null,
+  regions?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lifecycle full type">
+
+```text
+{
+  validatedTime?: string | null,
+  runStartTime?: string | null,
+  endTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batchInferenceJobs.list`
+
+List Batch Inference Jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.batchInferenceJobs.list({ account_id: 'fireworks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of batch inference jobs to return. The maximum page_size is 200, values above 200 will be coerced to 200. If unspecified, the default is 50. |
+| `pageToken` | `string` | No | A page token, received from a previous ListBatchInferenceJobs call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to ListBatchInferenceJobs must match the call that provided the page token. |
+| `filter` | `string` | No | Only jobs satisfying the provided filter (if specified) will be returned. See https://google.aip.dev/160 for the filter grammar. |
+| `orderBy` | `string` | No | A comma-separated list of fields to order by. e.g. "foo,bar" The default sort order is ascending. To specify a descending order for a field, append a " desc" suffix. e.g. "foo desc,bar" Subfields are specified with a "." character. e.g. "foo.bar" If not specified, the default order is by "created_time". |
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchInferenceJobs` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `totalSize` | `number \| null` | No | The total number of batch inference jobs. |
+
+<AccordionGroup>
+<Accordion title="batchInferenceJobs full type">
+
+```text
+{
+  name?: string | null,
+  displayName?: string | null,
+  createTime?: string | null,
+  expireTime?: string | null,
+  createdBy?: string | null,
+  state?: string | null,
+  status?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  model?: string | null,
+  inputDatasetId?: string | null,
+  outputDatasetId?: string | null,
+  systemPrompt?: string | null,
+  inferenceParameters?: {
+    maxTokens?: number | null,
+    temperature?: number | null,
+    topP?: number | null,
+    n?: number | null,
+    extraBody?: string | null,
+    topK?: number | null
+  } | null,
+  inferenceEndpoint?: string | null,
+  updateTime?: string | null,
+  precision?: string | null,
+  jobProgress?: {
+    percent?: number | null,
+    epoch?: number | null,
+    totalInputRequests?: number | null,
+    totalProcessedRequests?: number | null,
+    successfullyProcessedRequests?: number | null,
+    failedRequests?: number | null,
+    outputRows?: number | null,
+    inputTokens?: number | null,
+    outputTokens?: number | null,
+    cachedInputTokenCount?: number | null,
+    lengthCappedRequests?: number | null
+  } | null,
+  continuedFromJobName?: string | null,
+  placement?: {
+    region?: string | null,
+    multiRegion?: string | null,
+    regions?: string[] | null
+  } | null,
+  maxJobDuration?: string | null,
+  lifecycle?: {
+    validatedTime?: string | null,
+    runStartTime?: string | null,
+    endTime?: string | null
+  } | null,
+  waitingOnCapacity?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

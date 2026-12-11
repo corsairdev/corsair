@@ -1,0 +1,214 @@
+---
+title: "Honeycomb API: Columns"
+sidebarTitle: "Columns"
+description: "Honeycomb API reference for Columns: 5 `honeycomb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeycomb API reference](/plugins/honeycomb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`columns.create`
+
+Create a Column (POST /1/columns/&#123;datasetSlug&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.columns.create({ datasetSlug: 'backend', key_name: 'my_column' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `key_name` | `string` | Yes | Name of the Column. |
+| `type` | `string \| float \| integer \| boolean \| histogram` | No | Type of data that the Column will contain. Histogram is in beta and only works in your Metrics dataset. |
+| `description` | `string` | No | Column description. |
+| `hidden` | `boolean` | No | If `true`, the column is excluded from autocomplete and raw data field lists. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_name` | `any \| null` | No | — |
+| `type` | `string \| null` | No | Type of data that the Column will contain. Histogram is in beta and only works in your Metrics dataset. |
+| `description` | `string \| null` | No | Column description. |
+| `hidden` | `boolean \| null` | No | If `true`, the column is excluded from autocomplete and raw data field lists. |
+| `id` | `string \| null` | No | Unique identifier (ID), returned in response bodies. |
+| `last_written` | `string \| null` | No | ISO8601 formatted time the column was last written to (received event data). |
+| `created_at` | `string \| null` | No | ISO8601 formatted time the column was created. |
+| `updated_at` | `string \| null` | No | ISO8601 formatted time the column was updated. |
+
+
+
+---
+
+## delete
+
+`columns.delete`
+
+Delete a Column (DELETE /1/columns/&#123;datasetSlug&#125;/&#123;columnId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeycomb.api.columns.delete({ datasetSlug: 'backend', columnId: 'URxN3ciC5TR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug. |
+| `columnId` | `string` | Yes | Unique identifier (ID) of a column. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Honeycomb accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`columns.get`
+
+Get a Column (GET /1/columns/&#123;datasetSlug&#125;/&#123;columnId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.columns.get({ datasetSlug: 'backend', columnId: 'URxN3ciC5TR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug. |
+| `columnId` | `string` | Yes | Unique identifier (ID) of a column. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_name` | `any \| null` | No | — |
+| `type` | `string \| null` | No | Type of data that the Column will contain. Histogram is in beta and only works in your Metrics dataset. |
+| `description` | `string \| null` | No | Column description. |
+| `hidden` | `boolean \| null` | No | If `true`, the column is excluded from autocomplete and raw data field lists. |
+| `id` | `string \| null` | No | Unique identifier (ID), returned in response bodies. |
+| `last_written` | `string \| null` | No | ISO8601 formatted time the column was last written to (received event data). |
+| `created_at` | `string \| null` | No | ISO8601 formatted time the column was created. |
+| `updated_at` | `string \| null` | No | ISO8601 formatted time the column was updated. |
+
+
+
+---
+
+## list
+
+`columns.list`
+
+List all Columns (GET /1/columns/&#123;datasetSlug&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.columns.list({ datasetSlug: 'backend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `key_name` | `string` | No | the column key name |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key_name?: any | null,
+  type?: string | null,
+  description?: string | null,
+  hidden?: boolean | null,
+  id?: string | null,
+  last_written?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | {
+  key_name?: any | null,
+  type?: string | null,
+  description?: string | null,
+  hidden?: boolean | null,
+  id?: string | null,
+  last_written?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`columns.replace`
+
+Update a Column (PUT /1/columns/&#123;datasetSlug&#125;/&#123;columnId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.columns.replace({ datasetSlug: 'backend', columnId: 'URxN3ciC5TR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug. |
+| `columnId` | `string` | Yes | Unique identifier (ID) of a column. |
+| `type` | `string \| float \| integer \| boolean \| histogram` | No | Type of data that the Column will contain. Histogram is in beta and only works in your Metrics dataset. |
+| `description` | `string` | No | Column description. |
+| `hidden` | `boolean` | No | If `true`, the column is excluded from autocomplete and raw data field lists. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_name` | `any \| null` | No | — |
+| `type` | `string \| null` | No | Type of data that the Column will contain. Histogram is in beta and only works in your Metrics dataset. |
+| `description` | `string \| null` | No | Column description. |
+| `hidden` | `boolean \| null` | No | If `true`, the column is excluded from autocomplete and raw data field lists. |
+| `id` | `string \| null` | No | Unique identifier (ID), returned in response bodies. |
+| `last_written` | `string \| null` | No | ISO8601 formatted time the column was last written to (received event data). |
+| `created_at` | `string \| null` | No | ISO8601 formatted time the column was created. |
+| `updated_at` | `string \| null` | No | ISO8601 formatted time the column was updated. |
+
+
+
+---
+

@@ -1,0 +1,305 @@
+---
+title: "Fireworks AI API: Billing"
+sidebarTitle: "Billing"
+description: "Fireworks AI API reference for Billing: 3 `fireworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSummary
+
+`billing.getSummary`
+
+Get billing summary information for an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.billing.getSummary({ startTime: '2026-01-01T00:00:00Z', endTime: '2026-02-01T00:00:00Z', account_id: 'fireworks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | Start time for the billing period. Note: Costs are aggregated daily. Only the date portion (YYYY-MM-DD) is used; the time portion is ignored. For example, 2025-10-05T07:18:29Z and 2025-10-05T23:59:59Z are treated the same as 2025-10-05T00:00:00Z. |
+| `endTime` | `string` | Yes | End time for the billing period (exclusive). Note: Costs are aggregated daily. Only the date portion (YYYY-MM-DD) is used; the time portion is ignored. Costs for the end date are NOT included. For example, to get costs for Oct 5 and Oct 6, use: start_time: 2025-10-05T00:00:00Z end_time: 2025-10-07T00:00:00Z (Oct 7 is excluded) |
+| `granularity` | `GRANULARITY_UNSPECIFIED \| DAILY` | No | Requested breakdown granularity. Defaults to UNSPECIFIED (no breakdown). |
+| `account_id` | `string` | Yes | The Account Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineItems` | `object[] \| null` | No | — |
+| `usageBuckets` | `object[] \| null` | No | Per-bucket breakdown, populated only when the request sets a non-UNSPECIFIED granularity. One bucket per period at that granularity. |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  category?: string | null,
+  groupingKey?: string | null,
+  groupingValue?: string | null,
+  secondaryGroupingKey?: string | null,
+  secondaryGroupingValue?: string | null,
+  quantity?: number | null,
+  unitAmount?: {
+    currencyCode?: string | null,
+    units?: string | null,
+    nanos?: number | null
+  } | null,
+  totalCost?: {
+    currencyCode?: string | null,
+    units?: string | null,
+    nanos?: number | null
+  } | null,
+  series?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usageBuckets full type">
+
+```text
+{
+  startTime?: string | null,
+  endTime?: string | null,
+  lineItems?: {
+    category?: string | null,
+    groupingKey?: string | null,
+    groupingValue?: string | null,
+    secondaryGroupingKey?: string | null,
+    secondaryGroupingValue?: string | null,
+    quantity?: number | null,
+    unitAmount?: {
+      currencyCode?: string | null,
+      units?: string | null,
+      nanos?: number | null
+    } | null,
+    totalCost?: {
+      currencyCode?: string | null,
+      units?: string | null,
+      nanos?: number | null
+    } | null,
+    series?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`billing.getUsage`
+
+Get Account Usage through the Fireworks API.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.billing.getUsage({ startTime: '2026-01-01T00:00:00Z', endTime: '2026-02-01T00:00:00Z', account_id: 'fireworks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | Costs returned are inclusive of `start_time`. start_time must be before end_time. |
+| `endTime` | `string` | Yes | Costs returned are exclusive of `end_time`. end_time must not be more than 31 days after start_time. |
+| `usageType` | `USAGE_TYPE_UNSPECIFIED \| SERVERLESS \| DEDICATED_DEPLOYMENT \| TRAINING` | No | Usage type to query usage for If not specified, returns all usage types (serverless, dedicated deployments, and training). - USAGE_TYPE_UNSPECIFIED: Default value. When specified (or when usage_type field is not set), returns usage data for all deployment types: serverless requests, dedicated deployments, and training jobs. - SERVERLESS: Returns only serverless usage data. Filters the response to include only usage from serverless API requests. - DEDICATED_DEPLOYMENT: Returns only dedicated deployment usage data. Filters the response to include only usage from dedicated deployments. - TRAINING: Returns only training job usage data (SFT/DPO token usage and RFT / service-mode trainer GPU-seconds usage). Inference deployments serving rollouts for RFT / online RL are reported under DEDICATED_DEPLOYMENT (not TRAINING) to avoid double counting GPU time. |
+| `timezone` | `string` | No | IANA timezone identifier for daily aggregation (e.g., "America/Los_Angeles", "Europe/London"). When specified, the returned data will be aggregated into daily buckets based on this timezone. If not specified or empty, defaults to "UTC". See: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones |
+| `groupBy` | `string[]` | No | Dimensions to group usage by (multiple values allowed; each is a separate GROUP BY column). Serverless: "model_name", "api_key_id", "api_key_name", "user_id", "session_id", "annotations.team", "annotations.project", "annotations.environment". Dedicated: "deployment_name", "accelerator_type", and the same annotation keys. Training: "job_id", "training_session_id", "job_type", "usage_type", "accelerator_type", "base_model", and the same annotation keys. When usage_type is unspecified, dimensions that apply only to one stream are ignored on the others (e.g. "deployment_name" is ignored for serverless and training; "model_name" / "api_key_id" / "api_key_name" / "user_id" / "session_id" are ignored for dedicated and training; "job_id" / "training_session_id" / "job_type" are ignored for serverless and dedicated). "session_id" is the opaque client session from billing properties (serverless-only, high cardinality): prefer filtering by a single session; grouping by it can fan out to one row per session. Example: ["annotations.team", "model_name"] or ["user_id", "model_name"] or ["api_key_id", "api_key_name"]. If empty: serverless aggregates by model name; dedicated defaults to deployment and accelerator type; training aggregates by job_id, training_session_id, job_type, usage_type, accelerator_type and base_model. |
+| `filter` | `string` | No | This is a request variable of the map type. The query format is "map_name[key]=value", e.g. If the map name is Age, the key type is string, and the value type is integer, the query parameter is expressed as Age["bob"]=18 |
+| `account_id` | `string` | Yes | The Account Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverlessCosts` | `object[] \| null` | No | — |
+| `dedicatedCosts` | `object[] \| null` | No | — |
+| `trainingCosts` | `object[] \| null` | No | List of training costs (SFT / DPO token usage and RFT / service-mode accelerator-second usage). Empty when training usage was not requested or when the account has training usage hidden. |
+
+<AccordionGroup>
+<Accordion title="serverlessCosts full type">
+
+```text
+{
+  modelName?: string | null,
+  promptTokens?: string | null,
+  completionTokens?: string | null,
+  cachedPromptTokens?: string | null,
+  uncachedPromptTokens?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  audioInputSeconds?: number | null,
+  usageType?: string | null,
+  apiKeyId?: string | null,
+  group?: Record<string, string> | null,
+  costNanoUsd?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dedicatedCosts full type">
+
+```text
+{
+  deploymentId?: string | null,
+  acceleratorType?: string | null,
+  acceleratorSeconds?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  baseModel?: string | null,
+  usageType?: string | null,
+  placement?: string | null,
+  group?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trainingCosts full type">
+
+```text
+{
+  jobId?: string | null,
+  trainingSessionId?: string | null,
+  jobType?: string | null,
+  usageType?: string | null,
+  tokens?: string | null,
+  acceleratorType?: string | null,
+  acceleratorSeconds?: string | null,
+  baseModel?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  group?: Record<string, string> | null,
+  annotations?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryCosts
+
+`billing.queryCosts`
+
+Query grouped usage cost subtotals for an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.billing.queryCosts({
+	account_id: 'fireworks',
+	startTime: '2026-01-01T00:00:00Z',
+	endTime: '2026-02-01T00:00:00Z',
+	scope: 'SCOPE_UNSPECIFIED',
+	groupBy: ['DIMENSION_UNSPECIFIED'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `startTime` | `string` | Yes | Inclusive lower bound for usage event timestamps. |
+| `endTime` | `string` | Yes | Exclusive upper bound for usage event timestamps. |
+| `scope` | `SCOPE_UNSPECIFIED \| ACCOUNT \| SELF` | Yes | — |
+| `groupBy` | `(DIMENSION_UNSPECIFIED \| HOUR \| MODEL \| USER \| API_KEY \| DAY \| MODEL_TIER \| SERVICE_TIER \| JOB_ID \| JOB_TYPE \| OFFERING \| TRAINING_SESSION)[]` | Yes | Dimensions to group by. At most three dimensions may be combined, of which at most two may be non-time. A three-dimension breakdown is served only for an unfiltered ACCOUNT query over at most 32 days. HOUR and DAY are mutually exclusive. SESSION is intentionally filter-only to prevent high-cardinality enumeration. SERVERLESS_INFERENCE queries group by HOUR, DAY, MODEL, MODEL_TIER, USER, API_KEY and SERVICE_TIER. TRAINING queries group by DAY, JOB_ID, JOB_TYPE, OFFERING and TRAINING_SESSION, at most two of them besides OFFERING, over up to 100 days. TRAINING results are not paginated and hold at most 10,100 rows. |
+| `filter` | `object` | No | Exact property filters for a usage cost query. Populated fields are ANDed. |
+| `pageSize` | `number` | No | For paginated queries, the maximum number of grouped values to return. A page can contain more rows when each value spans multiple time buckets. Zero uses the server default; values above the maximum are clamped. |
+| `pageToken` | `string` | No | Opaque token from a previous response. Set this to retrieve the next page while keeping all other request fields unchanged. |
+| `product` | `PRODUCT_UNSPECIFIED \| SERVERLESS_INFERENCE \| TRAINING` | No | - PRODUCT_UNSPECIFIED: Same as SERVERLESS_INFERENCE. - SERVERLESS_INFERENCE: Serverless text-generation tokens. - TRAINING: Usage billed by training prices: managed jobs, dedicated training and serverless training sessions. GPU time of RFT rollout deployments is billed as dedicated deployment usage, with no job ID, and is not included. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  model?: string,
+  user?: string,
+  apiKeyId?: string,
+  sessionId?: string,
+  modelTier?: string,
+  serviceTier?: string,
+  jobId?: string,
+  trainingSessionId?: string,
+  offering?: TRAINING_OFFERING_UNSPECIFIED | DEDICATED_TRAINING | SERVERLESS_TRAINING | MANAGED_TRAINING
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | Cost rows for the requested dimensions. A successful response contains at most 10,100 rows and is limited to 4 MiB. |
+| `nextPageToken` | `string \| null` | No | Opaque token for the next page. Empty when no additional page is available. |
+| `subtotal` | `object \| null` | No | Represents an amount of money with its currency type. |
+| `evaluationTime` | `string \| null` | No | Time when this result was evaluated. |
+| `attributionCompleteness` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  dimensions?: {
+    startTime?: string | null,
+    model?: string | null,
+    user?: string | null,
+    apiKeyId?: string | null,
+    unattributedDimensions?: string[] | null,
+    unknownModel?: boolean | null,
+    modelTier?: string | null,
+    apiKeyDisplayName?: string | null,
+    serviceTier?: string | null,
+    jobId?: string | null,
+    trainingSessionId?: string | null,
+    jobType?: string | null,
+    offering?: string | null
+  } | null,
+  subtotal?: {
+    currencyCode?: string | null,
+    units?: string | null,
+    nanos?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  currencyCode?: string | null,
+  units?: string | null,
+  nanos?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

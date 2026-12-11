@@ -1,0 +1,1563 @@
+---
+title: "HaloPSA API: Suppliers"
+sidebarTitle: "Suppliers"
+description: "HaloPSA API reference for Suppliers: 4 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`suppliers.createOrUpdate`
+
+Create a new Supplier or update an existing one To create a Supplier, send a POST request without an id in the request body. To update an existing Supplier, include its id. The request body is always an array, even for a single Supplier. Note: When creating a Supplier, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. Returns the created or updated Supplier as a single object, in the same format as GET /api/Supplier/&#123;id&#125;, with these differences: - A create response does not include toplevel_name or contract_count. - An update response does not include customfields. Their values are kept; use GET /api/Supplier/&#123;id&#125; to see them. Pass the array as `records`. It stores the supplier's credentials (portal and service desk passwords, API client secret, Jira and ServiceNow keys and webhook secrets) and can give it API access (allow_api_access).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.halopsa.api.suppliers.createOrUpdate({
+	records: [{ name: 'Dell Technologies' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number,
+  name?: string | null,
+  toplevel_id?: number | null,
+  toplevel_name?: string | null,
+  contact_name?: string | null,
+  email_address?: string | null,
+  support_email_address?: string | null,
+  ordering_email_address?: string | null,
+  phone_number?: string | null,
+  inactive?: boolean | null,
+  emailtemplate_id?: number | null,
+  default_contract_id?: number | null,
+  default_contract_sla_id?: number | null,
+  thirdpartynhdapiurl?: string | null,
+  customfields?: {
+  }[] | null,
+  custombuttons?: {
+  }[] | null,
+  contract_count?: number | null,
+  datecreated?: string | null,
+  notes?: string | null,
+  switchslatosupplier?: boolean | null,
+  emailoverduefixby?: boolean | null,
+  emailoverdueresponse?: boolean | null,
+  webserviceurl?: string | null,
+  emailtemplate_name?: string | null,
+  accounts_id?: string | null,
+  portal_url?: string | null,
+  portal_ref?: string | null,
+  portal_username?: string | null,
+  portal_password?: string | null,
+  contact_title?: string | null,
+  fax?: string | null,
+  email_start_tag?: string | null,
+  email_end_tag?: string | null,
+  usesnhd?: boolean | null,
+  nhdurl?: string | null,
+  nhdemailaddress?: string | null,
+  nhdpassword?: string | null,
+  parentid?: number | null,
+  emaildomain?: string | null,
+  users?: {
+  }[] | null,
+  allow_api_access?: boolean | null,
+  api_access_clientid?: string | null,
+  api_access_clientsecret?: string | null,
+  thirdpartynhdauthurl?: string | null,
+  thirdpartynhdtenant?: string | null,
+  thirdpartynhdapiclientid?: string | null,
+  new_thirdpartynhdapiclientsecret?: string | null,
+  _isimport?: boolean | null,
+  kashflowid?: number | null,
+  details_id?: number | null,
+  kashflow_tenant_id?: number | null,
+  kashflow_tenant_name?: string | null,
+  xero_tenant_id?: string | null,
+  xero_tenant_name?: string | null,
+  xero_id?: string | null,
+  is_xero_archived?: boolean | null,
+  qbo_company_name?: string | null,
+  _warning?: string | null,
+  issupplierdetails?: boolean | null,
+  jira_url?: string | null,
+  jira_username?: string | null,
+  new_jirakey?: string | null,
+  test_jira?: boolean | null,
+  jira_servicedesk_id?: string | null,
+  jira_servicedesk_name?: string | null,
+  jira_servicedesk?: {
+  },
+  jira_requesttype_mappings?: {
+  }[] | null,
+  jira_user_id?: string | null,
+  jira_user_name?: string | null,
+  jira_user?: {
+  },
+  jira_priority_mappings?: {
+  }[] | null,
+  jira_status_mappings?: {
+  }[] | null,
+  jira_status_after_update?: number | null,
+  create_jira_webhook?: boolean | null,
+  jira_webhook_created?: boolean | null,
+  synced_to_intacct?: boolean | null,
+  intacct_location_id?: string | null,
+  intacct_location_id_list?: {
+  }[] | null,
+  intacct_location_type?: string | null,
+  intacct_save_location?: string | null,
+  default_currency_code_name?: string | null,
+  ignore_from_accounting_sync?: boolean | null,
+  intacct_default_save_loc?: string | null,
+  access_control?: {
+  }[] | null,
+  access_control_level?: number | null,
+  new_icon?: string | null,
+  servicenow_url?: string | null,
+  servicenow_locale?: string | null,
+  servicenow_username?: string | null,
+  new_servicenowkey?: string | null,
+  servicenow_priority_mappings?: {
+  }[] | null,
+  servicenow_status_mappings?: {
+  }[] | null,
+  servicenow_impact_mappings?: {
+  }[] | null,
+  servicenow_urgency_mappings?: {
+  }[] | null,
+  servicenow_category_mappings?: {
+  }[] | null,
+  servicenow_assignment_group?: string | null,
+  servicenow_assignment_group_name?: string | null,
+  servicenow_assignmentgroup?: {
+  },
+  servicenow_defaultuser_id?: string | null,
+  servicenow_defaultuser_name?: string | null,
+  servicenow_defaultuser?: {
+  },
+  test_servicenow?: boolean | null,
+  myob_tenant?: number | null,
+  myob_tenant_name?: string | null,
+  external_links?: {
+  }[] | null,
+  new_external_link?: {
+  },
+  purchase_tax_code?: number | null,
+  purchase_tax_code_name?: string | null,
+  sync_servicenow_attachments?: number | null,
+  last_modified?: string | null,
+  servicenow_team_mappings?: {
+  }[] | null,
+  servicenow_ticket_sync?: string | null,
+  servicenow_ticket_sync_list?: {
+  }[] | null,
+  servicenow_fieldmappings?: {
+  }[] | null,
+  servicenow_service_mappings?: {
+  }[] | null,
+  jira_webhook_user?: number | null,
+  jira_webhook_username?: string | null,
+  supplier_invoice_due_date_extra_days?: number | null,
+  is_supplier?: boolean | null,
+  is_manufacturer?: boolean | null,
+  servicenow_authtype?: number | null,
+  test_thirdpartynhd?: boolean | null,
+  thirdpartynhd_validated?: boolean | null,
+  thirdpartynhdcustomfieldmappings?: {
+  }[] | null,
+  thirdpartynhd_status_mappings?: {
+  }[] | null,
+  thirdpartynhd_category_mappings?: {
+  }[] | null,
+  thirdpartynhd_outcome_mappings?: {
+  }[] | null,
+  thirdpartynhd_status?: number | null,
+  thirdpartynhd_status_name?: string | null,
+  thirdpartynhd_category?: number | null,
+  thirdpartynhd_category_name?: string | null,
+  thirdpartynhd_outcome?: number | null,
+  thirdpartynhd_outcome_name?: string | null,
+  thirdpartynhd_attachments?: number | null,
+  runbook_name?: string | null,
+  apiversion?: string | null,
+  jira_allow_webhooks?: boolean | null,
+  jira_webhook_authentication?: number | null,
+  new_jira_webhook_secret?: string | null,
+  servicenow_sync_child?: boolean | null,
+  dbc_template?: string | null,
+  dbc_company_id?: string | null,
+  dbc_dimensions?: {
+  }[] | null,
+  dynamics_dimensions_enabled?: boolean | null,
+  dynamics_bc_synced?: boolean | null,
+  servicenow_enable_webhook?: boolean | null,
+  new_servicenow_webhooksecret?: string | null,
+  faqlists?: {
+  }[] | null,
+  servicenow_tickettype_mappings?: {
+  }[] | null,
+  extratabs?: {
+  }[] | null,
+  use?: string | null,
+  logo?: string | null,
+  qbo_company_id?: string | null,
+  jira_validated?: boolean | null,
+  default_currency_code?: number | null,
+  supplier_currency_symbol?: string | null,
+  supplier_currency_rate?: number | null,
+  supplier_mailbox_override?: number | null,
+  supplier_mailbox_address?: string | null,
+  servicenow_validated?: boolean | null,
+  messagegroup_id?: number | null,
+  website?: string | null,
+  mobile?: string | null,
+  runbook_id?: string | null,
+  override_costs?: {
+  }[] | null,
+  phone_number_2?: string | null,
+  phone_number_3?: string | null,
+  address_list?: string | null,
+  address?: string | null,
+  companyaddress?: {
+  },
+  _importtypeid?: number | null,
+  _importthirdpartyid?: string | null,
+  _importtype?: string | null,
+  import_details_id?: number | null,
+  _isupdateimport?: boolean | null,
+  _match_thirdparty_id?: string | null,
+  _match_integration_id?: number | null,
+  _match_integration_name?: string | null,
+  _match_additional_id?: string | null,
+  _match_integration_button_caption?: string | null,
+  _match_integration_button_url?: string | null,
+  _match_integration_button_icon?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `toplevel_id` | `number \| null \| null` | No | — |
+| `toplevel_name` | `string \| null \| null` | No | — |
+| `contact_name` | `string \| null \| null` | No | — |
+| `email_address` | `string \| null \| null` | No | — |
+| `support_email_address` | `string \| null \| null` | No | — |
+| `ordering_email_address` | `string \| null \| null` | No | — |
+| `phone_number` | `string \| null \| null` | No | — |
+| `inactive` | `boolean \| null \| null` | No | — |
+| `emailtemplate_id` | `number \| null \| null` | No | — |
+| `default_contract_id` | `number \| null \| null` | No | — |
+| `default_contract_sla_id` | `number \| null \| null` | No | — |
+| `thirdpartynhdapiurl` | `string \| null \| null` | No | — |
+| `customfields` | `object[] \| null` | No | — |
+| `custombuttons` | `object[] \| null` | No | — |
+| `contract_count` | `number \| null \| null` | No | — |
+| `datecreated` | `string \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `switchslatosupplier` | `boolean \| null \| null` | No | — |
+| `emailoverduefixby` | `boolean \| null \| null` | No | — |
+| `emailoverdueresponse` | `boolean \| null \| null` | No | — |
+| `webserviceurl` | `string \| null \| null` | No | — |
+| `emailtemplate_name` | `string \| null \| null` | No | — |
+| `accounts_id` | `string \| null \| null` | No | — |
+| `portal_url` | `string \| null \| null` | No | — |
+| `portal_ref` | `string \| null \| null` | No | — |
+| `portal_username` | `string \| null \| null` | No | — |
+| `contact_title` | `string \| null \| null` | No | — |
+| `fax` | `string \| null \| null` | No | — |
+| `email_start_tag` | `string \| null \| null` | No | — |
+| `email_end_tag` | `string \| null \| null` | No | — |
+| `usesnhd` | `boolean \| null \| null` | No | — |
+| `nhdurl` | `string \| null \| null` | No | — |
+| `nhdemailaddress` | `string \| null \| null` | No | — |
+| `parentid` | `number \| null \| null` | No | — |
+| `emaildomain` | `string \| null \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+| `allow_api_access` | `boolean \| null \| null` | No | — |
+| `api_access_clientid` | `string \| null \| null` | No | — |
+| `thirdpartynhdauthurl` | `string \| null \| null` | No | — |
+| `thirdpartynhdtenant` | `string \| null \| null` | No | — |
+| `thirdpartynhdapiclientid` | `string \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `kashflowid` | `number \| null \| null` | No | — |
+| `details_id` | `number \| null \| null` | No | — |
+| `kashflow_tenant_id` | `number \| null \| null` | No | — |
+| `kashflow_tenant_name` | `string \| null \| null` | No | — |
+| `xero_tenant_id` | `string \| null \| null` | No | — |
+| `xero_tenant_name` | `string \| null \| null` | No | — |
+| `xero_id` | `string \| null \| null` | No | — |
+| `is_xero_archived` | `boolean \| null \| null` | No | — |
+| `qbo_company_name` | `string \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `issupplierdetails` | `boolean \| null \| null` | No | — |
+| `jira_url` | `string \| null \| null` | No | — |
+| `jira_username` | `string \| null \| null` | No | — |
+| `test_jira` | `boolean \| null \| null` | No | — |
+| `jira_servicedesk_id` | `string \| null \| null` | No | — |
+| `jira_servicedesk_name` | `string \| null \| null` | No | — |
+| `jira_servicedesk` | `object \| null` | No | A nested KeyPair2 record. |
+| `jira_requesttype_mappings` | `object[] \| null` | No | — |
+| `jira_user_id` | `string \| null \| null` | No | — |
+| `jira_user_name` | `string \| null \| null` | No | — |
+| `jira_user` | `object \| null` | No | A nested KeyPair2 record. |
+| `jira_priority_mappings` | `object[] \| null` | No | — |
+| `jira_status_mappings` | `object[] \| null` | No | — |
+| `jira_status_after_update` | `number \| null \| null` | No | — |
+| `create_jira_webhook` | `boolean \| null \| null` | No | — |
+| `jira_webhook_created` | `boolean \| null \| null` | No | — |
+| `synced_to_intacct` | `boolean \| null \| null` | No | — |
+| `intacct_location_id` | `string \| null \| null` | No | — |
+| `intacct_location_id_list` | `object[] \| null` | No | — |
+| `intacct_location_type` | `string \| null \| null` | No | — |
+| `intacct_save_location` | `string \| null \| null` | No | — |
+| `default_currency_code_name` | `string \| null \| null` | No | — |
+| `ignore_from_accounting_sync` | `boolean \| null \| null` | No | — |
+| `intacct_default_save_loc` | `string \| null \| null` | No | — |
+| `access_control` | `object[] \| null` | No | — |
+| `access_control_level` | `number \| null \| null` | No | — |
+| `new_icon` | `string \| null \| null` | No | — |
+| `servicenow_url` | `string \| null \| null` | No | — |
+| `servicenow_locale` | `string \| null \| null` | No | — |
+| `servicenow_username` | `string \| null \| null` | No | — |
+| `servicenow_priority_mappings` | `object[] \| null` | No | — |
+| `servicenow_status_mappings` | `object[] \| null` | No | — |
+| `servicenow_impact_mappings` | `object[] \| null` | No | — |
+| `servicenow_urgency_mappings` | `object[] \| null` | No | — |
+| `servicenow_category_mappings` | `object[] \| null` | No | — |
+| `servicenow_assignment_group` | `string \| null \| null` | No | — |
+| `servicenow_assignment_group_name` | `string \| null \| null` | No | — |
+| `servicenow_assignmentgroup` | `object \| null` | No | A nested KeyPair2 record. |
+| `servicenow_defaultuser_id` | `string \| null \| null` | No | — |
+| `servicenow_defaultuser_name` | `string \| null \| null` | No | — |
+| `servicenow_defaultuser` | `object \| null` | No | A nested KeyPair2 record. |
+| `test_servicenow` | `boolean \| null \| null` | No | — |
+| `myob_tenant` | `number \| null \| null` | No | — |
+| `myob_tenant_name` | `string \| null \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `purchase_tax_code` | `number \| null \| null` | No | — |
+| `purchase_tax_code_name` | `string \| null \| null` | No | — |
+| `sync_servicenow_attachments` | `number \| null \| null` | No | — |
+| `last_modified` | `string \| null \| null` | No | — |
+| `servicenow_team_mappings` | `object[] \| null` | No | — |
+| `servicenow_ticket_sync` | `string \| null \| null` | No | — |
+| `servicenow_ticket_sync_list` | `object[] \| null` | No | — |
+| `servicenow_fieldmappings` | `object[] \| null` | No | — |
+| `servicenow_service_mappings` | `object[] \| null` | No | — |
+| `jira_webhook_user` | `number \| null \| null` | No | — |
+| `jira_webhook_username` | `string \| null \| null` | No | — |
+| `supplier_invoice_due_date_extra_days` | `number \| null \| null` | No | — |
+| `is_supplier` | `boolean \| null \| null` | No | — |
+| `is_manufacturer` | `boolean \| null \| null` | No | — |
+| `servicenow_authtype` | `number \| null \| null` | No | — |
+| `test_thirdpartynhd` | `boolean \| null \| null` | No | — |
+| `thirdpartynhd_validated` | `boolean \| null \| null` | No | — |
+| `thirdpartynhdcustomfieldmappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_status_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_category_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_outcome_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_status` | `number \| null \| null` | No | — |
+| `thirdpartynhd_status_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_category` | `number \| null \| null` | No | — |
+| `thirdpartynhd_category_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_outcome` | `number \| null \| null` | No | — |
+| `thirdpartynhd_outcome_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_attachments` | `number \| null \| null` | No | — |
+| `runbook_name` | `string \| null \| null` | No | — |
+| `apiversion` | `string \| null \| null` | No | — |
+| `jira_allow_webhooks` | `boolean \| null \| null` | No | — |
+| `jira_webhook_authentication` | `number \| null \| null` | No | — |
+| `servicenow_sync_child` | `boolean \| null \| null` | No | — |
+| `dbc_template` | `string \| null \| null` | No | — |
+| `dbc_company_id` | `string \| null \| null` | No | — |
+| `dbc_dimensions` | `object[] \| null` | No | — |
+| `dynamics_dimensions_enabled` | `boolean \| null \| null` | No | — |
+| `dynamics_bc_synced` | `boolean \| null \| null` | No | — |
+| `servicenow_enable_webhook` | `boolean \| null \| null` | No | — |
+| `faqlists` | `object[] \| null` | No | — |
+| `servicenow_tickettype_mappings` | `object[] \| null` | No | — |
+| `extratabs` | `object[] \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `logo` | `string \| null \| null` | No | — |
+| `qbo_company_id` | `string \| null \| null` | No | — |
+| `jira_validated` | `boolean \| null \| null` | No | — |
+| `default_currency_code` | `number \| null \| null` | No | — |
+| `supplier_currency_symbol` | `string \| null \| null` | No | — |
+| `supplier_currency_rate` | `number \| null \| null` | No | — |
+| `supplier_mailbox_override` | `number \| null \| null` | No | — |
+| `supplier_mailbox_address` | `string \| null \| null` | No | — |
+| `servicenow_validated` | `boolean \| null \| null` | No | — |
+| `messagegroup_id` | `number \| null \| null` | No | — |
+| `website` | `string \| null \| null` | No | — |
+| `mobile` | `string \| null \| null` | No | — |
+| `runbook_id` | `string \| null \| null` | No | — |
+| `override_costs` | `object[] \| null` | No | — |
+| `phone_number_2` | `string \| null \| null` | No | — |
+| `phone_number_3` | `string \| null \| null` | No | — |
+| `address_list` | `string \| null \| null` | No | — |
+| `address` | `string \| null \| null` | No | — |
+| `companyaddress` | `object \| null` | No | A nested AddressStore record. |
+| `_importtypeid` | `number \| null \| null` | No | — |
+| `_importthirdpartyid` | `string \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `_isupdateimport` | `boolean \| null \| null` | No | — |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_button_caption` | `string \| null \| null` | No | — |
+| `_match_integration_button_url` | `string \| null \| null` | No | — |
+| `_match_integration_button_icon` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="custombuttons full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jira_servicedesk full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="jira_requesttype_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jira_user full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="jira_priority_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jira_status_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="intacct_location_id_list full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="access_control full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_priority_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_status_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_impact_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_urgency_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_category_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_assignmentgroup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="servicenow_defaultuser full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="servicenow_team_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_ticket_sync_list full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_fieldmappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_service_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhdcustomfieldmappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_status_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_category_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_outcome_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="dbc_dimensions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="faqlists full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_tickettype_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="extratabs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="override_costs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="companyaddress full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`suppliers.delete`
+
+Delete a specific Supplier in Halo. Use this endpoint to delete one specific Supplier from Halo by appending that Supplier’s ID to the request URL. Note: If there are entities linked to that Supplier, such as Tickets, deletion will be prohibited and a 400 will be returned. Deleting a Supplier permanently deletes its Users and agreements. This cannot be undone. If successful, returns 200 OK and the deleted Supplier, in the same format as GET /api/Supplier/&#123;id&#125;. No field confirms the deletion; a subsequent GET for the Supplier returns 404 Not Found. Note: Deletion fails with 400 Bad Request if the Supplier has linked records, such as Tickets, or does not exist (not 404).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.halopsa.api.suppliers.delete({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Supplier being deleted |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  toplevel_id?: number | null | null,
+  toplevel_name?: string | null | null,
+  contact_name?: string | null | null,
+  email_address?: string | null | null,
+  support_email_address?: string | null | null,
+  ordering_email_address?: string | null | null,
+  phone_number?: string | null | null,
+  inactive?: boolean | null | null,
+  emailtemplate_id?: number | null | null,
+  default_contract_id?: number | null | null,
+  default_contract_sla_id?: number | null | null,
+  thirdpartynhdapiurl?: string | null | null,
+  customfields?: {
+  }[] | null | null,
+  custombuttons?: {
+  }[] | null | null,
+  contract_count?: number | null | null,
+  datecreated?: string | null | null,
+  notes?: string | null | null,
+  switchslatosupplier?: boolean | null | null,
+  emailoverduefixby?: boolean | null | null,
+  emailoverdueresponse?: boolean | null | null,
+  webserviceurl?: string | null | null,
+  emailtemplate_name?: string | null | null,
+  accounts_id?: string | null | null,
+  portal_url?: string | null | null,
+  portal_ref?: string | null | null,
+  portal_username?: string | null | null,
+  contact_title?: string | null | null,
+  fax?: string | null | null,
+  email_start_tag?: string | null | null,
+  email_end_tag?: string | null | null,
+  usesnhd?: boolean | null | null,
+  nhdurl?: string | null | null,
+  nhdemailaddress?: string | null | null,
+  parentid?: number | null | null,
+  emaildomain?: string | null | null,
+  users?: {
+  }[] | null | null,
+  allow_api_access?: boolean | null | null,
+  api_access_clientid?: string | null | null,
+  thirdpartynhdauthurl?: string | null | null,
+  thirdpartynhdtenant?: string | null | null,
+  thirdpartynhdapiclientid?: string | null | null,
+  _isimport?: boolean | null | null,
+  kashflowid?: number | null | null,
+  details_id?: number | null | null,
+  kashflow_tenant_id?: number | null | null,
+  kashflow_tenant_name?: string | null | null,
+  xero_tenant_id?: string | null | null,
+  xero_tenant_name?: string | null | null,
+  xero_id?: string | null | null,
+  is_xero_archived?: boolean | null | null,
+  qbo_company_name?: string | null | null,
+  _warning?: string | null | null,
+  issupplierdetails?: boolean | null | null,
+  jira_url?: string | null | null,
+  jira_username?: string | null | null,
+  test_jira?: boolean | null | null,
+  jira_servicedesk_id?: string | null | null,
+  jira_servicedesk_name?: string | null | null,
+  jira_servicedesk?: {
+  } | null,
+  jira_requesttype_mappings?: {
+  }[] | null | null,
+  jira_user_id?: string | null | null,
+  jira_user_name?: string | null | null,
+  jira_user?: {
+  } | null,
+  jira_priority_mappings?: {
+  }[] | null | null,
+  jira_status_mappings?: {
+  }[] | null | null,
+  jira_status_after_update?: number | null | null,
+  create_jira_webhook?: boolean | null | null,
+  jira_webhook_created?: boolean | null | null,
+  synced_to_intacct?: boolean | null | null,
+  intacct_location_id?: string | null | null,
+  intacct_location_id_list?: {
+  }[] | null | null,
+  intacct_location_type?: string | null | null,
+  intacct_save_location?: string | null | null,
+  default_currency_code_name?: string | null | null,
+  ignore_from_accounting_sync?: boolean | null | null,
+  intacct_default_save_loc?: string | null | null,
+  access_control?: {
+  }[] | null | null,
+  access_control_level?: number | null | null,
+  new_icon?: string | null | null,
+  servicenow_url?: string | null | null,
+  servicenow_locale?: string | null | null,
+  servicenow_username?: string | null | null,
+  servicenow_priority_mappings?: {
+  }[] | null | null,
+  servicenow_status_mappings?: {
+  }[] | null | null,
+  servicenow_impact_mappings?: {
+  }[] | null | null,
+  servicenow_urgency_mappings?: {
+  }[] | null | null,
+  servicenow_category_mappings?: {
+  }[] | null | null,
+  servicenow_assignment_group?: string | null | null,
+  servicenow_assignment_group_name?: string | null | null,
+  servicenow_assignmentgroup?: {
+  } | null,
+  servicenow_defaultuser_id?: string | null | null,
+  servicenow_defaultuser_name?: string | null | null,
+  servicenow_defaultuser?: {
+  } | null,
+  test_servicenow?: boolean | null | null,
+  myob_tenant?: number | null | null,
+  myob_tenant_name?: string | null | null,
+  external_links?: {
+  }[] | null | null,
+  new_external_link?: {
+  } | null,
+  purchase_tax_code?: number | null | null,
+  purchase_tax_code_name?: string | null | null,
+  sync_servicenow_attachments?: number | null | null,
+  last_modified?: string | null | null,
+  servicenow_team_mappings?: {
+  }[] | null | null,
+  servicenow_ticket_sync?: string | null | null,
+  servicenow_ticket_sync_list?: {
+  }[] | null | null,
+  servicenow_fieldmappings?: {
+  }[] | null | null,
+  servicenow_service_mappings?: {
+  }[] | null | null,
+  jira_webhook_user?: number | null | null,
+  jira_webhook_username?: string | null | null,
+  supplier_invoice_due_date_extra_days?: number | null | null,
+  is_supplier?: boolean | null | null,
+  is_manufacturer?: boolean | null | null,
+  servicenow_authtype?: number | null | null,
+  test_thirdpartynhd?: boolean | null | null,
+  thirdpartynhd_validated?: boolean | null | null,
+  thirdpartynhdcustomfieldmappings?: {
+  }[] | null | null,
+  thirdpartynhd_status_mappings?: {
+  }[] | null | null,
+  thirdpartynhd_category_mappings?: {
+  }[] | null | null,
+  thirdpartynhd_outcome_mappings?: {
+  }[] | null | null,
+  thirdpartynhd_status?: number | null | null,
+  thirdpartynhd_status_name?: string | null | null,
+  thirdpartynhd_category?: number | null | null,
+  thirdpartynhd_category_name?: string | null | null,
+  thirdpartynhd_outcome?: number | null | null,
+  thirdpartynhd_outcome_name?: string | null | null,
+  thirdpartynhd_attachments?: number | null | null,
+  runbook_name?: string | null | null,
+  apiversion?: string | null | null,
+  jira_allow_webhooks?: boolean | null | null,
+  jira_webhook_authentication?: number | null | null,
+  servicenow_sync_child?: boolean | null | null,
+  dbc_template?: string | null | null,
+  dbc_company_id?: string | null | null,
+  dbc_dimensions?: {
+  }[] | null | null,
+  dynamics_dimensions_enabled?: boolean | null | null,
+  dynamics_bc_synced?: boolean | null | null,
+  servicenow_enable_webhook?: boolean | null | null,
+  faqlists?: {
+  }[] | null | null,
+  servicenow_tickettype_mappings?: {
+  }[] | null | null,
+  extratabs?: {
+  }[] | null | null,
+  use?: string | null | null,
+  logo?: string | null | null,
+  qbo_company_id?: string | null | null,
+  jira_validated?: boolean | null | null,
+  default_currency_code?: number | null | null,
+  supplier_currency_symbol?: string | null | null,
+  supplier_currency_rate?: number | null | null,
+  supplier_mailbox_override?: number | null | null,
+  supplier_mailbox_address?: string | null | null,
+  servicenow_validated?: boolean | null | null,
+  messagegroup_id?: number | null | null,
+  website?: string | null | null,
+  mobile?: string | null | null,
+  runbook_id?: string | null | null,
+  override_costs?: {
+  }[] | null | null,
+  phone_number_2?: string | null | null,
+  phone_number_3?: string | null | null,
+  address_list?: string | null | null,
+  address?: string | null | null,
+  companyaddress?: {
+  } | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`suppliers.get`
+
+Retrieve a specific Supplier in Halo. Use this endpoint to retrieve all information on one specific Supplier in Halo by appending that Supplier’s ID to the request URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.suppliers.get({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Supplier being retrieved |
+| `includedetails` | `boolean` | No | Includes the Supplier's Users and names for linked records, such as the default currency |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `toplevel_id` | `number \| null \| null` | No | — |
+| `toplevel_name` | `string \| null \| null` | No | — |
+| `contact_name` | `string \| null \| null` | No | — |
+| `email_address` | `string \| null \| null` | No | — |
+| `support_email_address` | `string \| null \| null` | No | — |
+| `ordering_email_address` | `string \| null \| null` | No | — |
+| `phone_number` | `string \| null \| null` | No | — |
+| `inactive` | `boolean \| null \| null` | No | — |
+| `emailtemplate_id` | `number \| null \| null` | No | — |
+| `default_contract_id` | `number \| null \| null` | No | — |
+| `default_contract_sla_id` | `number \| null \| null` | No | — |
+| `thirdpartynhdapiurl` | `string \| null \| null` | No | — |
+| `customfields` | `object[] \| null` | No | — |
+| `custombuttons` | `object[] \| null` | No | — |
+| `contract_count` | `number \| null \| null` | No | — |
+| `datecreated` | `string \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `switchslatosupplier` | `boolean \| null \| null` | No | — |
+| `emailoverduefixby` | `boolean \| null \| null` | No | — |
+| `emailoverdueresponse` | `boolean \| null \| null` | No | — |
+| `webserviceurl` | `string \| null \| null` | No | — |
+| `emailtemplate_name` | `string \| null \| null` | No | — |
+| `accounts_id` | `string \| null \| null` | No | — |
+| `portal_url` | `string \| null \| null` | No | — |
+| `portal_ref` | `string \| null \| null` | No | — |
+| `portal_username` | `string \| null \| null` | No | — |
+| `contact_title` | `string \| null \| null` | No | — |
+| `fax` | `string \| null \| null` | No | — |
+| `email_start_tag` | `string \| null \| null` | No | — |
+| `email_end_tag` | `string \| null \| null` | No | — |
+| `usesnhd` | `boolean \| null \| null` | No | — |
+| `nhdurl` | `string \| null \| null` | No | — |
+| `nhdemailaddress` | `string \| null \| null` | No | — |
+| `parentid` | `number \| null \| null` | No | — |
+| `emaildomain` | `string \| null \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+| `allow_api_access` | `boolean \| null \| null` | No | — |
+| `api_access_clientid` | `string \| null \| null` | No | — |
+| `thirdpartynhdauthurl` | `string \| null \| null` | No | — |
+| `thirdpartynhdtenant` | `string \| null \| null` | No | — |
+| `thirdpartynhdapiclientid` | `string \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `kashflowid` | `number \| null \| null` | No | — |
+| `details_id` | `number \| null \| null` | No | — |
+| `kashflow_tenant_id` | `number \| null \| null` | No | — |
+| `kashflow_tenant_name` | `string \| null \| null` | No | — |
+| `xero_tenant_id` | `string \| null \| null` | No | — |
+| `xero_tenant_name` | `string \| null \| null` | No | — |
+| `xero_id` | `string \| null \| null` | No | — |
+| `is_xero_archived` | `boolean \| null \| null` | No | — |
+| `qbo_company_name` | `string \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `issupplierdetails` | `boolean \| null \| null` | No | — |
+| `jira_url` | `string \| null \| null` | No | — |
+| `jira_username` | `string \| null \| null` | No | — |
+| `test_jira` | `boolean \| null \| null` | No | — |
+| `jira_servicedesk_id` | `string \| null \| null` | No | — |
+| `jira_servicedesk_name` | `string \| null \| null` | No | — |
+| `jira_servicedesk` | `object \| null` | No | A nested KeyPair2 record. |
+| `jira_requesttype_mappings` | `object[] \| null` | No | — |
+| `jira_user_id` | `string \| null \| null` | No | — |
+| `jira_user_name` | `string \| null \| null` | No | — |
+| `jira_user` | `object \| null` | No | A nested KeyPair2 record. |
+| `jira_priority_mappings` | `object[] \| null` | No | — |
+| `jira_status_mappings` | `object[] \| null` | No | — |
+| `jira_status_after_update` | `number \| null \| null` | No | — |
+| `create_jira_webhook` | `boolean \| null \| null` | No | — |
+| `jira_webhook_created` | `boolean \| null \| null` | No | — |
+| `synced_to_intacct` | `boolean \| null \| null` | No | — |
+| `intacct_location_id` | `string \| null \| null` | No | — |
+| `intacct_location_id_list` | `object[] \| null` | No | — |
+| `intacct_location_type` | `string \| null \| null` | No | — |
+| `intacct_save_location` | `string \| null \| null` | No | — |
+| `default_currency_code_name` | `string \| null \| null` | No | — |
+| `ignore_from_accounting_sync` | `boolean \| null \| null` | No | — |
+| `intacct_default_save_loc` | `string \| null \| null` | No | — |
+| `access_control` | `object[] \| null` | No | — |
+| `access_control_level` | `number \| null \| null` | No | — |
+| `new_icon` | `string \| null \| null` | No | — |
+| `servicenow_url` | `string \| null \| null` | No | — |
+| `servicenow_locale` | `string \| null \| null` | No | — |
+| `servicenow_username` | `string \| null \| null` | No | — |
+| `servicenow_priority_mappings` | `object[] \| null` | No | — |
+| `servicenow_status_mappings` | `object[] \| null` | No | — |
+| `servicenow_impact_mappings` | `object[] \| null` | No | — |
+| `servicenow_urgency_mappings` | `object[] \| null` | No | — |
+| `servicenow_category_mappings` | `object[] \| null` | No | — |
+| `servicenow_assignment_group` | `string \| null \| null` | No | — |
+| `servicenow_assignment_group_name` | `string \| null \| null` | No | — |
+| `servicenow_assignmentgroup` | `object \| null` | No | A nested KeyPair2 record. |
+| `servicenow_defaultuser_id` | `string \| null \| null` | No | — |
+| `servicenow_defaultuser_name` | `string \| null \| null` | No | — |
+| `servicenow_defaultuser` | `object \| null` | No | A nested KeyPair2 record. |
+| `test_servicenow` | `boolean \| null \| null` | No | — |
+| `myob_tenant` | `number \| null \| null` | No | — |
+| `myob_tenant_name` | `string \| null \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `purchase_tax_code` | `number \| null \| null` | No | — |
+| `purchase_tax_code_name` | `string \| null \| null` | No | — |
+| `sync_servicenow_attachments` | `number \| null \| null` | No | — |
+| `last_modified` | `string \| null \| null` | No | — |
+| `servicenow_team_mappings` | `object[] \| null` | No | — |
+| `servicenow_ticket_sync` | `string \| null \| null` | No | — |
+| `servicenow_ticket_sync_list` | `object[] \| null` | No | — |
+| `servicenow_fieldmappings` | `object[] \| null` | No | — |
+| `servicenow_service_mappings` | `object[] \| null` | No | — |
+| `jira_webhook_user` | `number \| null \| null` | No | — |
+| `jira_webhook_username` | `string \| null \| null` | No | — |
+| `supplier_invoice_due_date_extra_days` | `number \| null \| null` | No | — |
+| `is_supplier` | `boolean \| null \| null` | No | — |
+| `is_manufacturer` | `boolean \| null \| null` | No | — |
+| `servicenow_authtype` | `number \| null \| null` | No | — |
+| `test_thirdpartynhd` | `boolean \| null \| null` | No | — |
+| `thirdpartynhd_validated` | `boolean \| null \| null` | No | — |
+| `thirdpartynhdcustomfieldmappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_status_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_category_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_outcome_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_status` | `number \| null \| null` | No | — |
+| `thirdpartynhd_status_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_category` | `number \| null \| null` | No | — |
+| `thirdpartynhd_category_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_outcome` | `number \| null \| null` | No | — |
+| `thirdpartynhd_outcome_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_attachments` | `number \| null \| null` | No | — |
+| `runbook_name` | `string \| null \| null` | No | — |
+| `apiversion` | `string \| null \| null` | No | — |
+| `jira_allow_webhooks` | `boolean \| null \| null` | No | — |
+| `jira_webhook_authentication` | `number \| null \| null` | No | — |
+| `servicenow_sync_child` | `boolean \| null \| null` | No | — |
+| `dbc_template` | `string \| null \| null` | No | — |
+| `dbc_company_id` | `string \| null \| null` | No | — |
+| `dbc_dimensions` | `object[] \| null` | No | — |
+| `dynamics_dimensions_enabled` | `boolean \| null \| null` | No | — |
+| `dynamics_bc_synced` | `boolean \| null \| null` | No | — |
+| `servicenow_enable_webhook` | `boolean \| null \| null` | No | — |
+| `faqlists` | `object[] \| null` | No | — |
+| `servicenow_tickettype_mappings` | `object[] \| null` | No | — |
+| `extratabs` | `object[] \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `logo` | `string \| null \| null` | No | — |
+| `qbo_company_id` | `string \| null \| null` | No | — |
+| `jira_validated` | `boolean \| null \| null` | No | — |
+| `default_currency_code` | `number \| null \| null` | No | — |
+| `supplier_currency_symbol` | `string \| null \| null` | No | — |
+| `supplier_currency_rate` | `number \| null \| null` | No | — |
+| `supplier_mailbox_override` | `number \| null \| null` | No | — |
+| `supplier_mailbox_address` | `string \| null \| null` | No | — |
+| `servicenow_validated` | `boolean \| null \| null` | No | — |
+| `messagegroup_id` | `number \| null \| null` | No | — |
+| `website` | `string \| null \| null` | No | — |
+| `mobile` | `string \| null \| null` | No | — |
+| `runbook_id` | `string \| null \| null` | No | — |
+| `override_costs` | `object[] \| null` | No | — |
+| `phone_number_2` | `string \| null \| null` | No | — |
+| `phone_number_3` | `string \| null \| null` | No | — |
+| `address_list` | `string \| null \| null` | No | — |
+| `address` | `string \| null \| null` | No | — |
+| `companyaddress` | `object \| null` | No | A nested AddressStore record. |
+| `_importtypeid` | `number \| null \| null` | No | — |
+| `_importthirdpartyid` | `string \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `_isupdateimport` | `boolean \| null \| null` | No | — |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_button_caption` | `string \| null \| null` | No | — |
+| `_match_integration_button_url` | `string \| null \| null` | No | — |
+| `_match_integration_button_icon` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="custombuttons full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jira_servicedesk full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="jira_requesttype_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jira_user full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="jira_priority_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jira_status_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="intacct_location_id_list full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="access_control full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_priority_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_status_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_impact_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_urgency_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_category_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_assignmentgroup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="servicenow_defaultuser full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="servicenow_team_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_ticket_sync_list full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_fieldmappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_service_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhdcustomfieldmappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_status_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_category_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_outcome_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="dbc_dimensions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="faqlists full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_tickettype_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="extratabs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="override_costs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="companyaddress full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`suppliers.list`
+
+Retrieve a list of Suppliers in Halo. Use this endpoint to retrieve a list of Suppliers in Halo. Note: By default, the response returns the first 50 active Suppliers, sorted by name, with record_count showing the number returned. To retrieve more, use count, or paginate with pageinate, page_size and page_no together. Paginated results are sorted by ID, and record_count shows the total.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.suppliers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeinactive` | `string` | No | — |
+| `count` | `number` | No | Sets the maximum number of records to return; Not compatible with pagination |
+| `idonly` | `boolean` | No | — |
+| `includeactive` | `boolean` | No | — |
+| `includeinactive` | `boolean` | No | Includes inactive Suppliers in the response; Inactive Suppliers are excluded by default |
+| `kashflowtenantid` | `number` | No | — |
+| `order` | `string` | No | Name of the field to sort by; Ascending by default |
+| `order2` | `string` | No | — |
+| `order3` | `string` | No | — |
+| `order4` | `string` | No | — |
+| `order5` | `string` | No | — |
+| `orderdesc` | `boolean` | No | Set to true to return records in descending order |
+| `orderdesc2` | `boolean` | No | — |
+| `orderdesc3` | `boolean` | No | — |
+| `orderdesc4` | `boolean` | No | — |
+| `orderdesc5` | `boolean` | No | — |
+| `page_no` | `number` | No | Set the page number to return; Must be supplied with `pageinate` and `page_size` |
+| `page_size` | `number` | No | Set the number of records to return per page; Must be supplied with `pageinate` and `page_no` |
+| `pageinate` | `boolean` | No | Set to true to return the response in pages; Must be supplied with `page_size` and `page_no` |
+| `search` | `string` | No | Returns Suppliers matching the search text |
+| `toplevel_id` | `number` | No | — |
+| `xerotenantid` | `string` | No | — |
+| `advanced_search` | `string` | No | See the Advanced Search guide |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_no` | `number \| null \| null` | No | — |
+| `page_size` | `number \| null \| null` | No | — |
+| `record_count` | `number \| null` | No | — |
+| `suppliers` | `object[] \| null` | No | — |
+| `columns_id` | `number \| null \| null` | No | — |
+| `columns_tilehtml` | `string \| null \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suppliers full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  toplevel_id?: number | null | null,
+  toplevel_name?: string | null | null,
+  contact_name?: string | null | null,
+  email_address?: string | null | null,
+  support_email_address?: string | null | null,
+  ordering_email_address?: string | null | null,
+  phone_number?: string | null | null,
+  inactive?: boolean | null | null,
+  emailtemplate_id?: number | null | null,
+  default_contract_id?: number | null | null,
+  default_contract_sla_id?: number | null | null,
+  thirdpartynhdapiurl?: string | null | null,
+  customfields?: {
+  }[] | null | null,
+  custombuttons?: {
+  }[] | null | null,
+  contract_count?: number | null | null,
+  use?: string | null | null,
+  logo?: string | null | null,
+  qbo_company_id?: string | null | null,
+  jira_validated?: boolean | null | null,
+  default_currency_code?: number | null | null,
+  supplier_currency_symbol?: string | null | null,
+  supplier_currency_rate?: number | null | null,
+  supplier_mailbox_override?: number | null | null,
+  supplier_mailbox_address?: string | null | null,
+  servicenow_validated?: boolean | null | null,
+  messagegroup_id?: number | null | null,
+  website?: string | null | null,
+  mobile?: string | null | null,
+  runbook_id?: string | null | null,
+  override_costs?: {
+  }[] | null | null,
+  phone_number_2?: string | null | null,
+  phone_number_3?: string | null | null,
+  address_list?: string | null | null,
+  address?: string | null | null,
+  companyaddress?: {
+  } | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  new_external_link?: {
+  } | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  id?: number | null,
+  columns_id?: number | null | null,
+  column_seq?: number | null | null,
+  column_name?: string | null | null,
+  width?: number | null | null,
+  order_seq?: number | null | null,
+  order_desc?: boolean | null | null,
+  column_title_override?: string | null | null,
+  groupbystatus?: number | null | null,
+  column_default_width?: number | null | null,
+  aggregation_type?: string | null | null,
+  columns_guid?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

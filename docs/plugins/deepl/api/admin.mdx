@@ -1,0 +1,207 @@
+---
+title: "DeepL API: Admin"
+sidebarTitle: "Admin"
+description: "DeepL API reference for Admin: 3 `deepl.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DeepL API reference](/plugins/deepl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAnalytics
+
+`admin.getAnalytics`
+
+Get usage statistics as an admin.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepl.api.admin.getAnalytics({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date for the usage report (ISO 8601 date format). |
+| `end_date` | `string` | Yes | End date for the usage report (ISO 8601 date format). |
+| `group_by` | `key \| key_and_day` | No | Optional parameter to group usage statistics. Possible values: * `key` - Group by API key * `key_and_day` - Group by API key and usage date |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage_report` | `object \| null` | No | Contains the detailed usage statistics for the specified date range. |
+
+<AccordionGroup>
+<Accordion title="usage_report full type">
+
+```text
+{
+  total_usage?: {
+    total_characters?: number | null,
+    text_translation_characters?: number | null,
+    document_translation_characters?: number | null,
+    text_improvement_characters?: number | null,
+    speech_to_text_minutes?: number | null
+  } | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  group_by?: string | null,
+  key_usages?: {
+    api_key?: string | null,
+    api_key_label?: string | null,
+    usage?: {
+      total_characters?: number | null,
+      text_translation_characters?: number | null,
+      document_translation_characters?: number | null,
+      text_improvement_characters?: number | null,
+      speech_to_text_minutes?: number | null
+    } | null
+  }[] | null,
+  key_and_day_usages?: {
+    api_key?: string | null,
+    api_key_label?: string | null,
+    usage_date?: string | null,
+    usage?: {
+      total_characters?: number | null,
+      text_translation_characters?: number | null,
+      document_translation_characters?: number | null,
+      text_improvement_characters?: number | null,
+      speech_to_text_minutes?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLanguagePairAnalytics
+
+`admin.getLanguagePairAnalytics`
+
+Get language pair usage statistics as an admin.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepl.api.admin.getLanguagePairAnalytics({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date for the usage report (ISO 8601 date format). Must not be after the current UTC day, and must fall within the supported lookback window. See [Get language pair usage analytics](/api-reference/admin-api/get-language-pair-usage-analytics#date-range). |
+| `end_date` | `string` | Yes | End date for the usage report (ISO 8601 date format). |
+| `group_by` | `string` | No | Optional comma-separated list of dimensions to group usage by. Currently `key` is the only supported value: * `key` - Group by API key If omitted, usage is not split by API key. |
+| `aggregate_by` | `period \| day` | No | Optional parameter to control aggregation of usage statistics. Possible values: * `period` - Aggregate usage over the entire date range (default) * `day` - Group usage by individual UTC day |
+| `page` | `number` | No | Page number of the results to return. `next_page` in the response holds the page number of the following page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language_pair_usage_report` | `object \| null` | No | Contains the detailed language pair usage statistics for the specified date range. |
+
+<AccordionGroup>
+<Accordion title="language_pair_usage_report full type">
+
+```text
+{
+  group_by?: string[] | null,
+  aggregate_by?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  next_page?: number | null | null,
+  language_pair_usages?: {
+    source_language?: string | null,
+    target_language?: string | null,
+    api_key?: string | null,
+    api_key_label?: string | null,
+    usage_date?: string | null,
+    usage?: {
+      total_characters?: number | null,
+      text_translation_characters?: number | null,
+      document_translation_characters?: number | null,
+      text_improvement_characters?: number | null,
+      speech_to_text_minutes?: number | null,
+      speech_to_speech_minutes?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomTagAnalytics
+
+`admin.listCustomTagAnalytics`
+
+Get custom tag usage statistics as an admin.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepl.api.admin.listCustomTagAnalytics({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date for the usage report (ISO 8601 date format). |
+| `end_date` | `string` | Yes | End date for the usage report (ISO 8601 date format). |
+| `aggregate_by` | `period \| day` | No | Optional parameter to control aggregation of usage statistics. Possible values: * `period` - Aggregate usage over the entire date range (default) * `day` - Group usage by individual day |
+| `page` | `number` | No | Page number for pagination. Use the integer value returned in `next_page` from a previous response to retrieve the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_tag_usage_report` | `object \| null` | No | Contains the detailed custom tag usage statistics for the specified date range. |
+
+<AccordionGroup>
+<Accordion title="custom_tag_usage_report full type">
+
+```text
+{
+  aggregate_by?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  next_page?: number | null | null,
+  usage?: {
+    custom_tag?: string | null,
+    usage_date?: string | null,
+    breakdown?: {
+      total_characters?: number | null,
+      text_translation_characters?: number | null,
+      text_improvement_characters?: number | null,
+      speech_to_text_minutes?: number | null,
+      speech_to_speech_minutes?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

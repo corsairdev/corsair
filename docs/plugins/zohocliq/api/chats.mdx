@@ -1,0 +1,698 @@
+---
+title: "Zoho Cliq API: Chats"
+sidebarTitle: "Chats"
+description: "Zoho Cliq API reference for Chats: 14 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembersTo
+
+`chats.addMembersTo`
+
+Add members to a chat.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.chats.addMembersTo({
+	chat_id: '2890538000000012345',
+	user_ids: ['53719000002124012'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The unique identifier of the chat. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `user_ids` | `string[]` | Yes | List of user IDs to add to the chat. Must include at least 1 user and can include up to 100 users.&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  chat_id?: string | null,
+  added_user_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkUpdate
+
+`chats.bulkUpdate`
+
+Mark Multiple Chats as Read or Clear Unread Count.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.chats.bulkUpdate({ operation: 'read_status_update' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation` | `read_status_update \| clear_unread` | Yes | The bulk operation to perform on the specified chats.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;read_status_update&lt;/code&gt;: Marks the specified chats as read up to the given &lt;code&gt;last_message_id&lt;/code&gt;. Requires &lt;code&gt;read_status&lt;/code&gt; and &lt;code&gt;chats&lt;/code&gt; fields.&lt;/li&gt; &lt;li&gt;&lt;code&gt;clear_unread&lt;/code&gt;: Clears the unread message count or status to zero for the specified chats. Requires &lt;code&gt;chat_ids&lt;/code&gt; field.&lt;/li&gt; &lt;/ul&gt; |
+| `read_status` | `read` | No | The read status to apply to the specified chats.&lt;br&gt; Applicable for the &lt;code&gt;read_status_update&lt;/code&gt; operation only. Required for that operation; requests without it are rejected.&lt;br&gt; &lt;b&gt;Allowed value&lt;/b&gt;:&lt;br&gt; &lt;code&gt;read&lt;/code&gt; - Marks the specified chats as read. |
+| `chats` | `object[]` | No | List of chats to mark as read. Applicable for the &lt;code&gt;read_status_update&lt;/code&gt; operation only. Required for that operation; requests without it are rejected.&lt;br&gt; Maximum of &lt;b&gt;100&lt;/b&gt; chats per request.&lt;br&gt; |
+| `chat_ids` | `string[]` | No | List of chat IDs for which to clear the unread count. Applicable for the &lt;code&gt;clear_unread&lt;/code&gt; operation only. Required for that operation; requests without it are rejected.&lt;br&gt; Chats that do not have any unread entries will be skipped without error.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: 100 chat IDs.&lt;br&gt; |
+
+<AccordionGroup>
+<Accordion title="chats full type">
+
+```text
+{
+  chat_id: string,
+  last_message_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`chats.create`
+
+Create chat in Zoho Cliq.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.chats.create({ chat_type: 'direct_message' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_type` | `direct_message \| group_chat` | Yes | Type of chat to create. &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;direct_message&lt;/code&gt;: A one-to-one chat with another user.&lt;/li&gt; &lt;li&gt;&lt;code&gt;group_chat&lt;/code&gt;: A chat with multiple users, requires a title.&lt;/li&gt; &lt;/ul&gt; |
+| `user_id` | `string` | No | Applicable for the &lt;code&gt;direct_message&lt;/code&gt; chat type.&lt;br&gt; &lt;b&gt;Required&lt;/b&gt; for the &lt;code&gt;direct_message&lt;/code&gt; chat type; requests without it are rejected.&lt;br&gt; User ID of the other participant for direct messages. |
+| `user_ids` | `string[]` | No | Applicable for the &lt;code&gt;group_chat&lt;/code&gt; chat type.&lt;br&gt; &lt;b&gt;Required&lt;/b&gt; for the &lt;code&gt;group_chat&lt;/code&gt; chat type; requests without it are rejected.&lt;br&gt; List of user IDs to include in the group chat. Must include at least 1 user and can include up to 50 users.&lt;br&gt; |
+| `title` | `string` | No | Applicable for the &lt;code&gt;group_chat&lt;/code&gt; chat type.&lt;br&gt; Title of the group chat. Required when creating a group chat; requests without it are rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Represents a chat object with comprehensive details including metadata, participants, and message information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  chat_id?: string | null,
+  chat_type?: string | null,
+  participant_count?: number | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  pinned?: boolean | null,
+  removed?: boolean | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  last_message_info?: {
+  } | null,
+  unread_time?: string | null,
+  unread_message_count?: number | null,
+  previous_titles?: string | null,
+  thread_message_id?: string | null,
+  parent_chat_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fork
+
+`chats.fork`
+
+Fork a chat in Zoho Cliq.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.chats.fork({ chat_id: '2890538000000012345', message_id: '53719000002124012', title: 'Quarterly review' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The unique identifier of the source chat. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `message_id` | `string` | Yes | The ID of the message from which to fork the chat. The new chat will include messages starting from this message. |
+| `user_ids` | `string[]` | No | User IDs to include in the forked chat.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;25&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters |
+| `include_participants` | `boolean` | No | Whether to include all participants from the original chat in the forked chat. If set to true, the &lt;code&gt;user_ids&lt;/code&gt; field will be ignored and all participants will be included. |
+| `title` | `string` | Yes | Title of the forked chat. Required when creating a forked chat.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;255&lt;/code&gt; characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Represents a chat object with comprehensive details including metadata, participants, and message information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  chat_id?: string | null,
+  chat_type?: string | null,
+  participant_count?: number | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  pinned?: boolean | null,
+  removed?: boolean | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  last_message_info?: {
+  } | null,
+  unread_time?: string | null,
+  unread_message_count?: number | null,
+  previous_titles?: string | null,
+  thread_message_id?: string | null,
+  parent_chat_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`chats.get`
+
+Retrieve chat details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.chats.get({ chat_id: '2890538000000012345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The unique identifier of the chat. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `fields` | `string` | No | Comma-separated list of response fields to include.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;20&lt;/code&gt;&lt;br&gt; By default, a standard set of fields is returned. Use this parameter to include additional fields or to optimize performance by excluding unnecessary data.&lt;br&gt; &lt;b&gt;Example&lt;/b&gt;: &lt;code&gt;https://cliq.zoho.com/api/v3/chats/&#123;CHAT_ID&#125;?fields=title,chat_type,participant_count,permissions&lt;/code&gt; |
+| `include` | `string` | No | Comma-separated list of additional data to include in the response.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;20&lt;/code&gt;&lt;br&gt; &lt;b&gt;Allowed value&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;last_message_info&lt;/code&gt;: Includes details of the last message in the chat, such as message ID, sender, timestamp, content preview, and message type.&lt;/li&gt; &lt;/ul&gt; By default, last message information is not returned. Specify &lt;code&gt;include=last_message_info&lt;/code&gt; to include it in the response.&lt;br&gt; &lt;b&gt;Example&lt;/b&gt;: &lt;code&gt;https://cliq.zoho.com/api/v3/chats/&#123;CHAT_ID&#125;?include=last_message_info&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Represents a chat object with comprehensive details including metadata, participants, and message information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  chat_id?: string | null,
+  chat_type?: string | null,
+  participant_count?: number | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  pinned?: boolean | null,
+  removed?: boolean | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  last_message_info?: {
+  } | null,
+  unread_time?: string | null,
+  unread_message_count?: number | null,
+  previous_titles?: string | null,
+  thread_message_id?: string | null,
+  parent_chat_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leave
+
+`chats.leave`
+
+Leave a chat in Zoho Cliq.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.chats.leave({ chat_id: '2890538000000012345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The unique identifier of the chat that you wish to leave. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`chats.list`
+
+Retrieve all direct chats.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.chats.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Search for chats with names that partially match the provided value.&lt;br&gt; For example, searching with "pro" may return chats named "Project Alpha" and "Product Launch". |
+| `recipient` | `string` | No | Filter chats containing recipient.&lt;br&gt; Provide the recipient &lt;code&gt;USER_ID&lt;/code&gt; to return chats that include that user as a participant.&lt;br&gt; To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#USER_ID" target="_blank"&gt;USER_ID&lt;/a&gt; in the Glossary page.&lt;br&gt; For example, searching with &lt;code&gt;70027934&lt;/code&gt; returns chats that include that user ID. |
+| `muted` | `boolean` | No | Set this parameter to true to retrieve the list of chats which are muted by the user. |
+| `limit` | `number` | No | The number of chats that has to be retrieved.&lt;br&gt; &lt;b&gt;Minimum&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; |
+| `modified_before` | `number` | No | Gets the list of chats where the last message is sent before the mentioned time. &lt;br&gt; The time should be in &lt;b&gt;epoch milliseconds&lt;/b&gt; format.&lt;br&gt;For example, &lt;code&gt;1711929600000&lt;/code&gt;. |
+| `modified_after` | `number` | No | Gets the list of chats where the last message is sent after the mentioned time. &lt;br&gt; The time should be in &lt;b&gt;epoch milliseconds&lt;/b&gt; format.&lt;br&gt;For example, &lt;code&gt;1711929600000&lt;/code&gt;. |
+| `drafts` | `boolean` | No | Set this parameter to true to retrieve the list of chats which have unsent messages (drafts). |
+| `pinned` | `boolean` | No | Set this parameter to true to retrieve the list of chats which are pinned by the user. |
+| `closed` | `boolean` | No | Set this parameter to true to retrieve the list of chats which are closed by the user. |
+| `joined` | `boolean` | No | Set this parameter to true to retrieve the list of chats which are joined by the user. |
+| `chat_ids` | `string` | No | Comma-separated list of chat IDs to filter the chats.&lt;br&gt; To learn how to retrieve these IDs, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;2000&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; |
+| `parent_chid` | `string` | No | Filter chats that are threads of a specific parent chat. Provide the parent chat's &lt;code&gt;CHAT_ID&lt;/code&gt; to return all threads under that chat.&lt;br&gt; To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page.&lt;br&gt; |
+| `type` | `string` | No | Filter chats by type. Comma-separated list in one string, for example &lt;code&gt;channel,bot&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt;&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;guests&lt;/code&gt; - Chats that include guest users.&lt;/li&gt; &lt;li&gt;&lt;code&gt;chat&lt;/code&gt; - Group chats.&lt;/li&gt; &lt;li&gt;&lt;code&gt;crossproduct_custom_chat&lt;/code&gt; - Custom chats created by other Zoho products.&lt;/li&gt; &lt;li&gt;&lt;code&gt;entity_chat&lt;/code&gt; - Chats associated with an entity, such as a record or a task.&lt;/li&gt; &lt;li&gt;&lt;code&gt;threads&lt;/code&gt; - Chats that are threads of a parent chat.&lt;/li&gt; &lt;li&gt;&lt;code&gt;channel&lt;/code&gt; - Channel conversations.&lt;/li&gt; &lt;li&gt;&lt;code&gt;bot&lt;/code&gt; - Conversations with bots.&lt;/li&gt; &lt;li&gt;&lt;code&gt;dm&lt;/code&gt; - Direct messages between users.&lt;/li&gt; &lt;li&gt;&lt;code&gt;muted&lt;/code&gt; - Chats that are muted by the user.&lt;/li&gt; &lt;/ul&gt; |
+| `read_status` | `unread` | No | Filters the chats by their read status.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;unread&lt;/code&gt;: Returns only the chats that have unread messages.&lt;/li&gt; &lt;/ul&gt; |
+| `last_sync_time` | `number` | No | Time when the chats were last synced.&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: &lt;code&gt;int64&lt;/code&gt;&lt;br&gt; &lt;b&gt;Unit&lt;/b&gt;: Epoch milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chats` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chats full type">
+
+```text
+{
+  name?: string | null,
+  chat_id?: string | null,
+  chat_type?: string | null,
+  participant_count?: number | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  pinned?: boolean | null,
+  removed?: boolean | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  last_message_info?: {
+  } | null,
+  unread_time?: string | null,
+  unread_message_count?: number | null,
+  previous_titles?: string | null,
+  thread_message_id?: string | null,
+  parent_chat_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBySearch
+
+`chats.listBySearch`
+
+Search chats in Zoho Cliq.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.chats.listBySearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Search for chats that include this keyword in their names. The search should be case-insensitive and allow for partial matches.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 200 characters |
+| `limit` | `number` | No | The maximum number of chats to return.&lt;br&gt; &lt;b&gt;Maximum limit&lt;/b&gt;: 500. Default is 500 if not specified. |
+| `modified_before` | `string` | No | Search and return only chats last modified before this time.&lt;br&gt; Accepts either epoch time in milliseconds (for example, &lt;code&gt;1711929600000&lt;/code&gt;) or &lt;a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank"&gt;ISO 8601&lt;/a&gt; format (for example, &lt;code&gt;2024-04-01T00:00:00Z&lt;/code&gt;).&lt;br&gt; Use the same time format consistently across both &lt;code&gt;modified_before&lt;/code&gt; and &lt;code&gt;modified_after&lt;/code&gt; in a request for predictable filtering. &lt;b&gt;Note:&lt;/b&gt; When both modified_before and modified_after are provided, modified_after must be earlier than modified_before. |
+| `modified_after` | `string` | No | Search and return only chats last modified after this time.&lt;br&gt; Accepts either epoch time in milliseconds (for example, &lt;code&gt;1711929600000&lt;/code&gt;) or &lt;a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank"&gt;ISO 8601&lt;/a&gt; format (for example, &lt;code&gt;2024-04-01T00:00:00Z&lt;/code&gt;).&lt;br&gt; Use the same time format consistently across both &lt;code&gt;modified_before&lt;/code&gt; and &lt;code&gt;modified_after&lt;/code&gt; in a request for predictable filtering. &lt;b&gt;Note:&lt;/b&gt; When both modified_before and modified_after are provided, modified_after must be earlier than modified_before. |
+| `recipient` | `string` | No | Filter by recipient user ID. Returns chats where this user is a participant. For direct messages, this will be the other participant; for group chats, this can be any member.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;200&lt;/code&gt; characters |
+| `chat_type` | `string` | No | Filter by chat type. Comma-separated list in one string, for example &lt;code&gt;channel,direct_message&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt;&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;channel&lt;/code&gt;: Returns channels.&lt;/li&gt; &lt;li&gt;&lt;code&gt;direct_message&lt;/code&gt;: Returns one-to-one chats.&lt;/li&gt; &lt;li&gt;&lt;code&gt;thread&lt;/code&gt;: Returns thread chats.&lt;/li&gt; &lt;li&gt;&lt;code&gt;guest&lt;/code&gt;: Returns chats with guest users.&lt;/li&gt; &lt;li&gt;&lt;code&gt;bot&lt;/code&gt;: Returns bot chats.&lt;/li&gt; &lt;/ul&gt; |
+| `parent_chat_id` | `string` | No | Restrict results to threads belonging to this parent chat. Only applicable when filtering for thread-type chats. |
+| `sort_by` | `relevance \| recent` | No | Sort results by relevance or recent activity.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;relevance&lt;/code&gt;: Sorts the results by their relevance to the search text.&lt;/li&gt; &lt;li&gt;&lt;code&gt;recent&lt;/code&gt;: Sort by recent activity, with the most recently active chats appearing first. This is the default sorting method.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chats` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chats full type">
+
+```text
+{
+  name?: string | null,
+  chat_id?: string | null,
+  chat_type?: string | null,
+  participant_count?: number | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  pinned?: boolean | null,
+  removed?: boolean | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  last_message_info?: {
+  } | null,
+  unread_time?: string | null,
+  unread_message_count?: number | null,
+  previous_titles?: string | null,
+  thread_message_id?: string | null,
+  parent_chat_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`chats.listMembers`
+
+Retrieve members of a chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.chats.listMembers({ chat_id: '2890538000000012345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The unique identifier of the chat. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `fields` | `string` | No | Use this parameter to get details of members participating in the chat. Comma-separated list in one string, for example &lt;code&gt;name,email_id&lt;/code&gt;.&lt;br&gt; Up to 6 values, comma-separated.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;b&gt;user_id&lt;/b&gt; - Unique identifier for the user in Cliq.&lt;/li&gt; &lt;li&gt;&lt;b&gt;email_id&lt;/b&gt; - Email address of the user.&lt;/li&gt; &lt;li&gt;&lt;b&gt;name&lt;/b&gt; - Display name of the user.&lt;/li&gt; &lt;/ul&gt; |
+| `next_token` | `string` | No | Token to fetch the next set of members. Pass the value returned by the previous response unchanged. [Developer input: one-sentence description.]&lt;br&gt; Allowed characters: letters, digits and &lt;code&gt;+ _ - / % =&lt;/code&gt; only.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;10000&lt;/code&gt; characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | List of members in the chat with detailed user information. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  user_id?: string | null,
+  email_id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mute
+
+`chats.mute`
+
+Mute a chat in Zoho Cliq.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.chats.mute({ chat_id: '2890538000000012345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The unique identifier of the chat that needs to be muted. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `interval` | `number` | No | Mute time length in minutes.&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: &lt;code&gt;int64&lt;/code&gt;&lt;br&gt; &lt;b&gt;Unit&lt;/b&gt;: Minutes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## removeMembersFrom
+
+`chats.removeMembersFrom`
+
+Remove members from a chat.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.chats.removeMembersFrom({ chat_id: '2890538000000012345', user_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The unique identifier of the chat. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `user_ids` | `string` | Yes | Comma-separated list of user IDs to remove.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;3000&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  chat_id?: string | null,
+  removed_user_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTypingActivity
+
+`chats.sendTypingActivity`
+
+Send Typing Indicator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocliq.api.chats.sendTypingActivity({ chat_id: '2890538000000012345', action: 'typing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The unique identifier of the chat. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `action` | `typing \| text_entered \| text_cleared` | Yes | The typing activity to send to the chat.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;typing&lt;/code&gt;: Indicates that the user is currently typing a message.&lt;/li&gt; &lt;li&gt;&lt;code&gt;text_entered&lt;/code&gt;: Indicates that the user has entered text but has not yet sent the message.&lt;/li&gt; &lt;li&gt;&lt;code&gt;text_cleared&lt;/code&gt;: Indicates that the user has cleared the entered text.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## unmute
+
+`chats.unmute`
+
+Unmute a chat in Zoho Cliq.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.chats.unmute({ chat_id: '2890538000000012345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The unique identifier of the chat that needs to be unmuted. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`chats.update`
+
+Update chat title or history status.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.chats.update({ chat_id: '2890538000000012345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The unique identifier of the chat. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `operation` | `update_title \| update_history_status \| mark_as_read \| mark_as_unread \| clear_local_history \| close_chat` | No | The update operation to perform on the chat.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;update_title&lt;/b&gt;: Updates the visible title of the chat. Requires the &lt;code&gt;title&lt;/code&gt; field.&lt;/li&gt; &lt;li&gt;&lt;b&gt;update_history_status&lt;/b&gt;: Controls whether chat history is retained. Requires the &lt;code&gt;history_status&lt;/code&gt; field set to either &lt;code&gt;enabled&lt;/code&gt; or &lt;code&gt;disabled&lt;/code&gt;.&lt;/li&gt; &lt;/ul&gt; |
+| `title` | `string` | No | The new title for the chat. Required when &lt;code&gt;operation&lt;/code&gt; is &lt;code&gt;update_title&lt;/code&gt;; requests without it are rejected.&lt;br&gt; &lt;b&gt;Minimum length&lt;/b&gt;: 1 character.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 255 characters. |
+| `history_status` | `enabled \| disabled` | No | The history status for the chat. Required when &lt;code&gt;operation&lt;/code&gt; is &lt;code&gt;update_history_status&lt;/code&gt;; requests without it are rejected.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;enabled&lt;/b&gt;: Chat history will be retained.&lt;/li&gt; &lt;li&gt;&lt;b&gt;disabled&lt;/b&gt;: Chat history will not be retained.&lt;/li&gt; &lt;/ul&gt; |
+| `last_message_id` | `string` | No | The last message ID of the chat till to be read. Required when &lt;code&gt;operation&lt;/code&gt; is &lt;code&gt;mark_as_read&lt;/code&gt;. |
+| `message_id` | `string` | No | The message from which to start the unread marker. Required when &lt;code&gt;operation&lt;/code&gt; is &lt;code&gt;mark_as_unread&lt;/code&gt;; requests without it are rejected. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  data?: {
+    title?: string | null,
+    chat_id?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

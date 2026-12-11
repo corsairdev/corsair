@@ -1,0 +1,169 @@
+---
+title: "Sixtyfour API: Skills"
+sidebarTitle: "Skills"
+description: "Sixtyfour API reference for Skills: 4 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteSkill
+
+`skills.deleteSkill`
+
+Deletes a skill at the `version` you last read. An outdated `version` fails with `aborted`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sixtyfour.api.skills.deleteSkill({ version: '1', name: 'icp-fit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | `version` from your last read of this skill. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Skill name. |
+| `deleted` | `boolean \| null` | No | If true, the skill is deleted and agents no longer see it. |
+
+
+
+---
+
+## getSkill
+
+`skills.getSkill`
+
+Returns one skill and its current `version`.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.skills.getSkill({ name: 'icp-fit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Skill name. Lowercase letters and digits joined by hyphens. |
+| `description` | `string \| null` | No | When an agent should read the skill. |
+| `markdown` | `string \| null` | No | The whole skill as saved: frontmatter, then instructions. |
+| `version` | `string \| null` | No | Current version. Send it to replace or delete the skill. |
+
+
+
+---
+
+## listSkills
+
+`skills.listSkills`
+
+Lists your team's skills. A skill is a set of instructions your team's research agents read when it applies.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.skills.listSkills({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Skills per page. Default: 20. Range: 1 to 100. |
+| `cursor` | `string \| null` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Skills in this page, ordered by name. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+| `actions` | `object \| null` | No | Policy presentation for team skill actions. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  markdown?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+Record<string, {
+  state?: string | null,
+  reason?: string | null | null,
+  message?: string | null | null,
+  confirm?: string | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveSkill
+
+`skills.saveSkill`
+
+Creates the skill `name`, or replaces it when you send its current `version`. A replace with an outdated `version` fails with `aborted`, so two people editing the same skill cannot overwrite each other. Read the skill again and retry with the new `version`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.skills.saveSkill({ name: 'icp-fit', markdown: '---\nname: icp-fit\ndescription: Use when judging whether a company fits our ideal customer profile.\n---\nA company fits when it sells B2B software, has 50 to 500 employees and is hiring sales roles.\n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `markdown` | `string` | Yes | The whole skill. Start with YAML frontmatter holding `name` (the same name as in the path) and `description` (when an agent should read the skill, up to 500 characters), then write the instructions. Up to 24,000 characters. |
+| `version` | `string \| null` | No | `version` from your last read of this skill. Required to replace a skill. Omit to create one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Skill name. Lowercase letters and digits joined by hyphens. |
+| `description` | `string \| null` | No | When an agent should read the skill. |
+| `markdown` | `string \| null` | No | The whole skill as saved: frontmatter, then instructions. |
+| `version` | `string \| null` | No | Current version. Send it to replace or delete the skill. |
+
+
+
+---
+

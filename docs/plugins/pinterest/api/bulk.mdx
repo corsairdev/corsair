@@ -1,0 +1,1338 @@
+---
+title: "Pinterest API: Bulk"
+sidebarTitle: "Bulk"
+description: "Pinterest API reference for Bulk: 3 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDownload
+
+`bulk.createDownload`
+
+Create an asynchronous report that may include information on campaigns, ad groups, product groups, ads, keywords, schedules, labels, and/or entity change history; can filter by campaigns. Though the entities may be active, archived, or paused, only active entities will return data. When `ENTITY_HISTORY` is requested, the report returns audit-log change events for the ad account regardless of entity status.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.bulk.createDownload({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `campaign_filter` | `object` | No | — |
+| `entity_ids` | `string[]` | No | All entities specified by these IDs as well as their children and grandchildren will be downloaded if the entity type is one of the types requested to be downloaded. |
+| `entity_types` | `(CAMPAIGN \| AD_GROUP \| PRODUCT_GROUP \| AD \| KEYWORD \| LABEL \| SCHEDULE \| ENTITY_HISTORY)[]` | No | All entity types specified will be downloaded. Fewer types result in faster downloads. |
+| `output_format` | `CSV \| JSON` | No | Bulk file output format |
+| `updated_since` | `string` | No | Unix UTC timestamp to retrieve all entities that have changed since this time. |
+
+<AccordionGroup>
+<Accordion title="campaign_filter full type">
+
+```text
+{
+  campaign_status?: (RUNNING | PAUSED | NOT_STARTED | COMPLETED | ADVERTISER_DISABLED | ARCHIVED | DRAFT | DELETED_DRAFT)[],
+  end_time?: string,
+  name?: string,
+  objective_type?: (AWARENESS | CONSIDERATION | WEB_CONVERSION | CATALOG_SALES | VIDEO_COMPLETION | APP_INSTALL | SALES | LEADS | CTV_CONSIDERATION)[],
+  start_time?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | ID of the bulk request. |
+
+
+
+---
+
+## get
+
+`bulk.get`
+
+Get the status of a bulk request by `request_id`, along with a download URL that will allow you to download the new or updated entity data (campaigns, ad groups, product groups, ads, schedules, keywords) or entity change history.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.bulk.get({ ad_account_id: '549755885175', bulk_request_id: '1cf67e96-11d0-5e9b-82f1-903d41120eba' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `bulk_request_id` | `string` | Yes | Bulk request ID that is from one of the entities bulk endpoints |
+| `include_details` | `boolean` | No | If set to True then attach the errors/details to all the requests |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result_url` | `string \| null` | No | Presigned s3 file url for the bulk request result. |
+| `status` | `string \| null` | No | Bulk request status |
+| `workload_id` | `number \| null` | No | Bulk Workload Id. |
+
+
+
+---
+
+## upsert
+
+`bulk.upsert`
+
+Either create or update any combination of campaigns, ad groups, product groups, ads, keywords, schedules, or labels. Note that this request will be processed asynchronously; the response will include a `request_id` that can be used to obtain the status of the request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.bulk.upsert({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `create` | `object` | No | Request for creation of entities in bulk. |
+| `update` | `object` | No | Request for updating entities in bulk. |
+
+<AccordionGroup>
+<Accordion title="create full type">
+
+```text
+{
+  ad_groups?: {
+    auto_targeting_enabled?: boolean,
+    bid_multiplier?: number,
+    budget_type?: DAILY | LIFETIME | CBO_ADGROUP,
+    pacing_delivery_type?: STANDARD | ACCELERATED,
+    bid_in_micro_currency?: number | null,
+    bid_strategy_type?: AUTOMATIC_BID | MAX_BID | TARGET_AVG | null,
+    billable_event: CLICKTHROUGH | IMPRESSION | VIDEO_V_50_MRC,
+    budget_in_micro_currency?: number | null,
+    campaign_id: string,
+    enable_offsite_placement?: boolean,
+    end_time?: number | null,
+    is_creative_optimization?: boolean | null,
+    is_shopping_annotation_opt_in?: boolean,
+    lifetime_frequency_cap?: number,
+    name: string,
+    optimization_goal_metadata?: {
+      conversion_tag_v3_goal_metadata?: {
+        attribution_windows?: {
+          click_window_days?: number,
+          engagement_window_days?: number,
+          install_window_days?: number,
+          view_window_days?: number
+        },
+        conversion_event?: APP_INSTALL | ADD_TO_CART | CHECKOUT | LEAD | SIGNUP | APP_INSTALL_CHECKOUT | APP_INSTALL_ADD_TO_CART,
+        conversion_tag_id?: string,
+        cpa_goal_value_in_micro_currency?: string,
+        is_roas_optimized?: boolean | null,
+        reporting_event?: string
+      },
+      frequency_goal_metadata?: {
+        frequency?: number,
+        timerange?: THIRTY_DAY | DAY | SEVEN_DAY | TWENTY_MINUTE | TEN_MINUTE | TWENTY_FOUR_HOUR
+      },
+      scrollup_goal_metadata?: {
+        scrollup_goal_value_in_micro_currency?: string | null
+      }
+    } | null,
+    placement_group?: ALL | SEARCH | BROWSE | OTHER,
+    promotion_application_level?: NONE | ITEM | AD_GROUP | null,
+    promotion_id?: string | null,
+    promotion_ids?: string[],
+    start_time?: number | null,
+    status?: ACTIVE | PAUSED | ARCHIVED | DRAFT | DELETED_DRAFT,
+    targeting_spec?: {
+      AGE_BUCKET?: (18-24 | 19+ | 20+ | 21+ | 25-34 | 35-44 | 45-49 | 50-54 | 55-64 | 65+)[] | null,
+      APPTYPE?: (android_mobile | android_tablet | ipad | iphone | web | web_mobile)[] | null,
+      AUDIENCE_EXCLUDE?: string[] | null,
+      AUDIENCE_INCLUDE?: string[] | null,
+      GENDER?: (unknown | male | female)[] | null,
+      GEO?: string[] | null,
+      GEO_EXCLUDE?: string[],
+      INTEREST?: string[],
+      LOCALE?: string[] | null,
+      LOCATION?: string[] | null,
+      LOCATION_EXCLUDE?: string[],
+      MAXIMUM_AGE?: string,
+      MINIMUM_AGE?: string,
+      SHOPPING_RETARGETING?: {
+        exclusion_window?: number,
+        lookback_window?: number,
+        tag_types?: number[]
+      }[] | null,
+      TARGETING_STRATEGY?: (CHOOSE_YOUR_OWN | FIND_NEW_CUSTOMERS | RECONNECT_WITH_USERS)[] | null
+    },
+    targeting_template_ids?: string[] | null,
+    tracking_urls?: {
+      audience_verification?: string[],
+      buyable_button?: string[],
+      click?: string[],
+      engagement?: string[],
+      impression?: string[]
+    } | null
+  }[],
+  ads?: {
+    ad_group_id: string,
+    android_deep_link?: string | null,
+    carousel_android_deep_links?: string[] | null,
+    carousel_destination_urls?: string[] | null,
+    carousel_ios_deep_links?: string[] | null,
+    click_tracking_url?: string | null,
+    creative_type: REGULAR | VIDEO | SHOPPING | CAROUSEL | MAX_VIDEO | SHOP_THE_PIN | COLLECTION | IDEA | SHOWCASE | QUIZ | COLLAGE | MAX_WIDTH_REGULAR_COLLECTION | MAX_WIDTH_VIDEO_COLLECTION | APP | CTV_VIDEO | SEARCH_TEXT_AD,
+    customizable_cta_type?: GET_OFFER | LEARN_MORE | ORDER_NOW | SHOP_NOW | SIGN_UP | SUBSCRIBE | BUY_NOW | CONTACT_US | GET_QUOTE | VISIT_SITE | APPLY_NOW | BOOK_NOW | REQUEST_DEMO | REGISTER_NOW | FIND_A_DEALER | ADD_TO_CART | WATCH_NOW | READ_MORE | BUY_TICKETS | DONATE_NOW | DOWNLOAD | EXPLORE_MORE | FIND_A_LOCATION | FIND_RETAILERS | GET_DEAL | GET_RECIPE | GET_SHOWTIMES | ON_SALE | PLAY_GAME | TRY_IT | TAKE_A_PEEK | INSTALL_APP | SHOP_NEARBY_TODAY | FIND_IT_NEAR_YOU | VISIT_SHOWROOM | TEST_DRIVE_NEAR_YOU | REQUEST_A_QUOTE | RESERVE_TABLE | SEE_IN_STORE_OFFERS | null,
+    destination_url?: string | null,
+    disclosure_type?: NO_DISCLOSURE | PRESCRIBING_INFORMATION | PRESCRIBING_INFORMATION_BOX_WARNING | IMPORTANT_SAFETY_INFO | MED_GUIDE | PATIENT_INFORMATION | null,
+    disclosure_url?: string | null,
+    grid_click_type?: CLOSEUP | DIRECT_TO_DESTINATION | null,
+    ios_deep_link?: string | null,
+    is_carting?: boolean,
+    is_pin_deleted?: boolean,
+    is_removable?: boolean,
+    lead_form_id?: string | null,
+    name?: string | null,
+    pin_id: string,
+    quiz_pin_data?: {
+      questions?: (
+        {
+          options?: (
+            {
+              id?: number,
+              text?: string
+            } | null
+          )[],
+          question_id?: number,
+          question_text?: string
+        } | null
+      )[],
+      results?: (
+        {
+          android_deep_link?: string,
+          destination_url?: string,
+          ios_deep_link?: string,
+          organic_pin_id?: string,
+          result_id?: number
+        } | null
+      )[],
+      tie_breaker_custom_result?: {
+        android_deep_link?: string,
+        destination_url?: string,
+        ios_deep_link?: string,
+        organic_pin_id?: string,
+        result_id?: number
+      } | null,
+      tie_breaker_type?: RANDOM | CUSTOM
+    } | null,
+    status?: ACTIVE | PAUSED | ARCHIVED | DRAFT | DELETED_DRAFT,
+    tracking_urls?: {
+      audience_verification?: string[],
+      buyable_button?: string[],
+      click?: string[],
+      engagement?: string[],
+      impression?: string[]
+    } | null,
+    view_tracking_url?: string | null
+  }[],
+  campaigns?: {
+    bid_options?: {
+      age_bucket_multipliers?: {
+        AGE_BUCKET?: 18-24 | 19+ | 20+ | 21+ | 25-34 | 35-44 | 45-49 | 50-54 | 55-64 | 65+
+      },
+      app_type_multipliers?: {
+        APP_TYPE?: android_mobile | android_tablet | ipad | iphone | web | web_mobile
+      },
+      audience_multipliers?: {
+        AUDIENCE_ID?: string
+      },
+      freq_bid_multiplier_time_window?: WEEK | MONTH | null | null,
+      frequency_multipliers?: {
+        IMPRESSION_COUNT?: string
+      } | null,
+      gender_multipliers?: {
+        GENDER?: unknown | male | female
+      },
+      placement_multipliers?: {
+        PLACEMENT?: SEARCH | BROWSE | RELATED_PINS
+      }
+    } | null,
+    intended_promotion_type?: LEGACY | STANDARD_AD | CATALOG,
+    is_automated_campaign?: boolean | null,
+    is_campaign_budget_optimization?: boolean | null,
+    is_flexible_daily_budgets?: boolean | null,
+    is_ltv_optimized?: boolean,
+    is_performance_plus?: boolean,
+    is_top_of_search?: boolean,
+    objective_type: AWARENESS | CONSIDERATION | WEB_CONVERSION | CATALOG_SALES | VIDEO_COMPLETION | SALES | LEADS | APP_INSTALL | CTV_CONSIDERATION,
+    status?: ACTIVE | PAUSED | ARCHIVED | DRAFT | DELETED_DRAFT,
+    ad_account_id: string,
+    daily_spend_cap?: number | null,
+    default_ad_group_budget_in_micro_currency?: number | null,
+    end_time?: number | null,
+    lifetime_spend_cap?: number | null,
+    name: string,
+    order_line_id?: string | null,
+    start_time?: number | null,
+    tracking_urls?: {
+      audience_verification?: string[],
+      buyable_button?: string[],
+      click?: string[],
+      engagement?: string[],
+      impression?: string[]
+    } | null
+  }[],
+  catalog_product_groups?: (
+    {
+      description?: string | null,
+      feed_id: string,
+      filters: {
+        any_of: (
+          {
+            MIN_PRICE: {
+              inclusion?: boolean,
+              negated?: boolean,
+              values: number
+            }
+          } | {
+            MAX_PRICE: {
+              inclusion?: boolean,
+              negated?: boolean,
+              values: number
+            }
+          } | {
+            CURRENCY: {
+              negated?: false,
+              values: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SPL | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD
+            }
+          } | {
+            ITEM_ID: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            AVAILABILITY: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            BRAND: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CONDITION: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_0: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_1: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_2: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_3: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_4: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            ITEM_GROUP_ID: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            GENDER: {
+              negated?: boolean,
+              values: (FEMALE | MALE | UNISEX)[]
+            }
+          } | {
+            MEDIA_TYPE: {
+              negated?: boolean,
+              values: (IMAGE | VIDEO)[]
+            }
+          } | {
+            PRODUCT_TYPE_4: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_3: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_2: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_1: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_0: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_6: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_5: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_4: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_3: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_2: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_1: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_0: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            CUSTOM_NUMBER_0: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_1: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_2: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_3: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_4: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            TITLE_KEYWORDS: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            PINTEREST_PRODUCT_CATEGORIES: {
+              negated?: boolean,
+              values: (ACCENT_TABLES | ACCESSORIES | ANKLETS | APRONS | AREA_RUGS | ARMOIRES_AND_WARDROBES | ART_AND_CRAFT_PAINTS | ART_BRUSHES | ARTIFICIAL_FLORA | ARTWORK | AUDIO | AUDIO_ACCESSORIES | BACKPACKS | BAG_AND_LUGGAGE_ACCESSORIES | BAGS_AND_LUGGAGE | BAKEWARE | BANDANAS | BAR_CARTS | BARWARE | BASKETS | BATH_AND_BODY | BATH_AND_SHOWER | BATH_MATS_AND_RUGS | BATH_TOWELS_AND_WASHCLOTHS | BATHROOM_ACCESSORIES | BATHROOM_ACCESSORY_SETS | BATHROOM_VANITIES | BEACH_TOWELS | BEADS_AND_JEWELRY_MAKING_SUPPLIES | BEAUTY_SUPPLEMENTS | BED_SHEETS | BEDDING | BEDROOM_VANITIES | BEDS_AND_ACCESSORIES | BEDS_AND_BED_FRAMES | BELT_BAGS | BELTS_AND_SUSPENDERS | BENCHES | BEVERAGES | BIRD_SUPPLIES | BLANKETS | BLOUSES | BLUSHES_AND_BRONZERS | BODY_CARE | BODY_JEWELRY | BODY_MAKEUP | BODY_MOISTURIZERS | BODY_WASHES | BOOKCASES_AND_STANDING_SHELVES | BOOKENDS | BOOKS | BOOTS | BRACELETS | BRIDESMAID_DRESSES | BROOCHES_AND_LAPEL_PINS | BROW_MAKEUP | BUFFETS_AND_SIDEBOARDS | BUTTON_DOWN_SHIRTS | CABINET_HARDWARE | CABINETS_AND_STORAGE_FURNITURE | CAKE_DECORATING_SUPPLIES | CAMPING_AND_HIKING | CANDLE_HOLDERS | CANDLES | CARDSTOCK_PAPERS | CASUAL_PANTS | CAT_SUPPLIES | CHAIRS | CHANDELIERS | CHARMS_AND_PENDANTS | CHINA_CABINETS_AND_HUTCHES | CLOGS_AND_MULES | CLOTH_NAPKINS | CLOTHING | CLOTHING_AND_CLOSET_STORAGE | CLOTHING_SETS | COASTERS | COATS_AND_JACKETS | COFFEE_AND_TEA_CUPS | COFFEE_MAKERS_AND_ESPRESSO_MACHINES | COLORING_BOOKS | COMMUNICATIONS | COMPUTER_ACCESSORIES | COOKIE_CUTTERS | COOKWARE | COOKWARE_AND_BAKEWARE | COSMETIC_AND_TOILETRY_BAGS | COSTUMES_AND_ACCESSORIES | CRAFT_ADHESIVES_AND_MAGNETS | CRAFT_CUTTING_TOOLS | CRAFT_MOLDS | CRIBS_AND_TODDLER_BEDS | CURTAIN_AND_DRAPE_RODS | CURTAINS_AND_DRAPES | CUTTING_BOARDS | CYCLING | DECORATIVE_BOWLS | DECORATIVE_JARS | DECORATIVE_TAPESTRIES | DECORATIVE_TRAYS | DEODORANTS_AND_ANTIPERSPIRANTS | DESK_AND_SHELF_CLOCKS | DESKS | DIAPER_BAGS | DINNERWARE | DISHWASHERS | DOG_SUPPLIES | DOOR_MATS | DRAWING_AND_PAINTING | DRESS_PANTS | DRESSERS | DRESSES | DRILLS_AND_SCREWDRIVERS | DRINKWARE | DUFFEL_BAGS | DUVET_COVERS | DVDS_AND_VIDEOS | EARRINGS | ELECTRONICS_ACCESSORIES | ENGAGEMENT_AND_WEDDING_RINGS | ENTERTAINMENT_CENTERS_AND_TV_STANDS | ERASERS | EYE_MAKEUP | EYE_SHADOW | EYELINERS | FABRIC | FACE_COVERINGS | FACE_LOTIONS_AND_CREAMS | FACE_MAKEUP | FACIAL_CLEANSERS | FACIAL_MOISTURIZERS | FALSE_EYELASHES | FIGURINES | FIREPLACE_AND_WOOD_STOVE_ACCESSORIES | FIREPLACES | FISHING | FLAGS_AND_WINDSOCKS | FLATS | FLATWARE | FLOOR_LAMPS | FLOWER_GIRL_DRESSES | FOOD_AND_BEVERAGE_CARRIERS | FOOD_COOKERS_AND_STEAMERS | FOOD_ITEMS | FOOD_MIXERS_AND_BLENDERS | FOOD_STORAGE_CONTAINERS | FOOD_STORAGE_SUPPLIES | FOUNDATIONS_AND_CONCEALERS | FOUNTAINS_AND_PONDS | FRAGRANCE | FURNITURE | FURNITURE_SETS | GAMES | GARDENING | GARDENING_TOOLS | GLOVES_AND_MITTENS | GLUES_AND_TAPES | GROOM_AND_GROOMSMEN_SUITS | HAIR | HAIR_ACCESSORIES | HAIR_CARE | HAIR_COLOR | HAIR_COMBS | HAIR_PINS_CLAWS_AND_CLIPS | HAIR_REMOVAL | HAIR_TOOLS | HAIR_TREATMENT | HAIR_WREATHS | HAND_AND_FOOT_CARE | HAND_SOAPS_AND_SANITIZERS | HANDBAGS | HANDKERCHIEFS | HARDWARE_SUPPLIES | HATS | HEADBOARDS_AND_FOOTBOARDS | HEADWEAR | HIGHLIGHTERS | HOBBIES_AND_CREATIVE_ARTS | HOME_ACCESSORIES | HOME_DECOR_DECALS | HOME_FRAGRANCE_ACCESSORIES | HOME_FRAGRANCES | HOME_IMPROVEMENT_TOOLS_AND_SUPPLIES | HOSIERY | HOUSEHOLD_APPLIANCES | HOUSEHOLD_SUPPLIES | INCENSE | INDOOR_GAMES | JEANS | JEWELRY_AND_WATCH_ACCESSORIES | JEWELRY_AND_WATCHES | JEWELRY_SETS | JUMPSUITS_AND_ROMPERS | KEYCHAINS | KITCHEN_AND_DINING | KITCHEN_AND_DINING_ROOM_TABLES | KITCHEN_APPLIANCES | KITCHEN_KNIVES | KITCHEN_LINENS | KITCHEN_MATS | KITCHEN_ORGANIZERS | KITCHEN_TOOLS_AND_UTENSILS | KITCHEN_TOWELS | KNITTING_AND_CROCHET | KNITTING_AND_CROCHET_TOOLS | LAMP_SHADES | LAMPS | LANYARDS | LAUNDRY_HAMPERS_AND_SUPPLIES | LAWN_AND_GARDEN | LAWN_AND_GARDEN_DECOR | LAWN_ORNAMENTS_AND_GARDEN_SCULPTURES | LEGGINGS | LEOTARDS_AND_UNITARDS | LIGHTING | LIGHTING_ACCESSORIES | LIGHTING_FIXTURES | LIP_BALMS | LIP_CARE | LIP_MAKEUP | LIPSTICKS_AND_LIP_GLOSSES | MAGAZINES_AND_NEWSPAPERS | MAGNETS | MAKEUP | MAKEUP_TOOLS | MASCARAS | MATTRESSES | MEASURES_AND_RULERS | MEASURING_TOOLS_AND_SENSORS | MESSENGER_BAGS | MIRRORS | MUSIC_AND_SOUND_RECORDINGS | NAIL_ART | NAIL_ART_KIT_AND_TOOLS | NAIL_CARE | NAIL_POLISHES | NAILS | NECKLACES | NECKTIES | NIGHT_LIGHTS_AND_AMBIENT_LIGHTING | NIGHTSTANDS | NOVELTY_SIGNS | ONE_PIECES | ONESIES | OTTOMANS | OUTDOOR_FURNITURE | OUTDOOR_FURNITURE_SETS | OUTDOOR_GAMES | OUTDOOR_GRILLS | OUTDOOR_LIVING | OUTDOOR_PLAY_EQUIPMENT | OUTDOOR_RECREATION | OUTDOOR_RUGS | OUTDOOR_SEATING | OUTDOOR_STRUCTURES | OUTDOOR_TABLES | OUTERWEAR | OVENS_AND_COOKTOPS | OVERALLS | OXFORDS_AND_LOAFERS | PAINT_AND_PAINT_TOOLS | PANTS | PAPER_CRAFTS | PARASOLS_AND_RAIN_UMBRELLAS | PARTY_AND_CELEBRATION | PENDANT_LIGHTS | PENS_AND_PENCILS | PERFUMES_AND_COLOGNES | PET_CARRIERS_AND_CRATES | PET_COLLARS_AND_HARNESSES | PET_SUPPLIES | PHOTO_ALBUMS_AND_STORAGE | PICTURE_FRAMES | PILLOWCASES_AND_SHAMS | PINBACK_BUTTONS | PLACEMATS | PLANTS | PONYTAIL_HOLDERS | POOL_AND_SPA_ACCESSORIES | POSTERS_PRINTS_AND_VISUAL_ARTWORK | POTS_AND_PLANTERS | POTTERY_AND_SCULPTING | PRIMERS_AND_MAKEUP_SETTERS | PUMPS | PUZZLES | QUILTS_AND_COMFORTERS | RAZORS_AND_SHAVING_TOOLS | RINGS | RUGS | RUNNER_RUGS | SANDALS | SASHES | SAWS | SCARVES_AND_SHAWLS | SCULPTURES_AND_STATUES | SEASONAL_AND_HOLIDAY_DECORATIONS | SEATING | SERUMS_AND_ESSENCES | SERVEWARE | SEWING_MACHINES | SEWING_PATTERNS | SHAMPOO_AND_CONDITIONER | SHOE_ACCESSORIES | SHOES | SHOPPING_TOTES | SHORTS | SHOWER_CURTAINS | SKINCARE | SKINCARE_MASKS_AND_PEELS | SKIRTS | SLEEPWEAR_AND_LOUNGEWEAR | SLIPCOVERS_AND_CUSHIONS | SLIPPERS | SNEAKERS_AND_ATHLETIC_SHOES | SOCKS_AND_TIGHTS | SOFAS | SPORTS_UNIFORMS | STEMWARE | STOCKINGS | STORAGE_AND_ORGANIZATION | STORAGE_CABINETS_AND_LOCKERS | STORAGE_HOOKS_AND_RACKS | SUITCASES | SUITS | SUITS_AND_SUIT_SEPARATES | GLASSES_AND_SUNGLASSES | SUNSCREEN | SWEATERS_AND_CARDIGANS | SWEATSHIRTS_AND_HOODIES | SWIMWEAR | T_SHIRTS | TABLE_LAMPS | TABLE_RUNNERS | TABLECLOTHS | TABLES | TABLEWARE | TANK_TOPS | TANNING_OILS_AND_LOTIONS | TEETH_WHITENING | TEETH_WHITENING_TOOLS | TELEPHONY | TEXTILE_AND_SEWING | THREAD_AND_YARN | THROW_PILLOWS | TIARAS | TOILET_PAPER_HOLDERS | TONERS_AND_ASTRINGENTS | TOOL_STORAGE_AND_ORGANIZATION | TOOLS | TOPS | TOWEL_RACKS_AND_HOLDERS | TOYS | TRADITIONAL_AND_CEREMONIAL_CLOTHING | TUMBLERS_AND_WATER_BOTTLES | UNIFORMS | VASES | VEHICLE_PARTS_AND_ACCESSORIES | VEILS | WALL_CLOCKS | WALL_LIGHT_FIXTURES | WALL_PAINTS | WALL_SHELVES_AND_LEDGES | WALLETS_AND_CARD_CASES | WALLPAPERS | WATCHES | WATERING_AND_IRRIGATION | WEDDING_CEREMONY_DECOR | WEDDING_CLOTHING | WEDDING_DECOR | WEDDING_DRESS | WEDDING_GIFTS | WEDDING_STATIONERY | WEDDING_TABLE_DECOR | WIGS_AND_HAIR_EXTENSIONS | WINDOW_BLINDS_AND_SHADES | WINDOW_TREATMENT_ACCESSORIES | WINDOW_TREATMENTS | WINE_RACKS | WOOD_BOARDS_AND_PLANKS | WOODWORKING_MATERIALS | WOODWORKING_PLANS | WORK_BENCHES | WREATHS_AND_GARLANDS)[]
+            }
+          } | {
+            SUPPLEMENTAL_ITEM_SEGMENTS: {
+              negated?: boolean,
+              values: LOCAL_INVENTORY[]
+            }
+          } | {
+            PRODUCT_GROUP: {
+              negated?: boolean,
+              values: string[]
+            }
+          }
+        )[]
+      } | {
+        all_of: (
+          {
+            MIN_PRICE: {
+              inclusion?: boolean,
+              negated?: boolean,
+              values: number
+            }
+          } | {
+            MAX_PRICE: {
+              inclusion?: boolean,
+              negated?: boolean,
+              values: number
+            }
+          } | {
+            CURRENCY: {
+              negated?: false,
+              values: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SPL | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD
+            }
+          } | {
+            ITEM_ID: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            AVAILABILITY: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            BRAND: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CONDITION: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_0: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_1: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_2: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_3: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_4: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            ITEM_GROUP_ID: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            GENDER: {
+              negated?: boolean,
+              values: (FEMALE | MALE | UNISEX)[]
+            }
+          } | {
+            MEDIA_TYPE: {
+              negated?: boolean,
+              values: (IMAGE | VIDEO)[]
+            }
+          } | {
+            PRODUCT_TYPE_4: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_3: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_2: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_1: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_0: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_6: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_5: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_4: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_3: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_2: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_1: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_0: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            CUSTOM_NUMBER_0: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_1: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_2: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_3: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_4: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            TITLE_KEYWORDS: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            PINTEREST_PRODUCT_CATEGORIES: {
+              negated?: boolean,
+… 813 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="update full type">
+
+```text
+{
+  ad_groups?: {
+    bid_multiplier?: number,
+    id: string,
+    targeting_spec_operations?: (
+      {
+        field: AUDIENCE_EXCLUDE,
+        operation: SET | ADD | REMOVE,
+        values: string[]
+      } | {
+        field: AUDIENCE_INCLUDE,
+        operation: SET | ADD | REMOVE,
+        values: string[]
+      } | {
+        field: GEO,
+        operation: SET | ADD | REMOVE,
+        values: string[]
+      } | {
+        field: GEO_EXCLUDE,
+        operation: SET | ADD | REMOVE,
+        values: string[]
+      } | {
+        field: INTEREST,
+        operation: SET | ADD | REMOVE,
+        values: string[]
+      } | {
+        field: LOCATION,
+        operation: SET | ADD | REMOVE,
+        values: string[]
+      } | {
+        field: LOCATION_EXCLUDE,
+        operation: SET | ADD | REMOVE,
+        values: string[]
+      } | {
+        field: LOCALE,
+        operation: SET | ADD | REMOVE,
+        values: string[]
+      } | {
+        field: APPTYPE,
+        operation: SET | ADD | REMOVE,
+        values: (android_mobile | android_tablet | ipad | iphone | web | web_mobile)[]
+      } | {
+        field: GENDER,
+        operation: SET | ADD | REMOVE,
+        values: (unknown | male | female)[]
+      } | {
+        field: AGE_BUCKET,
+        operation: SET,
+        values: (18-24 | 19+ | 20+ | 21+ | 25-34 | 35-44 | 45-49 | 50-54 | 55-64 | 65+)[]
+      } | {
+        field: SHOPPING_RETARGETING,
+        operation: SET,
+        values: {
+          exclusion_window?: number,
+          lookback_window?: number,
+          tag_types?: number[]
+        }[]
+      } | {
+        field: MAXIMUM_AGE,
+        operation: SET,
+        value: string | null
+      } | {
+        field: MINIMUM_AGE,
+        operation: SET,
+        value: string | null
+      }
+    )[],
+    auto_targeting_enabled?: boolean | null,
+    bid_in_micro_currency?: number | null,
+    bid_strategy_type?: AUTOMATIC_BID | MAX_BID | TARGET_AVG | null,
+    billable_event?: CLICKTHROUGH | IMPRESSION | VIDEO_V_50_MRC,
+    budget_in_micro_currency?: number | null,
+    budget_type?: DAILY | LIFETIME | CBO_ADGROUP,
+    campaign_id?: string,
+    enable_offsite_placement?: boolean,
+    end_time?: number | null,
+    is_creative_optimization?: boolean | null,
+    is_shopping_annotation_opt_in?: boolean,
+    lifetime_frequency_cap?: number,
+    name?: string,
+    optimization_goal_metadata?: {
+      conversion_tag_v3_goal_metadata?: {
+        attribution_windows?: {
+          click_window_days?: number,
+          engagement_window_days?: number,
+          install_window_days?: number,
+          view_window_days?: number
+        },
+        conversion_event?: APP_INSTALL | ADD_TO_CART | CHECKOUT | LEAD | SIGNUP | APP_INSTALL_CHECKOUT | APP_INSTALL_ADD_TO_CART,
+        conversion_tag_id?: string,
+        cpa_goal_value_in_micro_currency?: string,
+        is_roas_optimized?: boolean | null,
+        reporting_event?: string
+      },
+      frequency_goal_metadata?: {
+        frequency?: number,
+        timerange?: THIRTY_DAY | DAY | SEVEN_DAY | TWENTY_MINUTE | TEN_MINUTE | TWENTY_FOUR_HOUR
+      },
+      scrollup_goal_metadata?: {
+        scrollup_goal_value_in_micro_currency?: string | null
+      }
+    } | null,
+    pacing_delivery_type?: STANDARD | ACCELERATED,
+    placement_group?: ALL | SEARCH | BROWSE | OTHER,
+    promotion_application_level?: NONE | ITEM | AD_GROUP | null,
+    promotion_id?: string | null,
+    promotion_ids?: string[],
+    start_time?: number | null,
+    status?: ACTIVE | PAUSED | ARCHIVED | DRAFT | DELETED_DRAFT,
+    targeting_spec?: {
+      AGE_BUCKET?: (18-24 | 19+ | 20+ | 21+ | 25-34 | 35-44 | 45-49 | 50-54 | 55-64 | 65+)[] | null,
+      APPTYPE?: (android_mobile | android_tablet | ipad | iphone | web | web_mobile)[] | null,
+      AUDIENCE_EXCLUDE?: string[] | null,
+      AUDIENCE_INCLUDE?: string[] | null,
+      GENDER?: (unknown | male | female)[] | null,
+      GEO?: string[] | null,
+      GEO_EXCLUDE?: string[],
+      INTEREST?: string[],
+      LOCALE?: string[] | null,
+      LOCATION?: string[] | null,
+      LOCATION_EXCLUDE?: string[],
+      MAXIMUM_AGE?: string,
+      MINIMUM_AGE?: string,
+      SHOPPING_RETARGETING?: {
+        exclusion_window?: number,
+        lookback_window?: number,
+        tag_types?: number[]
+      }[] | null,
+      TARGETING_STRATEGY?: (CHOOSE_YOUR_OWN | FIND_NEW_CUSTOMERS | RECONNECT_WITH_USERS)[] | null
+    },
+    targeting_template_ids?: string[] | null,
+    tracking_urls?: {
+      audience_verification?: string[],
+      buyable_button?: string[],
+      click?: string[],
+      engagement?: string[],
+      impression?: string[]
+    } | null
+  }[],
+  ads?: {
+    id: string,
+    pin_id?: string | null,
+    ad_group_id?: string,
+    android_deep_link?: string | null,
+    carousel_android_deep_links?: string[] | null,
+    carousel_destination_urls?: string[] | null,
+    carousel_ios_deep_links?: string[] | null,
+    click_tracking_url?: string | null,
+    creative_type?: REGULAR | VIDEO | SHOPPING | CAROUSEL | MAX_VIDEO | SHOP_THE_PIN | COLLECTION | IDEA | SHOWCASE | QUIZ | COLLAGE | MAX_WIDTH_REGULAR_COLLECTION | MAX_WIDTH_VIDEO_COLLECTION | APP | CTV_VIDEO | SEARCH_TEXT_AD,
+    customizable_cta_type?: GET_OFFER | LEARN_MORE | ORDER_NOW | SHOP_NOW | SIGN_UP | SUBSCRIBE | BUY_NOW | CONTACT_US | GET_QUOTE | VISIT_SITE | APPLY_NOW | BOOK_NOW | REQUEST_DEMO | REGISTER_NOW | FIND_A_DEALER | ADD_TO_CART | WATCH_NOW | READ_MORE | BUY_TICKETS | DONATE_NOW | DOWNLOAD | EXPLORE_MORE | FIND_A_LOCATION | FIND_RETAILERS | GET_DEAL | GET_RECIPE | GET_SHOWTIMES | ON_SALE | PLAY_GAME | TRY_IT | TAKE_A_PEEK | INSTALL_APP | SHOP_NEARBY_TODAY | FIND_IT_NEAR_YOU | VISIT_SHOWROOM | TEST_DRIVE_NEAR_YOU | REQUEST_A_QUOTE | RESERVE_TABLE | SEE_IN_STORE_OFFERS | null,
+    destination_url?: string | null,
+    disclosure_type?: NO_DISCLOSURE | PRESCRIBING_INFORMATION | PRESCRIBING_INFORMATION_BOX_WARNING | IMPORTANT_SAFETY_INFO | MED_GUIDE | PATIENT_INFORMATION | null,
+    disclosure_url?: string | null,
+    grid_click_type?: CLOSEUP | DIRECT_TO_DESTINATION | null,
+    ios_deep_link?: string | null,
+    is_carting?: boolean,
+    is_pin_deleted?: boolean,
+    is_removable?: boolean,
+    lead_form_id?: string | null,
+    name?: string | null,
+    quiz_pin_data?: {
+      questions?: (
+        {
+          options?: (
+            {
+              id?: number,
+              text?: string
+            } | null
+          )[],
+          question_id?: number,
+          question_text?: string
+        } | null
+      )[],
+      results?: (
+        {
+          android_deep_link?: string,
+          destination_url?: string,
+          ios_deep_link?: string,
+          organic_pin_id?: string,
+          result_id?: number
+        } | null
+      )[],
+      tie_breaker_custom_result?: {
+        android_deep_link?: string,
+        destination_url?: string,
+        ios_deep_link?: string,
+        organic_pin_id?: string,
+        result_id?: number
+      } | null,
+      tie_breaker_type?: RANDOM | CUSTOM
+    } | null,
+    status?: ACTIVE | PAUSED | ARCHIVED | DRAFT | DELETED_DRAFT,
+    tracking_urls?: {
+      audience_verification?: string[],
+      buyable_button?: string[],
+      click?: string[],
+      engagement?: string[],
+      impression?: string[]
+    } | null,
+    view_tracking_url?: string | null
+  }[],
+  campaigns?: {
+    bid_options?: {
+      age_bucket_multipliers?: {
+        AGE_BUCKET?: 18-24 | 19+ | 20+ | 21+ | 25-34 | 35-44 | 45-49 | 50-54 | 55-64 | 65+
+      },
+      app_type_multipliers?: {
+        APP_TYPE?: android_mobile | android_tablet | ipad | iphone | web | web_mobile
+      },
+      audience_multipliers?: {
+        AUDIENCE_ID?: string
+      },
+      freq_bid_multiplier_time_window?: WEEK | MONTH | null | null,
+      frequency_multipliers?: {
+        IMPRESSION_COUNT?: string
+      } | null,
+      gender_multipliers?: {
+        GENDER?: unknown | male | female
+      },
+      placement_multipliers?: {
+        PLACEMENT?: SEARCH | BROWSE | RELATED_PINS
+      },
+      update_mask: (AUDIENCE | APP_TYPE | PLACEMENT | GENDER | AGE_BUCKET | FREQUENCY)[]
+    } | null,
+    intended_promotion_type?: LEGACY | STANDARD_AD | CATALOG,
+    is_ltv_optimized?: boolean,
+    is_performance_plus?: boolean,
+    is_top_of_search?: boolean,
+    objective_type?: AWARENESS | CONSIDERATION | WEB_CONVERSION | CATALOG_SALES | VIDEO_COMPLETION | SALES | LEADS | APP_INSTALL | CTV_CONSIDERATION | null,
+    ad_account_id: string,
+    daily_spend_cap?: number | null,
+    default_ad_group_budget_in_micro_currency?: number | null,
+    end_time?: number | null,
+    id: string,
+    is_automated_campaign?: boolean | null,
+    is_campaign_budget_optimization?: boolean | null,
+    is_flexible_daily_budgets?: boolean | null,
+    lifetime_spend_cap?: number | null,
+    name?: string,
+    order_line_id?: string | null,
+    start_time?: number | null,
+    status?: ACTIVE | PAUSED | ARCHIVED | DRAFT | DELETED_DRAFT,
+    tracking_urls?: {
+      audience_verification?: string[],
+      buyable_button?: string[],
+      click?: string[],
+      engagement?: string[],
+      impression?: string[]
+    } | null
+  }[],
+  catalog_product_groups?: (
+    {
+      description?: string | null,
+      filters?: {
+        any_of: (
+          {
+            MIN_PRICE: {
+              inclusion?: boolean,
+              negated?: boolean,
+              values: number
+            }
+          } | {
+            MAX_PRICE: {
+              inclusion?: boolean,
+              negated?: boolean,
+              values: number
+            }
+          } | {
+            CURRENCY: {
+              negated?: false,
+              values: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SPL | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD
+            }
+          } | {
+            ITEM_ID: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            AVAILABILITY: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            BRAND: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CONDITION: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_0: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_1: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_2: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_3: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_4: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            ITEM_GROUP_ID: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            GENDER: {
+              negated?: boolean,
+              values: (FEMALE | MALE | UNISEX)[]
+            }
+          } | {
+            MEDIA_TYPE: {
+              negated?: boolean,
+              values: (IMAGE | VIDEO)[]
+            }
+          } | {
+            PRODUCT_TYPE_4: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_3: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_2: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_1: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_0: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_6: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_5: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_4: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_3: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_2: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_1: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_0: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            CUSTOM_NUMBER_0: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_1: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_2: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_3: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_4: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            TITLE_KEYWORDS: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            PINTEREST_PRODUCT_CATEGORIES: {
+              negated?: boolean,
+              values: (ACCENT_TABLES | ACCESSORIES | ANKLETS | APRONS | AREA_RUGS | ARMOIRES_AND_WARDROBES | ART_AND_CRAFT_PAINTS | ART_BRUSHES | ARTIFICIAL_FLORA | ARTWORK | AUDIO | AUDIO_ACCESSORIES | BACKPACKS | BAG_AND_LUGGAGE_ACCESSORIES | BAGS_AND_LUGGAGE | BAKEWARE | BANDANAS | BAR_CARTS | BARWARE | BASKETS | BATH_AND_BODY | BATH_AND_SHOWER | BATH_MATS_AND_RUGS | BATH_TOWELS_AND_WASHCLOTHS | BATHROOM_ACCESSORIES | BATHROOM_ACCESSORY_SETS | BATHROOM_VANITIES | BEACH_TOWELS | BEADS_AND_JEWELRY_MAKING_SUPPLIES | BEAUTY_SUPPLEMENTS | BED_SHEETS | BEDDING | BEDROOM_VANITIES | BEDS_AND_ACCESSORIES | BEDS_AND_BED_FRAMES | BELT_BAGS | BELTS_AND_SUSPENDERS | BENCHES | BEVERAGES | BIRD_SUPPLIES | BLANKETS | BLOUSES | BLUSHES_AND_BRONZERS | BODY_CARE | BODY_JEWELRY | BODY_MAKEUP | BODY_MOISTURIZERS | BODY_WASHES | BOOKCASES_AND_STANDING_SHELVES | BOOKENDS | BOOKS | BOOTS | BRACELETS | BRIDESMAID_DRESSES | BROOCHES_AND_LAPEL_PINS | BROW_MAKEUP | BUFFETS_AND_SIDEBOARDS | BUTTON_DOWN_SHIRTS | CABINET_HARDWARE | CABINETS_AND_STORAGE_FURNITURE | CAKE_DECORATING_SUPPLIES | CAMPING_AND_HIKING | CANDLE_HOLDERS | CANDLES | CARDSTOCK_PAPERS | CASUAL_PANTS | CAT_SUPPLIES | CHAIRS | CHANDELIERS | CHARMS_AND_PENDANTS | CHINA_CABINETS_AND_HUTCHES | CLOGS_AND_MULES | CLOTH_NAPKINS | CLOTHING | CLOTHING_AND_CLOSET_STORAGE | CLOTHING_SETS | COASTERS | COATS_AND_JACKETS | COFFEE_AND_TEA_CUPS | COFFEE_MAKERS_AND_ESPRESSO_MACHINES | COLORING_BOOKS | COMMUNICATIONS | COMPUTER_ACCESSORIES | COOKIE_CUTTERS | COOKWARE | COOKWARE_AND_BAKEWARE | COSMETIC_AND_TOILETRY_BAGS | COSTUMES_AND_ACCESSORIES | CRAFT_ADHESIVES_AND_MAGNETS | CRAFT_CUTTING_TOOLS | CRAFT_MOLDS | CRIBS_AND_TODDLER_BEDS | CURTAIN_AND_DRAPE_RODS | CURTAINS_AND_DRAPES | CUTTING_BOARDS | CYCLING | DECORATIVE_BOWLS | DECORATIVE_JARS | DECORATIVE_TAPESTRIES | DECORATIVE_TRAYS | DEODORANTS_AND_ANTIPERSPIRANTS | DESK_AND_SHELF_CLOCKS | DESKS | DIAPER_BAGS | DINNERWARE | DISHWASHERS | DOG_SUPPLIES | DOOR_MATS | DRAWING_AND_PAINTING | DRESS_PANTS | DRESSERS | DRESSES | DRILLS_AND_SCREWDRIVERS | DRINKWARE | DUFFEL_BAGS | DUVET_COVERS | DVDS_AND_VIDEOS | EARRINGS | ELECTRONICS_ACCESSORIES | ENGAGEMENT_AND_WEDDING_RINGS | ENTERTAINMENT_CENTERS_AND_TV_STANDS | ERASERS | EYE_MAKEUP | EYE_SHADOW | EYELINERS | FABRIC | FACE_COVERINGS | FACE_LOTIONS_AND_CREAMS | FACE_MAKEUP | FACIAL_CLEANSERS | FACIAL_MOISTURIZERS | FALSE_EYELASHES | FIGURINES | FIREPLACE_AND_WOOD_STOVE_ACCESSORIES | FIREPLACES | FISHING | FLAGS_AND_WINDSOCKS | FLATS | FLATWARE | FLOOR_LAMPS | FLOWER_GIRL_DRESSES | FOOD_AND_BEVERAGE_CARRIERS | FOOD_COOKERS_AND_STEAMERS | FOOD_ITEMS | FOOD_MIXERS_AND_BLENDERS | FOOD_STORAGE_CONTAINERS | FOOD_STORAGE_SUPPLIES | FOUNDATIONS_AND_CONCEALERS | FOUNTAINS_AND_PONDS | FRAGRANCE | FURNITURE | FURNITURE_SETS | GAMES | GARDENING | GARDENING_TOOLS | GLOVES_AND_MITTENS | GLUES_AND_TAPES | GROOM_AND_GROOMSMEN_SUITS | HAIR | HAIR_ACCESSORIES | HAIR_CARE | HAIR_COLOR | HAIR_COMBS | HAIR_PINS_CLAWS_AND_CLIPS | HAIR_REMOVAL | HAIR_TOOLS | HAIR_TREATMENT | HAIR_WREATHS | HAND_AND_FOOT_CARE | HAND_SOAPS_AND_SANITIZERS | HANDBAGS | HANDKERCHIEFS | HARDWARE_SUPPLIES | HATS | HEADBOARDS_AND_FOOTBOARDS | HEADWEAR | HIGHLIGHTERS | HOBBIES_AND_CREATIVE_ARTS | HOME_ACCESSORIES | HOME_DECOR_DECALS | HOME_FRAGRANCE_ACCESSORIES | HOME_FRAGRANCES | HOME_IMPROVEMENT_TOOLS_AND_SUPPLIES | HOSIERY | HOUSEHOLD_APPLIANCES | HOUSEHOLD_SUPPLIES | INCENSE | INDOOR_GAMES | JEANS | JEWELRY_AND_WATCH_ACCESSORIES | JEWELRY_AND_WATCHES | JEWELRY_SETS | JUMPSUITS_AND_ROMPERS | KEYCHAINS | KITCHEN_AND_DINING | KITCHEN_AND_DINING_ROOM_TABLES | KITCHEN_APPLIANCES | KITCHEN_KNIVES | KITCHEN_LINENS | KITCHEN_MATS | KITCHEN_ORGANIZERS | KITCHEN_TOOLS_AND_UTENSILS | KITCHEN_TOWELS | KNITTING_AND_CROCHET | KNITTING_AND_CROCHET_TOOLS | LAMP_SHADES | LAMPS | LANYARDS | LAUNDRY_HAMPERS_AND_SUPPLIES | LAWN_AND_GARDEN | LAWN_AND_GARDEN_DECOR | LAWN_ORNAMENTS_AND_GARDEN_SCULPTURES | LEGGINGS | LEOTARDS_AND_UNITARDS | LIGHTING | LIGHTING_ACCESSORIES | LIGHTING_FIXTURES | LIP_BALMS | LIP_CARE | LIP_MAKEUP | LIPSTICKS_AND_LIP_GLOSSES | MAGAZINES_AND_NEWSPAPERS | MAGNETS | MAKEUP | MAKEUP_TOOLS | MASCARAS | MATTRESSES | MEASURES_AND_RULERS | MEASURING_TOOLS_AND_SENSORS | MESSENGER_BAGS | MIRRORS | MUSIC_AND_SOUND_RECORDINGS | NAIL_ART | NAIL_ART_KIT_AND_TOOLS | NAIL_CARE | NAIL_POLISHES | NAILS | NECKLACES | NECKTIES | NIGHT_LIGHTS_AND_AMBIENT_LIGHTING | NIGHTSTANDS | NOVELTY_SIGNS | ONE_PIECES | ONESIES | OTTOMANS | OUTDOOR_FURNITURE | OUTDOOR_FURNITURE_SETS | OUTDOOR_GAMES | OUTDOOR_GRILLS | OUTDOOR_LIVING | OUTDOOR_PLAY_EQUIPMENT | OUTDOOR_RECREATION | OUTDOOR_RUGS | OUTDOOR_SEATING | OUTDOOR_STRUCTURES | OUTDOOR_TABLES | OUTERWEAR | OVENS_AND_COOKTOPS | OVERALLS | OXFORDS_AND_LOAFERS | PAINT_AND_PAINT_TOOLS | PANTS | PAPER_CRAFTS | PARASOLS_AND_RAIN_UMBRELLAS | PARTY_AND_CELEBRATION | PENDANT_LIGHTS | PENS_AND_PENCILS | PERFUMES_AND_COLOGNES | PET_CARRIERS_AND_CRATES | PET_COLLARS_AND_HARNESSES | PET_SUPPLIES | PHOTO_ALBUMS_AND_STORAGE | PICTURE_FRAMES | PILLOWCASES_AND_SHAMS | PINBACK_BUTTONS | PLACEMATS | PLANTS | PONYTAIL_HOLDERS | POOL_AND_SPA_ACCESSORIES | POSTERS_PRINTS_AND_VISUAL_ARTWORK | POTS_AND_PLANTERS | POTTERY_AND_SCULPTING | PRIMERS_AND_MAKEUP_SETTERS | PUMPS | PUZZLES | QUILTS_AND_COMFORTERS | RAZORS_AND_SHAVING_TOOLS | RINGS | RUGS | RUNNER_RUGS | SANDALS | SASHES | SAWS | SCARVES_AND_SHAWLS | SCULPTURES_AND_STATUES | SEASONAL_AND_HOLIDAY_DECORATIONS | SEATING | SERUMS_AND_ESSENCES | SERVEWARE | SEWING_MACHINES | SEWING_PATTERNS | SHAMPOO_AND_CONDITIONER | SHOE_ACCESSORIES | SHOES | SHOPPING_TOTES | SHORTS | SHOWER_CURTAINS | SKINCARE | SKINCARE_MASKS_AND_PEELS | SKIRTS | SLEEPWEAR_AND_LOUNGEWEAR | SLIPCOVERS_AND_CUSHIONS | SLIPPERS | SNEAKERS_AND_ATHLETIC_SHOES | SOCKS_AND_TIGHTS | SOFAS | SPORTS_UNIFORMS | STEMWARE | STOCKINGS | STORAGE_AND_ORGANIZATION | STORAGE_CABINETS_AND_LOCKERS | STORAGE_HOOKS_AND_RACKS | SUITCASES | SUITS | SUITS_AND_SUIT_SEPARATES | GLASSES_AND_SUNGLASSES | SUNSCREEN | SWEATERS_AND_CARDIGANS | SWEATSHIRTS_AND_HOODIES | SWIMWEAR | T_SHIRTS | TABLE_LAMPS | TABLE_RUNNERS | TABLECLOTHS | TABLES | TABLEWARE | TANK_TOPS | TANNING_OILS_AND_LOTIONS | TEETH_WHITENING | TEETH_WHITENING_TOOLS | TELEPHONY | TEXTILE_AND_SEWING | THREAD_AND_YARN | THROW_PILLOWS | TIARAS | TOILET_PAPER_HOLDERS | TONERS_AND_ASTRINGENTS | TOOL_STORAGE_AND_ORGANIZATION | TOOLS | TOPS | TOWEL_RACKS_AND_HOLDERS | TOYS | TRADITIONAL_AND_CEREMONIAL_CLOTHING | TUMBLERS_AND_WATER_BOTTLES | UNIFORMS | VASES | VEHICLE_PARTS_AND_ACCESSORIES | VEILS | WALL_CLOCKS | WALL_LIGHT_FIXTURES | WALL_PAINTS | WALL_SHELVES_AND_LEDGES | WALLETS_AND_CARD_CASES | WALLPAPERS | WATCHES | WATERING_AND_IRRIGATION | WEDDING_CEREMONY_DECOR | WEDDING_CLOTHING | WEDDING_DECOR | WEDDING_DRESS | WEDDING_GIFTS | WEDDING_STATIONERY | WEDDING_TABLE_DECOR | WIGS_AND_HAIR_EXTENSIONS | WINDOW_BLINDS_AND_SHADES | WINDOW_TREATMENT_ACCESSORIES | WINDOW_TREATMENTS | WINE_RACKS | WOOD_BOARDS_AND_PLANKS | WOODWORKING_MATERIALS | WOODWORKING_PLANS | WORK_BENCHES | WREATHS_AND_GARLANDS)[]
+            }
+          } | {
+            SUPPLEMENTAL_ITEM_SEGMENTS: {
+              negated?: boolean,
+              values: LOCAL_INVENTORY[]
+            }
+          } | {
+            PRODUCT_GROUP: {
+              negated?: boolean,
+              values: string[]
+            }
+          }
+        )[]
+      } | {
+        all_of: (
+          {
+            MIN_PRICE: {
+              inclusion?: boolean,
+              negated?: boolean,
+              values: number
+            }
+          } | {
+            MAX_PRICE: {
+              inclusion?: boolean,
+              negated?: boolean,
+              values: number
+            }
+          } | {
+            CURRENCY: {
+              negated?: false,
+              values: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BYR | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SPL | SRD | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD
+            }
+          } | {
+            ITEM_ID: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            AVAILABILITY: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            BRAND: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CONDITION: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_0: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_1: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_2: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_3: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            CUSTOM_LABEL_4: {
+              filter_operator_type?: IS | CONTAINS,
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            ITEM_GROUP_ID: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            GENDER: {
+              negated?: boolean,
+              values: (FEMALE | MALE | UNISEX)[]
+            }
+          } | {
+            MEDIA_TYPE: {
+              negated?: boolean,
+              values: (IMAGE | VIDEO)[]
+            }
+          } | {
+            PRODUCT_TYPE_4: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_3: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_2: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_1: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            PRODUCT_TYPE_0: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_6: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_5: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_4: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_3: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_2: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_1: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            GOOGLE_PRODUCT_CATEGORY_0: {
+              negated?: boolean,
+              values: string[][]
+            }
+          } | {
+            CUSTOM_NUMBER_0: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_1: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_2: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_3: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            CUSTOM_NUMBER_4: {
+              negated?: boolean,
+              operator: GREATER_THAN | GREATER_THAN_OR_EQUALS | LESS_THAN | LESS_THAN_OR_EQUALS,
+              value: number
+            }
+          } | {
+            TITLE_KEYWORDS: {
+              negated?: boolean,
+              values: string[]
+            }
+          } | {
+            PINTEREST_PRODUCT_CATEGORIES: {
+              negated?: boolean,
+… 806 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+

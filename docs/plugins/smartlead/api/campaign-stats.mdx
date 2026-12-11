@@ -1,0 +1,478 @@
+---
+title: "Smartlead API: Campaign Stats"
+sidebarTitle: "Campaign Stats"
+description: "Smartlead API reference for Campaign Stats: 7 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`campaignStats.get`
+
+Fetch campaign statistics using the campaign's ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaignStats.get({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `offset` | `number` | No | List offset |
+| `limit` | `number` | No | Max number of stats to return (max 1000) |
+| `email_sequence_number` | `number` | No | Single sequence number (min: 1, max: 20) |
+| `email_status` | `opened \| clicked \| replied \| unsubscribed \| bounced` | No | Filter by email status. Possible values: `opened`, `clicked`, `replied`, `unsubscribed`, `bounced` |
+| `sent_time_start_date` | `string` | No | Filters campaign stats with sent time greater than this date. Format: `2023-10-16 10:33:02.000Z` |
+| `sent_time_end_date` | `string` | No | Filters campaign stats with sent time less than this date. Format: `2023-10-16 10:33:02.000Z` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_stats` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_name?: string | null,
+  lead_email?: string | null,
+  lead_category?: any | null,
+  sequence_number?: number | null,
+  stats_id?: string | null,
+  email_campaign_seq_id?: number | null,
+  seq_variant_id?: any | null,
+  email_subject?: string | null,
+  email_message?: string | null,
+  sent_time?: string | null,
+  open_time?: any | null,
+  click_time?: any | null,
+  reply_time?: any | null,
+  open_count?: number | null,
+  click_count?: number | null,
+  is_unsubscribed?: boolean | null,
+  is_bounced?: boolean | null,
+  sender_bounce?: boolean | null,
+  ignore_reply?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByDateRange
+
+`campaignStats.getByDateRange`
+
+Fetch campaign statistics using the campaign's ID filtered by date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaignStats.getByDateRange({ campaign_id: 123, start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The ID of the campaign |
+| `start_date` | `string` | Yes | Start date in YYYY-MM-DD format |
+| `end_date` | `string` | Yes | End date in YYYY-MM-DD format |
+| `time_zone` | `string` | No | IANA timezone string (e.g. "America/New_York") |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `sent_count` | `string \| null` | No | — |
+| `unique_sent_count` | `string \| null` | No | — |
+| `open_count` | `string \| null` | No | — |
+| `unique_open_count` | `string \| null` | No | — |
+| `click_count` | `string \| null` | No | — |
+| `unique_click_count` | `string \| null` | No | — |
+| `reply_count` | `string \| null` | No | — |
+| `total_reply_count` | `string \| null` | No | — |
+| `non_ooo_reply_count` | `string \| null` | No | — |
+| `block_count` | `string \| null` | No | — |
+| `bounce_count` | `string \| null` | No | — |
+| `unsubscribed_count` | `string \| null` | No | — |
+| `total_count` | `string \| null` | No | — |
+| `drafted_count` | `string \| null` | No | — |
+
+
+
+---
+
+## leadStatistics
+
+`campaignStats.leadStatistics`
+
+Fetch campaign lead statistics using the campaign's ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaignStats.leadStatistics({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The ID of the campaign |
+| `limit` | `number` | No | The number of leads you want to fetch in one go (optional, max 100) |
+| `event_time_gt` | `string` | No | Replied/Sent at date in YYYY-MM-DD format. If you want to filter by when the last event for the lead was received by. This can be a reply event, send event etc (optional) |
+| `offset` | `number` | No | Used to paginate lead data (optional) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `skip` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_id?: number | null,
+  email_lead_map_id?: number | null,
+  from?: string | null,
+  to?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  last_seq_num?: number | null,
+  history?: {
+    stats_id?: string | null,
+    type?: string | null,
+    message_id?: string | null,
+    time?: string | null,
+    email_body?: string | null,
+    subject?: string | null,
+    email_seq_number?: string | null,
+    open_count?: number | null,
+    click_count?: number | null,
+    click_details?: {
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mailboxStatistics
+
+`campaignStats.mailboxStatistics`
+
+Fetch mailbox statistics specific to a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaignStats.mailboxStatistics({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The ID of the campaign |
+| `client_id` | `number` | No | The ID of your client if this campaign is client specific |
+| `offset` | `number` | No | Pagination offset |
+| `limit` | `number` | No | Number of results to return. Min 1, max 20. |
+| `start_date` | `string` | No | Start date for filtering in YYYY-MM-DD format. Both start_date and end_date must be provided, otherwise data will be for the full campaign length. |
+| `end_date` | `string` | No | End date for filtering in YYYY-MM-DD format. Both start_date and end_date must be provided, otherwise data will be for the full campaign length. |
+| `time_zone` | `string` | No | The campaign timezone, e.g. `America/Los_Angeles`. Same format as shown in your campaign UI next to the date filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: number | null,
+  email_campaign_id?: string | null,
+  email_account_id?: number | null,
+  from_email?: string | null,
+  sent_time?: string | null,
+  sent_count?: number | null,
+  open_count?: number | null,
+  click_count?: number | null,
+  reply_count?: number | null,
+  bounce_count?: number | null,
+  unsubscribed_count?: number | null,
+  sender_bounce_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sequenceAnalytics
+
+`campaignStats.sequenceAnalytics`
+
+Per-sequence and per-variant performance for a campaign, with rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaignStats.sequenceAnalytics({ campaign_id: 123, start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The campaign ID |
+| `start_date` | `string` | Yes | Start of the reporting window, ISO 8601 (e.g. `2026-09-01T00:00:00.000Z`). |
+| `end_date` | `string` | Yes | End of the reporting window, ISO 8601 (e.g. `2026-09-30T23:59:59.999Z`). |
+| `time_zone` | `string` | No | IANA timezone used to bucket the dates, e.g. `America/New_York`. Defaults to `UTC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaign_id?: number | null,
+  sequences?: {
+    id?: number | null,
+    email_campaign_seq_id?: number | null,
+    seq_number?: number | null,
+    seq_type?: string | null,
+    seq_schedule_type?: string | null,
+    subject_line?: string | null,
+    seq_title?: any | null,
+    total_stats?: {
+      sent_count?: number | null,
+      open_count?: number | null,
+      click_count?: number | null,
+      reply_count?: number | null,
+      bounce_count?: number | null,
+      sender_bounce_count?: number | null,
+      unsubscribed_count?: number | null,
+      skipped_count?: number | null,
+      positive_reply_count?: number | null,
+      open_percentage?: number | null,
+      click_percentage?: number | null,
+      reply_percentage?: number | null,
+      bounce_percentage?: number | null
+    } | null,
+    engagement_level?: string | null,
+    variants?: {
+      id?: number | null,
+      variant_label?: string | null,
+      is_baseline?: boolean | null,
+      created_at?: string | null,
+      change_description?: any | null,
+      stats?: {
+        sent_count?: number | null,
+        open_count?: number | null,
+        open_percentage?: number | null,
+        click_count?: number | null,
+        click_percentage?: number | null,
+        reply_count?: number | null,
+        reply_percentage?: number | null,
+        bounce_count?: number | null,
+        sender_bounce_count?: number | null,
+        bounce_percentage?: number | null,
+        unsubscribed_count?: number | null,
+        positive_reply_count?: number | null
+      } | null
+    }[] | null,
+    linkedin_stats?: any | null,
+    manual_step_stats?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topLevel
+
+`campaignStats.topLevel`
+
+Fetch a campaign's top level analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaignStats.topLevel({ campaign_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sent_count` | `string \| null` | No | — |
+| `open_count` | `string \| null` | No | — |
+| `click_count` | `string \| null` | No | — |
+| `reply_count` | `string \| null` | No | — |
+| `block_count` | `string \| null` | No | — |
+| `total_count` | `string \| null` | No | — |
+| `sequence_count` | `string \| null` | No | — |
+| `drafted_count` | `string \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+| `unique_sent_count` | `string \| null` | No | — |
+| `unique_open_count` | `string \| null` | No | — |
+| `unique_click_count` | `string \| null` | No | — |
+| `client_id` | `any \| null` | No | — |
+| `bounce_count` | `string \| null` | No | — |
+| `parent_campaign_id` | `any \| null` | No | — |
+| `unsubscribed_count` | `string \| null` | No | — |
+| `campaign_lead_stats` | `object \| null` | No | — |
+| `team_member_id` | `any \| null` | No | — |
+| `send_as_plain_text` | `boolean \| null` | No | — |
+| `client_name` | `any \| null` | No | — |
+| `client_email` | `any \| null` | No | — |
+| `client_company_name` | `any \| null` | No | — |
+| `sender_bounce_count` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign_lead_stats full type">
+
+```text
+{
+  total?: number | null,
+  inprogress?: number | null,
+  notStarted?: number | null,
+  completed?: number | null,
+  blocked?: number | null,
+  paused?: number | null,
+  stopped?: number | null,
+  interested?: number | null,
+  revenue?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topLevelByDate
+
+`campaignStats.topLevelByDate`
+
+Fetch campaign top-level analytics filtered by date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.campaignStats.topLevelByDate({ campaign_id: 123, start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The ID of the campaign |
+| `start_date` | `string` | Yes | Start date in YYYY-MM-DD format |
+| `end_date` | `string` | Yes | End date in YYYY-MM-DD format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `total_count` | `string \| null` | No | — |
+| `sent_count` | `string \| null` | No | — |
+| `skipped_count` | `string \| null` | No | — |
+| `open_count` | `string \| null` | No | — |
+| `click_count` | `string \| null` | No | — |
+| `reply_count` | `string \| null` | No | — |
+| `bounce_count` | `string \| null` | No | — |
+| `sender_bounce_count` | `string \| null` | No | — |
+| `failed_count` | `string \| null` | No | — |
+| `stopped_count` | `string \| null` | No | — |
+| `unsubscribed_count` | `string \| null` | No | — |
+| `ln_connection_req_pending_count` | `string \| null` | No | — |
+| `ln_connection_req_accepted_count` | `string \| null` | No | — |
+| `ln_connection_req_skipped_sent_msg_count` | `string \| null` | No | — |
+| `positive_reply_count` | `string \| null` | No | — |
+
+
+
+---
+

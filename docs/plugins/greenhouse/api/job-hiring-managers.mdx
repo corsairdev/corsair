@@ -1,0 +1,157 @@
+---
+title: "Greenhouse API: Job Hiring Managers"
+sidebarTitle: "Job Hiring Managers"
+description: "Greenhouse API reference for Job Hiring Managers: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobHiringManagers.create`
+
+Makes a user a hiring manager on a job and returns the job hiring manager row. To add a recruiter, coordinator or sourcer, use `POST /v3/job_owners`. Requires harvest:job_hiring_managers:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.jobHiringManagers.create({ job_id: 1, user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number` | Yes | Id of the job to assign the hiring manager to, from `GET /v3/jobs`. Must belong to your organization. |
+| `user_id` | `number` | Yes | Id of the user to assign as a hiring manager, from `GET /v3/users`. The user must be able to edit the job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `user_id` | `number \| null` | No | Id of the user designated as a hiring manager on the job. References a `/v3/users` row. The same user can be a hiring manager on multiple jobs. |
+| `job_id` | `number \| null` | No | Id of the job this hiring-manager assignment belongs to. References a `/v3/jobs` row. |
+
+
+
+---
+
+## delete
+
+`jobHiringManagers.delete`
+
+Removes a user's hiring manager role on a job, given the row `id` from `GET /v3/job_hiring_managers`. To remove a recruiter, coordinator or sourcer, use `DELETE /v3/job_owners/{id}`. Requires harvest:job_hiring_managers:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.jobHiringManagers.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`jobHiringManagers.list`
+
+Lists job hiring managers, the rows that make a user a hiring manager on a job. For recruiters, coordinators and sourcers, use `GET /v3/job_owners`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:job_hiring_managers:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.jobHiringManagers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `user_ids` | `number[]` | No | Return only job hiring manager rows for these Greenhouse user ids (the users serving in the hiring-manager role on a job). |
+| `job_ids` | `number[]` | No | Return only job hiring manager rows for these job (hiring plan) ids. |
+| `fields` | `(created_at \| id \| job_id \| updated_at \| user_id)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  user_id?: number | null,
+  job_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

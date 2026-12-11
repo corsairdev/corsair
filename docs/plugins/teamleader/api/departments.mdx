@@ -1,0 +1,152 @@
+---
+title: "Teamleader Focus API: Departments"
+sidebarTitle: "Departments"
+description: "Teamleader Focus API reference for Departments: 2 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`departments.get`
+
+Get details for a single department. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.departments.get({ id: '92296ad0-2d61-4179-b174-9f354ca2157f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  vat_number?: string | null,
+  address?: {
+    line_1?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    country?: string | null,
+    area_level_two?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null | null
+  } | null,
+  emails?: {
+    type?: string & string | null,
+    email?: string | null
+  }[] | null,
+  telephones?: {
+    type?: string | null,
+    number?: string | null
+  }[] | null,
+  website?: string | null,
+  currency?: string | null,
+  iban?: string | null,
+  bic?: string | null,
+  fiscal_regime?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`departments.list`
+
+Get a list of departments. Takes `filter`, `sort`. Filters: `ids`, `status`. Sorts with `sort: [{ field, order }]`, field one of `default_department`, `name`, `created_at`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.departments.list({
+	filter: {
+		ids: ['92296ad0-2d61-4179-b174-9f354ca2157f', '53635682-c382-4fbf-9fd9-9506ca4fbcdd'],
+		status: ['active'],
+	},
+	sort: [{ field: 'default_department', order: 'asc' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  status?: (active | archived)[]
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & (default_department | name | created_at),
+  order?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    vat_number?: string | null,
+    currency?: string | null,
+    emails?: {
+      type?: string & string | null,
+      email?: string | null
+    }[] | null,
+    status?: string | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

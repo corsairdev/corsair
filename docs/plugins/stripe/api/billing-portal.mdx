@@ -1,0 +1,916 @@
+---
+title: "Stripe API: Billing Portal"
+sidebarTitle: "Billing Portal"
+description: "Stripe API reference for Billing Portal: 5 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## configurations.create
+
+`billingPortal.configurations.create`
+
+Create a portal configuration. Creates a configuration that describes the functionality and behavior of a PortalSession
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.billingPortal.configurations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_profile` | `object` | No | The business information shown to customers in the portal. |
+| `default_return_url` | `string \| ""` | No | The default URL to redirect customers to when they click on the portal's link to return to your website. This can be [overridden](https://docs.stripe.com/api/customer_portal/sessions/create#create_portal_session-return_url) when creating the session. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `features` | `object` | Yes | Information about the features available in the portal. |
+| `login_page` | `object` | No | The hosted login page for this configuration. Learn more about the portal login page in our [integration docs](https://stripe.com/docs/billing/subscriptions/integrating-customer-portal#share). |
+| `metadata` | `object` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `name` | `string \| ""` | No | The name of the configuration. |
+
+<AccordionGroup>
+<Accordion title="business_profile full type">
+
+```text
+{
+  headline?: string | "",
+  privacy_policy_url?: string,
+  terms_of_service_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  customer_update?: {
+    allowed_updates?: (address | email | name | phone | shipping | tax_id)[] | "",
+    enabled: boolean
+  },
+  invoice_history?: {
+    enabled: boolean
+  },
+  payment_method_update?: {
+    enabled: boolean,
+    payment_method_configuration?: string | ""
+  },
+  subscription_cancel?: {
+    cancellation_reason?: {
+      enabled: boolean,
+      feedback_options?: string[] | "",
+      options: (customer_service | low_quality | missing_features | other | switched_service | too_complex | too_expensive | unused)[] | ""
+    },
+    enabled: boolean,
+    mode?: at_period_end | immediately,
+    proration_behavior?: always_invoice | create_prorations | none
+  },
+  subscription_pause?: {
+    duration?: {
+      interval_options?: {
+        interval: day | month | week | year,
+        interval_count?: number
+      }[] | "",
+      type: indefinite | interval_options
+    },
+    enabled?: boolean
+  },
+  subscription_update?: {
+    billing_cycle_anchor?: now | unchanged,
+    default_allowed_updates?: (price | promotion_code | quantity)[] | "",
+    enabled: boolean,
+    products?: {
+      adjustable_quantity?: {
+        enabled: boolean,
+        maximum?: number,
+        minimum?: number
+      },
+      prices: string[],
+      product: string
+    }[] | "",
+    proration_behavior?: always_invoice | create_prorations | none,
+    schedule_at_period_end?: {
+      conditions?: {
+        type: decreasing_item_amount | shortening_interval
+      }[]
+    },
+    trial_update_behavior?: continue_trial | end_trial
+  }
+}
+```
+</Accordion>
+
+<Accordion title="login_page full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Whether the configuration is active and can be used to create portal sessions. |
+| `application` | `string \| object \| null` | No | ID of the Connect Application that created the configuration. |
+| `business_profile` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `default_return_url` | `string \| null \| null` | No | The default URL to redirect customers to when they click on the portal's link to return to your website. This can be [overridden](https://docs.stripe.com/api/customer_portal/sessions/create#create_portal_session-return_url) when creating the session. |
+| `features` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `is_default` | `boolean \| null` | No | Whether the configuration is the default. If `true`, this configuration can be managed in the Dashboard and portal sessions will use this configuration unless it is overriden when creating the session. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `login_page` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `name` | `string \| null \| null` | No | The name of the configuration. |
+| `object` | `billing_portal.configuration \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `updated` | `number \| null` | No | Time at which the object was last updated. Measured in seconds since the Unix epoch. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="business_profile full type">
+
+```text
+{
+  headline?: string | null | null,
+  privacy_policy_url?: string | null | null,
+  terms_of_service_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  customer_update?: {
+    allowed_updates?: (address | email | name | phone | shipping | tax_id | string | null)[] | null,
+    enabled?: boolean | null
+  } | null,
+  invoice_history?: {
+    enabled?: boolean | null
+  } | null,
+  payment_method_update?: {
+    enabled?: boolean | null,
+    payment_method_configuration?: string | null | null
+  } | null,
+  subscription_cancel?: {
+    cancellation_reason?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    enabled?: boolean | null,
+    mode?: at_period_end | immediately | string | null,
+    proration_behavior?: always_invoice | create_prorations | none | string | null
+  } | null,
+  subscription_pause?: {
+    duration?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    enabled?: boolean | null
+  } | null,
+  subscription_update?: {
+    billing_cycle_anchor?: now | unchanged | string | null | null,
+    default_allowed_updates?: (price | promotion_code | quantity | string | null)[] | null,
+    enabled?: boolean | null,
+    products?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    proration_behavior?: always_invoice | create_prorations | none | string | null,
+    schedule_at_period_end?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    trial_update_behavior?: continue_trial | end_trial | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="login_page full type">
+
+```text
+{
+  enabled?: boolean | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configurations.get
+
+`billingPortal.configurations.get`
+
+Retrieve a portal configuration. Retrieves a configuration that describes the functionality of the customer portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.billingPortal.configurations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configuration` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Whether the configuration is active and can be used to create portal sessions. |
+| `application` | `string \| object \| null` | No | ID of the Connect Application that created the configuration. |
+| `business_profile` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `default_return_url` | `string \| null \| null` | No | The default URL to redirect customers to when they click on the portal's link to return to your website. This can be [overridden](https://docs.stripe.com/api/customer_portal/sessions/create#create_portal_session-return_url) when creating the session. |
+| `features` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `is_default` | `boolean \| null` | No | Whether the configuration is the default. If `true`, this configuration can be managed in the Dashboard and portal sessions will use this configuration unless it is overriden when creating the session. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `login_page` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `name` | `string \| null \| null` | No | The name of the configuration. |
+| `object` | `billing_portal.configuration \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `updated` | `number \| null` | No | Time at which the object was last updated. Measured in seconds since the Unix epoch. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="business_profile full type">
+
+```text
+{
+  headline?: string | null | null,
+  privacy_policy_url?: string | null | null,
+  terms_of_service_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  customer_update?: {
+    allowed_updates?: (address | email | name | phone | shipping | tax_id | string | null)[] | null,
+    enabled?: boolean | null
+  } | null,
+  invoice_history?: {
+    enabled?: boolean | null
+  } | null,
+  payment_method_update?: {
+    enabled?: boolean | null,
+    payment_method_configuration?: string | null | null
+  } | null,
+  subscription_cancel?: {
+    cancellation_reason?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    enabled?: boolean | null,
+    mode?: at_period_end | immediately | string | null,
+    proration_behavior?: always_invoice | create_prorations | none | string | null
+  } | null,
+  subscription_pause?: {
+    duration?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    enabled?: boolean | null
+  } | null,
+  subscription_update?: {
+    billing_cycle_anchor?: now | unchanged | string | null | null,
+    default_allowed_updates?: (price | promotion_code | quantity | string | null)[] | null,
+    enabled?: boolean | null,
+    products?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    proration_behavior?: always_invoice | create_prorations | none | string | null,
+    schedule_at_period_end?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    trial_update_behavior?: continue_trial | end_trial | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="login_page full type">
+
+```text
+{
+  enabled?: boolean | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configurations.list
+
+`billingPortal.configurations.list`
+
+List portal configurations. Returns a list of configurations that describe the functionality of the customer portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.billingPortal.configurations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | Only return configurations that are active or inactive (e.g., pass `true` to only list active configurations). |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `is_default` | `boolean` | No | Only return the default or non-default configurations (e.g., pass `true` to only list the default configuration). |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    active?: boolean | null,
+    application?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    business_profile?: {
+      headline?: string | null | null,
+      privacy_policy_url?: string | null | null,
+      terms_of_service_url?: string | null | null
+    } | null,
+    created?: number | null,
+    default_return_url?: string | null | null,
+    features?: {
+      customer_update?: {
+        allowed_updates?: (address | email | name | phone | shipping | tax_id | string | null)[] | null,
+        enabled?: boolean | null
+      } | null,
+      invoice_history?: {
+        enabled?: boolean | null
+      } | null,
+      payment_method_update?: {
+        enabled?: boolean | null,
+        payment_method_configuration?: string | null | null
+      } | null,
+      subscription_cancel?: {
+        cancellation_reason?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        enabled?: boolean | null,
+        mode?: at_period_end | immediately | string | null,
+        proration_behavior?: always_invoice | create_prorations | none | string | null
+      } | null,
+      subscription_pause?: {
+        duration?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        enabled?: boolean | null
+      } | null,
+      subscription_update?: {
+        billing_cycle_anchor?: now | unchanged | string | null | null,
+        default_allowed_updates?: (price | promotion_code | quantity | string | null)[] | null,
+        enabled?: boolean | null,
+        products?: (
+          {
+            id?: string | null,
+            object?: string | null
+          } | null
+        )[] | null | null,
+        proration_behavior?: always_invoice | create_prorations | none | string | null,
+        schedule_at_period_end?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        trial_update_behavior?: continue_trial | end_trial | string | null
+      } | null
+    } | null,
+    id?: string | null,
+    is_default?: boolean | null,
+    livemode?: boolean | null,
+    login_page?: {
+      enabled?: boolean | null,
+      url?: string | null | null
+    } | null,
+    metadata?: {
+    } | null | null,
+    name?: string | null | null,
+    object?: billing_portal.configuration | string | null,
+    updated?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configurations.update
+
+`billingPortal.configurations.update`
+
+Update a portal configuration. Updates a configuration that describes the functionality of the customer portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.billingPortal.configurations.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configuration` | `string` | Yes | Unique identifier for the object. |
+| `active` | `boolean` | No | Whether the configuration is active and can be used to create portal sessions. |
+| `business_profile` | `object` | No | The business information shown to customers in the portal. |
+| `default_return_url` | `string \| ""` | No | The default URL to redirect customers to when they click on the portal's link to return to your website. This can be [overridden](https://docs.stripe.com/api/customer_portal/sessions/create#create_portal_session-return_url) when creating the session. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `features` | `object` | No | Information about the features available in the portal. |
+| `login_page` | `object` | No | The hosted login page for this configuration. Learn more about the portal login page in our [integration docs](https://stripe.com/docs/billing/subscriptions/integrating-customer-portal#share). |
+| `metadata` | `object \| ""` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `name` | `string \| ""` | No | The name of the configuration. |
+
+<AccordionGroup>
+<Accordion title="business_profile full type">
+
+```text
+{
+  headline?: string | "",
+  privacy_policy_url?: string | "",
+  terms_of_service_url?: string | ""
+}
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  customer_update?: {
+    allowed_updates?: (address | email | name | phone | shipping | tax_id)[] | "",
+    enabled?: boolean
+  },
+  invoice_history?: {
+    enabled: boolean
+  },
+  payment_method_update?: {
+    enabled: boolean,
+    payment_method_configuration?: string | ""
+  },
+  subscription_cancel?: {
+    cancellation_reason?: {
+      enabled: boolean,
+      feedback_options?: string[] | "",
+      options?: (customer_service | low_quality | missing_features | other | switched_service | too_complex | too_expensive | unused)[] | ""
+    },
+    enabled?: boolean,
+    mode?: at_period_end | immediately,
+    proration_behavior?: always_invoice | create_prorations | none
+  },
+  subscription_pause?: {
+    duration?: {
+      interval_options?: {
+        interval: day | month | week | year,
+        interval_count?: number
+      }[] | "",
+      type: indefinite | interval_options
+    },
+    enabled?: boolean
+  },
+  subscription_update?: {
+    billing_cycle_anchor?: now | unchanged,
+    default_allowed_updates?: (price | promotion_code | quantity)[] | "",
+    enabled?: boolean,
+    products?: {
+      adjustable_quantity?: {
+        enabled: boolean,
+        maximum?: number,
+        minimum?: number
+      },
+      prices: string[],
+      product: string
+    }[] | "",
+    proration_behavior?: always_invoice | create_prorations | none,
+    schedule_at_period_end?: {
+      conditions?: {
+        type: decreasing_item_amount | shortening_interval
+      }[] | ""
+    },
+    trial_update_behavior?: continue_trial | end_trial
+  }
+}
+```
+</Accordion>
+
+<Accordion title="login_page full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | ""
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Whether the configuration is active and can be used to create portal sessions. |
+| `application` | `string \| object \| null` | No | ID of the Connect Application that created the configuration. |
+| `business_profile` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `default_return_url` | `string \| null \| null` | No | The default URL to redirect customers to when they click on the portal's link to return to your website. This can be [overridden](https://docs.stripe.com/api/customer_portal/sessions/create#create_portal_session-return_url) when creating the session. |
+| `features` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `is_default` | `boolean \| null` | No | Whether the configuration is the default. If `true`, this configuration can be managed in the Dashboard and portal sessions will use this configuration unless it is overriden when creating the session. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `login_page` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `name` | `string \| null \| null` | No | The name of the configuration. |
+| `object` | `billing_portal.configuration \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `updated` | `number \| null` | No | Time at which the object was last updated. Measured in seconds since the Unix epoch. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="business_profile full type">
+
+```text
+{
+  headline?: string | null | null,
+  privacy_policy_url?: string | null | null,
+  terms_of_service_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  customer_update?: {
+    allowed_updates?: (address | email | name | phone | shipping | tax_id | string | null)[] | null,
+    enabled?: boolean | null
+  } | null,
+  invoice_history?: {
+    enabled?: boolean | null
+  } | null,
+  payment_method_update?: {
+    enabled?: boolean | null,
+    payment_method_configuration?: string | null | null
+  } | null,
+  subscription_cancel?: {
+    cancellation_reason?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    enabled?: boolean | null,
+    mode?: at_period_end | immediately | string | null,
+    proration_behavior?: always_invoice | create_prorations | none | string | null
+  } | null,
+  subscription_pause?: {
+    duration?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    enabled?: boolean | null
+  } | null,
+  subscription_update?: {
+    billing_cycle_anchor?: now | unchanged | string | null | null,
+    default_allowed_updates?: (price | promotion_code | quantity | string | null)[] | null,
+    enabled?: boolean | null,
+    products?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    proration_behavior?: always_invoice | create_prorations | none | string | null,
+    schedule_at_period_end?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    trial_update_behavior?: continue_trial | end_trial | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="login_page full type">
+
+```text
+{
+  enabled?: boolean | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.create
+
+`billingPortal.sessions.create`
+
+Create a portal session. Creates a session of the customer portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.billingPortal.sessions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after_expiration` | `object` | No | Behavior after the portal session expires. |
+| `configuration` | `string` | No | The ID of an existing [configuration](https://docs.stripe.com/api/customer_portal/configurations) to use for this session, describing its functionality and features. If not specified, the session uses the default configuration. |
+| `customer` | `string` | No | The ID of an existing customer. |
+| `customer_account` | `string` | No | The ID of an existing account. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `flow_data` | `object` | No | Information about a specific flow for the customer to go through. See the [docs](https://docs.stripe.com/customer-management/portal-deep-links) to learn more about using customer portal deep links and flows. |
+| `locale` | `auto \| bg \| cs \| da \| de \| el \| en \| en-AU \| en-CA \| en-GB \| en-IE \| en-IN \| en-NZ \| en-SG \| es \| es-419 \| et \| fi \| fil \| fr \| fr-CA \| hr \| hu \| id \| it \| ja \| ko \| lt \| lv \| ms \| mt \| nb \| nl \| pl \| pt \| pt-BR \| ro \| ru \| sk \| sl \| sv \| th \| tr \| vi \| zh \| zh-HK \| zh-TW` | No | The IETF language tag of the locale customer portal is displayed in. If blank or auto, the customer’s `preferred_locales` or browser’s locale is used. |
+| `on_behalf_of` | `string` | No | The `on_behalf_of` account to use for this session. When specified, only subscriptions and invoices with this `on_behalf_of` account appear in the portal. For more information, see the [docs](https://docs.stripe.com/connect/separate-charges-and-transfers#settlement-merchant). Use the [Accounts API](https://docs.stripe.com/api/accounts/object#account_object-settings-branding) to modify the `on_behalf_of` account's branding settings, which the portal displays. |
+| `return_url` | `string` | No | The default URL to redirect customers to when they click on the portal's link to return to your website. |
+
+<AccordionGroup>
+<Accordion title="after_expiration full type">
+
+```text
+{
+  customer_login?: {
+    expires_at?: number
+  },
+  type: customer_login
+}
+```
+</Accordion>
+
+<Accordion title="flow_data full type">
+
+```text
+{
+  after_completion?: {
+    hosted_confirmation?: {
+      custom_message?: string
+    },
+    redirect?: {
+      return_url: string
+    },
+    type: hosted_confirmation | portal_homepage | redirect
+  },
+  subscription_cancel?: {
+    retention?: {
+      coupon_offer: {
+        coupon: string
+      },
+      type: coupon_offer
+    },
+    subscription: string
+  },
+  subscription_pause?: {
+    subscription: string
+  },
+  subscription_update?: {
+    subscription: string
+  },
+  subscription_update_confirm?: {
+    discounts?: {
+      coupon?: string,
+      promotion_code?: string
+    }[],
+    items: {
+      id: string,
+      price?: string,
+      quantity?: number
+    }[],
+    subscription: string
+  },
+  type: customer_update | payment_method_update | subscription_cancel | subscription_pause | subscription_update | subscription_update_confirm
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after_expiration` | `object \| null` | No | Behavior after the portal session expires. |
+| `configuration` | `string \| object \| null` | No | The configuration used by this session, describing the features available. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `customer` | `string \| null` | No | The ID of the customer for this session. |
+| `customer_account` | `string \| null \| null` | No | The ID of the account for this session. |
+| `flow` | `object \| null` | No | Information about a specific flow for the customer to go through. See the [docs](https://docs.stripe.com/customer-management/portal-deep-links) to learn more about using customer portal deep links and flows. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `locale` | `auto \| bg \| cs \| da \| de \| el \| en \| en-AU \| en-CA \| en-GB \| en-IE \| en-IN \| en-NZ \| en-SG \| es \| es-419 \| et \| fi \| fil \| fr \| fr-CA \| hr \| hu \| id \| it \| ja \| ko \| lt \| lv \| ms \| mt \| nb \| nl \| pl \| pt \| pt-BR \| ro \| ru \| sk \| sl \| sv \| th \| tr \| vi \| zh \| zh-HK \| zh-TW \| string \| null \| null` | No | The IETF language tag of the locale Customer Portal is displayed in. If blank or auto, the customer’s `preferred_locales` or browser’s locale is used. |
+| `object` | `billing_portal.session \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `on_behalf_of` | `string \| null \| null` | No | The account for which the session was created on behalf of. When specified, only subscriptions and invoices with this `on_behalf_of` account appear in the portal. For more information, see the [docs](https://docs.stripe.com/connect/separate-charges-and-transfers#settlement-merchant). Use the [Accounts API](https://docs.stripe.com/api/accounts/object#account_object-settings-branding) to modify the `on_behalf_of` account's branding settings, which the portal displays. |
+| `return_url` | `string \| null \| null` | No | The URL to redirect customers to when they click on the portal's link to return to your website. |
+| `url` | `string \| null` | No | The short-lived URL of the session that gives customers access to the customer portal. |
+
+<AccordionGroup>
+<Accordion title="after_expiration full type">
+
+```text
+{
+  customer_login?: {
+    expires_at?: number | null | null
+  } | null | null,
+  type?: customer_login | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flow full type">
+
+```text
+{
+  after_completion?: {
+    hosted_confirmation?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    redirect?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    type?: hosted_confirmation | portal_homepage | redirect | string | null
+  } | null,
+  customer_update?: {
+  } | null | null,
+  subscription_cancel?: {
+    retention?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    subscription?: string | null
+  } | null | null,
+  subscription_pause?: {
+    subscription?: string | null
+  } | null | null,
+  subscription_update?: {
+    subscription?: string | null
+  } | null | null,
+  subscription_update_confirm?: {
+    discounts?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    items?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null,
+    subscription?: string | null
+  } | null | null,
+  type?: customer_update | payment_method_update | subscription_cancel | subscription_pause | subscription_update | subscription_update_confirm | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

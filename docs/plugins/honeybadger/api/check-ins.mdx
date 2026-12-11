@@ -1,0 +1,515 @@
+---
+title: "Honeybadger API: Check Ins"
+sidebarTitle: "Check Ins"
+description: "Honeybadger API reference for Check Ins: 7 `honeybadger.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeybadger API reference](/plugins/honeybadger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checkIns.create`
+
+Create a check-in on a simple period or a cron schedule; a simple schedule needs `report_period` and a cron schedule needs `cron_schedule`
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.checkIns.create({ project_id: 'Xk9mZp', name: 'Nightly billing', slug: 'nightly-billing', report_period: '1 day', grace_period: '15 minutes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `name` | `string \| null` | No | Display name. Null clears it; an unnamed check-in shows its ID. |
+| `slug` | `string \| null` | No | Short identifier used in the check-in's reporting URL. Renaming it breaks jobs reporting to `…/check_in/<ingestion key>/<slug>`. |
+| `schedule_type` | `simple \| cron` | No | `simple` expects a report every `report_period`; `cron` expects reports on a cron schedule and requires `cron_schedule`. Switching to `simple` clears `cron_schedule`; switching to `cron` clears `report_period`. Defaults to `simple` on create. |
+| `report_period` | `string \| null` | No | How often a report is expected, for `simple` schedules. Required unless `schedule_type` is `cron`, and may not be zero. Returned in long form. |
+| `grace_period` | `string \| null` | No | How long after the expected time before the check-in counts as missing. Null resets it to zero. |
+| `cron_schedule` | `string \| null` | No | Cron expression, required when `schedule_type` is `cron`. |
+| `cron_timezone` | `string \| null` | No | Timezone the cron schedule is evaluated in, as the web app lists it (`Central Time (US & Canada)`), not an IANA identifier. Null resets it to `UTC`. |
+
+A `simple` schedule needs `report_period`. A `cron` schedule needs `cron_schedule` and takes the web app timezone name, not an IANA identifier.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  name?: string | null,
+  slug?: string | null,
+  schedule_type?: string | null,
+  state?: string | null,
+  reported_at?: string | null,
+  expected_at?: string | null,
+  missed_count?: number | null,
+  grace_period?: string | null,
+  report_url?: string | null,
+  cron_schedule?: string | null,
+  cron_timezone?: string | null,
+  report_period?: string | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`checkIns.delete`
+
+Delete a check-in, which stops monitoring that scheduled job
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeybadger.api.checkIns.delete({ project_id: 'Xk9mZp', check_in_id: 'Ci5xWq' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `check_in_id` | `string` | Yes | The check-in ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `check_in_id` | `string` | Yes | — |
+
+
+
+---
+
+## events
+
+`checkIns.events`
+
+List a check-in's state changes newest first, paging backwards on a timestamp
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.checkIns.events({ project_id: 'Xk9mZp', check_in_id: 'Ci5xWq', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `check_in_id` | `string` | Yes | The check-in ID. |
+| `limit` | `number` | No | Maximum items to return, 1 to 100. Defaults to 25. |
+| `created_before` | `number` | No | Only items created before this Unix timestamp. Take it from `links.older`; fractional seconds count. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  check_in_id: string,
+  state: string,
+  created_at?: string | null,
+  payload?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  has_older?: boolean,
+  has_newer?: boolean,
+  oldest_cursor?: string | null,
+  newest_cursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string,
+  older?: string | null,
+  newer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`checkIns.get`
+
+Read one check-in with its schedule, last report and next expected report
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.checkIns.get({ project_id: 'Xk9mZp', check_in_id: 'Ci5xWq' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `check_in_id` | `string` | Yes | The check-in ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  name?: string | null,
+  slug?: string | null,
+  schedule_type?: string | null,
+  state?: string | null,
+  reported_at?: string | null,
+  expected_at?: string | null,
+  missed_count?: number | null,
+  grace_period?: string | null,
+  report_url?: string | null,
+  cron_schedule?: string | null,
+  cron_timezone?: string | null,
+  report_period?: string | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`checkIns.list`
+
+List a project's check-ins with their state and next expected report
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.checkIns.list({ project_id: 'Xk9mZp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `page` | `number` | No | Page number, 1-indexed. Defaults to 1. |
+| `per_page` | `number` | No | Items per page, 1 to 100. Defaults to 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | Root-relative paths, to be resolved against the API host. |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  name?: string | null,
+  slug?: string | null,
+  schedule_type?: string | null,
+  state?: string | null,
+  reported_at?: string | null,
+  expected_at?: string | null,
+  missed_count?: number | null,
+  grace_period?: string | null,
+  report_url?: string | null,
+  cron_schedule?: string | null,
+  cron_timezone?: string | null,
+  report_period?: string | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number,
+  per_page?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string,
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`checkIns.replace`
+
+Replace the project's whole set of check-ins by slug; every check-in the list does not name is deleted
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeybadger.api.checkIns.replace({ project_id: 'Xk9mZp', check_ins: [{ slug: 'nightly-billing', name: 'Nightly billing', report_period: '1 day' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `check_ins` | `object[]` | Yes | The project's complete set of check-ins. Any check-in this list does not name is deleted. |
+
+This replaces the whole set: every check-in the list does not name is deleted.
+
+<AccordionGroup>
+<Accordion title="check_ins full type">
+
+```text
+{
+  name?: string | null,
+  slug: string,
+  schedule_type?: simple | cron,
+  report_period?: string | null,
+  grace_period?: string | null,
+  cron_schedule?: string | null,
+  cron_timezone?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  operation: create | update | delete,
+  slug: string,
+  success: true
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`checkIns.update`
+
+Change a check-in's name, slug, schedule or grace period; switching schedule type clears the other one's fields
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.checkIns.update({ project_id: 'Xk9mZp', check_in_id: 'Ci5xWq', grace_period: '30 minutes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `check_in_id` | `string` | Yes | The check-in ID. |
+| `name` | `string \| null` | No | Display name. Null clears it; an unnamed check-in shows its ID. |
+| `slug` | `string \| null` | No | Short identifier used in the check-in's reporting URL. Renaming it breaks jobs reporting to `…/check_in/<ingestion key>/<slug>`. |
+| `schedule_type` | `simple \| cron` | No | `simple` expects a report every `report_period`; `cron` expects reports on a cron schedule and requires `cron_schedule`. Switching to `simple` clears `cron_schedule`; switching to `cron` clears `report_period`. Defaults to `simple` on create. |
+| `report_period` | `string \| null` | No | How often a report is expected, for `simple` schedules. Required unless `schedule_type` is `cron`, and may not be zero. Returned in long form. |
+| `grace_period` | `string \| null` | No | How long after the expected time before the check-in counts as missing. Null resets it to zero. |
+| `cron_schedule` | `string \| null` | No | Cron expression, required when `schedule_type` is `cron`. |
+| `cron_timezone` | `string \| null` | No | Timezone the cron schedule is evaluated in, as the web app lists it (`Central Time (US & Canada)`), not an IANA identifier. Null resets it to `UTC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  name?: string | null,
+  slug?: string | null,
+  schedule_type?: string | null,
+  state?: string | null,
+  reported_at?: string | null,
+  expected_at?: string | null,
+  missed_count?: number | null,
+  grace_period?: string | null,
+  report_url?: string | null,
+  cron_schedule?: string | null,
+  cron_timezone?: string | null,
+  report_period?: string | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

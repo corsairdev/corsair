@@ -1,0 +1,220 @@
+---
+title: "Follow Up Boss API: Calls"
+sidebarTitle: "Calls"
+description: "Follow Up Boss API reference for Calls: 4 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calls.create`
+
+Log a call on a person with its direction, duration, outcome and note
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.calls.create({ personId: 123, phone: '888-555-0123', isIncoming: false, outcome: 'Interested', duration: 320 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `number` | Yes | The person associated with this call. |
+| `phone` | `string` | Yes | The phone number this call was made to or from. |
+| `isIncoming` | `boolean` | Yes | Whether the call was incoming. |
+| `note` | `string` | No | — |
+| `outcome` | `string` | No | Call outcome, e.g. `Interested`, `Not Interested`, `Neighborhood` or `Wrong Number`. |
+| `duration` | `number` | No | Length of the call in seconds. |
+| `toNumber` | `string` | No | — |
+| `fromNumber` | `string` | No | — |
+| `userId` | `number` | No | User who made or took the call; only admins can set it. |
+| `recordingUrl` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `personId` | `number \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `isIncoming` | `boolean \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `outcome` | `string \| null` | No | — |
+| `toNumber` | `string \| null` | No | — |
+| `fromNumber` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`calls.get`
+
+Get one logged call by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.calls.get({ id: 89 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The call ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `personId` | `number \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `isIncoming` | `boolean \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `outcome` | `string \| null` | No | — |
+| `toNumber` | `string \| null` | No | — |
+| `fromNumber` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`calls.list`
+
+List logged calls, filtered by person or phone number, paged
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.calls.list({ personId: 123, limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+| `personId` | `number` | No | — |
+| `phone` | `string` | No | — |
+| `toNumber` | `string` | No | — |
+| `fromNumber` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calls` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="calls full type">
+
+```text
+{
+  id?: number | null,
+  personId?: number | null,
+  phone?: string | null,
+  isIncoming?: boolean | number | null,
+  duration?: number | null,
+  note?: string | null,
+  outcome?: string | null,
+  toNumber?: string | null,
+  fromNumber?: string | null,
+  created?: string | null,
+  updated?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`calls.update`
+
+Update a logged call's note, outcome or duration
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.calls.update({ id: 89, note: 'Left a voicemail' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The call ID. |
+| `phone` | `string` | No | — |
+| `isIncoming` | `boolean` | No | — |
+| `note` | `string` | No | — |
+| `outcome` | `string` | No | — |
+| `duration` | `number` | No | — |
+| `toNumber` | `string` | No | — |
+| `fromNumber` | `string` | No | — |
+| `userId` | `number` | No | User who made or took the call; only admins can set it. |
+| `recordingUrl` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `personId` | `number \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `isIncoming` | `boolean \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `outcome` | `string \| null` | No | — |
+| `toNumber` | `string \| null` | No | — |
+| `fromNumber` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+
+
+---
+

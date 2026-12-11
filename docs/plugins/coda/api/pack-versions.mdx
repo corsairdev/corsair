@@ -1,0 +1,356 @@
+---
+title: "Coda API: Pack Versions"
+sidebarTitle: "Pack Versions"
+description: "Coda API reference for Pack Versions: 8 `coda.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coda API reference](/plugins/coda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDiff
+
+`packVersions.getDiff`
+
+Get the differences between two Pack versions
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.packVersions.getDiff({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `basePackVersion` | `string` | Yes | Semantic version of the previous Pack version. |
+| `targetPackVersion` | `string` | Yes | Semantic version of the new Pack version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `findings` | `string[]` | Yes | — |
+| `findingDetails` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="findingDetails full type">
+
+```text
+{
+  finding: string,
+  path: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNext
+
+`packVersions.getNext`
+
+Get the next valid version number for a Pack
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.packVersions.getNext({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `proposedMetadata` | `string` | No | The metadata for the next version of the Pack. |
+| `sdkVersion` | `string` | No | The SDK version the metadata was built on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextVersion` | `string` | Yes | — |
+| `findings` | `string[]` | Yes | — |
+| `findingDetails` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="findingDetails full type">
+
+```text
+{
+  finding: string,
+  path: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSourceCode
+
+`packVersions.getSourceCode`
+
+Get download URLs for the source code of a Pack version
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.packVersions.getSourceCode({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `packVersion` | `string` | Yes | Semantic version of a Pack |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  filename: string,
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`packVersions.list`
+
+List the versions of a Pack
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.packVersions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `creationUsers` | `object[]` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  packId: number,
+  buildNotes: string,
+  createdAt: string,
+  creationUserLoginId: string,
+  releaseId?: number,
+  packVersion: string,
+  sdkVersion?: string,
+  source?: web | cli
+}[]
+```
+</Accordion>
+
+<Accordion title="creationUsers full type">
+
+```text
+{
+  name: string,
+  loginId: string,
+  type: user,
+  pictureLink?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## register
+
+`packVersions.register`
+
+Register a new Pack version and get an upload URL for its bundle
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.packVersions.register({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `packVersion` | `string` | Yes | Semantic version of a Pack |
+| `bundleHash` | `string` | Yes | The SHA-256 hash of the file to be uploaded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadUrl` | `string` | Yes | — |
+| `headers` | `Record<string, string>` | Yes | — |
+
+
+
+---
+
+## sourceCodeUploadComplete
+
+`packVersions.sourceCodeUploadComplete`
+
+Mark the upload of Pack source code as complete
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.packVersions.sourceCodeUploadComplete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `packVersion` | `string` | Yes | Semantic version of a Pack |
+| `filename` | `string` | Yes | — |
+| `codeHash` | `string` | Yes | A SHA-256 hash of the source code used to identify duplicate uploads. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+---
+
+## uploadComplete
+
+`packVersions.uploadComplete`
+
+Mark the upload of a Pack version bundle as complete
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.packVersions.uploadComplete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `packVersion` | `string` | Yes | Semantic version of a Pack |
+| `notes` | `string` | No | Developer notes of the new Pack version. |
+| `source` | `web \| cli` | No | — |
+| `allowOlderSdkVersion` | `boolean` | No | Bypass the Coda protection against SDK version regression when multiple makers build versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deprecationWarnings` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="deprecationWarnings full type">
+
+```text
+{
+  path: string,
+  message: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadSourceCode
+
+`packVersions.uploadSourceCode`
+
+Get a signed URL to upload the source code of a Pack version
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.packVersions.uploadSourceCode({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `payloadHash` | `string` | Yes | The SHA-256 hash of the image to be uploaded. |
+| `filename` | `string` | Yes | — |
+| `packVersion` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadUrl` | `string` | Yes | — |
+| `uploadedPathName` | `string` | Yes | — |
+| `headers` | `Record<string, string>` | Yes | — |
+
+
+
+---
+

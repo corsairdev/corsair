@@ -1,0 +1,712 @@
+---
+title: "Unipile webhooks: Messages"
+sidebarTitle: "Messages"
+description: "Unipile webhooks for Messages: 7 events with payload and response types."
+---
+
+<Info>
+Part of the [Unipile webhooks reference](/plugins/unipile/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Delete
+
+`messages.delete`
+
+A message was deleted
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID (evt_…); deliveries can repeat it |
+| `type` | `message.delete` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Account the event happened on (acc_…) |
+| `account_provider` | `string \| null` | No | — |
+| `account_name` | `string \| null` | No | — |
+| `account_scope_id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `application_production` | `boolean \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  chat_id: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: message.delete,
+  created_at: string,
+  account_id: string,
+  account_provider?: string | null,
+  account_name?: string | null,
+  account_scope_id?: string | null,
+  application_id?: string | null,
+  application_production?: boolean | null,
+  payload: {
+    chat_id: string,
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+unipile({
+    webhookHooks: {
+        messages: {
+            delete: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## New
+
+`messages.new`
+
+A message was received or sent in a chat (check payload.is_sender)
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID (evt_…); deliveries can repeat it |
+| `type` | `message.new` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Account the event happened on (acc_…) |
+| `account_provider` | `string \| null` | No | — |
+| `account_name` | `string \| null` | No | — |
+| `account_scope_id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `application_production` | `boolean \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  chat_id: string,
+  sender_id: string,
+  text?: string | null,
+  timestamp: string,
+  is_sender?: boolean | null,
+  is_seen?: boolean | null,
+  is_delivered?: boolean | null,
+  is_deleted?: boolean | null,
+  is_edited?: boolean | null,
+  is_event?: boolean | null,
+  provider?: string | null,
+  attachments?: any[] | null,
+  sender?: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    public_identifier?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    description?: string | null,
+    specifics?: {
+      location?: string | null,
+      network_distance?: string | null,
+      industry?: string | null,
+      is_following?: boolean | null,
+      followers_count?: number | null,
+      relations_count?: number | null,
+      shared_relations_count?: number | null,
+      is_premium?: boolean | null,
+      is_verified?: boolean | null
+    } | null
+  } | null,
+  quoted?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: message.new,
+  created_at: string,
+  account_id: string,
+  account_provider?: string | null,
+  account_name?: string | null,
+  account_scope_id?: string | null,
+  application_id?: string | null,
+  application_production?: boolean | null,
+  payload: {
+    object?: string | null,
+    id: string,
+    chat_id: string,
+    sender_id: string,
+    text?: string | null,
+    timestamp: string,
+    is_sender?: boolean | null,
+    is_seen?: boolean | null,
+    is_delivered?: boolean | null,
+    is_deleted?: boolean | null,
+    is_edited?: boolean | null,
+    is_event?: boolean | null,
+    provider?: string | null,
+    attachments?: any[] | null,
+    sender?: {
+      id: string,
+      object?: string | null,
+      type?: string | null,
+      public_identifier?: string | null,
+      display_name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      profile_url?: string | null,
+      public_picture_url?: string | null,
+      description?: string | null,
+      specifics?: {
+        location?: string | null,
+        network_distance?: string | null,
+        industry?: string | null,
+        is_following?: boolean | null,
+        followers_count?: number | null,
+        relations_count?: number | null,
+        shared_relations_count?: number | null,
+        is_premium?: boolean | null,
+        is_verified?: boolean | null
+      } | null
+    } | null,
+    quoted?: Record<string, any> | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+unipile({
+    webhookHooks: {
+        messages: {
+            new: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Reaction Delete
+
+`messages.reactionDelete`
+
+A reaction was removed from a message
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID (evt_…); deliveries can repeat it |
+| `type` | `message.reaction.delete` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Account the event happened on (acc_…) |
+| `account_provider` | `string \| null` | No | — |
+| `account_name` | `string \| null` | No | — |
+| `account_scope_id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `application_production` | `boolean \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  chat_id: string,
+  message_id: string,
+  reaction?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: message.reaction.delete,
+  created_at: string,
+  account_id: string,
+  account_provider?: string | null,
+  account_name?: string | null,
+  account_scope_id?: string | null,
+  application_id?: string | null,
+  application_production?: boolean | null,
+  payload: {
+    chat_id: string,
+    message_id: string,
+    reaction?: Record<string, any> | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+unipile({
+    webhookHooks: {
+        messages: {
+            reactionDelete: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Reaction New
+
+`messages.reactionNew`
+
+Someone reacted to a message
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID (evt_…); deliveries can repeat it |
+| `type` | `message.reaction.new` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Account the event happened on (acc_…) |
+| `account_provider` | `string \| null` | No | — |
+| `account_name` | `string \| null` | No | — |
+| `account_scope_id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `application_production` | `boolean \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  chat_id: string,
+  message_id: string,
+  reaction?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: message.reaction.new,
+  created_at: string,
+  account_id: string,
+  account_provider?: string | null,
+  account_name?: string | null,
+  account_scope_id?: string | null,
+  application_id?: string | null,
+  application_production?: boolean | null,
+  payload: {
+    chat_id: string,
+    message_id: string,
+    reaction?: Record<string, any> | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+unipile({
+    webhookHooks: {
+        messages: {
+            reactionNew: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Receipt Delivery
+
+`messages.receiptDelivery`
+
+A sent message was delivered to someone (can fire once per member in group chats)
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID (evt_…); deliveries can repeat it |
+| `type` | `message.receipt.delivery` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Account the event happened on (acc_…) |
+| `account_provider` | `string \| null` | No | — |
+| `account_name` | `string \| null` | No | — |
+| `account_scope_id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `application_production` | `boolean \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  chat_id: string,
+  message_id: string,
+  user_id: string,
+  timestamp: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: message.receipt.delivery,
+  created_at: string,
+  account_id: string,
+  account_provider?: string | null,
+  account_name?: string | null,
+  account_scope_id?: string | null,
+  application_id?: string | null,
+  application_production?: boolean | null,
+  payload: {
+    chat_id: string,
+    message_id: string,
+    user_id: string,
+    timestamp: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+unipile({
+    webhookHooks: {
+        messages: {
+            receiptDelivery: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Receipt Read
+
+`messages.receiptRead`
+
+Someone read a message the account sent
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID (evt_…); deliveries can repeat it |
+| `type` | `message.receipt.read` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Account the event happened on (acc_…) |
+| `account_provider` | `string \| null` | No | — |
+| `account_name` | `string \| null` | No | — |
+| `account_scope_id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `application_production` | `boolean \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  chat_id: string,
+  message_id: string,
+  user_id: string,
+  timestamp: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: message.receipt.read,
+  created_at: string,
+  account_id: string,
+  account_provider?: string | null,
+  account_name?: string | null,
+  account_scope_id?: string | null,
+  application_id?: string | null,
+  application_production?: boolean | null,
+  payload: {
+    chat_id: string,
+    message_id: string,
+    user_id: string,
+    timestamp: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+unipile({
+    webhookHooks: {
+        messages: {
+            receiptRead: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Update
+
+`messages.update`
+
+A message was edited
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID (evt_…); deliveries can repeat it |
+| `type` | `message.update` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Account the event happened on (acc_…) |
+| `account_provider` | `string \| null` | No | — |
+| `account_name` | `string \| null` | No | — |
+| `account_scope_id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `application_production` | `boolean \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  chat_id: string,
+  sender_id: string,
+  text?: string | null,
+  timestamp: string,
+  is_sender?: boolean | null,
+  is_seen?: boolean | null,
+  is_delivered?: boolean | null,
+  is_deleted?: boolean | null,
+  is_edited?: boolean | null,
+  is_event?: boolean | null,
+  provider?: string | null,
+  attachments?: any[] | null,
+  sender?: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    public_identifier?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    description?: string | null,
+    specifics?: {
+      location?: string | null,
+      network_distance?: string | null,
+      industry?: string | null,
+      is_following?: boolean | null,
+      followers_count?: number | null,
+      relations_count?: number | null,
+      shared_relations_count?: number | null,
+      is_premium?: boolean | null,
+      is_verified?: boolean | null
+    } | null
+  } | null,
+  quoted?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: message.update,
+  created_at: string,
+  account_id: string,
+  account_provider?: string | null,
+  account_name?: string | null,
+  account_scope_id?: string | null,
+  application_id?: string | null,
+  application_production?: boolean | null,
+  payload: {
+    object?: string | null,
+    id: string,
+    chat_id: string,
+    sender_id: string,
+    text?: string | null,
+    timestamp: string,
+    is_sender?: boolean | null,
+    is_seen?: boolean | null,
+    is_delivered?: boolean | null,
+    is_deleted?: boolean | null,
+    is_edited?: boolean | null,
+    is_event?: boolean | null,
+    provider?: string | null,
+    attachments?: any[] | null,
+    sender?: {
+      id: string,
+      object?: string | null,
+      type?: string | null,
+      public_identifier?: string | null,
+      display_name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      profile_url?: string | null,
+      public_picture_url?: string | null,
+      description?: string | null,
+      specifics?: {
+        location?: string | null,
+        network_distance?: string | null,
+        industry?: string | null,
+        is_following?: boolean | null,
+        followers_count?: number | null,
+        relations_count?: number | null,
+        shared_relations_count?: number | null,
+        is_premium?: boolean | null,
+        is_verified?: boolean | null
+      } | null
+    } | null,
+    quoted?: Record<string, any> | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+unipile({
+    webhookHooks: {
+        messages: {
+            update: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

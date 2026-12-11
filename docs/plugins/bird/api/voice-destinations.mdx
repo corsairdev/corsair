@@ -1,0 +1,162 @@
+---
+title: "Bird API: Voice Destinations"
+sidebarTitle: "Voice Destinations"
+description: "Bird API reference for Voice Destinations: 2 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`voiceDestinations.list`
+
+List Voice destination countries.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.voiceDestinations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The Voice destination countries, each annotated with your workspace's enabled setting. |
+| `total` | `number \| null` | No | Total number of destination countries. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country_code?: string | null,
+  country_name?: string | null,
+  dial_code?: string | null,
+  region?: string | null | null,
+  super_region?: string | null | null,
+  enabled?: boolean | null,
+  status?: string | null,
+  high_risk_destination?: boolean | null,
+  daily_spend_limit?: {
+    limit?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null,
+    used?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null | null,
+    remaining?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null | null,
+    resets_at?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`voiceDestinations.update`
+
+Update enabled Voice destination countries.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.voiceDestinations.update({
+	destinations: [{ country_code: 'US' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `destinations` | `object[]` | Yes | The destination countries to change. Only the countries listed here change, and only the fields you send; anything else keeps its current setting. A country listed more than once takes its last `enabled`, but may set or remove `daily_spend_limit` only once. A limit can be set only on a country the Voice service supports; removing one accepts any country code. Otherwise the request is rejected and nothing changes. |
+
+<AccordionGroup>
+<Accordion title="destinations full type">
+
+```text
+{
+  country_code: string,
+  enabled?: boolean,
+  daily_spend_limit?: {
+    limit: {
+      amount: string,
+      currency_code: string
+    } | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The Voice destination countries, each annotated with your workspace's enabled setting. |
+| `total` | `number \| null` | No | Total number of destination countries. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country_code?: string | null,
+  country_name?: string | null,
+  dial_code?: string | null,
+  region?: string | null | null,
+  super_region?: string | null | null,
+  enabled?: boolean | null,
+  status?: string | null,
+  high_risk_destination?: boolean | null,
+  daily_spend_limit?: {
+    limit?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null,
+    used?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null | null,
+    remaining?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null | null,
+    resets_at?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

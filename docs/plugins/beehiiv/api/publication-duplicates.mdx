@@ -1,0 +1,254 @@
+---
+title: "beehiiv API: Publication Duplicates"
+sidebarTitle: "Publication Duplicates"
+description: "beehiiv API reference for Publication Duplicates: 2 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`publicationDuplicates.create`
+
+Create publication duplicate &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: publications:write&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.publicationDuplicates.create({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `name` | `string \| null` | No | The name of the new publication. Required unless `destination_publication_id` is given. |
+| `description` | `string \| null` | No | The description of the new publication. |
+| `subdomain` | `string \| null` | No | The subdomain of the new publication, as in `subdomain.beehiiv.com`. Generated from the name when omitted. A subdomain that is already taken is rejected with a `422`. |
+| `destination_publication_id` | `string \| null` | No | The prefixed ID of the publication. |
+| `components` | `(custom_fields \| subscriber_tags \| newsletter_lists \| segments \| post_templates \| website_design \| automations \| webhooks)[] \| null` | No | Which parts of the publication to copy. Defaults to every component except `webhooks` when omitted. |
+| `website_theme` | `object \| null` | No | Colors, fonts and styles applied to the new publication's website when `website_design` is copied. Colors are hex values such as `#030712`. Only the fields you send are changed. |
+
+<AccordionGroup>
+<Accordion title="website_theme full type">
+
+```text
+{
+  primary_color?: string | null,
+  text_on_primary_color?: string | null,
+  secondary_color?: string | null,
+  text_on_secondary_color?: string | null,
+  tertiary_color?: string | null,
+  text_on_tertiary_color?: string | null,
+  background_color?: string | null,
+  text_on_background_color?: string | null,
+  subscribe_background_color?: string | null,
+  text_on_subscribe_background_color?: string | null,
+  border_color?: string | null,
+  border_style?: string | null,
+  border_radius?: string | null,
+  header_font?: string | null,
+  body_font?: string | null,
+  button_font?: string | null,
+  content_theme?: string | null,
+  subscribe_theme?: string | null,
+  logo_shadow?: string | null,
+  post_page_custom_css?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `reused` | `boolean \| null \| null` | No | True when this request matched a duplicate that was already started, and that duplicate is returned unchanged instead of a second publication being created. This is what makes retrying safe. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  source_publication_id?: string | null | null,
+  destination_publication_id?: string | null | null,
+  components?: string[] | null | null,
+  results?: {
+    custom_fields?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    subscriber_tags?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    newsletter_lists?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    segments?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    post_templates?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    website_design?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    automations?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    webhooks?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null,
+      webhooks?: {
+        id?: string | null | null,
+        url?: string | null | null,
+        signing_secret?: string | null | null
+      }[] | null | null
+    } | null | null
+  } | null | null,
+  completed?: number | null | null,
+  created?: number | null | null,
+  updated?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`publicationDuplicates.get`
+
+Get publication duplicate &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: publications:read&lt;/Badge&gt;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.beehiiv.api.publicationDuplicates.get({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', id: 'pub_dup_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `id` | `string` | Yes | The prefixed ID of the publication duplicate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  source_publication_id?: string | null | null,
+  destination_publication_id?: string | null | null,
+  components?: string[] | null | null,
+  results?: {
+    custom_fields?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    subscriber_tags?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    newsletter_lists?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    segments?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    post_templates?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    website_design?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    automations?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null
+    } | null | null,
+    webhooks?: {
+      status?: string | null | null,
+      copied?: number | null | null,
+      failed?: string[] | null | null,
+      skipped?: string[] | null | null,
+      webhooks?: {
+        id?: string | null | null,
+        url?: string | null | null,
+        signing_secret?: string | null | null
+      }[] | null | null
+    } | null | null
+  } | null | null,
+  completed?: number | null | null,
+  created?: number | null | null,
+  updated?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

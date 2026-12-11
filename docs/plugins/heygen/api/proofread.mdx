@@ -1,0 +1,292 @@
+---
+title: "HeyGen API: Proofread"
+sidebarTitle: "Proofread"
+description: "HeyGen API reference for Proofread: 5 `heygen.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyGen API reference](/plugins/heygen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`proofread.create`
+
+Create a proofread session for reviewing a video translation before rendering
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.proofread.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video` | `object` | Yes | — |
+| `output_languages` | `string[]` | Yes | — |
+| `title` | `string` | Yes | — |
+| `brand_voice_id` | `string \| null` | No | — |
+| `brand_glossary_id` | `string \| null` | No | — |
+| `speaker_num` | `number \| null` | No | — |
+| `folder_id` | `string \| null` | No | — |
+| `enable_video_stretching` | `boolean` | No | — |
+| `disable_music_track` | `boolean` | No | — |
+| `enable_speech_enhancement` | `boolean` | No | — |
+| `srt` | `object \| null` | No | — |
+| `mode` | `speed \| precision` | No | — |
+| `keep_the_same_format` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="video full type">
+
+```text
+{
+  type: url,
+  url: string
+} | {
+  type: asset_id,
+  asset_id: string
+}
+```
+</Accordion>
+
+<Accordion title="srt full type">
+
+```text
+{
+  type: url,
+  url: string
+} | {
+  type: asset_id,
+  asset_id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  proofread_ids: string[],
+  status: processing | completed | failed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadSrt
+
+`proofread.downloadSrt`
+
+Retrieve presigned download URLs for a proofread session's SRT files
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.proofread.downloadSrt({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proofread_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  srt_url: string,
+  original_srt_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateVideo
+
+`proofread.generateVideo`
+
+Render the final translated video from a completed proofread session
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.proofread.generateVideo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proofread_id` | `string` | Yes | — |
+| `captions` | `boolean` | No | — |
+| `translate_audio_only` | `boolean` | No | — |
+| `callback_id` | `string \| null` | No | — |
+| `callback_url` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  video_translation_id: string,
+  status: processing | completed | failed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`proofread.get`
+
+Retrieve the status and details of a proofread session
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.proofread.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proofread_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: processing | completed | failed,
+  title?: string | null,
+  output_language?: string | null,
+  input_language?: string | null,
+  submitted_for_review?: boolean | null,
+  created_at?: number | null,
+  failure_message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadSrt
+
+`proofread.uploadSrt`
+
+Replace a proofread session's subtitles with an edited SRT file
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.proofread.uploadSrt({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proofread_id` | `string` | Yes | — |
+| `srt` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="srt full type">
+
+```text
+{
+  type: url,
+  url: string
+} | {
+  type: asset_id,
+  asset_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: processing | completed | failed,
+  title?: string | null,
+  output_language?: string | null,
+  input_language?: string | null,
+  submitted_for_review?: boolean | null,
+  created_at?: number | null,
+  failure_message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

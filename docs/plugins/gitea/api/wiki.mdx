@@ -1,0 +1,352 @@
+---
+title: "Gitea API: Wiki"
+sidebarTitle: "Wiki"
+description: "Gitea API reference for Wiki: 6 `gitea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gitea API reference](/plugins/gitea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`wiki.create`
+
+Create a wiki page
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.wiki.create({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `content_base64` | `string` | No | content must be base64 encoded |
+| `message` | `string` | No | optional commit message summarizing the change |
+| `title` | `string` | No | page title. leave empty to keep unchanged |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit_count` | `number \| null` | No | The number of commits that modified this page |
+| `content_base64` | `string \| null` | No | Page content, base64 encoded |
+| `footer` | `string \| null` | No | The footer content for the wiki page |
+| `html_url` | `string \| null` | No | The HTML URL to view the wiki page |
+| `last_commit` | `object \| null` | No | WikiCommit page commit/revision |
+| `sidebar` | `string \| null` | No | The sidebar content for the wiki page |
+| `sub_url` | `string \| null` | No | The sub URL path for the wiki page |
+| `title` | `string \| null` | No | The title of the wiki page |
+
+<AccordionGroup>
+<Accordion title="last_commit full type">
+
+```text
+{
+  author?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  commiter?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  message?: string | null,
+  sha?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`wiki.delete`
+
+Delete a wiki page
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.wiki.delete({ owner: 'ada', repo: 'website', pageName: 'Home' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `pageName` | `string` | Yes | name of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`wiki.get`
+
+Get a wiki page
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.wiki.get({ owner: 'ada', repo: 'website', pageName: 'Home' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `pageName` | `string` | Yes | name of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit_count` | `number \| null` | No | The number of commits that modified this page |
+| `content_base64` | `string \| null` | No | Page content, base64 encoded |
+| `footer` | `string \| null` | No | The footer content for the wiki page |
+| `html_url` | `string \| null` | No | The HTML URL to view the wiki page |
+| `last_commit` | `object \| null` | No | WikiCommit page commit/revision |
+| `sidebar` | `string \| null` | No | The sidebar content for the wiki page |
+| `sub_url` | `string \| null` | No | The sub URL path for the wiki page |
+| `title` | `string \| null` | No | The title of the wiki page |
+
+<AccordionGroup>
+<Accordion title="last_commit full type">
+
+```text
+{
+  author?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  commiter?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  message?: string | null,
+  sha?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`wiki.list`
+
+Get all wiki pages, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.wiki.list({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  html_url?: string | null,
+  last_commit?: {
+    author?: {
+      date?: string | null,
+      email?: string | null,
+      name?: string | null
+    } | null,
+    commiter?: {
+      date?: string | null,
+      email?: string | null,
+      name?: string | null
+    } | null,
+    message?: string | null,
+    sha?: string | null
+  } | null,
+  sub_url?: string | null,
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revisions
+
+`wiki.revisions`
+
+Get revisions of a wiki page
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.wiki.revisions({ owner: 'ada', repo: 'website', pageName: 'Home' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `pageName` | `string` | Yes | name of the page |
+| `page` | `number` | No | page number of results to return (1-based) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commits` | `object[] \| null` | No | The list of wiki commits |
+| `count` | `number \| null` | No | The total count of commits |
+
+<AccordionGroup>
+<Accordion title="commits full type">
+
+```text
+{
+  author?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  commiter?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  message?: string | null,
+  sha?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`wiki.update`
+
+Edit a wiki page
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.wiki.update({
+	owner: 'ada',
+	repo: 'website',
+	pageName: 'Home',
+	title: 'Login fails on Safari',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `pageName` | `string` | Yes | name of the page |
+| `content_base64` | `string` | No | content must be base64 encoded |
+| `message` | `string` | No | optional commit message summarizing the change |
+| `title` | `string` | Yes | page title. leave empty to keep unchanged |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit_count` | `number \| null` | No | The number of commits that modified this page |
+| `content_base64` | `string \| null` | No | Page content, base64 encoded |
+| `footer` | `string \| null` | No | The footer content for the wiki page |
+| `html_url` | `string \| null` | No | The HTML URL to view the wiki page |
+| `last_commit` | `object \| null` | No | WikiCommit page commit/revision |
+| `sidebar` | `string \| null` | No | The sidebar content for the wiki page |
+| `sub_url` | `string \| null` | No | The sub URL path for the wiki page |
+| `title` | `string \| null` | No | The title of the wiki page |
+
+<AccordionGroup>
+<Accordion title="last_commit full type">
+
+```text
+{
+  author?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  commiter?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  message?: string | null,
+  sha?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

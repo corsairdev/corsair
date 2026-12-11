@@ -1,0 +1,1089 @@
+---
+title: "Avalara API: Custom Rules"
+sidebarTitle: "Custom Rules"
+description: "Avalara API reference for Custom Rules: 11 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customRules.create`
+
+Creates a new custom rule object attached to this company. Custom rules modify the default AvaTax behavior during tax calculation, customizing it to match requirements specific to your business. Rules can be used to change the taxability of an item, change the tax base of an item, alter the tax rate, modify transaction fields and addresses, allocate and split line items, update the location code, and more. Please use custom rules carefully and ensure they match the behavior agreed upon with your auditor, legal representative, and accounting team. --- Rules are built from modular _components_. Needs approval: custom rules modify the default AvaTax behavior in every future tax calculation they match.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.customRules.create({
+	companyId: 1,
+	id: 123,
+	definition: {
+		variables: [{
+			id: 'VariableName',
+			type: 'Variable',
+			subtype: 'Expression',
+			data: '{"value":"{{Document.Description}} + 34"}',
+			next: [],
+		}],
+		nodes: [{
+			id: '1',
+			type: 'Condition',
+			subtype: 'MatchCustomerCode',
+			data: '{"values":["ABC"]}',
+			next: ['2'],
+		}, {
+			id: '2',
+			type: 'Action',
+			subtype: 'UpdateLocationCode',
+			data: '{"locationCode":"XYZ"}',
+			next: [],
+		}],
+	},
+	name: 'Sample Custom Rule Execution',
+	description: 'This is a sample rule execution',
+	effectiveDate: '2026-12-10',
+	endDate: '2027-12-10',
+	enabled: true,
+	continueOnError: false,
+	isDraft: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company to create the rule for. |
+| `id` | `number` | No | Unique integer ID for this rule. |
+| `definition` | `object` | Yes | Represents the definition of a Custom Rule, which defines its execution flow. |
+| `name` | `string` | Yes | The name of the rule. Must be unique within a company. |
+| `description` | `string` | No | Optional description of the rule. |
+| `effectiveDate` | `string` | Yes | The first date at which this rule applies. Within each execution step, each rule executes in effective date order by default. Rules effective on the same date execute alphabetically based on their name. |
+| `endDate` | `string` | Yes | The last date for which this rule applies. This must be on or after the effective date for the rule to be valid. |
+| `enabled` | `boolean` | Yes | Whether the rule is ever allowed to execute. |
+| `continueOnError` | `boolean` | Yes | Whether to continue the transaction if this rule fails. If set to `false`, a failure will cause the entire transaction to return an error. If set to `true`, a failure will only stop execution of this rule. |
+| `isDraft` | `boolean` | No | Whether this is a draft rule. Draft rules are not executed on transactions by default. To execute a draft rule, it must be enabled and the `TestTransaction` endpoint must be used with appropriate settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  variables?: {
+    id: string,
+    type: Unknown | Condition | Action | Variable,
+    subtype: Unknown | Condition | MatchExpression | MatchField | MatchCustomerCode | MatchDocumentType | MatchUserDefinedField | MatchParameter | MatchTaxOverride | MatchAddress | MatchTariffCode | MatchTaxCode | MatchTax | CustomTax | MatchJurisdiction | MatchEntityUseCode | MatchMessage | MatchSellerRemits | Action | UpdateField | CopyField | UpdateAddress | CopyAddress | UpdateParameter | UpdateUserDefinedField | UpdateTaxOverride | UpdateLocationCode | UpdateMarketplace | AllocateByField | AllocateByAddress | AllocateConsumerUse | AggregateLines | TaxRuleRateOverride | TaxRuleBaseOverride | TaxRuleProductTaxability | TaxRuleExemptEntity | UpdateLiabilityDecision | AddMessage | AddLine | AdvancedRule | Variable | Expression | Aggregation,
+    data: string,
+    next: string[]
+  }[],
+  nodes: {
+    id: string,
+    type: Unknown | Condition | Action | Variable,
+    subtype: Unknown | Condition | MatchExpression | MatchField | MatchCustomerCode | MatchDocumentType | MatchUserDefinedField | MatchParameter | MatchTaxOverride | MatchAddress | MatchTariffCode | MatchTaxCode | MatchTax | CustomTax | MatchJurisdiction | MatchEntityUseCode | MatchMessage | MatchSellerRemits | Action | UpdateField | CopyField | UpdateAddress | CopyAddress | UpdateParameter | UpdateUserDefinedField | UpdateTaxOverride | UpdateLocationCode | UpdateMarketplace | AllocateByField | AllocateByAddress | AllocateConsumerUse | AggregateLines | TaxRuleRateOverride | TaxRuleBaseOverride | TaxRuleProductTaxability | TaxRuleExemptEntity | UpdateLiabilityDecision | AddMessage | AddLine | AdvancedRule | Variable | Expression | Aggregation,
+    data: string,
+    next: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique integer ID for this rule. |
+| `definition` | `object \| null` | No | Represents the definition of a Custom Rule, which defines its execution flow. |
+| `companyId` | `number \| null` | No | The ID of the company this rule belongs to. |
+| `name` | `string \| null` | No | The name of the rule. Must be unique within a company. |
+| `description` | `string \| null` | No | Optional description of the rule. |
+| `effectiveDate` | `string \| null` | No | The first date at which this rule applies. Within each execution step, each rule executes in effective date order by default. Rules effective on the same date execute alphabetically based on their name. |
+| `endDate` | `string \| null` | No | The last date for which this rule applies. This must be on or after the effective date for the rule to be valid. |
+| `enabled` | `boolean \| null` | No | Whether the rule is ever allowed to execute. |
+| `continueOnError` | `boolean \| null` | No | Whether to continue the transaction if this rule fails. If set to `false`, a failure will cause the entire transaction to return an error. If set to `true`, a failure will only stop execution of this rule. |
+| `isDraft` | `boolean \| null` | No | Whether this is a draft rule. Draft rules are not executed on transactions by default. To execute a draft rule, it must be enabled and the `TestTransaction` endpoint must be used with appropriate settings. |
+| `version` | `number \| null` | No | Version number of the rule |
+| `createdDate` | `string \| null` | No | The date when the rule was created. |
+| `createdUserId` | `number \| null` | No | The ID of the user who created the rule. |
+| `modifiedDate` | `string \| null` | No | The date when the rule was last modified. |
+| `modifiedUserId` | `number \| null` | No | The ID of the user who last modified the rule. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  variables?: {
+    id?: string | null,
+    type?: string | null,
+    subtype?: string | null,
+    data?: string | null,
+    next?: string[] | null
+  }[] | null,
+  nodes?: {
+    id?: string | null,
+    type?: string | null,
+    subtype?: string | null,
+    data?: string | null,
+    next?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customRules.delete`
+
+Delete a single custom rule object attached to this company. To maintain tax calculation consistency for recalculation of backdated transactions, it is recommended to expire a rule (set a definite end date) instead of deleting it when the rule requirements remain accurate for a past time period. This will keep the old version of the rule active for that time period so historical transactions re-calculate with the appropriate rule. If only minor changes are required (i.e. the overall purpose of the rule does not change), and historical transactions would not be significantly impacted by the update, prefer using the `customRules.update` operation instead of deleting and re-creating the rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.customRules.delete({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns the rule. |
+| `id` | `number` | Yes | The ID of the rule to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## export
+
+`customRules.export`
+
+Export all rule objects defined for this company as a portable JSON envelope. The export set can be filtered and paginated using the same query parameters as the `customRules.list` endpoint. This endpoint uses OData filter syntax in order to support querying nested properties; note the following differences from standard AvaTax filtering: - Instead of the infix form, use the contains() function, e.g. `contains(description, 'Amount')` - Query collection fields with the any()/all() lambda operators, e.g. `subtype/any(r: r eq 'UpdateLocationCode')`. The exported envelope can be re-imported into another company or account using the `batches.createCustomRules` endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.customRules.export({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company to produce a rule export for. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/). |
+| `taxRuleFilter` | `string` | No | A simple filter statement to select specific TaxRuleModel records. Applied to the underlying Legacy Tax Rule entities before they are converted into summary records; evaluated before `filter`. |
+| `advancedRuleFilter` | `string` | No | A simple filter statement to select specific AdvancedRuleExecutionModel records. Applied to the underlying Advanced Rule entities before they are converted into summary records; evaluated before `filter`. |
+| `customRuleFilter` | `string` | No | A simple filter statement to select specific CustomRuleOutputModel records. Applied to the underlying Custom Rule entities before they are converted into summary records; evaluated before `filter`. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | The kind of export this payload represents (e.g. "CustomRulesExport"). |
+| `schemaVersion` | `string \| null` | No | The schema version of the export payload. |
+| `exportedAt` | `string \| null` | No | The UTC timestamp when the rules were exported. |
+| `exportedBy` | `object \| null` | No | Identity of the user that produced an export, captured at request time. |
+| `sourceAccountId` | `number \| null` | No | The account the rules were exported from. |
+| `sourceCompanyId` | `number \| null` | No | The company the rules were exported from. |
+| `filter` | `string \| null` | No | The overall filter used to produce the export, if any. |
+| `taxRuleFilter` | `string \| null` | No | The tax-rule-specific filter used to produce the export, if any. |
+| `advancedRuleFilter` | `string \| null` | No | The advanced-rule-specific filter used to produce the export, if any. |
+| `customRuleFilter` | `string \| null` | No | The custom-rule-specific filter used to produce the export, if any. |
+| `orderBy` | `string \| null` | No | The order-by clause used to produce the export, if any. |
+| `top` | `number \| null` | No | The page size used when producing the export. |
+| `skip` | `number \| null` | No | The number of records skipped when producing the export. |
+| `totalCount` | `number \| null` | No | The total number of rules contained in this payload. |
+| `taxRuleCount` | `number \| null` | No | The number of traditional tax rules contained in this payload. |
+| `customRuleCount` | `number \| null` | No | The number of custom rules contained in this payload. |
+| `advancedRuleCount` | `number \| null` | No | The number of advanced rules contained in this payload. |
+| `taxRules` | `object[] \| null` | No | The traditional tax rules matched by this export. |
+| `customRules` | `object[] \| null` | No | The custom (graph-based) rules matched by this export. |
+| `advancedRules` | `object[] \| null` | No | The advanced rules matched by this export. |
+
+<AccordionGroup>
+<Accordion title="exportedBy full type">
+
+```text
+{
+  userId?: number | null,
+  userName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxRules full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  taxCodeId?: number | null,
+  taxCode?: string | null,
+  stateFIPS?: string | null,
+  jurisName?: string | null,
+  jurisCode?: string | null,
+  jurisTypeId?: string | null,
+  jurisdictionTypeId?: string | null,
+  customerUsageType?: string | null,
+  entityUseCode?: string | null,
+  taxTypeId?: string | null,
+  taxTypeCode?: string | null,
+  taxRuleProductDetail?: {
+    taxRuleProductDetailId?: number | null,
+    taxRuleId?: number | null,
+    productCode?: string | null,
+    effectiveDate?: string | null,
+    endDate?: string | null,
+    systemId?: number | null
+  }[] | null,
+  rateTypeId?: string | null,
+  rateTypeCode?: string | null,
+  taxRuleTypeId?: string | null,
+  isAllJuris?: boolean | null,
+  value?: number | null,
+  cap?: number | null,
+  threshold?: number | null,
+  options?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  description?: string | null,
+  countyFIPS?: string | null,
+  isSTPro?: boolean | null,
+  country?: string | null,
+  region?: string | null,
+  sourcing?: string | null,
+  taxTypeGroup?: string | null,
+  taxSubType?: string | null,
+  nonPassthroughExpression?: string | null,
+  currencyCode?: string | null,
+  preferredProgramId?: number | null,
+  uomId?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  unitOfBasis?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customRules full type">
+
+```text
+{
+  id?: number | null,
+  definition?: {
+    variables?: {
+      id?: string | null,
+      type?: string | null,
+      subtype?: string | null,
+      data?: string | null,
+      next?: string[] | null
+    }[] | null,
+    nodes?: {
+      id?: string | null,
+      type?: string | null,
+      subtype?: string | null,
+      data?: string | null,
+      next?: string[] | null
+    }[] | null
+  } | null,
+  companyId?: number | null,
+  name?: string | null,
+  description?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  enabled?: boolean | null,
+  continueOnError?: boolean | null,
+  isDraft?: boolean | null,
+  version?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="advancedRules full type">
+
+```text
+{
+  ruleExecutionId?: string | null,
+  name?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  enabled?: boolean | null,
+  continueOnError?: boolean | null,
+  ruleId?: string | null,
+  rule?: {
+    ruleId?: string | null,
+    name?: string | null,
+    description?: string | null,
+    arEntitlementRequired?: boolean | null,
+    executionPosition?: string | null
+  } | null,
+  customerData?: string | null,
+  customerDataId?: string | null,
+  createdBy?: string | null,
+  createdOn?: string | null,
+  modifiedBy?: string | null,
+  modifiedOn?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customRules.get`
+
+Retrieves a single custom rule object attached to this company. Use this endpoint to verify the persisted state of a specific rule given its ID, or to fetch the latest, most detailed definition for editing and auditing. Custom rules modify the default AvaTax behavior during tax calculation, customizing it to match requirements specific to your business. Rules can be used to change the taxability of an item, change the tax base of an item, alter the tax rate, modify transaction fields and addresses, allocate and split line items, update the location code, and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.customRules.get({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns the rule. |
+| `id` | `number` | Yes | The ID of the rule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique integer ID for this rule. |
+| `definition` | `object \| null` | No | Represents the definition of a Custom Rule, which defines its execution flow. |
+| `companyId` | `number \| null` | No | The ID of the company this rule belongs to. |
+| `name` | `string \| null` | No | The name of the rule. Must be unique within a company. |
+| `description` | `string \| null` | No | Optional description of the rule. |
+| `effectiveDate` | `string \| null` | No | The first date at which this rule applies. Within each execution step, each rule executes in effective date order by default. Rules effective on the same date execute alphabetically based on their name. |
+| `endDate` | `string \| null` | No | The last date for which this rule applies. This must be on or after the effective date for the rule to be valid. |
+| `enabled` | `boolean \| null` | No | Whether the rule is ever allowed to execute. |
+| `continueOnError` | `boolean \| null` | No | Whether to continue the transaction if this rule fails. If set to `false`, a failure will cause the entire transaction to return an error. If set to `true`, a failure will only stop execution of this rule. |
+| `isDraft` | `boolean \| null` | No | Whether this is a draft rule. Draft rules are not executed on transactions by default. To execute a draft rule, it must be enabled and the `TestTransaction` endpoint must be used with appropriate settings. |
+| `version` | `number \| null` | No | Version number of the rule |
+| `createdDate` | `string \| null` | No | The date when the rule was created. |
+| `createdUserId` | `number \| null` | No | The ID of the user who created the rule. |
+| `modifiedDate` | `string \| null` | No | The date when the rule was last modified. |
+| `modifiedUserId` | `number \| null` | No | The ID of the user who last modified the rule. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  variables?: {
+    id?: string | null,
+    type?: string | null,
+    subtype?: string | null,
+    data?: string | null,
+    next?: string[] | null
+  }[] | null,
+  nodes?: {
+    id?: string | null,
+    type?: string | null,
+    subtype?: string | null,
+    data?: string | null,
+    next?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getComponents
+
+`customRules.getComponents`
+
+Retrieve a list of supported custom rule components. Start here to enumerate supported Conditions, Actions, and Variables to design rule graphs. A component may be of the following types: - *Conditions*, which are nodes which evaluate transaction-based criteria - *Actions*, which are nodes that change or update a transaction when preceding conditions pass - *Variables*, which are predefined values or expressions with rule-wide scope A component's subtype is the specific kind of condition, action, or variable it is.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.customRules.getComponents({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company to retrieve supported definitions for. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/). |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  type?: string | null,
+  subtype?: string | null,
+  name?: string | null,
+  description?: string | null,
+  dataSchema?: string | null,
+  validSteps?: string[] | null,
+  requires?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFields
+
+`customRules.getFields`
+
+Query the transaction properties which may be used in custom rules. The following metadata is also included for each property: - A display name and description - The data type - Whether it exists at document and/or line level - Whether it can be read from and/or written to - Whether it is only available in certain steps; examples of such restrictions include: only after address validation, only after tax calculation Note that the name of a field may differ between the rule system and the raw transaction models due to the abstractions the rules system provides.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.customRules.getFields({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company to retrieve supported fields for. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/). |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  name?: string | null,
+  title?: string | null,
+  description?: string | null,
+  category?: string | null,
+  documentLevel?: {
+    type?: string | null,
+    expressionType?: string | null,
+    deprecated?: boolean | null,
+    anyOf?: {
+      title?: string | null,
+      value?: string | null
+    }[] | null,
+    readSteps?: string[] | null,
+    readOnly?: boolean | null,
+    writeSteps?: string[] | null,
+    writeOnly?: boolean | null
+  } | null,
+  lineLevel?: {
+    type?: string | null,
+    expressionType?: string | null,
+    deprecated?: boolean | null,
+    anyOf?: {
+      title?: string | null,
+      value?: string | null
+    }[] | null,
+    readSteps?: string[] | null,
+    readOnly?: boolean | null,
+    writeSteps?: string[] | null,
+    writeOnly?: boolean | null
+  } | null,
+  detailLevel?: {
+    type?: string | null,
+    expressionType?: string | null,
+    deprecated?: boolean | null,
+    anyOf?: {
+      title?: string | null,
+      value?: string | null
+    }[] | null,
+    readSteps?: string[] | null,
+    readOnly?: boolean | null,
+    writeSteps?: string[] | null,
+    writeOnly?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTemplate
+
+`customRules.getTemplate`
+
+Generate a starter graph with empty nodes based on parameters specified in the request body. Typically, this is used to initialize an editor interface after selecting basic parameters for rule creation such as the types of conditions and actions to include. Note that this endpoint does not return a complete rule entity, only its behavior definition. The rule definition returned is not guaranteed to pass validation, as most fields for component content are left empty. Fill in any empty fields, then call `customRules.validate` to validate and `customRules.create` to persist.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.customRules.getTemplate({
+	companyId: 1,
+	nodeSubtypes: ['MatchCustomerCode', 'UpdateLocationCode'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company |
+| `nodeSubtypes` | `string[]` | Yes | The node types that must be included in the resulting template |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[] \| null` | No | Define fixed components with rule-wide scope. |
+| `nodes` | `object[] \| null` | No | Define components which make up the execution graph. The graph must be directed and acyclic. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  subtype?: string | null,
+  data?: string | null,
+  next?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  subtype?: string | null,
+  data?: string | null,
+  next?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTokens
+
+`customRules.getTokens`
+
+Query the list of supported tokens for use in custom rule expressions. Some rule components support _expressions_, which may have variable values evaluated each time the rule runs on a transaction. An _expression token_ is a sequence delimited by double braces, such as `{{Document.Description}}`, which refers to a variable value and evaluates to that value at transaction time when used within a supporting rule. Expressions can contain formulas using many of these tokens. For example, the expression `{{Document.TotalAmount}} * 0.1` evaluates to 10% of the total document amount for the current transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.customRules.getTokens({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company to retrieve supported tokens for. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/). |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  token?: string | null,
+  tokenType?: string | null,
+  evaluatedType?: string | null,
+  category?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customRules.list`
+
+Query the custom rule objects defined for this company. This endpoint uses OData filter syntax in order to support querying nested properties; note the following differences from standard AvaTax filtering: - Instead of the infix form, use the contains() function, e.g. `contains(description, 'Amount')` - Query collection fields with the any()/all() lambda operators, e.g. `subtype/any(r: r eq 'UpdateLocationCode')`.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.customRules.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company to query the custom rules for. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* ruleEntity |
+| `taxRuleFilter` | `string` | No | A simple filter statement to select specific TaxRuleModel records. Applied to the underlying Legacy Tax Rule entities before they are converted into summary records; evaluated before `filter`. |
+| `advancedRuleFilter` | `string` | No | A simple filter statement to select specific AdvancedRuleExecutionModel records. Applied to the underlying Advanced Rule entities before they are converted into summary records; evaluated before `filter`. |
+| `customRuleFilter` | `string` | No | A simple filter statement to select specific CustomRuleOutputModel records. Applied to the underlying Custom Rule entities before they are converted into summary records; evaluated before `filter`. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+| `includeEntities` | `boolean` | No | Whether or not to include the full entity definitions in the response; otherwise, only summary information is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  companyId?: number | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  subtype?: string[] | null,
+  subtypeDescription?: string[] | null,
+  country?: string[] | null,
+  region?: string[] | null,
+  jurisdictionTypeId?: string | null,
+  jurisName?: string[] | null,
+  jurisCode?: string[] | null,
+  taxCode?: string[] | null,
+  taxType?: string[] | null,
+  taxSubType?: string[] | null,
+  rateTypeCode?: string[] | null,
+  entityUseCode?: string[] | null,
+  companyLocationCode?: string[] | null,
+  order?: number | null,
+  executionPosition?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  modifiedDate?: string | null,
+  createdDate?: string | null,
+  ruleEntity?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customRules.update`
+
+Updates an existing custom rule object attached to this company. The rule's ID must be supplied in the request body and must match the request URL path. Prefer updating an existing rule over deletion and re-creation when the overall purpose of the rule is not changing. If required to keep different versions of a rule active (e.g. so historical transactions recalculate consistently), use this endpoint to set an explicit expiry date (end date) for a rule to limit its effective range. Custom rules modify the default AvaTax behavior during tax calculation, customizing it to match requirements specific to your business. Needs approval: custom rules modify the default AvaTax behavior in every future tax calculation they match.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.customRules.update({
+	companyId: 1,
+	id: 1,
+	definition: {
+		variables: [{
+			id: 'VariableName',
+			type: 'Variable',
+			subtype: 'Expression',
+			data: '{"value":"{{Document.Description}} + 34"}',
+			next: [],
+		}],
+		nodes: [{
+			id: '1',
+			type: 'Condition',
+			subtype: 'MatchCustomerCode',
+			data: '{"values":["ABC"]}',
+			next: ['2'],
+		}, {
+			id: '2',
+			type: 'Action',
+			subtype: 'UpdateLocationCode',
+			data: '{"locationCode":"XYZ"}',
+			next: [],
+		}],
+	},
+	name: 'Sample Custom Rule Execution',
+	description: 'This is a sample rule execution',
+	effectiveDate: '2026-12-10',
+	endDate: '2027-12-10',
+	enabled: true,
+	continueOnError: false,
+	isDraft: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns the rule to update. |
+| `id` | `number` | Yes | The ID of the rule to update. Must match the rule ID passed in the request body. |
+| `definition` | `object` | Yes | Represents the definition of a Custom Rule, which defines its execution flow. |
+| `name` | `string` | Yes | The name of the rule. Must be unique within a company. |
+| `description` | `string` | No | Optional description of the rule. |
+| `effectiveDate` | `string` | Yes | The first date at which this rule applies. Within each execution step, each rule executes in effective date order by default. Rules effective on the same date execute alphabetically based on their name. |
+| `endDate` | `string` | Yes | The last date for which this rule applies. This must be on or after the effective date for the rule to be valid. |
+| `enabled` | `boolean` | Yes | Whether the rule is ever allowed to execute. |
+| `continueOnError` | `boolean` | Yes | Whether to continue the transaction if this rule fails. If set to `false`, a failure will cause the entire transaction to return an error. If set to `true`, a failure will only stop execution of this rule. |
+| `isDraft` | `boolean` | No | Whether this is a draft rule. Draft rules are not executed on transactions by default. To execute a draft rule, it must be enabled and the `TestTransaction` endpoint must be used with appropriate settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  variables?: {
+    id: string,
+    type: Unknown | Condition | Action | Variable,
+    subtype: Unknown | Condition | MatchExpression | MatchField | MatchCustomerCode | MatchDocumentType | MatchUserDefinedField | MatchParameter | MatchTaxOverride | MatchAddress | MatchTariffCode | MatchTaxCode | MatchTax | CustomTax | MatchJurisdiction | MatchEntityUseCode | MatchMessage | MatchSellerRemits | Action | UpdateField | CopyField | UpdateAddress | CopyAddress | UpdateParameter | UpdateUserDefinedField | UpdateTaxOverride | UpdateLocationCode | UpdateMarketplace | AllocateByField | AllocateByAddress | AllocateConsumerUse | AggregateLines | TaxRuleRateOverride | TaxRuleBaseOverride | TaxRuleProductTaxability | TaxRuleExemptEntity | UpdateLiabilityDecision | AddMessage | AddLine | AdvancedRule | Variable | Expression | Aggregation,
+    data: string,
+    next: string[]
+  }[],
+  nodes: {
+    id: string,
+    type: Unknown | Condition | Action | Variable,
+    subtype: Unknown | Condition | MatchExpression | MatchField | MatchCustomerCode | MatchDocumentType | MatchUserDefinedField | MatchParameter | MatchTaxOverride | MatchAddress | MatchTariffCode | MatchTaxCode | MatchTax | CustomTax | MatchJurisdiction | MatchEntityUseCode | MatchMessage | MatchSellerRemits | Action | UpdateField | CopyField | UpdateAddress | CopyAddress | UpdateParameter | UpdateUserDefinedField | UpdateTaxOverride | UpdateLocationCode | UpdateMarketplace | AllocateByField | AllocateByAddress | AllocateConsumerUse | AggregateLines | TaxRuleRateOverride | TaxRuleBaseOverride | TaxRuleProductTaxability | TaxRuleExemptEntity | UpdateLiabilityDecision | AddMessage | AddLine | AdvancedRule | Variable | Expression | Aggregation,
+    data: string,
+    next: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique integer ID for this rule. |
+| `definition` | `object \| null` | No | Represents the definition of a Custom Rule, which defines its execution flow. |
+| `companyId` | `number \| null` | No | The ID of the company this rule belongs to. |
+| `name` | `string \| null` | No | The name of the rule. Must be unique within a company. |
+| `description` | `string \| null` | No | Optional description of the rule. |
+| `effectiveDate` | `string \| null` | No | The first date at which this rule applies. Within each execution step, each rule executes in effective date order by default. Rules effective on the same date execute alphabetically based on their name. |
+| `endDate` | `string \| null` | No | The last date for which this rule applies. This must be on or after the effective date for the rule to be valid. |
+| `enabled` | `boolean \| null` | No | Whether the rule is ever allowed to execute. |
+| `continueOnError` | `boolean \| null` | No | Whether to continue the transaction if this rule fails. If set to `false`, a failure will cause the entire transaction to return an error. If set to `true`, a failure will only stop execution of this rule. |
+| `isDraft` | `boolean \| null` | No | Whether this is a draft rule. Draft rules are not executed on transactions by default. To execute a draft rule, it must be enabled and the `TestTransaction` endpoint must be used with appropriate settings. |
+| `version` | `number \| null` | No | Version number of the rule |
+| `createdDate` | `string \| null` | No | The date when the rule was created. |
+| `createdUserId` | `number \| null` | No | The ID of the user who created the rule. |
+| `modifiedDate` | `string \| null` | No | The date when the rule was last modified. |
+| `modifiedUserId` | `number \| null` | No | The ID of the user who last modified the rule. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  variables?: {
+    id?: string | null,
+    type?: string | null,
+    subtype?: string | null,
+    data?: string | null,
+    next?: string[] | null
+  }[] | null,
+  nodes?: {
+    id?: string | null,
+    type?: string | null,
+    subtype?: string | null,
+    data?: string | null,
+    next?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`customRules.validate`
+
+Validates a custom rule and returns a detailed validation result. This endpoint allows running rule validation independently of a create or update operation, enabling checking the validity of a proposed rule without persisting changes. It also returns additional diagnostic information about how a rule will be interpreted by the engine, such as how expressions were parsed and what order the graph nodes will be executed in. Therefore, it can also be used to inspect rule behavior when troubleshooting.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.customRules.validate({
+	companyId: 1,
+	id: 123,
+	definition: {
+		variables: [{
+			id: 'VariableName',
+			type: 'Variable',
+			subtype: 'Expression',
+			data: '{"value":"{{Document.Description}} + 34"}',
+			next: [],
+		}],
+		nodes: [{
+			id: '1',
+			type: 'Condition',
+			subtype: 'MatchCustomerCode',
+			data: '{"values":["ABC"]}',
+			next: ['2'],
+		}, {
+			id: '2',
+			type: 'Action',
+			subtype: 'UpdateLocationCode',
+			data: '{"locationCode":"XYZ"}',
+			next: [],
+		}],
+	},
+	name: 'Sample Custom Rule Execution',
+	description: 'This is a sample rule execution',
+	effectiveDate: '2026-12-10',
+	endDate: '2027-12-10',
+	enabled: true,
+	continueOnError: false,
+	isDraft: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company to validate the rule for. |
+| `id` | `number` | No | Unique integer ID for this rule. |
+| `definition` | `object` | Yes | Represents the definition of a Custom Rule, which defines its execution flow. |
+| `name` | `string` | Yes | The name of the rule. Must be unique within a company. |
+| `description` | `string` | No | Optional description of the rule. |
+| `effectiveDate` | `string` | Yes | The first date at which this rule applies. Within each execution step, each rule executes in effective date order by default. Rules effective on the same date execute alphabetically based on their name. |
+| `endDate` | `string` | Yes | The last date for which this rule applies. This must be on or after the effective date for the rule to be valid. |
+| `enabled` | `boolean` | Yes | Whether the rule is ever allowed to execute. |
+| `continueOnError` | `boolean` | Yes | Whether to continue the transaction if this rule fails. If set to `false`, a failure will cause the entire transaction to return an error. If set to `true`, a failure will only stop execution of this rule. |
+| `isDraft` | `boolean` | No | Whether this is a draft rule. Draft rules are not executed on transactions by default. To execute a draft rule, it must be enabled and the `TestTransaction` endpoint must be used with appropriate settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  variables?: {
+    id: string,
+    type: Unknown | Condition | Action | Variable,
+    subtype: Unknown | Condition | MatchExpression | MatchField | MatchCustomerCode | MatchDocumentType | MatchUserDefinedField | MatchParameter | MatchTaxOverride | MatchAddress | MatchTariffCode | MatchTaxCode | MatchTax | CustomTax | MatchJurisdiction | MatchEntityUseCode | MatchMessage | MatchSellerRemits | Action | UpdateField | CopyField | UpdateAddress | CopyAddress | UpdateParameter | UpdateUserDefinedField | UpdateTaxOverride | UpdateLocationCode | UpdateMarketplace | AllocateByField | AllocateByAddress | AllocateConsumerUse | AggregateLines | TaxRuleRateOverride | TaxRuleBaseOverride | TaxRuleProductTaxability | TaxRuleExemptEntity | UpdateLiabilityDecision | AddMessage | AddLine | AdvancedRule | Variable | Expression | Aggregation,
+    data: string,
+    next: string[]
+  }[],
+  nodes: {
+    id: string,
+    type: Unknown | Condition | Action | Variable,
+    subtype: Unknown | Condition | MatchExpression | MatchField | MatchCustomerCode | MatchDocumentType | MatchUserDefinedField | MatchParameter | MatchTaxOverride | MatchAddress | MatchTariffCode | MatchTaxCode | MatchTax | CustomTax | MatchJurisdiction | MatchEntityUseCode | MatchMessage | MatchSellerRemits | Action | UpdateField | CopyField | UpdateAddress | CopyAddress | UpdateParameter | UpdateUserDefinedField | UpdateTaxOverride | UpdateLocationCode | UpdateMarketplace | AllocateByField | AllocateByAddress | AllocateConsumerUse | AggregateLines | TaxRuleRateOverride | TaxRuleBaseOverride | TaxRuleProductTaxability | TaxRuleExemptEntity | UpdateLiabilityDecision | AddMessage | AddLine | AdvancedRule | Variable | Expression | Aggregation,
+    data: string,
+    next: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | Represents a summary of the validation results for a custom rule. |
+| `messages` | `object[] \| null` | No | A list of detailed validation messages (errors, warnings, info). |
+| `executionPlan` | `object[] \| null` | No | A list of steps outlining the execution plan for the custom rule. This can help in understanding how the rule will be processed. |
+| `taxRules` | `object[] \| null` | No | A list of tax rules that would be generated or affected by this custom rule if it were saved. |
+| `lookupFilesUsed` | `string[] \| null` | No | The list of lookup files used by this rule. |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  message?: string | null,
+  errorCount?: number | null,
+  warningCount?: number | null,
+  infoCount?: number | null,
+  taxRuleCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  level?: string | null,
+  message?: string | null,
+  refersTo?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="executionPlan full type">
+
+```text
+{
+  step?: string | null,
+  order?: number | null,
+  nodes?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxRules full type">
+
+```text
+{
+  companyId?: number | null,
+  taxCode?: string | null,
+  stateFIPS?: string | null,
+  jurisName?: string | null,
+  jurisCode?: string | null,
+  jurisdictionTypeId?: string | null,
+  taxTypeId?: string | null,
+  taxTypeCode?: string | null,
+  taxRuleTypeId?: string | null,
+  rateTypeCode?: string | null,
+  isAllJuris?: boolean | null,
+  value?: number | null,
+  cap?: number | null,
+  threshold?: number | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  description?: string | null,
+  entityUseCode?: string | null,
+  sourcing?: string | null,
+  countyFIPS?: string | null,
+  country?: string | null,
+  region?: string | null,
+  taxTypeGroup?: string | null,
+  taxSubType?: string | null,
+  currencyCode?: string | null,
+  options?: string | null,
+  tariffCode?: string | null,
+  unitOfBasis?: string | null,
+  uomId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

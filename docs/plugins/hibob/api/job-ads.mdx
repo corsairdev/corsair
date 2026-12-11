@@ -1,0 +1,437 @@
+---
+title: "HiBob API: Job Ads"
+sidebarTitle: "Job Ads"
+description: "HiBob API reference for Job Ads: 2 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`jobAds.get`
+
+Returns the details of the job ad that was promoted on the Bob careers page. &lt;br /&gt;&lt;br /&gt; To learn more about the Hiring API and how to integrate with your career page, see &lt;a href="https://apidocs.hibob.com/docs/how-to-use-hiring-api-careers-page" target="_blank"&gt;How to integrate with your careers page&lt;/a&gt;. &lt;br /&gt;&lt;br /&gt; &lt;p&gt;&lt;b&gt;Testing notes&lt;/b&gt;:&lt;/p&gt; &lt;ul&gt; &lt;li&gt;Use the testing widget's &lt;b&gt;Try It!&lt;/b&gt; option to test this endpoint.&lt;/li&gt; &lt;/ul&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.jobAds.get({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The job ad ID you want to retrieve. &lt;br&gt;&lt;br&gt; To test with a specific job ad ID, locate the ID in the 'Job Detail Link' on Bob's career page, this ID is the last part of the URL. Alternatively, retrieve the job ads list using the 'POST' endpoint and extract the ID from the job ads list in the response.&lt;br&gt; |
+| `preferredLanguage` | `string` | No | The job ads will be returned in the language you provide in the preferred language (if available). Otherwise, the language specified in the job ad will be used. list of all possible values is available via the Metadata API under Get all company lists (endpoint GET https://api.hibob.com/v1/company/named-lists/languages). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `/jobAd/id` | `object \| null` | No | This is the backend-id of the job ad. &lt;br&gt;&lt;br&gt; &lt;b&gt;Note&lt;/b&gt;: Use this job ID slug within the URL of the job ad page on your career page in this format "https://yourdomain.com/&#123;job-ad-id&#125;".&lt;br&gt; This will ensure the 'Job Detail Link' from Bob directs users to the correct job ad page on your website. |
+| `/jobAd/applyUrl` | `object \| null` | No | This URL links to the application form that allows new candidates to apply for the job. It is essential to use this link as your application form, to ensure that candidate details are automatically submitted to Bob. |
+| `/jobAd/title` | `object \| null` | No | The title of the job ad as defined on the job description used to promote the job opening. |
+| `/jobAd/departmentId` | `object \| null` | No | The ID of the department defined on the job opening that the job ad was created from. &lt;br&gt; To obtain the available departments, call the &lt;a href="https://apidocs.hibob.com/reference/get_company-named-lists-listname" target="_blank"&gt;Get all company lists Metadata API&lt;/a&gt; with `department` in the listname path parameter. |
+| `/jobAd/department` | `object \| null` | No | The name of the department defined on the job opening that the job ad was created from. |
+| `/jobAd/employmentTypeId` | `object \| null` | No | The ID of the employment type defined on the job opening that the job ad was created from. &lt;br&gt; To obtain the available employment types, call the &lt;a href="https://apidocs.hibob.com/reference/get_company-named-lists-listname" target="_blank"&gt;Get all company lists Metadata API&lt;/a&gt; with `payrollEmploymentType` in the listname path parameter. |
+| `/jobAd/employmentType` | `object \| null` | No | The name of the employment type defined on the job opening that the job ad was created from. |
+| `/jobAd/siteId` | `object \| null` | No | The ID of the site defined on the job opening that the job ad was created from. To fetch the site defined for the job ad itself, use `/jobAd/jobAdSiteId` instead.&lt;br&gt; To obtain the available sites, call the &lt;a href="https://apidocs.hibob.com/reference/get_company-named-lists-listname" target="_blank"&gt;Get all company lists Metadata API&lt;/a&gt; with `site` in the listname path parameter. |
+| `/jobAd/site` | `object \| null` | No | The name of the site defined on the job opening that the job ad was created from. To fetch the site defined for the job ad itself, use `/jobAd/jobAdSite` instead. |
+| `/jobAd/country` | `object \| null` | No | The county name of the site defined on the job opening that the job ad was created from. To fetch the country defined for the job ad itself, use `/jobAd/jobAdCountry` instead. |
+| `/jobAd/jobAdSiteId` | `object \| null` | No | The ID of the site that is defined for the job ad itself. This may differ from the site defined for the job opening, if using different multiple locations. &lt;br&gt; To obtain the available sites, call the &lt;a href="https://apidocs.hibob.com/reference/get_company-named-lists-listname" target="_blank"&gt;Get all company lists Metadata API&lt;/a&gt; with `site` in the listname path parameter. |
+| `/jobAd/jobAdSite` | `object \| null` | No | The name of the site defined on the job ad itself. This may differ from the site defined for the job opening, if using different multiple locations |
+| `/jobAd/jobAdCountry` | `object \| null` | No | The country name of the site defined on the job ad itself. This may differ from the country defined for the job opening, if using different multiple locations |
+| `/jobAd/languageCode` | `object \| null` | No | The language code of the selected language on job description used to promote the job opening. &lt;br&gt; To obtain the available languages, call the &lt;a href="https://apidocs.hibob.com/reference/get_company-named-lists-listname" target="_blank"&gt;Get all company lists Metadata API&lt;/a&gt; with `languages` in the listname path parameter. |
+| `/jobAd/description` | `object \| null` | No | The job description that was used to promote the job opening to the careers page. Note that the description may include HTML code to support text formatting. Ensure it is parsed accordingly. |
+| `/jobAd/requirements` | `object \| null` | No | The requirements as defined on the job description used to promote the job opening. |
+| `/jobAd/responsibilities` | `object \| null` | No | The responsibilities as defined on the job description used to promote the job opening. |
+| `/jobAd/benefits` | `object \| null` | No | The benefits as defined on the job description used to promote the job opening. |
+| `/jobAd/workspaceTypeId` | `object \| null` | No | The ID of the workspace type defined on the job ad (e.g., "remote", "hybrid", "on_site"). &lt;br&gt; To obtain the available workspace types, call the &lt;a href="https://apidocs.hibob.com/reference/get_company-named-lists-listname" target="_blank"&gt;Get all company lists Metadata API&lt;/a&gt; with `workspaceTypes` in the listname path parameter. |
+| `/jobAd/workspaceType` | `object \| null` | No | The name of the workspace type defined on the job ad (e.g., "Remote", "Hybrid", "On-site"). This field supports translation based on the preferredLanguage parameter. |
+| `/jobAd/jobOpeningId` | `object \| null` | No | The ID of the job opening this job ad was created from. Use this to link job ads to job openings when calling the Job Openings search API. |
+| `/jobAd/employerId` | `object \| null` | No | The ID of the employer defined on the job opening that the job ad was created from. |
+| `/jobAd/employer` | `object \| null` | No | The name of the employer defined on the job opening that the job ad was created from. |
+| `/jobAd/workLocationIds` | `object \| null` | No | The IDs of the work locations defined on the job opening that the job ad was created from. |
+| `/jobAd/workLocations` | `object \| null` | No | The names of the work locations defined on the job opening that the job ad was created from. |
+| `/jobAd/publishedAt` | `object \| null` | No | The date and time when the job ad was published (ISO 8601 date-time). |
+
+<AccordionGroup>
+<Accordion title="/jobAd/id full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/applyUrl full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/title full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/departmentId full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/department full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/employmentTypeId full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/employmentType full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/siteId full type">
+
+```text
+{
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/site full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/country full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/jobAdSiteId full type">
+
+```text
+{
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/jobAdSite full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/jobAdCountry full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/languageCode full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/description full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/requirements full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/responsibilities full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/benefits full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/workspaceTypeId full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/workspaceType full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/jobOpeningId full type">
+
+```text
+{
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/employerId full type">
+
+```text
+{
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/employer full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/workLocationIds full type">
+
+```text
+{
+  value?: number[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/workLocations full type">
+
+```text
+{
+  value?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/jobAd/publishedAt full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`jobAds.search`
+
+Returns an array of active job ads as promoted on the Bob career page. &lt;br /&gt;&lt;br /&gt; To learn more about the Hiring API and how to integrate with your career page, see &lt;a href="https://apidocs.hibob.com/docs/how-to-use-hiring-api-careers-page" target="_blank"&gt;How to integrate with your careers page&lt;/a&gt;. &lt;br /&gt;&lt;br /&gt; &lt;p&gt;&lt;b&gt;Testing notes&lt;/b&gt;:&lt;/p&gt; &lt;ul&gt; &lt;li&gt;Use the testing widget's &lt;b&gt;Try It!&lt;/b&gt; option to test this endpoint.&lt;/li&gt; &lt;li&gt;Use the &lt;b&gt;Examples &gt; Request Example&lt;/b&gt; option to see how to initiate body parameters.&lt;/li&gt; &lt;/ul&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.jobAds.search({
+	fields: ['/jobAd/id'],
+	filters: [{
+		fieldId: '/jobAd/id',
+		operator: 'equals',
+		values: ['Engineering'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preferredLanguage` | `string` | No | The job ads will be returned in the language you provide in the preferred language (if available). Otherwise, the language specified in the job ad will be used. To obtain the available language codes, call the &lt;a href="https://apidocs.hibob.com/reference/get_company-named-lists-listname" target="_blank"&gt;Get all company lists Metadata API&lt;/a&gt; with `worldLanguages` in the listname path parameter. |
+| `fields` | `(/jobAd/id \| /jobAd/applyUrl \| /jobAd/title \| /jobAd/departmentId \| /jobAd/department \| /jobAd/employmentTypeId \| /jobAd/employmentType \| /jobAd/siteId \| /jobAd/site \| /jobAd/country \| /jobAd/jobAdSiteId \| /jobAd/jobAdSite \| /jobAd/jobAdCountry \| /jobAd/languageCode \| /jobAd/description \| /jobAd/requirements \| /jobAd/responsibilities \| /jobAd/benefits \| /jobAd/workspaceTypeId \| /jobAd/workspaceType \| /jobAd/jobOpeningId \| /jobAd/employerId \| /jobAd/employer \| /jobAd/workLocationIds \| /jobAd/workLocations \| /jobAd/publishedAt)[]` | Yes | Array of field IDs to fetch for each job ad. You must specify at least one field. The complete list of available fields is in the 200 response body schema. |
+| `filters` | `object[]` | Yes | Array of filters to narrow down the search results. To fetch all active job ads, use an empty array (use Postman to try this as this platform does not support and empty array).&lt;br&gt; Example of fetching all Job ads (empty array): &lt;p&gt; "filters": []&lt;/p&gt; Example of filtering by department: &lt;p&gt; "filters": [&lt;br&gt; &#123;&lt;br&gt; "fieldId": "/jobAd/departmentId", &lt;br&gt; "operator": "equals", &lt;br&gt; "values": ["Accounting"] &lt;br&gt; &#125; ]&lt;/p&gt; &lt;br&gt;&lt;br&gt;Note: To filter results by department, employment type, site, job ad site, or workspace type, use the respective IDs, not descriptions. Retrieve these IDs from the Metadata endpoints, detailed under the '200 response' section. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: /jobAd/id | /jobAd/title | /jobAd/departmentId | /jobAd/employmentTypeId | /jobAd/siteId | /jobAd/jobAdSiteId | /jobAd/workspaceTypeId | /jobAd/languageCode | /jobAd/jobOpeningId,
+  operator: equals | notEqual,
+  values: (string | number)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  /jobAd/id?: {
+    value?: string | null
+  } | null,
+  /jobAd/applyUrl?: {
+    value?: string | null
+  } | null,
+  /jobAd/title?: {
+    value?: string | null
+  } | null,
+  /jobAd/departmentId?: {
+    value?: string | null
+  } | null,
+  /jobAd/department?: {
+    value?: string | null
+  } | null,
+  /jobAd/employmentTypeId?: {
+    value?: string | null
+  } | null,
+  /jobAd/employmentType?: {
+    value?: string | null
+  } | null,
+  /jobAd/siteId?: {
+    value?: number | null
+  } | null,
+  /jobAd/site?: {
+    value?: string | null
+  } | null,
+  /jobAd/country?: {
+    value?: string | null
+  } | null,
+  /jobAd/jobAdSiteId?: {
+    value?: number | null
+  } | null,
+  /jobAd/jobAdSite?: {
+    value?: string | null
+  } | null,
+  /jobAd/jobAdCountry?: {
+    value?: string | null
+  } | null,
+  /jobAd/languageCode?: {
+    value?: string | null
+  } | null,
+  /jobAd/description?: {
+    value?: string | null
+  } | null,
+  /jobAd/requirements?: {
+    value?: string | null
+  } | null,
+  /jobAd/responsibilities?: {
+    value?: string | null
+  } | null,
+  /jobAd/benefits?: {
+    value?: string | null
+  } | null,
+  /jobAd/workspaceTypeId?: {
+    value?: string | null
+  } | null,
+  /jobAd/workspaceType?: {
+    value?: string | null
+  } | null,
+  /jobAd/jobOpeningId?: {
+    value?: number | null
+  } | null,
+  /jobAd/employerId?: {
+    value?: number | null
+  } | null,
+  /jobAd/employer?: {
+    value?: string | null
+  } | null,
+  /jobAd/workLocationIds?: {
+    value?: number[] | null
+  } | null,
+  /jobAd/workLocations?: {
+    value?: string[] | null
+  } | null,
+  /jobAd/publishedAt?: {
+    value?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

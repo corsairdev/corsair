@@ -1,0 +1,896 @@
+---
+title: "Phrase Strings API: Invitations"
+sidebarTitle: "Invitations"
+description: "Phrase Strings API reference for Invitations: 7 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invitations.create`
+
+Invite a person to an account. Developers and translators need `project_ids` and `locale_ids` assigned to access them. Access token scope must include `team.manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.invitations.create({ account_id: 'abcd1234', email: 'ada@phrase.com', role: 'Developer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `email` | `string` | Yes | The email of the invited user. The `email` can not be updated once created. Create a new invitation for each unique email. |
+| `role` | `string` | Yes | Invitiation role, can be any of Manager, Developer, Translator. |
+| `project_ids` | `string` | No | List of project ids the invited user has access to. |
+| `locale_ids` | `string` | No | List of locale ids the invited user has access to. |
+| `space_ids` | `string[]` | No | List of spaces the user is assigned to. |
+| `team_ids` | `string[]` | No | List of teams the user is assigned to. |
+| `default_locale_codes` | `string[]` | No | List of default locales for the user. |
+| `permissions` | `Record<string, string>` | No | Additional permissions depending on invitation role. Available permissions are `create_upload` and `review_translations` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `default_locale_codes` | `string[] \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `locale_ids` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `accepted_at` | `string \| null` | No | — |
+| `spaces` | `object[] \| null` | No | — |
+| `project_roles` | `object[] \| null` | No | Per-project roles assigned to the invitee. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="spaces full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  projects_count?: number | null,
+  projects?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    main_format?: string | null,
+    project_image_url?: string | null,
+    media?: string | null,
+    account?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      company?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      company_logo_url?: string | null
+    } | null,
+    space?: {
+      id?: string | null,
+      name?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      projects_count?: number | null
+    } | null,
+    point_of_contact?: {
+      id?: string | null,
+      username?: string | null,
+      name?: string | null,
+      gravatar_uid?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project_roles full type">
+
+```text
+{
+  project_id?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invitations.delete`
+
+Delete an existing invitation (must not be accepted yet). Access token scope must include `team.manage`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.invitations.delete({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`invitations.get`
+
+Get details on a single invitation. Access token scope must include `team.manage`.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.invitations.get({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `default_locale_codes` | `string[] \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `locale_ids` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `accepted_at` | `string \| null` | No | — |
+| `spaces` | `object[] \| null` | No | — |
+| `project_roles` | `object[] \| null` | No | Per-project roles assigned to the invitee. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="spaces full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  projects_count?: number | null,
+  projects?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    main_format?: string | null,
+    project_image_url?: string | null,
+    media?: string | null,
+    account?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      company?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      company_logo_url?: string | null
+    } | null,
+    space?: {
+      id?: string | null,
+      name?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      projects_count?: number | null
+    } | null,
+    point_of_contact?: {
+      id?: string | null,
+      username?: string | null,
+      name?: string | null,
+      gravatar_uid?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project_roles full type">
+
+```text
+{
+  project_id?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invitations.list`
+
+List invitations for an account. It will also list the accessible resources like projects and locales the invited user has access to. In case nothing is shown the default access from the role is used. Access token scope must include `team.manage`.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.invitations.list({ account_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  role?: string | null,
+  state?: string | null,
+  projects?: {
+    id?: string | null,
+    name?: string | null,
+    main_format?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  locales?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null,
+  teams?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  default_locale_codes?: string[] | null,
+  permissions?: {
+  } | null,
+  locale_ids?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  accepted_at?: string | null,
+  spaces?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    projects_count?: number | null,
+    projects?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      main_format?: string | null,
+      project_image_url?: string | null,
+      media?: string | null,
+      account?: {
+        id?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        company?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        company_logo_url?: string | null
+      } | null,
+      space?: {
+        id?: string | null,
+        name?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        projects_count?: number | null
+      } | null,
+      point_of_contact?: {
+        id?: string | null,
+        username?: string | null,
+        name?: string | null,
+        gravatar_uid?: string | null
+      } | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null
+  }[] | null,
+  project_roles?: {
+    project_id?: string | null,
+    role?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resend
+
+`invitations.resend`
+
+Resend the invitation email (must not be accepted yet). Access token scope must include `team.manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.invitations.resend({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `default_locale_codes` | `string[] \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `locale_ids` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `accepted_at` | `string \| null` | No | — |
+| `spaces` | `object[] \| null` | No | — |
+| `project_roles` | `object[] \| null` | No | Per-project roles assigned to the invitee. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="spaces full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  projects_count?: number | null,
+  projects?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    main_format?: string | null,
+    project_image_url?: string | null,
+    media?: string | null,
+    account?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      company?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      company_logo_url?: string | null
+    } | null,
+    space?: {
+      id?: string | null,
+      name?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      projects_count?: number | null
+    } | null,
+    point_of_contact?: {
+      id?: string | null,
+      username?: string | null,
+      name?: string | null,
+      gravatar_uid?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project_roles full type">
+
+```text
+{
+  project_id?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invitations.update`
+
+Update an existing invitation (must not be accepted yet). The `email` cannot be updated. Developers and translators need `project_ids` and `locale_ids` assigned to access them. Access token scope must include `team.manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.invitations.update({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+| `role` | `string` | No | Invitiation role, can be any of Manager, Developer, Translator |
+| `project_ids` | `string` | No | List of project ids the invited user has access to |
+| `locale_ids` | `string` | No | List of locale ids the invited user has access to |
+| `space_ids` | `string[]` | No | List of spaces the user is assigned to. |
+| `team_ids` | `string[]` | No | List of teams the user is assigned to. |
+| `default_locale_codes` | `string[]` | No | List of default locales for the user. |
+| `permissions` | `Record<string, string>` | No | Additional permissions depending on invitation role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `default_locale_codes` | `string[] \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `locale_ids` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `accepted_at` | `string \| null` | No | — |
+| `spaces` | `object[] \| null` | No | — |
+| `project_roles` | `object[] \| null` | No | Per-project roles assigned to the invitee. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="spaces full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  projects_count?: number | null,
+  projects?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    main_format?: string | null,
+    project_image_url?: string | null,
+    media?: string | null,
+    account?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      company?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      company_logo_url?: string | null
+    } | null,
+    space?: {
+      id?: string | null,
+      name?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      projects_count?: number | null
+    } | null,
+    point_of_contact?: {
+      id?: string | null,
+      username?: string | null,
+      name?: string | null,
+      gravatar_uid?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project_roles full type">
+
+```text
+{
+  project_id?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProjectSettings
+
+`invitations.updateProjectSettings`
+
+Update member's settings in the invitations. Access token scope must include `team.manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.invitations.updateProjectSettings({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `project_role` | `string` | No | Member role, can be any of of Manager, Developer, Translator |
+| `locale_ids` | `string[]` | No | List of locale ids the user has access to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `default_locale_codes` | `string[] \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `locale_ids` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `accepted_at` | `string \| null` | No | — |
+| `spaces` | `object[] \| null` | No | — |
+| `project_roles` | `object[] \| null` | No | Per-project roles assigned to the invitee. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="spaces full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  projects_count?: number | null,
+  projects?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    main_format?: string | null,
+    project_image_url?: string | null,
+    media?: string | null,
+    account?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      company?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      company_logo_url?: string | null
+    } | null,
+    space?: {
+      id?: string | null,
+      name?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      projects_count?: number | null
+    } | null,
+    point_of_contact?: {
+      id?: string | null,
+      username?: string | null,
+      name?: string | null,
+      gravatar_uid?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project_roles full type">
+
+```text
+{
+  project_id?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

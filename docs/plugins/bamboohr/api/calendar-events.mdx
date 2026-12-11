@@ -1,0 +1,126 @@
+---
+title: "BambooHR API: Calendar Events"
+sidebarTitle: "Calendar Events"
+description: "BambooHR API reference for Calendar Events: 1 `bamboohr.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`calendarEvents.list`
+
+Lists calendar events (time off, holidays, birthdays, and anniversaries) overlapping the requested date range. Events are sorted by start ascending, then type ascending (ANNIVERSARY, BIRTHDAY, HOLIDAY, TIME_OFF), then id ascending. TIME_OFF events represent approved requests only. Events the caller cannot view are silently omitted. OAuth Scopes: calendar:events
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.calendarEvents.list({ start: '09:00', end: '17:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | Inclusive start date (YYYY-MM-DD). Interpreted in the company timezone. |
+| `end` | `string` | Yes | Inclusive end date (YYYY-MM-DD). Must be on or after start; the range must span less than one year. |
+| `filter` | `string` | No | OData filter expression applied to calendar events. Supported operators: `eq` (equals), `in` (value in list), `and` (combine clauses). Filterable fields: `type` (one of `TIME_OFF`, `HOLIDAY`, `BIRTHDAY`, `ANNIVERSARY`), `employeeId` (int), `department` (int), `division` (int), `location` (int). Per-employee filters have no effect on HOLIDAY events. Example: `type in ('TIME_OFF','HOLIDAY') and department in (10,20)`. |
+| `directReportsOnly` | `boolean` | No | When true, restrict employee-bound events to the caller's direct reports. HOLIDAY events are unaffected. Callers with no direct reports receive an empty result for employee-bound types. |
+| `includePersons` | `boolean` | No | When true, embed a persons map (keyed by employee id) alongside the events. |
+| `page` | `number` | No | The page number to retrieve. |
+| `pageSize` | `number` | No | The number of items to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of calendar event resource objects. |
+| `persons` | `object \| null` | No | Present only when includePersons=true. Map keyed by employee id. |
+| `_links` | `object \| null` | No | Pagination links. prev is omitted on the first page; next is omitted on the last page. |
+| `meta` | `object \| null` | No | Pagination metadata. totalItems sums the four event sources within the requested range. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    start?: string | null,
+    end?: string | null,
+    employeeId?: number | null,
+    timeOffTypeId?: number | null | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    start?: string | null,
+    end?: string | null,
+    name?: string | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    start?: string | null,
+    end?: string | null,
+    employeeId?: number | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    start?: string | null,
+    end?: string | null,
+    employeeId?: number | null,
+    years?: number | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="persons full type">
+
+```text
+Record<string, {
+  id?: number | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  displayName?: string | null,
+  jobTitle?: string | null | null,
+  photoUrl?: string | null | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

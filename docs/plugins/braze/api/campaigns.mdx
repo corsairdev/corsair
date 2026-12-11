@@ -1,0 +1,831 @@
+---
+title: "Braze API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Braze API reference for Campaigns: 11 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteTriggerSchedule
+
+`campaigns.deleteTriggerSchedule`
+
+Delete scheduled API-triggered campaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.campaigns.deleteTriggerSchedule({ campaign_id: '159e6c66-f93f-5e46-8ef2-63a5375d3c97', schedule_id: 'd54dfd40-e3ec-5c6f-abe2-ecb4949eee02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | The campaign identifier. See [campaign identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `schedule_id` | `string` | Yes | The `schedule_id` to delete (obtained from the response to create schedule). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+| `send_id` | `string \| null` | No | The send identifier, returned when `send_id` was included in the request. |
+| `notice` | `string \| null` | No | A warning returned when the campaign is archived or paused, in which case trigger requests have no effect until it is unarchived or resumed. |
+
+
+
+---
+
+## duplicate
+
+`campaigns.duplicate`
+
+Duplicate campaigns using the API.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.campaigns.duplicate({ campaign_id: '159e6c66-f93f-5e46-8ef2-63a5375d3c97', name: 'loyalty_members' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | The campaign identifier. See [campaign identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `name` | `string` | Yes | The name of the resulting campaign. |
+| `description` | `string` | No | The description field for the resulting campaign. |
+| `tag_names` | `string[]` | No | The tags for the resulting campaign. These must be existing tags. If you add new tags in the request, they overwrite any tags that were on the original campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| null` | No | The campaign identifier of the duplicate campaign. See [campaign identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Export campaign details.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.campaigns.get({ campaign_id: '159e6c66-f93f-5e46-8ef2-63a5375d3c97' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | See [campaign API identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). The `campaign_id` for API campaigns can be found on the [API Keys](&#123;&#123;site.baseurl&#125;&#125;/user_guide/administer/global/workspace_settings/apis_and_identifiers/) page and the **Campaign Details** page within your dashboard; or you can use the [Export campaigns list endpoint](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/export/campaigns/get_campaigns/). |
+| `post_launch_draft_version` | `boolean` | No | For messages that have a post-launch draft, setting this to `true` shows any draft changes available. Defaults to `false`. |
+| `include_has_translatable_content` | `boolean` | No | When set to `true`, the API response includes a `has_translatable_content` field for each message. Defaults to `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+| `id` | `string \| null` | No | The campaign's internal object identifier. This is different from the campaign API identifier that you pass as `campaign_id`. |
+| `created_at` | `string \| null` | No | The date created as ISO 8601 date. |
+| `updated_at` | `string \| null` | No | The date last updated as ISO 8601 date. |
+| `archived` | `boolean \| null` | No | Whether this campaign is archived. |
+| `draft` | `boolean \| null` | No | Whether this campaign is a draft. |
+| `enabled` | `boolean \| null` | No | Whether this campaign is active or not. |
+| `has_post_launch_draft` | `boolean \| null` | No | Whether this campaign has a post-launch draft. |
+| `name` | `string \| null` | No | The campaign name. |
+| `description` | `string \| null` | No | The campaign description. |
+| `schedule_type` | `string \| null` | No | The type of scheduling action. |
+| `channels` | `string[] \| null` | No | The list of channels to send via. |
+| `first_sent` | `string \| null \| null` | No | The date and hour of first sent as ISO 8601 date. |
+| `last_sent` | `string \| null \| null` | No | The date and hour of last sent as ISO 8601 date. |
+| `tags` | `string[] \| null` | No | The tag names associated with the campaign. |
+| `teams` | `string[] \| null` | No | The names of the Teams associated with the campaign. |
+| `messages` | `object \| null` | No | The messages in the campaign, keyed by message variation ID (`message_variation_id`, the actual ID of the message variation). The `messages` response will contain information about each message. The following includes example message responses for each channel: |
+| `conversion_behaviors` | `object[] \| null` | No | The conversion event behaviors assigned to the campaign, see the following conversions behavior section. The `conversion_behaviors` array contains information about each conversion event behavior set for the campaign. These behaviors are in order as set by the campaign. For example, Conversion Event A is the first item in the array, Conversion Event B is the second, and so on. The following lists example conversion event behavior responses: |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+Record<string, {
+  channel?: string | null,
+  name?: string | null,
+  extras?: {
+  } | null
+} | {
+  channel?: string | null,
+  name?: string | null,
+  extras?: {
+  } | null,
+  subject?: string | null,
+  body?: string | null,
+  from?: string | null,
+  reply_to?: string | null,
+  title?: string | null,
+  amp_body?: string | null | null,
+  preheader?: string | null,
+  custom_plain_text?: string | null,
+  should_inline_css?: boolean | null,
+  should_whitespace_preheader?: boolean | null,
+  headers?: {
+  } | null
+} | {
+  type?: string | null,
+  data?: {
+    pages?: {
+      header?: {
+        text?: string | null
+      } | null,
+      choices?: {
+        choice_id?: string | null,
+        text?: string | null,
+        custom_attribute_key?: string | null,
+        custom_attribute_value?: string | null,
+        deleted?: boolean | null
+      }[] | null
+    }[] | null
+  } | null
+} | {
+  channel?: string | null,
+  name?: string | null,
+  message?: string | null,
+  extras?: {
+  } | null
+} | {
+  channel?: string | null,
+  name?: string | null,
+  alert?: string | null,
+  extras?: {
+  } | null,
+  title?: string | null,
+  action?: string | null,
+  image_url?: string | null | null,
+  large_image_url?: string | null | null
+} | {
+  channel?: string | null,
+  body?: string | null,
+  from?: string[] | null,
+  subscription_group_id?: string | null | null
+} | {
+  channel?: string | null,
+  url?: string | null,
+  body?: string | null,
+  type?: string | null,
+  headers?: {
+  } | null,
+  method?: string | null
+} | {
+  channel?: string | null,
+  subscription_group_id?: string | null | null,
+  from?: string[] | null,
+  template_name?: string | null,
+  template_language_code?: string | null,
+  header_variables?: string[] | null,
+  body_variables?: string[] | null,
+  button_variables?: string[] | null
+} | {
+  channel?: string | null,
+  subscription_group_id?: string | null | null,
+  from?: string[] | null,
+  layout?: string | null,
+  header_text?: string | null | null,
+  body_text?: string | null | null,
+  footer_text?: string | null | null,
+  buttons?: {
+    text?: string | null
+  }[] | null
+} | {
+  channel?: string | null,
+  type?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="conversion_behaviors full type">
+
+```text
+(
+  {
+    type?: string | null,
+    window?: number | null
+  } | {
+    type?: string | null,
+    window?: number | null
+  } | {
+    type?: string | null,
+    window?: number | null
+  } | {
+    type?: string | null,
+    window?: number | null,
+    product?: string | null
+  } | {
+    type?: string | null,
+    window?: number | null,
+    custom_event_name?: string | null
+  } | {
+    type?: string | null,
+    window?: number | null,
+    app_ids?: string[] | null | null
+  } | {
+    type?: string | null,
+    window?: number | null,
+    app_ids?: string[] | null | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTranslationsSource
+
+`campaigns.getTranslationsSource`
+
+View default source values for a campaign's translation tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.campaigns.getTranslationsSource({ campaign_id: '159e6c66-f93f-5e46-8ef2-63a5375d3c97', message_variation_id: 'e7a5f39e-9b73-547d-aa9b-0f19df53bef5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | The ID of your campaign. |
+| `message_variation_id` | `string` | Yes | The ID of your message variation. |
+| `locale_id` | `string` | No | A locale UUID to filter the responses. |
+| `post_launch_draft_version` | `boolean` | No | When `true` returns the latest draft version instead of the latest live published version. Defaults to `false` returning the latest live version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translations` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  translation_map?: {
+    id_0?: string | null,
+    id_1?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Export campaigns list.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of campaigns to return, defaults to 0 (returns the first set of up to 100). |
+| `include_archived` | `boolean` | No | Whether or not to include archived campaigns, defaults to false. |
+| `sort_direction` | `asc \| desc` | No | - Sort creation time from newest to oldest: pass in the value `desc`. - Sort creation time from oldest to newest: pass in the value `asc`. If `sort_direction` is not included, the default order is oldest to newest. |
+| `last_edit.time[gt]` | `string` | No | Filters the results and only returns campaigns that were edited greater than the time provided till now. Format is `yyyy-MM-DDTHH:mm:ss`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+| `campaigns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+{
+  id?: string | null,
+  last_edited?: string | null | null,
+  name?: string | null,
+  is_api_campaign?: boolean | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDataSeries
+
+`campaigns.listDataSeries`
+
+Export campaign analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.campaigns.listDataSeries({ campaign_id: '159e6c66-f93f-5e46-8ef2-63a5375d3c97', length: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | See [campaign API identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). The `campaign_id` for API campaigns can be found on the [API Keys](&#123;&#123;site.baseurl&#125;&#125;/user_guide/administer/global/workspace_settings/apis_and_identifiers/) page and the **Campaign Details** page within your dashboard, or you can use the [List campaigns endpoint](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/export/campaigns/get_campaigns/). |
+| `length` | `number` | Yes | Maximum number of days before `ending_at` to include in the returned series. Must be between 1 and 100 (inclusive). |
+| `ending_at` | `string` | No | Date on which the data series should end. Defaults to time of the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  time?: string | null,
+  conversions_by_send_time?: number | null,
+  conversions1_by_send_time?: number | null,
+  conversions2_by_send_time?: number | null,
+  conversions3_by_send_time?: number | null,
+  conversions?: number | null,
+  conversions1?: number | null,
+  conversions2?: number | null,
+  conversions3?: number | null,
+  unique_recipients?: number | null,
+  revenue?: number | null,
+  messages?: {
+    ios_push?: {
+      variation_api_id?: string | null,
+      sent?: number | null,
+      direct_opens?: number | null,
+      total_opens?: number | null,
+      bounces?: number | null,
+      body_clicks?: number | null
+    }[] | null,
+    android_push?: {
+      variation_api_id?: string | null,
+      sent?: number | null,
+      direct_opens?: number | null,
+      total_opens?: number | null,
+      bounces?: number | null,
+      body_clicks?: number | null
+    }[] | null,
+    kindle_push?: {
+      variation_api_id?: string | null,
+      sent?: number | null,
+      direct_opens?: number | null,
+      total_opens?: number | null,
+      bounces?: number | null,
+      body_clicks?: number | null
+    }[] | null,
+    web_push?: {
+      variation_api_id?: string | null,
+      sent?: number | null,
+      direct_opens?: number | null,
+      total_opens?: number | null,
+      bounces?: number | null,
+      body_clicks?: number | null
+    }[] | null,
+    webhook?: {
+      variation_api_id?: string | null,
+      sent?: number | null,
+      errors?: number | null
+    }[] | null,
+    email?: {
+      variation_api_id?: string | null,
+      sent?: number | null,
+      opens?: number | null,
+      unique_opens?: number | null,
+      clicks?: number | null,
+      unique_clicks?: number | null,
+      unsubscribes?: number | null,
+      bounces?: number | null,
+      delivered?: number | null,
+      reported_spam?: number | null
+    }[] | null,
+    sms?: {
+      variation_api_id?: string | null,
+      sent?: number | null,
+      sent_to_carrier?: number | null,
+      delivered?: number | null,
+      rejected?: number | null,
+      delivery_failed?: number | null,
+      clicks?: number | null,
+      opt_out?: number | null,
+      help?: number | null
+    }[] | null,
+    whats_app?: {
+      variation_api_id?: string | null,
+      sent?: number | null,
+      delivered?: number | null,
+      failed?: number | null,
+      read?: number | null
+    }[] | null,
+    content_cards?: {
+      variation_api_id?: string | null,
+      sent?: number | null,
+      total_clicks?: number | null,
+      total_dismissals?: number | null,
+      total_impressions?: number | null,
+      unique_clicks?: number | null,
+      unique_dismissals?: number | null,
+      unique_impressions?: number | null
+    }[] | null,
+    trigger_in_app_message?: {
+      variation_name?: string | null,
+      impressions?: number | null,
+      clicks?: number | null,
+      first_button_clicks?: number | null,
+      second_button_clicks?: number | null,
+      revenue?: number | null,
+      unique_recipients?: number | null,
+      conversions?: number | null,
+      conversions_by_send_time?: number | null,
+      conversions1?: number | null,
+      conversions1_by_send_time?: number | null,
+      conversions2?: number | null,
+      conversions2_by_send_time?: number | null,
+      conversions3?: number | null,
+      conversions3_by_send_time?: number | null,
+      enrolled?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTranslations
+
+`campaigns.listTranslations`
+
+View all translations for a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.campaigns.listTranslations({ campaign_id: '159e6c66-f93f-5e46-8ef2-63a5375d3c97', message_variation_id: 'e7a5f39e-9b73-547d-aa9b-0f19df53bef5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | The ID of your campaign. |
+| `message_variation_id` | `string` | Yes | The ID of your message variation. |
+| `locale_id` | `string` | No | A locale UUID to filter the responses. |
+| `post_launch_draft_version` | `boolean` | No | When `true` returns the latest draft version instead of the latest live published version. Defaults to `false` returning the latest live version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  translation_map?: {
+    id_0?: string | null,
+    id_1?: string | null,
+    id_2?: string | null
+  } | null,
+  locale?: {
+    uuid?: string | null,
+    name?: string | null,
+    country?: string | null,
+    language?: string | null,
+    locale_key?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceTranslations
+
+`campaigns.replaceTranslations`
+
+Update translation in a campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.campaigns.replaceTranslations({
+	campaign_id: '159e6c66-f93f-5e46-8ef2-63a5375d3c97',
+	message_variation_id: 'e7a5f39e-9b73-547d-aa9b-0f19df53bef5',
+	locale_id: '64959f2c-b735-53e1-aeac-d1fb4e1555c7',
+	translation_map: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | The ID of your campaign. |
+| `message_variation_id` | `string` | Yes | The ID of your message variation. |
+| `locale_id` | `string` | Yes | The ID (UUID) of the locale. |
+| `translation_map` | `Record<string, string>` | Yes | Object containing the new translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## schedule
+
+`campaigns.schedule`
+
+Schedule API-triggered campaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.campaigns.schedule({
+	campaign_id: '159e6c66-f93f-5e46-8ef2-63a5375d3c97',
+	schedule: { time: '2027-04-10T09:00:00-04:00' },
+	recipients: [{ external_user_id: 'customer-1042' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | See [campaign identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types) |
+| `send_id` | `string` | No | See [send identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types). |
+| `recipients` | `object[]` | No | See [recipients object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/recipient_object). Including `recipients` will send only to the provided user IDs if they are in the campaign's segment. |
+| `audience` | `object` | No | See [connected audience](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/connected_audience). Including `audience` will only send to users in the audience. |
+| `broadcast` | `boolean` | No | You must set `broadcast` to true when sending a message to an entire segment that a campaign or Canvas targets. This parameter defaults to false (as of August 31, 2017). If `broadcast` is set to true, a `recipients` list cannot be included. However, use caution when setting `broadcast: true`, as unintentionally setting this flag may cause you to send your message to a larger than expected audience. Defaults to false on 8/31/17, must be set to true if the `recipients` object is omitted. If `recipients` is omitted and `broadcast` is set to `true`, the message sends to the entire segment targeted by the campaign, narrowed by `audience` if provided. |
+| `trigger_properties` | `object` | No | Personalization key-value pairs for all users in this send. See [trigger properties](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/trigger_properties_object). For any keys that conflict between these trigger properties and those in a Recipients Object, the value from the Recipients Object will be used. |
+| `schedule` | `object` | Yes | See [schedule object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/schedule_object). |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  external_user_id?: string,
+  trigger_properties?: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="trigger_properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  time: string,
+  in_local_time?: boolean,
+  at_optimal_time?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispatch_id` | `string \| null` | No | — |
+| `schedule_id` | `string \| null` | No | Save this identifier to update or delete the scheduled campaign later. |
+| `send_id` | `string \| null` | No | The send identifier, returned when `send_id` was included in the request. |
+| `notice` | `string \| null` | No | Included when the campaign is archived or paused. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## sendTrigger
+
+`campaigns.sendTrigger`
+
+Send campaign messages using API-triggered delivery.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.campaigns.sendTrigger({
+	campaign_id: '159e6c66-f93f-5e46-8ef2-63a5375d3c97',
+	recipients: [{ external_user_id: 'customer-1042' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | See [campaign identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `send_id` | `string` | No | See [send identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `trigger_properties` | `object` | No | See [trigger properties](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/trigger_properties_object/). Personalization key-value pairs apply to all users in this request. |
+| `broadcast` | `boolean` | No | You must set `broadcast` to true when sending a message to the entire segment configured as the campaign's target audience in the Braze dashboard. This parameter defaults to false (as of August 31, 2017). If `broadcast` is set to true, a `recipients` list cannot be included. However, use caution when setting `broadcast: true`, as unintentionally setting this flag may cause you to send your message to a larger-than-expected audience. `broadcast` must be set to true if `recipients` is omitted. |
+| `audience` | `object` | No | See [connected audience](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/connected_audience/). When you include `audience`, the message is sent only to users who match the defined filters, such as custom attributes and subscription statuses. Including `audience` sends to only users in the audience. |
+| `segment_id` | `string` | No | See [segment identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/#segment-identifier). When you include `segment_id`, the message is sent only to users in the campaign's target audience who are also in this segment. Available for broadcast sends only. Set `broadcast` to true and don't include `recipients`. If you also include `audience`, users must match both. If you include `segment_id` together with `recipients`, the request is rejected with a `400` and no messages are sent. |
+| `recipients` | `object[]` | No | See [recipients object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/recipient_object/). If `send_to_existing_only` is `false`, an `attributes` object must be included. You can update a user's subscription group status by including `subscription_groups` in the nested `attributes` object. For more details, refer to [User attributes object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_attributes_object). If `recipients` is not provided and `broadcast` is set to true, the message is sent to the entire segment configured as the campaign's target audience in the Braze dashboard. If `email` is the identifier, you must include [`prioritization`](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/user_data/post_user_identify#how-it-works) in the recipients object. |
+| `attachments` | `object[]` | No | Array of JSON objects that define the files you need attached, defined by `file_name`, `url`, and optionally `basic_auth_credential`. If `broadcast` is set to true, then the `attachments` list cannot be included. Each attachment is defined by `file_name` and `url`, plus an optional `basic_auth_credential`. When an attachment URL requires a login, include `basic_auth_credential` on that attachment and set it to the name of a stored basic authentication credential. To set up a credential, refer to [Authentication for email file attachments](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/email_object/#authentication-for-email-file-attachments). |
+
+<AccordionGroup>
+<Accordion title="trigger_properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  external_user_id?: string,
+  braze_id?: string,
+  email?: string,
+  prioritization?: string[],
+  trigger_properties?: {
+  },
+  send_to_existing_only?: boolean,
+  attributes?: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  file_name: string,
+  url: string,
+  basic_auth_credential?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+| `dispatch_id` | `string \| null` | No | The dispatch identifier for this send, used to correlate the request with message engagement events. |
+| `send_id` | `string \| null` | No | The send identifier, returned when `send_id` was included in the request. |
+| `notice` | `string \| null` | No | A warning returned when the campaign is archived or paused, in which case trigger requests have no effect until it is unarchived or resumed. |
+
+
+
+---
+
+## updateTriggerSchedule
+
+`campaigns.updateTriggerSchedule`
+
+Update scheduled API-triggered campaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.campaigns.updateTriggerSchedule({
+	campaign_id: '159e6c66-f93f-5e46-8ef2-63a5375d3c97',
+	schedule_id: 'd54dfd40-e3ec-5c6f-abe2-ecb4949eee02',
+	schedule: { time: '2026-04-10T09:00:00-04:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | See [campaign identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types) |
+| `schedule_id` | `string` | Yes | The `schedule_id` to update (obtained from the response to create a schedule). |
+| `schedule` | `object` | Yes | See [schedule object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/schedule_object). For the fields, see the [create schedule documentation](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/messaging/schedule_messages/post_schedule_triggered_campaigns). |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  time: string,
+  in_local_time?: boolean,
+  at_optimal_time?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notice` | `string \| null` | No | A warning returned when the campaign is archived or paused, in which case trigger requests have no effect until it is unarchived or resumed. |
+| `send_id` | `string \| null` | No | The send identifier, returned when `send_id` was included in the request. |
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+

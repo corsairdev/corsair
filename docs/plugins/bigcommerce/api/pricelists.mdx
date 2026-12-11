@@ -1,0 +1,1310 @@
+---
+title: "BigCommerce API: Pricelists"
+sidebarTitle: "Pricelists"
+description: "BigCommerce API reference for Pricelists: 20 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pricelists.create`
+
+Create Price List. BigCommerce POST /v3/pricelists.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.pricelists.create({ name: 'Northwind Canvas Tote' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The unique name of the Price List. Required in a POST request. |
+| `active` | `boolean` | No | Boolean value that specifies whether this `Price List` and its prices are active or not. Defaults to `true`. |
+| `layers` | `object[]` | No | Fallback price lists to assign on creation. Maximum five items. |
+
+<AccordionGroup>
+<Accordion title="layers full type">
+
+```text
+{
+  price_list_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  name?: string | null,
+  active?: boolean | null,
+  layers?: {
+    price_list_id?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPriceListAssignments
+
+`pricelists.createPriceListAssignments`
+
+Create Price List Assignments. BigCommerce POST /v3/pricelists/assignments.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.pricelists.createPriceListAssignments({
+	body: [{ price_list_id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | Batch of price list assignments. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  price_list_id: number,
+  customer_group_id?: number,
+  channel_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## createPriceListRecords
+
+`pricelists.createPriceListRecords`
+
+Create Price List Records. BigCommerce POST /v3/pricelists/&#123;price_list_id&#125;/records.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.pricelists.createPriceListRecords({
+	price_list_id: 1,
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list_id` | `number` | Yes | The ID of the `Price List` requested. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  variant_id?: number,
+  sku?: string & string,
+  currency?: string,
+  price?: number,
+  sale_price?: number,
+  retail_price?: number,
+  map_price?: number,
+  bulk_pricing_tiers?: {
+    quantity_min?: number,
+    quantity_max?: number,
+    type?: fixed | price | percent,
+    amount?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPriceListsRecords
+
+`pricelists.createPriceListsRecords`
+
+Create Batch of Price Lists Records. BigCommerce POST /v3/pricelists/records.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.pricelists.createPriceListsRecords({
+	body: [{ price_list_id: 1, currency: 'USD' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+(
+  {
+    price_list_id: number,
+    variant_id?: number,
+    sku?: string,
+    currency: string
+  }& {
+    price?: number,
+    sale_price?: number,
+    retail_price?: number,
+    map_price?: number,
+    bulk_pricing_tiers?: {
+      quantity_min?: number,
+      quantity_max?: number,
+      type?: fixed | price | percent,
+      amount?: number
+    }[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pricelists.delete`
+
+Delete Price List. BigCommerce DELETE /v3/pricelists/&#123;price_list_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.pricelists.delete({ price_list_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list_id` | `number` | Yes | The ID of the `Price List` requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAll
+
+`pricelists.deleteAll`
+
+Delete All Price Lists. BigCommerce DELETE /v3/pricelists.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.pricelists.deleteAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id:in` | `number[]` | No | Filter by ID. Accepts multiple comma-separated values. |
+| `name` | `string` | No | Filter items by name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteManyPriceListAssignments
+
+`pricelists.deleteManyPriceListAssignments`
+
+Delete Price List Assignments. BigCommerce DELETE /v3/pricelists/assignments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.pricelists.deleteManyPriceListAssignments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | The ID of the `Price List Assignment`. |
+| `price_list_id` | `number` | No | The ID of the `Price List`. |
+| `customer_group_id` | `number` | No | The ID of the `Customer Group`. |
+| `channel_id` | `number` | No | The ID of the `Channel`. |
+| `channel_id:in` | `number[]` | No | Filter results by a comma-separated list of channel IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteManyPriceListRecords
+
+`pricelists.deleteManyPriceListRecords`
+
+Delete Price List Record. BigCommerce DELETE /v3/pricelists/&#123;price_list_id&#125;/records.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.pricelists.deleteManyPriceListRecords({ price_list_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list_id` | `number` | Yes | The ID of the `Price List` requested. |
+| `currency` | `string` | No | The 3-letter currency code with which this set of prices is associated. |
+| `variant_id:in` | `number[]` | No | A comma-separated list of IDs for one or more variants for which prices exist. |
+| `sku:in` | `string[]` | No | A comma-separated list of SKUs for one or more variants for which prices exist. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deletePriceListRecord
+
+`pricelists.deletePriceListRecord`
+
+Delete Price Record by Currency Code. BigCommerce DELETE /v3/pricelists/&#123;price_list_id&#125;/records/&#123;variant_id&#125;/&#123;currency_code&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.pricelists.deletePriceListRecord({ price_list_id: 1, variant_id: 1, currency_code: 'USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list_id` | `number` | Yes | The ID of the `Price List` requested. |
+| `variant_id` | `number` | Yes | ID of the variant on a product, or on an associated Price List Record. |
+| `currency_code` | `string` | Yes | The currency code associated with the price record being acted upon. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`pricelists.get`
+
+Get Price List. BigCommerce GET /v3/pricelists/&#123;price_list_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.pricelists.get({ price_list_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list_id` | `number` | Yes | The ID of the `Price List` requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Specifies the Common Price List properties. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  name?: string | null,
+  active?: boolean | null,
+  layers?: {
+    price_list_id?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPriceListRecord
+
+`pricelists.getPriceListRecord`
+
+Get Price Record by Currency Code. BigCommerce GET /v3/pricelists/&#123;price_list_id&#125;/records/&#123;variant_id&#125;/&#123;currency_code&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.pricelists.getPriceListRecord({ price_list_id: 1, variant_id: 1, currency_code: 'USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list_id` | `number` | Yes | The ID of the `Price List` requested. |
+| `variant_id` | `number` | Yes | ID of the variant on a product, or on an associated Price List Record. |
+| `currency_code` | `string` | Yes | The currency code associated with the price record being acted upon. |
+| `include` | `(bulk_pricing_tiers \| sku)[]` | No | Sub-resources to include on a price record, in a comma-separated list. Valid expansions currently include `bulk_pricing_tiers` and `sku`. Other values will be ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The Price Record object. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  calculated_price?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  product_id?: number | null,
+  price_list_id?: number | null,
+  variant_id?: number | null,
+  sku?: string & string | null,
+  currency?: string | null,
+  price?: number | null,
+  sale_price?: number | null,
+  retail_price?: number | null,
+  map_price?: number | null,
+  bulk_pricing_tiers?: {
+    quantity_min?: number | null,
+    quantity_max?: number | null,
+    type?: string | null,
+    amount?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPriceListRecordsByVariantId
+
+`pricelists.getPriceListRecordsByVariantId`
+
+List Price Records by Variant. BigCommerce GET /v3/pricelists/&#123;price_list_id&#125;/records/&#123;variant_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.pricelists.getPriceListRecordsByVariantId({ price_list_id: 1, variant_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list_id` | `number` | Yes | The ID of the `Price List` requested. |
+| `variant_id` | `number` | Yes | ID of the variant on a product, or on an associated Price List Record. |
+| `include` | `(bulk_pricing_tiers \| sku)[]` | No | Sub-resources to include on a price record, in a comma-separated list. Valid expansions currently include `bulk_pricing_tiers` and `sku`. Other values will be ignored. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of products. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of products. If you provide only a limit, the API returns both paginations while applying that limit. |
+| `before` | `string` | No | A cursor that can be used for backwards pagination. Will fetch results before the position corresponding to the cursor. Cannot be used with the 'page' query parameter. Cannot be used with the 'after' query parameter. |
+| `after` | `string` | No | A cursor that can be used for forwards pagination. Will fetch results after the position corresponding to the cursor. Cannot be used with the 'page' query parameter. Cannot be used with the 'before' query parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | 'Contains data about paginating the response via cursors. If no pagination details are specified or if you only provide a limit, then both properties will be present. When a 'before' or 'after' cursor is provided, only the 'cursor_pagination' property will be present. When a 'page' parameter is provided, only the offset based 'pagination' property will be present.' |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  calculated_price?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  product_id?: number | null,
+  price_list_id?: number | null,
+  variant_id?: number | null,
+  sku?: string & string | null,
+  currency?: string | null,
+  price?: number | null,
+  sale_price?: number | null,
+  retail_price?: number | null,
+  map_price?: number | null,
+  bulk_pricing_tiers?: {
+    quantity_min?: number | null,
+    quantity_max?: number | null,
+    type?: string | null,
+    amount?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null
+  } | null,
+  cursor_pagination?: {
+    count?: number | null,
+    per_page?: number | null,
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pricelists.list`
+
+List Price Lists. BigCommerce GET /v3/pricelists.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.pricelists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Filter items by name. |
+| `date_created` | `string` | No | Filter items by date_created. |
+| `date_modified` | `string` | No | Filter items by date_modified. For example `v3/catalog/products?date_last_imported:min=2018-06-15` |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of products. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of products. If you provide only a limit, the API returns both paginations while applying that limit. |
+| `before` | `string` | No | A cursor that can be used for backwards pagination. Will fetch results before the position corresponding to the cursor. Cannot be used with the 'page' query parameter. Cannot be used with the 'after' query parameter. |
+| `after` | `string` | No | A cursor that can be used for forwards pagination. Will fetch results after the position corresponding to the cursor. Cannot be used with the 'page' query parameter. Cannot be used with the 'before' query parameter. |
+| `id:in` | `number[]` | No | Filter results to those whose ID is in this list. |
+| `name:like` | `string` | No | Filter results to those whose name contains this value. |
+| `date_created:max` | `string` | No | Filter results to those created on or before this date. |
+| `date_created:min` | `string` | No | Filter results to those created on or after this date. |
+| `date_modified:max` | `string` | No | Filter results to those modified on or before this date. |
+| `date_modified:min` | `string` | No | Filter results to those modified on or after this date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | 'Contains data about paginating the response via cursors. If no pagination details are specified or if you only provide a limit, then both properties will be present. When a 'before' or 'after' cursor is provided, only the 'cursor_pagination' property will be present. When a 'page' parameter is provided, only the offset based 'pagination' property will be present.' |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  name?: string | null,
+  active?: boolean | null,
+  layers?: {
+    price_list_id?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null
+  } | null,
+  cursor_pagination?: {
+    count?: number | null,
+    per_page?: number | null,
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listListOfPriceListAssignments
+
+`pricelists.listListOfPriceListAssignments`
+
+Get Price List Assignments. BigCommerce GET /v3/pricelists/assignments.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.pricelists.listListOfPriceListAssignments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | The ID of the `Price List Assignment`. |
+| `price_list_id` | `number` | No | The ID of the `Price List`. |
+| `customer_group_id` | `number` | No | The ID of the `Customer Group`. |
+| `channel_id` | `number` | No | The ID of the `Channel`. |
+| `id:in` | `number[]` | No | Filter items by a comma-separated list of IDs. |
+| `customer_group_id:in` | `number[]` | No | Filter items by a comma-separated list of customer group IDs. |
+| `price_list_id:in` | `number[]` | No | Filter items by a comma-separated list of price list IDs. |
+| `channel_id:in` | `number[]` | No | Filter items by a comma-separated list of channel IDs. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of products. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of products. If you provide only a limit, the API returns both paginations while applying that limit. |
+| `before` | `string` | No | A cursor that can be used for backwards pagination. Will fetch results before the position corresponding to the cursor. Cannot be used with the 'page' query parameter. Cannot be used with the 'after' query parameter. |
+| `after` | `string` | No | A cursor that can be used for forwards pagination. Will fetch results after the position corresponding to the cursor. Cannot be used with the 'page' query parameter. Cannot be used with the 'before' query parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | 'Contains data about paginating the response via cursors. If no pagination details are specified or if you only provide a limit, then both properties will be present. When a 'before' or 'after' cursor is provided, only the 'cursor_pagination' property will be present. When a 'page' parameter is provided, only the offset based 'pagination' property will be present.' |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  price_list_id?: number | null,
+  customer_group_id?: number | null,
+  channel_id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null
+  } | null,
+  cursor_pagination?: {
+    count?: number | null,
+    per_page?: number | null,
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPriceListRecords
+
+`pricelists.listPriceListRecords`
+
+List Price List Records. BigCommerce GET /v3/pricelists/&#123;price_list_id&#125;/records.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.pricelists.listPriceListRecords({ price_list_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list_id` | `number` | Yes | The ID of the `Price List` requested. |
+| `variant_id:in` | `number[]` | No | A comma-separated list of IDs for one or more variants for which prices were requested. |
+| `product_id:in` | `number[]` | No | A comma-separated list of IDs for one or more products for which prices were requested. |
+| `currency` | `string` | No | Filter items by currency. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of products. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of products. If you provide only a limit, the API returns both paginations while applying that limit. |
+| `before` | `string` | No | A cursor that can be used for backwards pagination. Will fetch results before the position corresponding to the cursor. Cannot be used with the 'page' query parameter. Cannot be used with the 'after' query parameter. |
+| `after` | `string` | No | A cursor that can be used for forwards pagination. Will fetch results after the position corresponding to the cursor. Cannot be used with the 'page' query parameter. Cannot be used with the 'before' query parameter. |
+| `include` | `(bulk_pricing_tiers \| sku)[]` | No | Sub-resources to include on a price record, in a comma-separated list. Valid expansions currently include `bulk_pricing_tiers` and `sku`. Other values will be ignored. |
+| `price` | `number` | No | Filter items by price. |
+| `sale_price` | `number` | No | Filter items by sale_price. |
+| `retail_price` | `number` | No | Filter items by retail_price. |
+| `map_price` | `number` | No | Filter items by map_price. |
+| `calculated_price` | `number` | No | Filter items by calculated_price. |
+| `date_created` | `string` | No | Filter items by date_created. |
+| `date_modified` | `string` | No | Filter items by date_modified. For example `v3/catalog/products?date_last_imported:min=2022-06-15` |
+| `sku` | `string` | No | Filter items by SKU. |
+| `sku:in` | `string[]` | No | Filter results to those whose SKU is in this list. |
+| `currency:in` | `string[]` | No | Filter results to those whose currency is in this list. |
+| `price:max` | `number` | No | Filter results to those whose price is less than or equal to this value. |
+| `price:min` | `number` | No | Filter results to those whose price is greater than or equal to this value. |
+| `sale_price:max` | `number` | No | Filter results to those whose sale price is less than or equal to this value. |
+| `sale_price:min` | `number` | No | Filter results to those whose sale price is greater than or equal to this value. |
+| `retail_price:max` | `number` | No | Filter results to those whose retail price is less than or equal to this value. |
+| `retail_price:min` | `number` | No | Filter results to those whose retail price is greater than or equal to this value. |
+| `map_price:max` | `number` | No | Filter results to those whose MAP (minimum advertised price) is less than or equal to this value. |
+| `map_price:min` | `number` | No | Filter results to those whose MAP (minimum advertised price) is greater than or equal to this value. |
+| `calculated_price:max` | `number` | No | Filter results to those whose calculated price is less than or equal to this value. |
+| `calculated_price:min` | `number` | No | Filter results to those whose calculated price is greater than or equal to this value. |
+| `date_created:max` | `string` | No | Filter results to those created on or before this date. |
+| `date_created:min` | `string` | No | Filter results to those created on or after this date. |
+| `date_modified:max` | `string` | No | Filter results to those modified on or before this date. |
+| `date_modified:min` | `string` | No | Filter results to those modified on or after this date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | 'Contains data about paginating the response via cursors. If no pagination details are specified or if you only provide a limit, then both properties will be present. When a 'before' or 'after' cursor is provided, only the 'cursor_pagination' property will be present. When a 'page' parameter is provided, only the offset based 'pagination' property will be present.' |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  calculated_price?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  product_id?: number | null,
+  price_list_id?: number | null,
+  variant_id?: number | null,
+  sku?: string & string | null,
+  currency?: string | null,
+  price?: number | null,
+  sale_price?: number | null,
+  retail_price?: number | null,
+  map_price?: number | null,
+  bulk_pricing_tiers?: {
+    quantity_min?: number | null,
+    quantity_max?: number | null | null,
+    type?: string | null,
+    amount?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null
+  } | null,
+  cursor_pagination?: {
+    count?: number | null,
+    per_page?: number | null,
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPriceListRecord
+
+`pricelists.setPriceListRecord`
+
+Set Price List Record by Currency Code. BigCommerce PUT /v3/pricelists/&#123;price_list_id&#125;/records/&#123;variant_id&#125;/&#123;currency_code&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.pricelists.setPriceListRecord({ price_list_id: 1, variant_id: 1, currency_code: 'USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list_id` | `number` | Yes | The ID of the `Price List` requested. |
+| `variant_id` | `number` | Yes | ID of the variant on a product, or on an associated Price List Record. |
+| `currency_code` | `string` | Yes | The currency code associated with the price record being acted upon. |
+| `price` | `number` | No | The list price for the variant mapped in a Price List. Overrides any existing or Catalog list price for the variant/product. |
+| `sale_price` | `number` | No | The sale price for the variant mapped in a Price List. Overrides any existing or Catalog sale price for the variant/product. If empty, the sale price will be treated as not being set on this variant. |
+| `retail_price` | `number` | No | The retail price for the variant mapped in a Price List. Overrides any existing or Catalog retail price for the variant/product. If empty, the retail price will be treated as not being set on this variant. |
+| `map_price` | `number` | No | The MAP (Minimum Advertised Price) for the variant mapped in a Price List. Overrides any existing or Catalog MAP price for the variant/product. If empty, the MAP price will be treated as not being set on this variant. |
+| `bulk_pricing_tiers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="bulk_pricing_tiers full type">
+
+```text
+{
+  quantity_min?: number,
+  quantity_max?: number,
+  type?: fixed | price | percent,
+  amount?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The Price Record object. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  calculated_price?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  product_id?: number | null,
+  price_list_id?: number | null,
+  variant_id?: number | null,
+  currency?: string | null,
+  price?: number | null,
+  sale_price?: number | null,
+  retail_price?: number | null,
+  map_price?: number | null,
+  bulk_pricing_tiers?: {
+    quantity_min?: number | null,
+    quantity_max?: number | null,
+    type?: string | null,
+    amount?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pricelists.update`
+
+Update Price List. BigCommerce PUT /v3/pricelists/&#123;price_list_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.pricelists.update({ price_list_id: 1, name: 'Northwind Canvas Tote' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list_id` | `number` | Yes | The ID of the `Price List` requested. |
+| `name` | `string` | Yes | The unique name of the Price List. Required in a POST request. |
+| `active` | `boolean` | No | Whether or not this `Price List` and its prices are active. Defaults to `true`. |
+| `layers` | `object[]` | No | Controls the fallback price lists assigned to this price list. Behavior depends on the value provided: - **Omitted**: no change to existing layers. - **Empty array** (`[]`): removes all layers. - **Array with items**: replaces the current layers with the provided list. Maximum five items. |
+
+<AccordionGroup>
+<Accordion title="layers full type">
+
+```text
+{
+  price_list_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  name?: string | null,
+  active?: boolean | null,
+  layers?: {
+    price_list_id?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertPriceListAssignment
+
+`pricelists.upsertPriceListAssignment`
+
+Upsert Price List Assignment. BigCommerce PUT /v3/pricelists/&#123;price_list_id&#125;/assignments.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.pricelists.upsertPriceListAssignment({ price_list_id: 1, customer_group_id: 1, channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list_id` | `number` | Yes | The ID of the `Price List` requested. |
+| `customer_group_id` | `number` | Yes | Customer group ID for assignment. |
+| `channel_id` | `number` | Yes | Channel ID for assignment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  price_list_id?: number | null,
+  customer_group_id?: number | null,
+  channel_id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertPriceListRecords
+
+`pricelists.upsertPriceListRecords`
+
+Upsert Price List Records. BigCommerce PUT /v3/pricelists/&#123;price_list_id&#125;/records.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.pricelists.upsertPriceListRecords({
+	price_list_id: 1,
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_list_id` | `number` | Yes | The ID of the `Price List` requested. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  variant_id?: number,
+  sku?: string & string,
+  currency?: string,
+  price?: number,
+  sale_price?: number,
+  retail_price?: number,
+  map_price?: number,
+  bulk_pricing_tiers?: {
+    quantity_min?: number,
+    quantity_max?: number,
+    type?: fixed | price | percent,
+    amount?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertPriceListsRecords
+
+`pricelists.upsertPriceListsRecords`
+
+Create or Update Batch of Price Lists Records. BigCommerce PUT /v3/pricelists/records.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.pricelists.upsertPriceListsRecords({
+	body: [{ price_list_id: 1, currency: 'USD' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+(
+  {
+    price_list_id: number,
+    variant_id?: number,
+    sku?: string,
+    currency: string
+  }& {
+    price?: number,
+    sale_price?: number,
+    retail_price?: number,
+    map_price?: number,
+    bulk_pricing_tiers?: {
+      quantity_min?: number,
+      quantity_max?: number,
+      type?: fixed | price | percent,
+      amount?: number
+    }[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

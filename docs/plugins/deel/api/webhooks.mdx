@@ -1,0 +1,349 @@
+---
+title: "Deel API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Deel API reference for Webhooks: 6 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Register a webhook subscription so Deel delivers events to your endpoint as they occur, letting you react to changes in real time instead of polling for them. Each delivery is signed so your endpoint can verify it originated from Deel. Deel sends this organization's events (people, contracts, pay) to the URL, so the call is rated destructive. The signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.webhooks.create({
+	url: 'https://hooks.example.com/events',
+	name: 'Contract events to HR system',
+	events: ['contract.created', 'contract.status.updated'],
+	status: 'enabled',
+	api_version: 'v2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Endpoint to receive webhook. |
+| `name` | `string \| null` | Yes | Webhook subscription name. |
+| `events` | `string[]` | Yes | The list of events to enable for this subscription. |
+| `status` | `enabled \| disabled` | Yes | Status of webhook. |
+| `api_version` | `string` | Yes | Deel API version. Only v2 is accepted. |
+| `description` | `string \| null` | No | Webhook subscription description. |
+| `signing_key` | `string \| null` | No | The webhook's signing key, used to generate webhook signatures. Auto-generated if omitted. |
+| `include_child_orgs` | `boolean \| null` | No | When true, the webhook will also receive events from child organizations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The webhook subscription. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  name?: string | null | null,
+  events?: string[] | null,
+  hidden?: boolean | null | null,
+  status?: string | null,
+  internal?: boolean | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  updated_at?: string | null,
+  api_version?: string | null,
+  description?: string | null | null,
+  include_child_orgs?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Permanently deletes the specified webhook subscription by its unique identifier. This action cannot be undone. Deel scope: webhooks:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.webhooks.delete({ id: 'b184378e-033c-53cd-b300-48b9ba5fafac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the webhook subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The result of the delete operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Retrieves the full configuration of a single webhook subscription by its id, including its signing key for verifying incoming payload signatures. Use this to check the current status and events of a subscription before updating it via PATCH or deleting it via `webhooks.delete`. The subscription's signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.webhooks.get({ id: 'b184378e-033c-53cd-b300-48b9ba5fafac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the webhook subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The webhook subscription. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  name?: string | null | null,
+  events?: string[] | null,
+  hidden?: boolean | null | null,
+  status?: string | null,
+  internal?: boolean | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  updated_at?: string | null,
+  api_version?: string | null,
+  description?: string | null | null,
+  include_child_orgs?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Lists every webhook subscription configured for the organization. Use this to find the id of a specific subscription before retrieving, updating, or deleting it, or to audit which events are currently wired up. The signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Opt-in pagination: maximum number of webhook subscriptions to return in one page, newest first. Without `limit` and `cursor` every subscription is returned. `limit` has no fixed default; if you send only `cursor`, the page returns up to 100 subscriptions. |
+| `cursor` | `string` | No | Opaque cursor returned as `cursor` by the previous page. Send it to fetch the next page. |
+| `status` | `enabled \| disabled` | No | — |
+| `hidden` | `boolean` | No | Only return hidden (`true`) or visible (`false`) webhook subscriptions. |
+| `search` | `string` | No | Case-insensitive match on the webhook subscription name or URL. |
+| `_order` | `string` | No | Sort as `<column>[:<direction>]`, where column is `name`, `created_at` or `status` and direction is `asc` (default) or `desc`. Only applies when the call is not paginated (no `limit` or `cursor`); pages are always newest first. |
+| `include` | `stats` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The list of webhook subscriptions. |
+| `cursor` | `string \| null \| null` | No | Cursor for the next page; pass it as the `cursor` query parameter. Null when there are no more results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  name?: string | null | null,
+  stats?: {
+    daily?: {
+      date?: string | null,
+      total?: number | null,
+      succeeded?: number | null
+    }[] | null,
+    total?: number | null,
+    failed?: number | null,
+    succeeded?: number | null,
+    window_days?: number | null,
+    success_rate?: number | null | null,
+    p95_latency_ms?: number | null | null
+  } | null,
+  events?: string[] | null,
+  hidden?: boolean | null | null,
+  status?: string | null,
+  internal?: boolean | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  updated_at?: string | null,
+  api_version?: string | null,
+  description?: string | null | null,
+  include_child_orgs?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventTypes
+
+`webhooks.listEventTypes`
+
+Lists the catalog of webhook event types available on the platform. Use this to discover valid event identifiers before populating the events array when creating a webhook via `webhooks.create` or updating one via `webhooks.update`. Deel scope: webhooks:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.webhooks.listEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The list of webhook event types. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null | null,
+  module_name?: string | null,
+  module_label?: string | null,
+  payload_example?: Record<string, any> | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Updates one or more fields of an existing webhook subscription without recreating it — for example, enabling or disabling delivery, changing the events it is subscribed to, or opting it in to also receive events from child organizations. Use this after creating a webhook via `webhooks.create` whenever its configuration needs to change. Changing the URL or events changes where this organization's events go, so the call is rated destructive. The signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.webhooks.update({
+	id: 'b184378e-033c-53cd-b300-48b9ba5fafac',
+	events: ['contract.created', 'timesheet.created'],
+	description: 'Contract and timesheet events for the HR system',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the webhook subscription. |
+| `url` | `string` | No | Endpoint to receive webhook. Must use https. |
+| `name` | `string` | No | Webhook subscription name. |
+| `events` | `string[]` | No | Replaces the list of events enabled for this subscription. Retries scheduled for removed events are cancelled. |
+| `status` | `enabled \| disabled` | No | Status of webhook. |
+| `description` | `string \| null` | No | Webhook subscription description. |
+| `include_child_orgs` | `boolean \| null` | No | When true, the webhook will also receive events from child organizations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The webhook subscription. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  name?: string | null | null,
+  events?: string[] | null,
+  hidden?: boolean | null | null,
+  status?: string | null,
+  internal?: boolean | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  updated_at?: string | null,
+  api_version?: string | null,
+  description?: string | null | null,
+  include_child_orgs?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

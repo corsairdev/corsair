@@ -1,0 +1,413 @@
+---
+title: "MongoDB Atlas API: Cloud Migration Service"
+sidebarTitle: "Cloud Migration Service"
+description: "MongoDB Atlas API reference for Cloud Migration Service: 8 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createGroupLiveMigration
+
+`cloudMigrationService.createGroupLiveMigration`
+
+Create One Migration for One Local Managed Cluster to MongoDB Atlas: migrate one cluster that Cloud or Ops Manager manages to MongoDB Atlas
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.cloudMigrationService.createGroupLiveMigration({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	destination: { clusterName: 'Cluster0', groupId: '5f43e7f0a1b2c3d4e5f60718', hostnameSchemaType: 'PUBLIC' },
+	migrationHosts: ['example'],
+	source: {
+		clusterName: 'Cluster0',
+		groupId: '5f43e7f0a1b2c3d4e5f60718',
+		managedAuthentication: true,
+		ssl: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `destination` | `object` | Yes | Document that describes the destination of the migration. |
+| `dropDestinationData` | `boolean` | No | Flag that indicates whether the migration process drops all collections from the destination cluster before the migration starts. |
+| `migrationHosts` | `string[]` | Yes | List of migration hosts used for this migration. |
+| `sharding` | `object` | No | Document that configures sharding on the destination cluster when migrating from a replica set source to a sharded cluster destination on MongoDB 6.0 or higher. If you don't wish to shard any collections on the destination cluster, leave this empty. |
+| `source` | `object` | Yes | Document that describes the source of the migration. |
+
+<AccordionGroup>
+<Accordion title="destination full type">
+
+```text
+{
+  clusterName: string,
+  groupId: string,
+  hostnameSchemaType: PUBLIC | PRIVATE_LINK | VPC_PEERING,
+  privateLinkId?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="sharding full type">
+
+```text
+{
+  createSupportingIndexes: boolean,
+  shardingEntries: {
+    collection: string,
+    database: string,
+    shardCollection: {
+      key: Record<string, {
+      }>[]
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  caCertificatePath?: string | null,
+  clusterName: string,
+  groupId: string,
+  managedAuthentication: boolean,
+  password?: string | null,
+  ssl: boolean,
+  username?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the migration job. |
+| `lagTimeSeconds` | `number \| null \| null` | No | Replication lag between the source and destination clusters. Atlas returns this setting only during an active migration, before the cutover phase. |
+| `migrationHosts` | `string[] \| null` | No | List of hosts running MongoDB Agents. These Agents can transfer your MongoDB data between one source and one destination cluster. |
+| `readyForCutover` | `boolean \| null` | No | Flag that indicates the migrated cluster can be cut over to MongoDB Atlas. |
+| `status` | `string \| null \| null` | No | Progress made in migrating one cluster to MongoDB Atlas. `NEW`: Someone scheduled a local cluster migration to MongoDB Atlas. `FAILED`: The cluster migration to MongoDB Atlas failed. `COMPLETE`: The cluster migration to MongoDB Atlas succeeded. `EXPIRED`: MongoDB Atlas prepares to begin the cut over of the migrating cluster when source and destination clusters have almost synchronized. If `"readyForCutover" : true`, this synchronization starts a timer of 120 hours. You can extend this timer. If  |
+
+
+
+---
+
+## createLinkToken
+
+`cloudMigrationService.createLinkToken`
+
+Create One Link-Token: create one link-token that contains all the information required to complete the link
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.cloudMigrationService.createLinkToken({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `accessListIps` | `string[]` | No | IP address access list entries associated with the API key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkToken` | `string \| null` | No | Link token that contains all the information required to complete the link. |
+
+
+
+---
+
+## cutoverMigration
+
+`cloudMigrationService.cutoverMigration`
+
+Cut Over One Migrated Cluster: cut over the migrated cluster to MongoDB Atlas
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.cloudMigrationService.cutoverMigration({ groupId: '5f43e7f0a1b2c3d4e5f60718', liveMigrationId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `liveMigrationId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the migration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteLinkTokens
+
+`cloudMigrationService.deleteLinkTokens`
+
+Remove One Link-Token: remove one organization link and its associated public API key
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.cloudMigrationService.deleteLinkTokens({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getGroupLiveMigration
+
+`cloudMigrationService.getGroupLiveMigration`
+
+Return One Migration Job: return details of one cluster migration job
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudMigrationService.getGroupLiveMigration({ groupId: '5f43e7f0a1b2c3d4e5f60718', liveMigrationId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `liveMigrationId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the migration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the migration job. |
+| `lagTimeSeconds` | `number \| null \| null` | No | Replication lag between the source and destination clusters. Atlas returns this setting only during an active migration, before the cutover phase. |
+| `migrationHosts` | `string[] \| null` | No | List of hosts running MongoDB Agents. These Agents can transfer your MongoDB data between one source and one destination cluster. |
+| `readyForCutover` | `boolean \| null` | No | Flag that indicates the migrated cluster can be cut over to MongoDB Atlas. |
+| `status` | `string \| null \| null` | No | Progress made in migrating one cluster to MongoDB Atlas. `NEW`: Someone scheduled a local cluster migration to MongoDB Atlas. `FAILED`: The cluster migration to MongoDB Atlas failed. `COMPLETE`: The cluster migration to MongoDB Atlas succeeded. `EXPIRED`: MongoDB Atlas prepares to begin the cut over of the migrating cluster when source and destination clusters have almost synchronized. If `"readyForCutover" : true`, this synchronization starts a timer of 120 hours. You can extend this timer. If  |
+
+
+
+---
+
+## getMigrationValidateStatus
+
+`cloudMigrationService.getMigrationValidateStatus`
+
+Return One Migration Validation Job: return the status of one migration validation job
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudMigrationService.getMigrationValidateStatus({ groupId: '5f43e7f0a1b2c3d4e5f60718', validationId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `validationId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the validation job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the validation. |
+| `errorMessage` | `string \| null \| null` | No | Reason why the validation job failed. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project to validate. |
+| `sourceGroupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the source project. |
+| `status` | `string \| null \| null` | No | State of the specified validation job returned at the time of the request. |
+
+
+
+---
+
+## listAvailableProjects
+
+`cloudMigrationService.listAvailableProjects`
+
+Return All Projects Available for Migration: return all projects that you can migrate to the specified organization
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudMigrationService.listAvailableProjects({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deployments?: {
+    agentVersion?: string | null,
+    clusterId?: string | null,
+    dbSizeBytes?: number | null,
+    featureCompatibilityVersion?: string | null,
+    managed?: boolean | null,
+    mongoDBVersion?: string | null,
+    name?: string | null,
+    oplogSizeMB?: number | null,
+    sharded?: boolean | null,
+    shardsSize?: number | null,
+    tlsEnabled?: boolean | null
+  }[] | null,
+  migrationHosts?: string[] | null,
+  name?: string | null,
+  projectId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## validateLiveMigrations
+
+`cloudMigrationService.validateLiveMigrations`
+
+Validate One Migration Request: verifies whether the provided credentials, available disk space, MongoDB versions, and so on meet the requirements of the migration request
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudMigrationService.validateLiveMigrations({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	destination: { clusterName: 'Cluster0', groupId: '5f43e7f0a1b2c3d4e5f60718', hostnameSchemaType: 'PUBLIC' },
+	migrationHosts: ['example'],
+	source: {
+		clusterName: 'Cluster0',
+		groupId: '5f43e7f0a1b2c3d4e5f60718',
+		managedAuthentication: true,
+		ssl: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `destination` | `object` | Yes | Document that describes the destination of the migration. |
+| `dropDestinationData` | `boolean` | No | Flag that indicates whether the migration process drops all collections from the destination cluster before the migration starts. |
+| `migrationHosts` | `string[]` | Yes | List of migration hosts used for this migration. |
+| `sharding` | `object` | No | Document that configures sharding on the destination cluster when migrating from a replica set source to a sharded cluster destination on MongoDB 6.0 or higher. If you don't wish to shard any collections on the destination cluster, leave this empty. |
+| `source` | `object` | Yes | Document that describes the source of the migration. |
+
+<AccordionGroup>
+<Accordion title="destination full type">
+
+```text
+{
+  clusterName: string,
+  groupId: string,
+  hostnameSchemaType: PUBLIC | PRIVATE_LINK | VPC_PEERING,
+  privateLinkId?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="sharding full type">
+
+```text
+{
+  createSupportingIndexes: boolean,
+  shardingEntries: {
+    collection: string,
+    database: string,
+    shardCollection: {
+      key: Record<string, {
+      }>[]
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  caCertificatePath?: string | null,
+  clusterName: string,
+  groupId: string,
+  managedAuthentication: boolean,
+  password?: string | null,
+  ssl: boolean,
+  username?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the validation. |
+| `errorMessage` | `string \| null \| null` | No | Reason why the validation job failed. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project to validate. |
+| `sourceGroupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the source project. |
+| `status` | `string \| null \| null` | No | State of the specified validation job returned at the time of the request. |
+
+
+
+---
+

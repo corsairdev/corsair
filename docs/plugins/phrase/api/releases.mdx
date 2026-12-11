@@ -1,0 +1,389 @@
+---
+title: "Phrase Strings API: Releases"
+sidebarTitle: "Releases"
+description: "Phrase Strings API reference for Releases: 6 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`releases.create`
+
+Creates an over-the-air (OTA) release in a distribution: a snapshot of the distribution's locales (or locale_ids) for the given platforms, optionally only keys carrying all given tags, app version bounds and a branch. Apps using the OTA SDK with this distribution can fetch the new translations. Returns the release.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.releases.create({ account_id: 'abcd1234', distribution_id: '3a5c7e9a1c3e5a7c9e1a3c5e7a9c1e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `distribution_id` | `string` | Yes | Distribution ID |
+| `description` | `string` | No | Description of the release |
+| `platforms` | `string[]` | No | List of platforms the release should support. |
+| `locale_ids` | `string[]` | No | List of locale ids that will be included in the release. If empty, distribution locales will be used |
+| `tags` | `string[]` | No | Only include tagged keys in the release. For a key to be included it must be tagged with all tags provided |
+| `app_min_version` | `string` | No | Minimum version of the app that the release supports in semver format |
+| `app_max_version` | `string` | No | Maximum version of the app that the release supports in semver format |
+| `branch` | `string` | No | Branch used for release |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `app_min_version` | `string \| null` | No | — |
+| `app_max_version` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `platforms` | `string[] \| null` | No | — |
+| `environments` | `string[] \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`releases.delete`
+
+Delete an existing release.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.releases.delete({ account_id: 'abcd1234', distribution_id: '3a5c7e9a1c3e5a7c9e1a3c5e7a9c1e3a', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `distribution_id` | `string` | Yes | Distribution ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`releases.get`
+
+Get details on a single release.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.releases.get({ account_id: 'abcd1234', distribution_id: '3a5c7e9a1c3e5a7c9e1a3c5e7a9c1e3a', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `distribution_id` | `string` | Yes | Distribution ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `app_min_version` | `string \| null` | No | — |
+| `app_max_version` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `platforms` | `string[] \| null` | No | — |
+| `environments` | `string[] \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`releases.list`
+
+List all releases for the given distribution.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.releases.list({ account_id: 'abcd1234', distribution_id: '3a5c7e9a1c3e5a7c9e1a3c5e7a9c1e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `distribution_id` | `string` | Yes | Distribution ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  app_min_version?: string | null,
+  app_max_version?: string | null,
+  description?: string | null,
+  platforms?: string[] | null,
+  environments?: string[] | null,
+  locale_codes?: string[] | null,
+  tags?: string[] | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    main_format?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publish
+
+`releases.publish`
+
+Publish a release for production.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.releases.publish({ account_id: 'abcd1234', distribution_id: '3a5c7e9a1c3e5a7c9e1a3c5e7a9c1e3a', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `distribution_id` | `string` | Yes | Distribution ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `app_min_version` | `string \| null` | No | — |
+| `app_max_version` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `platforms` | `string[] \| null` | No | — |
+| `environments` | `string[] \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`releases.update`
+
+Update an existing release.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.releases.update({ account_id: 'abcd1234', distribution_id: '3a5c7e9a1c3e5a7c9e1a3c5e7a9c1e3a', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `distribution_id` | `string` | Yes | Distribution ID |
+| `id` | `string` | Yes | ID |
+| `description` | `string \| null` | No | Description of the release. Send an empty string or `null` to clear the value; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `platforms` | `string[]` | No | List of platforms the release should support. |
+| `app_min_version` | `string \| null` | No | Minimum version of the app that the release supports in semver format. Send an empty string or `null` to clear the value; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `app_max_version` | `string \| null` | No | Maximum version of the app that the release supports in semver format. Send an empty string or `null` to clear the value; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `branch` | `string` | No | Branch used for release |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `app_min_version` | `string \| null` | No | — |
+| `app_max_version` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `platforms` | `string[] \| null` | No | — |
+| `environments` | `string[] \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

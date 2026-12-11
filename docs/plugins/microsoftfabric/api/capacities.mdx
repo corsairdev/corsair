@@ -1,0 +1,193 @@
+---
+title: "Microsoft Fabric API: Capacities"
+sidebarTitle: "Capacities"
+description: "Microsoft Fabric API reference for Capacities: 4 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`capacities.get`
+
+Returns specified capacity information.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.capacities.get({ capacityId: '96f3f0ff-4fe2-4712-b61b-05a456ba9357' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  sku?: string | null,
+  region?: string | null,
+  state?: string | null,
+  azureResourceId?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOverageConfiguration
+
+`capacities.getOverageConfiguration`
+
+Gets the overage configuration for the specified capacity (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.capacities.getOverageConfiguration({ capacityId: 'a35f02c0-ae64-4526-b1a8-52af7761426f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  state?: string | null,
+  thresholdCapacityUnitHours?: number | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`capacities.list`
+
+Returns a list of capacities the principal can access (either administrator or a contributor).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.capacities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    displayName?: string | null,
+    sku?: string | null,
+    region?: string | null,
+    state?: string | null,
+    azureResourceId?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateOverageConfiguration
+
+`capacities.updateOverageConfiguration`
+
+Updates the overage configuration for the specified capacity (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.capacities.updateOverageConfiguration({ capacityId: 'a35f02c0-ae64-4526-b1a8-52af7761426f', state: 'Enabled', thresholdCapacityUnitHours: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `state` | `Disabled \| Enabled` | No | The state of overage. Additional overage states may be added over time. Disabled: Overage is disabled for the capacity; Enabled: Overage is enabled for the capacity. |
+| `thresholdCapacityUnitHours` | `number` | No | The capacity unit hours threshold for overage. Valid range is 0 to 240000. Setting to 0 automatically disables overage. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  state?: string | null,
+  thresholdCapacityUnitHours?: number | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,294 @@
+---
+title: "Fish Audio API: Whatsapp Accounts"
+sidebarTitle: "Whatsapp Accounts"
+description: "Fish Audio API reference for Whatsapp Accounts: 4 `fishaudio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fish Audio API reference](/plugins/fishaudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`whatsappAccounts.create`
+
+Connect WhatsApp Number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.whatsappAccounts.create({
+	app_id: '201844613491708',
+	app_secret: 'FISH_WHATSAPP_APP_SECRET',
+	waba_id: '185984689104038',
+	phone_number_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
+	access_token: 'FISH_WHATSAPP_ACCESS_TOKEN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | Id of your Meta app (the one whose webhook you will configure). |
+| `app_secret` | `string` | Yes | Secret of your Meta app. Write-only: stored encrypted, used to verify Meta's webhook signatures, never returned. |
+| `waba_id` | `string` | Yes | Id of the WhatsApp Business Account (WABA) the number belongs to. |
+| `phone_number_id` | `string` | Yes | Meta's id of the phone number to connect. |
+| `access_token` | `string` | Yes | System User access token issued for your Meta app, with the `whatsapp_business_management` and `whatsapp_business_messaging` permissions. Write-only: stored encrypted, never returned. |
+| `label` | `string` | No | Label of the number. Defaults to the verified business name. |
+| `agent_id` | `string \| null` | No | Agent to bind to the number. It must live in your default workspace, where the account is created. |
+| `pin` | `string \| null` | No | Six-digit two-step verification PIN. Send it only when the number still needs to be registered for the Cloud API. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `waba_id` | `string \| null` | No | Id of the WhatsApp Business Account at Meta. |
+| `meta_app_id` | `string \| null` | No | Id of the Meta app the account was connected with. |
+| `display_name` | `string \| null` | No | The business's verified name at Meta; empty if Meta has none. |
+| `status` | `string \| null` | No | `error` means the credentials stopped working (for example the access token was revoked); `status_detail` says why. Connecting another number of the same WABA with fresh credentials brings it back to `active`. |
+| `status_detail` | `string \| null` | No | Why the account is in `error`; empty otherwise. |
+| `webhook_callback_url` | `string \| null` | No | The callback URL to enter in your Meta app's WhatsApp webhook settings. Empty (`""`) when this deployment has no public origin configured. |
+| `webhook_verify_token` | `string \| null` | No | The verify token to enter next to the callback URL in your Meta app's webhook settings. Not a secret of the platform: it is the handshake value Meta sends back. |
+| `webhook_verified_at` | `string \| null \| null` | No | When Meta's webhook handshake last succeeded. `null` until you have entered the callback URL and verify token in Meta and Meta has verified them; calls cannot reach your agent before that. |
+| `phone_numbers` | `object[] \| null` | No | The account's connected numbers, newest first. |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  phone_number_id?: string | null,
+  workspace_id?: string | null,
+  phone_number?: string | null,
+  provider?: string | null,
+  label?: string | null,
+  agent_id?: string | null | null,
+  transfer_caller_id?: string | null | null,
+  caller_id_sync_status?: string | null,
+  caller_id_sync_error?: string | null,
+  status?: string | null,
+  status_reason?: string | null | null,
+  status_detail?: string | null,
+  supports_outbound?: boolean | null,
+  termination_uri?: string | null | null,
+  inbound_auth_username?: string | null | null,
+  inbound_allowed_addresses?: string[] | null,
+  termination_transport?: string | null | null,
+  termination_auth_username?: string | null | null,
+  termination_headers?: Record<string, string> | null,
+  whatsapp_phone_number_id?: string | null | null,
+  whatsapp_account_id?: string | null | null,
+  whatsapp_settings?: {
+    calling_enabled?: boolean | null,
+    messaging_enabled?: boolean | null,
+    audio_reply_enabled?: boolean | null,
+    typing_indicator_enabled?: boolean | null
+  } | null | null,
+  sip_origination_uri?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`whatsappAccounts.delete`
+
+Disconnect WhatsApp Account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.whatsappAccounts.delete({ account_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fishaudio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`whatsappAccounts.get`
+
+Get WhatsApp Account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.whatsappAccounts.get({ account_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `waba_id` | `string \| null` | No | Id of the WhatsApp Business Account at Meta. |
+| `meta_app_id` | `string \| null` | No | Id of the Meta app the account was connected with. |
+| `display_name` | `string \| null` | No | The business's verified name at Meta; empty if Meta has none. |
+| `status` | `string \| null` | No | `error` means the credentials stopped working (for example the access token was revoked); `status_detail` says why. Connecting another number of the same WABA with fresh credentials brings it back to `active`. |
+| `status_detail` | `string \| null` | No | Why the account is in `error`; empty otherwise. |
+| `webhook_callback_url` | `string \| null` | No | The callback URL to enter in your Meta app's WhatsApp webhook settings. Empty (`""`) when this deployment has no public origin configured. |
+| `webhook_verify_token` | `string \| null` | No | The verify token to enter next to the callback URL in your Meta app's webhook settings. Not a secret of the platform: it is the handshake value Meta sends back. |
+| `webhook_verified_at` | `string \| null \| null` | No | When Meta's webhook handshake last succeeded. `null` until you have entered the callback URL and verify token in Meta and Meta has verified them; calls cannot reach your agent before that. |
+| `phone_numbers` | `object[] \| null` | No | The account's connected numbers, newest first. |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  phone_number_id?: string | null,
+  workspace_id?: string | null,
+  phone_number?: string | null,
+  provider?: string | null,
+  label?: string | null,
+  agent_id?: string | null | null,
+  transfer_caller_id?: string | null | null,
+  caller_id_sync_status?: string | null,
+  caller_id_sync_error?: string | null,
+  status?: string | null,
+  status_reason?: string | null | null,
+  status_detail?: string | null,
+  supports_outbound?: boolean | null,
+  termination_uri?: string | null | null,
+  inbound_auth_username?: string | null | null,
+  inbound_allowed_addresses?: string[] | null,
+  termination_transport?: string | null | null,
+  termination_auth_username?: string | null | null,
+  termination_headers?: Record<string, string> | null,
+  whatsapp_phone_number_id?: string | null | null,
+  whatsapp_account_id?: string | null | null,
+  whatsapp_settings?: {
+    calling_enabled?: boolean | null,
+    messaging_enabled?: boolean | null,
+    audio_reply_enabled?: boolean | null,
+    typing_indicator_enabled?: boolean | null
+  } | null | null,
+  sip_origination_uri?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`whatsappAccounts.list`
+
+List WhatsApp Accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.whatsappAccounts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[] \| null` | No | — |
+| `webhook_callback_url` | `string \| null` | No | The callback URL to enter in your Meta app's webhook settings; the same value as on each account. Empty (`""`) when this deployment has no public origin configured. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id?: string | null,
+  workspace_id?: string | null,
+  waba_id?: string | null,
+  meta_app_id?: string | null,
+  display_name?: string | null,
+  status?: string | null,
+  status_detail?: string | null,
+  webhook_callback_url?: string | null,
+  webhook_verify_token?: string | null,
+  webhook_verified_at?: string | null | null,
+  phone_numbers?: {
+    phone_number_id?: string | null,
+    workspace_id?: string | null,
+    phone_number?: string | null,
+    provider?: string | null,
+    label?: string | null,
+    agent_id?: string | null | null,
+    transfer_caller_id?: string | null | null,
+    caller_id_sync_status?: string | null,
+    caller_id_sync_error?: string | null,
+    status?: string | null,
+    status_reason?: string | null | null,
+    status_detail?: string | null,
+    supports_outbound?: boolean | null,
+    termination_uri?: string | null | null,
+    inbound_auth_username?: string | null | null,
+    inbound_allowed_addresses?: string[] | null,
+    termination_transport?: string | null | null,
+    termination_auth_username?: string | null | null,
+    termination_headers?: Record<string, string> | null,
+    whatsapp_phone_number_id?: string | null | null,
+    whatsapp_account_id?: string | null | null,
+    whatsapp_settings?: {
+      calling_enabled?: boolean | null,
+      messaging_enabled?: boolean | null,
+      audio_reply_enabled?: boolean | null,
+      typing_indicator_enabled?: boolean | null
+    } | null | null,
+    sip_origination_uri?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,402 @@
+---
+title: "Meta Ads API: Creatives"
+sidebarTitle: "Creatives"
+description: "Meta Ads API reference for Creatives: 8 `metaads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meta Ads API reference](/plugins/metaads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`creatives.create`
+
+Create a creative from an existing Page post or an inline object_story_spec
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.creatives.create({ accountId: '1234567890', name: 'Sample creative', objectStoryId: '1234567890_1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `objectStoryId` | `string` | No | — |
+| `objectStorySpec` | `object` | No | — |
+| `authorizationCategory` | `POLITICAL \| POLITICAL_WITH_DIGITALLY_CREATED_MEDIA` | No | — |
+| `idempotencyKey` | `string` | No | — |
+
+Use either an existing Page post ID or object_story_spec with page_id and exactly one documented content type: link_data, photo_data, video_data, text_data, or template_data. Political issue/election creatives need the documented authorizationCategory.
+
+<AccordionGroup>
+<Accordion title="objectStorySpec full type">
+
+```text
+{
+  page_id: string,
+  link_data?: Record<string, any>,
+  photo_data?: Record<string, any>,
+  video_data?: Record<string, any>,
+  text_data?: Record<string, any>,
+  template_data?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## delete
+
+`creatives.delete`
+
+Delete an ad creative
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.creatives.delete({ creativeId: '120000000000004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creativeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`creatives.get`
+
+Retrieve an ad creative by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.creatives.get({ creativeId: '120000000000004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creativeId` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `account_id` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `configured_status` | `string \| null` | No | — |
+| `effective_status` | `string \| null` | No | — |
+
+
+
+---
+
+## insightsList
+
+`creatives.insightsList`
+
+Read the documented quality insight for a creative (limited-access edge: Meta answers #100 nonexisting field to apps without access)
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.creatives.insightsList({ creativeId: '120000000000004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creativeId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Reads the documented aesthetics quality metric. Limited access: in a live check on 2026-11-23 Graph answered (#100) Tried accessing nonexisting field (creative_insights) to a standard development-tier app on v22, v25 and v27, although Meta's v27 SDK lists the edge.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aesthetics?: {
+    key: string,
+    value: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## labelsAdd
+
+`creatives.labelsAdd`
+
+Associate documented ad labels with a creative
+
+**Risk:** `write`
+
+```ts
+await corsair.metaads.api.creatives.labelsAdd({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creativeId` | `string` | Yes | — |
+| `adlabels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="adlabels full type">
+
+```text
+(
+  {
+    id: string
+  } | {
+    name: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`creatives.list`
+
+List ad creatives stored in an ad account
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.creatives.list({ accountId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id?: string,
+  name?: string | null,
+  status?: string | null,
+  configured_status?: string | null,
+  effective_status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewsList
+
+`creatives.previewsList`
+
+Generate a preview for a creative in a supported placement
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.creatives.previewsList({ creativeId: "120000000000004", adFormat: "INSTAGRAM_STANDARD" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creativeId` | `string` | Yes | — |
+| `adFormat` | `DESKTOP_FEED_STANDARD \| MOBILE_FEED_STANDARD \| RIGHT_COLUMN_STANDARD \| INSTAGRAM_STANDARD \| INSTAGRAM_STORY \| FACEBOOK_STORY_MOBILE \| INSTAGRAM_REELS` | Yes | — |
+| `creativeFeature` | `ig_video_native_subtitle \| image_animation \| product_browsing \| product_metadata_automation \| profile_card \| standard_enhancements_catalog \| text_overlay_translation` | No | — |
+| `dynamicAssetLabel` | `string` | No | — |
+| `productItemIds` | `string[]` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `width` | `number` | No | — |
+| `height` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Returns provider HTML in the body field. Only seven common formats are accepted here; treat preview HTML as untrusted text and note Meta says the iframe is valid for 24 hours.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  body: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`creatives.update`
+
+Change an ad creative name
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.creatives.update({ creativeId: '120000000000004', name: 'Updated creative' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creativeId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

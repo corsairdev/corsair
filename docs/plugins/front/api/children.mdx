@@ -1,0 +1,136 @@
+---
+title: "Front API: Children"
+sidebarTitle: "Children"
+description: "Front API reference for Children: 2 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`children.create`
+
+Creates a child tag. Required scope: `tags:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.children.create({ tag_id: 'tag_3qhl', name: 'Customer Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | The tag ID |
+| `name` | `string` | Yes | Name of the tag |
+| `description` | `string` | No | Description of the tag |
+| `highlight` | `grey \| pink \| red \| orange \| yellow \| green \| light-blue \| blue \| purple` | No | Highlight color of the tag. |
+| `is_visible_in_conversation_lists` | `boolean` | No | Whether the tag is visible in conversation lists. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the tag |
+| `name` | `string \| null` | No | Name of the tag |
+| `description` | `string \| null \| null` | No | Description of the tag |
+| `highlight` | `string \| null \| null` | No | Highlight color or emoji of the tag. Null if the tag does not have a highlight. |
+| `is_private` | `boolean \| null` | No | Whether or not the tag is individual |
+| `is_visible_in_conversation_lists` | `boolean \| null` | No | Whether the tag is visible in conversation lists. |
+| `created_at` | `number \| null` | No | Timestamp of tag create creation |
+| `updated_at` | `number \| null` | No | Timestamp of the last tag update |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    conversations?: string | null,
+    owner?: string | null | null,
+    parent_tag?: string | null | null,
+    children?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`children.list`
+
+List the children of a specific tag. Required scope: `tags:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.children.list({ tag_id: 'tag_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | The tag ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      conversations?: string | null,
+      owner?: string | null | null,
+      parent_tag?: string | null | null,
+      children?: string | null | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  highlight?: string | null | null,
+  is_private?: boolean | null,
+  is_visible_in_conversation_lists?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,136 @@
+---
+title: "Lob API: Intl Verifications"
+sidebarTitle: "Intl Verifications"
+description: "Lob API reference for Intl Verifications: 2 `lob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lob API reference](/plugins/lob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulk
+
+`intlVerifications.bulk`
+
+Verify up to 20 international addresses in one call; each row comes back as a verification or a per-row error. Bills each row on a live key
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.intlVerifications.bulk({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[]` | Yes | Up to 20 international addresses. |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  recipient?: string,
+  primary_line: string,
+  secondary_line?: string,
+  city?: string,
+  state?: string,
+  postal_code?: string,
+  country: AD | AE | AF | AG | AI | AL | AN | AO | AQ | AR | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BW | BY | BZ | CA | CD | CG | CH | CI | CK | CL | CM | CN | CO | CR | CS | CU | CV | CW | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FO | FR | GA | GB | GD | GE | GH | GI | GL | GM | GN | GQ | GR | GS | GT | GW | GY | HK | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IR | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MK | ML | MM | MN | MO | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PG | PH | PK | PL | PN | PT | PY | QA | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UY | UZ | VA | VC | VE | VG | VN | VU | WS | YE | ZA | ZM | ZW
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[] \| null` | No | — |
+| `errors` | `boolean \| null` | No | True when at least one row failed. |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+(
+  {
+    id?: string | null,
+    recipient?: string | null,
+    primary_line?: string | null,
+    secondary_line?: string | null,
+    last_line?: string | null,
+    country?: string | null,
+    coverage?: string | null,
+    deliverability?: string | null,
+    status?: string | null,
+    components?: Record<string, any> | null,
+    object?: string | null
+  } | {
+    error: {
+      message?: string | null,
+      status_code?: number | null,
+      code?: string | null
+    }
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`intlVerifications.verify`
+
+Verify one international address and get its deliverability, coverage level and parsed components
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.intlVerifications.verify({ primary_line: '123 Paramount Rd', city: 'Toronto', state: 'ON', postal_code: 'M5V 2T6', country: 'CA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient` | `string` | No | — |
+| `primary_line` | `string` | No | Delivery line, such as 'Delancey Street 123'. |
+| `secondary_line` | `string` | No | — |
+| `city` | `string` | No | — |
+| `state` | `string` | No | — |
+| `postal_code` | `string` | No | — |
+| `country` | `AD \| AE \| AF \| AG \| AI \| AL \| AN \| AO \| AQ \| AR \| AT \| AU \| AW \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BW \| BY \| BZ \| CA \| CD \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CS \| CU \| CV \| CW \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FO \| FR \| GA \| GB \| GD \| GE \| GH \| GI \| GL \| GM \| GN \| GQ \| GR \| GS \| GT \| GW \| GY \| HK \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IN \| IO \| IQ \| IR \| IS \| IT \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KP \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MG \| MK \| ML \| MM \| MN \| MO \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PG \| PH \| PK \| PL \| PN \| PT \| PY \| QA \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SY \| SZ \| TC \| TD \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UY \| UZ \| VA \| VC \| VE \| VG \| VN \| VU \| WS \| YE \| ZA \| ZM \| ZW` | Yes | Two-letter ISO 3166-1 alpha-2 country code. Outside the US and US territories this selects international processing. |
+| `address` | `string` | No | Full address on one line. When set, it replaces the component fields. |
+
+The `country` code selects international processing; it must not be US. A live key bills each verification.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `recipient` | `string \| null` | No | — |
+| `primary_line` | `string \| null` | No | — |
+| `secondary_line` | `string \| null` | No | — |
+| `last_line` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `coverage` | `string \| null` | No | — |
+| `deliverability` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `components` | `Record<string, any> \| null` | No | — |
+| `object` | `string \| null` | No | — |
+
+
+
+---
+

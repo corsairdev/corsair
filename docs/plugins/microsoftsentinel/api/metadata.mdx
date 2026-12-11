@@ -1,0 +1,675 @@
+---
+title: "Microsoft Sentinel API: Metadata"
+sidebarTitle: "Metadata"
+description: "Microsoft Sentinel API reference for Metadata: 5 `microsoftsentinel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Sentinel API reference](/plugins/microsoftsentinel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`metadata.create`
+
+Create a Metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftsentinel.api.metadata.create({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	metadataName: 'metadataName',
+	properties: {
+		contentId: 'c00ee137-7475-47c8-9cce-ec6f0f1bedd0',
+		version: '1.0.0.0',
+		kind: 'AnalyticsRule',
+		parentId: '/subscriptions/2e1dc338-d04d-4443-b721-037eff4fdcac/resourceGroups/myRg/providers/Microsoft.OperationalInsights/workspaces/myWorkspace/providers/Microsoft.SecurityInsights/alertRules/ruleName',
+		source: { kind: 'Solution', name: 'Contoso Solution 1.0', sourceId: 'b688a130-76f4-4a07-bf57-762222a3cadf' },
+		author: { name: 'User Name', email: 'email@microsoft.com' },
+		support: {
+			name: 'Microsoft',
+			email: 'support@microsoft.com',
+			link: 'https://support.microsoft.com/',
+			tier: 'Partner',
+		},
+		dependencies: {
+			operator: 'AND',
+			criteria: [{
+				operator: 'OR',
+				criteria: [{ contentId: '045d06d0-ee72-4794-aba4-cf5646e4c756', kind: 'DataConnector', name: 'Microsoft Defender for Endpoint' }, { contentId: 'dbfcb2cc-d782-40ef-8d94-fe7af58a6f2d', kind: 'DataConnector' }, { contentId: 'de4dca9b-eb37-47d6-a56f-b8b06b261593', kind: 'DataConnector', version: '2.0' }],
+			}, { kind: 'Playbook', contentId: '31ee11cc-9989-4de8-b176-5e0ef5c4dbab', version: '1.0' }, { kind: 'Parser', contentId: '21ba424a-9438-4444-953a-7059539a7a1b' }],
+		},
+		categories: {
+			domains: ['Application', 'Security – Insider Threat'],
+			verticals: ['Healthcare'],
+		},
+		providers: ['Amazon', 'Microsoft'],
+		firstPublishDate: '2021-05-18',
+		lastPublishDate: '2021-05-18',
+		previewImages: ['firstImage.png', 'secondImage.jpeg'],
+		previewImagesDark: ['firstImageDark.png', 'secondImageDark.jpeg'],
+		contentSchemaVersion: '2.0',
+		customVersion: '1.0',
+		threatAnalysisTactics: ['reconnaissance', 'commandandcontrol'],
+		threatAnalysisTechniques: ['T1548', 'T1548.001'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `metadataName` | `string` | Yes | The Metadata name. |
+| `id` | `any` | No | Set by Sentinel; left out when sent. |
+| `name` | `any` | No | Set by Sentinel; left out when sent. |
+| `type` | `any` | No | Set by Sentinel; left out when sent. |
+| `systemData` | `any` | No | Set by Sentinel; left out when sent. |
+| `properties` | `object` | No | Metadata property bag. |
+| `etag` | `string` | No | Etag of the azure resource |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  contentId?: string,
+  parentId: string,
+  version?: string,
+  kind: string,
+  source?: {
+    kind: LocalWorkspace | Community | Solution | SourceRepository,
+    name?: string,
+    sourceId?: string
+  },
+  author?: {
+    name?: string,
+    email?: string,
+    link?: string
+  },
+  support?: {
+    tier: Microsoft | Partner | Community,
+    name?: string,
+    email?: string,
+    link?: string
+  },
+  dependencies?: {
+    contentId?: string,
+    kind?: DataConnector | DataType | Workbook | WorkbookTemplate | Playbook | PlaybookTemplate | AnalyticsRuleTemplate | AnalyticsRule | HuntingQuery | InvestigationQuery | Parser | Watchlist | WatchlistTemplate | Solution | AzureFunction | LogicAppsCustomConnector | AutomationRule | ResourcesDataConnector | Notebook | Standalone | SummaryRule,
+    version?: string,
+    name?: string,
+    operator?: AND | OR,
+    criteria?: {
+      contentId?: string,
+      kind?: DataConnector | DataType | Workbook | WorkbookTemplate | Playbook | PlaybookTemplate | AnalyticsRuleTemplate | AnalyticsRule | HuntingQuery | InvestigationQuery | Parser | Watchlist | WatchlistTemplate | Solution | AzureFunction | LogicAppsCustomConnector | AutomationRule | ResourcesDataConnector | Notebook | Standalone | SummaryRule,
+      version?: string,
+      name?: string,
+      operator?: AND | OR,
+      criteria?: (recursive)[]
+    }[]
+  },
+  categories?: {
+    domains?: string[],
+    verticals?: string[]
+  },
+  providers?: string[],
+  firstPublishDate?: string,
+  lastPublishDate?: string,
+  customVersion?: string,
+  contentSchemaVersion?: string,
+  icon?: string,
+  threatAnalysisTactics?: string[],
+  threatAnalysisTechniques?: string[],
+  previewImages?: string[],
+  previewImagesDark?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  properties?: {
+    contentId?: string | null,
+    parentId?: string | null,
+    version?: string | null,
+    kind?: string | null,
+    source?: {
+      kind?: string | null,
+      name?: string | null,
+      sourceId?: string | null
+    } | null,
+    author?: {
+      name?: string | null,
+      email?: string | null,
+      link?: string | null
+    } | null,
+    support?: {
+      tier?: string | null,
+      name?: string | null,
+      email?: string | null,
+      link?: string | null
+    } | null,
+    dependencies?: {
+      contentId?: string | null,
+      kind?: string | null,
+      version?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      criteria?: {
+        contentId?: string | null,
+        kind?: string | null,
+        version?: string | null,
+        name?: string | null,
+        operator?: string | null,
+        criteria?: (recursive)[] | null
+      }[] | null
+    } | null,
+    categories?: {
+      domains?: string[] | null,
+      verticals?: string[] | null
+    } | null,
+    providers?: string[] | null,
+    firstPublishDate?: string | null,
+    lastPublishDate?: string | null,
+    customVersion?: string | null,
+    contentSchemaVersion?: string | null,
+    icon?: string | null,
+    threatAnalysisTactics?: string[] | null,
+    threatAnalysisTechniques?: string[] | null,
+    previewImages?: string[] | null,
+    previewImagesDark?: string[] | null
+  } | null,
+  etag?: string | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`metadata.delete`
+
+Delete a Metadata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.metadata.delete({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	metadataName: 'metadataName',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `metadataName` | `string` | Yes | The Metadata name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`metadata.get`
+
+Get a Metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.metadata.get({
+	subscriptionId: '2e1dc338-d04d-4443-b721-037eff4fdcac',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	metadataName: 'metadataName',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `metadataName` | `string` | Yes | The Metadata name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  properties?: {
+    contentId?: string | null,
+    parentId?: string | null,
+    version?: string | null,
+    kind?: string | null,
+    source?: {
+      kind?: string | null,
+      name?: string | null,
+      sourceId?: string | null
+    } | null,
+    author?: {
+      name?: string | null,
+      email?: string | null,
+      link?: string | null
+    } | null,
+    support?: {
+      tier?: string | null,
+      name?: string | null,
+      email?: string | null,
+      link?: string | null
+    } | null,
+    dependencies?: {
+      contentId?: string | null,
+      kind?: string | null,
+      version?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      criteria?: {
+        contentId?: string | null,
+        kind?: string | null,
+        version?: string | null,
+        name?: string | null,
+        operator?: string | null,
+        criteria?: (recursive)[] | null
+      }[] | null
+    } | null,
+    categories?: {
+      domains?: string[] | null,
+      verticals?: string[] | null
+    } | null,
+    providers?: string[] | null,
+    firstPublishDate?: string | null,
+    lastPublishDate?: string | null,
+    customVersion?: string | null,
+    contentSchemaVersion?: string | null,
+    icon?: string | null,
+    threatAnalysisTactics?: string[] | null,
+    threatAnalysisTechniques?: string[] | null,
+    previewImages?: string[] | null,
+    previewImagesDark?: string[] | null
+  } | null,
+  etag?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`metadata.list`
+
+List of all metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.metadata.list({ subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0', resourceGroupName: 'myRg', workspaceName: 'myWorkspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `filter` | `string` | No | Filters the results, based on a Boolean condition. Optional. |
+| `orderBy` | `string` | No | Sorts the results. Optional. |
+| `top` | `number` | No | Returns only the first n results. Optional. |
+| `skip` | `number` | No | Used to skip n elements in the OData query (offset). Returns a nextLink to the next page of results if there are any left. |
+| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    properties?: {
+      contentId?: string | null,
+      parentId?: string | null,
+      version?: string | null,
+      kind?: string | null,
+      source?: {
+        kind?: string | null,
+        name?: string | null,
+        sourceId?: string | null
+      } | null,
+      author?: {
+        name?: string | null,
+        email?: string | null,
+        link?: string | null
+      } | null,
+      support?: {
+        tier?: string | null,
+        name?: string | null,
+        email?: string | null,
+        link?: string | null
+      } | null,
+      dependencies?: {
+        contentId?: string | null,
+        kind?: string | null,
+        version?: string | null,
+        name?: string | null,
+        operator?: string | null,
+        criteria?: {
+          contentId?: string | null,
+          kind?: string | null,
+          version?: string | null,
+          name?: string | null,
+          operator?: string | null,
+          criteria?: (recursive)[] | null
+        }[] | null
+      } | null,
+      categories?: {
+        domains?: string[] | null,
+        verticals?: string[] | null
+      } | null,
+      providers?: string[] | null,
+      firstPublishDate?: string | null,
+      lastPublishDate?: string | null,
+      customVersion?: string | null,
+      contentSchemaVersion?: string | null,
+      icon?: string | null,
+      threatAnalysisTactics?: string[] | null,
+      threatAnalysisTechniques?: string[] | null,
+      previewImages?: string[] | null,
+      previewImagesDark?: string[] | null
+    } | null,
+    etag?: string | null
+  }[] | null,
+  nextLink?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`metadata.update`
+
+Update an existing Metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftsentinel.api.metadata.update({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	metadataName: 'metadataName',
+	properties: {
+		author: { name: 'User Name', email: 'email@microsoft.com' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `metadataName` | `string` | Yes | The Metadata name. |
+| `id` | `any` | No | Set by Sentinel; left out when sent. |
+| `name` | `any` | No | Set by Sentinel; left out when sent. |
+| `type` | `any` | No | Set by Sentinel; left out when sent. |
+| `systemData` | `any` | No | Set by Sentinel; left out when sent. |
+| `etag` | `string` | No | Etag of the azure resource |
+| `properties` | `object` | No | Metadata property bag for patch requests.  This is the same as the MetadataProperties, but with nothing required |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  contentId?: string,
+  parentId?: string,
+  version?: string,
+  kind?: string,
+  source?: {
+    kind: LocalWorkspace | Community | Solution | SourceRepository,
+    name?: string,
+    sourceId?: string
+  },
+  author?: {
+    name?: string,
+    email?: string,
+    link?: string
+  },
+  support?: {
+    tier: Microsoft | Partner | Community,
+    name?: string,
+    email?: string,
+    link?: string
+  },
+  dependencies?: {
+    contentId?: string,
+    kind?: DataConnector | DataType | Workbook | WorkbookTemplate | Playbook | PlaybookTemplate | AnalyticsRuleTemplate | AnalyticsRule | HuntingQuery | InvestigationQuery | Parser | Watchlist | WatchlistTemplate | Solution | AzureFunction | LogicAppsCustomConnector | AutomationRule | ResourcesDataConnector | Notebook | Standalone | SummaryRule,
+    version?: string,
+    name?: string,
+    operator?: AND | OR,
+    criteria?: {
+      contentId?: string,
+      kind?: DataConnector | DataType | Workbook | WorkbookTemplate | Playbook | PlaybookTemplate | AnalyticsRuleTemplate | AnalyticsRule | HuntingQuery | InvestigationQuery | Parser | Watchlist | WatchlistTemplate | Solution | AzureFunction | LogicAppsCustomConnector | AutomationRule | ResourcesDataConnector | Notebook | Standalone | SummaryRule,
+      version?: string,
+      name?: string,
+      operator?: AND | OR,
+      criteria?: (recursive)[]
+    }[]
+  },
+  categories?: {
+    domains?: string[],
+    verticals?: string[]
+  },
+  providers?: string[],
+  firstPublishDate?: string,
+  lastPublishDate?: string,
+  customVersion?: string,
+  contentSchemaVersion?: string,
+  icon?: string,
+  threatAnalysisTactics?: string[],
+  threatAnalysisTechniques?: string[],
+  previewImages?: string[],
+  previewImagesDark?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  properties?: {
+    contentId?: string | null,
+    parentId?: string | null,
+    version?: string | null,
+    kind?: string | null,
+    source?: {
+      kind?: string | null,
+      name?: string | null,
+      sourceId?: string | null
+    } | null,
+    author?: {
+      name?: string | null,
+      email?: string | null,
+      link?: string | null
+    } | null,
+    support?: {
+      tier?: string | null,
+      name?: string | null,
+      email?: string | null,
+      link?: string | null
+    } | null,
+    dependencies?: {
+      contentId?: string | null,
+      kind?: string | null,
+      version?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      criteria?: {
+        contentId?: string | null,
+        kind?: string | null,
+        version?: string | null,
+        name?: string | null,
+        operator?: string | null,
+        criteria?: (recursive)[] | null
+      }[] | null
+    } | null,
+    categories?: {
+      domains?: string[] | null,
+      verticals?: string[] | null
+    } | null,
+    providers?: string[] | null,
+    firstPublishDate?: string | null,
+    lastPublishDate?: string | null,
+    customVersion?: string | null,
+    contentSchemaVersion?: string | null,
+    icon?: string | null,
+    threatAnalysisTactics?: string[] | null,
+    threatAnalysisTechniques?: string[] | null,
+    previewImages?: string[] | null,
+    previewImagesDark?: string[] | null
+  } | null,
+  etag?: string | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

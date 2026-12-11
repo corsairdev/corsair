@@ -1,0 +1,534 @@
+---
+title: "Zoho Analytics API: Dashboards"
+sidebarTitle: "Dashboards"
+description: "Zoho Analytics API reference for Dashboards: 3 `zohoanalytics.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Analytics API reference](/plugins/zohoanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dashboards.create`
+
+Create Dashboard in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.dashboards.create({
+	workspace_id: '35130000001055707',
+	CONFIG: { displayName: 'Zylker Orders', layout: '{"1":{"type":"TITLE","width":80,"height":3,"left":0,"top":0,"content":"Quarterly orders"}}' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | ID of the organization that owns the workspace. |
+| `workspace_id` | `string` | Yes | ID of the workspace in which the dashboard is created. |
+| `CONFIG` | `object` | Yes | Configuration of the dashboard to be created. Maximum encoded size 5,000,000 characters. Only displayName, description, layout, themes, settings and layoutType are accepted (8542 otherwise). |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  displayName: string,
+  layout: string,
+  description?: string,
+  themes?: {
+    default?: true | unset,
+    type?: solid | gradient | image,
+    layoutType?: number,
+    solid?: {
+      background?: string
+    },
+    gradient?: {
+      background?: string,
+      startColor?: string,
+      endColor?: string,
+      mode?: linear | radial,
+      linear?: {
+        angle?: number
+      },
+      radial?: {
+        x?: number,
+        y?: number
+      }
+    },
+    image?: {
+      url?: string,
+      background?: string,
+      brightness?: number,
+      contrast?: number,
+      transparency?: number,
+      flip?: boolean,
+      fitType?: number
+    },
+    font?: {
+      color?: string,
+      family?: string,
+      size?: number,
+      style?: plain | bold | italic
+    },
+    card?: {
+      background?: string,
+      opacity?: number,
+      blur?: number,
+      radius?: number,
+      margin?: number,
+      shadow?: number,
+      paletteType?: number,
+      border?: {
+        color?: string,
+        width?: number
+      },
+      title?: {
+        font?: {
+          color?: string,
+          family?: string,
+          size?: number,
+          style?: plain | bold | italic
+        },
+        border?: {
+          color?: string,
+          width?: number
+        }
+      },
+      desc?: {
+        font?: {
+          color?: string,
+          family?: string,
+          size?: number,
+          style?: plain | bold | italic
+        },
+        border?: {
+          color?: string,
+          width?: number
+        }
+      }
+    },
+    chartEffect?: {
+      apply: 1 | 2,
+      type?: number
+    },
+    palette?: {
+      chart?: {
+        type?: string
+      }
+    }
+  },
+  settings?: {
+    enableGlobalUF?: true | false,
+    enableGlobalValueUF?: true | false,
+    smartAlignCharts?: true | false,
+    allowExport?: {
+      csv?: true | false,
+      excel?: true | false,
+      html?: true | false,
+      image?: true | false,
+      pdf?: true | false,
+      zohoSheet?: true | false
+    },
+    showContextualOptions?: true | false,
+    allowEmbedInsights?: true | false,
+    enableSortMenu?: true | false,
+    reportAsFilter?: true | false,
+    hideColumnOptions?: true | false,
+    allowVUD?: true | false,
+    allowInsights?: true | false,
+    fitToWidth?: true | false,
+    layoutType?: web | custom_width | tabloid_1056 | letter_816 | a4_797 | a3_1123,
+    layoutWidth?: string,
+    allowDrillDown?: true | false,
+    applyImmediateUF?: true | false,
+    timeSlicer?: true | false,
+    mapSync?: true | false,
+    allowAllExport?: true | false
+  },
+  layoutType?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. |
+| `summary` | `string \| null` | No | Human readable message describing the result. |
+| `data` | `object \| null` | No | Identifiers of the newly created dashboard. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dashboardId?: string | null,
+  displayName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetadata
+
+`dashboards.getMetadata`
+
+Read Dashboard Metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.dashboards.getMetadata({ workspace_id: '35130000001055707', dashboard_id: '3888833000000114027', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | ID of the organization that owns the workspace. |
+| `workspace_id` | `string` | Yes | ID of the workspace that contains the dashboard. |
+| `dashboard_id` | `string` | Yes | ID of the dashboard whose configuration is returned. |
+| `CONFIG` | `object` | No | Configuration controlling which sections of the dashboard are returned. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  include?: all | layout | themes | settings
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. |
+| `summary` | `string \| null` | No | Human readable message describing the result. |
+| `data` | `object \| null` | No | Wrapper holding the stored dashboard configuration. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dashboardConfig?: {
+    objId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    themes?: {
+      default?: string | null,
+      type?: string | null,
+      layoutType?: string | null,
+      solid?: {
+        background?: string | null
+      } | null,
+      gradient?: {
+        background?: string | null,
+        startColor?: string | null,
+        endColor?: string | null,
+        mode?: string | null,
+        linear?: {
+          angle?: string | null
+        } | null,
+        radial?: {
+          x?: string | null,
+          y?: string | null
+        } | null
+      } | null,
+      image?: {
+        url?: string | null,
+        background?: string | null,
+        brightness?: string | null,
+        contrast?: string | null,
+        transparency?: string | null,
+        flip?: string | null,
+        fitType?: string | null
+      } | null,
+      font?: {
+        color?: string | null,
+        family?: string | null,
+        size?: string | null,
+        style?: string | null
+      } | null,
+      card?: {
+        background?: string | null,
+        opacity?: string | null,
+        blur?: string | null,
+        radius?: string | null,
+        margin?: string | null,
+        shadow?: string | null,
+        paletteType?: string | null,
+        border?: {
+          color?: string | null,
+          width?: number | null
+        } | null,
+        title?: {
+          font?: {
+            color?: string | null,
+            family?: string | null,
+            size?: string | null,
+            style?: string | null
+          } | null,
+          border?: {
+            color?: string | null,
+            width?: number | null
+          } | null
+        } | null,
+        desc?: {
+          font?: {
+            color?: string | null,
+            family?: string | null,
+            size?: string | null,
+            style?: string | null
+          } | null,
+          border?: {
+            color?: string | null,
+            width?: number | null
+          } | null
+        } | null
+      } | null,
+      chartEffect?: {
+        apply?: string | null,
+        type?: string | null
+      } | null,
+      palette?: {
+        chart?: {
+          type?: string | null
+        } | null
+      } | null
+    } | null,
+    settings?: {
+      enableGlobalUF?: string | null,
+      enableGlobalValueUF?: string | null,
+      smartAlignCharts?: string | null,
+      allowExport?: {
+        csv?: string | null,
+        excel?: string | null,
+        html?: string | null,
+        image?: string | null,
+        pdf?: string | null,
+        zohoSheet?: string | null
+      } | null,
+      showContextualOptions?: string | null,
+      allowEmbedInsights?: string | null,
+      enableSortMenu?: string | null,
+      reportAsFilter?: string | null,
+      hideColumnOptions?: string | null,
+      allowVUD?: string | null,
+      allowInsights?: string | null,
+      fitToWidth?: string | null,
+      layoutType?: string | null,
+      layoutWidth?: string | null,
+      allowDrillDown?: string | null,
+      applyImmediateUF?: string | null,
+      timeSlicer?: string | null,
+      mapSync?: string | null,
+      allowAllExport?: string | null
+    } | null,
+    layout?: {
+      <card_index>?: {
+        type?: string | null,
+        width?: number | null,
+        height?: number | null,
+        left?: number | null,
+        top?: number | null,
+        viewName?: string | null,
+        viewId?: string | null,
+        content?: string | null,
+        properties?: {
+          <property_name>?: string | null
+        } | null,
+        image_properties?: {
+          <property_name>?: string | null
+        } | null,
+        respContent?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dashboards.update`
+
+Update Dashboard in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.dashboards.update({
+	workspace_id: '35130000001055707',
+	dashboard_id: '3888833000000114027',
+	CONFIG: {},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | ID of the organization that owns the workspace. |
+| `workspace_id` | `string` | Yes | ID of the workspace that contains the dashboard. |
+| `dashboard_id` | `string` | Yes | ID of the dashboard to update. |
+| `CONFIG` | `object` | Yes | Replacement configuration for an existing dashboard. Only layout, themes, settings and layoutType are accepted; displayName and description raise 8542. Each supplied section is deleted and rewritten in full; an omitted section is left untouched. Maximum encoded size 5,000,000 characters. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  layout?: string,
+  themes?: {
+    default?: true | unset,
+    type?: solid | gradient | image,
+    layoutType?: number,
+    solid?: {
+      background?: string
+    },
+    gradient?: {
+      background?: string,
+      startColor?: string,
+      endColor?: string,
+      mode?: linear | radial,
+      linear?: {
+        angle?: number
+      },
+      radial?: {
+        x?: number,
+        y?: number
+      }
+    },
+    image?: {
+      url?: string,
+      background?: string,
+      brightness?: number,
+      contrast?: number,
+      transparency?: number,
+      flip?: boolean,
+      fitType?: number
+    },
+    font?: {
+      color?: string,
+      family?: string,
+      size?: number,
+      style?: plain | bold | italic
+    },
+    card?: {
+      background?: string,
+      opacity?: number,
+      blur?: number,
+      radius?: number,
+      margin?: number,
+      shadow?: number,
+      paletteType?: number,
+      border?: {
+        color?: string,
+        width?: number
+      },
+      title?: {
+        font?: {
+          color?: string,
+          family?: string,
+          size?: number,
+          style?: plain | bold | italic
+        },
+        border?: {
+          color?: string,
+          width?: number
+        }
+      },
+      desc?: {
+        font?: {
+          color?: string,
+          family?: string,
+          size?: number,
+          style?: plain | bold | italic
+        },
+        border?: {
+          color?: string,
+          width?: number
+        }
+      }
+    },
+    chartEffect?: {
+      apply: 1 | 2,
+      type?: number
+    },
+    palette?: {
+      chart?: {
+        type?: string
+      }
+    }
+  },
+  settings?: {
+    enableGlobalUF?: true | false,
+    enableGlobalValueUF?: true | false,
+    smartAlignCharts?: true | false,
+    allowExport?: {
+      csv?: true | false,
+      excel?: true | false,
+      html?: true | false,
+      image?: true | false,
+      pdf?: true | false,
+      zohoSheet?: true | false
+    },
+    showContextualOptions?: true | false,
+    allowEmbedInsights?: true | false,
+    enableSortMenu?: true | false,
+    reportAsFilter?: true | false,
+    hideColumnOptions?: true | false,
+    allowVUD?: true | false,
+    allowInsights?: true | false,
+    fitToWidth?: true | false,
+    layoutType?: web | custom_width | tabloid_1056 | letter_816 | a4_797 | a3_1123,
+    layoutWidth?: string,
+    allowDrillDown?: true | false,
+    applyImmediateUF?: true | false,
+    timeSlicer?: true | false,
+    mapSync?: true | false,
+    allowAllExport?: true | false
+  },
+  layoutType?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+

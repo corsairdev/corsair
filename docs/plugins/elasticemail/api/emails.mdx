@@ -1,0 +1,1418 @@
+---
+title: "Elastic Email API: Emails"
+sidebarTitle: "Emails"
+description: "Elastic Email API reference for Emails: 7 `elasticemail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elastic Email API reference](/plugins/elasticemail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`emails.getStatus`
+
+Says what has happened to a send: how far it has got, how many emails were delivered, and which recipients were not delivered and why. While the send is still going, the response's poll says when to ask again. Required Access Level: ViewReports.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.emails.getStatus({ transactionId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | The TransactionId the send returned. |
+| `includeRecipients` | `boolean` | No | Whether to list the addresses behind each count. |
+| `includeMessageIds` | `boolean` | No | Whether to list the message id of every email in the send. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | What has happened to a send so far. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  TransactionId?: string | null,
+  Progress?: string | null,
+  RecipientCount?: number | null,
+  PendingCount?: number | null,
+  DeliveredCount?: number | null,
+  FailedCount?: number | null,
+  OpenedCount?: number | null,
+  ClickedCount?: number | null,
+  UnsubscribedCount?: number | null,
+  AbuseReportCount?: number | null,
+  Failed?: {
+    Address?: string | null,
+    Reason?: string | null,
+    Error?: string | null
+  }[] | null,
+  Recipients?: {
+    Pending?: string[] | null,
+    Delivered?: string[] | null,
+    Opened?: string[] | null,
+    Clicked?: string[] | null,
+    Unsubscribed?: string[] | null,
+    AbuseReports?: string[] | null
+  } | null,
+  MessageIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendBulk
+
+`emails.sendBulk`
+
+Sends the email separately to each recipient, each copy merged with that recipient's fields. The response says the send was accepted; follow its poll to learn whether it was delivered. To attach files sent with the request, use /emails/with-attachments, which takes the same message as multipart/form-data. Required Access Level: SendHttp.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.emails.sendBulk({
+	Recipients: [{ Email: 'jane.doe@northwind.test' }],
+	Content: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+| `Recipients` | `object[]` | Yes | The recipients. Each gets an email of their own and does not see the others. |
+| `Content` | `object` | Yes | What an email says and who it is from. Give a Body, a TemplateName, or both. |
+| `Options` | `object` | No | How an email is sent. |
+
+<AccordionGroup>
+<Accordion title="Recipients full type">
+
+```text
+{
+  Email: string,
+  Fields?: {
+    Name: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="Content full type">
+
+```text
+{
+  From?: string,
+  ReplyTo?: string,
+  Subject?: string,
+  TemplateName?: string,
+  Body?: {
+    ContentType: Html | PlainText | Amp,
+    Content?: string,
+    Charset?: string
+  }[],
+  Merge?: {
+    Name: string,
+    Value?: string
+  }[],
+  Headers?: {
+    Name: string,
+    Value: string
+  }[],
+  Postback?: string,
+  EnvelopeFrom?: string,
+  AttachFiles?: string[],
+  Utm?: {
+    Source?: string,
+    Medium?: string,
+    Campaign?: string,
+    Content?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="Options full type">
+
+```text
+{
+  DelayMinutes?: number | null,
+  PoolName?: string,
+  ChannelName?: string,
+  Encoding?: UserProvided | SevenBit | EightBit | QuotedPrintable | Base64 | Uue,
+  TrackOpens?: boolean | null,
+  TrackClicks?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | A send that was accepted. Whether it reached its recipients is known later: follow the status operation. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  TransactionId?: string | null,
+  MessageId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendBulkWithAttachments
+
+`emails.sendBulkWithAttachments`
+
+Sends the email separately to each recipient, each copy merged with that recipient's fields, with files attached. The response says the send was accepted; follow its poll to learn whether it was delivered. Without files to send, use /emails, which takes the same message as JSON. Send the request as multipart/form-data, not JSON: first a 'message' part holding the JSON metadata, then one 'attachments' part per file, carrying the file's raw bytes rather than base64. Required Access Level: SendHttp.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.emails.sendBulkWithAttachments({
+	message: {
+		Recipients: [{ Email: 'jane.doe@northwind.test' }],
+		Content: {},
+	},
+	attachments: [{ base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+| `message` | `object` | Yes | An email sent separately to each recipient, each copy merged with that recipient's own fields, such as a newsletter. |
+| `attachments` | `object[]` | Yes | The files to attach, one part per file, each with a file name. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  Recipients: {
+    Email: string,
+    Fields?: {
+      Name: string,
+      Value?: string
+    }[]
+  }[],
+  Content: {
+    From?: string,
+    ReplyTo?: string,
+    Subject?: string,
+    TemplateName?: string,
+    Body?: {
+      ContentType: Html | PlainText | Amp,
+      Content?: string,
+      Charset?: string
+    }[],
+    Merge?: {
+      Name: string,
+      Value?: string
+    }[],
+    Headers?: {
+      Name: string,
+      Value: string
+    }[],
+    Postback?: string,
+    EnvelopeFrom?: string,
+    AttachFiles?: string[],
+    Utm?: {
+      Source?: string,
+      Medium?: string,
+      Campaign?: string,
+      Content?: string
+    }
+  },
+  Options?: {
+    DelayMinutes?: number | null,
+    PoolName?: string,
+    ChannelName?: string,
+    Encoding?: UserProvided | SevenBit | EightBit | QuotedPrintable | Base64 | Uue,
+    TrackOpens?: boolean | null,
+    TrackClicks?: boolean | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | A send that was accepted. Whether it reached its recipients is known later: follow the status operation. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  TransactionId?: string | null,
+  MessageId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendFromCsv
+
+`emails.sendFromCsv`
+
+Sends the email separately to each recipient listed in a CSV file sent with the request, each copy merged with the fields of the recipient's row. The CSV is the 'files' part whose file name the message gives as MergeFileName; any other files are attached. The response says the send was accepted; follow its poll to learn whether it was delivered. Send the request as multipart/form-data, not JSON: first a 'message' part holding the JSON metadata, then one 'files' part per file, carrying the file's raw bytes rather than base64. Required Access Level: SendHttp.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.emails.sendFromCsv({
+	message: {
+		MergeFileName: 'Customer kickoff',
+		Content: {},
+	},
+	files: [{ base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+| `message` | `object` | Yes | An email sent separately to each recipient listed in a CSV file that is sent with it. |
+| `files` | `object[]` | Yes | The CSV of recipients, then any files to attach, one part per file, each with a file name. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  MergeFileName: string,
+  Content: {
+    From?: string,
+    ReplyTo?: string,
+    Subject?: string,
+    TemplateName?: string,
+    Body?: {
+      ContentType: Html | PlainText | Amp,
+      Content?: string,
+      Charset?: string
+    }[],
+    Merge?: {
+      Name: string,
+      Value?: string
+    }[],
+    Headers?: {
+      Name: string,
+      Value: string
+    }[],
+    Postback?: string,
+    EnvelopeFrom?: string,
+    AttachFiles?: string[],
+    Utm?: {
+      Source?: string,
+      Medium?: string,
+      Campaign?: string,
+      Content?: string
+    }
+  },
+  Options?: {
+    DelayMinutes?: number | null,
+    PoolName?: string,
+    ChannelName?: string,
+    Encoding?: UserProvided | SevenBit | EightBit | QuotedPrintable | Base64 | Uue,
+    TrackOpens?: boolean | null,
+    TrackClicks?: boolean | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | A send that was accepted. Whether it reached its recipients is known later: follow the status operation. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  TransactionId?: string | null,
+  MessageId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTransactional
+
+`emails.sendTransactional`
+
+Sends one email to a few recipients who all see one another. The response says the send was accepted; follow its poll to learn whether it was delivered. To attach files sent with the request, use the operation at /emails/transactional/with-attachments, which takes the same message as multipart/form-data. Required Access Level: SendHttp.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.emails.sendTransactional({
+	Recipients: {
+		To: ['jane.doe@northwind.test'],
+	},
+	Content: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+| `Recipients` | `object` | Yes | The recipients of a transactional email. To, CC and BCC together may hold at most 50 addresses. |
+| `Content` | `object` | Yes | What an email says and who it is from. Give a Body, a TemplateName, or both. |
+| `Options` | `object` | No | How an email is sent. |
+
+<AccordionGroup>
+<Accordion title="Recipients full type">
+
+```text
+{
+  To: string[],
+  CC?: string[],
+  BCC?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="Content full type">
+
+```text
+{
+  From?: string,
+  ReplyTo?: string,
+  Subject?: string,
+  TemplateName?: string,
+  Body?: {
+    ContentType: Html | PlainText | Amp,
+    Content?: string,
+    Charset?: string
+  }[],
+  Merge?: {
+    Name: string,
+    Value?: string
+  }[],
+  Headers?: {
+    Name: string,
+    Value: string
+  }[],
+  Postback?: string,
+  EnvelopeFrom?: string,
+  AttachFiles?: string[],
+  Utm?: {
+    Source?: string,
+    Medium?: string,
+    Campaign?: string,
+    Content?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="Options full type">
+
+```text
+{
+  DelayMinutes?: number | null,
+  PoolName?: string,
+  ChannelName?: string,
+  Encoding?: UserProvided | SevenBit | EightBit | QuotedPrintable | Base64 | Uue,
+  TrackOpens?: boolean | null,
+  TrackClicks?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | A send that was accepted. Whether it reached its recipients is known later: follow the status operation. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  TransactionId?: string | null,
+  MessageId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTransactionalWithAttachments
+
+`emails.sendTransactionalWithAttachments`
+
+Sends one email to a few recipients who all see one another, with files attached. The response says the send was accepted; follow its poll to learn whether it was delivered. Without files to send, use /emails/transactional, which takes the same message as JSON. Send the request as multipart/form-data, not JSON: first a 'message' part holding the JSON metadata, then one 'attachments' part per file, carrying the file's raw bytes rather than base64. Required Access Level: SendHttp.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.emails.sendTransactionalWithAttachments({
+	message: {
+		Recipients: {
+			To: ['jane.doe@northwind.test'],
+		},
+		Content: {},
+	},
+	attachments: [{ base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+| `message` | `object` | Yes | An email to a few recipients who all see one another, such as a receipt or a password reset. |
+| `attachments` | `object[]` | Yes | The files to attach, one part per file, each with a file name. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  Recipients: {
+    To: string[],
+    CC?: string[],
+    BCC?: string[]
+  },
+  Content: {
+    From?: string,
+    ReplyTo?: string,
+    Subject?: string,
+    TemplateName?: string,
+    Body?: {
+      ContentType: Html | PlainText | Amp,
+      Content?: string,
+      Charset?: string
+    }[],
+    Merge?: {
+      Name: string,
+      Value?: string
+    }[],
+    Headers?: {
+      Name: string,
+      Value: string
+    }[],
+    Postback?: string,
+    EnvelopeFrom?: string,
+    AttachFiles?: string[],
+    Utm?: {
+      Source?: string,
+      Medium?: string,
+      Campaign?: string,
+      Content?: string
+    }
+  },
+  Options?: {
+    DelayMinutes?: number | null,
+    PoolName?: string,
+    ChannelName?: string,
+    Encoding?: UserProvided | SevenBit | EightBit | QuotedPrintable | Base64 | Uue,
+    TrackOpens?: boolean | null,
+    TrackClicks?: boolean | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | A send that was accepted. Whether it reached its recipients is known later: follow the status operation. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  TransactionId?: string | null,
+  MessageId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## view
+
+`emails.view`
+
+Returns one sent email: its content, the files it carried and what happened to it. The content of older emails is no longer kept. Required Access Level: ViewReports.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.emails.view({ messageId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The email's message id, as a single-recipient send or the status operation returns it. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | One email that was sent, with its content and what happened to it. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  MessageId?: string | null,
+  TransactionId?: string | null,
+  From?: string | null,
+  EnvelopeFrom?: string | null,
+  To?: string | null,
+  Subject?: string | null,
+  Body?: string | null,
+  Status?: string | null,
+  StatusChangedAt?: string | null,
+  SentAt?: string | null | null,
+  OpenedAt?: string | null | null,
+  ClickedAt?: string | null | null,
+  Error?: string | null,
+  Attachments?: {
+    FileName?: string | null,
+    ContentType?: string | null,
+    Size?: number | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

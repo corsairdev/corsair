@@ -1,0 +1,129 @@
+---
+title: "Phrase Strings API: Pre Translations"
+sidebarTitle: "Pre Translations"
+description: "Phrase Strings API reference for Pre Translations: 3 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`preTranslations.create`
+
+Triggers a pre-translation job for a resource within a project, addressed by `translatable_type` (`locale`, `job`, `translation_key`, or `upload`) and `translatable_id` (its ID). Enqueues machine translation using the project's configured MT engine.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.preTranslations.create({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `translatable_type` | `locale \| job \| translation_key \| upload` | No | Resource type to pre-translate. |
+| `translatable_id` | `string` | No | ID of the targeted resource: locale ID for `locale`, job ID for `job`, key ID for `translation_key`, upload ID for `upload`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Current execution state of the pre-translation job. Jobs start as `pending` while queued, transition to `running` while executing, and settle to `success` or `error`. |
+| `translatable_type` | `string \| null` | No | Resource type that was pre-translated. |
+| `translatable_id` | `string \| null` | No | ID of the targeted resource (locale ID, job ID, key ID, or upload ID). |
+| `error` | `string \| null \| null` | No | Error message. `null` unless the job's status is `error`. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`preTranslations.get`
+
+Returns a single pre-translation job identified by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.preTranslations.get({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Current execution state of the pre-translation job. Jobs start as `pending` while queued, transition to `running` while executing, and settle to `success` or `error`. |
+| `translatable_type` | `string \| null` | No | Resource type that was pre-translated. |
+| `translatable_id` | `string \| null` | No | ID of the targeted resource (locale ID, job ID, key ID, or upload ID). |
+| `error` | `string \| null \| null` | No | Error message. `null` unless the job's status is `error`. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`preTranslations.list`
+
+Returns all pre-translation jobs scoped to a project, ordered by creation date descending.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.preTranslations.list({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  translatable_type?: string | null,
+  translatable_id?: string | null,
+  error?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

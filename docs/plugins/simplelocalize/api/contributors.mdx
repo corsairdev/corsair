@@ -1,0 +1,187 @@
+---
+title: "SimpleLocalize API: Contributors"
+sidebarTitle: "Contributors"
+description: "SimpleLocalize API reference for Contributors: 3 `simplelocalize.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SimpleLocalize API reference](/plugins/simplelocalize/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## invite
+
+`contributors.invite`
+
+Invites a person to a project by email, as TRANSLATOR, DEVELOPER or ADMIN; SimpleLocalize emails them an invitation link. Translators can be limited to languages, tags and customers: each assignedLanguages, assignedTags and assignedCustomers entry takes access ALLOW or DENY, as do defaultLanguageAccess, defaultTagAccess and defaultCustomerAccess, and permissions are ALLOW or DENY each. Needs a paid plan; limited to 1 request per second. Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.contributors.invite({ projectToken: 'a3f9c27e5b8d41f0e6c2b7d9a1e4f508', email: 'translator@simplelocalize.io', role: 'TRANSLATOR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectToken` | `string` | Yes | — |
+| `email` | `string` | Yes | Email of the contributor. Must be a valid email address. |
+| `role` | `TRANSLATOR \| ADMIN \| DEVELOPER` | Yes | Role of the contributor. Only 'TRANSLATOR' role allows to define assigned languages, tags, and customers. 'DEVELOPER' has the same access as 'ADMIN', except for the project Settings tab and managing project members. |
+| `assignedLanguages` | `object[]` | No | Assigned languages with access levels. Only applicable if role is 'TRANSLATOR'. |
+| `defaultLanguageAccess` | `ALLOW \| DENY` | No | Default access level for languages. Only applicable if role is 'TRANSLATOR'. |
+| `assignedTags` | `object[]` | No | Assigned tags with access levels. Only applicable if role is 'TRANSLATOR'. |
+| `defaultTagAccess` | `ALLOW \| DENY` | No | Default access level for tags. Only applicable if role is 'TRANSLATOR'. |
+| `assignedCustomers` | `object[]` | No | Assigned customers with access levels. Only applicable if role is 'TRANSLATOR'. |
+| `defaultCustomerAccess` | `ALLOW \| DENY` | No | Default access level for customers. Only applicable if role is 'TRANSLATOR'. |
+| `permissions` | `object[]` | No | List of permissions for the contributor. If not provided, default permissions will be assigned based on the role. |
+
+<AccordionGroup>
+<Accordion title="assignedLanguages full type">
+
+```text
+{
+  key: string,
+  access: ALLOW | DENY
+}[]
+```
+</Accordion>
+
+<Accordion title="assignedTags full type">
+
+```text
+{
+  name: string,
+  access: ALLOW | DENY
+}[]
+```
+</Accordion>
+
+<Accordion title="assignedCustomers full type">
+
+```text
+{
+  key: string,
+  access: ALLOW | DENY
+}[]
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  key: AUTO_TRANSLATE | CHANGE_TRANSLATIONS | REVIEW_TRANSLATIONS | PUBLISH_TRANSLATIONS | PUBLISH_TO_OTHER_ENVIRONMENTS | MANAGE_TRANSLATION_KEYS | MANAGE_LANGUAGES | IMPORT_FILES | EXPORT_FILES | VIEW_ACTIVITY | VIEW_REPORTS | ACCESS_COMMENTS | CHANGE_CUSTOMER_TRANSLATIONS | REVIEW_CUSTOMER_TRANSLATIONS | CHANGE_DESCRIPTION,
+  access: ALLOW | DENY
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`contributors.list`
+
+Lists a project's contributors: name, email, status (ACCEPTED or INVITED), role (TRANSLATOR, ADMIN or OWNER) and, for translators, their permissions and the languages, tags and customers they can access. Needs a paid plan. Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.contributors.list({ projectToken: 'a3f9c27e5b8d41f0e6c2b7d9a1e4f508' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectToken` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null,
+  status?: string | null,
+  role?: string | null,
+  permissions?: {
+    key?: string | null,
+    access?: string | null
+  }[] | null,
+  assignedLanguages?: {
+    key?: string | null,
+    access?: string | null
+  }[] | null,
+  defaultLanguageAccess?: string | null,
+  assignedTags?: {
+    name?: string | null,
+    access?: string | null
+  }[] | null,
+  defaultTagAccess?: string | null,
+  assignedCustomers?: {
+    key?: string | null,
+    access?: string | null
+  }[] | null,
+  defaultCustomerAccess?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`contributors.remove`
+
+Removes a contributor (by email) from a project; they lose access at once. Needs a paid plan. Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplelocalize.api.contributors.remove({ projectToken: 'a3f9c27e5b8d41f0e6c2b7d9a1e4f508', email: 'translator@simplelocalize.io' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectToken` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+

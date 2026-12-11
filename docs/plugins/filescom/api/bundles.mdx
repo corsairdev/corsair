@@ -1,0 +1,850 @@
+---
+title: "Files.com API: Bundles"
+sidebarTitle: "Bundles"
+description: "Files.com API reference for Bundles: 7 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bundles.create`
+
+Create Share Link (POST /api/rest/v1/bundles).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.bundles.create({
+	paths: ['Project Alpha/Reports'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | User ID. Provide a value of `0` to operate the current session's user. |
+| `paths` | `string[]` | Yes | A list of paths to include in this bundle. |
+| `password` | `string` | No | Password for this bundle. |
+| `bypasses_site_expiration_rules` | `boolean` | No | If true, this Share Link bypasses site-wide expiration rules. Only site admins may set this. |
+| `form_field_set_id` | `number` | No | Id of Form Field Set to use with this bundle |
+| `create_snapshot` | `boolean` | No | If true, create a snapshot of this bundle's contents. |
+| `dont_separate_submissions_by_folder` | `boolean` | No | Do not create subfolders for files uploaded to this share. Upload-only Share Links with non-recursive folder access require this to be true. If omitted on create, the API sets it to true for those links. Note: there are subtle security pitfalls with allowing anonymous uploads from multiple users to live in the same folder. We strongly discourage use of this option unless absolutely required. |
+| `expires_at` | `string` | No | Explicit Bundle expiration date/time. If not set, the site-wide expiration setting may apply. |
+| `finalize_snapshot` | `boolean` | No | Has no effect. A Share Link's snapshot is always finalized when the link is created. |
+| `max_uses` | `number` | No | Visitor limit configured for this Share Link. Null uses the Site-wide cap, if set. The configured limit cannot exceed the Site-wide cap. |
+| `group_id` | `number` | No | Owning group ID. If set, members of this group can view, edit, and share this Share Link. |
+| `internal_name` | `string` | No | Internal name for identifying this Share Link. |
+| `description` | `string` | No | Public description |
+| `note` | `string` | No | Bundle internal note |
+| `code` | `string` | No | Bundle code. This code forms the end part of the Public URL. |
+| `path_template` | `string` | No | Template for creating submission subfolders. Can use the uploader's name, email address, ip, company, `strftime` directives, and any custom form data. |
+| `path_template_time_zone` | `string` | No | Timezone to use when rendering timestamps in path templates. |
+| `permissions` | `read \| write \| read_write \| full \| none \| preview_only` | No | Permissions that apply to Folders in this Share Link. |
+| `require_registration` | `boolean` | No | Show a registration page that captures the downloader's name and email address? |
+| `clickwrap_id` | `number` | No | ID of the clickwrap to use with this bundle. |
+| `inbox_id` | `number` | No | ID of the associated inbox, if available. |
+| `require_share_recipient` | `boolean` | No | Only allow access to recipients who have explicitly received the share via an email sent through the Files.com UI? |
+| `send_one_time_password_to_recipient_at_registration` | `boolean` | No | If true, require_share_recipient bundles will send a one-time password to the recipient when they register. Cannot be enabled if the bundle has a password set. |
+| `send_email_receipt_to_uploader` | `boolean` | No | Send delivery receipt to the uploader. Note: For writable share only |
+| `skip_email` | `boolean` | No | BundleRegistrations can be saved without providing email? |
+| `skip_name` | `boolean` | No | BundleRegistrations can be saved without providing name? |
+| `skip_company` | `boolean` | No | BundleRegistrations can be saved without providing company? |
+| `start_access_on_date` | `string` | No | Date when share will start to be accessible. If `nil` access granted right after create. |
+| `snapshot_id` | `number` | No | ID of the snapshot containing this bundle's contents. |
+| `workspace_id` | `number` | No | Workspace ID. `0` means the default workspace. |
+| `watermark_attachment_file` | `string \| object \| custom` | No | Preview watermark image applied to all bundle items. |
+| `watermark_value` | `object` | No | Preview watermark settings applied to all bundle items. Uses the same keys as Behavior.value |
+
+<AccordionGroup>
+<Accordion title="watermark_attachment_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="watermark_value full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Bundle code. This code forms the end part of the Public URL. |
+| `color_left` | `string \| null` | No | Page link and button color |
+| `color_link` | `string \| null` | No | Top bar link color |
+| `color_text` | `string \| null` | No | Page link and button color |
+| `color_top` | `string \| null` | No | Top bar background color |
+| `color_top_text` | `string \| null` | No | Top bar text color |
+| `url` | `string \| null` | No | Public URL of Share Link |
+| `description` | `string \| null` | No | Public description |
+| `expires_at` | `string \| null` | No | Explicit Bundle expiration date/time. If not set, the site-wide expiration setting may apply. |
+| `password_protected` | `boolean \| null` | No | Is this bundle password protected? |
+| `permissions` | `string \| null` | No | Permissions that apply to Folders in this Share Link. |
+| `preview_only` | `boolean \| null` | No | — |
+| `require_registration` | `boolean \| null` | No | Show a registration page that captures the downloader's name and email address? |
+| `require_share_recipient` | `boolean \| null` | No | Only allow access to recipients who have explicitly received the share via an email sent through the Files.com UI? |
+| `require_logout` | `boolean \| null` | No | If true, we will hide the 'Remember Me' box on the Bundle registration page, requiring that the user logout and log back in every time they visit the page. |
+| `clickwrap_body` | `string \| null` | No | Legal text that must be agreed to prior to accessing Bundle. |
+| `form_field_set` | `object \| null` | No | Custom Form to use |
+| `skip_name` | `boolean \| null` | No | BundleRegistrations can be saved without providing name? |
+| `skip_email` | `boolean \| null` | No | BundleRegistrations can be saved without providing email? |
+| `start_access_on_date` | `string \| null` | No | Date when share will start to be accessible. If `nil` access granted right after create. |
+| `skip_company` | `boolean \| null` | No | BundleRegistrations can be saved without providing company? |
+| `id` | `number \| null` | No | Bundle ID |
+| `bypasses_site_expiration_rules` | `boolean \| null` | No | If true, this Share Link bypasses site-wide expiration rules. Only site admins may set this. |
+| `created_at` | `string \| null` | No | Bundle created at date/time |
+| `deleted` | `boolean \| null` | No | Indicates if the bundle has been deleted. |
+| `deleted_at` | `string \| null` | No | Bundle deleted at date/time |
+| `dont_separate_submissions_by_folder` | `boolean \| null` | No | Do not create subfolders for files uploaded to this share. Upload-only Share Links with non-recursive folder access require this to be true. If omitted on create, the API sets it to true for those links. Note: there are subtle security pitfalls with allowing anonymous uploads from multiple users to live in the same folder. We strongly discourage use of this option unless absolutely required. |
+| `effective_expires_at` | `string \| null` | No | Read-only expiration date/time, using the explicit expiration or the site-wide setting when applicable. Null when the Share Link does not expire. |
+| `max_uses` | `number \| null` | No | Visitor limit configured for this Share Link. Null uses the Site-wide cap, if set. The configured limit cannot exceed the Site-wide cap. |
+| `effective_max_uses` | `number \| null` | No | Read-only visitor limit actually enforced for this Share Link. Uses the lower of the link limit and the Site-wide cap when both are set. Null means unlimited. |
+| `internal_name` | `string \| null` | No | Internal name for identifying this Share Link. |
+| `note` | `string \| null` | No | Bundle internal note |
+| `path_template` | `string \| null` | No | Template for creating submission subfolders. Can use the uploader's name, email address, ip, company, `strftime` directives, and any custom form data. |
+| `path_template_time_zone` | `string \| null` | No | Timezone to use when rendering timestamps in path templates. |
+| `send_email_receipt_to_uploader` | `boolean \| null` | No | Send delivery receipt to the uploader. Note: For writable share only |
+| `snapshot_id` | `number \| null` | No | ID of the snapshot containing this bundle's contents. |
+| `user_id` | `number \| null` | No | Bundle creator user ID |
+| `username` | `string \| null` | No | Bundle creator username |
+| `group_id` | `number \| null` | No | Owning group ID. If set, members of this group can view, edit, and share this Share Link. |
+| `clickwrap_id` | `number \| null` | No | ID of the clickwrap to use with this bundle. |
+| `inbox_id` | `number \| null` | No | ID of the associated inbox, if available. |
+| `watermark_attachment` | `object \| null` | No | Preview watermark image applied to all bundle items. |
+| `watermark_value` | `object \| null` | No | Preview watermark settings applied to all bundle items. Uses the same keys as Behavior.value |
+| `send_one_time_password_to_recipient_at_registration` | `boolean \| null` | No | If true, require_share_recipient bundles will send a one-time password to the recipient when they register. Cannot be enabled if the bundle has a password set. |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `has_inbox` | `boolean \| null` | No | Does this bundle have an associated inbox? |
+| `dont_allow_folders_in_uploads` | `boolean \| null` | No | Should folder uploads be prevented? |
+| `requested_upload_slots` | `object[] \| null` | No | Upload slots requested by the associated Inbox. Each slot contains a name used as its label and destination subfolder name. |
+| `paths` | `string[] \| null` | No | A list of paths in this bundle. For performance reasons, this is not provided when listing bundles. |
+| `bundlepaths` | `object[] \| null` | No | A list of bundlepaths in this bundle. For performance reasons, this is not provided when listing bundles. |
+
+<AccordionGroup>
+<Accordion title="form_field_set full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  require_complete_metadata_capture?: boolean | null,
+  form_layout?: number[] | null,
+  form_fields?: {
+    id?: number | null,
+    label?: string | null,
+    required?: boolean | null,
+    help_text?: string | null,
+    field_type?: string | null,
+    options_for_select?: string[] | null,
+    default_option?: string | null,
+    form_field_set_id?: number | null
+  }[] | null,
+  skip_name?: boolean | null,
+  skip_email?: boolean | null,
+  skip_company?: boolean | null,
+  in_use?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="watermark_attachment full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="watermark_value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="requested_upload_slots full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bundlepaths full type">
+
+```text
+{
+  recursive?: boolean | null,
+  path?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`bundles.delete`
+
+Delete Share Link (DELETE /api/rest/v1/bundles/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.bundles.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Bundle ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`bundles.get`
+
+Show Share Link (GET /api/rest/v1/bundles/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.bundles.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Bundle ID. |
+| `deleted` | `boolean` | No | If true, show a deleted Share Link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Bundle code. This code forms the end part of the Public URL. |
+| `color_left` | `string \| null` | No | Page link and button color |
+| `color_link` | `string \| null` | No | Top bar link color |
+| `color_text` | `string \| null` | No | Page link and button color |
+| `color_top` | `string \| null` | No | Top bar background color |
+| `color_top_text` | `string \| null` | No | Top bar text color |
+| `url` | `string \| null` | No | Public URL of Share Link |
+| `description` | `string \| null` | No | Public description |
+| `expires_at` | `string \| null` | No | Explicit Bundle expiration date/time. If not set, the site-wide expiration setting may apply. |
+| `password_protected` | `boolean \| null` | No | Is this bundle password protected? |
+| `permissions` | `string \| null` | No | Permissions that apply to Folders in this Share Link. |
+| `preview_only` | `boolean \| null` | No | — |
+| `require_registration` | `boolean \| null` | No | Show a registration page that captures the downloader's name and email address? |
+| `require_share_recipient` | `boolean \| null` | No | Only allow access to recipients who have explicitly received the share via an email sent through the Files.com UI? |
+| `require_logout` | `boolean \| null` | No | If true, we will hide the 'Remember Me' box on the Bundle registration page, requiring that the user logout and log back in every time they visit the page. |
+| `clickwrap_body` | `string \| null` | No | Legal text that must be agreed to prior to accessing Bundle. |
+| `form_field_set` | `object \| null` | No | Custom Form to use |
+| `skip_name` | `boolean \| null` | No | BundleRegistrations can be saved without providing name? |
+| `skip_email` | `boolean \| null` | No | BundleRegistrations can be saved without providing email? |
+| `start_access_on_date` | `string \| null` | No | Date when share will start to be accessible. If `nil` access granted right after create. |
+| `skip_company` | `boolean \| null` | No | BundleRegistrations can be saved without providing company? |
+| `id` | `number \| null` | No | Bundle ID |
+| `bypasses_site_expiration_rules` | `boolean \| null` | No | If true, this Share Link bypasses site-wide expiration rules. Only site admins may set this. |
+| `created_at` | `string \| null` | No | Bundle created at date/time |
+| `deleted` | `boolean \| null` | No | Indicates if the bundle has been deleted. |
+| `deleted_at` | `string \| null` | No | Bundle deleted at date/time |
+| `dont_separate_submissions_by_folder` | `boolean \| null` | No | Do not create subfolders for files uploaded to this share. Upload-only Share Links with non-recursive folder access require this to be true. If omitted on create, the API sets it to true for those links. Note: there are subtle security pitfalls with allowing anonymous uploads from multiple users to live in the same folder. We strongly discourage use of this option unless absolutely required. |
+| `effective_expires_at` | `string \| null` | No | Read-only expiration date/time, using the explicit expiration or the site-wide setting when applicable. Null when the Share Link does not expire. |
+| `max_uses` | `number \| null` | No | Visitor limit configured for this Share Link. Null uses the Site-wide cap, if set. The configured limit cannot exceed the Site-wide cap. |
+| `effective_max_uses` | `number \| null` | No | Read-only visitor limit actually enforced for this Share Link. Uses the lower of the link limit and the Site-wide cap when both are set. Null means unlimited. |
+| `internal_name` | `string \| null` | No | Internal name for identifying this Share Link. |
+| `note` | `string \| null` | No | Bundle internal note |
+| `path_template` | `string \| null` | No | Template for creating submission subfolders. Can use the uploader's name, email address, ip, company, `strftime` directives, and any custom form data. |
+| `path_template_time_zone` | `string \| null` | No | Timezone to use when rendering timestamps in path templates. |
+| `send_email_receipt_to_uploader` | `boolean \| null` | No | Send delivery receipt to the uploader. Note: For writable share only |
+| `snapshot_id` | `number \| null` | No | ID of the snapshot containing this bundle's contents. |
+| `user_id` | `number \| null` | No | Bundle creator user ID |
+| `username` | `string \| null` | No | Bundle creator username |
+| `group_id` | `number \| null` | No | Owning group ID. If set, members of this group can view, edit, and share this Share Link. |
+| `clickwrap_id` | `number \| null` | No | ID of the clickwrap to use with this bundle. |
+| `inbox_id` | `number \| null` | No | ID of the associated inbox, if available. |
+| `watermark_attachment` | `object \| null` | No | Preview watermark image applied to all bundle items. |
+| `watermark_value` | `object \| null` | No | Preview watermark settings applied to all bundle items. Uses the same keys as Behavior.value |
+| `send_one_time_password_to_recipient_at_registration` | `boolean \| null` | No | If true, require_share_recipient bundles will send a one-time password to the recipient when they register. Cannot be enabled if the bundle has a password set. |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `has_inbox` | `boolean \| null` | No | Does this bundle have an associated inbox? |
+| `dont_allow_folders_in_uploads` | `boolean \| null` | No | Should folder uploads be prevented? |
+| `requested_upload_slots` | `object[] \| null` | No | Upload slots requested by the associated Inbox. Each slot contains a name used as its label and destination subfolder name. |
+| `paths` | `string[] \| null` | No | A list of paths in this bundle. For performance reasons, this is not provided when listing bundles. |
+| `bundlepaths` | `object[] \| null` | No | A list of bundlepaths in this bundle. For performance reasons, this is not provided when listing bundles. |
+
+<AccordionGroup>
+<Accordion title="form_field_set full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  require_complete_metadata_capture?: boolean | null,
+  form_layout?: number[] | null,
+  form_fields?: {
+    id?: number | null,
+    label?: string | null,
+    required?: boolean | null,
+    help_text?: string | null,
+    field_type?: string | null,
+    options_for_select?: string[] | null,
+    default_option?: string | null,
+    form_field_set_id?: number | null
+  }[] | null,
+  skip_name?: boolean | null,
+  skip_email?: boolean | null,
+  skip_company?: boolean | null,
+  in_use?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="watermark_attachment full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="watermark_value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="requested_upload_slots full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bundlepaths full type">
+
+```text
+{
+  recursive?: boolean | null,
+  path?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bundles.list`
+
+List Share Links (GET /api/rest/v1/bundles).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.bundles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | User ID. Provide a value of `0` to operate the current session's user. |
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `expires_at`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `created_at`, `expires_at`, `code`, `group_id`, `user_id` or `bypasses_site_expiration_rules`. Valid field combinations are `[ group_id, expires_at ]` and `[ user_id, expires_at ]`. |
+| `filter_gt` | `object` | No | If set, return records where the specified field is greater than the supplied value. Valid fields are `created_at` and `expires_at`. |
+| `filter_gteq` | `object` | No | If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `created_at` and `expires_at`. |
+| `filter_prefix` | `object` | No | If set, return records where the specified field is prefixed by the supplied value. Valid fields are `code`. |
+| `filter_lt` | `object` | No | If set, return records where the specified field is less than the supplied value. Valid fields are `created_at` and `expires_at`. |
+| `filter_lteq` | `object` | No | If set, return records where the specified field is less than or equal the supplied value. Valid fields are `created_at` and `expires_at`. |
+| `deleted` | `boolean` | No | If true, only list deleted Share Links. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_prefix full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  code?: string | null,
+  color_left?: string | null,
+  color_link?: string | null,
+  color_text?: string | null,
+  color_top?: string | null,
+  color_top_text?: string | null,
+  url?: string | null,
+  description?: string | null,
+  expires_at?: string | null,
+  password_protected?: boolean | null,
+  permissions?: string | null,
+  preview_only?: boolean | null,
+  require_registration?: boolean | null,
+  require_share_recipient?: boolean | null,
+  require_logout?: boolean | null,
+  clickwrap_body?: string | null,
+  form_field_set?: {
+    id?: number | null,
+    title?: string | null,
+    require_complete_metadata_capture?: boolean | null,
+    form_layout?: number[] | null,
+    form_fields?: {
+      id?: number | null,
+      label?: string | null,
+      required?: boolean | null,
+      help_text?: string | null,
+      field_type?: string | null,
+      options_for_select?: string[] | null,
+      default_option?: string | null,
+      form_field_set_id?: number | null
+    }[] | null,
+    skip_name?: boolean | null,
+    skip_email?: boolean | null,
+    skip_company?: boolean | null,
+    in_use?: boolean | null
+  } | null,
+  skip_name?: boolean | null,
+  skip_email?: boolean | null,
+  start_access_on_date?: string | null,
+  skip_company?: boolean | null,
+  id?: number | null,
+  bypasses_site_expiration_rules?: boolean | null,
+  created_at?: string | null,
+  deleted?: boolean | null,
+  deleted_at?: string | null,
+  dont_separate_submissions_by_folder?: boolean | null,
+  effective_expires_at?: string | null,
+  max_uses?: number | null,
+  effective_max_uses?: number | null,
+  internal_name?: string | null,
+  note?: string | null,
+  path_template?: string | null,
+  path_template_time_zone?: string | null,
+  send_email_receipt_to_uploader?: boolean | null,
+  snapshot_id?: number | null,
+  user_id?: number | null,
+  username?: string | null,
+  group_id?: number | null,
+  clickwrap_id?: number | null,
+  inbox_id?: number | null,
+  watermark_attachment?: {
+    name?: string | null,
+    uri?: string | null
+  } | null,
+  watermark_value?: {
+  } | null,
+  send_one_time_password_to_recipient_at_registration?: boolean | null,
+  workspace_id?: number | null,
+  has_inbox?: boolean | null,
+  dont_allow_folders_in_uploads?: boolean | null,
+  requested_upload_slots?: {
+  }[] | null,
+  paths?: string[] | null,
+  bundlepaths?: {
+    recursive?: boolean | null,
+    path?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paths.update
+
+`bundles.paths.update`
+
+Update Bundle Path (PATCH /api/rest/v1/bundles/&#123;id&#125;/paths/&#123;path&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.bundles.paths.update({ id: 1, path: 'Project Alpha/Reports', recursive: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Bundle ID. |
+| `path` | `string` | Yes | Path to operate on. |
+| `recursive` | `boolean` | Yes | Allow access to subfolders content? |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recursive` | `boolean \| null` | No | Allow access to subfolders content? |
+| `path` | `string \| null` | No | The path to the resource relative to filesystem. |
+
+
+
+---
+
+## share.create
+
+`bundles.share.create`
+
+Send email(s) with a link to bundle.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.bundles.share.create({
+	id: 1,
+	to: ['recipient@northwind.test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Bundle ID. |
+| `to` | `string[]` | No | A list of email addresses to share this bundle with. Required unless `recipients` is used. |
+| `note` | `string` | No | Note to include in email. |
+| `recipients` | `object[]` | No | A list of recipients to share this bundle with. Required unless `to` is used. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`bundles.update`
+
+Update Share Link (PATCH /api/rest/v1/bundles/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.bundles.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Bundle ID. |
+| `paths` | `string[]` | No | A list of paths to include in this bundle. |
+| `password` | `string` | No | Password for this bundle. |
+| `bypasses_site_expiration_rules` | `boolean` | No | If true, this Share Link bypasses site-wide expiration rules. Only site admins may set this. |
+| `form_field_set_id` | `number` | No | Id of Form Field Set to use with this bundle |
+| `clickwrap_id` | `number` | No | ID of the clickwrap to use with this bundle. |
+| `code` | `string` | No | Bundle code. This code forms the end part of the Public URL. |
+| `create_snapshot` | `boolean` | No | If true, create a snapshot of this bundle's contents. |
+| `description` | `string` | No | Public description |
+| `dont_separate_submissions_by_folder` | `boolean` | No | Do not create subfolders for files uploaded to this share. Upload-only Share Links with non-recursive folder access require this to be true. If omitted on create, the API sets it to true for those links. Note: there are subtle security pitfalls with allowing anonymous uploads from multiple users to live in the same folder. We strongly discourage use of this option unless absolutely required. |
+| `expires_at` | `string` | No | Explicit Bundle expiration date/time. If not set, the site-wide expiration setting may apply. |
+| `finalize_snapshot` | `boolean` | No | Has no effect. A Share Link's snapshot is always finalized when the link is created. |
+| `inbox_id` | `number` | No | ID of the associated inbox, if available. |
+| `max_uses` | `number` | No | Visitor limit configured for this Share Link. Null uses the Site-wide cap, if set. The configured limit cannot exceed the Site-wide cap. |
+| `group_id` | `number` | No | Owning group ID. If set, members of this group can view, edit, and share this Share Link. |
+| `internal_name` | `string` | No | Internal name for identifying this Share Link. |
+| `note` | `string` | No | Bundle internal note |
+| `path_template` | `string` | No | Template for creating submission subfolders. Can use the uploader's name, email address, ip, company, `strftime` directives, and any custom form data. |
+| `path_template_time_zone` | `string` | No | Timezone to use when rendering timestamps in path templates. |
+| `permissions` | `read \| write \| read_write \| full \| none \| preview_only` | No | Permissions that apply to Folders in this Share Link. |
+| `require_registration` | `boolean` | No | Show a registration page that captures the downloader's name and email address? |
+| `require_share_recipient` | `boolean` | No | Only allow access to recipients who have explicitly received the share via an email sent through the Files.com UI? |
+| `send_one_time_password_to_recipient_at_registration` | `boolean` | No | If true, require_share_recipient bundles will send a one-time password to the recipient when they register. Cannot be enabled if the bundle has a password set. |
+| `send_email_receipt_to_uploader` | `boolean` | No | Send delivery receipt to the uploader. Note: For writable share only |
+| `skip_company` | `boolean` | No | BundleRegistrations can be saved without providing company? |
+| `start_access_on_date` | `string` | No | Date when share will start to be accessible. If `nil` access granted right after create. |
+| `skip_email` | `boolean` | No | BundleRegistrations can be saved without providing email? |
+| `skip_name` | `boolean` | No | BundleRegistrations can be saved without providing name? |
+| `user_id` | `number` | No | The owning user id. Only site admins can set this. |
+| `watermark_attachment_delete` | `boolean` | No | If true, will delete the file stored in watermark_attachment |
+| `watermark_attachment_file` | `string \| object \| custom` | No | Preview watermark image applied to all bundle items. |
+| `watermark_value` | `object` | No | Preview watermark settings applied to all bundle items. Uses the same keys as Behavior.value |
+| `workspace_id` | `number` | No | Workspace ID. `0` means the default workspace. |
+
+<AccordionGroup>
+<Accordion title="watermark_attachment_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="watermark_value full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Bundle code. This code forms the end part of the Public URL. |
+| `color_left` | `string \| null` | No | Page link and button color |
+| `color_link` | `string \| null` | No | Top bar link color |
+| `color_text` | `string \| null` | No | Page link and button color |
+| `color_top` | `string \| null` | No | Top bar background color |
+| `color_top_text` | `string \| null` | No | Top bar text color |
+| `url` | `string \| null` | No | Public URL of Share Link |
+| `description` | `string \| null` | No | Public description |
+| `expires_at` | `string \| null` | No | Explicit Bundle expiration date/time. If not set, the site-wide expiration setting may apply. |
+| `password_protected` | `boolean \| null` | No | Is this bundle password protected? |
+| `permissions` | `string \| null` | No | Permissions that apply to Folders in this Share Link. |
+| `preview_only` | `boolean \| null` | No | — |
+| `require_registration` | `boolean \| null` | No | Show a registration page that captures the downloader's name and email address? |
+| `require_share_recipient` | `boolean \| null` | No | Only allow access to recipients who have explicitly received the share via an email sent through the Files.com UI? |
+| `require_logout` | `boolean \| null` | No | If true, we will hide the 'Remember Me' box on the Bundle registration page, requiring that the user logout and log back in every time they visit the page. |
+| `clickwrap_body` | `string \| null` | No | Legal text that must be agreed to prior to accessing Bundle. |
+| `form_field_set` | `object \| null` | No | Custom Form to use |
+| `skip_name` | `boolean \| null` | No | BundleRegistrations can be saved without providing name? |
+| `skip_email` | `boolean \| null` | No | BundleRegistrations can be saved without providing email? |
+| `start_access_on_date` | `string \| null` | No | Date when share will start to be accessible. If `nil` access granted right after create. |
+| `skip_company` | `boolean \| null` | No | BundleRegistrations can be saved without providing company? |
+| `id` | `number \| null` | No | Bundle ID |
+| `bypasses_site_expiration_rules` | `boolean \| null` | No | If true, this Share Link bypasses site-wide expiration rules. Only site admins may set this. |
+| `created_at` | `string \| null` | No | Bundle created at date/time |
+| `deleted` | `boolean \| null` | No | Indicates if the bundle has been deleted. |
+| `deleted_at` | `string \| null` | No | Bundle deleted at date/time |
+| `dont_separate_submissions_by_folder` | `boolean \| null` | No | Do not create subfolders for files uploaded to this share. Upload-only Share Links with non-recursive folder access require this to be true. If omitted on create, the API sets it to true for those links. Note: there are subtle security pitfalls with allowing anonymous uploads from multiple users to live in the same folder. We strongly discourage use of this option unless absolutely required. |
+| `effective_expires_at` | `string \| null` | No | Read-only expiration date/time, using the explicit expiration or the site-wide setting when applicable. Null when the Share Link does not expire. |
+| `max_uses` | `number \| null` | No | Visitor limit configured for this Share Link. Null uses the Site-wide cap, if set. The configured limit cannot exceed the Site-wide cap. |
+| `effective_max_uses` | `number \| null` | No | Read-only visitor limit actually enforced for this Share Link. Uses the lower of the link limit and the Site-wide cap when both are set. Null means unlimited. |
+| `internal_name` | `string \| null` | No | Internal name for identifying this Share Link. |
+| `note` | `string \| null` | No | Bundle internal note |
+| `path_template` | `string \| null` | No | Template for creating submission subfolders. Can use the uploader's name, email address, ip, company, `strftime` directives, and any custom form data. |
+| `path_template_time_zone` | `string \| null` | No | Timezone to use when rendering timestamps in path templates. |
+| `send_email_receipt_to_uploader` | `boolean \| null` | No | Send delivery receipt to the uploader. Note: For writable share only |
+| `snapshot_id` | `number \| null` | No | ID of the snapshot containing this bundle's contents. |
+| `user_id` | `number \| null` | No | Bundle creator user ID |
+| `username` | `string \| null` | No | Bundle creator username |
+| `group_id` | `number \| null` | No | Owning group ID. If set, members of this group can view, edit, and share this Share Link. |
+| `clickwrap_id` | `number \| null` | No | ID of the clickwrap to use with this bundle. |
+| `inbox_id` | `number \| null` | No | ID of the associated inbox, if available. |
+| `watermark_attachment` | `object \| null` | No | Preview watermark image applied to all bundle items. |
+| `watermark_value` | `object \| null` | No | Preview watermark settings applied to all bundle items. Uses the same keys as Behavior.value |
+| `send_one_time_password_to_recipient_at_registration` | `boolean \| null` | No | If true, require_share_recipient bundles will send a one-time password to the recipient when they register. Cannot be enabled if the bundle has a password set. |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `has_inbox` | `boolean \| null` | No | Does this bundle have an associated inbox? |
+| `dont_allow_folders_in_uploads` | `boolean \| null` | No | Should folder uploads be prevented? |
+| `requested_upload_slots` | `object[] \| null` | No | Upload slots requested by the associated Inbox. Each slot contains a name used as its label and destination subfolder name. |
+| `paths` | `string[] \| null` | No | A list of paths in this bundle. For performance reasons, this is not provided when listing bundles. |
+| `bundlepaths` | `object[] \| null` | No | A list of bundlepaths in this bundle. For performance reasons, this is not provided when listing bundles. |
+
+<AccordionGroup>
+<Accordion title="form_field_set full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  require_complete_metadata_capture?: boolean | null,
+  form_layout?: number[] | null,
+  form_fields?: {
+    id?: number | null,
+    label?: string | null,
+    required?: boolean | null,
+    help_text?: string | null,
+    field_type?: string | null,
+    options_for_select?: string[] | null,
+    default_option?: string | null,
+    form_field_set_id?: number | null
+  }[] | null,
+  skip_name?: boolean | null,
+  skip_email?: boolean | null,
+  skip_company?: boolean | null,
+  in_use?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="watermark_attachment full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="watermark_value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="requested_upload_slots full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bundlepaths full type">
+
+```text
+{
+  recursive?: boolean | null,
+  path?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

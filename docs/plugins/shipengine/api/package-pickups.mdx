@@ -1,0 +1,448 @@
+---
+title: "ShipStation API (formerly ShipEngine) API: Package Pickups"
+sidebarTitle: "Package Pickups"
+description: "ShipStation API (formerly ShipEngine) API reference for Package Pickups: 4 `shipengine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ShipStation API (formerly ShipEngine) API reference](/plugins/shipengine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteScheduledPickup
+
+`packagePickups.deleteScheduledPickup`
+
+Delete a Scheduled Pickup
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.packagePickups.deleteScheduledPickup({
+	path: { pickup_id: 'pik_3YcKU5zdtJuCqoeNwyqqbW' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+Delete a Scheduled Pickup deletes, disconnects, cancels, or otherwise changes an account resource in a way that may be difficult to reverse. Verify the target before calling.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  pickup_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `errors` | `object[]` | Yes | — |
+| `pickup_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error_source: carrier | order_source | shipengine,
+  error_type: account_status | business_rules | validation | security | system | integrations,
+  error_code: auto_fund_not_supported | batch_cannot_be_modified | carrier_conflict | carrier_disconnected | carrier_not_connected | carrier_not_supported | confirmation_not_supported | default_warehouse_cannot_be_deleted | field_conflict | field_value_required | forbidden | identifier_conflict | identifiers_must_match | insufficient_funds | invalid_address | invalid_billing_plan | invalid_field_value | invalid_identifier | invalid_status | invalid_string_length | label_images_not_supported | meter_failure | order_source_not_active | rate_limit_exceeded | refresh_not_supported | request_body_required | return_label_not_supported | settings_not_supported | subscription_inactive | terms_not_accepted | tracking_not_supported | trial_expired | unauthorized | unknown | unspecified | verification_failure | warehouse_conflict | webhook_event_type_conflict | customs_items_required | incompatible_paired_labels | invalid_charge_event | invalid_object | no_rates_returned | file_not_found | shipping_rule_not_found | service_not_determined | funding_source_registration_in_progress | insurance_failure | funding_source_missing_configuration | funding_source_error,
+  message: string,
+  carrier_id?: string,
+  carrier_code?: string,
+  field_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPickupById
+
+`packagePickups.getPickupById`
+
+Get Pickup By ID
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.packagePickups.getPickupById({
+	path: { pickup_id: 'pik_3YcKU5zdtJuCqoeNwyqqbW' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  pickup_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pickup_id` | `string` | Yes | — |
+| `label_ids` | `string[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `cancelled_at` | `string` | No | — |
+| `carrier_id` | `string` | Yes | — |
+| `confirmation_number` | `string \| null` | Yes | — |
+| `warehouse_id` | `string` | Yes | — |
+| `pickup_address` | `object` | Yes | — |
+| `contact_details` | `object` | Yes | — |
+| `pickup_notes` | `string` | No | — |
+| `pickup_windows` | `object[]` | No | — |
+| `request_id` | `string` | Yes | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pickup_address full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no
+}
+```
+</Accordion>
+
+<Accordion title="contact_details full type">
+
+```text
+{
+  name: string,
+  email: string,
+  phone: string
+}
+```
+</Accordion>
+
+<Accordion title="pickup_windows full type">
+
+```text
+{
+  start_at?: string,
+  end_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error_source: carrier | order_source | shipengine,
+  error_type: account_status | business_rules | validation | security | system | integrations,
+  error_code: auto_fund_not_supported | batch_cannot_be_modified | carrier_conflict | carrier_disconnected | carrier_not_connected | carrier_not_supported | confirmation_not_supported | default_warehouse_cannot_be_deleted | field_conflict | field_value_required | forbidden | identifier_conflict | identifiers_must_match | insufficient_funds | invalid_address | invalid_billing_plan | invalid_field_value | invalid_identifier | invalid_status | invalid_string_length | label_images_not_supported | meter_failure | order_source_not_active | rate_limit_exceeded | refresh_not_supported | request_body_required | return_label_not_supported | settings_not_supported | subscription_inactive | terms_not_accepted | tracking_not_supported | trial_expired | unauthorized | unknown | unspecified | verification_failure | warehouse_conflict | webhook_event_type_conflict | customs_items_required | incompatible_paired_labels | invalid_charge_event | invalid_object | no_rates_returned | file_not_found | shipping_rule_not_found | service_not_determined | funding_source_registration_in_progress | insurance_failure | funding_source_missing_configuration | funding_source_error,
+  message: string,
+  carrier_id?: string,
+  carrier_code?: string,
+  field_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listScheduledPickups
+
+`packagePickups.listScheduledPickups`
+
+List Scheduled Pickups
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.packagePickups.listScheduledPickups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  carrier_id?: string,
+  warehouse_id?: string,
+  created_at_start?: string,
+  created_at_end?: string,
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pickups` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `pages` | `number` | Yes | — |
+| `links` | `object` | Yes | — |
+| `request_id` | `string` | Yes | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pickups full type">
+
+```text
+{
+  pickup_id?: string,
+  label_ids?: string[],
+  created_at?: string,
+  cancelled_at?: string,
+  carrier_id?: string,
+  confirmation_number?: string | null,
+  warehouse_id?: string,
+  pickup_address?: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no
+  },
+  contact_details?: {
+    name: string,
+    email: string,
+    phone: string
+  },
+  pickup_notes?: string,
+  pickup_windows?: {
+    start_at?: string,
+    end_at?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first: {
+    href: string,
+    type?: string
+  },
+  last: {
+    href: string,
+    type?: string
+  },
+  prev: {
+    href?: string,
+    type?: string
+  },
+  next: {
+    href?: string,
+    type?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error_source: carrier | order_source | shipengine,
+  error_type: account_status | business_rules | validation | security | system | integrations,
+  error_code: auto_fund_not_supported | batch_cannot_be_modified | carrier_conflict | carrier_disconnected | carrier_not_connected | carrier_not_supported | confirmation_not_supported | default_warehouse_cannot_be_deleted | field_conflict | field_value_required | forbidden | identifier_conflict | identifiers_must_match | insufficient_funds | invalid_address | invalid_billing_plan | invalid_field_value | invalid_identifier | invalid_status | invalid_string_length | label_images_not_supported | meter_failure | order_source_not_active | rate_limit_exceeded | refresh_not_supported | request_body_required | return_label_not_supported | settings_not_supported | subscription_inactive | terms_not_accepted | tracking_not_supported | trial_expired | unauthorized | unknown | unspecified | verification_failure | warehouse_conflict | webhook_event_type_conflict | customs_items_required | incompatible_paired_labels | invalid_charge_event | invalid_object | no_rates_returned | file_not_found | shipping_rule_not_found | service_not_determined | funding_source_registration_in_progress | insurance_failure | funding_source_missing_configuration | funding_source_error,
+  message: string,
+  carrier_id?: string,
+  carrier_code?: string,
+  field_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedulePickup
+
+`packagePickups.schedulePickup`
+
+Schedule a Pickup
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.packagePickups.schedulePickup({
+	body: {
+		contact_details: { name: 'example', email: 'customer@example.com', phone: '+1 555 0100' },
+		label_ids: ['se-28529731'],
+		pickup_window: { start_at: '2018-09-23T15:00:00.000Z', end_at: '2018-09-23T15:00:00.000Z' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+Scheduling a carrier pickup may incur a carrier fee. Confirm pickup details and carrier charges before using a production key.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label_ids: string[],
+  contact_details: {
+    name: string,
+    email: string,
+    phone: string
+  },
+  pickup_notes?: string,
+  pickup_window: {
+    start_at: string,
+    end_at: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pickup_id` | `string` | No | — |
+| `label_ids` | `string[]` | No | — |
+| `created_at` | `string` | No | — |
+| `cancelled_at` | `string` | No | — |
+| `carrier_id` | `string` | No | — |
+| `confirmation_number` | `string \| null` | No | — |
+| `warehouse_id` | `string` | No | — |
+| `pickup_address` | `object` | No | — |
+| `contact_details` | `object` | No | — |
+| `pickup_notes` | `string` | No | — |
+| `pickup_windows` | `object[]` | No | — |
+| `request_id` | `string` | Yes | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pickup_address full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no
+}
+```
+</Accordion>
+
+<Accordion title="contact_details full type">
+
+```text
+{
+  name: string,
+  email: string,
+  phone: string
+}
+```
+</Accordion>
+
+<Accordion title="pickup_windows full type">
+
+```text
+{
+  start_at?: string,
+  end_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error_source: carrier | order_source | shipengine,
+  error_type: account_status | business_rules | validation | security | system | integrations,
+  error_code: auto_fund_not_supported | batch_cannot_be_modified | carrier_conflict | carrier_disconnected | carrier_not_connected | carrier_not_supported | confirmation_not_supported | default_warehouse_cannot_be_deleted | field_conflict | field_value_required | forbidden | identifier_conflict | identifiers_must_match | insufficient_funds | invalid_address | invalid_billing_plan | invalid_field_value | invalid_identifier | invalid_status | invalid_string_length | label_images_not_supported | meter_failure | order_source_not_active | rate_limit_exceeded | refresh_not_supported | request_body_required | return_label_not_supported | settings_not_supported | subscription_inactive | terms_not_accepted | tracking_not_supported | trial_expired | unauthorized | unknown | unspecified | verification_failure | warehouse_conflict | webhook_event_type_conflict | customs_items_required | incompatible_paired_labels | invalid_charge_event | invalid_object | no_rates_returned | file_not_found | shipping_rule_not_found | service_not_determined | funding_source_registration_in_progress | insurance_failure | funding_source_missing_configuration | funding_source_error,
+  message: string,
+  carrier_id?: string,
+  carrier_code?: string,
+  field_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

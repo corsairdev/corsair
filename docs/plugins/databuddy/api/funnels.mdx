@@ -1,0 +1,1213 @@
+---
+title: "Databuddy API: Funnels"
+sidebarTitle: "Funnels"
+description: "Databuddy API reference for Funnels: 9 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkAnalytics
+
+`funnels.bulkAnalytics`
+
+Returns conversion analytics for several funnels over one period. A funnel that can't be measured reports why instead of failing the rest. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.funnels.bulkAnalytics({
+	funnelIds: ['funnel_123'],
+	websiteId: 'web_123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `filters` | `object[]` | No | — |
+| `funnelIds` | `string[]` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+  value: string | string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  ok?: boolean,
+  data?: {
+    overall_conversion_rate?: number,
+    total_users_entered?: number,
+    total_users_completed?: number,
+    avg_completion_time?: number,
+    avg_completion_time_formatted?: string,
+    biggest_dropoff_step?: number,
+    biggest_dropoff_rate?: number,
+    duration_available?: boolean,
+    steps_analytics?: {
+      step_number?: number,
+      step_name?: string,
+      users?: number,
+      total_users?: number,
+      conversion_rate?: number,
+      dropoffs?: number,
+      dropoff_rate?: number,
+      avg_time_to_complete?: number,
+      error_context_available?: boolean,
+      error_count?: number,
+      error_rate?: number,
+      top_errors?: {
+        message?: string,
+        error_type?: string,
+        count?: number
+      }[]
+    }[],
+    time_series?: {
+      date?: string,
+      users?: number,
+      conversions?: number,
+      conversion_rate?: number,
+      dropoffs?: number,
+      avg_time?: number
+    }[],
+    error_insights?: {
+      available?: boolean,
+      total_errors?: number,
+      sessions_with_errors?: number,
+      dropoffs_with_errors?: number,
+      error_correlation_rate?: number
+    },
+    trait_basis?: string,
+    trait_freshness?: string,
+    trait_identity?: string,
+    trait_snapshot?: string,
+    segments?: {
+      segment_kind?: string,
+      segment_value?: string,
+      segment_label?: string,
+      analytics?: {
+        overall_conversion_rate?: number,
+        total_users_entered?: number,
+        total_users_completed?: number,
+        avg_completion_time?: number,
+        avg_completion_time_formatted?: string,
+        biggest_dropoff_step?: number,
+        biggest_dropoff_rate?: number,
+        duration_available?: boolean,
+        steps_analytics?: {
+          step_number?: number,
+          step_name?: string,
+          users?: number,
+          total_users?: number,
+          conversion_rate?: number,
+          dropoffs?: number,
+          dropoff_rate?: number,
+          avg_time_to_complete?: number,
+          error_context_available?: boolean,
+          error_count?: number,
+          error_rate?: number,
+          top_errors?: {
+            message?: any,
+            error_type?: any,
+            count?: any
+          }[]
+        }[],
+        time_series?: {
+          date?: string,
+          users?: number,
+          conversions?: number,
+          conversion_rate?: number,
+          dropoffs?: number,
+          avg_time?: number
+        }[],
+        error_insights?: {
+          available?: boolean,
+          total_errors?: number,
+          sessions_with_errors?: number,
+          dropoffs_with_errors?: number,
+          error_correlation_rate?: number
+        }
+      }
+    }[]
+  }
+} | {
+  ok?: boolean,
+  error?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`funnels.create`
+
+Creates a new funnel. Requires funnels feature and website update permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.funnels.create({
+	websiteId: 'web_123',
+	name: 'Launch',
+	steps: [{ type: 'PAGE_VIEW', target: '/pricing', name: 'Launch' }, { type: 'PAGE_VIEW', target: '/pricing', name: 'Launch' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `steps` | `object[]` | Yes | — |
+| `filters` | `object[]` | No | — |
+| `ignoreHistoricData` | `boolean` | No | — |
+| `conversionWindowHours` | `number` | No | Hours a visitor has to finish the funnel after the first step, 1-720. Defaults to 24. |
+| `recommendationId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type: PAGE_VIEW | EVENT | CUSTOM,
+  target: string,
+  name: string,
+  filters?: {
+    field: string,
+    operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+    value: string | string[]
+  }[],
+  conditions?: Record<string, JsonValue>,
+  websiteId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+  value: string | string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `websiteId` | `string` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `steps` | `object[]` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `ignoreHistoricData` | `boolean` | No | — |
+| `conversionWindowHours` | `number` | No | — |
+| `isActive` | `boolean` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type?: string,
+  target?: string,
+  name?: string,
+  filters?: {
+    field?: string,
+    operator?: string,
+    value?: string | string[]
+  }[],
+  conditions?: Record<string, any>,
+  websiteId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  field?: string,
+  operator?: string,
+  value?: string | string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`funnels.delete`
+
+Soft-deletes a funnel. Requires website delete permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.funnels.delete({ id: 'id_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## getAnalytics
+
+`funnels.getAnalytics`
+
+Returns funnel conversion analytics. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.funnels.getAnalytics({ funnelId: 'funnel_123', websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `organizationWebsiteIds` | `never` | No | — |
+| `organizationId` | `never` | No | — |
+| `cohort` | `object` | No | Read-only cohort. Funnel filters select first-step visitors; subsequent ordered steps may have different context. Goal filters select page-view visitors and matching completions. Saved filters are ANDed. trait:&lt;key&gt; uses current resolved-user traits with equals/not_equals/in/not_in; requires authenticated website read. Use the referrer breakdown tool to compare source groups. These are visitors, not attempts. |
+| `breakdown` | `object` | No | Break down conversions by one current identified-user trait: &#123;key,n&#125;. Private website read required; caches bypassed. |
+| `filters` | `object[]` | No | — |
+| `funnelId` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `singleWebsite` | `boolean` | No | true answers a funnel with a step on another website as not found. For callers whose saved results are read with access to this website alone. |
+
+<AccordionGroup>
+<Accordion title="cohort full type">
+
+```text
+{
+  filters: {
+    field: string | browser_name | device_type | os_name | country | utm_source | utm_medium | utm_campaign,
+    operator: equals | not_equals | in | not_in,
+    value: string | string[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="breakdown full type">
+
+```text
+{
+  key: string,
+  n?: number
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+  value: string | string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overall_conversion_rate` | `number` | No | — |
+| `total_users_entered` | `number` | No | — |
+| `total_users_completed` | `number` | No | — |
+| `avg_completion_time` | `number` | No | — |
+| `avg_completion_time_formatted` | `string` | No | — |
+| `biggest_dropoff_step` | `number` | No | — |
+| `biggest_dropoff_rate` | `number` | No | — |
+| `duration_available` | `boolean` | No | — |
+| `steps_analytics` | `object[]` | No | — |
+| `time_series` | `object[]` | No | — |
+| `error_insights` | `object` | No | — |
+| `trait_basis` | `string` | No | — |
+| `trait_freshness` | `string` | No | — |
+| `trait_identity` | `string` | No | — |
+| `trait_snapshot` | `string` | No | — |
+| `segments` | `object[]` | No | — |
+| `measurement` | `object` | No | — |
+| `savedDefinition` | `object` | No | — |
+| `cohort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps_analytics full type">
+
+```text
+{
+  step_number?: number,
+  step_name?: string,
+  users?: number,
+  total_users?: number,
+  conversion_rate?: number,
+  dropoffs?: number,
+  dropoff_rate?: number,
+  avg_time_to_complete?: number,
+  error_context_available?: boolean,
+  error_count?: number,
+  error_rate?: number,
+  top_errors?: {
+    message?: string,
+    error_type?: string,
+    count?: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="time_series full type">
+
+```text
+{
+  date?: string,
+  users?: number,
+  conversions?: number,
+  conversion_rate?: number,
+  dropoffs?: number,
+  avg_time?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="error_insights full type">
+
+```text
+{
+  available?: boolean,
+  total_errors?: number,
+  sessions_with_errors?: number,
+  dropoffs_with_errors?: number,
+  error_correlation_rate?: number
+}
+```
+</Accordion>
+
+<Accordion title="segments full type">
+
+```text
+{
+  segment_kind?: string,
+  segment_value?: string,
+  segment_label?: string,
+  analytics?: {
+    overall_conversion_rate?: number,
+    total_users_entered?: number,
+    total_users_completed?: number,
+    avg_completion_time?: number,
+    avg_completion_time_formatted?: string,
+    biggest_dropoff_step?: number,
+    biggest_dropoff_rate?: number,
+    duration_available?: boolean,
+    steps_analytics?: {
+      step_number?: number,
+      step_name?: string,
+      users?: number,
+      total_users?: number,
+      conversion_rate?: number,
+      dropoffs?: number,
+      dropoff_rate?: number,
+      avg_time_to_complete?: number,
+      error_context_available?: boolean,
+      error_count?: number,
+      error_rate?: number,
+      top_errors?: {
+        message?: string,
+        error_type?: string,
+        count?: number
+      }[]
+    }[],
+    time_series?: {
+      date?: string,
+      users?: number,
+      conversions?: number,
+      conversion_rate?: number,
+      dropoffs?: number,
+      avg_time?: number
+    }[],
+    error_insights?: {
+      available?: boolean,
+      total_errors?: number,
+      sessions_with_errors?: number,
+      dropoffs_with_errors?: number,
+      error_correlation_rate?: number
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="measurement full type">
+
+```text
+{
+  websiteId?: string,
+  definitionId?: string,
+  startDate?: string,
+  endDate?: string,
+  definition?: {
+    type?: string,
+    target?: string,
+    filters?: {
+      field?: string,
+      operator?: string,
+      value?: string | string[]
+    }[],
+    breakdown?: {
+      key?: string,
+      n?: number
+    }
+  } | {
+    steps?: {
+      type?: string,
+      target?: string,
+      filters?: {
+        field?: string,
+        operator?: string,
+        value?: string | string[]
+      }[],
+      websiteId?: string,
+      name?: string,
+      conditions?: Record<string, any>
+    }[],
+    filters?: {
+      field?: string,
+      operator?: string,
+      value?: string | string[]
+    }[],
+    breakdown?: {
+      key?: string,
+      n?: number
+    },
+    conversionWindowHours?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="savedDefinition full type">
+
+```text
+{
+  type?: string,
+  target?: string,
+  filters?: {
+    field?: string,
+    operator?: string,
+    value?: string | string[]
+  }[],
+  breakdown?: {
+    key?: string,
+    n?: number
+  }
+} | {
+  steps?: {
+    type?: string,
+    target?: string,
+    filters?: {
+      field?: string,
+      operator?: string,
+      value?: string | string[]
+    }[],
+    websiteId?: string,
+    name?: string,
+    conditions?: Record<string, any>
+  }[],
+  filters?: {
+    field?: string,
+    operator?: string,
+    value?: string | string[]
+  }[],
+  breakdown?: {
+    key?: string,
+    n?: number
+  },
+  conversionWindowHours?: number
+}
+```
+</Accordion>
+
+<Accordion title="cohort full type">
+
+```text
+{
+  filters?: {
+    field?: string,
+    operator?: string,
+    value?: string | string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAnalyticsByLink
+
+`funnels.getAnalyticsByLink`
+
+Returns funnel analytics for the visitors who arrived through one of the organization's short links: those whose landing page carried the source, medium and campaign UTMs the link's destination sets. A link whose destination sets none has no visitors to follow. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.funnels.getAnalyticsByLink({ funnelId: 'funnel_123', websiteId: 'web_123', linkId: 'link_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `organizationWebsiteIds` | `never` | No | — |
+| `organizationId` | `never` | No | — |
+| `cohort` | `never` | No | — |
+| `breakdown` | `never` | No | — |
+| `filters` | `never` | No | — |
+| `funnelId` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `singleWebsite` | `boolean` | No | true answers a funnel with a step on another website as not found. For callers whose saved results are read with access to this website alone. |
+| `linkId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overall_conversion_rate` | `number` | No | — |
+| `total_users_entered` | `number` | No | — |
+| `total_users_completed` | `number` | No | — |
+| `avg_completion_time` | `number` | No | — |
+| `avg_completion_time_formatted` | `string` | No | — |
+| `biggest_dropoff_step` | `number` | No | — |
+| `biggest_dropoff_rate` | `number` | No | — |
+| `duration_available` | `boolean` | No | — |
+| `steps_analytics` | `object[]` | No | — |
+| `time_series` | `object[]` | No | — |
+| `error_insights` | `object` | No | — |
+| `trait_basis` | `string` | No | — |
+| `trait_freshness` | `string` | No | — |
+| `trait_identity` | `string` | No | — |
+| `trait_snapshot` | `string` | No | — |
+| `segments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps_analytics full type">
+
+```text
+{
+  step_number?: number,
+  step_name?: string,
+  users?: number,
+  total_users?: number,
+  conversion_rate?: number,
+  dropoffs?: number,
+  dropoff_rate?: number,
+  avg_time_to_complete?: number,
+  error_context_available?: boolean,
+  error_count?: number,
+  error_rate?: number,
+  top_errors?: {
+    message?: string,
+    error_type?: string,
+    count?: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="time_series full type">
+
+```text
+{
+  date?: string,
+  users?: number,
+  conversions?: number,
+  conversion_rate?: number,
+  dropoffs?: number,
+  avg_time?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="error_insights full type">
+
+```text
+{
+  available?: boolean,
+  total_errors?: number,
+  sessions_with_errors?: number,
+  dropoffs_with_errors?: number,
+  error_correlation_rate?: number
+}
+```
+</Accordion>
+
+<Accordion title="segments full type">
+
+```text
+{
+  segment_kind?: string,
+  segment_value?: string,
+  segment_label?: string,
+  analytics?: {
+    overall_conversion_rate?: number,
+    total_users_entered?: number,
+    total_users_completed?: number,
+    avg_completion_time?: number,
+    avg_completion_time_formatted?: string,
+    biggest_dropoff_step?: number,
+    biggest_dropoff_rate?: number,
+    duration_available?: boolean,
+    steps_analytics?: {
+      step_number?: number,
+      step_name?: string,
+      users?: number,
+      total_users?: number,
+      conversion_rate?: number,
+      dropoffs?: number,
+      dropoff_rate?: number,
+      avg_time_to_complete?: number,
+      error_context_available?: boolean,
+      error_count?: number,
+      error_rate?: number,
+      top_errors?: {
+        message?: string,
+        error_type?: string,
+        count?: number
+      }[]
+    }[],
+    time_series?: {
+      date?: string,
+      users?: number,
+      conversions?: number,
+      conversion_rate?: number,
+      dropoffs?: number,
+      avg_time?: number
+    }[],
+    error_insights?: {
+      available?: boolean,
+      total_errors?: number,
+      sessions_with_errors?: number,
+      dropoffs_with_errors?: number,
+      error_correlation_rate?: number
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAnalyticsByReferrer
+
+`funnels.getAnalyticsByReferrer`
+
+Returns funnel analytics broken down by referrer. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.funnels.getAnalyticsByReferrer({ funnelId: 'funnel_123', websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `organizationWebsiteIds` | `never` | No | — |
+| `organizationId` | `never` | No | — |
+| `cohort` | `object` | No | Read-only cohort. Funnel filters select first-step visitors; subsequent ordered steps may have different context. Goal filters select page-view visitors and matching completions. Saved filters are ANDed. trait:&lt;key&gt; uses current resolved-user traits with equals/not_equals/in/not_in; requires authenticated website read. Use the referrer breakdown tool to compare source groups. These are visitors, not attempts. |
+| `breakdown` | `never` | No | — |
+| `filters` | `object[]` | No | — |
+| `funnelId` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `singleWebsite` | `boolean` | No | true answers a funnel with a step on another website as not found. For callers whose saved results are read with access to this website alone. |
+
+<AccordionGroup>
+<Accordion title="cohort full type">
+
+```text
+{
+  filters: {
+    field: string | browser_name | device_type | os_name | country | utm_source | utm_medium | utm_campaign,
+    operator: equals | not_equals | in | not_in,
+    value: string | string[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+  value: string | string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referrer_analytics` | `object[]` | No | — |
+| `trait_basis` | `string` | No | — |
+| `trait_freshness` | `string` | No | — |
+| `trait_identity` | `string` | No | — |
+| `trait_snapshot` | `string` | No | — |
+| `measurement` | `object` | No | — |
+| `savedDefinition` | `object` | No | — |
+| `cohort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="referrer_analytics full type">
+
+```text
+{
+  referrer?: string,
+  referrer_parsed?: {
+    name?: string,
+    type?: string,
+    domain?: string
+  },
+  total_users?: number,
+  completed_users?: number,
+  conversion_rate?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="measurement full type">
+
+```text
+{
+  websiteId?: string,
+  definitionId?: string,
+  startDate?: string,
+  endDate?: string,
+  definition?: {
+    type?: string,
+    target?: string,
+    filters?: {
+      field?: string,
+      operator?: string,
+      value?: string | string[]
+    }[],
+    breakdown?: {
+      key?: string,
+      n?: number
+    }
+  } | {
+    steps?: {
+      type?: string,
+      target?: string,
+      filters?: {
+        field?: string,
+        operator?: string,
+        value?: string | string[]
+      }[],
+      websiteId?: string,
+      name?: string,
+      conditions?: Record<string, any>
+    }[],
+    filters?: {
+      field?: string,
+      operator?: string,
+      value?: string | string[]
+    }[],
+    breakdown?: {
+      key?: string,
+      n?: number
+    },
+    conversionWindowHours?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="savedDefinition full type">
+
+```text
+{
+  type?: string,
+  target?: string,
+  filters?: {
+    field?: string,
+    operator?: string,
+    value?: string | string[]
+  }[],
+  breakdown?: {
+    key?: string,
+    n?: number
+  }
+} | {
+  steps?: {
+    type?: string,
+    target?: string,
+    filters?: {
+      field?: string,
+      operator?: string,
+      value?: string | string[]
+    }[],
+    websiteId?: string,
+    name?: string,
+    conditions?: Record<string, any>
+  }[],
+  filters?: {
+    field?: string,
+    operator?: string,
+    value?: string | string[]
+  }[],
+  breakdown?: {
+    key?: string,
+    n?: number
+  },
+  conversionWindowHours?: number
+}
+```
+</Accordion>
+
+<Accordion title="cohort full type">
+
+```text
+{
+  filters?: {
+    field?: string,
+    operator?: string,
+    value?: string | string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getById
+
+`funnels.getById`
+
+Returns a single funnel by id; website is resolved from the funnel. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.funnels.getById({ id: 'id_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `websiteId` | `string` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `steps` | `object[]` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `ignoreHistoricData` | `boolean` | No | — |
+| `conversionWindowHours` | `number` | No | — |
+| `isActive` | `boolean` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type?: string,
+  target?: string,
+  name?: string,
+  filters?: {
+    field?: string,
+    operator?: string,
+    value?: string | string[]
+  }[],
+  conditions?: Record<string, any>,
+  websiteId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  field?: string,
+  operator?: string,
+  value?: string | string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`funnels.list`
+
+Returns all funnels for a website. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.funnels.list({ websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string | null,
+  steps?: {
+    type?: string,
+    target?: string,
+    name?: string,
+    filters?: {
+      field?: string,
+      operator?: string,
+      value?: string | string[]
+    }[],
+    conditions?: Record<string, any>,
+    websiteId?: string
+  }[],
+  filters?: {
+    field?: string,
+    operator?: string,
+    value?: string | string[]
+  }[] | null,
+  ignoreHistoricData?: boolean,
+  conversionWindowHours?: number,
+  isActive?: boolean,
+  createdAt?: string,
+  updatedAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`funnels.update`
+
+Updates an existing funnel. Requires website update permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.funnels.update({ id: 'id_123', name: 'Signup funnel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `steps` | `object[]` | No | — |
+| `filters` | `object[]` | No | — |
+| `ignoreHistoricData` | `boolean` | No | — |
+| `conversionWindowHours` | `number` | No | Hours a visitor has to finish the funnel after the first step, 1-720. Defaults to 24. |
+| `isActive` | `boolean` | No | — |
+| `recommendationId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type: PAGE_VIEW | EVENT | CUSTOM,
+  target: string,
+  name: string,
+  filters?: {
+    field: string,
+    operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+    value: string | string[]
+  }[],
+  conditions?: Record<string, JsonValue>,
+  websiteId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+  value: string | string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `websiteId` | `string` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `steps` | `object[]` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `ignoreHistoricData` | `boolean` | No | — |
+| `conversionWindowHours` | `number` | No | — |
+| `isActive` | `boolean` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type?: string,
+  target?: string,
+  name?: string,
+  filters?: {
+    field?: string,
+    operator?: string,
+    value?: string | string[]
+  }[],
+  conditions?: Record<string, any>,
+  websiteId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  field?: string,
+  operator?: string,
+  value?: string | string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

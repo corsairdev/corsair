@@ -1,0 +1,319 @@
+---
+title: "Loops API: Workflows"
+sidebarTitle: "Workflows"
+description: "Loops API reference for Workflows: 6 `loops.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Loops API reference](/plugins/loops/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeMailingList
+
+`workflows.changeMailingList`
+
+Dry run or apply a workflow mailing list change. If queued contacts would be removed from the workflow due to the change of mailing list, Loops returns with `"status": "queuedContactsFound"` instead of applying the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loops.api.workflows.changeMailingList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow. |
+| `expectedRevisionId` | `string \| null` | Yes | The workflow revision token returned by the latest workflow read or mutation. Older workflows may return `null` before their first revision-aware mutation; pass `null` back as `expectedRevisionId` in that case. If the token is stale, the API returns a `409 Conflict` error. |
+| `mailingListId` | `string \| null` | Yes | The mailing list to use for the workflow. When assigning a mailing list, queued contacts excluded by the new list can return `queuedContactsFound`; retry with `queuedContactPolicy: "discard"` to apply the change and discard those contacts. Use `null` to clear the workflow mailing list; clearing does not discard queued contacts. |
+| `dryRun` | `boolean` | No | If `true`, the request will be validated but the workflow will not be modified. |
+| `queuedContactPolicy` | `fail \| discard` | No | `fail` returns queued-contact impact instead of mutating. `discard` confirms that matching queued contacts should be discarded. Defaults to `fail` when omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  mailingListId?: string | null | null,
+  queuedContactCount?: number | null
+} | {
+  status?: string | null,
+  mailingListId?: string | null | null,
+  workflowRevisionId?: string | null,
+  queuedContactCount?: number | null,
+  workflow?: {
+    id?: string | null,
+    url?: string | null,
+    workflowRevisionId?: string | null | null,
+    status?: string | null,
+    name?: string | null,
+    description?: string | null,
+    workflowGroupId?: string | null,
+    mailingListId?: string | null | null,
+    rootNodeId?: string | null,
+    nodes?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`workflows.create`
+
+Create a draft workflow with a blank trigger and exit node. When `workflowGroupId` is omitted, the workflow is added to the team's Unsorted group.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.workflows.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the workflow. |
+| `description` | `string` | No | The description of the workflow. |
+| `mailingListId` | `string \| null` | No | The ID of a mailing list the workflow sends to. After creation, the mailing list can be changed with the `/v1/workflows/{workflowId}/mailing-list` endpoint. |
+| `workflowGroupId` | `string` | No | The ID of the workflow group to create this workflow in. Defaults to the team's Unsorted group when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `workflowRevisionId` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `workflowGroupId` | `string \| null` | No | — |
+| `mailingListId` | `string \| null \| null` | No | — |
+| `rootNodeId` | `string \| null` | No | — |
+| `nodes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Delete a workflow. Successful deletion returns `204 No Content`. If the workflow is currently sending or has queued contacts, Loops returns `409 Conflict` with a message instead of deleting.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.loops.api.workflows.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow. |
+| `expectedRevisionId` | `string \| null` | Yes | The workflow revision token returned by the latest workflow read or mutation. Older workflows may return `null` before their first revision-aware mutation; pass `null` back as `expectedRevisionId` in that case. If the token is stale, the API returns a `409 Conflict` error. |
+| `confirmDelete` | `boolean` | No | Set to `true` after a confirmation-required `409 Conflict` response to confirm deleting a sending workflow or a workflow with queued contacts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`workflows.get`
+
+Retrieve a workflow graph with node type names, connections, and selected display fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.workflows.get({ workflowId: 'clw1a3b5c7d9e1f3g5h7i9j1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `workflowRevisionId` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `workflowGroupId` | `string \| null` | No | — |
+| `mailingListId` | `string \| null \| null` | No | — |
+| `rootNodeId` | `string \| null` | No | — |
+| `nodes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+Retrieve a paginated list of workflows.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.workflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `perPage` | `number` | No | How many results to return in each request. Must be between 10 and 50. Default is 20. |
+| `cursor` | `string` | No | A cursor to return a specific page of results. Cursors can be found from the `pagination.nextCursor` value in each response. |
+| `workflowGroupId` | `string` | No | Only return workflows in this workflow group. An ID that matches no group returns an empty list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  totalResults?: number | null,
+  returnedResults?: number | null,
+  perPage?: number | null,
+  totalPages?: number | null,
+  nextCursor?: string | null | null,
+  nextPage?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  name?: string | null,
+  workflowGroupId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workflows.update`
+
+Update a workflow's name, description, or group. At least one field must be provided. To change the workflow's mailing list, use the `POST /v1/workflows/{workflowId}/mailing-list` endpoint instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.workflows.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow. |
+| `expectedRevisionId` | `string \| null` | Yes | The workflow revision token returned by the latest workflow read or mutation. Older workflows may return `null` before their first revision-aware mutation; pass `null` back as `expectedRevisionId` in that case. If the token is stale, the API returns a `409 Conflict` error. |
+| `name` | `string` | No | The updated workflow name. |
+| `description` | `string` | No | The updated workflow description. |
+| `workflowGroupId` | `string` | No | The ID of the workflow group to move this workflow into. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `workflowRevisionId` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `workflowGroupId` | `string \| null` | No | — |
+| `mailingListId` | `string \| null \| null` | No | — |
+| `rootNodeId` | `string \| null` | No | — |
+| `nodes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

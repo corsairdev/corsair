@@ -1,0 +1,376 @@
+---
+title: "Instantly API: Blocklist"
+sidebarTitle: "Blocklist"
+description: "Instantly API reference for Blocklist: 9 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`blocklist.add`
+
+Block an email (jane@acme.com) or a whole domain (acme.com) from every campaign
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.blocklist.add({ bl_value: 'competitor.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bl_value` | `string` | Yes | Email (jane@acme.com) or domain (acme.com) to block |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  bl_value?: string | null,
+  is_domain?: boolean | null,
+  organization_id?: string | null,
+  timestamp_created?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addMany
+
+`blocklist.addMany`
+
+Block many emails and domains at once
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.blocklist.addMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bl_values` | `string[]` | Yes | List of domains or emails to block |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items: {
+    id?: string | null,
+    timestamp_created?: string | null,
+    organization_id?: string | null,
+    bl_value?: string | null,
+    is_domain?: boolean | null
+  }[],
+  next_starting_after?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAll
+
+`blocklist.deleteAll`
+
+Delete EVERY blocklist entry (or every domain entry, or every entry matching search). Campaigns can then email those addresses again
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instantly.api.blocklist.deleteAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains_only` | `boolean` | No | Filter by domain |
+| `search` | `string` | No | Search by value |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  organization_id?: string | null,
+  bl_value?: string | null,
+  is_domain?: boolean | null
+}[] | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadCsv
+
+`blocklist.downloadCsv`
+
+Download the blocklist as CSV text
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.blocklist.downloadCsv({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains_only` | `boolean` | No | Filter by domain |
+| `search` | `string` | No | Search by value |
+
+
+
+**Output:** `string`
+
+
+---
+
+## get
+
+`blocklist.get`
+
+Get one blocklist entry by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.blocklist.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the requested item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the block list entry |
+| `timestamp_created` | `string \| null` | No | Timestamp when the block list entry was created |
+| `organization_id` | `string \| null` | No | Organization ID that owns this block list entry |
+| `bl_value` | `string \| null` | No | The email or domain to block |
+| `is_domain` | `boolean \| null` | No | Whether this entry blocks an entire domain |
+
+
+
+---
+
+## list
+
+`blocklist.list`
+
+List blocked emails and domains
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.blocklist.list({ domains_only: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Items per page, 1 to 100 |
+| `starting_after` | `string` | No | Cursor: `next_starting_after` from the previous page |
+| `search` | `string` | No | — |
+| `domains_only` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  bl_value?: string | null,
+  is_domain?: boolean | null,
+  organization_id?: string | null,
+  timestamp_created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`blocklist.remove`
+
+Remove a blocklist entry, so campaigns can email that address or domain again
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instantly.api.blocklist.remove({ id: '01a181d1-c62c-745b-b842-8710aa4f2e01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Blocklist entry ID (UUID) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  bl_value?: string | null,
+  is_domain?: boolean | null,
+  organization_id?: string | null,
+  timestamp_created?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeMany
+
+`blocklist.removeMany`
+
+Remove blocklist entries by ID, so campaigns can email those addresses again
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instantly.api.blocklist.removeMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List block list entry ids to delete |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  organization_id?: string | null,
+  bl_value?: string | null,
+  is_domain?: boolean | null
+}[] | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`blocklist.update`
+
+Change the email or domain a blocklist entry blocks
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.blocklist.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to update |
+| `bl_value` | `string` | No | The email or domain to block |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  organization_id?: string | null,
+  bl_value?: string | null,
+  is_domain?: boolean | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

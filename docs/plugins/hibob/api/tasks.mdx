@@ -1,0 +1,168 @@
+---
+title: "HiBob API: Tasks"
+sidebarTitle: "Tasks"
+description: "HiBob API reference for Tasks: 3 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`tasks.complete`
+
+Mark a task as complete
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.tasks.complete({ taskId: '7312' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | task id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toDosUpdated` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Returns all open tasks for the company. **Record limit:** This endpoint returns a maximum of 5,000 tasks per request. This is a hard limit and cannot be increased. **No pagination:** This endpoint does not support pagination or cursors. If the company has more than 5,000 open tasks, only the first 5,000 (ordered by task ID) are returned in the response &mdash; the remaining tasks are not returned, and there is no way to retrieve them through this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.tasks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: number | null,
+  owner?: {
+    id?: string | null,
+    firstName?: string | null,
+    surname?: string | null,
+    email?: string | null,
+    displayName?: string | null
+  } | null,
+  title?: string | null,
+  requestedFor?: {
+    id?: string | null,
+    firstName?: string | null,
+    surname?: string | null,
+    email?: string | null,
+    displayName?: string | null
+  } | null,
+  due?: string | null,
+  linkInBob?: string | null,
+  set?: string | null,
+  workflow?: string | null,
+  ordinalInWorkflow?: number | null,
+  description?: string | null,
+  status?: string | null,
+  completionDate?: string | null,
+  employeeGroupId?: number | null,
+  companyId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByEmployee
+
+`tasks.listByEmployee`
+
+Read tasks of a specific employee
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.tasks.listByEmployee({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Employee ID as pulled from the database, or from the URL In Bob when viewing the employee. For example, if the URL in Bob is "https://app.hibob.com/employee-profile/3332883884017713238" you should copy the "3332883884017713238". |
+| `task_status` | `open \| closed` | No | filter tasks by open / closed status. Not sending task_status will return all tasks. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: number | null,
+  owner?: {
+    id?: string | null,
+    firstName?: string | null,
+    surname?: string | null,
+    email?: string | null,
+    displayName?: string | null
+  } | null,
+  title?: string | null,
+  requestedFor?: {
+    id?: string | null,
+    firstName?: string | null,
+    surname?: string | null,
+    email?: string | null,
+    displayName?: string | null
+  } | null,
+  due?: string | null,
+  linkInBob?: string | null,
+  set?: string | null,
+  workflow?: string | null,
+  ordinalInWorkflow?: number | null,
+  description?: string | null,
+  status?: string | null,
+  completionDate?: string | null,
+  employeeGroupId?: number | null,
+  companyId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

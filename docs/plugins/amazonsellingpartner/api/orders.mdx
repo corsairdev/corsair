@@ -1,0 +1,1053 @@
+---
+title: "Amazon Selling Partner API: Orders"
+sidebarTitle: "Orders"
+description: "Amazon Selling Partner API reference for Orders: 6 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## confirmShipment
+
+`orders.confirmShipment`
+
+Updates the shipment confirmation status for a specified order. Body: packageDetail (required), codCollectionMethod, marketplaceId (required). Confirms the order shipped (carrier and tracking): Amazon tells the buyer. Amazon allows confirmShipment 2 calls a second (burst 10).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.orders.confirmShipment({
+	orderId: '902-3159896-1390916',
+	packageDetail: {
+		packageReferenceId: '1',
+		carrierCode: 'UPS',
+		trackingNumber: '1Z999AA10123456784',
+		shipDate: '2026-12-05T17:00:00Z',
+		orderItems: [{ orderItemId: '68828574383266', quantity: 1 }],
+	},
+	marketplaceId: 'ATVPDKIKX0DER',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | An Amazon-defined order identifier, in 3-7-7 format. |
+| `packageDetail` | `object` | Yes | Properties of packages |
+| `codCollectionMethod` | `DirectPayment` | No | The COD collection method (only supported in the JP marketplace). |
+| `marketplaceId` | `string` | Yes | The unobfuscated marketplace identifier. |
+
+<AccordionGroup>
+<Accordion title="packageDetail full type">
+
+```text
+{
+  packageReferenceId: string,
+  carrierCode: string,
+  carrierName?: string,
+  shippingMethod?: string,
+  trackingNumber: string,
+  shipDate: string,
+  shipFromSupplySourceId?: string,
+  orderItems: {
+    orderItemId: string,
+    quantity: number,
+    transparencyCodes?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## getOrder
+
+`orders.getOrder`
+
+Returns the order that you specify. Query: includedData. Amazon allows getOrder 30 calls a minute (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.orders.getOrder({ orderId: '902-3159896-1390916' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | An Amazon-defined order identifier. |
+| `includedData` | `(BUYER \| RECIPIENT \| PROCEEDS \| EXPENSE \| PROMOTION \| CANCELLATION \| FULFILLMENT \| PACKAGES \| TAX \| PAYMENT \| FULFILLMENT_ORDERS)[]` | No | A list of datasets to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | All available information about the requested order. |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  orderId?: string | null,
+  orderAliases?: {
+    aliasId?: string | null,
+    aliasType?: string | null
+  }[] | null,
+  createdTime?: string | null,
+  lastUpdatedTime?: string | null,
+  programs?: string[] | null,
+  associatedOrders?: {
+    orderId?: string | null,
+    associationType?: string | null
+  }[] | null,
+  salesChannel?: {
+    channelName?: string | null,
+    marketplaceId?: string | null,
+    marketplaceName?: string | null
+  } | null,
+  buyer?: {
+    buyerName?: string | null,
+    buyerEmail?: string | null,
+    buyerCompanyName?: string | null,
+    buyerPurchaseOrderNumber?: string | null
+  } | null,
+  recipient?: {
+    deliveryAddress?: {
+      name?: string | null,
+      companyName?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      districtOrCounty?: string | null,
+      stateOrRegion?: string | null,
+      municipality?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null,
+      extendedFields?: {
+        streetName?: string | null,
+        streetNumber?: string | null,
+        complement?: string | null,
+        neighborhood?: string | null
+      } | null,
+      addressType?: string | null
+    } | null,
+    deliveryPreference?: {
+      dropOffLocation?: string | null,
+      addressInstruction?: string | null,
+      deliveryTime?: {
+        businessHours?: {
+          dayOfWeek?: string | null,
+          timeWindows?: {
+            startTime?: {
+              hour?: number | null,
+              minute?: number | null
+            } | null,
+            endTime?: {
+              hour?: number | null,
+              minute?: number | null
+            } | null
+          }[] | null
+        }[] | null,
+        exceptionDates?: {
+          exceptionDate?: string | null,
+          exceptionDateType?: string | null,
+          timeWindows?: {
+            startTime?: {
+              hour?: number | null,
+              minute?: number | null
+            } | null,
+            endTime?: {
+              hour?: number | null,
+              minute?: number | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      deliveryCapabilities?: string[] | null
+    } | null
+  } | null,
+  proceeds?: {
+    grandTotal?: {
+      amount?: string | null,
+      currencyCode?: string | null
+    } | null,
+    breakdowns?: {
+      type?: string | null,
+      status?: string | null,
+      subtotal?: {
+        amount?: string | null,
+        currencyCode?: string | null
+      } | null
+    }[] | null
+  } | null,
+  payment?: {
+    paymentExecutions?: {
+      paymentMethod?: string | null,
+      paymentAmount?: {
+        amount?: string | null,
+        currencyCode?: string | null
+      } | null,
+      acquirerId?: string | null,
+      cardBrand?: string | null,
+      authorizationCode?: string | null
+    }[] | null
+  } | null,
+  tax?: {
+    taxRegistrations?: {
+      entityType?: string | null,
+      legalName?: string | null,
+      taxRegistrationType?: string | null,
+      taxRegistrationNumber?: string | null,
+      taxRegistrationAddress?: {
+        name?: string | null,
+        companyName?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        districtOrCounty?: string | null,
+        stateOrRegion?: string | null,
+        municipality?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null,
+        extendedFields?: {
+          streetName?: string | null,
+          streetNumber?: string | null,
+          complement?: string | null,
+          neighborhood?: string | null
+        } | null,
+        addressType?: string | null
+      } | null,
+      taxRegistrationAttributes?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    taxInvoicing?: {
+      buyerInvoicePreference?: string | null,
+      invoiceStatus?: string | null
+    } | null
+  } | null,
+  fulfillment?: {
+    fulfillmentStatus?: string | null,
+    fulfilledBy?: string | null,
+    fulfillmentServiceLevel?: string | null,
+    shipByWindow?: {
+      earliestDateTime?: string | null,
+      latestDateTime?: string | null
+    } | null,
+    deliverByWindow?: {
+      earliestDateTime?: string | null,
+      latestDateTime?: string | null
+    } | null,
+    labelPrintingWindow?: {
+      earliestDateTime?: string | null,
+      latestDateTime?: string | null
+    } | null,
+    promiseCalculationInputs?: {
+      transitTime?: {
+        details?: {
+          carrier?: string | null,
+          shippingService?: string | null
+        } | null,
+        dataSource?: string | null
+      } | null
+    } | null
+  } | null,
+  orderItems?: {
+    orderItemId?: string | null,
+    quantityOrdered?: number | null,
+    measurement?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    associatedOrderItems?: {
+      orderId?: string | null,
+      orderItemId?: string | null,
+      associationType?: string | null,
+      asin?: string | null,
+      purchasePrice?: {
+        amount?: string | null,
+        currencyCode?: string | null
+      } | null
+    }[] | null,
+    programs?: string[] | null,
+    product?: {
+      asin?: string | null,
+      title?: string | null,
+      sellerSku?: string | null,
+      condition?: {
+        conditionType?: string | null,
+        conditionSubtype?: string | null,
+        conditionNote?: string | null
+      } | null,
+      price?: {
+        unitPrice?: {
+          amount?: string | null,
+          currencyCode?: string | null
+        } | null,
+        priceDesignation?: string | null
+      } | null,
+      serialNumbers?: string[] | null,
+      customization?: {
+        customizedUrl?: string | null
+      } | null
+    } | null,
+    proceeds?: {
+      proceedsTotal?: {
+        amount?: string | null,
+        currencyCode?: string | null
+      } | null,
+      breakdowns?: {
+        type?: string | null,
+        subtotal?: {
+          amount?: string | null,
+          currencyCode?: string | null
+        } | null,
+        detailedBreakdowns?: {
+          subtype?: string | null,
+          value?: {
+            amount?: string | null,
+            currencyCode?: string | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    expense?: {
+      pointsCost?: {
+        pointsGranted?: {
+          pointsNumber?: number | null,
+          pointsMonetaryValue?: {
+            amount?: string | null,
+            currencyCode?: string | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    promotion?: {
+      breakdowns?: {
+        promotionId?: string | null
+      }[] | null
+    } | null,
+    cancellation?: {
+      cancellationRequest?: {
+        requester?: string | null,
+        cancelReason?: string | null
+      } | null,
+      cancellationExecution?: {
+        cancelledBy?: string | null,
+        cancelReason?: string | null
+      } | null
+    } | null,
+    fulfillment?: {
+      quantityFulfilled?: number | null,
+      quantityUnfulfilled?: number | null,
+      picking?: {
+        substitutionPreference?: {
+          substitutionType?: string | null,
+          substitutionOptions?: {
+            asin?: string | null,
+            quantityOrdered?: number | null,
+            sellerSku?: string | null,
+            title?: string | null,
+            measurement?: {
+              unit?: string | null,
+              value?: number | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      packing?: {
+        giftOption?: {
+          giftMessage?: string | null,
+          giftWrapLevel?: string | null
+        } | null,
+        serialNumberRequirement?: {
+          requirementType?: string | null
+        } | null
+      } | null,
+      shipping?: {
+        scheduledDeliveryWindow?: {
+          earliestDateTime?: string | null,
+          latestDateTime?: string | null
+        } | null,
+        shippingConstraints?: {
+          palletDelivery?: string | null,
+          cashOnDelivery?: string | null,
+          signatureConfirmation?: string | null,
+          recipientIdentityVerification?: string | null,
+          recipientAgeVerification?: string | null
+        } | null,
+        internationalShipping?: {
+          iossNumber?: string | null
+        } | null
+      } | null
+    } | null,
+    tax?: {
+      taxCalculationBreakdowns?: {
+        reportingScheme?: string | null
+      }[] | null,
+      taxCollections?: {
+        model?: string | null,
+        responsibleParty?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  packages?: {
+    packageReferenceId?: string | null,
+    createdTime?: string | null,
+    packageStatus?: {
+      status?: string | null,
+      detailedStatus?: string | null
+    } | null,
+    carrier?: string | null,
+    shipTime?: string | null,
+    shippingService?: string | null,
+    trackingNumber?: string | null,
+    shipFromAddress?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      districtOrCounty?: string | null,
+      stateOrRegion?: string | null,
+      municipality?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null
+    } | null,
+    packageItems?: {
+      orderItemId?: string | null,
+      quantity?: number | null,
+      transparencyCodes?: string[] | null
+    }[] | null
+  }[] | null,
+  fulfillmentOrders?: {
+    fulfillmentOrderId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrderRegulatedInfo
+
+`orders.getOrderRegulatedInfo`
+
+Returns regulated information for the order that you specify. Restricted data (orders API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Amazon allows getOrderRegulatedInfo 30 calls a minute (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.orders.getOrderRegulatedInfo({ orderId: '902-3159896-1390916' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | The Amazon order identifier in 3-7-7 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getOrderRegulatedInfo` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `getOrderRegulatedInfo` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  AmazonOrderId?: string | null,
+  RegulatedInformation?: {
+    Fields?: {
+      FieldId?: string | null,
+      FieldLabel?: string | null,
+      FieldType?: string | null,
+      FieldValue?: string | null
+    }[] | null
+  } | null,
+  RequiresDosageLabel?: boolean | null,
+  RegulatedOrderVerificationStatus?: {
+    Status?: string | null,
+    RequiresMerchantAction?: boolean | null,
+    ValidRejectionReasons?: {
+      RejectionReasonId?: string | null,
+      RejectionReasonDescription?: string | null
+    }[] | null,
+    RejectionReason?: {
+      RejectionReasonId?: string | null,
+      RejectionReasonDescription?: string | null
+    } | null,
+    ReviewDate?: string | null,
+    ExternalReviewerId?: string | null,
+    ValidVerificationDetails?: {
+      VerificationDetailType?: string | null,
+      ValidVerificationStatuses?: string[] | null
+    }[] | null,
+    ValidInterimStatusCodes?: {
+      StatusCode?: string | null,
+      StatusDescription?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchOrders
+
+`orders.searchOrders`
+
+Returns orders created or updated during the time period that you specify. You can filter the response for specific types of orders. Query: createdAfter, createdBefore, lastUpdatedAfter, lastUpdatedBefore, fulfillmentStatuses, marketplaceIds, fulfilledBy, maxResultsPerPage, paginationToken, includedData. Amazon allows searchOrders 20.2 calls an hour (burst 20).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.orders.searchOrders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAfter` | `string` | No | The response includes orders created at or after this time. The date must be in ISO 8601 format. Note: You must provide exactly one of `createdAfter` and `lastUpdatedAfter` in your request. If `createdAfter` is provided, neither `lastUpdatedAfter` nor `lastUpdatedBefore` may be provided. |
+| `createdBefore` | `string` | No | The response includes orders created at or before this time. The date must be in ISO 8601 format. Note: If you include `createdAfter` in the request, `createdBefore` is optional, and if provided must be equal to or after the `createdAfter` date and at least two minutes before the time of the request. If `createdBefore` is provided, neither `lastUpdatedAfter` nor `lastUpdatedBefore` may be provided. |
+| `lastUpdatedAfter` | `string` | No | The response includes orders updated at or after this time. An update is any change made by Amazon or the seller, including changes to order status. The date must be in ISO 8601 format. Note: You must provide exactly one of `createdAfter` and `lastUpdatedAfter`. If `lastUpdatedAfter` is provided, neither `createdAfter` nor `createdBefore` may be provided. |
+| `lastUpdatedBefore` | `string` | No | The response includes orders updated at or before this time. An update is any change made by Amazon or the seller, including changes to order status. The date must be in ISO 8601 format. Note: If you include `lastUpdatedAfter` in the request, `lastUpdatedBefore` is optional, and if provided must be equal to or after the `lastUpdatedAfter` date and at least two minutes before the time of the request. If `lastUpdatedBefore` is provided, neither `createdAfter` nor `createdBefore` may be provided. |
+| `fulfillmentStatuses` | `(PENDING_AVAILABILITY \| PENDING \| UNSHIPPED \| PARTIALLY_SHIPPED \| SHIPPED \| CANCELLED \| UNFULFILLABLE)[]` | No | A list of `FulfillmentStatus` values you can use to filter the results. |
+| `marketplaceIds` | `string[]` | No | The response includes orders that were placed in marketplaces you include in this list. Refer to Marketplace IDs for a complete list of `marketplaceId` values. |
+| `fulfilledBy` | `(MERCHANT \| AMAZON)[]` | No | The response includes orders that are fulfilled by the parties that you include in this list. |
+| `maxResultsPerPage` | `number` | No | The maximum number of orders that can be returned per page. The value must be between 1 and 100. Default: 100. |
+| `paginationToken` | `string` | No | Pagination occurs when a request produces a response that exceeds the `maxResultsPerPage`. This means that the response is divided into individual pages. To retrieve the next page, you must pass the `nextToken` value as the `paginationToken` query parameter in the next request. You will not receive a `nextToken` value on the last page. |
+| `includedData` | `(BUYER \| RECIPIENT \| PROCEEDS \| EXPENSE \| PROMOTION \| CANCELLATION \| FULFILLMENT \| PACKAGES \| TAX \| PAYMENT \| FULFILLMENT_ORDERS)[]` | No | A list of datasets to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[] \| null` | No | An array containing all orders that match the search criteria. |
+| `pagination` | `object \| null` | No | Pagination occurs when a request has results that exceed the response limit. This means the results are divided into individual pages. To retrieve a different page, you must pass the token value as the `paginationToken` query parameter in the subsequent request. All other parameters must be provided with the same values that were provided with the request that generated this token, with the exception of `maxResultsPerPage` and `includedData`, which can be modified between calls. The token will expire after 24 hours. When there are no other pages to fetch, the `pagination` field will be absent from the response. |
+| `lastUpdatedBefore` | `string \| null` | No | Only orders updated before the specified time are returned. The date must be in ISO 8601 format. |
+| `createdBefore` | `string \| null` | No | Only orders placed before the specified time are returned. The date must be in ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  orderId?: string | null,
+  orderAliases?: {
+    aliasId?: string | null,
+    aliasType?: string | null
+  }[] | null,
+  createdTime?: string | null,
+  lastUpdatedTime?: string | null,
+  programs?: string[] | null,
+  associatedOrders?: {
+    orderId?: string | null,
+    associationType?: string | null
+  }[] | null,
+  salesChannel?: {
+    channelName?: string | null,
+    marketplaceId?: string | null,
+    marketplaceName?: string | null
+  } | null,
+  buyer?: {
+    buyerName?: string | null,
+    buyerEmail?: string | null,
+    buyerCompanyName?: string | null,
+    buyerPurchaseOrderNumber?: string | null
+  } | null,
+  recipient?: {
+    deliveryAddress?: {
+      name?: string | null,
+      companyName?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      districtOrCounty?: string | null,
+      stateOrRegion?: string | null,
+      municipality?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null,
+      extendedFields?: {
+        streetName?: string | null,
+        streetNumber?: string | null,
+        complement?: string | null,
+        neighborhood?: string | null
+      } | null,
+      addressType?: string | null
+    } | null,
+    deliveryPreference?: {
+      dropOffLocation?: string | null,
+      addressInstruction?: string | null,
+      deliveryTime?: {
+        businessHours?: {
+          dayOfWeek?: string | null,
+          timeWindows?: {
+            startTime?: {
+              hour?: number | null,
+              minute?: number | null
+            } | null,
+            endTime?: {
+              hour?: number | null,
+              minute?: number | null
+            } | null
+          }[] | null
+        }[] | null,
+        exceptionDates?: {
+          exceptionDate?: string | null,
+          exceptionDateType?: string | null,
+          timeWindows?: {
+            startTime?: {
+              hour?: number | null,
+              minute?: number | null
+            } | null,
+            endTime?: {
+              hour?: number | null,
+              minute?: number | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      deliveryCapabilities?: string[] | null
+    } | null
+  } | null,
+  proceeds?: {
+    grandTotal?: {
+      amount?: string | null,
+      currencyCode?: string | null
+    } | null,
+    breakdowns?: {
+      type?: string | null,
+      status?: string | null,
+      subtotal?: {
+        amount?: string | null,
+        currencyCode?: string | null
+      } | null
+    }[] | null
+  } | null,
+  payment?: {
+    paymentExecutions?: {
+      paymentMethod?: string | null,
+      paymentAmount?: {
+        amount?: string | null,
+        currencyCode?: string | null
+      } | null,
+      acquirerId?: string | null,
+      cardBrand?: string | null,
+      authorizationCode?: string | null
+    }[] | null
+  } | null,
+  tax?: {
+    taxRegistrations?: {
+      entityType?: string | null,
+      legalName?: string | null,
+      taxRegistrationType?: string | null,
+      taxRegistrationNumber?: string | null,
+      taxRegistrationAddress?: {
+        name?: string | null,
+        companyName?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        districtOrCounty?: string | null,
+        stateOrRegion?: string | null,
+        municipality?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null,
+        extendedFields?: {
+          streetName?: string | null,
+          streetNumber?: string | null,
+          complement?: string | null,
+          neighborhood?: string | null
+        } | null,
+        addressType?: string | null
+      } | null,
+      taxRegistrationAttributes?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    taxInvoicing?: {
+      buyerInvoicePreference?: string | null,
+      invoiceStatus?: string | null
+    } | null
+  } | null,
+  fulfillment?: {
+    fulfillmentStatus?: string | null,
+    fulfilledBy?: string | null,
+    fulfillmentServiceLevel?: string | null,
+    shipByWindow?: {
+      earliestDateTime?: string | null,
+      latestDateTime?: string | null
+    } | null,
+    deliverByWindow?: {
+      earliestDateTime?: string | null,
+      latestDateTime?: string | null
+    } | null,
+    labelPrintingWindow?: {
+      earliestDateTime?: string | null,
+      latestDateTime?: string | null
+    } | null,
+    promiseCalculationInputs?: {
+      transitTime?: {
+        details?: {
+          carrier?: string | null,
+          shippingService?: string | null
+        } | null,
+        dataSource?: string | null
+      } | null
+    } | null
+  } | null,
+  orderItems?: {
+    orderItemId?: string | null,
+    quantityOrdered?: number | null,
+    measurement?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    associatedOrderItems?: {
+      orderId?: string | null,
+      orderItemId?: string | null,
+      associationType?: string | null,
+      asin?: string | null,
+      purchasePrice?: {
+        amount?: string | null,
+        currencyCode?: string | null
+      } | null
+    }[] | null,
+    programs?: string[] | null,
+    product?: {
+      asin?: string | null,
+      title?: string | null,
+      sellerSku?: string | null,
+      condition?: {
+        conditionType?: string | null,
+        conditionSubtype?: string | null,
+        conditionNote?: string | null
+      } | null,
+      price?: {
+        unitPrice?: {
+          amount?: string | null,
+          currencyCode?: string | null
+        } | null,
+        priceDesignation?: string | null
+      } | null,
+      serialNumbers?: string[] | null,
+      customization?: {
+        customizedUrl?: string | null
+      } | null
+    } | null,
+    proceeds?: {
+      proceedsTotal?: {
+        amount?: string | null,
+        currencyCode?: string | null
+      } | null,
+      breakdowns?: {
+        type?: string | null,
+        subtotal?: {
+          amount?: string | null,
+          currencyCode?: string | null
+        } | null,
+        detailedBreakdowns?: {
+          subtype?: string | null,
+          value?: {
+            amount?: string | null,
+            currencyCode?: string | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    expense?: {
+      pointsCost?: {
+        pointsGranted?: {
+          pointsNumber?: number | null,
+          pointsMonetaryValue?: {
+            amount?: string | null,
+            currencyCode?: string | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    promotion?: {
+      breakdowns?: {
+        promotionId?: string | null
+      }[] | null
+    } | null,
+    cancellation?: {
+      cancellationRequest?: {
+        requester?: string | null,
+        cancelReason?: string | null
+      } | null,
+      cancellationExecution?: {
+        cancelledBy?: string | null,
+        cancelReason?: string | null
+      } | null
+    } | null,
+    fulfillment?: {
+      quantityFulfilled?: number | null,
+      quantityUnfulfilled?: number | null,
+      picking?: {
+        substitutionPreference?: {
+          substitutionType?: string | null,
+          substitutionOptions?: {
+            asin?: string | null,
+            quantityOrdered?: number | null,
+            sellerSku?: string | null,
+            title?: string | null,
+            measurement?: {
+              unit?: string | null,
+              value?: number | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      packing?: {
+        giftOption?: {
+          giftMessage?: string | null,
+          giftWrapLevel?: string | null
+        } | null,
+        serialNumberRequirement?: {
+          requirementType?: string | null
+        } | null
+      } | null,
+      shipping?: {
+        scheduledDeliveryWindow?: {
+          earliestDateTime?: string | null,
+          latestDateTime?: string | null
+        } | null,
+        shippingConstraints?: {
+          palletDelivery?: string | null,
+          cashOnDelivery?: string | null,
+          signatureConfirmation?: string | null,
+          recipientIdentityVerification?: string | null,
+          recipientAgeVerification?: string | null
+        } | null,
+        internationalShipping?: {
+          iossNumber?: string | null
+        } | null
+      } | null
+    } | null,
+    tax?: {
+      taxCalculationBreakdowns?: {
+        reportingScheme?: string | null
+      }[] | null,
+      taxCollections?: {
+        model?: string | null,
+        responsibleParty?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  packages?: {
+    packageReferenceId?: string | null,
+    createdTime?: string | null,
+    packageStatus?: {
+      status?: string | null,
+      detailedStatus?: string | null
+    } | null,
+    carrier?: string | null,
+    shipTime?: string | null,
+    shippingService?: string | null,
+    trackingNumber?: string | null,
+    shipFromAddress?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      districtOrCounty?: string | null,
+      stateOrRegion?: string | null,
+      municipality?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null
+    } | null,
+    packageItems?: {
+      orderItemId?: string | null,
+      quantity?: number | null,
+      transparencyCodes?: string[] | null
+    }[] | null
+  }[] | null,
+  fulfillmentOrders?: {
+    fulfillmentOrderId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateShipmentStatus
+
+`orders.updateShipmentStatus`
+
+Update the shipment status for an order that you specify. Body: marketplaceId (required), shipmentStatus (required), orderItems. Marks the order ready for pickup or picked up: Amazon tells the buyer. Amazon allows updateShipmentStatus 5 calls a second (burst 15).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.orders.updateShipmentStatus({ orderId: '902-3159896-1390916', marketplaceId: 'ATVPDKIKX0DER', shipmentStatus: 'ReadyForPickup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | An Amazon-defined order identifier, in 3-7-7 format. |
+| `marketplaceId` | `string` | Yes | The unobfuscated marketplace identifier. |
+| `shipmentStatus` | `ReadyForPickup \| PickedUp \| RefusedPickup` | Yes | The shipment status to apply. |
+| `orderItems` | `object[]` | No | For partial shipment status updates, the list of order items and quantities to be updated. |
+
+<AccordionGroup>
+<Accordion title="orderItems full type">
+
+```text
+{
+  orderItemId?: string,
+  quantity?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateVerificationStatus
+
+`orders.updateVerificationStatus`
+
+Updates (approves or rejects) the verification status of an order containing regulated products. Body: regulatedOrderVerificationStatus (required). Approves or rejects a regulated-product order; a rejected order is cancelled. Amazon allows updateVerificationStatus 30 calls a minute (burst 30).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.orders.updateVerificationStatus({
+	orderId: '902-3159896-1390916',
+	regulatedOrderVerificationStatus: { externalReviewerId: 'nw-pharmacist-07' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | The Amazon order identifier in 3-7-7 format. |
+| `regulatedOrderVerificationStatus` | `object` | Yes | The updated values of the `VerificationStatus` field. |
+
+<AccordionGroup>
+<Accordion title="regulatedOrderVerificationStatus full type">
+
+```text
+{
+  status?: Pending | Approved | Rejected | Expired | Cancelled,
+  externalReviewerId: string,
+  rejectionReasonId?: string,
+  verificationDetails?: {
+    prescriptionDetail?: {
+      prescriptionId: string,
+      expirationDate: string,
+      writtenQuantity: number,
+      totalRefillsAuthorized: number,
+      refillsRemaining: number,
+      clinicId: string,
+      usageInstructions: string
+    },
+    approvedAlternativeDetails?: {
+      attributeName: string,
+      originalValue: string,
+      approvedValue: string
+    }[],
+    interimStatusDetail?: {
+      statusCode: string,
+      statusDateTime: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+

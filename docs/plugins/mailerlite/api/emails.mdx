@@ -1,0 +1,1438 @@
+---
+title: "MailerLite API: Emails"
+sidebarTitle: "Emails"
+description: "MailerLite API reference for Emails: 14 `mailerlite.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerLite API reference](/plugins/mailerlite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteBlock
+
+`emails.deleteBlock`
+
+MailerLite delete block emails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.emails.deleteBlock({
+	emailId: '1',
+	blockId: '1',
+	body: { etag: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `blockId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  etag: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`emails.get`
+
+MailerLite get emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.emails.get({ emailId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: builder_inline_email,
+  emailable_type: campaigns | automations,
+  emailable_id: string | number,
+  settings: {
+    brand?: {
+      mode?: account | template | custom,
+      font_family?: string,
+      background_color?: string,
+      text_color?: string,
+      border_color?: string
+    },
+    layout?: {
+      width_mode?: string,
+      alignment?: string
+    },
+    typography?: Record<string, JsonValue>,
+    button?: Record<string, JsonValue>,
+    footer?: {
+      show_preferences?: boolean,
+      unsubscribe_text?: string,
+      preferences_text?: string,
+      company_name?: {
+        editor_content: Record<string, JsonValue>
+      },
+      address?: {
+        editor_content: Record<string, JsonValue>
+      },
+      info_text?: {
+        editor_content: Record<string, JsonValue>
+      },
+      social_links?: {
+        url?: string,
+        type?: string,
+        label?: string,
+        link_id?: number
+      }[]
+    }
+  },
+  blocks: {
+    id: string | number,
+    type: string,
+    editor_content: Record<string, JsonValue>,
+    children?: Record<string, JsonValue>[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBlock
+
+`emails.getBlock`
+
+MailerLite get block emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.emails.getBlock({ emailId: '1', blockId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+| `blockId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type?: string | null,
+  editor_content?: Record<string, JsonValue> | null,
+  placement?: {
+    after?: string | number | null,
+    before?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## html
+
+`emails.html`
+
+MailerLite html emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.emails.html({ emailId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  html: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insertBlock
+
+`emails.insertBlock`
+
+MailerLite insert block emails.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.emails.insertBlock({
+	emailId: '1',
+	body: {
+		type: 'divider',
+		etag: '42',
+		editor_content: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: blockquote | bulleted_list | button | code | divider | heading | image | numbered_list | paragraph | social_icon | video,
+  editor_content: {
+    attrs?: Record<string, string | number | boolean | null | {
+      uuid?: string,
+      type: string,
+      url?: string,
+      label?: string,
+      linkId?: number
+    }[]>,
+    content?: {
+      type: text | listItem | nodeParagraph | bulletList | orderedList | hardBreak,
+      text?: string,
+      attrs?: Record<string, string | number | boolean | null>,
+      content?: (recursive)[],
+      marks?: {
+        type: bold | italic | underline | strike | code | link | textStyle | subscript | superscript,
+        attrs?: Record<string, string | number | boolean | null>
+      }[]
+    }[]
+  },
+  etag: string,
+  placement?: {
+    position: start | end | before | after,
+    block_id?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type?: string | null,
+  editor_content?: Record<string, JsonValue> | null,
+  placement?: {
+    after?: string | number | null,
+    before?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveBlock
+
+`emails.moveBlock`
+
+MailerLite move block emails.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.emails.moveBlock({
+	emailId: '1',
+	blockId: '1',
+	body: {
+		etag: '1',
+		placement: { position: 'start' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `blockId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  etag: string,
+  placement: {
+    position: start | end | before | after,
+    block_id?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type?: string | null,
+  editor_content?: Record<string, JsonValue> | null,
+  placement?: {
+    after?: string | number | null,
+    before?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreVersion
+
+`emails.restoreVersion`
+
+MailerLite restore version emails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.emails.restoreVersion({
+	emailId: '1',
+	versionId: '1',
+	body: { etag: '42' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `versionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  etag: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: builder_inline_email,
+  emailable_type: campaigns | automations,
+  emailable_id: string | number,
+  settings: {
+    brand?: {
+      mode?: account | template | custom,
+      font_family?: string,
+      background_color?: string,
+      text_color?: string,
+      border_color?: string
+    },
+    layout?: {
+      width_mode?: string,
+      alignment?: string
+    },
+    typography?: Record<string, JsonValue>,
+    button?: Record<string, JsonValue>,
+    footer?: {
+      show_preferences?: boolean,
+      unsubscribe_text?: string,
+      preferences_text?: string,
+      company_name?: {
+        editor_content: Record<string, JsonValue>
+      },
+      address?: {
+        editor_content: Record<string, JsonValue>
+      },
+      info_text?: {
+        editor_content: Record<string, JsonValue>
+      },
+      social_links?: {
+        url?: string,
+        type?: string,
+        label?: string,
+        link_id?: number
+      }[]
+    }
+  },
+  blocks: {
+    id: string | number,
+    type: string,
+    editor_content: Record<string, JsonValue>,
+    children?: Record<string, JsonValue>[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveTemplate
+
+`emails.saveTemplate`
+
+MailerLite save template emails.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.emails.saveTemplate({
+	emailId: '1',
+	body: { name: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name: string,
+  type: string,
+  created_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveVersion
+
+`emails.saveVersion`
+
+MailerLite save version emails.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.emails.saveVersion({ emailId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  current?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBlock
+
+`emails.updateBlock`
+
+MailerLite update block emails.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.emails.updateBlock({
+	emailId: '1',
+	blockId: '1',
+	body: {
+		editor_content: {},
+		etag: '1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `blockId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  editor_content: {
+    attrs?: Record<string, string | number | boolean | null | {
+      uuid?: string,
+      type: string,
+      url?: string,
+      label?: string,
+      linkId?: number
+    }[]>,
+    content?: {
+      type: text | listItem | nodeParagraph | bulletList | orderedList | hardBreak,
+      text?: string,
+      attrs?: Record<string, string | number | boolean | null>,
+      content?: (recursive)[],
+      marks?: {
+        type: bold | italic | underline | strike | code | link | textStyle | subscript | superscript,
+        attrs?: Record<string, string | number | boolean | null>
+      }[]
+    }[]
+  },
+  etag: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type?: string | null,
+  editor_content?: Record<string, JsonValue> | null,
+  placement?: {
+    after?: string | number | null,
+    before?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`emails.updateSettings`
+
+MailerLite update settings emails.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.emails.updateSettings({
+	emailId: '1',
+	body: { etag: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  brand?: {
+    mode?: account | template | custom,
+    style?: string,
+    font_family?: string,
+    background_color?: string,
+    text_color?: string,
+    border_color?: string
+  },
+  layout?: {
+    width_mode?: default | full,
+    alignment?: left | center
+  },
+  typography?: {
+    link?: {
+      color?: string
+    },
+    heading?: {
+      font_family?: string,
+      font_weight?: 300 | 400 | 500 | 600 | 700,
+      line_height?: 100% | 137% | 150% | 165% | 200%,
+      letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+      color?: string,
+      size?: string,
+      h1?: {
+        font_family?: string,
+        font_weight?: 300 | 400 | 500 | 600 | 700,
+        line_height?: 100% | 137% | 150% | 165% | 200%,
+        letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+        color?: string,
+        size?: string
+      },
+      h2?: {
+        font_family?: string,
+        font_weight?: 300 | 400 | 500 | 600 | 700,
+        line_height?: 100% | 137% | 150% | 165% | 200%,
+        letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+        color?: string,
+        size?: string
+      },
+      h3?: {
+        font_family?: string,
+        font_weight?: 300 | 400 | 500 | 600 | 700,
+        line_height?: 100% | 137% | 150% | 165% | 200%,
+        letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+        color?: string,
+        size?: string
+      }
+    },
+    paragraph?: {
+      font_family?: string,
+      font_weight?: 300 | 400 | 500 | 600 | 700,
+      line_height?: 100% | 137% | 150% | 165% | 200%,
+      letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+      color?: string,
+      size?: string,
+      p1?: {
+        font_family?: string,
+        font_weight?: 300 | 400 | 500 | 600 | 700,
+        line_height?: 100% | 137% | 150% | 165% | 200%,
+        letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+        color?: string,
+        size?: string
+      }
+    }
+  },
+  button?: {
+    font_family?: string,
+    font_weight?: 300 | 400 | 500 | 600 | 700,
+    letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+    background_color?: string,
+    text_color?: string,
+    border_radius?: string
+  },
+  footer?: {
+    show_preferences?: boolean,
+    unsubscribe_text?: string,
+    preferences_text?: string,
+    company_name?: {
+      editor_content: {
+        attrs?: Record<string, string | number | boolean | null | {
+          uuid?: string,
+          type: string,
+          url?: string,
+          label?: string,
+          linkId?: number
+        }[]>,
+        content?: {
+          type: text | listItem | nodeParagraph | bulletList | orderedList | hardBreak,
+          text?: string,
+          attrs?: Record<string, string | number | boolean | null>,
+          content?: (recursive)[],
+          marks?: {
+            type: bold | italic | underline | strike | code | link | textStyle | subscript | superscript,
+            attrs?: Record<string, string | number | boolean | null>
+          }[]
+        }[]
+      }
+    },
+    address?: {
+      editor_content: {
+        attrs?: Record<string, string | number | boolean | null | {
+          uuid?: string,
+          type: string,
+          url?: string,
+          label?: string,
+          linkId?: number
+        }[]>,
+        content?: {
+          type: text | listItem | nodeParagraph | bulletList | orderedList | hardBreak,
+          text?: string,
+          attrs?: Record<string, string | number | boolean | null>,
+          content?: (recursive)[],
+          marks?: {
+            type: bold | italic | underline | strike | code | link | textStyle | subscript | superscript,
+            attrs?: Record<string, string | number | boolean | null>
+          }[]
+        }[]
+      }
+    },
+    info_text?: {
+      editor_content: {
+        attrs?: Record<string, string | number | boolean | null | {
+          uuid?: string,
+          type: string,
+          url?: string,
+          label?: string,
+          linkId?: number
+        }[]>,
+        content?: {
+          type: text | listItem | nodeParagraph | bulletList | orderedList | hardBreak,
+          text?: string,
+          attrs?: Record<string, string | number | boolean | null>,
+          content?: (recursive)[],
+          marks?: {
+            type: bold | italic | underline | strike | code | link | textStyle | subscript | superscript,
+            attrs?: Record<string, string | number | boolean | null>
+          }[]
+        }[]
+      }
+    },
+    social_links?: {
+      url: string,
+      type: string,
+      label: string,
+      link_id?: number
+    }[]
+  },
+  etag: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `etag` | `string` | Yes | — |
+| `rejected` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  brand?: {
+    mode?: account | template | custom,
+    style?: string,
+    font_family?: string,
+    background_color?: string,
+    text_color?: string,
+    border_color?: string
+  },
+  layout?: {
+    width_mode?: default | full,
+    alignment?: left | center
+  },
+  typography?: {
+    link?: {
+      color?: string
+    },
+    heading?: {
+      font_family?: string,
+      font_weight?: 300 | 400 | 500 | 600 | 700,
+      line_height?: 100% | 137% | 150% | 165% | 200%,
+      letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+      color?: string,
+      size?: string,
+      h1?: {
+        font_family?: string,
+        font_weight?: 300 | 400 | 500 | 600 | 700,
+        line_height?: 100% | 137% | 150% | 165% | 200%,
+        letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+        color?: string,
+        size?: string
+      },
+      h2?: {
+        font_family?: string,
+        font_weight?: 300 | 400 | 500 | 600 | 700,
+        line_height?: 100% | 137% | 150% | 165% | 200%,
+        letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+        color?: string,
+        size?: string
+      },
+      h3?: {
+        font_family?: string,
+        font_weight?: 300 | 400 | 500 | 600 | 700,
+        line_height?: 100% | 137% | 150% | 165% | 200%,
+        letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+        color?: string,
+        size?: string
+      }
+    },
+    paragraph?: {
+      font_family?: string,
+      font_weight?: 300 | 400 | 500 | 600 | 700,
+      line_height?: 100% | 137% | 150% | 165% | 200%,
+      letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+      color?: string,
+      size?: string,
+      p1?: {
+        font_family?: string,
+        font_weight?: 300 | 400 | 500 | 600 | 700,
+        line_height?: 100% | 137% | 150% | 165% | 200%,
+        letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+        color?: string,
+        size?: string
+      }
+    }
+  },
+  button?: {
+    font_family?: string,
+    font_weight?: 300 | 400 | 500 | 600 | 700,
+    letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+    background_color?: string,
+    text_color?: string,
+    border_radius?: string
+  },
+  footer?: {
+    show_preferences?: boolean,
+    unsubscribe_text?: string,
+    preferences_text?: string,
+    company_name?: {
+      editor_content: {
+        attrs?: Record<string, string | number | boolean | null | {
+          uuid?: string,
+          type: string,
+          url?: string,
+          label?: string,
+          linkId?: number
+        }[]>,
+        content?: {
+          type: text | listItem | nodeParagraph | bulletList | orderedList | hardBreak,
+          text?: string,
+          attrs?: Record<string, string | number | boolean | null>,
+          content?: (recursive)[],
+          marks?: {
+            type: bold | italic | underline | strike | code | link | textStyle | subscript | superscript,
+            attrs?: Record<string, string | number | boolean | null>
+          }[]
+        }[]
+      }
+    },
+    address?: {
+      editor_content: {
+        attrs?: Record<string, string | number | boolean | null | {
+          uuid?: string,
+          type: string,
+          url?: string,
+          label?: string,
+          linkId?: number
+        }[]>,
+        content?: {
+          type: text | listItem | nodeParagraph | bulletList | orderedList | hardBreak,
+          text?: string,
+          attrs?: Record<string, string | number | boolean | null>,
+          content?: (recursive)[],
+          marks?: {
+            type: bold | italic | underline | strike | code | link | textStyle | subscript | superscript,
+            attrs?: Record<string, string | number | boolean | null>
+          }[]
+        }[]
+      }
+    },
+    info_text?: {
+      editor_content: {
+        attrs?: Record<string, string | number | boolean | null | {
+          uuid?: string,
+          type: string,
+          url?: string,
+          label?: string,
+          linkId?: number
+        }[]>,
+        content?: {
+          type: text | listItem | nodeParagraph | bulletList | orderedList | hardBreak,
+          text?: string,
+          attrs?: Record<string, string | number | boolean | null>,
+          content?: (recursive)[],
+          marks?: {
+            type: bold | italic | underline | strike | code | link | textStyle | subscript | superscript,
+            attrs?: Record<string, string | number | boolean | null>
+          }[]
+        }[]
+      }
+    },
+    social_links?: {
+      url: string,
+      type: string,
+      label: string,
+      link_id?: number
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="rejected full type">
+
+```text
+{
+  message: string,
+  keys: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateBlock
+
+`emails.validateBlock`
+
+MailerLite validate block emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.emails.validateBlock({
+	body: {
+		type: 'blockquote',
+		editor_content: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: string,
+  editor_content: Record<string, JsonValue> | JsonValue[],
+  placement?: {
+    position: start | end | before | after,
+    block_id?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean` | Yes | — |
+| `errors` | `Record<string, string[]>` | Yes | — |
+| `schema` | `object` | Yes | — |
+| `rejected` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  version: string,
+  hash: string
+}
+```
+</Accordion>
+
+<Accordion title="rejected full type">
+
+```text
+{
+  message: string,
+  keys: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateSettings
+
+`emails.validateSettings`
+
+MailerLite validate settings emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.emails.validateSettings({
+	emailId: '1',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  brand?: {
+    mode?: account | template | custom,
+    style?: string,
+    font_family?: string,
+    background_color?: string,
+    text_color?: string,
+    border_color?: string
+  },
+  layout?: {
+    width_mode?: default | full,
+    alignment?: left | center
+  },
+  typography?: {
+    link?: {
+      color?: string
+    },
+    heading?: {
+      font_family?: string,
+      font_weight?: 300 | 400 | 500 | 600 | 700,
+      line_height?: 100% | 137% | 150% | 165% | 200%,
+      letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+      color?: string,
+      size?: string,
+      h1?: {
+        font_family?: string,
+        font_weight?: 300 | 400 | 500 | 600 | 700,
+        line_height?: 100% | 137% | 150% | 165% | 200%,
+        letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+        color?: string,
+        size?: string
+      },
+      h2?: {
+        font_family?: string,
+        font_weight?: 300 | 400 | 500 | 600 | 700,
+        line_height?: 100% | 137% | 150% | 165% | 200%,
+        letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+        color?: string,
+        size?: string
+      },
+      h3?: {
+        font_family?: string,
+        font_weight?: 300 | 400 | 500 | 600 | 700,
+        line_height?: 100% | 137% | 150% | 165% | 200%,
+        letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+        color?: string,
+        size?: string
+      }
+    },
+    paragraph?: {
+      font_family?: string,
+      font_weight?: 300 | 400 | 500 | 600 | 700,
+      line_height?: 100% | 137% | 150% | 165% | 200%,
+      letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+      color?: string,
+      size?: string,
+      p1?: {
+        font_family?: string,
+        font_weight?: 300 | 400 | 500 | 600 | 700,
+        line_height?: 100% | 137% | 150% | 165% | 200%,
+        letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+        color?: string,
+        size?: string
+      }
+    }
+  },
+  button?: {
+    font_family?: string,
+    font_weight?: 300 | 400 | 500 | 600 | 700,
+    letter_spacing?: 0 | -0.05 | -0.025 | 0.025 | 0.05,
+    background_color?: string,
+    text_color?: string,
+    border_radius?: string
+  },
+  footer?: {
+    show_preferences?: boolean,
+    unsubscribe_text?: string,
+    preferences_text?: string,
+    company_name?: {
+      editor_content: {
+        attrs?: Record<string, string | number | boolean | null | {
+          uuid?: string,
+          type: string,
+          url?: string,
+          label?: string,
+          linkId?: number
+        }[]>,
+        content?: {
+          type: text | listItem | nodeParagraph | bulletList | orderedList | hardBreak,
+          text?: string,
+          attrs?: Record<string, string | number | boolean | null>,
+          content?: (recursive)[],
+          marks?: {
+            type: bold | italic | underline | strike | code | link | textStyle | subscript | superscript,
+            attrs?: Record<string, string | number | boolean | null>
+          }[]
+        }[]
+      }
+    },
+    address?: {
+      editor_content: {
+        attrs?: Record<string, string | number | boolean | null | {
+          uuid?: string,
+          type: string,
+          url?: string,
+          label?: string,
+          linkId?: number
+        }[]>,
+        content?: {
+          type: text | listItem | nodeParagraph | bulletList | orderedList | hardBreak,
+          text?: string,
+          attrs?: Record<string, string | number | boolean | null>,
+          content?: (recursive)[],
+          marks?: {
+            type: bold | italic | underline | strike | code | link | textStyle | subscript | superscript,
+            attrs?: Record<string, string | number | boolean | null>
+          }[]
+        }[]
+      }
+    },
+    info_text?: {
+      editor_content: {
+        attrs?: Record<string, string | number | boolean | null | {
+          uuid?: string,
+          type: string,
+          url?: string,
+          label?: string,
+          linkId?: number
+        }[]>,
+        content?: {
+          type: text | listItem | nodeParagraph | bulletList | orderedList | hardBreak,
+          text?: string,
+          attrs?: Record<string, string | number | boolean | null>,
+          content?: (recursive)[],
+          marks?: {
+            type: bold | italic | underline | strike | code | link | textStyle | subscript | superscript,
+            attrs?: Record<string, string | number | boolean | null>
+          }[]
+        }[]
+      }
+    },
+    social_links?: {
+      url: string,
+      type: string,
+      label: string,
+      link_id?: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean` | Yes | — |
+| `errors` | `Record<string, string[]>` | Yes | — |
+| `schema` | `object` | Yes | — |
+| `rejected` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  version: string,
+  hash: string
+}
+```
+</Accordion>
+
+<Accordion title="rejected full type">
+
+```text
+{
+  message: string,
+  keys: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions
+
+`emails.versions`
+
+MailerLite versions emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.emails.versions({ emailId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  current?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

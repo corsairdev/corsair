@@ -1,0 +1,1609 @@
+---
+title: "Mux API: Assets"
+sidebarTitle: "Assets"
+description: "Mux API reference for Assets: 20 `mux.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mux API reference](/plugins/mux/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assets.create`
+
+Create a new Mux Video asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.assets.create({
+	inputs: [{ url: 'https://muxed.s3.amazonaws.com/leds.mp4' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object[]` | No | Deprecated. Use `inputs` instead, which accepts an identical type. |
+| `inputs` | `object[]` | Yes | An array of objects that each describe an input file to be used to create the asset. As a shortcut, input can also be a string URL for a file when only one input file is used. See `input[].url` for requirements. |
+| `playback_policy` | `(public \| signed \| drm)[]` | No | Deprecated. Use `playback_policies` instead, which accepts an identical type. |
+| `playback_policies` | `(public \| signed \| drm)[]` | No | An array of playback policy names that you want applied to this asset and available through `playback_ids`. Options include: * `"public"` (anyone with the playback URL can stream the asset). * `"signed"` (an additional access token is required to play the asset). If no `playback_policies` are set, the asset will have no playback IDs and will therefore not be playable. For simplicity, a single string name can be used in place of the array in the case of only one playback policy. |
+| `advanced_playback_policies` | `object[]` | No | An array of playback policy objects that you want applied to this asset and available through `playback_ids`. `advanced_playback_policies` must be used instead of `playback_policies` when creating a DRM playback ID. |
+| `passthrough` | `string` | No | You can set this field to anything you want. It will be included in the asset details and related webhooks. If you're looking for more structured metadata, such as `title` or `external_id`, you can use the `meta` object instead. **Max: 255 characters**. |
+| `mp4_support` | `none \| standard \| capped-1080p \| audio-only \| audio-only,capped-1080p` | No | Deprecated. See the [Static Renditions API](https://www.mux.com/docs/guides/enable-static-mp4-renditions) for the updated API. Specify what level of support for mp4 playback. You may not enable both `mp4_support` and `static_renditions`. * The `capped-1080p` option produces a single MP4 file, called `capped-1080p.mp4`, with the video resolution capped at 1080p. This option produces an `audio.m4a` file for an audio-only asset. * The `audio-only` option produces a single M4A file, called `audio.m4a` for a video or an audio-only asset. MP4 generation will error when this option is specified for a video-only asset. * The `audio-only,capped-1080p` option produces both the `audio.m4a` and `capped-1080p.mp4` files. Only the `capped-1080p.mp4` file is produced for a video-only asset, while only the `audio.m4a` file is produced for an audio-only asset. The `standard`(deprecated) option produces up to three MP4 files with different levels of resolution (`high.mp4`, `medium.mp4`, `low.mp4`, or `audio.m4a` for an audio-only asset). MP4 files are not produced for `none` (default). In most cases you should use our default HLS-based streaming playback (`{playback_id}.m3u8`) which can automatically adjust to viewers' connection speeds, but an mp4 can be useful for some legacy devices or downloading for offline playback. See the [Download your videos guide](https://docs.mux.com/guides/enable-static-mp4-renditions) for more information. |
+| `normalize_audio` | `boolean` | No | Normalize the audio track loudness level. This parameter is only applicable to on-demand (not live) assets. |
+| `master_access` | `none \| temporary` | No | Specify what level (if any) of support for master access. Master access can be enabled temporarily for your asset to be downloaded. See the [Download your videos guide](https://docs.mux.com/guides/enable-static-mp4-renditions) for more information. |
+| `test` | `boolean` | No | Marks the asset as a test asset when the value is set to true. A Test asset can help evaluate the Mux Video APIs without incurring any cost. There is no limit on number of test assets created. Test asset are watermarked with the Mux logo, limited to 10 seconds, deleted after 24 hrs. |
+| `max_resolution_tier` | `1080p \| 1440p \| 2160p` | No | Max resolution tier can be used to control the maximum `resolution_tier` your asset is encoded, stored, and streamed at. If not set, this defaults to `1080p`. |
+| `encoding_tier` | `smart \| baseline \| premium` | No | This field is deprecated. Please use `video_quality` instead. The encoding tier informs the cost, quality, and available platform features for the asset. The default encoding tier for an account can be set in the Mux Dashboard. [See the video quality guide for more details.](https://docs.mux.com/guides/use-video-quality-levels) |
+| `video_quality` | `basic \| plus \| premium` | No | The video quality controls the cost, quality, and available platform features for the asset. The default video quality for an account can be set in the Mux Dashboard. This field replaces the deprecated `encoding_tier` value. [See the video quality guide for more details.](https://docs.mux.com/guides/use-video-quality-levels) |
+| `static_renditions` | `object[]` | No | An array of static renditions to create for this asset. You may not enable both `static_renditions` and the deprecated `mp4_support`. |
+| `meta` | `object` | No | Customer provided metadata about this asset. Note: This metadata may be publicly available via the video player. Do not include PII or sensitive information. |
+| `copy_overlays` | `boolean` | No | If the created asset is a clip, this controls whether overlays are copied from the source asset. |
+| `directives` | `object[]` | No | An array of Mux Robots directives to apply to the asset. |
+| `generate_shots` | `boolean` | No | Whether to perform shot detection on this asset. Shots are only generated for video assets and will not be generated for audio-only assets. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  url?: string,
+  overlay_settings?: {
+    vertical_align?: top | middle | bottom,
+    vertical_margin?: string,
+    horizontal_align?: left | center | right,
+    horizontal_margin?: string,
+    width?: string,
+    height?: string,
+    opacity?: string
+  },
+  generated_subtitles?: {
+    name?: string,
+    passthrough?: string,
+    language_code?: en | es | it | pt | de | fr | pl | ru | nl | ca | tr | sv | uk | no | fi | sk | el | cs | hr | da | ro | bg | auto
+  }[],
+  start_time?: number,
+  end_time?: number,
+  type?: video | audio | text,
+  text_type?: subtitles | chapters,
+  language_code?: string,
+  name?: string,
+  closed_captions?: boolean,
+  passthrough?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="inputs full type">
+
+```text
+{
+  url?: string,
+  overlay_settings?: {
+    vertical_align?: top | middle | bottom,
+    vertical_margin?: string,
+    horizontal_align?: left | center | right,
+    horizontal_margin?: string,
+    width?: string,
+    height?: string,
+    opacity?: string
+  },
+  generated_subtitles?: {
+    name?: string,
+    passthrough?: string,
+    language_code?: en | es | it | pt | de | fr | pl | ru | nl | ca | tr | sv | uk | no | fi | sk | el | cs | hr | da | ro | bg | auto
+  }[],
+  start_time?: number,
+  end_time?: number,
+  type?: video | audio | text,
+  text_type?: subtitles | chapters,
+  language_code?: string,
+  name?: string,
+  closed_captions?: boolean,
+  passthrough?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="advanced_playback_policies full type">
+
+```text
+{
+  policy?: public | signed | drm,
+  drm_configuration_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="static_renditions full type">
+
+```text
+{
+  resolution: highest | audio-only | 2160p | 1440p | 1080p | 720p | 540p | 480p | 360p | 270p,
+  passthrough?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  title?: string,
+  creator_id?: string,
+  external_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="directives full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  status?: string | null,
+  duration?: number | null,
+  max_stored_resolution?: string | null,
+  resolution_tier?: string | null,
+  max_resolution_tier?: string | null,
+  encoding_tier?: string | null,
+  video_quality?: string | null,
+  max_stored_frame_rate?: number | null,
+  aspect_ratio?: string | null,
+  playback_ids?: {
+    id?: string | null,
+    policy?: string | null,
+    drm_configuration_id?: string | null
+  }[] | null,
+  tracks?: {
+    id?: string | null,
+    type?: string | null,
+    duration?: number | null,
+    max_width?: number | null,
+    max_height?: number | null,
+    max_frame_rate?: number | null,
+    max_channels?: number | null,
+    text_type?: string | null,
+    text_source?: string | null,
+    language_code?: string | null,
+    name?: string | null,
+    closed_captions?: boolean | null,
+    passthrough?: string | null,
+    status?: string | null,
+    primary?: boolean | null,
+    auto_language_confidence?: number | null
+  }[] | null,
+  errors?: {
+    type?: string | null,
+    messages?: string[] | null
+  } | null,
+  upload_id?: string | null,
+  is_live?: boolean | null,
+  passthrough?: string | null,
+  live_stream_id?: string | null,
+  master?: {
+    status?: string | null,
+    url?: string | null
+  } | null,
+  master_access?: string | null,
+  mp4_support?: string | null,
+  source_asset_id?: string | null,
+  normalize_audio?: boolean | null,
+  static_renditions?: {
+    status?: string | null,
+    files?: {
+      name?: string | null,
+      ext?: string | null,
+      height?: number | null,
+      width?: number | null,
+      bitrate?: number | null,
+      filesize?: string | null,
+      type?: string | null,
+      status?: string | null,
+      resolution_tier?: string | null,
+      resolution?: string | null,
+      id?: string | null,
+      passthrough?: string | null
+    }[] | null
+  } | null,
+  recording_times?: {
+    started_at?: string | null,
+    duration?: number | null,
+    type?: string | null
+  }[] | null,
+  non_standard_input_reasons?: {
+    video_codec?: string | null,
+    audio_codec?: string | null,
+    video_gop_size?: string | null,
+    video_frame_rate?: string | null,
+    video_resolution?: string | null,
+    video_bitrate?: string | null,
+    pixel_aspect_ratio?: string | null,
+    video_edit_list?: string | null,
+    audio_edit_list?: string | null,
+    unexpected_media_file_parameters?: string | null,
+    unsupported_pixel_format?: string | null
+  } | null,
+  test?: boolean | null,
+  ingest_type?: string | null,
+  meta?: {
+    title?: string | null,
+    creator_id?: string | null,
+    external_id?: string | null
+  } | null,
+  progress?: {
+    state?: string | null,
+    progress?: number | null
+  } | null,
+  directives?: {
+    id?: string | null
+  }[] | null,
+  generate_shots?: boolean | null,
+  shots?: {
+    status?: string | null,
+    created_at?: string | null,
+    shots_manifest_url?: string | null,
+    errors?: {
+      type?: string | null,
+      messages?: string[] | null
+    } | null
+  } | null,
+  thumbnail_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPlaybackId
+
+`assets.createPlaybackId`
+
+Create a playback ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.mux.api.assets.createPlaybackId({ ASSET_ID: 'asset_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+| `policy` | `public \| signed \| drm` | No | * `public` playback IDs are accessible by constructing an HLS URL like `https://stream.mux.com/${PLAYBACK_ID}` * `signed` playback IDs should be used with tokens `https://stream.mux.com/${PLAYBACK_ID}?token={TOKEN}`. See [Secure video playback](https://docs.mux.com/guides/secure-video-playback) for details about creating tokens. * `drm` playback IDs are protected with DRM technologies. [See DRM documentation for more details](https://docs.mux.com/guides/protect-videos-with-drm). |
+| `drm_configuration_id` | `string` | No | The DRM configuration used by this playback ID. Must only be set when `policy` is set to `drm`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  policy?: string | null,
+  drm_configuration_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createStaticRendition
+
+`assets.createStaticRendition`
+
+Create a static rendition for an asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.assets.createStaticRendition({ ASSET_ID: 'asset_id', resolution: 'highest' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+| `resolution` | `highest \| audio-only \| 2160p \| 1440p \| 1080p \| 720p \| 540p \| 480p \| 360p \| 270p` | Yes | — |
+| `passthrough` | `string` | No | Arbitrary user-supplied metadata set for the static rendition. Max 255 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  ext?: string | null,
+  height?: number | null,
+  width?: number | null,
+  bitrate?: number | null,
+  filesize?: string | null,
+  type?: string | null,
+  status?: string | null,
+  resolution_tier?: string | null,
+  resolution?: string | null,
+  id?: string | null,
+  passthrough?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTrack
+
+`assets.createTrack`
+
+Create an asset track.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.assets.createTrack({
+	ASSET_ID: 'asset_id',
+	url: 'https://example.com/subtitles.vtt',
+	type: 'text',
+	text_type: 'subtitles',
+	language_code: 'en',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+| `url` | `string` | Yes | The URL of the file that Mux should download and use. * For `audio` tracks, the URL is the location of the audio file for Mux to download, for example an M4A, WAV, or MP3 file. Mux supports most audio file formats and codecs, but for fastest processing, you should [use standard inputs wherever possible](https://docs.mux.com/guides/minimize-processing-time). * For `text` tracks, the URL is the location of subtitle/captions file. Mux supports [SubRip Text (SRT)](https://en.wikipedia.org/wiki/SubRip) and [Web Video Text Tracks](https://www.w3.org/TR/webvtt1/) formats for ingesting Subtitles and Closed Captions. |
+| `type` | `text \| audio` | Yes | — |
+| `text_type` | `subtitles \| chapters` | No | The type of text track. Required when `type` is `text`. Use `subtitles` for subtitles and closed captions, or `chapters` for a chapters track. |
+| `language_code` | `string` | Yes | The language code of this track. The value must be a valid BCP 47 specification compliant value. For example, en for English or en-US for the US version of English. |
+| `name` | `string` | No | The name of the track containing a human-readable description. This value must be unique within each group of `text` or `audio` track types. The HLS manifest will associate the `text` or `audio` track with this value. For example, set the value to "English" for subtitles text track with `language_code` as en-US. If this parameter is not included, Mux will auto-populate a value based on the `language_code` value. |
+| `closed_captions` | `boolean` | No | Indicates the track provides Subtitles for the Deaf or Hard-of-hearing (SDH). |
+| `passthrough` | `string` | No | Arbitrary user-supplied metadata set for the track either when creating the asset or track. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  max_width?: number | null,
+  max_height?: number | null,
+  max_frame_rate?: number | null,
+  max_channels?: number | null,
+  text_type?: string | null,
+  text_source?: string | null,
+  language_code?: string | null,
+  name?: string | null,
+  closed_captions?: boolean | null,
+  passthrough?: string | null,
+  status?: string | null,
+  primary?: boolean | null,
+  auto_language_confidence?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`assets.delete`
+
+Deletes a video asset and all its data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.assets.delete({ ASSET_ID: 'asset_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mux accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteManyShots
+
+`assets.deleteManyShots`
+
+Deletes detected shot boundaries and shot preview images on the asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.assets.deleteManyShots({ ASSET_ID: 'asset_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mux accepted the call; it answered with no body. |
+
+
+
+---
+
+## deletePlaybackId
+
+`assets.deletePlaybackId`
+
+Delete a playback ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.assets.deletePlaybackId({ ASSET_ID: 'asset_id', PLAYBACK_ID: 'playback_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+| `PLAYBACK_ID` | `string` | Yes | The asset or live stream's playback ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mux accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteStaticRendition
+
+`assets.deleteStaticRendition`
+
+Delete a single static rendition for an asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.assets.deleteStaticRendition({ ASSET_ID: 'asset_id', STATIC_RENDITION_ID: 'fe72f7f9-8ba3-5b03-a013-52a99b2b0ab2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+| `STATIC_RENDITION_ID` | `string` | Yes | The static rendition ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mux accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteThumbnailTime
+
+`assets.deleteThumbnailTime`
+
+Unset the thumbnail time for an asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.assets.deleteThumbnailTime({ ASSET_ID: 'asset_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mux accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteTrack
+
+`assets.deleteTrack`
+
+Delete an asset track.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.assets.deleteTrack({ ASSET_ID: 'asset_id', TRACK_ID: '1765e1ee-52cc-5613-a6ca-b261ea95e75c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+| `TRACK_ID` | `string` | Yes | The ID of the track for an asset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mux accepted the call; it answered with no body. |
+
+
+
+---
+
+## generateShots
+
+`assets.generateShots`
+
+Generate shot boundaries and shot preview images.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.assets.generateShots({ ASSET_ID: 'asset_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The results of generating shots on the video |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  created_at?: string | null,
+  shots_manifest_url?: string | null,
+  errors?: {
+    type?: string | null,
+    messages?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateTrackSubtitles
+
+`assets.generateTrackSubtitles`
+
+Generate track subtitles.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.assets.generateTrackSubtitles({
+	ASSET_ID: 'asset_id',
+	TRACK_ID: '1765e1ee-52cc-5613-a6ca-b261ea95e75c',
+	generated_subtitles: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+| `TRACK_ID` | `string` | Yes | The ID of the track for an asset. |
+| `generated_subtitles` | `object[]` | Yes | Generate subtitle tracks using automatic speech recognition with this configuration. |
+
+<AccordionGroup>
+<Accordion title="generated_subtitles full type">
+
+```text
+{
+  name?: string,
+  passthrough?: string,
+  language_code?: en | es | it | pt | de | fr | pl | ru | nl | ca | tr | sv | uk | no | fi | sk | el | cs | hr | da | ro | bg | auto
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  max_width?: number | null,
+  max_height?: number | null,
+  max_frame_rate?: number | null,
+  max_channels?: number | null,
+  text_type?: string | null,
+  text_source?: string | null,
+  language_code?: string | null,
+  name?: string | null,
+  closed_captions?: boolean | null,
+  passthrough?: string | null,
+  status?: string | null,
+  primary?: boolean | null,
+  auto_language_confidence?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`assets.get`
+
+Retrieves the details of an asset that has previously been created.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.assets.get({ ASSET_ID: 'asset_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  status?: string | null,
+  duration?: number | null,
+  max_stored_resolution?: string | null,
+  resolution_tier?: string | null,
+  max_resolution_tier?: string | null,
+  encoding_tier?: string | null,
+  video_quality?: string | null,
+  max_stored_frame_rate?: number | null,
+  aspect_ratio?: string | null,
+  playback_ids?: {
+    id?: string | null,
+    policy?: string | null,
+    drm_configuration_id?: string | null
+  }[] | null,
+  tracks?: {
+    id?: string | null,
+    type?: string | null,
+    duration?: number | null,
+    max_width?: number | null,
+    max_height?: number | null,
+    max_frame_rate?: number | null,
+    max_channels?: number | null,
+    text_type?: string | null,
+    text_source?: string | null,
+    language_code?: string | null,
+    name?: string | null,
+    closed_captions?: boolean | null,
+    passthrough?: string | null,
+    status?: string | null,
+    primary?: boolean | null,
+    auto_language_confidence?: number | null
+  }[] | null,
+  errors?: {
+    type?: string | null,
+    messages?: string[] | null
+  } | null,
+  upload_id?: string | null,
+  is_live?: boolean | null,
+  passthrough?: string | null,
+  live_stream_id?: string | null,
+  master?: {
+    status?: string | null,
+    url?: string | null
+  } | null,
+  master_access?: string | null,
+  mp4_support?: string | null,
+  source_asset_id?: string | null,
+  normalize_audio?: boolean | null,
+  static_renditions?: {
+    status?: string | null,
+    files?: {
+      name?: string | null,
+      ext?: string | null,
+      height?: number | null,
+      width?: number | null,
+      bitrate?: number | null,
+      filesize?: string | null,
+      type?: string | null,
+      status?: string | null,
+      resolution_tier?: string | null,
+      resolution?: string | null,
+      id?: string | null,
+      passthrough?: string | null
+    }[] | null
+  } | null,
+  recording_times?: {
+    started_at?: string | null,
+    duration?: number | null,
+    type?: string | null
+  }[] | null,
+  non_standard_input_reasons?: {
+    video_codec?: string | null,
+    audio_codec?: string | null,
+    video_gop_size?: string | null,
+    video_frame_rate?: string | null,
+    video_resolution?: string | null,
+    video_bitrate?: string | null,
+    pixel_aspect_ratio?: string | null,
+    video_edit_list?: string | null,
+    audio_edit_list?: string | null,
+    unexpected_media_file_parameters?: string | null,
+    unsupported_pixel_format?: string | null
+  } | null,
+  test?: boolean | null,
+  ingest_type?: string | null,
+  meta?: {
+    title?: string | null,
+    creator_id?: string | null,
+    external_id?: string | null
+  } | null,
+  progress?: {
+    state?: string | null,
+    progress?: number | null
+  } | null,
+  directives?: {
+    id?: string | null
+  }[] | null,
+  generate_shots?: boolean | null,
+  shots?: {
+    status?: string | null,
+    created_at?: string | null,
+    shots_manifest_url?: string | null,
+    errors?: {
+      type?: string | null,
+      messages?: string[] | null
+    } | null
+  } | null,
+  thumbnail_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInputInfo
+
+`assets.getInputInfo`
+
+Retrieve asset input info.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.assets.getInputInfo({ ASSET_ID: 'asset_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  settings?: {
+    url?: string | null,
+    overlay_settings?: {
+      vertical_align?: string | null,
+      vertical_margin?: string | null,
+      horizontal_align?: string | null,
+      horizontal_margin?: string | null,
+      width?: string | null,
+      height?: string | null,
+      opacity?: string | null
+    } | null,
+    generated_subtitles?: {
+      name?: string | null,
+      passthrough?: string | null,
+      language_code?: string | null
+    }[] | null,
+    start_time?: number | null,
+    end_time?: number | null,
+    type?: string | null,
+    text_type?: string | null,
+    language_code?: string | null,
+    name?: string | null,
+    closed_captions?: boolean | null,
+    passthrough?: string | null
+  } | null,
+  file?: {
+    container_format?: string | null,
+    tracks?: {
+      type?: string | null,
+      duration?: number | null,
+      encoding?: string | null,
+      width?: number | null,
+      height?: number | null,
+      frame_rate?: number | null,
+      sample_rate?: number | null,
+      sample_size?: number | null,
+      channels?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlaybackId
+
+`assets.getPlaybackId`
+
+Retrieve a playback ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.assets.getPlaybackId({ ASSET_ID: 'asset_id', PLAYBACK_ID: 'playback_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+| `PLAYBACK_ID` | `string` | Yes | The asset or live stream's playback ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  policy?: string | null,
+  drm_configuration_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List all Mux assets.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.assets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items to include in the response |
+| `page` | `number` | No | Offset by this many pages, of the size of `limit` |
+| `cursor` | `string` | No | This parameter is used to request pages beyond the first. You can find the cursor value in the `next_cursor` field of paginated responses. |
+| `live_stream_id` | `string` | No | Filter response to return all the assets for this live stream only |
+| `upload_id` | `string` | No | Filter response to return an asset created from this direct upload only |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_cursor` | `string \| null \| null` | No | If there are more pages of data, this field will contain a string that can be used with the `cursor` querystring parameter to fetch the next page of data. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  status?: string | null,
+  duration?: number | null,
+  max_stored_resolution?: string | null,
+  resolution_tier?: string | null,
+  max_resolution_tier?: string | null,
+  encoding_tier?: string | null,
+  video_quality?: string | null,
+  max_stored_frame_rate?: number | null,
+  aspect_ratio?: string | null,
+  playback_ids?: {
+    id?: string | null,
+    policy?: string | null,
+    drm_configuration_id?: string | null
+  }[] | null,
+  tracks?: {
+    id?: string | null,
+    type?: string | null,
+    duration?: number | null,
+    max_width?: number | null,
+    max_height?: number | null,
+    max_frame_rate?: number | null,
+    max_channels?: number | null,
+    text_type?: string | null,
+    text_source?: string | null,
+    language_code?: string | null,
+    name?: string | null,
+    closed_captions?: boolean | null,
+    passthrough?: string | null,
+    status?: string | null,
+    primary?: boolean | null,
+    auto_language_confidence?: number | null
+  }[] | null,
+  errors?: {
+    type?: string | null,
+    messages?: string[] | null
+  } | null,
+  upload_id?: string | null,
+  is_live?: boolean | null,
+  passthrough?: string | null,
+  live_stream_id?: string | null,
+  master?: {
+    status?: string | null,
+    url?: string | null
+  } | null,
+  master_access?: string | null,
+  mp4_support?: string | null,
+  source_asset_id?: string | null,
+  normalize_audio?: boolean | null,
+  static_renditions?: {
+    status?: string | null,
+    files?: {
+      name?: string | null,
+      ext?: string | null,
+      height?: number | null,
+      width?: number | null,
+      bitrate?: number | null,
+      filesize?: string | null,
+      type?: string | null,
+      status?: string | null,
+      resolution_tier?: string | null,
+      resolution?: string | null,
+      id?: string | null,
+      passthrough?: string | null
+    }[] | null
+  } | null,
+  recording_times?: {
+    started_at?: string | null,
+    duration?: number | null,
+    type?: string | null
+  }[] | null,
+  non_standard_input_reasons?: {
+    video_codec?: string | null,
+    audio_codec?: string | null,
+    video_gop_size?: string | null,
+    video_frame_rate?: string | null,
+    video_resolution?: string | null,
+    video_bitrate?: string | null,
+    pixel_aspect_ratio?: string | null,
+    video_edit_list?: string | null,
+    audio_edit_list?: string | null,
+    unexpected_media_file_parameters?: string | null,
+    unsupported_pixel_format?: string | null
+  } | null,
+  test?: boolean | null,
+  ingest_type?: string | null,
+  meta?: {
+    title?: string | null,
+    creator_id?: string | null,
+    external_id?: string | null
+  } | null,
+  progress?: {
+    state?: string | null,
+    progress?: number | null
+  } | null,
+  directives?: {
+    id?: string | null
+  }[] | null,
+  generate_shots?: boolean | null,
+  shots?: {
+    status?: string | null,
+    created_at?: string | null,
+    shots_manifest_url?: string | null,
+    errors?: {
+      type?: string | null,
+      messages?: string[] | null
+    } | null
+  } | null,
+  thumbnail_time?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShots
+
+`assets.listShots`
+
+Retrieves the shot manifest URL containing shot boundaries and shot preview image URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.assets.listShots({ ASSET_ID: 'asset_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The results of generating shots on the video |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  created_at?: string | null,
+  shots_manifest_url?: string | null,
+  errors?: {
+    type?: string | null,
+    messages?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`assets.update`
+
+Updates the details of an existing Asset with the provided Asset ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.mux.api.assets.update({ ASSET_ID: 'asset_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+| `passthrough` | `string` | No | You can set this field to anything you want. It will be included in the asset details and related webhooks. If you're looking for more structured metadata, such as `title` or `external_id` , you can use the `meta` object instead. **Max: 255 characters**. In order to clear this value, the field should be included with an empty string value. |
+| `meta` | `object` | No | Customer provided metadata about this asset. Note: This metadata may be publicly available via the video player. Do not include PII or sensitive information. |
+| `thumbnail_time` | `number` | No | The media time within the asset used when a thumbnail without an explicit time is requested. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  title?: string,
+  creator_id?: string,
+  external_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  status?: string | null,
+  duration?: number | null,
+  max_stored_resolution?: string | null,
+  resolution_tier?: string | null,
+  max_resolution_tier?: string | null,
+  encoding_tier?: string | null,
+  video_quality?: string | null,
+  max_stored_frame_rate?: number | null,
+  aspect_ratio?: string | null,
+  playback_ids?: {
+    id?: string | null,
+    policy?: string | null,
+    drm_configuration_id?: string | null
+  }[] | null,
+  tracks?: {
+    id?: string | null,
+    type?: string | null,
+    duration?: number | null,
+    max_width?: number | null,
+    max_height?: number | null,
+    max_frame_rate?: number | null,
+    max_channels?: number | null,
+    text_type?: string | null,
+    text_source?: string | null,
+    language_code?: string | null,
+    name?: string | null,
+    closed_captions?: boolean | null,
+    passthrough?: string | null,
+    status?: string | null,
+    primary?: boolean | null,
+    auto_language_confidence?: number | null
+  }[] | null,
+  errors?: {
+    type?: string | null,
+    messages?: string[] | null
+  } | null,
+  upload_id?: string | null,
+  is_live?: boolean | null,
+  passthrough?: string | null,
+  live_stream_id?: string | null,
+  master?: {
+    status?: string | null,
+    url?: string | null
+  } | null,
+  master_access?: string | null,
+  mp4_support?: string | null,
+  source_asset_id?: string | null,
+  normalize_audio?: boolean | null,
+  static_renditions?: {
+    status?: string | null,
+    files?: {
+      name?: string | null,
+      ext?: string | null,
+      height?: number | null,
+      width?: number | null,
+      bitrate?: number | null,
+      filesize?: string | null,
+      type?: string | null,
+      status?: string | null,
+      resolution_tier?: string | null,
+      resolution?: string | null,
+      id?: string | null,
+      passthrough?: string | null
+    }[] | null
+  } | null,
+  recording_times?: {
+    started_at?: string | null,
+    duration?: number | null,
+    type?: string | null
+  }[] | null,
+  non_standard_input_reasons?: {
+    video_codec?: string | null,
+    audio_codec?: string | null,
+    video_gop_size?: string | null,
+    video_frame_rate?: string | null,
+    video_resolution?: string | null,
+    video_bitrate?: string | null,
+    pixel_aspect_ratio?: string | null,
+    video_edit_list?: string | null,
+    audio_edit_list?: string | null,
+    unexpected_media_file_parameters?: string | null,
+    unsupported_pixel_format?: string | null
+  } | null,
+  test?: boolean | null,
+  ingest_type?: string | null,
+  meta?: {
+    title?: string | null,
+    creator_id?: string | null,
+    external_id?: string | null
+  } | null,
+  progress?: {
+    state?: string | null,
+    progress?: number | null
+  } | null,
+  directives?: {
+    id?: string | null
+  }[] | null,
+  generate_shots?: boolean | null,
+  shots?: {
+    status?: string | null,
+    created_at?: string | null,
+    shots_manifest_url?: string | null,
+    errors?: {
+      type?: string | null,
+      messages?: string[] | null
+    } | null
+  } | null,
+  thumbnail_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMasterAccess
+
+`assets.updateMasterAccess`
+
+Update master access.
+
+**Risk:** `write`
+
+```ts
+await corsair.mux.api.assets.updateMasterAccess({ ASSET_ID: 'asset_id', master_access: 'temporary' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+| `master_access` | `temporary \| none` | Yes | Add or remove access to the master version of the video. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  status?: string | null,
+  duration?: number | null,
+  max_stored_resolution?: string | null,
+  resolution_tier?: string | null,
+  max_resolution_tier?: string | null,
+  encoding_tier?: string | null,
+  video_quality?: string | null,
+  max_stored_frame_rate?: number | null,
+  aspect_ratio?: string | null,
+  playback_ids?: {
+    id?: string | null,
+    policy?: string | null,
+    drm_configuration_id?: string | null
+  }[] | null,
+  tracks?: {
+    id?: string | null,
+    type?: string | null,
+    duration?: number | null,
+    max_width?: number | null,
+    max_height?: number | null,
+    max_frame_rate?: number | null,
+    max_channels?: number | null,
+    text_type?: string | null,
+    text_source?: string | null,
+    language_code?: string | null,
+    name?: string | null,
+    closed_captions?: boolean | null,
+    passthrough?: string | null,
+    status?: string | null,
+    primary?: boolean | null,
+    auto_language_confidence?: number | null
+  }[] | null,
+  errors?: {
+    type?: string | null,
+    messages?: string[] | null
+  } | null,
+  upload_id?: string | null,
+  is_live?: boolean | null,
+  passthrough?: string | null,
+  live_stream_id?: string | null,
+  master?: {
+    status?: string | null,
+    url?: string | null
+  } | null,
+  master_access?: string | null,
+  mp4_support?: string | null,
+  source_asset_id?: string | null,
+  normalize_audio?: boolean | null,
+  static_renditions?: {
+    status?: string | null,
+    files?: {
+      name?: string | null,
+      ext?: string | null,
+      height?: number | null,
+      width?: number | null,
+      bitrate?: number | null,
+      filesize?: string | null,
+      type?: string | null,
+      status?: string | null,
+      resolution_tier?: string | null,
+      resolution?: string | null,
+      id?: string | null,
+      passthrough?: string | null
+    }[] | null
+  } | null,
+  recording_times?: {
+    started_at?: string | null,
+    duration?: number | null,
+    type?: string | null
+  }[] | null,
+  non_standard_input_reasons?: {
+    video_codec?: string | null,
+    audio_codec?: string | null,
+    video_gop_size?: string | null,
+    video_frame_rate?: string | null,
+    video_resolution?: string | null,
+    video_bitrate?: string | null,
+    pixel_aspect_ratio?: string | null,
+    video_edit_list?: string | null,
+    audio_edit_list?: string | null,
+    unexpected_media_file_parameters?: string | null,
+    unsupported_pixel_format?: string | null
+  } | null,
+  test?: boolean | null,
+  ingest_type?: string | null,
+  meta?: {
+    title?: string | null,
+    creator_id?: string | null,
+    external_id?: string | null
+  } | null,
+  progress?: {
+    state?: string | null,
+    progress?: number | null
+  } | null,
+  directives?: {
+    id?: string | null
+  }[] | null,
+  generate_shots?: boolean | null,
+  shots?: {
+    status?: string | null,
+    created_at?: string | null,
+    shots_manifest_url?: string | null,
+    errors?: {
+      type?: string | null,
+      messages?: string[] | null
+    } | null
+  } | null,
+  thumbnail_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTrack
+
+`assets.updateTrack`
+
+Update an asset track.
+
+**Risk:** `write`
+
+```ts
+await corsair.mux.api.assets.updateTrack({ ASSET_ID: 'asset_id', TRACK_ID: '1765e1ee-52cc-5613-a6ca-b261ea95e75c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ASSET_ID` | `string` | Yes | The asset ID. |
+| `TRACK_ID` | `string` | Yes | The ID of the track for an asset. |
+| `language_code` | `string` | No | The language code of this track. The value must be a valid BCP 47 specification compliant value. For example, en for English or en-US for the US version of English. |
+| `name` | `string` | No | The name of the track containing a human-readable description. This value must be unique within each group of `text` or `audio` track types. The HLS manifest will associate the `text` or `audio` track with this value. For example, set the value to "English" for subtitles text track with `language_code` as en-US. If this parameter is not included, Mux will auto-populate a value based on the `language_code` value. |
+| `closed_captions` | `boolean` | No | Indicates the track provides Subtitles for the Deaf or Hard-of-hearing (SDH). |
+| `passthrough` | `string` | No | Arbitrary user-supplied metadata set for the track either when creating the asset or track. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  max_width?: number | null,
+  max_height?: number | null,
+  max_frame_rate?: number | null,
+  max_channels?: number | null,
+  text_type?: string | null,
+  text_source?: string | null,
+  language_code?: string | null,
+  name?: string | null,
+  closed_captions?: boolean | null,
+  passthrough?: string | null,
+  status?: string | null,
+  primary?: boolean | null,
+  auto_language_confidence?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

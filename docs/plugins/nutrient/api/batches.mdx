@@ -1,0 +1,524 @@
+---
+title: "Nutrient API: Batches"
+sidebarTitle: "Batches"
+description: "Nutrient API reference for Batches: 5 `nutrient.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nutrient API reference](/plugins/nutrient/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`batches.cancel`
+
+Cancel a running batch. Documents that have not finished are canceled; documents that already finished keep their results. Canceling a batch that is already `canceled` answers `200` with the batch again, so retrying a cancel is safe. A batch that stopped with an `error` stays `error` and has its documents still running canceled. Only a `done` batch cannot be canceled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.batches.cancel({ batchId: 'batch_01J8Z3K7QF9YB0N2M5R6X4T8AB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string` | Yes | Public identifier of the batch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Public batch identifier. |
+| `status` | `string \| null` | No | Lifecycle status of a batch. - `running`: at least one document is still waiting or being processed. - `done`: every document finished. Individual documents can still have failed or been canceled; check `counts` and each document's `status`. - `error`: a document could not be charged (`error.code` `payment_required`). Queued documents are canceled; running documents still finish. - `canceled`: the batch was canceled before it finished. |
+| `operation` | `string \| null` | No | The operation every document in the batch runs. |
+| `processor` | `object \| null` | No | The processor the batch runs; `null` when the batch was submitted with inline settings. |
+| `error` | `object \| null` | No | Details when the batch itself failed; `null` otherwise. |
+| `createdAt` | `string \| null` | No | When the batch was submitted. |
+| `startedAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `finishedAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `counts` | `object \| null` | No | How many documents are in each state. |
+| `documents` | `object[] \| null` | No | One entry per submitted document, in the order they were sent. |
+
+<AccordionGroup>
+<Accordion title="processor full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  version?: number | null,
+  deleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  pending?: number | null,
+  running?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  canceled?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  runId?: string | null,
+  fileName?: string | null | null,
+  status?: string | null,
+  error?: {
+  } | null | null,
+  resultAvailable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`batches.get`
+
+Retrieve a batch with its counts and one entry per document. Poll this route after submitting until `status` is `done`, `error` or `canceled`, waiting at least two seconds between reads. Read each document's result from `GET /extraction/runs/{runId}`, using the document's `runId`. After `error`, check each document's `status`: some can still be `running`.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.batches.get({ batchId: 'batch_01J8Z3K7QF9YB0N2M5R6X4T8AB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string` | Yes | Public identifier of the batch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Public batch identifier. |
+| `status` | `string \| null` | No | Lifecycle status of a batch. - `running`: at least one document is still waiting or being processed. - `done`: every document finished. Individual documents can still have failed or been canceled; check `counts` and each document's `status`. - `error`: a document could not be charged (`error.code` `payment_required`). Queued documents are canceled; running documents still finish. - `canceled`: the batch was canceled before it finished. |
+| `operation` | `string \| null` | No | The operation every document in the batch runs. |
+| `processor` | `object \| null` | No | The processor the batch runs; `null` when the batch was submitted with inline settings. |
+| `error` | `object \| null` | No | Details when the batch itself failed; `null` otherwise. |
+| `createdAt` | `string \| null` | No | When the batch was submitted. |
+| `startedAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `finishedAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `counts` | `object \| null` | No | How many documents are in each state. |
+| `documents` | `object[] \| null` | No | One entry per submitted document, in the order they were sent. |
+
+<AccordionGroup>
+<Accordion title="processor full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  version?: number | null,
+  deleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  pending?: number | null,
+  running?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  canceled?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  runId?: string | null,
+  fileName?: string | null | null,
+  status?: string | null,
+  error?: {
+  } | null | null,
+  resultAvailable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batches.list`
+
+List your workspace's batches, newest first, including batches submitted from the Studio. When `pagination.next_cursor` is not `null`, pass it as `cursor` to read the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.batches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Maximum number of batches to return. Values above 100 are capped at 100. |
+| `cursor` | `string` | No | Opaque cursor from `pagination.next_cursor` of a previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Batches, newest first. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  operation?: string | null,
+  processor?: {
+    id?: string | null,
+    name?: string | null,
+    version?: number | null,
+    deleted?: boolean | null
+  } | null | null,
+  error?: {
+  } | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null,
+  counts?: {
+    total?: number | null,
+    pending?: number | null,
+    running?: number | null,
+    succeeded?: number | null,
+    failed?: number | null,
+    canceled?: number | null
+  } | null,
+  documents?: {
+    runId?: string | null,
+    fileName?: string | null | null,
+    status?: string | null,
+    error?: {
+    } | null | null,
+    resultAvailable?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`batches.query`
+
+Filter the documents of a finished Extract batch by their extracted values and add up the values of the documents that match. The query reads the results the batch stored: it runs no extraction and costs no credits. Query a batch once its `status` is `done`, `error` or `canceled`; while a document still runs, the answer is `409` (`batch_in_flight`).
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.batches.query({
+	batchId: 'batch_01J8Z3K7QF9YB0N2M5R6X4T8AB',
+	aggregates: [{ name: 'total', op: 'sum', path: '/total' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string` | Yes | Public identifier of the batch. |
+| `filters` | `object[]` | No | — |
+| `aggregates` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  path: string,
+  op: eq | neq | in | gt | gte | lt | lte | contains | isNull | isMissing,
+  value?: number | string | {
+    $decimal: string
+  } | boolean | (number | string | {
+    $decimal: string
+  } | boolean | null)[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="aggregates full type">
+
+```text
+{
+  name: string,
+  op: count | sum | avg | min | max,
+  path?: string,
+  currencyPath?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | Every run of the batch, or every distinct run in `runIds`. |
+| `eligibleCount` | `number \| null` | No | The runs whose stored results were read. |
+| `matchedCount` | `number \| null` | No | The runs that passed every filter. |
+| `omissions` | `object \| null` | No | How many runs of a batch could not be read, by reason. Zero for a `runIds` query. |
+| `revisionReceipt` | `string \| null` | No | A SHA-256 hash of the run and result revision pairs the query read. |
+| `fields` | `object[] \| null` | No | — |
+| `matches` | `object[] \| null` | No | — |
+| `aggregates` | `object \| null` | No | One entry per requested aggregate, keyed by its `name`. |
+
+<AccordionGroup>
+<Accordion title="omissions full type">
+
+```text
+{
+  failed?: number | null,
+  canceled?: number | null,
+  expired?: number | null,
+  deleted?: number | null,
+  storageDeleted?: number | null,
+  missingResult?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  path?: string | null,
+  types?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="matches full type">
+
+```text
+{
+  runId?: string | null,
+  fileName?: string | null | null,
+  revision?: string | null,
+  createdAt?: string | null | null,
+  data?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="aggregates full type">
+
+```text
+Record<string, {
+  op?: string | null,
+  path?: string | null,
+  value?: string | number | null | null,
+  valueCount?: number | null,
+  skippedCount?: number | null,
+  currency?: string | null,
+  exact?: {
+    sum?: string | null,
+    count?: number | null
+  } | null,
+  rounding?: {
+    scale?: number | null,
+    mode?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`batches.start`
+
+Process up to ten uploaded documents under one set of extraction settings. At the highest extract rate, the maximum is $0.024 per page across all ten documents, subject to the account’s per-file page limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.batches.start({
+	operation: 'parse',
+	'files[]': [{ base64: 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAwID4+CnN0cmVhbQoKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyMDIgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA1IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgoyNTEKJSVFT0YK', filename: 'sample.pdf', contentType: 'application/pdf' }],
+	instructions: { mode: 'text' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engineVersion` | `stable \| nightly` | No | Optional processing engine version override for this request. If omitted, the request uses `stable`. See the [Engine versioning](#description/engine-versioning) section for the list of supported versions. |
+| `idempotencyKey` | `string` | No | Deduplicates a retried batch submit. The key is scoped to your workspace, not to an operation, and is shared with batches created in the Studio. A retry with the same key and the same request (settings, files in the same order, engine version and processor reference) replays the original `202`, with `Idempotency-Replayed: true`, and starts nothing. The same key with a different request is `409`. The key names the request, not an attempt: a batch keeps its key for good, even once it is canceled, failed or finished, so a retry under the same key replays that batch. To submit the documents again, use a new key. 1 to 255 printable characters. |
+| `operation` | `parse \| extract \| split \| classify` | Yes | The operation every document in the batch runs. |
+| `instructions` | `object` | No | Optional. The settings every document runs with, as a JSON string; omitted, the operation's defaults apply. Either the inline settings the operation's `/async` route takes (for example `{"schema": {...}}` for `extract` or `{"labels": [...]}` for `classify`), or a reference to a stored processor: `{"processor": "proc_…", "version": 3}`. `version` is a positive integer or `"latest"` (the default). `storeRun: false` is rejected. Do not send `url` or `file` here; the documents go in `files[]`. |
+| `files[]` | `object[]` | Yes | The documents to process: repeat the `files[]` field once per document, one to ten in total. Indexed names such as `files[0]` are not accepted. Each document can be as large as a single run allows for your plan. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="files[] full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Public batch identifier. |
+| `status` | `string \| null` | No | Lifecycle status of a batch. - `running`: at least one document is still waiting or being processed. - `done`: every document finished. Individual documents can still have failed or been canceled; check `counts` and each document's `status`. - `error`: a document could not be charged (`error.code` `payment_required`). Queued documents are canceled; running documents still finish. - `canceled`: the batch was canceled before it finished. |
+| `operation` | `string \| null` | No | The operation every document in the batch runs. |
+| `processor` | `object \| null` | No | The processor the batch runs; `null` when the batch was submitted with inline settings. |
+| `error` | `object \| null` | No | Details when the batch itself failed; `null` otherwise. |
+| `createdAt` | `string \| null` | No | When the batch was submitted. |
+| `startedAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `finishedAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `counts` | `object \| null` | No | How many documents are in each state. |
+| `documents` | `object[] \| null` | No | One entry per submitted document, in the order they were sent. |
+
+<AccordionGroup>
+<Accordion title="processor full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  version?: number | null,
+  deleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  pending?: number | null,
+  running?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  canceled?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  runId?: string | null,
+  fileName?: string | null | null,
+  status?: string | null,
+  error?: {
+  } | null | null,
+  resultAvailable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

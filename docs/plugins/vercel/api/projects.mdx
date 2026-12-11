@@ -1,0 +1,586 @@
+---
+title: "Vercel API: Projects"
+sidebarTitle: "Projects"
+description: "Vercel API reference for Projects: 10 `vercel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vercel API reference](/plugins/vercel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createProject
+
+`projects.createProject`
+
+Create a project, optionally connected to a Git repo and with initial environment variables.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.projects.createProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `name` | `string` | Yes | Project name. |
+| `framework` | `string \| null` | No | Framework preset slug, e.g. nextjs, vite, astro. null for none. |
+| `buildCommand` | `string \| null` | No | — |
+| `devCommand` | `string \| null` | No | — |
+| `installCommand` | `string \| null` | No | — |
+| `outputDirectory` | `string \| null` | No | — |
+| `rootDirectory` | `string \| null` | No | — |
+| `commandForIgnoringBuildStep` | `string \| null` | No | — |
+| `publicSource` | `boolean \| null` | No | — |
+| `serverlessFunctionRegion` | `string \| null` | No | — |
+| `previewDeploymentsDisabled` | `boolean \| null` | No | — |
+| `skipGitConnectDuringLink` | `boolean` | No | — |
+| `gitRepository` | `object` | No | Git repository to connect. |
+| `environmentVariables` | `object[]` | No | Environment variables to create with the project. |
+
+<AccordionGroup>
+<Accordion title="gitRepository full type">
+
+```text
+{
+  type: github | gitlab | bitbucket,
+  repo: string
+}
+```
+</Accordion>
+
+<Accordion title="environmentVariables full type">
+
+```text
+{
+  key: string,
+  value: string,
+  target: production | preview | development | (production | preview | development)[],
+  type?: system | secret | encrypted | plain | sensitive,
+  gitBranch?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `accountId` | `string \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `nodeVersion` | `string \| null` | No | — |
+| `buildCommand` | `string \| null` | No | — |
+| `devCommand` | `string \| null` | No | — |
+| `installCommand` | `string \| null` | No | — |
+| `outputDirectory` | `string \| null` | No | — |
+| `rootDirectory` | `string \| null` | No | — |
+| `live` | `boolean \| null` | No | — |
+| `link` | `Record<string, any> \| null` | No | — |
+| `latestDeployments` | `any[] \| null` | No | — |
+| `targets` | `Record<string, any> \| null` | No | — |
+| `alias` | `any[] \| null` | No | — |
+| `lastAliasRequest` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lastAliasRequest full type">
+
+```text
+{
+  type?: string | null,
+  jobStatus?: string | null,
+  toDeploymentId?: string | null,
+  fromDeploymentId?: string | null,
+  requestedAt?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteProject
+
+`projects.deleteProject`
+
+Delete a project with all its deployments, domains and environment variables. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vercel.api.projects.deleteProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `idOrName` | `string` | Yes | — |
+
+
+
+---
+
+## getProject
+
+`projects.getProject`
+
+Get a project by id or name, with its settings and latest deployments.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.projects.getProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `rollbackInfo` | `boolean` | No | true: include lastAliasRequest, the status of the last promote or rollback (jobStatus pending, in-progress, succeeded, failed). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `accountId` | `string \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `nodeVersion` | `string \| null` | No | — |
+| `buildCommand` | `string \| null` | No | — |
+| `devCommand` | `string \| null` | No | — |
+| `installCommand` | `string \| null` | No | — |
+| `outputDirectory` | `string \| null` | No | — |
+| `rootDirectory` | `string \| null` | No | — |
+| `live` | `boolean \| null` | No | — |
+| `link` | `Record<string, any> \| null` | No | — |
+| `latestDeployments` | `any[] \| null` | No | — |
+| `targets` | `Record<string, any> \| null` | No | — |
+| `alias` | `any[] \| null` | No | — |
+| `lastAliasRequest` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lastAliasRequest full type">
+
+```text
+{
+  type?: string | null,
+  jobStatus?: string | null,
+  toDeploymentId?: string | null,
+  fromDeploymentId?: string | null,
+  requestedAt?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjectMembers
+
+`projects.getProjectMembers`
+
+List the members of a project and their project roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.projects.getProjectMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `since` | `number` | No | Only results created after this timestamp (ms). |
+| `until` | `number` | No | Only results created before this timestamp (ms). Pass the previous page’s pagination.next to get the next page. |
+| `search` | `string` | No | Search members by name, username or email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[]` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  uid: string,
+  username?: string | null,
+  email?: string | null,
+  name?: string | null,
+  avatar?: string | null,
+  role?: string | null,
+  computedProjectRole?: string | null,
+  teamRole?: string | null,
+  createdAt?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number,
+  next?: number | null,
+  prev?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjects
+
+`projects.getProjects`
+
+List projects in the team, newest first, with optional search and repo filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.projects.getProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `since` | `number` | No | Only results created after this timestamp (ms). |
+| `until` | `number` | No | Only results created before this timestamp (ms). Pass the previous page’s pagination.next to get the next page. |
+| `from` | `string` | No | Continuation token or timestamp: projects updated after it. |
+| `search` | `string` | No | Search projects by name. |
+| `repo` | `string` | No | Filter by connected Git repo. |
+| `repoId` | `string` | No | — |
+| `repoUrl` | `string` | No | — |
+| `excludeRepos` | `string` | No | Comma-separated repos to leave out. |
+| `edgeConfigId` | `string` | No | Only projects connected to this Edge Config. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id: string,
+  name: string,
+  accountId?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  framework?: string | null,
+  nodeVersion?: string | null,
+  buildCommand?: string | null,
+  devCommand?: string | null,
+  installCommand?: string | null,
+  outputDirectory?: string | null,
+  rootDirectory?: string | null,
+  live?: boolean | null,
+  link?: Record<string, any> | null,
+  latestDeployments?: any[] | null,
+  targets?: Record<string, any> | null,
+  alias?: any[] | null,
+  lastAliasRequest?: {
+    type?: string | null,
+    jobStatus?: string | null,
+    toDeploymentId?: string | null,
+    fromDeploymentId?: string | null,
+    requestedAt?: number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number,
+  next?: number | null,
+  prev?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseProject
+
+`projects.pauseProject`
+
+Pause a project: its production deployment stops serving until unpaused.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.projects.pauseProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `projectId` | `string` | Yes | Project id (prj_…) or name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `paused` | `boolean` | Yes | — |
+
+
+
+---
+
+## promoteDeployment
+
+`projects.promoteDeployment`
+
+Make an existing production build (an earlier or staged production deployment) the live production deployment, without rebuilding. Vercel refuses preview deployments (422); redeploy those with target production instead. Runs in the background: getProject with rollbackInfo shows its jobStatus.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.projects.promoteDeployment({ projectId: 'prj_abc123', deploymentId: 'dpl_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `projectId` | `string` | Yes | Project id (prj_…) or name. |
+| `deploymentId` | `string` | Yes | Deployment to promote to production (no rebuild). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `deploymentId` | `string` | Yes | — |
+| `requested` | `boolean` | Yes | — |
+
+
+
+---
+
+## rollbackDeployment
+
+`projects.rollbackDeployment`
+
+Roll production back to an earlier deployment (Instant Rollback).
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.projects.rollbackDeployment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `projectId` | `string` | Yes | Project id (prj_…) or name. |
+| `deploymentId` | `string` | Yes | Earlier deployment to roll back to. |
+| `description` | `string` | No | Reason for the rollback. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `deploymentId` | `string` | Yes | — |
+| `requested` | `boolean` | Yes | — |
+
+
+
+---
+
+## unpauseProject
+
+`projects.unpauseProject`
+
+Unpause a paused project so production serves again.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.projects.unpauseProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `projectId` | `string` | Yes | Project id (prj_…) or name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `paused` | `boolean` | Yes | — |
+
+
+
+---
+
+## updateProject
+
+`projects.updateProject`
+
+Update project settings: name, framework, build/dev/install commands, Node version, protection.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.projects.updateProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `name` | `string` | No | — |
+| `framework` | `string \| null` | No | Framework preset slug, e.g. nextjs, vite, astro. null for none. |
+| `buildCommand` | `string \| null` | No | — |
+| `devCommand` | `string \| null` | No | — |
+| `installCommand` | `string \| null` | No | — |
+| `outputDirectory` | `string \| null` | No | — |
+| `rootDirectory` | `string \| null` | No | — |
+| `commandForIgnoringBuildStep` | `string \| null` | No | — |
+| `publicSource` | `boolean \| null` | No | — |
+| `serverlessFunctionRegion` | `string \| null` | No | — |
+| `previewDeploymentsDisabled` | `boolean \| null` | No | — |
+| `skipGitConnectDuringLink` | `boolean` | No | — |
+| `nodeVersion` | `26.x \| 24.x \| 22.x \| 20.x \| 18.x` | No | Node.js version for builds and functions. |
+| `autoExposeSystemEnvs` | `boolean` | No | — |
+| `autoAssignCustomDomains` | `boolean` | No | — |
+| `gitForkProtection` | `boolean` | No | — |
+| `directoryListing` | `boolean` | No | — |
+| `sourceFilesOutsideRootDirectory` | `boolean` | No | — |
+| `enableAffectedProjectsDeployments` | `boolean` | No | — |
+| `ssoProtection` | `object \| null` | No | Vercel Authentication. null turns it off. |
+
+<AccordionGroup>
+<Accordion title="ssoProtection full type">
+
+```text
+{
+  deploymentType: all | preview | prod_deployment_urls_and_all_previews | all_except_custom_domains
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `accountId` | `string \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `nodeVersion` | `string \| null` | No | — |
+| `buildCommand` | `string \| null` | No | — |
+| `devCommand` | `string \| null` | No | — |
+| `installCommand` | `string \| null` | No | — |
+| `outputDirectory` | `string \| null` | No | — |
+| `rootDirectory` | `string \| null` | No | — |
+| `live` | `boolean \| null` | No | — |
+| `link` | `Record<string, any> \| null` | No | — |
+| `latestDeployments` | `any[] \| null` | No | — |
+| `targets` | `Record<string, any> \| null` | No | — |
+| `alias` | `any[] \| null` | No | — |
+| `lastAliasRequest` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lastAliasRequest full type">
+
+```text
+{
+  type?: string | null,
+  jobStatus?: string | null,
+  toDeploymentId?: string | null,
+  fromDeploymentId?: string | null,
+  requestedAt?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

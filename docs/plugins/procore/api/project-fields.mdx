@@ -1,0 +1,86 @@
+---
+title: "Procore API: Project Fields"
+sidebarTitle: "Project Fields"
+description: "Procore API reference for Project Fields: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`projectFields.list`
+
+List Project Fields. Returns the Fields for a Project. When multiple naming standards are enabled, each field also carries routing_field_eligible and, when ineligible, routing_field_ineligible_reason. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectFields.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Company ID |
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `locale` | `de-DE \| en-AE \| en-AU \| en-CA \| en-GB \| en-SG \| en \| es-ES \| es \| fr-CA \| fr-FR \| is-IS \| ja-JP \| pl-PL \| pseudo \| pt-BR \| th-TH \| zh-SG \| zh-TW \| nb-NO \| pt-PT \| it-IT` | No | Language for the response to be translated into |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. Object with whitelisted Field ids as keys and their corresponding MetadataValue id, MetadataValue ids array, or primitive string value as values. Valid filterable fields are: active, can_affect_permissions |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  active?: string | string[],
+  can_affect_permissions?: string | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    name?: string | null,
+    label?: string | number | null,
+    description?: string | number | null,
+    position?: string | number | null,
+    active?: boolean | null,
+    visible?: boolean | null,
+    readonly?: boolean | null,
+    can_affect_permissions?: boolean | null,
+    type?: string | null,
+    variant?: string | null,
+    custom_field_definition_id?: string | number | null,
+    routing_field_eligible?: boolean | null,
+    routing_field_ineligible_reason?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

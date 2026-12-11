@@ -1,0 +1,499 @@
+---
+title: "Notion API: File Uploads"
+sidebarTitle: "File Uploads"
+description: "Notion API reference for File Uploads: 5 `notion.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Notion API reference](/plugins/notion/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`fileUploads.complete`
+
+Finish a multi_part file upload after every part was sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.fileUploads.complete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_upload_id` | `string` | Yes | Identifier for a Notion file upload object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `file_upload \| null` | No | Always `file_upload` |
+| `id` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `last_edited_time` | `string \| null` | No | — |
+| `in_trash` | `boolean \| null` | No | — |
+| `expiry_time` | `string \| null \| null` | No | — |
+| `status` | `pending \| uploaded \| expired \| failed \| string \| null` | No | One of: `pending`, `uploaded`, `expired`, `failed` |
+| `filename` | `string \| null \| null` | No | — |
+| `content_type` | `string \| null \| null` | No | — |
+| `content_length` | `number \| null \| null` | No | — |
+| `upload_url` | `string \| null` | No | — |
+| `complete_url` | `string \| null` | No | — |
+| `file_import_result` | `object \| null` | No | — |
+| `number_of_parts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  type?: person | bot | agent | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="file_import_result full type">
+
+```text
+{
+  imported_time?: string | null
+}& (
+  {
+    type?: success | null,
+    success?: {
+    } | null
+  } | {
+    type?: error | null,
+    error?: {
+      type?: validation_error | internal_system_error | download_error | upload_error | string | null,
+      code?: string | null,
+      message?: string | null,
+      parameter?: string | null | null,
+      status_code?: number | null | null
+    } | null
+  }
+) | null
+```
+</Accordion>
+
+<Accordion title="number_of_parts full type">
+
+```text
+{
+  total?: number | null,
+  sent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`fileUploads.create`
+
+Start a file upload: single_part (up to 20 MB, then fileUploads.send), multi_part (fileUploads.send per part, then fileUploads.complete) or external_url (Notion fetches the file). Attach the returned id as a file_upload in blocks, pages or comments within an hour.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.fileUploads.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `single_part \| multi_part \| external_url` | No | How the file is sent. Defaults to single_part. Use multi_part for files larger than 20 MiB or external_url for a temporary public HTTPS URL. |
+| `filename` | `string` | No | The filename. Required for multi_part and external_url uploads. Include an extension or provide content_type so one can be inferred. |
+| `content_type` | `string` | No | The MIME type. It must match the uploaded file and any filename extension. |
+| `number_of_parts` | `number` | No | The number of parts in a multi_part upload. Required only for multi_part uploads. This must match the number of uploaded parts and the final part_number sent. |
+| `external_url` | `string` | No | A public HTTPS URL to import. Required only for external_url uploads. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `file_upload \| null` | No | Always `file_upload` |
+| `id` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `last_edited_time` | `string \| null` | No | — |
+| `in_trash` | `boolean \| null` | No | — |
+| `expiry_time` | `string \| null \| null` | No | — |
+| `status` | `pending \| uploaded \| expired \| failed \| string \| null` | No | One of: `pending`, `uploaded`, `expired`, `failed` |
+| `filename` | `string \| null \| null` | No | — |
+| `content_type` | `string \| null \| null` | No | — |
+| `content_length` | `number \| null \| null` | No | — |
+| `upload_url` | `string \| null` | No | — |
+| `complete_url` | `string \| null` | No | — |
+| `file_import_result` | `object \| null` | No | — |
+| `number_of_parts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  type?: person | bot | agent | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="file_import_result full type">
+
+```text
+{
+  imported_time?: string | null
+}& (
+  {
+    type?: success | null,
+    success?: {
+    } | null
+  } | {
+    type?: error | null,
+    error?: {
+      type?: validation_error | internal_system_error | download_error | upload_error | string | null,
+      code?: string | null,
+      message?: string | null,
+      parameter?: string | null | null,
+      status_code?: number | null | null
+    } | null
+  }
+) | null
+```
+</Accordion>
+
+<Accordion title="number_of_parts full type">
+
+```text
+{
+  total?: number | null,
+  sent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`fileUploads.get`
+
+One file upload and its status.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.fileUploads.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_upload_id` | `string` | Yes | Identifier for a Notion file upload object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `file_upload \| null` | No | Always `file_upload` |
+| `id` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `last_edited_time` | `string \| null` | No | — |
+| `in_trash` | `boolean \| null` | No | — |
+| `expiry_time` | `string \| null \| null` | No | — |
+| `status` | `pending \| uploaded \| expired \| failed \| string \| null` | No | One of: `pending`, `uploaded`, `expired`, `failed` |
+| `filename` | `string \| null \| null` | No | — |
+| `content_type` | `string \| null \| null` | No | — |
+| `content_length` | `number \| null \| null` | No | — |
+| `upload_url` | `string \| null` | No | — |
+| `complete_url` | `string \| null` | No | — |
+| `file_import_result` | `object \| null` | No | — |
+| `number_of_parts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  type?: person | bot | agent | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="file_import_result full type">
+
+```text
+{
+  imported_time?: string | null
+}& (
+  {
+    type?: success | null,
+    success?: {
+    } | null
+  } | {
+    type?: error | null,
+    error?: {
+      type?: validation_error | internal_system_error | download_error | upload_error | string | null,
+      code?: string | null,
+      message?: string | null,
+      parameter?: string | null | null,
+      status_code?: number | null | null
+    } | null
+  }
+) | null
+```
+</Accordion>
+
+<Accordion title="number_of_parts full type">
+
+```text
+{
+  total?: number | null,
+  sent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fileUploads.list`
+
+File uploads made by this connection, newest first. status filters pending, uploaded, expired or failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.fileUploads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `pending \| uploaded \| expired \| failed` | No | If supplied, the endpoint will return file uploads with the specified status. |
+| `start_cursor` | `string` | No | If supplied, this endpoint will return a page of results starting after the cursor provided. If not supplied, this endpoint will return the first page of results. |
+| `page_size` | `number` | No | The number of items from the full list desired in the response. Maximum: 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list \| null` | No | Always `list` |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `type` | `file_upload \| null` | No | Always `file_upload` |
+| `file_upload` | `object \| null` | No | — |
+| `request_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    object?: file_upload | null,
+    id?: string | null,
+    created_time?: string | null,
+    created_by?: {
+      id?: string | null,
+      type?: person | bot | agent | string | null
+    } | null,
+    last_edited_time?: string | null,
+    in_trash?: boolean | null,
+    expiry_time?: string | null | null,
+    status?: pending | uploaded | expired | failed | string | null,
+    filename?: string | null | null,
+    content_type?: string | null | null,
+    content_length?: number | null | null,
+    upload_url?: string | null,
+    complete_url?: string | null,
+    file_import_result?: {
+      imported_time?: string | null
+    }& (
+      {
+        type?: success | null,
+        success?: {
+        } | null
+      } | {
+        type?: error | null,
+        error?: {
+          type?: validation_error | internal_system_error | download_error | upload_error | string | null,
+          code?: string | null,
+          message?: string | null,
+          parameter?: string | null | null,
+          status_code?: number | null | null
+        } | null
+      }
+    ) | null,
+    number_of_parts?: {
+      total?: number | null,
+      sent?: number | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="file_upload full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="request_status full type">
+
+```text
+{
+  type?: complete | incomplete | string | null,
+  incomplete_reason?: query_result_limit_reached | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`fileUploads.send`
+
+Send the file bytes (multipart) for a file upload. For multi_part uploads, send each part with part_number 1..n.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.fileUploads.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_upload_id` | `string` | Yes | Identifier for a Notion file upload object. |
+| `file` | `string \| object \| custom` | Yes | The raw binary file contents to upload. The file: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;. Its content type must match the file upload's. |
+| `part_number` | `number \| string` | No | For a multi_part upload, which part this is (1 to 1,000). |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `file_upload \| null` | No | Always `file_upload` |
+| `id` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `last_edited_time` | `string \| null` | No | — |
+| `in_trash` | `boolean \| null` | No | — |
+| `expiry_time` | `string \| null \| null` | No | — |
+| `status` | `pending \| uploaded \| expired \| failed \| string \| null` | No | One of: `pending`, `uploaded`, `expired`, `failed` |
+| `filename` | `string \| null \| null` | No | — |
+| `content_type` | `string \| null \| null` | No | — |
+| `content_length` | `number \| null \| null` | No | — |
+| `upload_url` | `string \| null` | No | — |
+| `complete_url` | `string \| null` | No | — |
+| `file_import_result` | `object \| null` | No | — |
+| `number_of_parts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  type?: person | bot | agent | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="file_import_result full type">
+
+```text
+{
+  imported_time?: string | null
+}& (
+  {
+    type?: success | null,
+    success?: {
+    } | null
+  } | {
+    type?: error | null,
+    error?: {
+      type?: validation_error | internal_system_error | download_error | upload_error | string | null,
+      code?: string | null,
+      message?: string | null,
+      parameter?: string | null | null,
+      status_code?: number | null | null
+    } | null
+  }
+) | null
+```
+</Accordion>
+
+<Accordion title="number_of_parts full type">
+
+```text
+{
+  total?: number | null,
+  sent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

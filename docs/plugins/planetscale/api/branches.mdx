@@ -1,0 +1,1421 @@
+---
+title: "PlanetScale API: Branches"
+sidebarTitle: "Branches"
+description: "PlanetScale API reference for Branches: 13 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`branches.create`
+
+Create a branch (POST /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.branches.create({ organization: 'myorg', database: 'bookstore', name: 'feature-invoices' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `name` | `string` | Yes | The name of the branch to create |
+| `deletion_protected` | `boolean` | No | Whether deletion protection is enabled for the branch |
+| `parent_branch` | `string` | No | The name of the parent branch. Defaults to the database's default branch if not provided. |
+| `backup_id` | `string` | No | If provided, restores the backup's schema and data to the new branch. Must have `restore_production_branch_backup(s)` or `restore_backup(s)` access to do this. |
+| `region` | `string` | No | The region to create the branch in. If not provided, the branch will be created in the default region for its database. |
+| `restore_point` | `string` | No | Restore from a point-in-time recovery timestamp (e.g. 2023-01-01T00:00:00Z). Available only for PostgreSQL databases. |
+| `replicas` | `number` | No | For PostgreSQL branch creation, backup restores, and point-in-time recovery, the number of additional replicas from 0 to 8, subject to the target cluster size. 0 creates a single-node branch. If omitted, the default for the target cluster size is used. |
+| `seed_data` | `last_successful_backup` | No | If provided, restores the last successful backup's schema and data to the new branch. Must have `restore_production_branch_backup(s)` or `restore_backup(s)` access to do this, in addition to Data Branching™ being enabled for the branch. |
+| `cluster_size` | `string` | No | The database cluster size. Required if a backup_id is provided (unless keyspace_cluster_sizes covers every keyspace), optional otherwise. Options: PS_10, PS_20, PS_40, ..., PS_2800 |
+| `keyspace_cluster_sizes` | `string[]` | No | For MySQL backup restores, per-keyspace cluster sizes. Each entry is &#123; "keyspace_name": "main", "cluster_size": "PS_40" &#125;. When provided, each restored keyspace must have a size here or via cluster_size. |
+| `configuration_profile_sizes` | `string[]` | No | For Neki backup restores, per-configuration-profile cluster size and replica count. Each entry is &#123; "name": "default", "cluster_size": "PS_40", "replicas": 2 &#125;. Omitted profiles inherit the source size and replica count. |
+| `router_sizes` | `string[]` | No | For Neki backup restores, per-router size and replica count. Each entry is &#123; "name": "default", "router_size": "NKR_20", "replicas_per_cell": 1 &#125;. Omitted routers inherit the source size and replica count. |
+| `storage` | `object` | No | — |
+| `major_version` | `string` | No | For PostgreSQL and Neki databases, the PostgreSQL major version to use for the branch. Defaults to the major version of the parent branch if it exists or the database's default branch major version. Ignored for branches restored from backups. |
+| `create_database_if_missing` | `boolean` | No | Create a new database for the branch if the database does not exist. Defaults to false. |
+| `kind` | `mysql \| postgresql \| neki` | No | The kind of branch to create. Required when create_database_if_missing is set. |
+| `encryption_key_id` | `string` | No | Beta: for PostgreSQL databases on AWS, the ARN of a multi-region KMS key in the AWS account the database runs in. Used when create_database_if_missing creates the database; for an existing database, it must match the database's key. |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  minimum_storage_bytes?: number,
+  maximum_storage_bytes?: number,
+  storage_iops?: number,
+  storage_throughput_mibs?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the branch |
+| `name` | `string \| null` | No | The name of the branch |
+| `created_at` | `string \| null` | No | When the branch was created |
+| `updated_at` | `string \| null` | No | When the branch was last updated |
+| `deleted_at` | `string \| null \| null` | No | When the branch was deleted |
+| `restore_checklist_completed_at` | `string \| null \| null` | No | When a user last marked a backup restore checklist as completed |
+| `schema_last_updated_at` | `string \| null \| null` | No | When the schema for the branch was last updated |
+| `kind` | `string \| null` | No | The kind of branch |
+| `mysql_address` | `string \| null \| null` | No | The MySQL address for the branch |
+| `mysql_edge_address` | `string \| null \| null` | No | The address of the MySQL provider for the branch |
+| `state` | `string \| null` | No | The current state of the branch |
+| `direct_vtgate` | `boolean \| null \| null` | No | True if the branch allows passwords to connect directly to a vtgate, bypassing load balancers |
+| `vtgate_size` | `string \| null \| null` | No | The size of the vtgate cluster for the branch |
+| `vtgate_name` | `string \| null \| null` | No | The public SKU representing the VTGate size |
+| `vtgate_count` | `number \| null \| null` | No | The number of vtgate instances in the branch |
+| `vtgate_autoscaling` | `boolean \| null \| null` | No | Whether VTGate autoscaling is enabled |
+| `vtgate_max_count` | `number \| null \| null` | No | The maximum number of VTGate instances when autoscaling is enabled |
+| `vtgate_target_cpu_utilization` | `number \| null \| null` | No | The target CPU utilization for VTGate autoscaling |
+| `cluster_name` | `string \| null` | No | The SKU representing the branch's cluster size |
+| `cluster_iops` | `number \| null \| null` | No | IOPS for the cluster |
+| `ready` | `boolean \| null` | No | Whether or not the branch is ready to serve queries |
+| `schema_ready` | `boolean \| null \| null` | No | Whether or not the schema is ready for queries |
+| `metal` | `boolean \| null` | No | Whether or not this is a metal database |
+| `production` | `boolean \| null` | No | Whether or not the branch is a production branch |
+| `safe_migrations` | `boolean \| null` | No | Whether or not the branch has safe migrations enabled |
+| `deletion_protected` | `boolean \| null` | No | Whether deletion protection is enabled for the branch |
+| `sharded` | `boolean \| null` | No | Whether or not the branch is sharded |
+| `shard_count` | `number \| null \| null` | No | The number of shards in the branch |
+| `keyspace_count` | `number \| null` | No | The number of keyspaces in the branch |
+| `stale_schema` | `boolean \| null` | No | Whether or not the branch has a stale schema |
+| `actor` | `object \| null` | No | — |
+| `restored_from_branch` | `object \| null` | No | — |
+| `private_edge_connectivity` | `boolean \| null` | No | True if private connections are enabled |
+| `has_replicas` | `boolean \| null` | No | True if the branch has replica servers |
+| `has_read_only_replicas` | `boolean \| null` | No | True if the branch has servers dedicated to read traffic |
+| `html_url` | `string \| null` | No | Planetscale app URL for the branch |
+| `url` | `string \| null` | No | Planetscale API URL for the branch |
+| `region` | `object \| null` | No | — |
+| `parent_branch` | `string \| null \| null` | No | The name of the parent branch from which the branch was created |
+| `encryption_key_id` | `string \| null \| null` | No | Beta: for PostgreSQL branches, the ARN of the multi-region KMS key that encrypts the database's backups and EBS volumes (on Metal, backups only) |
+| `vtgate_options` | `object \| null` | No | VTGate configuration options |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="restored_from_branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vtgate_options full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`branches.delete`
+
+Delete a branch (DELETE /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planetscale.api.branches.delete({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+| `delete_descendants` | `boolean` | No | If true, recursively delete all descendant branches along with this branch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## demoteBranch
+
+`branches.demoteBranch`
+
+Demote a branch (POST /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;/demote).
+
+**Risk:** `write`
+
+```ts
+await corsair.planetscale.api.branches.demoteBranch({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+| `cluster_size` | `string` | No | Postgres cluster size to apply when demoting. PS-DEV is allowed. Changing the size requires write_database. |
+| `replicas` | `number` | No | Postgres replica count, not including the primary. 0 is a single node. 2 to 8 is high availability. Changing the replica count requires write_database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the branch |
+| `name` | `string \| null` | No | The name of the branch |
+| `created_at` | `string \| null` | No | When the branch was created |
+| `updated_at` | `string \| null` | No | When the branch was last updated |
+| `deleted_at` | `string \| null \| null` | No | When the branch was deleted |
+| `restore_checklist_completed_at` | `string \| null \| null` | No | When a user last marked a backup restore checklist as completed |
+| `schema_last_updated_at` | `string \| null \| null` | No | When the schema for the branch was last updated |
+| `kind` | `string \| null` | No | The kind of branch |
+| `mysql_address` | `string \| null \| null` | No | The MySQL address for the branch |
+| `mysql_edge_address` | `string \| null \| null` | No | The address of the MySQL provider for the branch |
+| `state` | `string \| null` | No | The current state of the branch |
+| `direct_vtgate` | `boolean \| null \| null` | No | True if the branch allows passwords to connect directly to a vtgate, bypassing load balancers |
+| `vtgate_size` | `string \| null \| null` | No | The size of the vtgate cluster for the branch |
+| `vtgate_name` | `string \| null \| null` | No | The public SKU representing the VTGate size |
+| `vtgate_count` | `number \| null \| null` | No | The number of vtgate instances in the branch |
+| `vtgate_autoscaling` | `boolean \| null \| null` | No | Whether VTGate autoscaling is enabled |
+| `vtgate_max_count` | `number \| null \| null` | No | The maximum number of VTGate instances when autoscaling is enabled |
+| `vtgate_target_cpu_utilization` | `number \| null \| null` | No | The target CPU utilization for VTGate autoscaling |
+| `cluster_name` | `string \| null` | No | The SKU representing the branch's cluster size |
+| `cluster_iops` | `number \| null \| null` | No | IOPS for the cluster |
+| `ready` | `boolean \| null` | No | Whether or not the branch is ready to serve queries |
+| `schema_ready` | `boolean \| null \| null` | No | Whether or not the schema is ready for queries |
+| `metal` | `boolean \| null` | No | Whether or not this is a metal database |
+| `production` | `boolean \| null` | No | Whether or not the branch is a production branch |
+| `safe_migrations` | `boolean \| null` | No | Whether or not the branch has safe migrations enabled |
+| `deletion_protected` | `boolean \| null` | No | Whether deletion protection is enabled for the branch |
+| `sharded` | `boolean \| null` | No | Whether or not the branch is sharded |
+| `shard_count` | `number \| null \| null` | No | The number of shards in the branch |
+| `keyspace_count` | `number \| null` | No | The number of keyspaces in the branch |
+| `stale_schema` | `boolean \| null` | No | Whether or not the branch has a stale schema |
+| `actor` | `object \| null` | No | — |
+| `restored_from_branch` | `object \| null` | No | — |
+| `private_edge_connectivity` | `boolean \| null` | No | True if private connections are enabled |
+| `has_replicas` | `boolean \| null` | No | True if the branch has replica servers |
+| `has_read_only_replicas` | `boolean \| null` | No | True if the branch has servers dedicated to read traffic |
+| `html_url` | `string \| null` | No | Planetscale app URL for the branch |
+| `url` | `string \| null` | No | Planetscale API URL for the branch |
+| `region` | `object \| null` | No | — |
+| `parent_branch` | `string \| null \| null` | No | The name of the parent branch from which the branch was created |
+| `encryption_key_id` | `string \| null \| null` | No | Beta: for PostgreSQL branches, the ARN of the multi-region KMS key that encrypts the database's backups and EBS volumes (on Metal, backups only) |
+| `vtgate_options` | `object \| null` | No | VTGate configuration options |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="restored_from_branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vtgate_options full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disableSafeMigrations
+
+`branches.disableSafeMigrations`
+
+Disable safe migrations for a branch.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planetscale.api.branches.disableSafeMigrations({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the branch |
+| `name` | `string \| null` | No | The name of the branch |
+| `created_at` | `string \| null` | No | When the branch was created |
+| `updated_at` | `string \| null` | No | When the branch was last updated |
+| `deleted_at` | `string \| null \| null` | No | When the branch was deleted |
+| `restore_checklist_completed_at` | `string \| null \| null` | No | When a user last marked a backup restore checklist as completed |
+| `schema_last_updated_at` | `string \| null \| null` | No | When the schema for the branch was last updated |
+| `kind` | `string \| null` | No | The kind of branch |
+| `mysql_address` | `string \| null \| null` | No | The MySQL address for the branch |
+| `mysql_edge_address` | `string \| null \| null` | No | The address of the MySQL provider for the branch |
+| `state` | `string \| null` | No | The current state of the branch |
+| `direct_vtgate` | `boolean \| null \| null` | No | True if the branch allows passwords to connect directly to a vtgate, bypassing load balancers |
+| `vtgate_size` | `string \| null \| null` | No | The size of the vtgate cluster for the branch |
+| `vtgate_name` | `string \| null \| null` | No | The public SKU representing the VTGate size |
+| `vtgate_count` | `number \| null \| null` | No | The number of vtgate instances in the branch |
+| `vtgate_autoscaling` | `boolean \| null \| null` | No | Whether VTGate autoscaling is enabled |
+| `vtgate_max_count` | `number \| null \| null` | No | The maximum number of VTGate instances when autoscaling is enabled |
+| `vtgate_target_cpu_utilization` | `number \| null \| null` | No | The target CPU utilization for VTGate autoscaling |
+| `cluster_name` | `string \| null` | No | The SKU representing the branch's cluster size |
+| `cluster_iops` | `number \| null \| null` | No | IOPS for the cluster |
+| `ready` | `boolean \| null` | No | Whether or not the branch is ready to serve queries |
+| `schema_ready` | `boolean \| null \| null` | No | Whether or not the schema is ready for queries |
+| `metal` | `boolean \| null` | No | Whether or not this is a metal database |
+| `production` | `boolean \| null` | No | Whether or not the branch is a production branch |
+| `safe_migrations` | `boolean \| null` | No | Whether or not the branch has safe migrations enabled |
+| `deletion_protected` | `boolean \| null` | No | Whether deletion protection is enabled for the branch |
+| `sharded` | `boolean \| null` | No | Whether or not the branch is sharded |
+| `shard_count` | `number \| null \| null` | No | The number of shards in the branch |
+| `keyspace_count` | `number \| null` | No | The number of keyspaces in the branch |
+| `stale_schema` | `boolean \| null` | No | Whether or not the branch has a stale schema |
+| `actor` | `object \| null` | No | — |
+| `restored_from_branch` | `object \| null` | No | — |
+| `private_edge_connectivity` | `boolean \| null` | No | True if private connections are enabled |
+| `has_replicas` | `boolean \| null` | No | True if the branch has replica servers |
+| `has_read_only_replicas` | `boolean \| null` | No | True if the branch has servers dedicated to read traffic |
+| `html_url` | `string \| null` | No | Planetscale app URL for the branch |
+| `url` | `string \| null` | No | Planetscale API URL for the branch |
+| `region` | `object \| null` | No | — |
+| `parent_branch` | `string \| null \| null` | No | The name of the parent branch from which the branch was created |
+| `encryption_key_id` | `string \| null \| null` | No | Beta: for PostgreSQL branches, the ARN of the multi-region KMS key that encrypts the database's backups and EBS volumes (on Metal, backups only) |
+| `vtgate_options` | `object \| null` | No | VTGate configuration options |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="restored_from_branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vtgate_options full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enableSafeMigrations
+
+`branches.enableSafeMigrations`
+
+Enable safe migrations for a branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.branches.enableSafeMigrations({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the branch |
+| `name` | `string \| null` | No | The name of the branch |
+| `created_at` | `string \| null` | No | When the branch was created |
+| `updated_at` | `string \| null` | No | When the branch was last updated |
+| `deleted_at` | `string \| null \| null` | No | When the branch was deleted |
+| `restore_checklist_completed_at` | `string \| null \| null` | No | When a user last marked a backup restore checklist as completed |
+| `schema_last_updated_at` | `string \| null \| null` | No | When the schema for the branch was last updated |
+| `kind` | `string \| null` | No | The kind of branch |
+| `mysql_address` | `string \| null \| null` | No | The MySQL address for the branch |
+| `mysql_edge_address` | `string \| null \| null` | No | The address of the MySQL provider for the branch |
+| `state` | `string \| null` | No | The current state of the branch |
+| `direct_vtgate` | `boolean \| null \| null` | No | True if the branch allows passwords to connect directly to a vtgate, bypassing load balancers |
+| `vtgate_size` | `string \| null \| null` | No | The size of the vtgate cluster for the branch |
+| `vtgate_name` | `string \| null \| null` | No | The public SKU representing the VTGate size |
+| `vtgate_count` | `number \| null \| null` | No | The number of vtgate instances in the branch |
+| `vtgate_autoscaling` | `boolean \| null \| null` | No | Whether VTGate autoscaling is enabled |
+| `vtgate_max_count` | `number \| null \| null` | No | The maximum number of VTGate instances when autoscaling is enabled |
+| `vtgate_target_cpu_utilization` | `number \| null \| null` | No | The target CPU utilization for VTGate autoscaling |
+| `cluster_name` | `string \| null` | No | The SKU representing the branch's cluster size |
+| `cluster_iops` | `number \| null \| null` | No | IOPS for the cluster |
+| `ready` | `boolean \| null` | No | Whether or not the branch is ready to serve queries |
+| `schema_ready` | `boolean \| null \| null` | No | Whether or not the schema is ready for queries |
+| `metal` | `boolean \| null` | No | Whether or not this is a metal database |
+| `production` | `boolean \| null` | No | Whether or not the branch is a production branch |
+| `safe_migrations` | `boolean \| null` | No | Whether or not the branch has safe migrations enabled |
+| `deletion_protected` | `boolean \| null` | No | Whether deletion protection is enabled for the branch |
+| `sharded` | `boolean \| null` | No | Whether or not the branch is sharded |
+| `shard_count` | `number \| null \| null` | No | The number of shards in the branch |
+| `keyspace_count` | `number \| null` | No | The number of keyspaces in the branch |
+| `stale_schema` | `boolean \| null` | No | Whether or not the branch has a stale schema |
+| `actor` | `object \| null` | No | — |
+| `restored_from_branch` | `object \| null` | No | — |
+| `private_edge_connectivity` | `boolean \| null` | No | True if private connections are enabled |
+| `has_replicas` | `boolean \| null` | No | True if the branch has replica servers |
+| `has_read_only_replicas` | `boolean \| null` | No | True if the branch has servers dedicated to read traffic |
+| `html_url` | `string \| null` | No | Planetscale app URL for the branch |
+| `url` | `string \| null` | No | Planetscale API URL for the branch |
+| `region` | `object \| null` | No | — |
+| `parent_branch` | `string \| null \| null` | No | The name of the parent branch from which the branch was created |
+| `encryption_key_id` | `string \| null \| null` | No | Beta: for PostgreSQL branches, the ARN of the multi-region KMS key that encrypts the database's backups and EBS volumes (on Metal, backups only) |
+| `vtgate_options` | `object \| null` | No | VTGate configuration options |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="restored_from_branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vtgate_options full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBranch
+
+`branches.getBranch`
+
+Get a branch (GET /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.branches.getBranch({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the branch |
+| `name` | `string \| null` | No | The name of the branch |
+| `created_at` | `string \| null` | No | When the branch was created |
+| `updated_at` | `string \| null` | No | When the branch was last updated |
+| `deleted_at` | `string \| null \| null` | No | When the branch was deleted |
+| `restore_checklist_completed_at` | `string \| null \| null` | No | When a user last marked a backup restore checklist as completed |
+| `schema_last_updated_at` | `string \| null \| null` | No | When the schema for the branch was last updated |
+| `kind` | `string \| null` | No | The kind of branch |
+| `mysql_address` | `string \| null \| null` | No | The MySQL address for the branch |
+| `mysql_edge_address` | `string \| null \| null` | No | The address of the MySQL provider for the branch |
+| `state` | `string \| null` | No | The current state of the branch |
+| `direct_vtgate` | `boolean \| null \| null` | No | True if the branch allows passwords to connect directly to a vtgate, bypassing load balancers |
+| `vtgate_size` | `string \| null \| null` | No | The size of the vtgate cluster for the branch |
+| `vtgate_name` | `string \| null \| null` | No | The public SKU representing the VTGate size |
+| `vtgate_count` | `number \| null \| null` | No | The number of vtgate instances in the branch |
+| `vtgate_autoscaling` | `boolean \| null \| null` | No | Whether VTGate autoscaling is enabled |
+| `vtgate_max_count` | `number \| null \| null` | No | The maximum number of VTGate instances when autoscaling is enabled |
+| `vtgate_target_cpu_utilization` | `number \| null \| null` | No | The target CPU utilization for VTGate autoscaling |
+| `cluster_name` | `string \| null` | No | The SKU representing the branch's cluster size |
+| `cluster_iops` | `number \| null \| null` | No | IOPS for the cluster |
+| `ready` | `boolean \| null` | No | Whether or not the branch is ready to serve queries |
+| `schema_ready` | `boolean \| null \| null` | No | Whether or not the schema is ready for queries |
+| `metal` | `boolean \| null` | No | Whether or not this is a metal database |
+| `production` | `boolean \| null` | No | Whether or not the branch is a production branch |
+| `safe_migrations` | `boolean \| null` | No | Whether or not the branch has safe migrations enabled |
+| `deletion_protected` | `boolean \| null` | No | Whether deletion protection is enabled for the branch |
+| `sharded` | `boolean \| null` | No | Whether or not the branch is sharded |
+| `shard_count` | `number \| null \| null` | No | The number of shards in the branch |
+| `keyspace_count` | `number \| null` | No | The number of keyspaces in the branch |
+| `stale_schema` | `boolean \| null` | No | Whether or not the branch has a stale schema |
+| `actor` | `object \| null` | No | — |
+| `restored_from_branch` | `object \| null` | No | — |
+| `private_edge_connectivity` | `boolean \| null` | No | True if private connections are enabled |
+| `has_replicas` | `boolean \| null` | No | True if the branch has replica servers |
+| `has_read_only_replicas` | `boolean \| null` | No | True if the branch has servers dedicated to read traffic |
+| `html_url` | `string \| null` | No | Planetscale app URL for the branch |
+| `url` | `string \| null` | No | Planetscale API URL for the branch |
+| `region` | `object \| null` | No | — |
+| `parent_branch` | `string \| null \| null` | No | The name of the parent branch from which the branch was created |
+| `encryption_key_id` | `string \| null \| null` | No | Beta: for PostgreSQL branches, the ARN of the multi-region KMS key that encrypts the database's backups and EBS volumes (on Metal, backups only) |
+| `vtgate_options` | `object \| null` | No | VTGate configuration options |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="restored_from_branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vtgate_options full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBranchSchema
+
+`branches.getBranchSchema`
+
+Get a branch schema (GET /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;/schema).
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.branches.getBranchSchema({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+| `keyspace` | `string` | No | Return the schema for a single Vitess keyspace |
+| `namespace` | `string` | No | Return the schema for a PostgreSQL catalog namespace in `<database>.<schema>` format (e.g. public.schema1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  html?: string | null,
+  raw?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lintBranchSchema
+
+`branches.lintBranchSchema`
+
+Lint a branch schema.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.branches.lintBranchSchema({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+| `page` | `number` | No | If provided, specifies the page offset of returned results |
+| `per_page` | `number` | No | If provided, specifies the number of returned results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null` | No | The current page number |
+| `per_page` | `number \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lint_error?: string | null,
+  subject_type?: string | null,
+  keyspace_name?: string | null,
+  table_name?: string | null | null,
+  error_description?: string | null | null,
+  docs_url?: string | null,
+  column_name?: string | null | null,
+  foreign_key_column_names?: string[] | null | null,
+  auto_increment_column_names?: string[] | null | null,
+  charset_name?: string | null | null,
+  engine_name?: string | null | null,
+  vindex_name?: string | null | null,
+  json_path?: string | null | null,
+  check_constraint_name?: string | null | null,
+  enum_value?: string | null | null,
+  partitioning_type?: string | null | null,
+  partition_name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`branches.list`
+
+List branches (GET /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches).
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.branches.list({ organization: 'myorg', database: 'bookstore', per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `q` | `string` | No | Search branches by name |
+| `production` | `boolean` | No | Filter branches by production status |
+| `safe_migrations` | `boolean` | No | Filter branches by safe migrations (DDL protection) |
+| `order` | `asc \| desc` | No | Order branches by created_at time |
+| `page` | `number` | No | If provided, specifies the page offset of returned results |
+| `per_page` | `number` | No | If provided, specifies the number of returned results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null` | No | The current page number |
+| `per_page` | `number \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `total_count` | `number \| null` | No | The total number of matching results |
+| `total_pages` | `number \| null` | No | The total number of pages of matching results |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null,
+  restore_checklist_completed_at?: string | null | null,
+  schema_last_updated_at?: string | null | null,
+  kind?: string | null,
+  mysql_address?: string | null | null,
+  mysql_edge_address?: string | null | null,
+  state?: string | null,
+  direct_vtgate?: boolean | null | null,
+  vtgate_size?: string | null | null,
+  vtgate_name?: string | null | null,
+  vtgate_count?: number | null | null,
+  vtgate_autoscaling?: boolean | null | null,
+  vtgate_max_count?: number | null | null,
+  vtgate_target_cpu_utilization?: number | null | null,
+  cluster_name?: string | null,
+  cluster_iops?: number | null | null,
+  ready?: boolean | null,
+  schema_ready?: boolean | null | null,
+  metal?: boolean | null,
+  production?: boolean | null,
+  safe_migrations?: boolean | null,
+  deletion_protected?: boolean | null,
+  sharded?: boolean | null,
+  shard_count?: number | null | null,
+  keyspace_count?: number | null,
+  stale_schema?: boolean | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null | null,
+  restored_from_branch?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null | null,
+  private_edge_connectivity?: boolean | null,
+  has_replicas?: boolean | null,
+  has_read_only_replicas?: boolean | null,
+  html_url?: string | null,
+  url?: string | null,
+  region?: {
+    id?: string | null,
+    provider?: string | null,
+    enabled?: boolean | null,
+    public_ip_addresses?: string[] | null,
+    display_name?: string | null,
+    location?: string | null,
+    slug?: string | null,
+    current_default?: boolean | null,
+    mysql_supported?: boolean | null,
+    postgresql_supported?: boolean | null,
+    neki_supported?: boolean | null,
+    tenancy?: string | null,
+    available?: boolean | null | null,
+    availability_zones?: {
+      name?: string | null,
+      id?: string | null | null,
+      default?: boolean | null
+    }[] | null | null
+  } | null,
+  parent_branch?: string | null | null,
+  encryption_key_id?: string | null | null,
+  vtgate_options?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## promoteBranch
+
+`branches.promoteBranch`
+
+Promote a branch (POST /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;/promote).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.branches.promoteBranch({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+| `cluster_size` | `string` | No | Postgres or Neki cluster size to apply when promoting. PS-DEV is not permitted. When omitted, the current size is kept. A PS-DEV Postgres branch moves to PS-5, and a PS-DEV Neki branch moves to PS-10. Changing the size requires write_database. |
+| `replicas` | `number` | No | Postgres or Neki replica count, not including the primary. 0 is a single node. 2 to 8 is high availability. When omitted, the current count is kept. Changing the replica count requires write_database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the branch |
+| `name` | `string \| null` | No | The name of the branch |
+| `created_at` | `string \| null` | No | When the branch was created |
+| `updated_at` | `string \| null` | No | When the branch was last updated |
+| `deleted_at` | `string \| null \| null` | No | When the branch was deleted |
+| `restore_checklist_completed_at` | `string \| null \| null` | No | When a user last marked a backup restore checklist as completed |
+| `schema_last_updated_at` | `string \| null \| null` | No | When the schema for the branch was last updated |
+| `kind` | `string \| null` | No | The kind of branch |
+| `mysql_address` | `string \| null \| null` | No | The MySQL address for the branch |
+| `mysql_edge_address` | `string \| null \| null` | No | The address of the MySQL provider for the branch |
+| `state` | `string \| null` | No | The current state of the branch |
+| `direct_vtgate` | `boolean \| null \| null` | No | True if the branch allows passwords to connect directly to a vtgate, bypassing load balancers |
+| `vtgate_size` | `string \| null \| null` | No | The size of the vtgate cluster for the branch |
+| `vtgate_name` | `string \| null \| null` | No | The public SKU representing the VTGate size |
+| `vtgate_count` | `number \| null \| null` | No | The number of vtgate instances in the branch |
+| `vtgate_autoscaling` | `boolean \| null \| null` | No | Whether VTGate autoscaling is enabled |
+| `vtgate_max_count` | `number \| null \| null` | No | The maximum number of VTGate instances when autoscaling is enabled |
+| `vtgate_target_cpu_utilization` | `number \| null \| null` | No | The target CPU utilization for VTGate autoscaling |
+| `cluster_name` | `string \| null` | No | The SKU representing the branch's cluster size |
+| `cluster_iops` | `number \| null \| null` | No | IOPS for the cluster |
+| `ready` | `boolean \| null` | No | Whether or not the branch is ready to serve queries |
+| `schema_ready` | `boolean \| null \| null` | No | Whether or not the schema is ready for queries |
+| `metal` | `boolean \| null` | No | Whether or not this is a metal database |
+| `production` | `boolean \| null` | No | Whether or not the branch is a production branch |
+| `safe_migrations` | `boolean \| null` | No | Whether or not the branch has safe migrations enabled |
+| `deletion_protected` | `boolean \| null` | No | Whether deletion protection is enabled for the branch |
+| `sharded` | `boolean \| null` | No | Whether or not the branch is sharded |
+| `shard_count` | `number \| null \| null` | No | The number of shards in the branch |
+| `keyspace_count` | `number \| null` | No | The number of keyspaces in the branch |
+| `stale_schema` | `boolean \| null` | No | Whether or not the branch has a stale schema |
+| `actor` | `object \| null` | No | — |
+| `restored_from_branch` | `object \| null` | No | — |
+| `private_edge_connectivity` | `boolean \| null` | No | True if private connections are enabled |
+| `has_replicas` | `boolean \| null` | No | True if the branch has replica servers |
+| `has_read_only_replicas` | `boolean \| null` | No | True if the branch has servers dedicated to read traffic |
+| `html_url` | `string \| null` | No | Planetscale app URL for the branch |
+| `url` | `string \| null` | No | Planetscale API URL for the branch |
+| `region` | `object \| null` | No | — |
+| `parent_branch` | `string \| null \| null` | No | The name of the parent branch from which the branch was created |
+| `encryption_key_id` | `string \| null \| null` | No | Beta: for PostgreSQL branches, the ARN of the multi-region KMS key that encrypts the database's backups and EBS volumes (on Metal, backups only) |
+| `vtgate_options` | `object \| null` | No | VTGate configuration options |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="restored_from_branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vtgate_options full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBranch
+
+`branches.updateBranch`
+
+Update a branch (PATCH /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.planetscale.api.branches.updateBranch({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+| `new_name` | `string` | No | The name to update the branch |
+| `deletion_protected` | `boolean` | No | Whether deletion protection is enabled for the branch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the branch |
+| `name` | `string \| null` | No | The name of the branch |
+| `created_at` | `string \| null` | No | When the branch was created |
+| `updated_at` | `string \| null` | No | When the branch was last updated |
+| `deleted_at` | `string \| null \| null` | No | When the branch was deleted |
+| `restore_checklist_completed_at` | `string \| null \| null` | No | When a user last marked a backup restore checklist as completed |
+| `schema_last_updated_at` | `string \| null \| null` | No | When the schema for the branch was last updated |
+| `kind` | `string \| null` | No | The kind of branch |
+| `mysql_address` | `string \| null \| null` | No | The MySQL address for the branch |
+| `mysql_edge_address` | `string \| null \| null` | No | The address of the MySQL provider for the branch |
+| `state` | `string \| null` | No | The current state of the branch |
+| `direct_vtgate` | `boolean \| null \| null` | No | True if the branch allows passwords to connect directly to a vtgate, bypassing load balancers |
+| `vtgate_size` | `string \| null \| null` | No | The size of the vtgate cluster for the branch |
+| `vtgate_name` | `string \| null \| null` | No | The public SKU representing the VTGate size |
+| `vtgate_count` | `number \| null \| null` | No | The number of vtgate instances in the branch |
+| `vtgate_autoscaling` | `boolean \| null \| null` | No | Whether VTGate autoscaling is enabled |
+| `vtgate_max_count` | `number \| null \| null` | No | The maximum number of VTGate instances when autoscaling is enabled |
+| `vtgate_target_cpu_utilization` | `number \| null \| null` | No | The target CPU utilization for VTGate autoscaling |
+| `cluster_name` | `string \| null` | No | The SKU representing the branch's cluster size |
+| `cluster_iops` | `number \| null \| null` | No | IOPS for the cluster |
+| `ready` | `boolean \| null` | No | Whether or not the branch is ready to serve queries |
+| `schema_ready` | `boolean \| null \| null` | No | Whether or not the schema is ready for queries |
+| `metal` | `boolean \| null` | No | Whether or not this is a metal database |
+| `production` | `boolean \| null` | No | Whether or not the branch is a production branch |
+| `safe_migrations` | `boolean \| null` | No | Whether or not the branch has safe migrations enabled |
+| `deletion_protected` | `boolean \| null` | No | Whether deletion protection is enabled for the branch |
+| `sharded` | `boolean \| null` | No | Whether or not the branch is sharded |
+| `shard_count` | `number \| null \| null` | No | The number of shards in the branch |
+| `keyspace_count` | `number \| null` | No | The number of keyspaces in the branch |
+| `stale_schema` | `boolean \| null` | No | Whether or not the branch has a stale schema |
+| `actor` | `object \| null` | No | — |
+| `restored_from_branch` | `object \| null` | No | — |
+| `private_edge_connectivity` | `boolean \| null` | No | True if private connections are enabled |
+| `has_replicas` | `boolean \| null` | No | True if the branch has replica servers |
+| `has_read_only_replicas` | `boolean \| null` | No | True if the branch has servers dedicated to read traffic |
+| `html_url` | `string \| null` | No | Planetscale app URL for the branch |
+| `url` | `string \| null` | No | Planetscale API URL for the branch |
+| `region` | `object \| null` | No | — |
+| `parent_branch` | `string \| null \| null` | No | The name of the parent branch from which the branch was created |
+| `encryption_key_id` | `string \| null \| null` | No | Beta: for PostgreSQL branches, the ARN of the multi-region KMS key that encrypts the database's backups and EBS volumes (on Metal, backups only) |
+| `vtgate_options` | `object \| null` | No | VTGate configuration options |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="restored_from_branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vtgate_options full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBranchClusterConfig
+
+`branches.updateBranchClusterConfig`
+
+Change a branch cluster configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.branches.updateBranchClusterConfig({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	cluster_size: 'PS-10',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch to configure |
+| `cluster_size` | `string` | Yes | The new size of the database cluster: PS_10, PS_20,… |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateSafeMigrations
+
+`branches.updateSafeMigrations`
+
+Update safe migrations for a branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.branches.updateSafeMigrations({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	safe_migrations: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+| `safe_migrations` | `boolean` | Yes | Whether safe migrations are enabled |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the branch |
+| `name` | `string \| null` | No | The name of the branch |
+| `created_at` | `string \| null` | No | When the branch was created |
+| `updated_at` | `string \| null` | No | When the branch was last updated |
+| `deleted_at` | `string \| null \| null` | No | When the branch was deleted |
+| `restore_checklist_completed_at` | `string \| null \| null` | No | When a user last marked a backup restore checklist as completed |
+| `schema_last_updated_at` | `string \| null \| null` | No | When the schema for the branch was last updated |
+| `kind` | `string \| null` | No | The kind of branch |
+| `mysql_address` | `string \| null \| null` | No | The MySQL address for the branch |
+| `mysql_edge_address` | `string \| null \| null` | No | The address of the MySQL provider for the branch |
+| `state` | `string \| null` | No | The current state of the branch |
+| `direct_vtgate` | `boolean \| null \| null` | No | True if the branch allows passwords to connect directly to a vtgate, bypassing load balancers |
+| `vtgate_size` | `string \| null \| null` | No | The size of the vtgate cluster for the branch |
+| `vtgate_name` | `string \| null \| null` | No | The public SKU representing the VTGate size |
+| `vtgate_count` | `number \| null \| null` | No | The number of vtgate instances in the branch |
+| `vtgate_autoscaling` | `boolean \| null \| null` | No | Whether VTGate autoscaling is enabled |
+| `vtgate_max_count` | `number \| null \| null` | No | The maximum number of VTGate instances when autoscaling is enabled |
+| `vtgate_target_cpu_utilization` | `number \| null \| null` | No | The target CPU utilization for VTGate autoscaling |
+| `cluster_name` | `string \| null` | No | The SKU representing the branch's cluster size |
+| `cluster_iops` | `number \| null \| null` | No | IOPS for the cluster |
+| `ready` | `boolean \| null` | No | Whether or not the branch is ready to serve queries |
+| `schema_ready` | `boolean \| null \| null` | No | Whether or not the schema is ready for queries |
+| `metal` | `boolean \| null` | No | Whether or not this is a metal database |
+| `production` | `boolean \| null` | No | Whether or not the branch is a production branch |
+| `safe_migrations` | `boolean \| null` | No | Whether or not the branch has safe migrations enabled |
+| `deletion_protected` | `boolean \| null` | No | Whether deletion protection is enabled for the branch |
+| `sharded` | `boolean \| null` | No | Whether or not the branch is sharded |
+| `shard_count` | `number \| null \| null` | No | The number of shards in the branch |
+| `keyspace_count` | `number \| null` | No | The number of keyspaces in the branch |
+| `stale_schema` | `boolean \| null` | No | Whether or not the branch has a stale schema |
+| `actor` | `object \| null` | No | — |
+| `restored_from_branch` | `object \| null` | No | — |
+| `private_edge_connectivity` | `boolean \| null` | No | True if private connections are enabled |
+| `has_replicas` | `boolean \| null` | No | True if the branch has replica servers |
+| `has_read_only_replicas` | `boolean \| null` | No | True if the branch has servers dedicated to read traffic |
+| `html_url` | `string \| null` | No | Planetscale app URL for the branch |
+| `url` | `string \| null` | No | Planetscale API URL for the branch |
+| `region` | `object \| null` | No | — |
+| `parent_branch` | `string \| null \| null` | No | The name of the parent branch from which the branch was created |
+| `encryption_key_id` | `string \| null \| null` | No | Beta: for PostgreSQL branches, the ARN of the multi-region KMS key that encrypts the database's backups and EBS volumes (on Metal, backups only) |
+| `vtgate_options` | `object \| null` | No | VTGate configuration options |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="restored_from_branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vtgate_options full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,340 @@
+---
+title: "Rippling API: Software Deployments"
+sidebarTitle: "Software Deployments"
+description: "Rippling API reference for Software Deployments: 5 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`softwareDeployments.create`
+
+Create a new software deployment. Rippling installs the software on the group's managed devices, so the call is rated destructive. Rippling scope: software-deployments.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.softwareDeployments.create({ software_id: 'c981d125d1a564c9f5738faf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `software_id` | `string` | Yes | The ID of the software to deploy. |
+| `ma_device_group_id` | `string \| null` | No | Device group ID for device-based targeting. Required if active_group_type is 'Device'. Must be null if 'Role'. |
+| `group_id` | `string \| null` | No | Group ID for role-based targeting. Required if active_group_type is 'Role'. Must be null if 'Device'. |
+| `active_group_type` | `Role \| Device \| null` | No | Type of group targeting: 'Role' or 'Device'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `software_id` | `string \| null \| null` | No | The ID of the software to deploy. |
+| `software` | `object \| null` | No | The software being deployed. Expandable to get software name, icon, and metadata. Expandable field |
+| `ma_device_group_id` | `string \| null \| null` | No | Device group ID for device-based targeting. Required if active_group_type is 'Device'. Must be null if 'Role'. |
+| `group_id` | `string \| null \| null` | No | Group ID for role-based targeting. Required if active_group_type is 'Role'. Must be null if 'Device'. |
+| `active_group_type` | `string \| null \| null` | No | Type of group targeting: 'Role' or 'Device'. |
+| `is_report_syncing_in_progress` | `boolean \| null \| null` | No | Whether installation report syncing is in progress. When true, deployment status may be temporarily inconsistent. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="software full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  display_name?: string | null | null,
+  icon_url?: string | null | null,
+  description?: string | null | null,
+  category?: string | null | null,
+  scope?: string | null | null,
+  available_platforms?: string[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`softwareDeployments.delete`
+
+Delete a software deployment. Rippling scope: software-deployments.read-write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rippling.api.softwareDeployments.delete({ id: '35c73b3926af3ecd85c76b7c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Rippling accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`softwareDeployments.get`
+
+Retrieve a specific software deployment. Rippling scope: software-deployments.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.softwareDeployments.get({ id: '35c73b3926af3ecd85c76b7c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to return |
+| `expand` | `software[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `software_id` | `string \| null \| null` | No | The ID of the software to deploy. |
+| `software` | `object \| null` | No | The software being deployed. Expandable to get software name, icon, and metadata. Expandable field |
+| `ma_device_group_id` | `string \| null \| null` | No | Device group ID for device-based targeting. Required if active_group_type is 'Device'. Must be null if 'Role'. |
+| `group_id` | `string \| null \| null` | No | Group ID for role-based targeting. Required if active_group_type is 'Role'. Must be null if 'Device'. |
+| `active_group_type` | `string \| null \| null` | No | Type of group targeting: 'Role' or 'Device'. |
+| `is_report_syncing_in_progress` | `boolean \| null \| null` | No | Whether installation report syncing is in progress. When true, deployment status may be temporarily inconsistent. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="software full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  display_name?: string | null | null,
+  icon_url?: string | null | null,
+  description?: string | null | null,
+  category?: string | null | null,
+  scope?: string | null | null,
+  available_platforms?: string[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`softwareDeployments.list`
+
+A list of software deployments. Rippling scope: software-deployments.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.softwareDeployments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter expression in Rippling's syntax: `field eq 'value'`, with `ne`, `gt`, `ge`, `lt`, `le`, `in ('a','b')` and `and`/`or` (dates as `YYYY-MM-DDTHH:MM:SS`, at most 64 nodes). Fields: software_id, active_group_type. |
+| `expand` | `software[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+| `order_by` | `(id \| id asc \| id desc \| created_at \| created_at asc \| created_at desc \| updated_at \| updated_at asc \| updated_at desc)[]` | No | Sorts results by the listed fields. Append `asc` or `desc` to set the direction. When omitted, the endpoint's default ordering applies. |
+| `limit` | `number` | No | The maximum number of results to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | A list of redacted fields. |
+| `results` | `object[] \| null` | No | — |
+| `next_link` | `string \| null \| null` | No | A link to the next page of responses, or null if there are no more pages. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  software_id?: string | null | null,
+  software?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    display_name?: string | null | null,
+    icon_url?: string | null | null,
+    description?: string | null | null,
+    category?: string | null | null,
+    scope?: string | null | null,
+    available_platforms?: string[] | null | null
+  } | null | null,
+  ma_device_group_id?: string | null | null,
+  group_id?: string | null | null,
+  active_group_type?: string | null | null,
+  is_report_syncing_in_progress?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`softwareDeployments.update`
+
+Update a specific software deployment. Rippling installs the software on the group's managed devices, so the call is rated destructive. Rippling scope: software-deployments.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.softwareDeployments.update({ id: '35c73b3926af3ecd85c76b7c', active_group_type: 'Role' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to patch |
+| `software_id` | `string` | No | The ID of the software to deploy. |
+| `ma_device_group_id` | `string \| null` | No | Device group ID for device-based targeting. Required if active_group_type is 'Device'. Must be null if 'Role'. |
+| `group_id` | `string \| null` | No | Group ID for role-based targeting. Required if active_group_type is 'Role'. Must be null if 'Device'. |
+| `active_group_type` | `Role \| Device \| null` | No | Type of group targeting: 'Role' or 'Device'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `software_id` | `string \| null \| null` | No | The ID of the software to deploy. |
+| `software` | `object \| null` | No | The software being deployed. Expandable to get software name, icon, and metadata. Expandable field |
+| `ma_device_group_id` | `string \| null \| null` | No | Device group ID for device-based targeting. Required if active_group_type is 'Device'. Must be null if 'Role'. |
+| `group_id` | `string \| null \| null` | No | Group ID for role-based targeting. Required if active_group_type is 'Role'. Must be null if 'Device'. |
+| `active_group_type` | `string \| null \| null` | No | Type of group targeting: 'Role' or 'Device'. |
+| `is_report_syncing_in_progress` | `boolean \| null \| null` | No | Whether installation report syncing is in progress. When true, deployment status may be temporarily inconsistent. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="software full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  display_name?: string | null | null,
+  icon_url?: string | null | null,
+  description?: string | null | null,
+  category?: string | null | null,
+  scope?: string | null | null,
+  available_platforms?: string[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,393 @@
+---
+title: "Zoho Analytics API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Zoho Analytics API reference for Workspaces: 7 `zohoanalytics.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Analytics API reference](/plugins/zohoanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copyWorkspace
+
+`workspaces.copyWorkspace`
+
+Copy Workspace in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.workspaces.copyWorkspace({
+	workspace_id: '35130000001055707',
+	CONFIG: { newWorkspaceName: 'Zylker Orders' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the organization in which the operation has to be performed. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `destination_organization_id` | `string` | No | The ID of the destination organization into which the workspace has to be copied. It is used by Organization Admins who have admin access in more than one organization. When this header is present, the system validates that the requesting user is a member of the specified organization and uses it as the target of the copy. When it is absent, the destination organization defaults to the organization resolved from the ZANALYTICS-ORGID header. |
+| `workspace_id` | `string` | Yes | The ID of the workspace. It can be obtained using any of the workspace list APIs. |
+| `CONFIG` | `object` | Yes | JSONObject that holds the details of the workspace copy to be created. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  newWorkspaceName: string,
+  newWorkspaceDesc?: string,
+  workspaceKey?: string,
+  copyWithData?: true | false,
+  copyWithImportSource?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the request. |
+| `summary` | `string \| null` | No | A short summary of the operation performed. It holds the value Copy workspace. |
+| `data` | `object \| null` | No | JSONObject that holds the ID of the newly created copy. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`workspaces.create`
+
+Create Workspace in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.workspaces.create({
+	organization_id: '55522777',
+	CONFIG: { workspaceName: 'Monthly sales', workspaceDesc: 'Regional reports' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the organization in which the operation has to be performed. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `CONFIG` | `object` | Yes | JSONObject that holds the details of the workspace to be created. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  workspaceName: string,
+  workspaceDesc?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the request. |
+| `summary` | `string \| null` | No | A short summary of the operation performed. It holds the value Create workspace. |
+| `data` | `object \| null` | No | JSONObject that holds the ID of the newly created workspace. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workspaces.delete`
+
+Delete Workspace in Zoho Analytics.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoanalytics.api.workspaces.delete({ workspace_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the organization in which the operation has to be performed. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | The ID of the workspace. It can be obtained using any of the workspace list APIs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## exportAsTemplate
+
+`workspaces.exportAsTemplate`
+
+Export as Template in Zoho Analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.workspaces.exportAsTemplate({
+	workspace_id: '35130000001055707',
+	CONFIG: {
+		viewIds: [1],
+	},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the organization in which the operation has to be performed. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | The ID of the workspace. It can be obtained using any of the workspace list APIs. |
+| `CONFIG` | `object` | Yes | JSONObject that holds the details of the template to be exported. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  viewIds: number[],
+  fileName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`workspaces.get`
+
+Get Workspace Info in Zoho Analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.workspaces.get({ workspace_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the organization in which the operation has to be performed. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | The ID of the workspace. It can be obtained using any of the workspace list APIs. |
+| `CONFIG` | `object` | No | JSONObject that controls the details returned for the workspace. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  withUserRoleInfo?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the request. |
+| `summary` | `string \| null` | No | A short summary of the operation performed. It holds the value Get workspace details. |
+| `data` | `object \| null` | No | JSONObject that holds the workspace metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workspaces?: {
+    workspaceId?: string | null,
+    workspaceName?: string | null,
+    workspaceDesc?: string | null,
+    createdTime?: string | null,
+    createdBy?: string | null,
+    orgId?: string | null,
+    userRoleInfo?: {
+      isCustomRoleUser?: boolean | null,
+      roleId?: number | null,
+      roleName?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revealSecretKey
+
+`workspaces.revealSecretKey`
+
+Reveal a workspace secret key. Regeneration disables the previous key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoanalytics.api.workspaces.revealSecretKey({ workspace_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the organization in which the operation has to be performed. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | The ID of the workspace. It can be obtained using any of the workspace list APIs. |
+| `CONFIG` | `object` | No | JSONObject that controls whether the workspace secret key has to be regenerated. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  regenerateKey?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the request. |
+| `summary` | `string \| null` | No | A short summary of the operation performed. It holds the value Get workspace secretkey. |
+| `data` | `object \| null` | No | JSONObject that holds the workspace secret key. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workspaceKey?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Rename Workspace in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.workspaces.update({
+	workspace_id: '35130000001055707',
+	CONFIG: { workspaceName: 'Monthly sales' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the organization in which the operation has to be performed. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | The ID of the workspace. It can be obtained using any of the workspace list APIs. |
+| `CONFIG` | `object` | Yes | JSONObject that holds the new name and description of the workspace. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  workspaceName: string,
+  workspaceDesc?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,181 @@
+---
+title: "HiBob API: Employers"
+sidebarTitle: "Employers"
+description: "HiBob API reference for Employers: 2 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`employers.search`
+
+Searches employers in the caller's company. Returns a page of employers matching the supplied filters. Use the employer metadata endpoint (`/v1/employers/metadata/search`) to discover available field IDs and supported filter operators. There is no single-employer endpoint — read one employer by filtering on `/employer/id`. **Before using this endpoint** - Discover readable field IDs (including custom fields) via the &lt;a href="https://apidocs.hibob.com/reference/post_employers-metadata-search" target="_blank"&gt;employer metadata search endpoint&lt;/a&gt;. Out-of-the-box field IDs are also listed as keys on the `Employer` response schema for this search endpoint. - There is no single-employer endpoint — filter on `/employer/id` with operator `equals` to read one employer. - Filterable field IDs: `/employer/id`, `/employer/legalName`, `/employer/country`, `/employer/employerStatus`, `/employer/supportsRemoteWorkers`. Any other `fieldId` in `filters` returns **400 Bad Request**. **Pagination** — cu
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.employers.search({
+	filters: [{
+		fieldId: 'root.firstName',
+		operator: 'equals',
+		values: ['Engineering'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[] \| null` | No | Field IDs to include in each result item. When omitted, all available fields are returned. Discover the authoritative field catalog (including custom fields) via the employer metadata search endpoint; out-of-the-box field IDs are also listed as keys on the `Employer` response schema. |
+| `filters` | `object[]` | Yes | Filters to apply. An empty list returns every employer the caller has permission to view. |
+| `limit` | `number \| null` | No | Maximum number of items per page (allowed range 1–200). Defaults to 50. |
+| `cursor` | `string \| null` | No | Opaque cursor from a previous response's `response_metadata.next_cursor`. Omit on the first request. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: string,
+  operator: string,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Page of matching employers. Each item is a flat map keyed by field ID; only the requested `fields` are populated. |
+| `response_metadata` | `object \| null` | No | Pagination metadata returned on every search response. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  /employer/id?: string | null | null,
+  /employer/legalName?: string | null | null,
+  /employer/contactName?: string | null | null,
+  /employer/employerPhoneNumber?: string | null | null,
+  /employer/employerEmailAddress?: string | null | null,
+  /employer/doingBusinessAs?: string | null | null,
+  /employer/tradingAs?: string | null | null,
+  /employer/companiesHouseRegistration?: string | null | null,
+  /employer/supportsRemoteWorkers?: boolean | null | null,
+  /employer/addressLine1?: string | null | null,
+  /employer/addressLine2?: string | null | null,
+  /employer/postalCode?: string | null | null,
+  /employer/city?: string | null | null,
+  /employer/stateProvinceRegion?: string | null | null,
+  /employer/country?: string | null | null,
+  /employer/fein?: string | null | null,
+  /employer/payeReference?: string | null | null,
+  /employer/taxIdentifier?: string | null | null,
+  /employer/naics?: string | null | null,
+  /employer/accountsOfficeReference?: string | null | null,
+  /employer/organizationType?: string | null | null,
+  /employer/taxPayerType?: string | null | null,
+  /employer/employerStatus?: string | null | null,
+  /employer/payrollValidationStatus?: string | null | null,
+  /employer/validationStatusReason?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchMetadata
+
+`employers.searchMetadata`
+
+Returns the field catalog for the `employer` object — the set of fields a client can read, with their types, validations, and status. Use it to discover the path-style field IDs (for example `/employer/legalName`) that drive the employer search endpoint. Out-of-the-box fields are documented on the search endpoint; metadata search is primarily useful for discovering custom fields. **Before using this endpoint** - Use this endpoint before the employer search endpoint to discover the full field catalog — every readable field ID (including custom fields), its type, and status. - Out-of-the-box field IDs are also listed as keys on the `Employer` response schema on the search endpoint. - Send an empty body (`{}`) to return the object with default properties and all active fields. **Testing notes** - Use the testing widget's **Try It!** option to test this endpoint. - Open **Examples** and select **Request Example** to populate the request body. **OAuth scope (app-user):** `employers:read`. *
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.employers.searchMetadata({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectProperties` | `string[] \| null` | No | Object properties to fetch. When empty, only `id` is returned. |
+| `fields` | `object \| null` | No | Field-selection options. When omitted, the response does not include the `fields` array. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  properties?: string[] | null,
+  filters?: {
+    property: string,
+    operator: string,
+    values: string[]
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Object-metadata entries. One entry per matching object type. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null | null,
+  fields?: {
+    id?: string | null,
+    type?: {
+      dataType?: string | null,
+      referenceId?: string | null | null
+    } | null,
+    displayName?: string | null | null,
+    description?: string | null | null,
+    isRequired?: boolean | null | null,
+    status?: string | null | null,
+    validations?: {
+      type?: string | null | null,
+      value?: string | null | null
+    }[] | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

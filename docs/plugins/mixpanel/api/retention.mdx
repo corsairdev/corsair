@@ -1,0 +1,86 @@
+---
+title: "Mixpanel API: Retention"
+sidebarTitle: "Retention"
+description: "Mixpanel API reference for Retention: 2 `mixpanel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixpanel API reference](/plugins/mixpanel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## frequency
+
+`retention.frequency`
+
+Frequency (addiction) report: how many users did an event on how many hours or days of each period
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.retention.frequency({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | — |
+| `to_date` | `string` | Yes | — |
+| `unit` | `day \| week \| month` | Yes | The overall time period to bucket users by. |
+| `addiction_unit` | `hour \| day` | Yes | The granularity to count how often users did the event. |
+| `event` | `string` | No | — |
+| `where` | `string` | No | — |
+| `on` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `workspace_id` | `number` | No | The workspace (data view) to run in; omit for the project default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## query
+
+`retention.query`
+
+Run a birth or compounded retention query for a date range, per day, week or month
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.retention.query({ from_date: '2026-04-01', to_date: '2026-04-07', born_event: 'Signed up', event: 'Viewed report', unit: 'week' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | — |
+| `to_date` | `string` | Yes | — |
+| `retention_type` | `birth \| compounded` | No | Defaults to 'birth' (first time). 'compounded' is recurring retention. |
+| `born_event` | `string` | No | The first event, required when retention_type is 'birth'. |
+| `event` | `string` | No | The returning event. Omit to look across all events. |
+| `born_where` | `string` | No | — |
+| `where` | `string` | No | — |
+| `interval` | `number` | No | Defaults to 1. At most 90 when unit is day. |
+| `interval_count` | `number` | No | — |
+| `unit` | `day \| week \| month` | No | — |
+| `unbounded_retention` | `boolean` | No | — |
+| `on` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `workspace_id` | `number` | No | The workspace (data view) to run in; omit for the project default. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+

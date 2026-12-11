@@ -1,0 +1,344 @@
+---
+title: "Avalara API: Upcs"
+sidebarTitle: "Upcs"
+description: "Avalara API reference for Upcs: 6 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`upcs.create`
+
+Create one or more new UPC objects attached to this company. A UPC represents a single UPC code in your catalog and matches this product to the tax code identified by this UPC. Needs one of these Avalara subscriptions: AvaUpc.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.upcs.create({
+	companyId: 1,
+	items: [{ upc: '023032550992', legacyTaxCode: 'PS081282', description: 'Yarn' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this UPC. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  upc: string,
+  legacyTaxCode?: string,
+  description: string,
+  effectiveDate?: string,
+  endDate?: string,
+  usage?: number,
+  isSystem?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  upc?: string | null,
+  legacyTaxCode?: string | null,
+  description?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  usage?: number | null,
+  isSystem?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`upcs.delete`
+
+Marks the UPC object identified by this URL as deleted. Needs one of these Avalara subscriptions: AvaUpc.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.upcs.delete({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this UPC. |
+| `id` | `number` | Yes | The ID of the UPC you wish to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`upcs.get`
+
+Get the UPC object identified by this URL. A UPC represents a single UPC code in your catalog and matches this product to the tax code identified by this UPC. Needs one of these Avalara subscriptions: AvaUpc.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.upcs.get({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this UPC |
+| `id` | `number` | Yes | The primary key of this UPC |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number for this UPC. |
+| `companyId` | `number \| null` | No | The unique ID number of the company to which this UPC belongs. |
+| `upc` | `string \| null` | No | The 12-14 character Universal Product Code, European Article Number, or Global Trade Identification Number. |
+| `legacyTaxCode` | `string \| null` | No | Legacy Tax Code applied to any product sold with this UPC. |
+| `description` | `string \| null` | No | Description of the product to which this UPC applies. |
+| `effectiveDate` | `string \| null` | No | If this UPC became effective on a certain date, this contains the first date on which the UPC was effective. |
+| `endDate` | `string \| null` | No | If this UPC expired or will expire on a certain date, this contains the last date on which the UPC was effective. |
+| `usage` | `number \| null` | No | A usage identifier for this UPC code. |
+| `isSystem` | `number \| null` | No | A flag indicating whether this UPC code is attached to the AvaTax system or to a company. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+
+
+
+---
+
+## list
+
+`upcs.list`
+
+List all UPC objects attached to this company. A UPC represents a single UPC code in your catalog and matches this product to the tax code identified by this UPC. Needs one of these Avalara subscriptions: AvaUpc.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.upcs.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns these UPCs |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/). |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  upc?: string | null,
+  legacyTaxCode?: string | null,
+  description?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  usage?: number | null,
+  isSystem?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`upcs.listAll`
+
+Get multiple UPC objects across all companies. A UPC represents a single UPC code in your catalog and matches this product to the tax code identified by this UPC. Needs one of these Avalara subscriptions: AvaUpc.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.upcs.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/). |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  upc?: string | null,
+  legacyTaxCode?: string | null,
+  description?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  usage?: number | null,
+  isSystem?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`upcs.update`
+
+Replace the existing UPC object at this URL with an updated object. A UPC represents a single UPC code in your catalog and matches this product to the tax code identified by this UPC. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post. Needs one of these Avalara subscriptions: AvaUpc. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `createdDate`, `createdUserId`, `modifiedDate` and `modifiedUserId`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.upcs.update({
+	companyId: 1,
+	id: 1,
+	upc: '023032550992',
+	legacyTaxCode: 'PS081282',
+	description: 'Yarn',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that this UPC belongs to. |
+| `id` | `number` | Yes | The ID of the UPC you wish to update |
+| `upc` | `string` | Yes | The 12-14 character Universal Product Code, European Article Number, or Global Trade Identification Number. |
+| `legacyTaxCode` | `string` | No | Legacy Tax Code applied to any product sold with this UPC. |
+| `description` | `string` | Yes | Description of the product to which this UPC applies. |
+| `effectiveDate` | `string` | No | If this UPC became effective on a certain date, this contains the first date on which the UPC was effective. |
+| `endDate` | `string` | No | If this UPC expired or will expire on a certain date, this contains the last date on which the UPC was effective. |
+| `usage` | `number` | No | A usage identifier for this UPC code. |
+| `isSystem` | `number` | No | A flag indicating whether this UPC code is attached to the AvaTax system or to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number for this UPC. |
+| `companyId` | `number \| null` | No | The unique ID number of the company to which this UPC belongs. |
+| `upc` | `string \| null` | No | The 12-14 character Universal Product Code, European Article Number, or Global Trade Identification Number. |
+| `legacyTaxCode` | `string \| null` | No | Legacy Tax Code applied to any product sold with this UPC. |
+| `description` | `string \| null` | No | Description of the product to which this UPC applies. |
+| `effectiveDate` | `string \| null` | No | If this UPC became effective on a certain date, this contains the first date on which the UPC was effective. |
+| `endDate` | `string \| null` | No | If this UPC expired or will expire on a certain date, this contains the last date on which the UPC was effective. |
+| `usage` | `number \| null` | No | A usage identifier for this UPC code. |
+| `isSystem` | `number \| null` | No | A flag indicating whether this UPC code is attached to the AvaTax system or to a company. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+
+
+
+---
+

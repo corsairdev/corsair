@@ -1,0 +1,166 @@
+---
+title: "Boat API: Telemetry"
+sidebarTitle: "Telemetry"
+description: "Boat API reference for Telemetry: 3 `boat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Boat API reference](/plugins/boat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`telemetry.delete`
+
+Remove OpenTelemetry export. Removes the export and its queued deliveries. Needs an API key with account.admin. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.telemetry.delete({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `telemetry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="telemetry full type">
+
+```text
+{
+  endpoint?: string | null,
+  headers?: string[] | null,
+  lastExportAt?: string | null | null,
+  lastError?: {
+    message?: string | null,
+    status?: number | null | null,
+    at?: string | null
+  } | null | null,
+  createdAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`telemetry.get`
+
+Get OpenTelemetry export. Returns the account's OpenTelemetry export, or telemetry null when none is set. Header values are never included. Needs an API key with account.admin. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.telemetry.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `telemetry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="telemetry full type">
+
+```text
+{
+  endpoint?: string | null,
+  headers?: string[] | null,
+  lastExportAt?: string | null | null,
+  lastError?: {
+    message?: string | null,
+    status?: number | null | null,
+    at?: string | null
+  } | null | null,
+  createdAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`telemetry.set`
+
+Set OpenTelemetry export. Sets the account's one OTLP/HTTP destination, or replaces it. Boat then sends one metrics export at once and returns the collector's answer in test. Every 60 seconds Boat sends the sandbox and account gauges to &lt;endpoint&gt;/v1/metrics. Each sandbox lifecycle event goes to &lt;endpoint&gt;/v1/logs. Boat resolves the endpoint host when it is set: a name that does not resolve answers 400. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `write`
+
+```ts
+await corsair.boat.api.telemetry.set({ endpoint: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `string` | Yes | HTTPS URL on port 443 or 4318. Boat removes a trailing `/v1/metrics` or `/v1/logs`. |
+| `headers` | `Record<string, string>` | No | Headers sent with every export, for example the vendor API key. Boat encrypts them at rest. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `telemetry` | `object \| null` | No | — |
+| `test` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="telemetry full type">
+
+```text
+{
+  endpoint?: string | null,
+  headers?: string[] | null,
+  lastExportAt?: string | null | null,
+  lastError?: {
+    message?: string | null,
+    status?: number | null | null,
+    at?: string | null
+  } | null | null,
+  createdAt?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="test full type">
+
+```text
+{
+  ok?: boolean | null,
+  status?: number | null | null,
+  message?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

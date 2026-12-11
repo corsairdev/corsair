@@ -1,0 +1,363 @@
+---
+title: "Cal.com API: Org Users"
+sidebarTitle: "Org Users"
+description: "Cal.com API reference for Org Users: 4 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orgUsers.create`
+
+Add a user to the organization and email an invitation when approval is required.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.orgUsers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `email` | `string` | Yes | User email address |
+| `username` | `string` | No | Username |
+| `name` | `string` | No | Full name of the user |
+| `weekday` | `string` | No | Preferred weekday |
+| `brandColor` | `string` | No | Brand color in HEX format |
+| `bio` | `string` | No | Bio |
+| `metadata` | `object` | No | You can store any additional data you want here. Metadata must have at most 50 keys, each key up to 40 characters, and values up to 500 characters. |
+| `darkBrandColor` | `string` | No | Dark brand color in HEX format |
+| `hideBranding` | `boolean` | No | Hide branding |
+| `timeZone` | `string` | No | Time zone |
+| `theme` | `string \| null` | No | Theme |
+| `appTheme` | `string \| null` | No | Application theme |
+| `timeFormat` | `number` | No | Time format |
+| `defaultScheduleId` | `number` | No | Default schedule ID |
+| `locale` | `string \| null` | No | Locale |
+| `avatarUrl` | `string` | No | Avatar URL |
+| `organizationRole` | `MEMBER \| ADMIN \| OWNER` | No | — |
+| `autoAccept` | `boolean` | No | If true, the organization membership is accepted only when the email's domain is the organization's auto-accept domain or one of its verified secondary domains, in a verified organization; any other email gets a pending membership and an invite email. If false, the membership is always pending and the user cannot access the organization until they accept. |
+| `skipNotificationEmail` | `boolean` | No | If true, the signup notification email will not be sent to the new user. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uuid?: string | null,
+  username?: string | null | null,
+  name?: string | null | null,
+  email?: string | null,
+  emailVerified?: string | null | null,
+  bio?: string | null | null,
+  avatarUrl?: string | null | null,
+  timeZone?: string | null,
+  weekStart?: string | null,
+  appTheme?: string | null | null,
+  theme?: string | null | null,
+  defaultScheduleId?: number | null | null,
+  locale?: string | null | null,
+  timeFormat?: number | null | null,
+  hideBranding?: boolean | null,
+  brandColor?: string | null | null,
+  darkBrandColor?: string | null | null,
+  allowDynamicBooking?: boolean | null | null,
+  createdDate?: string | null,
+  verified?: boolean | null | null,
+  invitedTo?: number | null | null,
+  metadata?: {
+  } | null,
+  profile?: {
+    id?: number | null,
+    organizationId?: number | null,
+    userId?: number | null,
+    username?: string | null | null
+  } | null,
+  membership?: {
+    id?: number | null,
+    accepted?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orgUsers.delete`
+
+Delete a user of an organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.orgUsers.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uuid?: string | null,
+  username?: string | null | null,
+  name?: string | null | null,
+  email?: string | null,
+  emailVerified?: string | null | null,
+  bio?: string | null | null,
+  avatarUrl?: string | null | null,
+  timeZone?: string | null,
+  weekStart?: string | null,
+  appTheme?: string | null | null,
+  theme?: string | null | null,
+  defaultScheduleId?: number | null | null,
+  locale?: string | null | null,
+  timeFormat?: number | null | null,
+  hideBranding?: boolean | null,
+  brandColor?: string | null | null,
+  darkBrandColor?: string | null | null,
+  allowDynamicBooking?: boolean | null | null,
+  createdDate?: string | null,
+  verified?: boolean | null | null,
+  invitedTo?: number | null | null,
+  metadata?: {
+  } | null,
+  profile?: {
+    id?: number | null,
+    organizationId?: number | null,
+    userId?: number | null,
+    username?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orgUsers.list`
+
+Get all users of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgUsers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `take` | `number` | No | The number of items to return |
+| `skip` | `number` | No | The number of items to skip |
+| `emails` | `string[]` | No | The email address or an array of email addresses to filter by |
+| `assignedOptionIds` | `string[]` | No | Filter by assigned attribute option ids. ids must be separated by a comma. |
+| `attributeQueryOperator` | `OR \| AND \| NONE` | No | Query operator used to filter assigned options, AND by default. |
+| `teamIds` | `number[]` | No | Filter by teamIds. Team ids must be separated by a comma. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    uuid?: string | null,
+    username?: string | null | null,
+    name?: string | null | null,
+    email?: string | null,
+    emailVerified?: string | null | null,
+    bio?: string | null | null,
+    avatarUrl?: string | null | null,
+    timeZone?: string | null,
+    weekStart?: string | null,
+    appTheme?: string | null | null,
+    theme?: string | null | null,
+    defaultScheduleId?: number | null | null,
+    locale?: string | null | null,
+    timeFormat?: number | null | null,
+    hideBranding?: boolean | null,
+    brandColor?: string | null | null,
+    darkBrandColor?: string | null | null,
+    allowDynamicBooking?: boolean | null | null,
+    createdDate?: string | null,
+    verified?: boolean | null | null,
+    invitedTo?: number | null | null,
+    metadata?: {
+    } | null,
+    profile?: {
+      id?: number | null,
+      organizationId?: number | null,
+      userId?: number | null,
+      username?: string | null | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orgUsers.update`
+
+Update a user of an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgUsers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `email` | `string` | No | User email address |
+| `username` | `string` | No | Username |
+| `name` | `string` | No | Full name of the user |
+| `weekday` | `string` | No | Preferred weekday |
+| `brandColor` | `string` | No | Brand color in HEX format |
+| `bio` | `string` | No | Bio |
+| `metadata` | `object` | No | You can store any additional data you want here. Metadata must have at most 50 keys, each key up to 40 characters, and values up to 500 characters. |
+| `darkBrandColor` | `string` | No | Dark brand color in HEX format |
+| `hideBranding` | `boolean` | No | Hide branding |
+| `timeZone` | `string` | No | Time zone |
+| `theme` | `string \| null` | No | Theme |
+| `appTheme` | `string \| null` | No | Application theme |
+| `timeFormat` | `number` | No | Time format |
+| `defaultScheduleId` | `number` | No | Default schedule ID |
+| `locale` | `string \| null` | No | Locale |
+| `avatarUrl` | `string` | No | Avatar URL |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uuid?: string | null,
+  username?: string | null | null,
+  name?: string | null | null,
+  email?: string | null,
+  emailVerified?: string | null | null,
+  bio?: string | null | null,
+  avatarUrl?: string | null | null,
+  timeZone?: string | null,
+  weekStart?: string | null,
+  appTheme?: string | null | null,
+  theme?: string | null | null,
+  defaultScheduleId?: number | null | null,
+  locale?: string | null | null,
+  timeFormat?: number | null | null,
+  hideBranding?: boolean | null,
+  brandColor?: string | null | null,
+  darkBrandColor?: string | null | null,
+  allowDynamicBooking?: boolean | null | null,
+  createdDate?: string | null,
+  verified?: boolean | null | null,
+  invitedTo?: number | null | null,
+  metadata?: {
+  } | null,
+  profile?: {
+    id?: number | null,
+    organizationId?: number | null,
+    userId?: number | null,
+    username?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

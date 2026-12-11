@@ -1,0 +1,41 @@
+---
+title: "Breezy HR API: Reports"
+sidebarTitle: "Reports"
+description: "Breezy HR API reference for Reports: 1 `breezyhr.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Breezy HR API reference](/plugins/breezyhr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`reports.get`
+
+Returns one of Breezy's reports with the same numbers the Reports page shows, for the whole company or one position. Company-wide reports need a company admin; one position's report needs report access on that position. Each user can run 10 reports a minute on top of the general API limit (more returns 429). The same report for the same user and filters is served from a cache for up to 15 minutes, so today's numbers can be up to 15 minutes old. Fields by report (dates are `YYYY-MM-DD` or ISO 8601, durations are in days, percents are 0 to 100, and a value Breezy could not compute is `null`): - `overview-v3`: `totals` and `previous_period` (`applied`, `sourced`, `referred`, `recruited`, `hired`, `disqualified`, `interviewed`, `views`), `by_day` (one entry per day in the range with the same counts and a `date`), `sources` (`source`, `applied`, `views`, most applicants first) and `stages` (`stage`, `candidates`; filled only for one position). - `pipeline-performance-v3`: `pipelines`, each
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.reports.get({ companyId: 'example-company', reportType: 'overview-v3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `reportType` | `overview-v3 \| pipeline-performance-v3 \| time-to-fill-v3 \| hired \| questionnaires-v3` | Yes | The report, as named on the Reports page. |
+| `position_id` | `string` | No | One position's report; leave it out for the whole company. |
+| `date_range` | `today \| last7Days \| twoWeeks \| last30Days \| thisMonth \| lastMonth \| last90Days \| last180Days \| customRange` | No | The period the report covers (default last30Days). time-to-fill-v3 always covers all time. |
+| `start_date` | `string` | No | First day of a customRange, YYYY-MM-DD. |
+| `end_date` | `string` | No | Last day of a customRange, YYYY-MM-DD. |
+| `pipeline_id` | `string` | No | The pipeline pipeline-performance-v3 reports on (default the default pipeline). |
+
+
+
+**Output:** _empty object_
+
+
+---
+

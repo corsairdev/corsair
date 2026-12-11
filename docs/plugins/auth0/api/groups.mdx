@@ -1,0 +1,308 @@
+---
+title: "Auth0 API: Groups"
+sidebarTitle: "Groups"
+description: "Auth0 API reference for Groups: 7 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`groups.delete`
+
+Delete a Group (DELETE /groups/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.groups.delete({ id: 'grp_123456789ABCDEFG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the group (service-generated). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Get a Group (GET /groups/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.groups.get({ id: 'grp_123456789ABCDEFG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the group (service-generated). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the group (service-generated). |
+| `name` | `string \| null` | No | Name of the group. Must be unique within its connection. Must contain between 1 and 128 printable ASCII characters. |
+| `external_id` | `string \| null` | No | External identifier for the group, often used for SCIM synchronization. Max length of 256 characters. |
+| `connection_id` | `string \| null` | No | Identifier for the connection this group belongs to (if a connection group). |
+| `tenant_name` | `string \| null` | No | Identifier for the tenant this group belongs to. |
+| `created_at` | `string \| null` | No | Timestamp of when the group was created. |
+| `updated_at` | `string \| null` | No | Timestamp of when the group was last updated. |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+Get all Groups (GET /groups).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | No | Filter groups by connection ID. |
+| `name` | `string` | No | Filter groups by name. |
+| `external_id` | `string` | No | Filter groups by external ID. |
+| `search` | `string` | No | Search for groups by name or external ID. |
+| `fields` | `string` | No | A comma separated list of fields to include or exclude (depending on include_fields) from the result, empty to retrieve all fields |
+| `include_fields` | `boolean` | No | Whether specified fields are to be included (true) or excluded (false). |
+| `page` | `number` | No | Page index of the results to return. First page is 0. Offset-based pagination is limited to a maximum of 1,000 results; use checkpoint pagination (`from` and `take`) instead. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. Offset-based pagination is limited to a maximum of 1,000 results; use checkpoint pagination (`from` and `take`) instead. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). The returned total reflects at most 1,000 results. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_id?: string | null,
+  connection_id?: string | null,
+  tenant_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | {
+  groups?: {
+    id?: string | null,
+    name?: string | null,
+    external_id?: string | null,
+    connection_id?: string | null,
+    tenant_name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  next?: string | null,
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## members.list
+
+`groups.members.list`
+
+Get Group Members (GET /groups/&#123;id&#125;/members).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.groups.members.list({ id: 'grp_123456789ABCDEFG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the group (service-generated). |
+| `fields` | `string` | No | A comma separated list of fields to include or exclude (depending on include_fields) from the result, empty to retrieve all fields |
+| `include_fields` | `boolean` | No | Whether specified fields are to be included (true) or excluded (false). |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | A cursor to be used as the "from" query parameter for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null,
+  member_type?: string | null,
+  type?: string | null,
+  connection_id?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roles.create
+
+`groups.roles.create`
+
+Assign roles to a group.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.groups.roles.create({
+	id: 'grp_123456789ABCDEFG',
+	roles: ['rol_0000000000000001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the group (service-generated). |
+| `roles` | `string[]` | Yes | Array of role IDs to assign to the group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## roles.deleteMany
+
+`groups.roles.deleteMany`
+
+Remove roles from a group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.groups.roles.deleteMany({
+	id: 'grp_123456789ABCDEFG',
+	roles: ['rol_0000000000000001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the group (service-generated). |
+| `roles` | `string[]` | Yes | Array of role IDs to remove from the group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## roles.list
+
+`groups.roles.list`
+
+Get a group's roles (GET /groups/&#123;id&#125;/roles).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.groups.roles.list({ id: 'grp_123456789ABCDEFG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the group (service-generated). |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | A cursor to be used as the "from" query parameter for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  owner_id?: string | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

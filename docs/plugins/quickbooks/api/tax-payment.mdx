@@ -1,0 +1,130 @@
+---
+title: "QuickBooks API: Tax Payment"
+sidebarTitle: "Tax Payment"
+description: "QuickBooks API reference for Tax Payment: 2 `quickbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks API reference](/plugins/quickbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`taxPayment.get`
+
+QuickBooks Read taxpayment
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.taxPayment.get({"realmId":"12345678","taxPaymentId":"35"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `taxPaymentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaxPayment` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="TaxPayment full type">
+
+```text
+{
+  Refund?: boolean,
+  TxnDate?: string,
+  PaymentAccountRef?: {
+    name?: string,
+    value: string
+  },
+  Description?: string,
+  SyncToken?: string,
+  PaymentAmount?: number,
+  Id: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taxPayment.list`
+
+QuickBooks Query taxpayment
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.taxPayment.list({"realmId":"12345678"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `startPosition` | `number` | No | — |
+| `maxResults` | `number` | No | — |
+
+TaxPayment is not available for US companies (fault 5030, "not supported for this region").
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueryResponse` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="QueryResponse full type">
+
+```text
+{
+  startPosition?: number,
+  maxResults?: number,
+  totalCount?: number,
+  TaxPayment?: {
+    Refund?: boolean,
+    TxnDate?: string,
+    PaymentAccountRef?: {
+      name?: string,
+      value: string
+    },
+    Description?: string,
+    SyncToken?: string,
+    PaymentAmount?: number,
+    Id: string,
+    MetaData?: {
+      CreateTime?: string,
+      LastUpdatedTime?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

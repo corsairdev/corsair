@@ -1,0 +1,427 @@
+---
+title: "Lemon Squeezy API: Subscription Invoices"
+sidebarTitle: "Subscription Invoices"
+description: "Lemon Squeezy API reference for Subscription Invoices: 4 `lemonsqueezy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lemon Squeezy API reference](/plugins/lemonsqueezy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate
+
+`subscriptionInvoices.generate`
+
+Generate the PDF invoice for a subscription invoice and return its URL. No money moves
+
+**Risk:** `write`
+
+```ts
+await corsair.lemonsqueezy.api.subscriptionInvoices.generate({ subscriptionInvoiceId: '1', name: 'Acme Ltd', address: '1 High St', city: 'London', zipCode: 'N1 1AA', country: 'GB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionInvoiceId` | `string` | Yes | The subscription invoice to generate a PDF invoice for. |
+| `name` | `string` | Yes | The full name shown on the invoice. |
+| `address` | `string` | Yes | The street address. |
+| `city` | `string` | Yes | The city. |
+| `state` | `string` | No | The state or province. Required for the US and Canada. |
+| `zipCode` | `string` | Yes | The ZIP or postal code. |
+| `country` | `string` | Yes | The country, as an ISO 3166-1 alpha-2 code such as US. |
+| `notes` | `string` | No | Extra notes printed on the invoice. |
+| `locale` | `string` | No | An ISO 639 language code for the invoice, such as en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  urls: {
+    download_invoice: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`subscriptionInvoices.get`
+
+Read one subscription invoice, with its totals and refund state
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.subscriptionInvoices.get({ subscriptionInvoiceId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionInvoiceId` | `string` | Yes | The subscription invoice id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    subscription_id?: number | null,
+    customer_id?: number | null,
+    user_name?: string | null,
+    user_email?: string | null,
+    billing_reason?: string | null,
+    card_brand?: string | null,
+    card_last_four?: string | null,
+    currency?: string | null,
+    currency_rate?: string | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    refunded?: boolean | null,
+    refunded_at?: string | null,
+    subtotal?: number | null,
+    discount_total?: number | null,
+    tax?: number | null,
+    total?: number | null,
+    refunded_amount?: number | null,
+    subtotal_usd?: number | null,
+    discount_total_usd?: number | null,
+    tax_usd?: number | null,
+    total_usd?: number | null,
+    refunded_amount_usd?: number | null,
+    subtotal_formatted?: string | null,
+    discount_total_formatted?: string | null,
+    tax_formatted?: string | null,
+    total_formatted?: string | null,
+    refunded_amount_formatted?: string | null,
+    urls?: {
+      invoice_url?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptionInvoices.list`
+
+List subscription invoices, filtered by store, status, refund state or subscription
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.subscriptionInvoices.list({ subscriptionId: 1, status: 'paid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The page to read, starting at 1. |
+| `pageSize` | `number` | No | Items per page. Lemon Squeezy caps this at 100. |
+| `sort` | `string` | No | Field to sort by, prefixed with `-` for descending, such as `-createdAt`. The allowed fields differ per resource; an unsupported one answers 400. |
+| `include` | `string[]` | No | Related resources to embed, such as ["subscription-items"]. They arrive in the answer's `included` array. |
+| `storeId` | `number` | No | Only invoices in this store. |
+| `status` | `pending \| paid \| void \| refunded \| partial_refund` | No | Only invoices in this status. |
+| `refunded` | `boolean` | No | Only refunded or only unrefunded invoices. |
+| `subscriptionId` | `number` | No | Only invoices of this subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | Yes | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    subscription_id?: number | null,
+    customer_id?: number | null,
+    user_name?: string | null,
+    user_email?: string | null,
+    billing_reason?: string | null,
+    card_brand?: string | null,
+    card_last_four?: string | null,
+    currency?: string | null,
+    currency_rate?: string | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    refunded?: boolean | null,
+    refunded_at?: string | null,
+    subtotal?: number | null,
+    discount_total?: number | null,
+    tax?: number | null,
+    total?: number | null,
+    refunded_amount?: number | null,
+    subtotal_usd?: number | null,
+    discount_total_usd?: number | null,
+    tax_usd?: number | null,
+    total_usd?: number | null,
+    refunded_amount_usd?: number | null,
+    subtotal_formatted?: string | null,
+    discount_total_formatted?: string | null,
+    tax_formatted?: string | null,
+    total_formatted?: string | null,
+    refunded_amount_formatted?: string | null,
+    urls?: {
+      invoice_url?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page: {
+    currentPage: number,
+    from?: number | null,
+    lastPage: number,
+    perPage: number,
+    to?: number | null,
+    total?: number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`subscriptionInvoices.refund`
+
+Refund a subscription invoice in full, or partially by amount in cents. A refund cannot be undone through the API
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lemonsqueezy.api.subscriptionInvoices.refund({ subscriptionInvoiceId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionInvoiceId` | `string` | Yes | The subscription invoice to refund. |
+| `amount` | `number` | No | The amount to refund, in cents. Omit it for a full refund. A partial refund cannot be undone. |
+
+The same rules as an order refund: the amount is optional and in cents, and a partial refund cannot be undone through the API.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    subscription_id?: number | null,
+    customer_id?: number | null,
+    user_name?: string | null,
+    user_email?: string | null,
+    billing_reason?: string | null,
+    card_brand?: string | null,
+    card_last_four?: string | null,
+    currency?: string | null,
+    currency_rate?: string | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    refunded?: boolean | null,
+    refunded_at?: string | null,
+    subtotal?: number | null,
+    discount_total?: number | null,
+    tax?: number | null,
+    total?: number | null,
+    refunded_amount?: number | null,
+    subtotal_usd?: number | null,
+    discount_total_usd?: number | null,
+    tax_usd?: number | null,
+    total_usd?: number | null,
+    refunded_amount_usd?: number | null,
+    subtotal_formatted?: string | null,
+    discount_total_formatted?: string | null,
+    tax_formatted?: string | null,
+    total_formatted?: string | null,
+    refunded_amount_formatted?: string | null,
+    urls?: {
+      invoice_url?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,582 @@
+---
+title: "Chargebee API: Business Rulesets"
+sidebarTitle: "Business Rulesets"
+description: "Chargebee API reference for Business Rulesets: 10 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`businessRulesets.activate`
+
+Activate a business ruleset. Activates a business ruleset by setting its active attribute to true, so that Chargebee evaluates the rules it contains. ### Impacts Business ruleset The ruleset active attribute is set to true.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.businessRulesets.activate({ businessRulesetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `businessRulesetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_ruleset` | `object \| null` | No | A business ruleset groups [business rules](/docs/api/business_rules) so that they can be evaluated together, in the priority order you assign, using the strategy set in `execute_mode`. Rulesets let you apply a whole decision at once instead of calling each rule separately. Passing a `ruleset_id` to [Apply business rules](/docs/api/business_rules/apply-business-rules) evaluates the rules the ruleset contains in their priority order and returns a result for each one. The `execute_mode` decides whether evaluation runs through every rule or stops as soon as a rule evaluates to `true` or to `false`, and which of the results are returned. Membership is managed separately from the rules themselves. [Add business rules to a ruleset](/docs/api/business_rulesets/add-business-rules-to-a-ruleset) and [Remove business rules from a ruleset](/docs/api/business_rulesets/remove-business-rules-from-a-ruleset) change membership incrementally, while passing `rules` to [Update a business ruleset](/docs/api/business_rulesets/update-a-business-ruleset) replaces it entirely. A rule can belong to more than one ruleset, and removing it from a ruleset does not delete the rule. The `active` attribute controls whether Chargebee evaluates the ruleset. A rule is evaluated through a ruleset only when both the ruleset and the rule are `active`. |
+
+<AccordionGroup>
+<Accordion title="business_ruleset full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  active?: boolean | null,
+  execute_mode?: string | null,
+  updated_at?: number | null,
+  updated_by?: string | null,
+  created_by?: string | null,
+  created_at?: number | null,
+  rules?: any[] | null,
+  resource_version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addRules
+
+`businessRulesets.addRules`
+
+Add business rules to a ruleset. Adds one or more business rules to a ruleset without changing any of its other attributes. The rules are appended to the end of the ruleset's evaluation order, so you cannot choose their priorities here. Use this operation to extend a ruleset that is already in use.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.businessRulesets.addRules({ businessRulesetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `businessRulesetId` | `string` | Yes | — |
+| `rules` | `any[]` | No | The [business rules](/docs/api/business_rules) to add to the ruleset. Each entry takes the `rule_id` of an existing business rule. Pass the list as a JSON array. To place a new rule earlier in the evaluation order, set the priorities explicitly with [Update a business ruleset](/docs/api/business_rulesets/update-a-business-ruleset) instead. **Impacts** * Each rule is appended to the end of the ruleset's evaluation order, taking a priority above the highest already in use, in the order the entries appear in the array. * Rules already in the ruleset keep their priorities. **Constraints** * Each `rule_id` must belong to a business rule that already exists. * A rule that is already in the ruleset cannot be added again. **Example →** `rules = [{"rule_id":"custom-uuid-3"},{"rule_id":"custom-uuid-4"}]` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_ruleset` | `object \| null` | No | A business ruleset groups [business rules](/docs/api/business_rules) so that they can be evaluated together, in the priority order you assign, using the strategy set in `execute_mode`. Rulesets let you apply a whole decision at once instead of calling each rule separately. Passing a `ruleset_id` to [Apply business rules](/docs/api/business_rules/apply-business-rules) evaluates the rules the ruleset contains in their priority order and returns a result for each one. The `execute_mode` decides whether evaluation runs through every rule or stops as soon as a rule evaluates to `true` or to `false`, and which of the results are returned. Membership is managed separately from the rules themselves. [Add business rules to a ruleset](/docs/api/business_rulesets/add-business-rules-to-a-ruleset) and [Remove business rules from a ruleset](/docs/api/business_rulesets/remove-business-rules-from-a-ruleset) change membership incrementally, while passing `rules` to [Update a business ruleset](/docs/api/business_rulesets/update-a-business-ruleset) replaces it entirely. A rule can belong to more than one ruleset, and removing it from a ruleset does not delete the rule. The `active` attribute controls whether Chargebee evaluates the ruleset. A rule is evaluated through a ruleset only when both the ruleset and the rule are `active`. |
+
+<AccordionGroup>
+<Accordion title="business_ruleset full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  active?: boolean | null,
+  execute_mode?: string | null,
+  updated_at?: number | null,
+  updated_by?: string | null,
+  created_by?: string | null,
+  created_at?: number | null,
+  rules?: any[] | null,
+  resource_version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`businessRulesets.create`
+
+Create a business ruleset. Creates a business ruleset. A ruleset groups business rules so that they can be evaluated together, in the priority order you assign, using the strategy set in execute_mode.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.businessRulesets.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `id` | `string` | No | Unique identifier for the business ruleset. If not provided, Chargebee generates one. |
+| `name` | `string` | Yes | Display name of the business ruleset. |
+| `description` | `string` | No | Description of what the business ruleset does. |
+| `execute_mode` | `stop_on_first_true \| stop_on_first_false \| execute_all \| execute_all_true` | No | Strategy that determines how the rules in the ruleset are evaluated and when evaluation stops. **Default value** * `execute_all`. * execute_all - Every rule in the ruleset is evaluated and all the results are returned. This is the default. * stop_on_first_true - Evaluation stops as soon as a rule evaluates to `true`. The rules that come later in the evaluation order are not evaluated. * execute_all_true - Every rule in the ruleset is evaluated, and only the rules that evaluated to `true` are returned. * stop_on_first_false - Evaluation stops as soon as a rule evaluates to `false`. The rules that come later in the evaluation order are not evaluated. |
+| `rules` | `any[]` | No | The [business rules](/docs/api/business_rules) that make up the ruleset, along with the priorities that determine their positions in its evaluation order. Each entry takes the `rule_id` of an existing business rule and an optional `priority`; when `priority` is omitted, it is assigned from the position of the entry in the array. Pass the list as a JSON array. **Constraints** * Each `rule_id` must belong to a business rule that already exists. * A `priority` can be used by only one rule in the ruleset. Two entries that carry the same `priority` are rejected. **Example →** `rules = [{"rule_id":"custom-uuid-1","priority":1},{"rule_id":"custom-uuid-2","priority":2}]` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_ruleset` | `object \| null` | No | A business ruleset groups [business rules](/docs/api/business_rules) so that they can be evaluated together, in the priority order you assign, using the strategy set in `execute_mode`. Rulesets let you apply a whole decision at once instead of calling each rule separately. Passing a `ruleset_id` to [Apply business rules](/docs/api/business_rules/apply-business-rules) evaluates the rules the ruleset contains in their priority order and returns a result for each one. The `execute_mode` decides whether evaluation runs through every rule or stops as soon as a rule evaluates to `true` or to `false`, and which of the results are returned. Membership is managed separately from the rules themselves. [Add business rules to a ruleset](/docs/api/business_rulesets/add-business-rules-to-a-ruleset) and [Remove business rules from a ruleset](/docs/api/business_rulesets/remove-business-rules-from-a-ruleset) change membership incrementally, while passing `rules` to [Update a business ruleset](/docs/api/business_rulesets/update-a-business-ruleset) replaces it entirely. A rule can belong to more than one ruleset, and removing it from a ruleset does not delete the rule. The `active` attribute controls whether Chargebee evaluates the ruleset. A rule is evaluated through a ruleset only when both the ruleset and the rule are `active`. |
+
+<AccordionGroup>
+<Accordion title="business_ruleset full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  active?: boolean | null,
+  execute_mode?: string | null,
+  updated_at?: number | null,
+  updated_by?: string | null,
+  created_by?: string | null,
+  created_at?: number | null,
+  rules?: any[] | null,
+  resource_version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`businessRulesets.deactivate`
+
+Deactivate a business ruleset. Deactivates a business ruleset by setting its active attribute to false. The ruleset and its rule memberships are retained, but Chargebee stops evaluating it. Use this operation to switch off a whole group of rules in one call, without changing the rules themselves.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.businessRulesets.deactivate({ businessRulesetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `businessRulesetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_ruleset` | `object \| null` | No | A business ruleset groups [business rules](/docs/api/business_rules) so that they can be evaluated together, in the priority order you assign, using the strategy set in `execute_mode`. Rulesets let you apply a whole decision at once instead of calling each rule separately. Passing a `ruleset_id` to [Apply business rules](/docs/api/business_rules/apply-business-rules) evaluates the rules the ruleset contains in their priority order and returns a result for each one. The `execute_mode` decides whether evaluation runs through every rule or stops as soon as a rule evaluates to `true` or to `false`, and which of the results are returned. Membership is managed separately from the rules themselves. [Add business rules to a ruleset](/docs/api/business_rulesets/add-business-rules-to-a-ruleset) and [Remove business rules from a ruleset](/docs/api/business_rulesets/remove-business-rules-from-a-ruleset) change membership incrementally, while passing `rules` to [Update a business ruleset](/docs/api/business_rulesets/update-a-business-ruleset) replaces it entirely. A rule can belong to more than one ruleset, and removing it from a ruleset does not delete the rule. The `active` attribute controls whether Chargebee evaluates the ruleset. A rule is evaluated through a ruleset only when both the ruleset and the rule are `active`. |
+
+<AccordionGroup>
+<Accordion title="business_ruleset full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  active?: boolean | null,
+  execute_mode?: string | null,
+  updated_at?: number | null,
+  updated_by?: string | null,
+  created_by?: string | null,
+  created_at?: number | null,
+  rules?: any[] | null,
+  resource_version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`businessRulesets.delete`
+
+Delete a business ruleset. Permanently deletes a business ruleset. ### Prerequisites \& Constraints * The business ruleset must not contain any business rules. If it does, remove the business rules from the ruleset before deleting it. ### Impacts Business ruleset Chargebee permanently deletes the business ruleset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.businessRulesets.delete({ businessRulesetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `businessRulesetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_ruleset` | `object \| null` | No | A business ruleset groups [business rules](/docs/api/business_rules) so that they can be evaluated together, in the priority order you assign, using the strategy set in `execute_mode`. Rulesets let you apply a whole decision at once instead of calling each rule separately. Passing a `ruleset_id` to [Apply business rules](/docs/api/business_rules/apply-business-rules) evaluates the rules the ruleset contains in their priority order and returns a result for each one. The `execute_mode` decides whether evaluation runs through every rule or stops as soon as a rule evaluates to `true` or to `false`, and which of the results are returned. Membership is managed separately from the rules themselves. [Add business rules to a ruleset](/docs/api/business_rulesets/add-business-rules-to-a-ruleset) and [Remove business rules from a ruleset](/docs/api/business_rulesets/remove-business-rules-from-a-ruleset) change membership incrementally, while passing `rules` to [Update a business ruleset](/docs/api/business_rulesets/update-a-business-ruleset) replaces it entirely. A rule can belong to more than one ruleset, and removing it from a ruleset does not delete the rule. The `active` attribute controls whether Chargebee evaluates the ruleset. A rule is evaluated through a ruleset only when both the ruleset and the rule are `active`. |
+
+<AccordionGroup>
+<Accordion title="business_ruleset full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  active?: boolean | null,
+  execute_mode?: string | null,
+  updated_at?: number | null,
+  updated_by?: string | null,
+  created_by?: string | null,
+  created_at?: number | null,
+  rules?: any[] | null,
+  resource_version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`businessRulesets.get`
+
+Retrieve a business ruleset. Retrieves the business ruleset with the specified id. To fetch the rules it contains, use List rules in a business ruleset.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.businessRulesets.get({ businessRulesetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `businessRulesetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_ruleset` | `object \| null` | No | A business ruleset groups [business rules](/docs/api/business_rules) so that they can be evaluated together, in the priority order you assign, using the strategy set in `execute_mode`. Rulesets let you apply a whole decision at once instead of calling each rule separately. Passing a `ruleset_id` to [Apply business rules](/docs/api/business_rules/apply-business-rules) evaluates the rules the ruleset contains in their priority order and returns a result for each one. The `execute_mode` decides whether evaluation runs through every rule or stops as soon as a rule evaluates to `true` or to `false`, and which of the results are returned. Membership is managed separately from the rules themselves. [Add business rules to a ruleset](/docs/api/business_rulesets/add-business-rules-to-a-ruleset) and [Remove business rules from a ruleset](/docs/api/business_rulesets/remove-business-rules-from-a-ruleset) change membership incrementally, while passing `rules` to [Update a business ruleset](/docs/api/business_rulesets/update-a-business-ruleset) replaces it entirely. A rule can belong to more than one ruleset, and removing it from a ruleset does not delete the rule. The `active` attribute controls whether Chargebee evaluates the ruleset. A rule is evaluated through a ruleset only when both the ruleset and the rule are `active`. |
+
+<AccordionGroup>
+<Accordion title="business_ruleset full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  active?: boolean | null,
+  execute_mode?: string | null,
+  updated_at?: number | null,
+  updated_by?: string | null,
+  created_by?: string | null,
+  created_at?: number | null,
+  rules?: any[] | null,
+  resource_version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`businessRulesets.list`
+
+List business rulesets. Returns a list of business rulesets satisfying all the conditions specified in the filter parameters. The response describes each ruleset but does not carry its membership; use List rules in a business ruleset to page through the rules of a particular ruleset.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.businessRulesets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `active` | `object` | No | optional, boolean filter Filters the results by the active status of the business ruleset. Pass `true` to return only the rulesets Chargebee currently evaluates, and `false` to return only the rulesets that are switched off. When omitted, rulesets are returned irrespective of their active status. **Supported operators :** is **Example →** *active\\[is\\] = "true"* |
+
+<AccordionGroup>
+<Accordion title="active full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  business_ruleset?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    active?: boolean | null,
+    execute_mode?: string | null,
+    updated_at?: number | null,
+    updated_by?: string | null,
+    created_by?: string | null,
+    created_at?: number | null,
+    rules?: any[] | null,
+    resource_version?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRules
+
+`businessRulesets.listRules`
+
+List rules in a business ruleset. Returns the business rules that belong to a ruleset, along with the priority that determines their evaluation order. The results can be filtered by active status and are paginated. Each entry carries the rule_id of the rule and its priority within this ruleset.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.businessRulesets.listRules({ businessRulesetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `active` | `object` | No | optional, boolean filter Filters the results by the active status of the business rules in the ruleset. Pass `true` to return only the rules that are evaluated when the ruleset is applied, and `false` to return only the rules that are switched off. When omitted, rules are returned irrespective of their active status. **Supported operators :** is **Example →** *active\\[is\\] = "true"* |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `businessRulesetId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="active full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_ruleset_rule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="business_ruleset_rule full type">
+
+```text
+{
+  rule_id?: string | null,
+  priority?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeRules
+
+`businessRulesets.removeRules`
+
+Remove business rules from a ruleset. Removes one or more business rules from a ruleset without changing any of its other attributes. The rules themselves are not deleted and remain available to other rulesets.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.businessRulesets.removeRules({ businessRulesetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `businessRulesetId` | `string` | Yes | — |
+| `rules` | `any[]` | No | The business rules to remove from the ruleset. Each entry takes the `rule_id` of a rule that currently belongs to the ruleset. Pass the list as a JSON array. **Example →** `rules = [{"rule_id":"custom-uuid-3"}]` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_ruleset` | `object \| null` | No | A business ruleset groups [business rules](/docs/api/business_rules) so that they can be evaluated together, in the priority order you assign, using the strategy set in `execute_mode`. Rulesets let you apply a whole decision at once instead of calling each rule separately. Passing a `ruleset_id` to [Apply business rules](/docs/api/business_rules/apply-business-rules) evaluates the rules the ruleset contains in their priority order and returns a result for each one. The `execute_mode` decides whether evaluation runs through every rule or stops as soon as a rule evaluates to `true` or to `false`, and which of the results are returned. Membership is managed separately from the rules themselves. [Add business rules to a ruleset](/docs/api/business_rulesets/add-business-rules-to-a-ruleset) and [Remove business rules from a ruleset](/docs/api/business_rulesets/remove-business-rules-from-a-ruleset) change membership incrementally, while passing `rules` to [Update a business ruleset](/docs/api/business_rulesets/update-a-business-ruleset) replaces it entirely. A rule can belong to more than one ruleset, and removing it from a ruleset does not delete the rule. The `active` attribute controls whether Chargebee evaluates the ruleset. A rule is evaluated through a ruleset only when both the ruleset and the rule are `active`. |
+
+<AccordionGroup>
+<Accordion title="business_ruleset full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  active?: boolean | null,
+  execute_mode?: string | null,
+  updated_at?: number | null,
+  updated_by?: string | null,
+  created_by?: string | null,
+  created_at?: number | null,
+  rules?: any[] | null,
+  resource_version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`businessRulesets.update`
+
+Update a business ruleset. Updates a business ruleset. Passing rules replaces the entire membership of the ruleset. To change membership incrementally, use Add business rules to a ruleset or Remove business rules from a ruleset instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.businessRulesets.update({ businessRulesetId: 'example', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `businessRulesetId` | `string` | Yes | — |
+| `name` | `string` | Yes | Display name of the business ruleset. Include it even when you are only changing another attribute, such as `execute_mode`. |
+| `description` | `string` | No | Description of what the business ruleset does. |
+| `execute_mode` | `stop_on_first_true \| stop_on_first_false \| execute_all \| execute_all_true` | No | Strategy that determines how the rules in the ruleset are evaluated and when evaluation stops. * execute_all - Every rule in the ruleset is evaluated and all the results are returned. This is the default. * stop_on_first_true - Evaluation stops as soon as a rule evaluates to `true`. The rules that come later in the evaluation order are not evaluated. * execute_all_true - Every rule in the ruleset is evaluated, and only the rules that evaluated to `true` are returned. * stop_on_first_false - Evaluation stops as soon as a rule evaluates to `false`. The rules that come later in the evaluation order are not evaluated. |
+| `rules` | `any[]` | No | The [business rules](/docs/api/business_rules) that make up the ruleset, along with the priorities that determine their positions in its evaluation order. Each entry takes the `rule_id` of an existing business rule and an optional `priority`; when `priority` is omitted, it is assigned from the position of the entry in the array. Pass the list as a JSON array. **Constraints** * Passing this parameter replaces the entire membership of the ruleset. To change the membership incrementally, use [Add business rules to a ruleset](/docs/api/business_rulesets/add-business-rules-to-a-ruleset) or [Remove business rules from a ruleset](/docs/api/business_rulesets/remove-business-rules-from-a-ruleset) instead. * Each `rule_id` must belong to a business rule that already exists, and can appear only once in the list. * A `priority` can be used by only one rule in the ruleset. Two entries that carry the same `priority` are rejected. **Example →** `rules = [{"rule_id":"custom-uuid-1","priority":1},{"rule_id":"custom-uuid-2","priority":2}]` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_ruleset` | `object \| null` | No | A business ruleset groups [business rules](/docs/api/business_rules) so that they can be evaluated together, in the priority order you assign, using the strategy set in `execute_mode`. Rulesets let you apply a whole decision at once instead of calling each rule separately. Passing a `ruleset_id` to [Apply business rules](/docs/api/business_rules/apply-business-rules) evaluates the rules the ruleset contains in their priority order and returns a result for each one. The `execute_mode` decides whether evaluation runs through every rule or stops as soon as a rule evaluates to `true` or to `false`, and which of the results are returned. Membership is managed separately from the rules themselves. [Add business rules to a ruleset](/docs/api/business_rulesets/add-business-rules-to-a-ruleset) and [Remove business rules from a ruleset](/docs/api/business_rulesets/remove-business-rules-from-a-ruleset) change membership incrementally, while passing `rules` to [Update a business ruleset](/docs/api/business_rulesets/update-a-business-ruleset) replaces it entirely. A rule can belong to more than one ruleset, and removing it from a ruleset does not delete the rule. The `active` attribute controls whether Chargebee evaluates the ruleset. A rule is evaluated through a ruleset only when both the ruleset and the rule are `active`. |
+
+<AccordionGroup>
+<Accordion title="business_ruleset full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  active?: boolean | null,
+  execute_mode?: string | null,
+  updated_at?: number | null,
+  updated_by?: string | null,
+  created_by?: string | null,
+  created_at?: number | null,
+  rules?: any[] | null,
+  resource_version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

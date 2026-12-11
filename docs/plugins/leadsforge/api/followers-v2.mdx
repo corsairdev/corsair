@@ -1,0 +1,269 @@
+---
+title: "LeadsForge API: Followers V2"
+sidebarTitle: "Followers V2"
+description: "LeadsForge API reference for Followers V2: 5 `leadsforge.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LeadsForge API reference](/plugins/leadsforge/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## draftFilters
+
+`followersV2.draftFilters`
+
+Turn an audience description into proposed LinkedIn filters for a v2 follower search. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsforge.api.followersV2.draftFilters({ description: 'heads of sales at UK fintechs with 50 to 500 staff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assumptions` | `string[] \| null` | No | — |
+| `icpFilters` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="icpFilters full type">
+
+```text
+{
+  type?: string | null,
+  values?: {
+    exclude?: boolean | null,
+    id?: string | null,
+    text?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`followersV2.getJob`
+
+Returns the status and progress of a v2 company followers job. Poll it until the status is final, then read the results. Requires the job ID returned when the job was created.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsforge.api.followersV2.getJob({ jobID: '7c2e4a1b-9d3f-4e6a-8b5c-0f1e2d3c4b5a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collected` | `number \| null` | No | — |
+| `companyLogoUrl` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `companyUrl` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creditsUsed` | `number \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `followerCount` | `number \| null` | No | — |
+| `jobID` | `string \| null` | No | — |
+| `resultsURL` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statusURL` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## listFilters
+
+`followersV2.listFilters`
+
+Every filter a v2 search can use in icpFilters. Mode "free" takes any text (job titles); the other modes take values by id. Ids are LinkedIn's own, so a LinkedIn id that is not listed (a city, an industry) works too.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsforge.api.followersV2.listFilters({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  key?: string | null,
+  label?: string | null,
+  mode?: string | null,
+  section?: string | null,
+  values?: {
+    id?: string | null,
+    text?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResults
+
+`followersV2.listResults`
+
+Returns the followers collected by a v2 job, paginated with offset and limit (default 100, max 500). Requires the job ID returned when the job was created.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsforge.api.followersV2.listResults({ jobID: '7c2e4a1b-9d3f-4e6a-8b5c-0f1e2d3c4b5a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID |
+| `offset` | `number` | No | Offset |
+| `limit` | `number` | No | Page size (max 500) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `jobID` | `string \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  companyName?: string | null,
+  companyProfileUrl?: string | null,
+  firstName?: string | null,
+  industry?: string | null,
+  isPremium?: boolean | null,
+  lastName?: string | null,
+  location?: string | null,
+  name?: string | null,
+  objectUrn?: string | null,
+  profileUrl?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`followersV2.start`
+
+Collect followers of a LinkedIn company page with the v2 filters. Poll followersV2.getJob and followersV2.listResults. At most 100 times the account companyFollowersPrice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsforge.api.followersV2.start({ companyUrl: 'https://www.linkedin.com/company/hubspot', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency key - if a job with this key already exists for this account, the existing job is returned as-is |
+| `companyUrl` | `string` | Yes | — |
+| `countries` | `string[]` | No | — |
+| `departments` | `string[]` | No | — |
+| `icpFilters` | `object[]` | No | ICPFilters takes any filter from followersV2.listFilters, by LinkedIn id (or free text for titles), with exclude to drop a value. |
+| `jobTitles` | `string[]` | No | — |
+| `levels` | `string[]` | No | — |
+| `limit` | `number` | Yes | Limit is required: credits are reserved up front, so Leadsforge does not guess "all followers" into a 50k-sized reservation. |
+| `states` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="icpFilters full type">
+
+```text
+{
+  type?: string,
+  values?: {
+    exclude?: boolean,
+    id?: string,
+    text?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collected` | `number \| null` | No | — |
+| `companyLogoUrl` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `companyUrl` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creditsUsed` | `number \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `followerCount` | `number \| null` | No | — |
+| `jobID` | `string \| null` | No | — |
+| `resultsURL` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statusURL` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `idempotencyKey` | `string \| null` | No | The key Corsair generated for this request, when the caller omitted one. |
+
+
+
+---
+

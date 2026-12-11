@@ -1,0 +1,799 @@
+---
+title: "Okta API: Applications, part 2 of 2"
+sidebarTitle: "Applications (2/2)"
+description: "Okta API reference for Applications, part 2 of 2: 9 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `applications.tokens.deleteAll` to `applications.users.update`. Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## tokens.deleteAll
+
+`applications.tokens.deleteAll`
+
+Revoke all application tokens.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.applications.tokens.deleteAll({ appId: '0oafxqCAJWWGELFTYASJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | Application ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## tokens.get
+
+`applications.tokens.get`
+
+Retrieve an application token.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.applications.tokens.get({ appId: '0oafxqCAJWWGELFTYASJ', tokenId: 'sHHSth53yJAyNSTQKDJZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | Application ID |
+| `tokenId` | `string` | Yes | `id` of Token |
+| `expand` | `string` | No | An optional parameter to return scope details in the `_embedded` property. Valid value: `scope` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | Client ID |
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `expiresAt` | `string \| null` | No | Expiration time of the OAuth 2.0 Token |
+| `id` | `string \| null` | No | ID of the Token object |
+| `issuer` | `string \| null` | No | The complete URL of the authorization server that issued the Token |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `scopes` | `string[] \| null` | No | The scope names attached to the Token |
+| `status` | `string \| null` | No | Status |
+| `userId` | `string \| null` | No | The ID of the user associated with the Token |
+| `_embedded` | `object \| null` | No | The embedded resources related to the object if the `expand` query parameter is specified |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  scopes?: {
+    description?: string | null,
+    displayName?: string | null,
+    id?: string | null,
+    name?: string | null,
+    _links?: {
+      scope?: {
+        href?: string | null,
+        title?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  app?: {
+    href?: string | null,
+    title?: string | null
+  } | null,
+  revoke?: {
+    href?: string | null,
+    hints?: {
+      allow?: any | null
+    } | null
+  } | null,
+  client?: {
+    href?: string | null,
+    title?: string | null
+  } | null,
+  user?: {
+    href?: string | null,
+    title?: string | null
+  } | null,
+  authorizationServer?: {
+    href?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tokens.list
+
+`applications.tokens.list`
+
+List all application refresh tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.applications.tokens.list({ appId: '0oafxqCAJWWGELFTYASJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | Application ID |
+| `expand` | `string` | No | An optional parameter to return scope details in the `_embedded` property. Valid value: `scope` |
+| `after` | `string` | No | Specifies the pagination cursor for the next page of results. Treat this as an opaque value obtained through the next link relationship. See [Pagination](/#pagination). |
+| `limit` | `number` | No | A limit on the number of objects to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as after to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  clientId?: string | null,
+  created?: string | null,
+  expiresAt?: string | null,
+  id?: string | null,
+  issuer?: string | null,
+  lastUpdated?: string | null,
+  scopes?: string[] | null,
+  status?: string | null,
+  userId?: string | null,
+  _embedded?: {
+    scopes?: {
+      description?: string | null,
+      displayName?: string | null,
+      id?: string | null,
+      name?: string | null,
+      _links?: {
+        scope?: {
+          href?: string | null,
+          title?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    app?: {
+      href?: string | null,
+      title?: string | null
+    } | null,
+    revoke?: {
+      href?: string | null,
+      hints?: {
+        allow?: any | null
+      } | null
+    } | null,
+    client?: {
+      href?: string | null,
+      title?: string | null
+    } | null,
+    user?: {
+      href?: string | null,
+      title?: string | null
+    } | null,
+    authorizationServer?: {
+      href?: string | null,
+      title?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tokens.revoke
+
+`applications.tokens.revoke`
+
+Revoke an application token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.applications.tokens.revoke({ appId: '0oafxqCAJWWGELFTYASJ', tokenId: 'sHHSth53yJAyNSTQKDJZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | Application ID |
+| `tokenId` | `string` | Yes | `id` of Token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.assign
+
+`applications.users.assign`
+
+Assign an application user.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.applications.users.assign({ appId: '0oafxqCAJWWGELFTYASJ', id: '0oa72lrepvp4WqEET1d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | Application ID |
+| `created` | `string & any` | No | — |
+| `credentials` | `object` | No | Specifies a user's credentials for the app. This parameter can be omitted for apps with [sign-on mode](/openapi/okta-management/management/application/getapplication#application/getapplication/t=response&c=200&path=&d=0/signonmode) (`signOnMode`) or [authentication schemes](/openapi/okta-management/management/application/getapplication#application/getapplication/t=response&c=200&path=&d=0/credentials/scheme) (`credentials.scheme`) that don't require credentials. |
+| `id` | `string` | Yes | Unique identifier for the Okta user |
+| `lastUpdated` | `string & any` | No | — |
+| `profile` | `object` | No | Specifies the default and custom profile properties for a user. Properties that are visible in the Admin Console for an app assignment can also be assigned through the API. Some properties are reference properties that are imported from the target app and can't be configured. See [profile](/openapi/okta-management/management/user/getuser#user/getuser/t=response&c=200&path=profile). |
+| `scope` | `USER \| GROUP` | No | Indicates if the assignment is direct (`USER`) or by group membership (`GROUP`). If not specified, Okta tries to determine the scope based on the assignment type. |
+| `status` | `ACTIVE \| APPROVED \| DEPROVISIONED \| IMPLICIT \| IMPORTED \| INACTIVE \| MATCHED \| PENDING \| PROVISIONED \| REVOKED \| STAGED \| SUSPENDED \| UNASSIGNED` | No | Status of an application user |
+| `syncState` | `DISABLED \| ERROR \| OUT_OF_SYNC \| SYNCHRONIZED \| SYNCING` | No | The synchronization state for the application user. The application user's `syncState` depends on whether the `PROFILE_MASTERING` feature is enabled for the app. &gt; **Note:** User provisioning currently must be configured through the Admin Console. |
+| `_links` | `object` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of resources related to the application user. |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  password?: {
+    value?: string
+  },
+  userName?: string
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  app?: {
+    href: string
+  }& any,
+  group?: {
+    href: string
+  }& any,
+  user?: {
+    href: string
+  }& any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string & any \| null` | No | — |
+| `credentials` | `object \| null` | No | Specifies a user's credentials for the app. This parameter can be omitted for apps with [sign-on mode](/openapi/okta-management/management/application/getapplication#application/getapplication/t=response&c=200&path=&d=0/signonmode) (`signOnMode`) or [authentication schemes](/openapi/okta-management/management/application/getapplication#application/getapplication/t=response&c=200&path=&d=0/credentials/scheme) (`credentials.scheme`) that don't require credentials. |
+| `externalId` | `string \| null` | No | The ID of the user in the target app that's linked to the Okta application user object. This value is the native app-specific identifier or primary key for the user in the target app. The `externalId` is set during import when the user is confirmed (reconciled) or during provisioning when the user is created in the target app. This value isn't populated for SSO app assignments (for example, SAML or SWA) because it isn't synchronized with a target app. |
+| `id` | `string \| null` | No | Unique identifier for the Okta user |
+| `lastSync` | `string \| null` | No | Timestamp of the last synchronization operation. This value is only updated for apps with the `IMPORT_PROFILE_UPDATES` or `PUSH PROFILE_UPDATES` feature. |
+| `lastUpdated` | `string & any \| null` | No | — |
+| `passwordChanged` | `string \| null \| null` | No | Timestamp when the application user password was last changed |
+| `profile` | `object \| null` | No | Specifies the default and custom profile properties for a user. Properties that are visible in the Admin Console for an app assignment can also be assigned through the API. Some properties are reference properties that are imported from the target app and can't be configured. See [profile](/openapi/okta-management/management/user/getuser#user/getuser/t=response&c=200&path=profile). |
+| `scope` | `string \| null` | No | Indicates if the assignment is direct (`USER`) or by group membership (`GROUP`). If not specified, Okta tries to determine the scope based on the assignment type. |
+| `status` | `string \| null` | No | Status of an application user |
+| `statusChanged` | `string \| null` | No | Timestamp when the application user status was last changed |
+| `syncState` | `string \| null` | No | The synchronization state for the application user. The application user's `syncState` depends on whether the `PROFILE_MASTERING` feature is enabled for the app. &gt; **Note:** User provisioning currently must be configured through the Admin Console. |
+| `_embedded` | `object \| null` | No | Embedded resources related to the application user using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of resources related to the application user. |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  password?: {
+    value?: string | null
+  } | null,
+  userName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  app?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  group?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  user?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.get
+
+`applications.users.get`
+
+Retrieve an application user.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.applications.users.get({ appId: '0oafxqCAJWWGELFTYASJ', userId: '00u13okQOVWZJGDOAUVR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | Application ID |
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `expand` | `string` | No | An optional query parameter to return the corresponding [User](/openapi/okta-management/management/tags/user) object in the `_embedded` property. Valid value: `user` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string & any \| null` | No | — |
+| `credentials` | `object \| null` | No | Specifies a user's credentials for the app. This parameter can be omitted for apps with [sign-on mode](/openapi/okta-management/management/application/getapplication#application/getapplication/t=response&c=200&path=&d=0/signonmode) (`signOnMode`) or [authentication schemes](/openapi/okta-management/management/application/getapplication#application/getapplication/t=response&c=200&path=&d=0/credentials/scheme) (`credentials.scheme`) that don't require credentials. |
+| `externalId` | `string \| null` | No | The ID of the user in the target app that's linked to the Okta application user object. This value is the native app-specific identifier or primary key for the user in the target app. The `externalId` is set during import when the user is confirmed (reconciled) or during provisioning when the user is created in the target app. This value isn't populated for SSO app assignments (for example, SAML or SWA) because it isn't synchronized with a target app. |
+| `id` | `string \| null` | No | Unique identifier for the Okta user |
+| `lastSync` | `string \| null` | No | Timestamp of the last synchronization operation. This value is only updated for apps with the `IMPORT_PROFILE_UPDATES` or `PUSH PROFILE_UPDATES` feature. |
+| `lastUpdated` | `string & any \| null` | No | — |
+| `passwordChanged` | `string \| null \| null` | No | Timestamp when the application user password was last changed |
+| `profile` | `object \| null` | No | Specifies the default and custom profile properties for a user. Properties that are visible in the Admin Console for an app assignment can also be assigned through the API. Some properties are reference properties that are imported from the target app and can't be configured. See [profile](/openapi/okta-management/management/user/getuser#user/getuser/t=response&c=200&path=profile). |
+| `scope` | `string \| null` | No | Indicates if the assignment is direct (`USER`) or by group membership (`GROUP`). If not specified, Okta tries to determine the scope based on the assignment type. |
+| `status` | `string \| null` | No | Status of an application user |
+| `statusChanged` | `string \| null` | No | Timestamp when the application user status was last changed |
+| `syncState` | `string \| null` | No | The synchronization state for the application user. The application user's `syncState` depends on whether the `PROFILE_MASTERING` feature is enabled for the app. &gt; **Note:** User provisioning currently must be configured through the Admin Console. |
+| `_embedded` | `object \| null` | No | Embedded resources related to the application user using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of resources related to the application user. |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  password?: {
+    value?: string | null
+  } | null,
+  userName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  app?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  group?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  user?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.list
+
+`applications.users.list`
+
+List all application users.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.applications.users.list({ appId: '0oafxqCAJWWGELFTYASJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | Application ID |
+| `after` | `string` | No | Specifies the pagination cursor for the next page of results. Treat this as an opaque value obtained through the next link relationship. See [Pagination](/#pagination). |
+| `limit` | `number` | No | Specifies the number of objects to return per page. If there are multiple pages of results, the Link header contains a `next` link that you need to use as an opaque value (follow it, don't parse it). See [Pagination](/#pagination). |
+| `q` | `string` | No | Specifies a filter for the list of application users returned based on their profile attributes. The value of `q` is matched against the beginning of the following profile attributes: `userName`, `firstName`, `lastName`, and `email`. This filter only supports the `startsWith` operation that matches the `q` string against the beginning of the attribute values. &gt; **Note:** For OIDC apps, user profiles don't contain the `firstName` or `lastName` attributes. Therefore, the query only matches against the `userName` or `email` attributes. |
+| `expand` | `string` | No | An optional query parameter to return the corresponding [User](/openapi/okta-management/management/tags/user) object in the `_embedded` property. Valid value: `user` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as after to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created?: string & any | null,
+  credentials?: {
+    password?: {
+      value?: string | null
+    } | null,
+    userName?: string | null
+  } | null,
+  externalId?: string | null,
+  id?: string | null,
+  lastSync?: string | null,
+  lastUpdated?: string & any | null,
+  passwordChanged?: string | null | null,
+  profile?: {
+  } | null,
+  scope?: string | null,
+  status?: string | null,
+  statusChanged?: string | null,
+  syncState?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    app?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    group?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.unassign
+
+`applications.users.unassign`
+
+Unassign an application user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.applications.users.unassign({ appId: '0oafxqCAJWWGELFTYASJ', userId: '00u13okQOVWZJGDOAUVR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | Application ID |
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `sendEmail` | `boolean` | No | Sends a deactivation email to the administrator if `true` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.update
+
+`applications.users.update`
+
+Update an application user.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.applications.users.update({ appId: '0oafxqCAJWWGELFTYASJ', userId: '00u13okQOVWZJGDOAUVR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | Application ID |
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `credentials` | `object` | No | Specifies a user's credentials for the app. This parameter can be omitted for apps with [sign-on mode](/openapi/okta-management/management/application/getapplication#application/getapplication/t=response&c=200&path=&d=0/signonmode) (`signOnMode`) or [authentication schemes](/openapi/okta-management/management/application/getapplication#application/getapplication/t=response&c=200&path=&d=0/credentials/scheme) (`credentials.scheme`) that don't require credentials. |
+| `profile` | `object` | No | Specifies the default and custom profile properties for a user. Properties that are visible in the Admin Console for an app assignment can also be assigned through the API. Some properties are reference properties that are imported from the target app and can't be configured. See [profile](/openapi/okta-management/management/user/getuser#user/getuser/t=response&c=200&path=profile). |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  password?: {
+    value?: string
+  },
+  userName?: string
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string & any \| null` | No | — |
+| `credentials` | `object \| null` | No | Specifies a user's credentials for the app. This parameter can be omitted for apps with [sign-on mode](/openapi/okta-management/management/application/getapplication#application/getapplication/t=response&c=200&path=&d=0/signonmode) (`signOnMode`) or [authentication schemes](/openapi/okta-management/management/application/getapplication#application/getapplication/t=response&c=200&path=&d=0/credentials/scheme) (`credentials.scheme`) that don't require credentials. |
+| `externalId` | `string \| null` | No | The ID of the user in the target app that's linked to the Okta application user object. This value is the native app-specific identifier or primary key for the user in the target app. The `externalId` is set during import when the user is confirmed (reconciled) or during provisioning when the user is created in the target app. This value isn't populated for SSO app assignments (for example, SAML or SWA) because it isn't synchronized with a target app. |
+| `id` | `string \| null` | No | Unique identifier for the Okta user |
+| `lastSync` | `string \| null` | No | Timestamp of the last synchronization operation. This value is only updated for apps with the `IMPORT_PROFILE_UPDATES` or `PUSH PROFILE_UPDATES` feature. |
+| `lastUpdated` | `string & any \| null` | No | — |
+| `passwordChanged` | `string \| null \| null` | No | Timestamp when the application user password was last changed |
+| `profile` | `object \| null` | No | Specifies the default and custom profile properties for a user. Properties that are visible in the Admin Console for an app assignment can also be assigned through the API. Some properties are reference properties that are imported from the target app and can't be configured. See [profile](/openapi/okta-management/management/user/getuser#user/getuser/t=response&c=200&path=profile). |
+| `scope` | `string \| null` | No | Indicates if the assignment is direct (`USER`) or by group membership (`GROUP`). If not specified, Okta tries to determine the scope based on the assignment type. |
+| `status` | `string \| null` | No | Status of an application user |
+| `statusChanged` | `string \| null` | No | Timestamp when the application user status was last changed |
+| `syncState` | `string \| null` | No | The synchronization state for the application user. The application user's `syncState` depends on whether the `PROFILE_MASTERING` feature is enabled for the app. &gt; **Note:** User provisioning currently must be configured through the Admin Console. |
+| `_embedded` | `object \| null` | No | Embedded resources related to the application user using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of resources related to the application user. |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  password?: {
+    value?: string | null
+  } | null,
+  userName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  app?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  group?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  user?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

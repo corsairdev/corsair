@@ -1,0 +1,106 @@
+---
+title: "Railway API: Workspace Api Tokens"
+sidebarTitle: "Workspace Api Tokens"
+description: "Railway API reference for Workspace Api Tokens: 2 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`workspaceApiTokens.delete`
+
+Revokes an API token scoped to a workspace. Requires workspace admin access
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.workspaceApiTokens.delete({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17', workspaceId: '00000006-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## list
+
+`workspaceApiTokens.list`
+
+Lists API tokens scoped to a workspace. Requires workspace admin access, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.workspaceApiTokens.list({ workspaceId: '00000006-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `first` | `number` | No | — |
+| `last` | `number` | No | — |
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  createdAt?: string | null,
+  creator?: {
+    avatar?: string | null,
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  displayToken?: string | null,
+  expiresAt?: string | null,
+  id?: string | null,
+  name?: string | null,
+  workspaceId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,211 @@
+---
+title: "Zoho Cliq API: Stars"
+sidebarTitle: "Stars"
+description: "Zoho Cliq API reference for Stars: 3 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listStarredMessages
+
+`stars.listStarredMessages`
+
+List starred messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.stars.listStarredMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | No | Filter starred messages to only include those from a specific chat. Provide the chat ID in the format "2000000012345_2000000067890". If omitted, starred messages from all chats will be included.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; characters |
+| `star_type` | `important \| to_do \| note \| manager \| follow_up \| all` | No | Filter starred messages by a specific star type. &lt;br&gt;&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;9&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Allowed values:&lt;/b&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;important&lt;/code&gt;: Mark messages that require special attention or contain critical information.&lt;/li&gt; &lt;li&gt;&lt;code&gt;to_do&lt;/code&gt;: Flag messages representing tasks or action items that need to be completed.&lt;/li&gt; &lt;li&gt;&lt;code&gt;note&lt;/code&gt;: Save messages for future reference or as reminders of important information.&lt;/li&gt; &lt;li&gt;&lt;code&gt;manager&lt;/code&gt;: Highlight messages related to managerial communications or approvals.&lt;/li&gt; &lt;li&gt;&lt;code&gt;follow_up&lt;/code&gt;: Identify messages that require follow-up actions or responses.&lt;/li&gt; &lt;li&gt;&lt;code&gt;all&lt;/code&gt;: Retrieve all starred messages regardless of star type.&lt;/li&gt; &lt;/ul&gt; |
+| `from_time` | `string` | No | &lt;ul&gt; &lt;li&gt;Lower bound timestamp for the time the message was starred.&lt;/li&gt; &lt;li&gt;Accepts epoch milliseconds (for example, &lt;code&gt;1704067200000&lt;/code&gt;) or &lt;a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank"&gt;ISO 8601&lt;/a&gt; datetime strings (for example, &lt;code&gt;2024-01-01T00:00:00Z&lt;/code&gt;).&lt;/li&gt; &lt;li&gt;Only messages starred at or after this time will be included in the results.&lt;/li&gt; &lt;li&gt;If omitted, there is no lower time limit on the messages returned.&lt;/li&gt; &lt;/ul&gt; |
+| `to_time` | `string` | No | &lt;ul&gt; &lt;li&gt;Upper bound timestamp for the time the message was starred.&lt;/li&gt; &lt;li&gt;Accepts epoch milliseconds (for example, &lt;code&gt;1735689599999&lt;/code&gt;) or &lt;a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank"&gt;ISO 8601&lt;/a&gt; datetime strings (for example, &lt;code&gt;2024-12-31T23:59:59Z&lt;/code&gt;).&lt;/li&gt; &lt;li&gt;Only messages starred at or before this time will be included in the results.&lt;/li&gt; &lt;li&gt;If omitted, there is no upper time limit on the messages returned.&lt;/li&gt; &lt;/ul&gt; |
+| `limit` | `number` | No | Maximum number of starred messages to return in the response.&lt;br&gt; &lt;b&gt;Maximum limit&lt;/b&gt;:50&lt;br&gt; &lt;b&gt;Default&lt;/b&gt;:50&lt;br&gt; If the total number of starred messages exceeds this limit, a pagination token will be included in the response to retrieve the next page of results. |
+| `next_token` | `string` | No | Opaque pagination token to retrieve the next page of results.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;200&lt;/code&gt; characters&lt;br&gt; &lt;ul&gt; &lt;li&gt;This token is provided in the response when there are more results available than can fit in a single response.&lt;/li&gt; &lt;li&gt;To retrieve the next page, include this token in the subsequent request without modifying it.&lt;/li&gt; &lt;li&gt;The token is base64-encoded.&lt;/li&gt; &lt;li&gt;If omitted, the first page of results will be returned.&lt;/li&gt; &lt;/ul&gt; |
+| `sync_token` | `string` | No | Synchronization token for incremental updates. &lt;ul&gt; &lt;li&gt;This token is returned in the response to help clients sync local state.&lt;/li&gt; &lt;li&gt;When provided in a request, only starred message changes after that sync point are returned.&lt;/li&gt; &lt;li&gt;If omitted, results are returned based on the other filters.&lt;/li&gt; &lt;li&gt;&lt;b&gt;Format&lt;/b&gt;: base64 token.&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum length&lt;/b&gt;: 200 characters.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `star_messages` | `object[] \| null` | No | Array of starred messages. |
+| `next_token` | `string \| null` | No | Opaque base64-encoded pagination token for the next page. Omitted if no more pages exist. |
+| `sync_token` | `string \| null` | No | Synchronization token for incremental updates. |
+
+<AccordionGroup>
+<Accordion title="star_messages full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  time?: string | null,
+  sender?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  content?: {
+    text?: string | null,
+    file_name?: string | null,
+    file_size?: number | null,
+    file_url?: string | null
+  } | null,
+  is_pinned?: boolean | null,
+  star_information?: {
+    star_type?: string | null,
+    old_star_type?: string | null,
+    starred_message_time?: string | null,
+    file_permission?: {
+      cross_org_policy?: boolean | null,
+      file_scope?: string | null
+    } | null
+  } | null,
+  chat_information?: {
+    chat_id?: string | null,
+    chat_type?: string | null,
+    title?: string | null,
+    display_name?: string | null,
+    joined?: boolean | null,
+    receiver?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## starMessage
+
+`stars.starMessage`
+
+Star a Message or Update Star Type.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.stars.starMessage({ chat_id: '2890538000000012345', message_id: '53719000002124012', star_type: 'important' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The unique identifier of the chat containing the message to be starred. |
+| `message_id` | `string` | Yes | The unique identifier of the message to be starred. |
+| `star_type` | `important \| to_do \| note \| manager \| follow_up` | Yes | The category of the star to apply to the message. This determines how the message will be organized and retrieved in starred messages lists. &lt;br&gt;&lt;br&gt; &lt;b&gt;Allowed values:&lt;/b&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;important&lt;/code&gt;: Mark messages that require special attention or contain critical information.&lt;/li&gt; &lt;li&gt;&lt;code&gt;to_do&lt;/code&gt;: Flag messages representing tasks or action items that need to be completed.&lt;/li&gt; &lt;li&gt;&lt;code&gt;note&lt;/code&gt;: Save messages for future reference or as reminders of important information.&lt;/li&gt; &lt;li&gt;&lt;code&gt;manager&lt;/code&gt;: Highlight messages related to managerial communications or approvals.&lt;/li&gt; &lt;li&gt;&lt;code&gt;follow_up&lt;/code&gt;: Identify messages that require follow-up actions or responses.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `id` | `string \| null` | No | The unique identifier of the message. |
+| `time` | `string \| null` | No | The timestamp when the message was sent (&lt;a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank"&gt;ISO 8601&lt;/a&gt; format). |
+| `sender` | `object \| null` | No | — |
+| `content` | `object \| null` | No | Content of the starred message. Text messages contain &lt;code&gt;text&lt;/code&gt;; file messages contain &lt;code&gt;file_name&lt;/code&gt;, &lt;code&gt;file_size&lt;/code&gt; and &lt;code&gt;file_url&lt;/code&gt;. |
+| `is_pinned` | `boolean \| null` | No | — |
+| `star_information` | `object \| null` | No | Information about the star applied to a message. |
+| `chat_information` | `object \| null` | No | Information about the chat containing the starred message. |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  text?: string | null,
+  file_name?: string | null,
+  file_size?: number | null,
+  file_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="star_information full type">
+
+```text
+{
+  star_type?: string | null,
+  old_star_type?: string | null,
+  starred_message_time?: string | null,
+  file_permission?: {
+    cross_org_policy?: boolean | null,
+    file_scope?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chat_information full type">
+
+```text
+{
+  chat_id?: string | null,
+  chat_type?: string | null,
+  title?: string | null,
+  display_name?: string | null,
+  joined?: boolean | null,
+  receiver?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unstarMessage
+
+`stars.unstarMessage`
+
+Unstar a Message in Zoho Cliq.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.stars.unstarMessage({ message_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | The unique identifier of the message to be unstarred.&lt;br&gt; Use the &lt;a href="/cliq/help/restapi/v3/stars/#list-starred-messages" target="_blank"&gt;Retrieve Starred Messages&lt;/a&gt; endpoint to get the message IDs of starred messages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+

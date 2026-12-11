@@ -1,0 +1,388 @@
+---
+title: "Databuddy API: Replays"
+sidebarTitle: "Replays"
+description: "Databuddy API reference for Replays: 5 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## events
+
+`replays.events`
+
+Returns a page of download URLs for a session's recording. With allParts, pages run through the whole recording in playback order, with the session metadata on the first page: pass nextCursor as cursor until it is null. Without it, a page covers one part: select partId from parts and pass nextCursor as cursor within that part; metadataOnly returns status without download URLs. Requires website read permission and replay enabled. API key scope: read:data.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.replays.events({ sessionId: 'session_123', websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allParts` | `boolean` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `metadataOnly` | `boolean` | No | — |
+| `partId` | `string` | No | — |
+| `sessionId` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cutoffReason` | `string \| null` | No | — |
+| `parts` | `object[]` | No | — |
+| `chunkParts` | `string[]` | No | — |
+| `chunks` | `string[]` | No | — |
+| `customEvents` | `object[]` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `partId` | `string \| null` | No | — |
+| `session` | `object \| null` | No | — |
+| `truncated` | `boolean` | No | — |
+| `urlTtlSeconds` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="parts full type">
+
+```text
+{
+  endedAt?: number | null,
+  expandedBytes?: number | null,
+  id?: string,
+  reason?: string | null,
+  startedAt?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="customEvents full type">
+
+```text
+{
+  at?: number,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="session full type">
+
+```text
+{
+  browser?: string | null,
+  category?: string | null,
+  country?: string | null,
+  deviceType?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  endedAt?: number | null,
+  entryPath?: string | null,
+  exitPath?: string | null,
+  os?: string | null,
+  pageviews?: number,
+  profileId?: string | null,
+  rageClicks?: number,
+  errors?: number,
+  events?: string[],
+  friction?: {
+    clicks?: number,
+    key?: string,
+    kind?: string,
+    label?: string,
+    offsetMs?: number,
+    path?: string | null
+  }[],
+  recordedMs?: number | null,
+  referrer?: string | null,
+  sessionId?: string,
+  startedAt?: number | null,
+  traits?: Record<string, string>,
+  visitorId?: string | null,
+  watchScore?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## issues
+
+`replays.issues`
+
+Groups the last week's unanswered clicks in processed recordings by page and element, most widespread first. Requires website read permission and replay enabled for the website. API key scope: read:data.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.replays.issues({ websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issues` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  clicks?: number,
+  key?: string,
+  kinds?: string[],
+  label?: string,
+  leftSoon?: number,
+  path?: string,
+  sessions?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`replays.list`
+
+Lists recordings by identified-user email, profile id, current traits, recording start time, and behavior. Requires website read permission (read:data for API keys) and replay enabled. Check hasMore and truncated before treating results as exhaustive.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.replays.list({ websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person` | `string` | No | Case-insensitive partial match on an identified user's email, name, or profile ID. |
+| `emailOrProfileId` | `string` | No | Exact email or case-sensitive profile ID for an email-shaped search. |
+| `email` | `string` | No | Exact identified-user email, case-insensitive; combine with traits or profileId to narrow it. |
+| `profileId` | `string` | No | The stable profile ID supplied by the site with user identification. |
+| `traits` | `object[]` | No | Current user traits, all of which must match, such as role=editor or region=eu. These do not describe past trait values. |
+| `startedAfter` | `string` | No | Inclusive recording start timestamp with timezone. |
+| `startedBefore` | `string` | No | Exclusive recording start timestamp with timezone. |
+| `category` | `browsing \| evaluating \| signing_up \| using \| buying \| support \| other` | No | — |
+| `conversion` | `object` | No | The people behind a saved funnel step's drop-off or a goal's completions over these calendar dates. |
+| `event` | `string` | No | — |
+| `issue` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `segment` | `all \| worth_watching \| frustrated \| identified \| long` | No | — |
+| `websiteId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="traits full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="conversion full type">
+
+```text
+{
+  audience: {
+    kind: funnel_left,
+    funnelId: string,
+    step: number
+  } | {
+    kind: goal_completed,
+    goalId: string
+  } | {
+    kind: experiment_variant,
+    flagId: string,
+    variant: string
+  },
+  endDate: string,
+  startDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[]` | No | — |
+| `counts` | `Record<string, number>` | No | — |
+| `events` | `object[]` | No | — |
+| `hasMore` | `boolean` | No | — |
+| `sessions` | `object[]` | No | — |
+| `truncated` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  category?: string,
+  sessions?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  name?: string,
+  sessions?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  browser?: string | null,
+  category?: string | null,
+  country?: string | null,
+  deviceType?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  endedAt?: number | null,
+  entryPath?: string | null,
+  exitPath?: string | null,
+  os?: string | null,
+  pageviews?: number,
+  profileId?: string | null,
+  rageClicks?: number,
+  errors?: number,
+  events?: string[],
+  friction?: {
+    clicks?: number,
+    key?: string,
+    kind?: string,
+    label?: string,
+    offsetMs?: number,
+    path?: string | null
+  }[],
+  recordedMs?: number | null,
+  referrer?: string | null,
+  sessionId?: string,
+  startedAt?: number | null,
+  traits?: Record<string, string>,
+  visitorId?: string | null,
+  watchScore?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recorded
+
+`replays.recorded`
+
+Returns the given session ids that have a processed recording, so other pages can link to the replay. Empty when session replay is off for the website. Requires website read permission. API key scope: read:data.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.replays.recorded({
+	sessionIds: ['session_123'],
+	websiteId: 'web_123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionIds` | `string[]` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionIds` | `string[]` | No | — |
+
+
+
+---
+
+## status
+
+`replays.status`
+
+Returns a session recording's parts and how it ended, without download URLs or session metadata, so a viewer can tell when more footage has arrived. Requires website read permission and replay enabled. API key scope: read:data.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.replays.status({ sessionId: 'session_123', websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cutoffReason` | `string \| null` | No | — |
+| `parts` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="parts full type">
+
+```text
+{
+  endedAt?: number | null,
+  expandedBytes?: number | null,
+  id?: string,
+  reason?: string | null,
+  startedAt?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,226 @@
+---
+title: "Braze API: Email"
+sidebarTitle: "Email"
+description: "Braze API reference for Email: 6 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## block
+
+`email.block`
+
+Blocklist emails in Braze.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.email.block({ email: 'ada@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| string[]` | Yes | String email address to blocklist, or an array of up to 50 email addresses to blocklist. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+
+## listHardBounces
+
+`email.listHardBounces`
+
+Query hard bounced emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.email.listHardBounces({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | Required with `end_date` unless you provide `email`. This is the start date of the range to retrieve hard bounces and must be earlier than `end_date`. This is treated as midnight in UTC time by the API. |
+| `end_date` | `string` | No | Required with `start_date` unless you provide `email`. This is the end date of the range to retrieve hard bounces. This is treated as midnight in UTC time by the API. |
+| `limit` | `number` | No | Optional field to limit the number of results returned. Defaults to 100, maximum is 500. |
+| `offset` | `number` | No | Optional beginning point in the list to retrieve from. |
+| `email` | `string` | No | Required unless you provide both `start_date` and `end_date`. If provided, we'll return whether or not the user has hard bounced. Check that the email strings are formatted properly. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email?: string | null,
+  hard_bounced_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnsubscribes
+
+`email.listUnsubscribes`
+
+Query list of unsubscribed email addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.email.listUnsubscribes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | Required with `end_date` unless you provide `email`. This is the start date of the range to retrieve unsubscribes and must be earlier than `end_date`. This is treated as midnight in UTC time by the API. |
+| `end_date` | `string` | No | Required with `start_date` unless you provide `email`. This is the end date of the range to retrieve unsubscribes. This is treated as midnight in UTC time by the API. |
+| `limit` | `number` | No | Optional field to limit the number of results returned. Defaults to 100, maximum is 500. |
+| `offset` | `number` | No | Optional beginning point in the list to retrieve from. |
+| `sort_direction` | `asc \| desc` | No | Pass in the value `asc` to sort unsubscribes from oldest to newest. Pass in `desc` to sort from newest to oldest. If `sort_direction` is not included, the default order is newest to oldest. |
+| `email` | `string` | No | Required unless you provide both `start_date` and `end_date`. If provided, we will return whether or not the user has unsubscribed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email?: string | null,
+  unsubscribed_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeBounce
+
+`email.removeBounce`
+
+Remove hard bounced emails.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.email.removeBounce({ email: 'ada@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| string[]` | Yes | String email address to modify, or an array of up to 50 email addresses to modify. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+
+## removeSpamReport
+
+`email.removeSpamReport`
+
+Remove email addresses from spam list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.email.removeSpamReport({ email: 'ada@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| string[]` | Yes | String email address to modify, or an array of up to 50 email addresses to modify. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+
+## updateStatus
+
+`email.updateStatus`
+
+Change email subscription status.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.email.updateStatus({ email: 'ada@northwind.test', subscription_state: 'subscribed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| string[]` | Yes | String email address to modify, or an array of up to 50 email addresses to modify. |
+| `subscription_state` | `string` | Yes | Either "subscribed", "unsubscribed", or "opted_in". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+

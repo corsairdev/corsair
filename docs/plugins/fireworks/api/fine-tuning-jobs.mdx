@@ -1,0 +1,826 @@
+---
+title: "Fireworks AI API: Fine Tuning Jobs"
+sidebarTitle: "Fine Tuning Jobs"
+description: "Fireworks AI API reference for Fine Tuning Jobs: 5 `fireworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fineTuningJobs.create`
+
+Create Supervised Fine-tuning Job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.fineTuningJobs.create({ account_id: 'fireworks', dataset: 'accounts/fireworks/datasets/customer-support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supervisedFineTuningJobId` | `string` | No | ID of the supervised fine-tuning job, a random UUID will be generated if not specified. |
+| `account_id` | `string` | Yes | The Account Id |
+| `displayName` | `string` | No | — |
+| `dataset` | `string` | Yes | The name of the dataset used for training. |
+| `awsS3Config` | `object` | No | AwsS3Config is the configuration for AWS S3 dataset access which will be used by a training job. |
+| `azureBlobStorageConfig` | `object` | No | AzureBlobStorageConfig is the configuration for Azure Blob Storage dataset access which will be used by a training job. |
+| `outputModel` | `string` | No | The model ID to be assigned to the resulting fine-tuned model. If not specified, the job ID will be used. |
+| `baseModel` | `string` | No | The name of the base model to be fine-tuned Only one of 'base_model' or 'warm_start_from' should be specified. |
+| `warmStartFrom` | `string` | No | The PEFT addon model in Fireworks format to be fine-tuned from Only one of 'base_model' or 'warm_start_from' should be specified. |
+| `jinjaTemplate` | `string` | No | Deprecated: literal Jinja templates are not supported by Training V2. Conversation rendering is selected from the base model's registered renderer configuration instead. |
+| `earlyStop` | `boolean` | No | Deprecated: early stopping is not supported by managed training. |
+| `epochs` | `number` | No | The number of epochs to train for. |
+| `learningRate` | `number` | No | The learning rate used for training. |
+| `maxContextLength` | `number` | No | The maximum context length to use with the model. |
+| `loraRank` | `number` | No | The rank of the LoRA layers. |
+| `tuneVisionEncoder` | `boolean` | No | Whether to add vision-encoder LoRA adapters to the default text targets. Defaults to false. Requires LoRA training and an approved, validated training shape. Unsupported shapes are rejected. |
+| `loraAlpha` | `number` | No | LoRA alpha scaling factor. If not specified (or 0), defaults to 32. |
+| `wandbConfig` | `object` | No | WandbConfig is the configuration for the Weights & Biases (wandb) logging which will be used by a training job. |
+| `evaluationDataset` | `string` | No | The name of a separate dataset to use for evaluation. |
+| `isTurbo` | `boolean` | No | Whether to run the fine-tuning job in turbo mode. |
+| `evalAutoCarveout` | `boolean` | No | Whether to auto-carve the dataset for eval. |
+| `generationEval` | `boolean` | No | Save paired base-model and trained-model answers on held-out data, without automatic scoring. Requires serverless SFT and text-only prompts. |
+| `batchSize` | `number` | No | Deprecated: legacy V1 token budget. Training V2 batches by samples via batch_size_samples. |
+| `mtpEnabled` | `boolean` | No | Deprecated: MTP is no longer supported by managed training. This field is retained for API wire compatibility only. |
+| `mtpNumDraftTokens` | `number` | No | Deprecated: see mtp_enabled. |
+| `mtpFreezeBaseModel` | `boolean` | No | Deprecated: see mtp_enabled. |
+| `metricsFileSignedUrl` | `string` | No | — |
+| `gradientAccumulationSteps` | `number` | No | Deprecated: legacy V1 gradient accumulation. Training V2 batches by samples via batch_size_samples and rejects this field when set. |
+| `learningRateWarmupSteps` | `number` | No | — |
+| `lrScheduler` | `object` | No | Learning-rate scheduler applied on top of the base learning rate (after the shared learning_rate_warmup_steps warmup). It mirrors the trainer-side fireworks.training.sdk.training_spec.LRSchedulerSpec discriminated union: the schedule variant that is set selects the shape, and each variant carries only the knobs that apply to it. Add a new schedule by adding a message and one `oneof schedule` entry; existing clients are unaffected. When unset, the trainer uses the legacy constant schedule. |
+| `batchSizeSamples` | `number` | No | The number of samples per gradient batch. |
+| `optimizerWeightDecay` | `number` | No | Weight decay (L2 regularization) for optimizer. |
+| `purpose` | `PURPOSE_UNSPECIFIED \| PURPOSE_PILOT` | No | Scheduling purpose for training jobs and deployments. |
+| `useReservation` | `boolean` | No | Whether to require the account's reservation capacity. Shared trainer capacity is not used. |
+| `reservationTarget` | `string` | No | If specified, this job will consume from the specified reservation. If not specified, the job consumes non-targeted reservations or uses the on-demand pool. |
+| `thinkingTraceHistoryMode` | `THINKING_TRACE_HISTORY_MODE_UNSPECIFIED \| THINKING_TRACE_HISTORY_MODE_INTERLEAVED \| THINKING_TRACE_HISTORY_MODE_PRESERVED` | No | Controls whether assistant thinking traces from earlier user turns remain in later training contexts. This is independent from whether the model emits thinking traces. - THINKING_TRACE_HISTORY_MODE_UNSPECIFIED: Use the registered model's default renderer. For models without a registered capability, retain the existing renderer fallback behavior. - THINKING_TRACE_HISTORY_MODE_INTERLEAVED: Remove thinking across user-turn boundaries while retaining an interleaved assistant-tool-assistant trajectory within the current user turn. - THINKING_TRACE_HISTORY_MODE_PRESERVED: Preserve thinking traces from every user turn. |
+| `rendererHuggingFaceRepoId` | `string` | No | Curated renderer Hugging Face repo ID used by Training V2 to select the concrete chat renderer for this job. This is selected from Fireworks' supported renderer list, for example "meta-llama/Llama-3.1-8B-Instruct". It is only used for renderer selection; tokenizer loading still uses the managed model artifacts. |
+| `samplerCheckpointSaveIntervalSteps` | `number` | No | Step interval for promotable sampler checkpoints. A positive value enables periodic sampler checkpoints at this cadence. When unset or set to 0, no intermediate sampler checkpoints are saved. Resumable DCP checkpoints use a separate server-managed cadence. |
+
+<AccordionGroup>
+<Accordion title="awsS3Config full type">
+
+```text
+{
+  credentialsSecret?: string,
+  iamRoleArn?: string
+}
+```
+</Accordion>
+
+<Accordion title="azureBlobStorageConfig full type">
+
+```text
+{
+  credentialsSecret?: string,
+  managedIdentityClientId?: string,
+  tenantId?: string
+}
+```
+</Accordion>
+
+<Accordion title="wandbConfig full type">
+
+```text
+{
+  enabled?: boolean,
+  apiKey?: string,
+  project?: string,
+  entity?: string,
+  runId?: string
+}
+```
+</Accordion>
+
+<Accordion title="lrScheduler full type">
+
+```text
+{
+  constant?: {
+  },
+  linear?: {
+    minLrRatio?: number,
+    decayRatio?: number
+  },
+  cosine?: {
+    minLrRatio?: number,
+    decayRatio?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `completedTime` | `string \| null` | No | — |
+| `dataset` | `string \| null` | No | The name of the dataset used for training. |
+| `awsS3Config` | `object \| null` | No | AwsS3Config is the configuration for AWS S3 dataset access which will be used by a training job. |
+| `azureBlobStorageConfig` | `object \| null` | No | AzureBlobStorageConfig is the configuration for Azure Blob Storage dataset access which will be used by a training job. |
+| `state` | `string \| null` | No | JobState represents the state an asynchronous job can be in. - JOB_STATE_PAUSED: Job is paused, typically due to account suspension or manual intervention. - JOB_STATE_DELETED: Job has been deleted. - JOB_STATE_ARCHIVED: User-facing state for jobs whose row is retained post-delete (e.g. RLOR trainers within the checkpoint retention window). The internal row is still in JOB_STATE_DELETED; the gateway translates it to ARCHIVED on public responses. |
+| `stateTimestamps` | `object[] \| null` | No | When the job entered each state, oldest first. A new entry is appended only when the state changes. Jobs created before this field existed have an empty list; missing entries mean the time is unknown. |
+| `status` | `object \| null` | No | — |
+| `createdBy` | `string \| null` | No | The email address of the user who initiated this fine-tuning job. |
+| `outputModel` | `string \| null` | No | The model ID to be assigned to the resulting fine-tuned model. If not specified, the job ID will be used. |
+| `baseModel` | `string \| null` | No | The name of the base model to be fine-tuned Only one of 'base_model' or 'warm_start_from' should be specified. |
+| `warmStartFrom` | `string \| null` | No | The PEFT addon model in Fireworks format to be fine-tuned from Only one of 'base_model' or 'warm_start_from' should be specified. |
+| `jinjaTemplate` | `string \| null` | No | Deprecated: literal Jinja templates are not supported by Training V2. Conversation rendering is selected from the base model's registered renderer configuration instead. |
+| `earlyStop` | `boolean \| null` | No | Deprecated: early stopping is not supported by managed training. |
+| `epochs` | `number \| null` | No | The number of epochs to train for. |
+| `learningRate` | `number \| null` | No | The learning rate used for training. |
+| `maxContextLength` | `number \| null` | No | The maximum context length to use with the model. |
+| `loraRank` | `number \| null` | No | The rank of the LoRA layers. |
+| `tuneVisionEncoder` | `boolean \| null` | No | Whether to add vision-encoder LoRA adapters to the default text targets. Defaults to false. Requires LoRA training and an approved, validated training shape. Unsupported shapes are rejected. |
+| `loraAlpha` | `number \| null` | No | LoRA alpha scaling factor. If not specified (or 0), defaults to 32. |
+| `wandbConfig` | `object \| null` | No | WandbConfig is the configuration for the Weights & Biases (wandb) logging which will be used by a training job. |
+| `evaluationDataset` | `string \| null` | No | The name of a separate dataset to use for evaluation. |
+| `isTurbo` | `boolean \| null` | No | Whether to run the fine-tuning job in turbo mode. |
+| `evalAutoCarveout` | `boolean \| null` | No | Whether to auto-carve the dataset for eval. |
+| `generationEval` | `boolean \| null` | No | Save paired base-model and trained-model answers on held-out data, without automatic scoring. Requires serverless SFT and text-only prompts. |
+| `generationEvalSignedUrl` | `string \| null` | No | Signed URL for paired answers and evaluation status (including failures). |
+| `updateTime` | `string \| null` | No | The update time for the supervised fine-tuning job. |
+| `batchSize` | `number \| null` | No | Deprecated: legacy V1 token budget. Training V2 batches by samples via batch_size_samples. |
+| `mtpEnabled` | `boolean \| null` | No | Deprecated: MTP is no longer supported by managed training. This field is retained for API wire compatibility only. |
+| `mtpNumDraftTokens` | `number \| null` | No | Deprecated: see mtp_enabled. |
+| `mtpFreezeBaseModel` | `boolean \| null` | No | Deprecated: see mtp_enabled. |
+| `jobProgress` | `object \| null` | No | Progress of a job, e.g. RLOR, EVJ, BIJ etc. |
+| `metricsFileSignedUrl` | `string \| null` | No | — |
+| `trainerLogsSignedUrl` | `string \| null` | No | The signed URL for the trainer logs file (stdout/stderr). Only populated if the account has trainer log reading enabled. |
+| `renderSamplesSignedUrl` | `string \| null` | No | The signed URL for orchestrator-rendered token IDs and loss masks. |
+| `gradientAccumulationSteps` | `number \| null` | No | Deprecated: legacy V1 gradient accumulation. Training V2 batches by samples via batch_size_samples and rejects this field when set. |
+| `learningRateWarmupSteps` | `number \| null` | No | — |
+| `lrScheduler` | `object \| null` | No | Learning-rate scheduler applied on top of the base learning rate (after the shared learning_rate_warmup_steps warmup). It mirrors the trainer-side fireworks.training.sdk.training_spec.LRSchedulerSpec discriminated union: the schedule variant that is set selects the shape, and each variant carries only the knobs that apply to it. Add a new schedule by adding a message and one `oneof schedule` entry; existing clients are unaffected. When unset, the trainer uses the legacy constant schedule. |
+| `batchSizeSamples` | `number \| null` | No | The number of samples per gradient batch. |
+| `estimatedCost` | `object \| null` | No | Represents an amount of money with its currency type. |
+| `optimizerWeightDecay` | `number \| null` | No | Weight decay (L2 regularization) for optimizer. |
+| `purpose` | `string \| null` | No | Scheduling purpose for training jobs and deployments. |
+| `useReservation` | `boolean \| null` | No | Whether to require the account's reservation capacity. Shared trainer capacity is not used. |
+| `reservationTarget` | `string \| null` | No | If specified, this job will consume from the specified reservation. If not specified, the job consumes non-targeted reservations or uses the on-demand pool. |
+| `thinkingTraceHistoryMode` | `string \| null` | No | Controls whether assistant thinking traces from earlier user turns remain in later training contexts. This is independent from whether the model emits thinking traces. - THINKING_TRACE_HISTORY_MODE_UNSPECIFIED: Use the registered model's default renderer. For models without a registered capability, retain the existing renderer fallback behavior. - THINKING_TRACE_HISTORY_MODE_INTERLEAVED: Remove thinking across user-turn boundaries while retaining an interleaved assistant-tool-assistant trajectory within the current user turn. - THINKING_TRACE_HISTORY_MODE_PRESERVED: Preserve thinking traces from every user turn. |
+| `rendererHuggingFaceRepoId` | `string \| null` | No | Curated renderer Hugging Face repo ID used by Training V2 to select the concrete chat renderer for this job. This is selected from Fireworks' supported renderer list, for example "meta-llama/Llama-3.1-8B-Instruct". It is only used for renderer selection; tokenizer loading still uses the managed model artifacts. |
+| `encryptionState` | `string \| null` | No | EncryptionState records how a resource's customer-data artifacts are stored. Readers use the recorded state rather than the account's current key configuration, so legacy and encrypted resources can coexist. A plaintext resource may move to an encrypted state only after its ciphertext is complete. - ENCRYPTION_STATE_UNSPECIFIED: Unstamped legacy rows. Treated as PLAINTEXT until explicitly backfilled. - ENCRYPTION_STATE_PLAINTEXT: Customer-data artifacts are stored as plaintext. - ENCRYPTION_STATE_CMEK: Artifacts are client-side encrypted with a DEK wrapped by the customer's key. - ENCRYPTION_STATE_FIREWORKS_MANAGED: Artifacts are client-side encrypted with a DEK wrapped by a Fireworks key. |
+| `samplerCheckpointSaveIntervalSteps` | `number \| null` | No | Step interval for promotable sampler checkpoints. A positive value enables periodic sampler checkpoints at this cadence. When unset or set to 0, no intermediate sampler checkpoints are saved. Resumable DCP checkpoints use a separate server-managed cadence. |
+
+<AccordionGroup>
+<Accordion title="awsS3Config full type">
+
+```text
+{
+  credentialsSecret?: string | null,
+  iamRoleArn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="azureBlobStorageConfig full type">
+
+```text
+{
+  credentialsSecret?: string | null,
+  managedIdentityClientId?: string | null,
+  tenantId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stateTimestamps full type">
+
+```text
+{
+  state?: string | null,
+  transitionTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wandbConfig full type">
+
+```text
+{
+  enabled?: boolean | null,
+  apiKey?: string | null,
+  project?: string | null,
+  entity?: string | null,
+  runId?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobProgress full type">
+
+```text
+{
+  percent?: number | null,
+  epoch?: number | null,
+  totalInputRequests?: number | null,
+  totalProcessedRequests?: number | null,
+  successfullyProcessedRequests?: number | null,
+  failedRequests?: number | null,
+  outputRows?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null,
+  cachedInputTokenCount?: number | null,
+  lengthCappedRequests?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lrScheduler full type">
+
+```text
+{
+  constant?: {
+  } | null,
+  linear?: {
+    minLrRatio?: number | null,
+    decayRatio?: number | null
+  } | null,
+  cosine?: {
+    minLrRatio?: number | null,
+    decayRatio?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  currencyCode?: string | null,
+  units?: string | null,
+  nanos?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`fineTuningJobs.delete`
+
+Delete Supervised Fine-tuning Job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.fineTuningJobs.delete({ account_id: 'fireworks', supervised_fine_tuning_job_id: 'support-sft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `supervised_fine_tuning_job_id` | `string` | Yes | The Supervised Fine-tuning Job Id |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`fineTuningJobs.get`
+
+Get Supervised Fine-tuning Job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.fineTuningJobs.get({ account_id: 'fireworks', supervised_fine_tuning_job_id: 'support-sft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+| `supervised_fine_tuning_job_id` | `string` | Yes | The Supervised Fine-tuning Job Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `completedTime` | `string \| null` | No | — |
+| `dataset` | `string \| null` | No | The name of the dataset used for training. |
+| `awsS3Config` | `object \| null` | No | AwsS3Config is the configuration for AWS S3 dataset access which will be used by a training job. |
+| `azureBlobStorageConfig` | `object \| null` | No | AzureBlobStorageConfig is the configuration for Azure Blob Storage dataset access which will be used by a training job. |
+| `state` | `string \| null` | No | JobState represents the state an asynchronous job can be in. - JOB_STATE_PAUSED: Job is paused, typically due to account suspension or manual intervention. - JOB_STATE_DELETED: Job has been deleted. - JOB_STATE_ARCHIVED: User-facing state for jobs whose row is retained post-delete (e.g. RLOR trainers within the checkpoint retention window). The internal row is still in JOB_STATE_DELETED; the gateway translates it to ARCHIVED on public responses. |
+| `stateTimestamps` | `object[] \| null` | No | When the job entered each state, oldest first. A new entry is appended only when the state changes. Jobs created before this field existed have an empty list; missing entries mean the time is unknown. |
+| `status` | `object \| null` | No | — |
+| `createdBy` | `string \| null` | No | The email address of the user who initiated this fine-tuning job. |
+| `outputModel` | `string \| null` | No | The model ID to be assigned to the resulting fine-tuned model. If not specified, the job ID will be used. |
+| `baseModel` | `string \| null` | No | The name of the base model to be fine-tuned Only one of 'base_model' or 'warm_start_from' should be specified. |
+| `warmStartFrom` | `string \| null` | No | The PEFT addon model in Fireworks format to be fine-tuned from Only one of 'base_model' or 'warm_start_from' should be specified. |
+| `jinjaTemplate` | `string \| null` | No | Deprecated: literal Jinja templates are not supported by Training V2. Conversation rendering is selected from the base model's registered renderer configuration instead. |
+| `earlyStop` | `boolean \| null` | No | Deprecated: early stopping is not supported by managed training. |
+| `epochs` | `number \| null` | No | The number of epochs to train for. |
+| `learningRate` | `number \| null` | No | The learning rate used for training. |
+| `maxContextLength` | `number \| null` | No | The maximum context length to use with the model. |
+| `loraRank` | `number \| null` | No | The rank of the LoRA layers. |
+| `tuneVisionEncoder` | `boolean \| null` | No | Whether to add vision-encoder LoRA adapters to the default text targets. Defaults to false. Requires LoRA training and an approved, validated training shape. Unsupported shapes are rejected. |
+| `loraAlpha` | `number \| null` | No | LoRA alpha scaling factor. If not specified (or 0), defaults to 32. |
+| `wandbConfig` | `object \| null` | No | WandbConfig is the configuration for the Weights & Biases (wandb) logging which will be used by a training job. |
+| `evaluationDataset` | `string \| null` | No | The name of a separate dataset to use for evaluation. |
+| `isTurbo` | `boolean \| null` | No | Whether to run the fine-tuning job in turbo mode. |
+| `evalAutoCarveout` | `boolean \| null` | No | Whether to auto-carve the dataset for eval. |
+| `generationEval` | `boolean \| null` | No | Save paired base-model and trained-model answers on held-out data, without automatic scoring. Requires serverless SFT and text-only prompts. |
+| `generationEvalSignedUrl` | `string \| null` | No | Signed URL for paired answers and evaluation status (including failures). |
+| `updateTime` | `string \| null` | No | The update time for the supervised fine-tuning job. |
+| `batchSize` | `number \| null` | No | Deprecated: legacy V1 token budget. Training V2 batches by samples via batch_size_samples. |
+| `mtpEnabled` | `boolean \| null` | No | Deprecated: MTP is no longer supported by managed training. This field is retained for API wire compatibility only. |
+| `mtpNumDraftTokens` | `number \| null` | No | Deprecated: see mtp_enabled. |
+| `mtpFreezeBaseModel` | `boolean \| null` | No | Deprecated: see mtp_enabled. |
+| `jobProgress` | `object \| null` | No | Progress of a job, e.g. RLOR, EVJ, BIJ etc. |
+| `metricsFileSignedUrl` | `string \| null` | No | — |
+| `trainerLogsSignedUrl` | `string \| null` | No | The signed URL for the trainer logs file (stdout/stderr). Only populated if the account has trainer log reading enabled. |
+| `renderSamplesSignedUrl` | `string \| null` | No | The signed URL for orchestrator-rendered token IDs and loss masks. |
+| `gradientAccumulationSteps` | `number \| null` | No | Deprecated: legacy V1 gradient accumulation. Training V2 batches by samples via batch_size_samples and rejects this field when set. |
+| `learningRateWarmupSteps` | `number \| null` | No | — |
+| `lrScheduler` | `object \| null` | No | Learning-rate scheduler applied on top of the base learning rate (after the shared learning_rate_warmup_steps warmup). It mirrors the trainer-side fireworks.training.sdk.training_spec.LRSchedulerSpec discriminated union: the schedule variant that is set selects the shape, and each variant carries only the knobs that apply to it. Add a new schedule by adding a message and one `oneof schedule` entry; existing clients are unaffected. When unset, the trainer uses the legacy constant schedule. |
+| `batchSizeSamples` | `number \| null` | No | The number of samples per gradient batch. |
+| `estimatedCost` | `object \| null` | No | Represents an amount of money with its currency type. |
+| `optimizerWeightDecay` | `number \| null` | No | Weight decay (L2 regularization) for optimizer. |
+| `purpose` | `string \| null` | No | Scheduling purpose for training jobs and deployments. |
+| `useReservation` | `boolean \| null` | No | Whether to require the account's reservation capacity. Shared trainer capacity is not used. |
+| `reservationTarget` | `string \| null` | No | If specified, this job will consume from the specified reservation. If not specified, the job consumes non-targeted reservations or uses the on-demand pool. |
+| `thinkingTraceHistoryMode` | `string \| null` | No | Controls whether assistant thinking traces from earlier user turns remain in later training contexts. This is independent from whether the model emits thinking traces. - THINKING_TRACE_HISTORY_MODE_UNSPECIFIED: Use the registered model's default renderer. For models without a registered capability, retain the existing renderer fallback behavior. - THINKING_TRACE_HISTORY_MODE_INTERLEAVED: Remove thinking across user-turn boundaries while retaining an interleaved assistant-tool-assistant trajectory within the current user turn. - THINKING_TRACE_HISTORY_MODE_PRESERVED: Preserve thinking traces from every user turn. |
+| `rendererHuggingFaceRepoId` | `string \| null` | No | Curated renderer Hugging Face repo ID used by Training V2 to select the concrete chat renderer for this job. This is selected from Fireworks' supported renderer list, for example "meta-llama/Llama-3.1-8B-Instruct". It is only used for renderer selection; tokenizer loading still uses the managed model artifacts. |
+| `encryptionState` | `string \| null` | No | EncryptionState records how a resource's customer-data artifacts are stored. Readers use the recorded state rather than the account's current key configuration, so legacy and encrypted resources can coexist. A plaintext resource may move to an encrypted state only after its ciphertext is complete. - ENCRYPTION_STATE_UNSPECIFIED: Unstamped legacy rows. Treated as PLAINTEXT until explicitly backfilled. - ENCRYPTION_STATE_PLAINTEXT: Customer-data artifacts are stored as plaintext. - ENCRYPTION_STATE_CMEK: Artifacts are client-side encrypted with a DEK wrapped by the customer's key. - ENCRYPTION_STATE_FIREWORKS_MANAGED: Artifacts are client-side encrypted with a DEK wrapped by a Fireworks key. |
+| `samplerCheckpointSaveIntervalSteps` | `number \| null` | No | Step interval for promotable sampler checkpoints. A positive value enables periodic sampler checkpoints at this cadence. When unset or set to 0, no intermediate sampler checkpoints are saved. Resumable DCP checkpoints use a separate server-managed cadence. |
+
+<AccordionGroup>
+<Accordion title="awsS3Config full type">
+
+```text
+{
+  credentialsSecret?: string | null,
+  iamRoleArn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="azureBlobStorageConfig full type">
+
+```text
+{
+  credentialsSecret?: string | null,
+  managedIdentityClientId?: string | null,
+  tenantId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stateTimestamps full type">
+
+```text
+{
+  state?: string | null,
+  transitionTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wandbConfig full type">
+
+```text
+{
+  enabled?: boolean | null,
+  apiKey?: string | null,
+  project?: string | null,
+  entity?: string | null,
+  runId?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobProgress full type">
+
+```text
+{
+  percent?: number | null,
+  epoch?: number | null,
+  totalInputRequests?: number | null,
+  totalProcessedRequests?: number | null,
+  successfullyProcessedRequests?: number | null,
+  failedRequests?: number | null,
+  outputRows?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null,
+  cachedInputTokenCount?: number | null,
+  lengthCappedRequests?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lrScheduler full type">
+
+```text
+{
+  constant?: {
+  } | null,
+  linear?: {
+    minLrRatio?: number | null,
+    decayRatio?: number | null
+  } | null,
+  cosine?: {
+    minLrRatio?: number | null,
+    decayRatio?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  currencyCode?: string | null,
+  units?: string | null,
+  nanos?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fineTuningJobs.list`
+
+List Supervised Fine-tuning Jobs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.fineTuningJobs.list({ account_id: 'fireworks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of fine-tuning jobs to return. The maximum page_size is 200, values above 200 will be coerced to 200. If unspecified, the default is 50. |
+| `pageToken` | `string` | No | A page token, received from a previous ListSupervisedFineTuningJobs call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to ListSupervisedFineTuningJobs must match the call that provided the page token. |
+| `filter` | `string` | No | Filter criteria for the returned jobs. See https://google.aip.dev/160 for the filter syntax specification. |
+| `orderBy` | `string` | No | A comma-separated list of fields to order by. e.g. "foo,bar" The default sort order is ascending. To specify a descending order for a field, append a " desc" suffix. e.g. "foo desc,bar" Subfields are specified with a "." character. e.g. "foo.bar" If not specified, the default order is by "name". |
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supervisedFineTuningJobs` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `totalSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supervisedFineTuningJobs full type">
+
+```text
+{
+  name?: string | null,
+  displayName?: string | null,
+  createTime?: string | null,
+  completedTime?: string | null,
+  dataset?: string | null,
+  awsS3Config?: {
+    credentialsSecret?: string | null,
+    iamRoleArn?: string | null
+  } | null,
+  azureBlobStorageConfig?: {
+    credentialsSecret?: string | null,
+    managedIdentityClientId?: string | null,
+    tenantId?: string | null
+  } | null,
+  state?: string | null,
+  stateTimestamps?: {
+    state?: string | null,
+    transitionTime?: string | null
+  }[] | null,
+  status?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  createdBy?: string | null,
+  outputModel?: string | null,
+  baseModel?: string | null,
+  warmStartFrom?: string | null,
+  jinjaTemplate?: string | null,
+  earlyStop?: boolean | null,
+  epochs?: number | null,
+  learningRate?: number | null,
+  maxContextLength?: number | null,
+  loraRank?: number | null,
+  tuneVisionEncoder?: boolean | null,
+  loraAlpha?: number | null,
+  wandbConfig?: {
+    enabled?: boolean | null,
+    apiKey?: string | null,
+    project?: string | null,
+    entity?: string | null,
+    runId?: string | null,
+    url?: string | null
+  } | null,
+  evaluationDataset?: string | null,
+  isTurbo?: boolean | null,
+  evalAutoCarveout?: boolean | null,
+  generationEval?: boolean | null,
+  generationEvalSignedUrl?: string | null,
+  updateTime?: string | null,
+  batchSize?: number | null,
+  mtpEnabled?: boolean | null,
+  mtpNumDraftTokens?: number | null,
+  mtpFreezeBaseModel?: boolean | null,
+  jobProgress?: {
+    percent?: number | null,
+    epoch?: number | null,
+    totalInputRequests?: number | null,
+    totalProcessedRequests?: number | null,
+    successfullyProcessedRequests?: number | null,
+    failedRequests?: number | null,
+    outputRows?: number | null,
+    inputTokens?: number | null,
+    outputTokens?: number | null,
+    cachedInputTokenCount?: number | null,
+    lengthCappedRequests?: number | null
+  } | null,
+  metricsFileSignedUrl?: string | null,
+  trainerLogsSignedUrl?: string | null,
+  renderSamplesSignedUrl?: string | null,
+  gradientAccumulationSteps?: number | null,
+  learningRateWarmupSteps?: number | null,
+  lrScheduler?: {
+    constant?: {
+    } | null,
+    linear?: {
+      minLrRatio?: number | null,
+      decayRatio?: number | null
+    } | null,
+    cosine?: {
+      minLrRatio?: number | null,
+      decayRatio?: number | null
+    } | null
+  } | null,
+  batchSizeSamples?: number | null,
+  estimatedCost?: {
+    currencyCode?: string | null,
+    units?: string | null,
+    nanos?: number | null
+  } | null,
+  optimizerWeightDecay?: number | null,
+  purpose?: string | null,
+  useReservation?: boolean | null,
+  reservationTarget?: string | null,
+  thinkingTraceHistoryMode?: string | null,
+  rendererHuggingFaceRepoId?: string | null,
+  encryptionState?: string | null,
+  samplerCheckpointSaveIntervalSteps?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`fineTuningJobs.resume`
+
+Resume Supervised Fine-tuning Job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.fineTuningJobs.resume({ account_id: 'fireworks', supervised_fine_tuning_job_id: 'support-sft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `supervised_fine_tuning_job_id` | `string` | Yes | The Supervised Fine-tuning Job Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `completedTime` | `string \| null` | No | — |
+| `dataset` | `string \| null` | No | The name of the dataset used for training. |
+| `awsS3Config` | `object \| null` | No | AwsS3Config is the configuration for AWS S3 dataset access which will be used by a training job. |
+| `azureBlobStorageConfig` | `object \| null` | No | AzureBlobStorageConfig is the configuration for Azure Blob Storage dataset access which will be used by a training job. |
+| `state` | `string \| null` | No | JobState represents the state an asynchronous job can be in. - JOB_STATE_PAUSED: Job is paused, typically due to account suspension or manual intervention. - JOB_STATE_DELETED: Job has been deleted. - JOB_STATE_ARCHIVED: User-facing state for jobs whose row is retained post-delete (e.g. RLOR trainers within the checkpoint retention window). The internal row is still in JOB_STATE_DELETED; the gateway translates it to ARCHIVED on public responses. |
+| `stateTimestamps` | `object[] \| null` | No | When the job entered each state, oldest first. A new entry is appended only when the state changes. Jobs created before this field existed have an empty list; missing entries mean the time is unknown. |
+| `status` | `object \| null` | No | — |
+| `createdBy` | `string \| null` | No | The email address of the user who initiated this fine-tuning job. |
+| `outputModel` | `string \| null` | No | The model ID to be assigned to the resulting fine-tuned model. If not specified, the job ID will be used. |
+| `baseModel` | `string \| null` | No | The name of the base model to be fine-tuned Only one of 'base_model' or 'warm_start_from' should be specified. |
+| `warmStartFrom` | `string \| null` | No | The PEFT addon model in Fireworks format to be fine-tuned from Only one of 'base_model' or 'warm_start_from' should be specified. |
+| `jinjaTemplate` | `string \| null` | No | Deprecated: literal Jinja templates are not supported by Training V2. Conversation rendering is selected from the base model's registered renderer configuration instead. |
+| `earlyStop` | `boolean \| null` | No | Deprecated: early stopping is not supported by managed training. |
+| `epochs` | `number \| null` | No | The number of epochs to train for. |
+| `learningRate` | `number \| null` | No | The learning rate used for training. |
+| `maxContextLength` | `number \| null` | No | The maximum context length to use with the model. |
+| `loraRank` | `number \| null` | No | The rank of the LoRA layers. |
+| `tuneVisionEncoder` | `boolean \| null` | No | Whether to add vision-encoder LoRA adapters to the default text targets. Defaults to false. Requires LoRA training and an approved, validated training shape. Unsupported shapes are rejected. |
+| `loraAlpha` | `number \| null` | No | LoRA alpha scaling factor. If not specified (or 0), defaults to 32. |
+| `wandbConfig` | `object \| null` | No | WandbConfig is the configuration for the Weights & Biases (wandb) logging which will be used by a training job. |
+| `evaluationDataset` | `string \| null` | No | The name of a separate dataset to use for evaluation. |
+| `isTurbo` | `boolean \| null` | No | Whether to run the fine-tuning job in turbo mode. |
+| `evalAutoCarveout` | `boolean \| null` | No | Whether to auto-carve the dataset for eval. |
+| `generationEval` | `boolean \| null` | No | Save paired base-model and trained-model answers on held-out data, without automatic scoring. Requires serverless SFT and text-only prompts. |
+| `generationEvalSignedUrl` | `string \| null` | No | Signed URL for paired answers and evaluation status (including failures). |
+| `updateTime` | `string \| null` | No | The update time for the supervised fine-tuning job. |
+| `batchSize` | `number \| null` | No | Deprecated: legacy V1 token budget. Training V2 batches by samples via batch_size_samples. |
+| `mtpEnabled` | `boolean \| null` | No | Deprecated: MTP is no longer supported by managed training. This field is retained for API wire compatibility only. |
+| `mtpNumDraftTokens` | `number \| null` | No | Deprecated: see mtp_enabled. |
+| `mtpFreezeBaseModel` | `boolean \| null` | No | Deprecated: see mtp_enabled. |
+| `jobProgress` | `object \| null` | No | Progress of a job, e.g. RLOR, EVJ, BIJ etc. |
+| `metricsFileSignedUrl` | `string \| null` | No | — |
+| `trainerLogsSignedUrl` | `string \| null` | No | The signed URL for the trainer logs file (stdout/stderr). Only populated if the account has trainer log reading enabled. |
+| `renderSamplesSignedUrl` | `string \| null` | No | The signed URL for orchestrator-rendered token IDs and loss masks. |
+| `gradientAccumulationSteps` | `number \| null` | No | Deprecated: legacy V1 gradient accumulation. Training V2 batches by samples via batch_size_samples and rejects this field when set. |
+| `learningRateWarmupSteps` | `number \| null` | No | — |
+| `lrScheduler` | `object \| null` | No | Learning-rate scheduler applied on top of the base learning rate (after the shared learning_rate_warmup_steps warmup). It mirrors the trainer-side fireworks.training.sdk.training_spec.LRSchedulerSpec discriminated union: the schedule variant that is set selects the shape, and each variant carries only the knobs that apply to it. Add a new schedule by adding a message and one `oneof schedule` entry; existing clients are unaffected. When unset, the trainer uses the legacy constant schedule. |
+| `batchSizeSamples` | `number \| null` | No | The number of samples per gradient batch. |
+| `estimatedCost` | `object \| null` | No | Represents an amount of money with its currency type. |
+| `optimizerWeightDecay` | `number \| null` | No | Weight decay (L2 regularization) for optimizer. |
+| `purpose` | `string \| null` | No | Scheduling purpose for training jobs and deployments. |
+| `useReservation` | `boolean \| null` | No | Whether to require the account's reservation capacity. Shared trainer capacity is not used. |
+| `reservationTarget` | `string \| null` | No | If specified, this job will consume from the specified reservation. If not specified, the job consumes non-targeted reservations or uses the on-demand pool. |
+| `thinkingTraceHistoryMode` | `string \| null` | No | Controls whether assistant thinking traces from earlier user turns remain in later training contexts. This is independent from whether the model emits thinking traces. - THINKING_TRACE_HISTORY_MODE_UNSPECIFIED: Use the registered model's default renderer. For models without a registered capability, retain the existing renderer fallback behavior. - THINKING_TRACE_HISTORY_MODE_INTERLEAVED: Remove thinking across user-turn boundaries while retaining an interleaved assistant-tool-assistant trajectory within the current user turn. - THINKING_TRACE_HISTORY_MODE_PRESERVED: Preserve thinking traces from every user turn. |
+| `rendererHuggingFaceRepoId` | `string \| null` | No | Curated renderer Hugging Face repo ID used by Training V2 to select the concrete chat renderer for this job. This is selected from Fireworks' supported renderer list, for example "meta-llama/Llama-3.1-8B-Instruct". It is only used for renderer selection; tokenizer loading still uses the managed model artifacts. |
+| `encryptionState` | `string \| null` | No | EncryptionState records how a resource's customer-data artifacts are stored. Readers use the recorded state rather than the account's current key configuration, so legacy and encrypted resources can coexist. A plaintext resource may move to an encrypted state only after its ciphertext is complete. - ENCRYPTION_STATE_UNSPECIFIED: Unstamped legacy rows. Treated as PLAINTEXT until explicitly backfilled. - ENCRYPTION_STATE_PLAINTEXT: Customer-data artifacts are stored as plaintext. - ENCRYPTION_STATE_CMEK: Artifacts are client-side encrypted with a DEK wrapped by the customer's key. - ENCRYPTION_STATE_FIREWORKS_MANAGED: Artifacts are client-side encrypted with a DEK wrapped by a Fireworks key. |
+| `samplerCheckpointSaveIntervalSteps` | `number \| null` | No | Step interval for promotable sampler checkpoints. A positive value enables periodic sampler checkpoints at this cadence. When unset or set to 0, no intermediate sampler checkpoints are saved. Resumable DCP checkpoints use a separate server-managed cadence. |
+
+<AccordionGroup>
+<Accordion title="awsS3Config full type">
+
+```text
+{
+  credentialsSecret?: string | null,
+  iamRoleArn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="azureBlobStorageConfig full type">
+
+```text
+{
+  credentialsSecret?: string | null,
+  managedIdentityClientId?: string | null,
+  tenantId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stateTimestamps full type">
+
+```text
+{
+  state?: string | null,
+  transitionTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wandbConfig full type">
+
+```text
+{
+  enabled?: boolean | null,
+  apiKey?: string | null,
+  project?: string | null,
+  entity?: string | null,
+  runId?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobProgress full type">
+
+```text
+{
+  percent?: number | null,
+  epoch?: number | null,
+  totalInputRequests?: number | null,
+  totalProcessedRequests?: number | null,
+  successfullyProcessedRequests?: number | null,
+  failedRequests?: number | null,
+  outputRows?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null,
+  cachedInputTokenCount?: number | null,
+  lengthCappedRequests?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lrScheduler full type">
+
+```text
+{
+  constant?: {
+  } | null,
+  linear?: {
+    minLrRatio?: number | null,
+    decayRatio?: number | null
+  } | null,
+  cosine?: {
+    minLrRatio?: number | null,
+    decayRatio?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  currencyCode?: string | null,
+  units?: string | null,
+  nanos?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,104 @@
+---
+title: "Kernel API: Proxy IPs"
+sidebarTitle: "Proxy IPs"
+description: "Kernel API reference for Proxy IPs: 2 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`proxyIPs.get`
+
+Get a reserved ISP proxy IP.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.proxyIPs.get({ ip_address: '203.0.113.10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip_address` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string \| null` | No | ISO 3166 country code of the IP. |
+| `ip_address` | `string \| null` | No | Reserved exit IP address. |
+| `proxies` | `object[] \| null` | No | ISP proxies in the current project whose primary exit IP is this address. |
+| `proxy_count` | `number \| null` | No | Number of ISP proxies across the organization whose primary exit IP is this address. |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="proxies full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`proxyIPs.list`
+
+List the org's reserved ISP proxy IPs.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.proxyIPs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit the number of IPs to return. |
+| `offset` | `number` | No | Offset the number of IPs to return. |
+| `country` | `string` | No | ISO 3166 country code to filter by. Must be a country ISP proxies support. |
+| `status` | `active \| excluded` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  country?: string | null,
+  ip_address?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

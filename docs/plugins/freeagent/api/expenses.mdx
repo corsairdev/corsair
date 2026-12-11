@@ -1,0 +1,793 @@
+---
+title: "FreeAgent API: Expenses"
+sidebarTitle: "Expenses"
+description: "FreeAgent API reference for Expenses: 7 `freeagent.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreeAgent API reference](/plugins/freeagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchCreate
+
+`expenses.batchCreate`
+
+Create expenses in a batch; verify ambiguous outcomes before retrying
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.expenses.batchCreate({
+	expenses: [{
+		user: 'https://api.freeagent.com/v2/users/1',
+		category: 'https://api.freeagent.com/v2/categories/285',
+		dated_on: '2026-10-01',
+		description: 'First',
+		gross_value: '-10.0',
+	}, {
+		user: 'https://api.freeagent.com/v2/users/1',
+		category: 'https://api.freeagent.com/v2/categories/285',
+		dated_on: '2026-10-01',
+		description: 'Second',
+		gross_value: '-20.0',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expenses` | `object[]` | Yes | — |
+
+The first-party API forum confirms a 201 response containing one expense per submitted item in order. One observed 422 validation failure created no records; this does not establish whether an ambiguous timeout or lost response committed. Check for the submitted expenses before retrying an ambiguous failure.
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  capital_asset?: {
+    depreciation_profile: {
+      method: straight_line | reducing_balance | no_depreciation,
+      frequency?: monthly | annually,
+      asset_life_years?: number,
+      annual_depreciation_percentage?: number
+    }
+  },
+  user: string,
+  category: string | Mileage,
+  dated_on: string,
+  currency?: string,
+  gross_value?: string | number,
+  native_gross_value?: string | number,
+  sales_tax_rate?: string | number,
+  second_sales_tax_rate?: string | number,
+  manual_sales_tax_amount?: string | number,
+  sales_tax_status?: TAXABLE | EXEMPT | OUT_OF_SCOPE,
+  second_sales_tax_status?: string,
+  ec_status?: UK/Non-EC | EC Goods | EC Services | Reverse Charge,
+  description: string,
+  receipt_reference?: string,
+  stock_item?: string,
+  stock_altering_quantity?: string | number,
+  project?: string,
+  rebill_type?: cost | markup | price,
+  rebill_factor?: string | number,
+  rebill_to_project?: string,
+  property?: string,
+  recurring?: Weekly | Two Weekly | Four Weekly | Two Monthly | Quarterly | Biannually | Annually | 2-Yearly,
+  next_recurs_on?: string,
+  recurring_end_date?: string,
+  attachment?: {
+    data: string,
+    file_name: string,
+    description?: string,
+    content_type: image/png | image/x-png | image/jpeg | image/jpg | image/gif | application/x-pdf
+  },
+  file?: string,
+  mileage?: string | number,
+  vehicle_type?: Car | Motorcycle | Bicycle,
+  engine_type?: Petrol | Diesel | LPG | Electric | Electric (Home charger) | Electric (Public charger),
+  engine_size?: string,
+  reclaim_mileage?: 0 | 1,
+  initial_rate_mileage?: string | number,
+  reclaim_mileage_rate?: string | number,
+  rebill_mileage_rate?: string | number,
+  have_vat_receipt?: boolean,
+  depreciation_schedule?: string,
+  tracking_group_labels?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expenses` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  url?: string,
+  user?: string,
+  category?: string | Mileage,
+  dated_on?: string,
+  currency?: string,
+  gross_value?: string | number,
+  native_gross_value?: string | number,
+  sales_tax_rate?: string | number,
+  sales_tax_value?: string | number,
+  native_sales_tax_value?: string | number,
+  second_sales_tax_rate?: string | number,
+  manual_sales_tax_amount?: string | number,
+  sales_tax_status?: string,
+  second_sales_tax_status?: string,
+  ec_status?: string,
+  description?: string,
+  receipt_reference?: string,
+  stock_item?: string,
+  stock_item_description?: string,
+  stock_altering_quantity?: string | number,
+  project?: string,
+  rebill_type?: string,
+  rebill_factor?: string | number,
+  rebill_to_project?: string,
+  rebilled_on_invoice?: string,
+  property?: string,
+  recurring?: string,
+  next_recurs_on?: string,
+  recurring_end_date?: string,
+  attachment?: {
+    url?: string,
+    content_src?: string,
+    content_src_medium?: string,
+    content_src_small?: string,
+    expires_at?: string,
+    content_type?: string,
+    file_name?: string,
+    file_size?: number,
+    description?: string
+  },
+  file?: string,
+  created_at?: string,
+  updated_at?: string,
+  mileage?: string | number,
+  vehicle_type?: string,
+  engine_type?: string,
+  engine_size?: string,
+  reclaim_mileage?: number,
+  initial_rate_mileage?: string | number,
+  reclaim_mileage_rate?: string | number,
+  rebill_mileage_rate?: string | number,
+  have_vat_receipt?: boolean,
+  capital_asset?: string,
+  depreciation_schedule?: string,
+  tracking_groups?: {
+    url: string,
+    name: string,
+    status: active | hidden,
+    labels: {
+      url: string,
+      name: string,
+      status: active | hidden
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`expenses.create`
+
+Create a regular or mileage expense
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.expenses.create({
+	expense: {
+		user: 'https://api.freeagent.com/v2/users/1',
+		category: 'https://api.freeagent.com/v2/categories/285',
+		dated_on: '2026-10-01',
+		description: 'Travel',
+		gross_value: '-20.0',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  capital_asset?: {
+    depreciation_profile: {
+      method: straight_line | reducing_balance | no_depreciation,
+      frequency?: monthly | annually,
+      asset_life_years?: number,
+      annual_depreciation_percentage?: number
+    }
+  },
+  user: string,
+  category: string | Mileage,
+  dated_on: string,
+  currency?: string,
+  gross_value?: string | number,
+  native_gross_value?: string | number,
+  sales_tax_rate?: string | number,
+  second_sales_tax_rate?: string | number,
+  manual_sales_tax_amount?: string | number,
+  sales_tax_status?: TAXABLE | EXEMPT | OUT_OF_SCOPE,
+  second_sales_tax_status?: string,
+  ec_status?: UK/Non-EC | EC Goods | EC Services | Reverse Charge,
+  description: string,
+  receipt_reference?: string,
+  stock_item?: string,
+  stock_altering_quantity?: string | number,
+  project?: string,
+  rebill_type?: cost | markup | price,
+  rebill_factor?: string | number,
+  rebill_to_project?: string,
+  property?: string,
+  recurring?: Weekly | Two Weekly | Four Weekly | Two Monthly | Quarterly | Biannually | Annually | 2-Yearly,
+  next_recurs_on?: string,
+  recurring_end_date?: string,
+  attachment?: {
+    data: string,
+    file_name: string,
+    description?: string,
+    content_type: image/png | image/x-png | image/jpeg | image/jpg | image/gif | application/x-pdf
+  },
+  file?: string,
+  mileage?: string | number,
+  vehicle_type?: Car | Motorcycle | Bicycle,
+  engine_type?: Petrol | Diesel | LPG | Electric | Electric (Home charger) | Electric (Public charger),
+  engine_size?: string,
+  reclaim_mileage?: 0 | 1,
+  initial_rate_mileage?: string | number,
+  reclaim_mileage_rate?: string | number,
+  rebill_mileage_rate?: string | number,
+  have_vat_receipt?: boolean,
+  depreciation_schedule?: string,
+  tracking_group_labels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  url?: string,
+  user?: string,
+  category?: string | Mileage,
+  dated_on?: string,
+  currency?: string,
+  gross_value?: string | number,
+  native_gross_value?: string | number,
+  sales_tax_rate?: string | number,
+  sales_tax_value?: string | number,
+  native_sales_tax_value?: string | number,
+  second_sales_tax_rate?: string | number,
+  manual_sales_tax_amount?: string | number,
+  sales_tax_status?: string,
+  second_sales_tax_status?: string,
+  ec_status?: string,
+  description?: string,
+  receipt_reference?: string,
+  stock_item?: string,
+  stock_item_description?: string,
+  stock_altering_quantity?: string | number,
+  project?: string,
+  rebill_type?: string,
+  rebill_factor?: string | number,
+  rebill_to_project?: string,
+  rebilled_on_invoice?: string,
+  property?: string,
+  recurring?: string,
+  next_recurs_on?: string,
+  recurring_end_date?: string,
+  attachment?: {
+    url?: string,
+    content_src?: string,
+    content_src_medium?: string,
+    content_src_small?: string,
+    expires_at?: string,
+    content_type?: string,
+    file_name?: string,
+    file_size?: number,
+    description?: string
+  },
+  file?: string,
+  created_at?: string,
+  updated_at?: string,
+  mileage?: string | number,
+  vehicle_type?: string,
+  engine_type?: string,
+  engine_size?: string,
+  reclaim_mileage?: number,
+  initial_rate_mileage?: string | number,
+  reclaim_mileage_rate?: string | number,
+  rebill_mileage_rate?: string | number,
+  have_vat_receipt?: boolean,
+  capital_asset?: string,
+  depreciation_schedule?: string,
+  tracking_groups?: {
+    url: string,
+    name: string,
+    status: active | hidden,
+    labels: {
+      url: string,
+      name: string,
+      status: active | hidden
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`expenses.delete`
+
+Delete an expense
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.expenses.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`expenses.get`
+
+Get an expense and its attachment metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.expenses.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  url?: string,
+  user?: string,
+  category?: string | Mileage,
+  dated_on?: string,
+  currency?: string,
+  gross_value?: string | number,
+  native_gross_value?: string | number,
+  sales_tax_rate?: string | number,
+  sales_tax_value?: string | number,
+  native_sales_tax_value?: string | number,
+  second_sales_tax_rate?: string | number,
+  manual_sales_tax_amount?: string | number,
+  sales_tax_status?: string,
+  second_sales_tax_status?: string,
+  ec_status?: string,
+  description?: string,
+  receipt_reference?: string,
+  stock_item?: string,
+  stock_item_description?: string,
+  stock_altering_quantity?: string | number,
+  project?: string,
+  rebill_type?: string,
+  rebill_factor?: string | number,
+  rebill_to_project?: string,
+  rebilled_on_invoice?: string,
+  property?: string,
+  recurring?: string,
+  next_recurs_on?: string,
+  recurring_end_date?: string,
+  attachment?: {
+    url?: string,
+    content_src?: string,
+    content_src_medium?: string,
+    content_src_small?: string,
+    expires_at?: string,
+    content_type?: string,
+    file_name?: string,
+    file_size?: number,
+    description?: string
+  },
+  file?: string,
+  created_at?: string,
+  updated_at?: string,
+  mileage?: string | number,
+  vehicle_type?: string,
+  engine_type?: string,
+  engine_size?: string,
+  reclaim_mileage?: number,
+  initial_rate_mileage?: string | number,
+  reclaim_mileage_rate?: string | number,
+  rebill_mileage_rate?: string | number,
+  have_vat_receipt?: boolean,
+  capital_asset?: string,
+  depreciation_schedule?: string,
+  tracking_groups?: {
+    url: string,
+    name: string,
+    status: active | hidden,
+    labels: {
+      url: string,
+      name: string,
+      status: active | hidden
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`expenses.list`
+
+List expenses with documented filters and pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.expenses.list({
+	query: { page: 2, view: 'recent' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  per_page?: number,
+  view?: all | recent | recurring,
+  from_date?: string,
+  to_date?: string,
+  updated_since?: string,
+  project?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expenses` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  url?: string,
+  user?: string,
+  category?: string | Mileage,
+  dated_on?: string,
+  currency?: string,
+  gross_value?: string | number,
+  native_gross_value?: string | number,
+  sales_tax_rate?: string | number,
+  sales_tax_value?: string | number,
+  native_sales_tax_value?: string | number,
+  second_sales_tax_rate?: string | number,
+  manual_sales_tax_amount?: string | number,
+  sales_tax_status?: string,
+  second_sales_tax_status?: string,
+  ec_status?: string,
+  description?: string,
+  receipt_reference?: string,
+  stock_item?: string,
+  stock_item_description?: string,
+  stock_altering_quantity?: string | number,
+  project?: string,
+  rebill_type?: string,
+  rebill_factor?: string | number,
+  rebill_to_project?: string,
+  rebilled_on_invoice?: string,
+  property?: string,
+  recurring?: string,
+  next_recurs_on?: string,
+  recurring_end_date?: string,
+  attachment?: {
+    url?: string,
+    content_src?: string,
+    content_src_medium?: string,
+    content_src_small?: string,
+    expires_at?: string,
+    content_type?: string,
+    file_name?: string,
+    file_size?: number,
+    description?: string
+  },
+  file?: string,
+  created_at?: string,
+  updated_at?: string,
+  mileage?: string | number,
+  vehicle_type?: string,
+  engine_type?: string,
+  engine_size?: string,
+  reclaim_mileage?: number,
+  initial_rate_mileage?: string | number,
+  reclaim_mileage_rate?: string | number,
+  rebill_mileage_rate?: string | number,
+  have_vat_receipt?: boolean,
+  capital_asset?: string,
+  depreciation_schedule?: string,
+  tracking_groups?: {
+    url: string,
+    name: string,
+    status: active | hidden,
+    labels: {
+      url: string,
+      name: string,
+      status: active | hidden
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  link: string | null,
+  total_count: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mileageSettings
+
+`expenses.mileageSettings`
+
+Get mileage engine options and historical reimbursement rates
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.expenses.mileageSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mileage_settings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mileage_settings full type">
+
+```text
+{
+  engine_type_and_size_options: {
+    from: string,
+    to: string,
+    value: Record<string, string[]>
+  }[],
+  mileage_rates: {
+    from: string,
+    to: string,
+    value: {
+      Car?: {
+        basic_rate: string | number,
+        additional_rate: string | number
+      },
+      Motorcycle?: {
+        basic_rate: string | number,
+        additional_rate: string | number
+      },
+      Bicycle?: {
+        basic_rate: string | number,
+        additional_rate: string | number
+      },
+      basic_rate_limit?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`expenses.update`
+
+Update documented expense fields
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.expenses.update({
+	id: '1',
+	expense: { description: 'Updated travel' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `expense` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  capital_asset?: {
+    depreciation_profile: {
+      method: straight_line | reducing_balance | no_depreciation,
+      frequency?: monthly | annually,
+      asset_life_years?: number,
+      annual_depreciation_percentage?: number
+    }
+  },
+  user?: string,
+  category?: string | Mileage,
+  dated_on?: string,
+  currency?: string,
+  gross_value?: string | number,
+  native_gross_value?: string | number,
+  sales_tax_rate?: string | number,
+  second_sales_tax_rate?: string | number,
+  manual_sales_tax_amount?: string | number,
+  sales_tax_status?: TAXABLE | EXEMPT | OUT_OF_SCOPE,
+  second_sales_tax_status?: string,
+  ec_status?: UK/Non-EC | EC Goods | EC Services | Reverse Charge,
+  description?: string,
+  receipt_reference?: string,
+  stock_item?: string,
+  stock_altering_quantity?: string | number,
+  project?: string,
+  rebill_type?: cost | markup | price,
+  rebill_factor?: string | number,
+  rebill_to_project?: string,
+  property?: string,
+  recurring?: Weekly | Two Weekly | Four Weekly | Two Monthly | Quarterly | Biannually | Annually | 2-Yearly,
+  next_recurs_on?: string,
+  recurring_end_date?: string,
+  attachment?: {
+    data: string,
+    file_name: string,
+    description?: string,
+    content_type: image/png | image/x-png | image/jpeg | image/jpg | image/gif | application/x-pdf
+  },
+  file?: string,
+  mileage?: string | number,
+  vehicle_type?: Car | Motorcycle | Bicycle,
+  engine_type?: Petrol | Diesel | LPG | Electric | Electric (Home charger) | Electric (Public charger),
+  engine_size?: string,
+  reclaim_mileage?: 0 | 1,
+  initial_rate_mileage?: string | number,
+  reclaim_mileage_rate?: string | number,
+  rebill_mileage_rate?: string | number,
+  have_vat_receipt?: boolean,
+  depreciation_schedule?: string,
+  tracking_group_labels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

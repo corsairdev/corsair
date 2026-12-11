@@ -1,0 +1,2565 @@
+---
+title: "Inkbox API: Contacts"
+sidebarTitle: "Contacts"
+description: "Inkbox API reference for Contacts: 23 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`contacts.bulkDelete`
+
+Deletes 1 to 1,000 contacts by `contact_ids` and returns a result for each.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.contacts.bulkDelete({
+	contact_ids: ['7c9e6679-7425-40de-944b-e07fc1f90ae7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_count` | `number \| null` | No | — |
+| `error_count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  contact_id?: string | null,
+  status?: string | null,
+  error?: string | null | null,
+  error_code?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## communicationPolicy.get
+
+`contacts.communicationPolicy.get`
+
+Returns a contact's communication policy for an agent identity (`identity_id`): per-address inbound/outbound allow or block and field visibility.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.contacts.communicationPolicy.get({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+| `identity_id` | `string \| null \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `effective_visibility` | `object \| null` | No | — |
+| `visibility` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  kind?: string | null,
+  value?: string | null,
+  label?: string | null | null,
+  action?: string | null,
+  allowed?: boolean | null,
+  inbound_action?: string | null,
+  outbound_action?: string | null,
+  allowed_inbound?: boolean | null,
+  allowed_outbound?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="effective_visibility full type">
+
+```text
+{
+  profile?: boolean | null,
+  memories?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="visibility full type">
+
+```text
+{
+  defaults?: {
+    profile?: string | null,
+    memories?: string | null
+  } | null,
+  identities?: {
+    profile?: string | null,
+    memories?: string | null,
+    identity_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## communicationPolicy.preview
+
+`contacts.communicationPolicy.preview`
+
+Previews what one agent identity (`identity_id`) can see of a contact and whether it may email or phone it in each direction. Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.contacts.communicationPolicy.preview({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `identity_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `identity_id` | `string \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `email` | `boolean \| null` | No | — |
+| `phone` | `boolean \| null` | No | — |
+| `inbound_email` | `boolean \| null` | No | — |
+| `outbound_email` | `boolean \| null` | No | — |
+| `inbound_phone` | `boolean \| null` | No | — |
+| `outbound_phone` | `boolean \| null` | No | — |
+| `full_profile` | `boolean \| null` | No | — |
+| `visibility` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null,
+  memory_count?: number | null,
+  latest_memory?: {
+    id?: string | null,
+    content?: string | null,
+    updated_at?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="visibility full type">
+
+```text
+{
+  profile?: boolean | null,
+  memories?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## communicationPolicy.set
+
+`contacts.communicationPolicy.set`
+
+Sets which of a contact's `addresses` an agent identity (`identity_id`) may use inbound and outbound, and its `visibility`, given the current `expected_revision`. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.contacts.communicationPolicy.set({
+	contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	expected_revision: 1,
+	identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	addresses: [{ kind: 'email', value: 'example', action: 'inherit' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `expected_revision` | `number` | Yes | — |
+| `identity_id` | `string` | Yes | — |
+| `addresses` | `object[]` | Yes | — |
+| `visibility` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  kind: email | phone,
+  value: string,
+  action: inherit | allow | block,
+  direction?: inbound | outbound | both,
+  expected_action?: inherit | allow | block | null,
+  expected_inbound_action?: inherit | allow | block | null,
+  expected_outbound_action?: inherit | allow | block | null
+}[]
+```
+</Accordion>
+
+<Accordion title="visibility full type">
+
+```text
+{
+  defaults: {
+    profile: inherit | allow | block,
+    memories: inherit | allow | block
+  },
+  identities: {
+    profile: inherit | allow | block,
+    memories: inherit | allow | block,
+    identity_id: string
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+| `identity_id` | `string \| null \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `effective_visibility` | `object \| null` | No | — |
+| `visibility` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  kind?: string | null,
+  value?: string | null,
+  label?: string | null | null,
+  action?: string | null,
+  allowed?: boolean | null,
+  inbound_action?: string | null,
+  outbound_action?: string | null,
+  allowed_inbound?: boolean | null,
+  allowed_outbound?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="effective_visibility full type">
+
+```text
+{
+  profile?: boolean | null,
+  memories?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="visibility full type">
+
+```text
+{
+  defaults?: {
+    profile?: string | null,
+    memories?: string | null
+  } | null,
+  identities?: {
+    profile?: string | null,
+    memories?: string | null,
+    identity_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Creates a contact with names, company, emails, phones, addresses and custom fields. At least one name field or `company_name` is required.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.contacts.create({
+	given_name: 'Ada',
+	family_name: 'Lovelace',
+	emails: [{ value: 'ada@example.com', is_primary: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `preferred_name` | `string \| null` | No | — |
+| `name_prefix` | `string \| null` | No | — |
+| `given_name` | `string \| null` | No | — |
+| `middle_name` | `string \| null` | No | — |
+| `family_name` | `string \| null` | No | — |
+| `name_suffix` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `job_title` | `string \| null` | No | — |
+| `birthday` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `emails` | `object[]` | No | — |
+| `phones` | `object[]` | No | — |
+| `websites` | `object[]` | No | — |
+| `dates` | `object[]` | No | — |
+| `addresses` | `object[]` | No | — |
+| `custom_fields` | `object[]` | No | — |
+| `access_identity_ids` | `string[] \| null` | No | Deprecated. Non-null values are rejected; use contact communication policies instead. |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value: string,
+  label?: string | null,
+  is_primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value_e164: string,
+  label?: string | null,
+  is_primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="websites full type">
+
+```text
+{
+  url: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  date: string,
+  label: string
+}[]
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  street?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postal?: string | null,
+  country?: string | null,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `preferred_name` | `string \| null \| null` | No | — |
+| `name_prefix` | `string \| null \| null` | No | — |
+| `given_name` | `string \| null \| null` | No | — |
+| `middle_name` | `string \| null \| null` | No | — |
+| `family_name` | `string \| null \| null` | No | — |
+| `name_suffix` | `string \| null \| null` | No | — |
+| `company_name` | `string \| null \| null` | No | — |
+| `job_title` | `string \| null \| null` | No | — |
+| `birthday` | `string \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `slack_accounts` | `object[] \| null` | No | — |
+| `websites` | `object[] \| null` | No | — |
+| `dates` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `creation_source` | `string \| null` | No | — |
+| `review_status` | `string \| null` | No | — |
+| `reviewed_at` | `string \| null \| null` | No | — |
+| `reviewed_by` | `string \| null \| null` | No | — |
+| `preferred_name_source` | `string \| null` | No | — |
+| `preferred_name_locked_at` | `string \| null \| null` | No | — |
+| `created_by_identity_id` | `string \| null \| null` | No | — |
+| `merged_into_contact_id` | `string \| null \| null` | No | — |
+| `is_auto_created` | `boolean \| null` | No | — |
+| `is_confirmed` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `access` | `object[] \| null` | No | Raw ``contact_access`` rows for this contact, inlined so the console can skip a follow-up ``GET /contacts/{id}/access`` per row. Either a single wildcard row (``identity_id=null``), an explicit per-identity list, or empty when the contact has zero legacy rows. These rows do not determine communication permissions. Always populated by the list and single-contact read paths; empty does not mean 'not loaded'. |
+| `memory_count` | `number \| null` | No | — |
+| `latest_memory` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  label?: string | null | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value_e164?: string | null,
+  label?: string | null | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="slack_accounts full type">
+
+```text
+{
+  workspace_id?: string | null,
+  user_id?: string | null,
+  workspace_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="websites full type">
+
+```text
+{
+  url?: string | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  date?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  street?: string | null | null,
+  city?: string | null | null,
+  region?: string | null | null,
+  postal?: string | null | null,
+  country?: string | null | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  id?: string | null,
+  contact_id?: string | null,
+  identity_id?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latest_memory full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithPermissions
+
+`contacts.createWithPermissions`
+
+Creates a contact and sets one agent's access `permissions` in a single transaction. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.contacts.createWithPermissions({
+	permissions: { identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preferred_name` | `string \| null` | No | — |
+| `name_prefix` | `string \| null` | No | — |
+| `given_name` | `string \| null` | No | — |
+| `middle_name` | `string \| null` | No | — |
+| `family_name` | `string \| null` | No | — |
+| `name_suffix` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `job_title` | `string \| null` | No | — |
+| `birthday` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `emails` | `object[]` | No | — |
+| `phones` | `object[]` | No | — |
+| `websites` | `object[]` | No | — |
+| `dates` | `object[]` | No | — |
+| `addresses` | `object[]` | No | — |
+| `custom_fields` | `object[]` | No | — |
+| `access_identity_ids` | `string[] \| null` | No | Deprecated. Non-null values are rejected; use contact communication policies instead. |
+| `permissions` | `object` | Yes | Initial permissions for one agent, saved atomically. Requires an admin API key or the Console. |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value: string,
+  label?: string | null,
+  is_primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value_e164: string,
+  label?: string | null,
+  is_primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="websites full type">
+
+```text
+{
+  url: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  date: string,
+  label: string
+}[]
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  street?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postal?: string | null,
+  country?: string | null,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  emails?: Record<string, boolean>,
+  phones?: Record<string, boolean>,
+  inbound_emails?: Record<string, boolean>,
+  outbound_emails?: Record<string, boolean>,
+  inbound_phones?: Record<string, boolean>,
+  outbound_phones?: Record<string, boolean>,
+  profile?: boolean,
+  memories?: boolean,
+  identity_id: string
+} | {
+  identity_id: string,
+  addresses?: {
+    kind: email | phone,
+    value: string,
+    action: inherit | allow | block,
+    direction?: inbound | outbound | both,
+    expected_inbound_action?: inherit | allow | block | null,
+    expected_outbound_action?: inherit | allow | block | null
+  }[],
+  profile?: inherit | allow | block | null,
+  memories?: inherit | allow | block | null
+} | {
+  email?: {
+    visible?: boolean,
+    contactable?: string[],
+    inbound_contactable?: string[],
+    outbound_contactable?: string[]
+  },
+  phone?: {
+    visible?: boolean,
+    contactable?: string[],
+    inbound_contactable?: string[],
+    outbound_contactable?: string[]
+  },
+  profile?: boolean,
+  memories?: boolean,
+  identity_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `preferred_name` | `string \| null \| null` | No | — |
+| `name_prefix` | `string \| null \| null` | No | — |
+| `given_name` | `string \| null \| null` | No | — |
+| `middle_name` | `string \| null \| null` | No | — |
+| `family_name` | `string \| null \| null` | No | — |
+| `name_suffix` | `string \| null \| null` | No | — |
+| `company_name` | `string \| null \| null` | No | — |
+| `job_title` | `string \| null \| null` | No | — |
+| `birthday` | `string \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `slack_accounts` | `object[] \| null` | No | — |
+| `websites` | `object[] \| null` | No | — |
+| `dates` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `creation_source` | `string \| null` | No | — |
+| `review_status` | `string \| null` | No | — |
+| `reviewed_at` | `string \| null \| null` | No | — |
+| `reviewed_by` | `string \| null \| null` | No | — |
+| `preferred_name_source` | `string \| null` | No | — |
+| `preferred_name_locked_at` | `string \| null \| null` | No | — |
+| `created_by_identity_id` | `string \| null \| null` | No | — |
+| `merged_into_contact_id` | `string \| null \| null` | No | — |
+| `is_auto_created` | `boolean \| null` | No | — |
+| `is_confirmed` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `access` | `object[] \| null` | No | Raw ``contact_access`` rows for this contact, inlined so the console can skip a follow-up ``GET /contacts/{id}/access`` per row. Either a single wildcard row (``identity_id=null``), an explicit per-identity list, or empty when the contact has zero legacy rows. These rows do not determine communication permissions. Always populated by the list and single-contact read paths; empty does not mean 'not loaded'. |
+| `memory_count` | `number \| null` | No | — |
+| `latest_memory` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  label?: string | null | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value_e164?: string | null,
+  label?: string | null | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="slack_accounts full type">
+
+```text
+{
+  workspace_id?: string | null,
+  user_id?: string | null,
+  workspace_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="websites full type">
+
+```text
+{
+  url?: string | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  date?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  street?: string | null | null,
+  city?: string | null | null,
+  region?: string | null | null,
+  postal?: string | null | null,
+  country?: string | null | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  id?: string | null,
+  contact_id?: string | null,
+  identity_id?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latest_memory full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Deletes one contact by `contact_id`. Use `contacts.bulkDelete` to delete up to 1,000 at once.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.contacts.delete({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## exportVcard
+
+`contacts.exportVcard`
+
+Downloads one contact (`contact_id`) as a vCard (.vcf) file.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.contacts.exportVcard({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## exportVcards
+
+`contacts.exportVcards`
+
+Exports 1 to 25 contacts (`contact_ids`) as a single vCard document.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.contacts.exportVcards({
+	contact_ids: ['7c9e6679-7425-40de-944b-e07fc1f90ae7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type` | `string \| null` | No | — |
+| `contact_count` | `number \| null` | No | — |
+| `vcard` | `string \| null` | No | — |
+
+
+
+---
+
+## facts.create
+
+`contacts.facts.create`
+
+Adds a memory (`content`, `kind`) to a contact. Requires an admin API key; agent-scoped keys cannot write memories.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.contacts.facts.create({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', content: 'Prefers email over phone calls.', kind: 'profile' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `kind` | `profile \| preference \| context` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `confidence` | `string \| null \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `kind` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `locked_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `citations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="citations full type">
+
+```text
+{
+  source_type?: string | null,
+  availability?: string | null,
+  source_id?: string | null | null,
+  source_url?: string | null | null,
+  source_locator?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## facts.delete
+
+`contacts.facts.delete`
+
+Deletes one memory from a contact. Requires an admin API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.contacts.facts.delete({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', fact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `fact_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_fact_id` | `string \| null` | No | — |
+| `memory_count` | `number \| null` | No | — |
+| `latest_memory` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="latest_memory full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## facts.get
+
+`contacts.facts.get`
+
+Returns one contact memory with its citations, including a memory whose deadline has passed.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.contacts.facts.get({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', fact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `fact_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `confidence` | `string \| null \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `kind` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `locked_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `citations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="citations full type">
+
+```text
+{
+  source_type?: string | null,
+  availability?: string | null,
+  source_id?: string | null | null,
+  source_url?: string | null | null,
+  source_locator?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## facts.list
+
+`contacts.facts.list`
+
+Lists a contact's memories, most recently updated first. Set `include_expired` to include memories past their deadline.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.contacts.facts.list({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `include_expired` | `boolean` | No | Include context memories whose deadline has passed. |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  contact_id?: string | null,
+  content?: string | null,
+  confidence?: string | null | null,
+  origin?: string | null,
+  kind?: string | null | null,
+  expires_at?: string | null | null,
+  locked_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  citations?: {
+    source_type?: string | null,
+    availability?: string | null,
+    source_id?: string | null | null,
+    source_url?: string | null | null,
+    source_locator?: {
+    } | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## facts.resolveCitation
+
+`contacts.facts.resolveCitation`
+
+Resolves a memory's citation to its source ID, locator and URL, after rechecking that the caller can still access that correspondence.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.contacts.facts.resolveCitation({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', fact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', citation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `fact_id` | `string` | Yes | — |
+| `citation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_type` | `string \| null` | No | — |
+| `source_id` | `string \| null` | No | — |
+| `source_locator` | `object \| null` | No | — |
+| `source_url` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source_locator full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## facts.update
+
+`contacts.facts.update`
+
+Edits a contact memory's `content` or moves it to another `kind`. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.contacts.facts.update({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', fact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `fact_id` | `string` | Yes | — |
+| `content` | `string \| null` | No | — |
+| `kind` | `profile \| preference \| context \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `confidence` | `string \| null \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `kind` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `locked_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `citations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="citations full type">
+
+```text
+{
+  source_type?: string | null,
+  availability?: string | null,
+  source_id?: string | null | null,
+  source_url?: string | null | null,
+  source_locator?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Returns one contact by `contact_id`, limited to the fields the caller is permitted to see.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.contacts.get({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `preferred_name` | `string \| null \| null` | No | — |
+| `name_prefix` | `string \| null \| null` | No | — |
+| `given_name` | `string \| null \| null` | No | — |
+| `middle_name` | `string \| null \| null` | No | — |
+| `family_name` | `string \| null \| null` | No | — |
+| `name_suffix` | `string \| null \| null` | No | — |
+| `company_name` | `string \| null \| null` | No | — |
+| `job_title` | `string \| null \| null` | No | — |
+| `birthday` | `string \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `slack_accounts` | `object[] \| null` | No | — |
+| `websites` | `object[] \| null` | No | — |
+| `dates` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `creation_source` | `string \| null` | No | — |
+| `review_status` | `string \| null` | No | — |
+| `reviewed_at` | `string \| null \| null` | No | — |
+| `reviewed_by` | `string \| null \| null` | No | — |
+| `preferred_name_source` | `string \| null` | No | — |
+| `preferred_name_locked_at` | `string \| null \| null` | No | — |
+| `created_by_identity_id` | `string \| null \| null` | No | — |
+| `merged_into_contact_id` | `string \| null \| null` | No | — |
+| `is_auto_created` | `boolean \| null` | No | — |
+| `is_confirmed` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `access` | `object[] \| null` | No | Raw ``contact_access`` rows for this contact, inlined so the console can skip a follow-up ``GET /contacts/{id}/access`` per row. Either a single wildcard row (``identity_id=null``), an explicit per-identity list, or empty when the contact has zero legacy rows. These rows do not determine communication permissions. Always populated by the list and single-contact read paths; empty does not mean 'not loaded'. |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  label?: string | null | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value_e164?: string | null,
+  label?: string | null | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="slack_accounts full type">
+
+```text
+{
+  workspace_id?: string | null,
+  user_id?: string | null,
+  workspace_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="websites full type">
+
+```text
+{
+  url?: string | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  date?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  street?: string | null | null,
+  city?: string | null | null,
+  region?: string | null | null,
+  postal?: string | null | null,
+  country?: string | null | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  id?: string | null,
+  contact_id?: string | null,
+  identity_id?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCorrespondence
+
+`contacts.getCorrespondence`
+
+Returns email, SMS, iMessage, WhatsApp and call history between one contact and an agent identity, filterable by `channels`, `after`/`before` and per-channel limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.contacts.getCorrespondence({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `channels` | `string[]` | No | Channels to include. Repeat the parameter or use comma-separated values. |
+| `after` | `string \| null` | No | — |
+| `before` | `string \| null` | No | — |
+| `limit_per_channel` | `number` | No | — |
+| `email_limit` | `number \| null` | No | — |
+| `sms_limit` | `number \| null` | No | — |
+| `imessage_limit` | `number \| null` | No | — |
+| `calls_limit` | `number \| null` | No | — |
+| `whatsapp_limit` | `number \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `content` | `metadata \| preview \| full` | No | — |
+| `transcripts` | `none \| abridged \| full` | No | — |
+| `include_failed` | `boolean` | No | — |
+| `identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string \| null` | No | — |
+| `identity_id` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `channels` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    source_id?: string | null,
+    direction?: string | null,
+    occurred_at?: string | null,
+    identity_id?: string | null,
+    status?: string | null | null,
+    detail_url?: string | null | null,
+    channel?: string | null,
+    mailbox_email?: string | null,
+    thread_id?: string | null | null,
+    from_address?: string | null,
+    to_addresses?: string[] | null,
+    cc_addresses?: string[] | null,
+    bcc_addresses?: string[] | null,
+    subject?: string | null | null,
+    snippet?: string | null | null,
+    body_text?: string | null | null,
+    content_unavailable?: boolean | null,
+    attachments?: {
+      filename?: string | null | null,
+      content_type?: string | null | null,
+      size?: number | null | null
+    }[] | null
+  } | {
+    source_id?: string | null,
+    direction?: string | null,
+    occurred_at?: string | null,
+    identity_id?: string | null,
+    status?: string | null | null,
+    detail_url?: string | null | null,
+    channel?: string | null,
+    conversation_id?: string | null,
+    local_resource_id?: string | null,
+    local_phone_number?: string | null,
+    sender_phone_number?: string | null | null,
+    participants?: string[] | null,
+    matched_contact_phone?: string | null,
+    is_group?: boolean | null,
+    text?: string | null | null,
+    media?: {
+      count?: number | null
+    } | null | null
+  } | {
+    source_id?: string | null,
+    direction?: string | null,
+    occurred_at?: string | null,
+    identity_id?: string | null,
+    status?: string | null | null,
+    detail_url?: string | null | null,
+    channel?: string | null,
+    conversation_id?: string | null,
+    remote_handle?: string | null,
+    sender_handle?: string | null | null,
+    participants?: string[] | null,
+    is_group?: boolean | null,
+    service?: string | null,
+    text?: string | null | null,
+    media?: {
+      count?: number | null
+    } | null | null
+  } | {
+    source_id?: string | null,
+    direction?: string | null,
+    occurred_at?: string | null,
+    identity_id?: string | null,
+    status?: string | null | null,
+    detail_url?: string | null | null,
+    channel?: string | null,
+    conversation_id?: string | null,
+    local_number?: string | null | null,
+    remote_number?: string | null | null,
+    participants?: string[] | null,
+    text?: string | null | null,
+    media?: {
+      count?: number | null
+    } | null | null
+  } | {
+    source_id?: string | null,
+    direction?: string | null,
+    occurred_at?: string | null,
+    identity_id?: string | null,
+    status?: string | null | null,
+    detail_url?: string | null | null,
+    channel?: string | null,
+    remote_phone_number?: string | null,
+    local_phone_number?: string | null | null,
+    started_at?: string | null | null,
+    ended_at?: string | null | null,
+    duration_seconds?: number | null | null,
+    connections?: {
+      id?: string | null,
+      kind?: string | null,
+      trigger?: string | null,
+      status?: string | null,
+      target_type?: string | null,
+      target?: string | null,
+      requested_at?: string | null,
+      dialing_at?: string | null | null,
+      connected_at?: string | null | null,
+      ended_at?: string | null | null,
+      failure_code?: string | null | null
+    }[] | null,
+    transcript?: {
+      id?: string | null | null,
+      seq?: number | null | null,
+      party?: string | null | null,
+      phone_number?: string | null | null,
+      text?: string | null | null,
+      ts_ms?: number | null | null,
+      marker?: string | null | null,
+      omitted_turns?: number | null | null,
+      omitted_ms?: number | null | null
+    }[] | null | null,
+    transcript_abridged?: boolean | null,
+    transcript_unavailable?: boolean | null
+  } | {
+    source_id?: string | null,
+    direction?: string | null,
+    occurred_at?: string | null,
+    identity_id?: string | null,
+    status?: string | null | null,
+    detail_url?: string | null | null,
+    channel?: string | null,
+    connection_id?: string | null,
+    conversation_id?: string | null,
+    workspace_id?: string | null,
+    user_id?: string | null,
+    message_ts?: string | null,
+    thread_ts?: string | null | null,
+    text?: string | null | null,
+    text_truncated?: boolean | null,
+    media?: {
+      count?: number | null
+    } | null | null,
+    sender_access?: string | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```text
+{
+  channel?: string | null,
+  status?: string | null,
+  returned?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`contacts.import`
+
+Imports up to 2,500 contacts from a vCard body (max 10 MiB). Pass `X-VCard-Preview-Hash` from a preview to fail if the data or conflicts changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.contacts.import({ vcard: 'BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Ada Lovelace\r\nEMAIL:ada@example.com\r\nEND:VCARD\r\n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vcardPreviewHash` | `string \| null` | No | — |
+| `vcard` | `string` | Yes | The vCard text to import: one or more cards, UTF-8, at most 10 MiB and 2,500 cards. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_count` | `number \| null` | No | — |
+| `error_count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  index?: number | null,
+  status?: string | null,
+  contact?: {
+    id?: string | null,
+    organization_id?: string | null,
+    preferred_name?: string | null | null,
+    name_prefix?: string | null | null,
+    given_name?: string | null | null,
+    middle_name?: string | null | null,
+    family_name?: string | null | null,
+    name_suffix?: string | null | null,
+    company_name?: string | null | null,
+    job_title?: string | null | null,
+    birthday?: string | null | null,
+    notes?: string | null | null,
+    emails?: {
+      value?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    phones?: {
+      value_e164?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    slack_accounts?: {
+      workspace_id?: string | null,
+      user_id?: string | null,
+      workspace_name?: string | null | null
+    }[] | null,
+    websites?: {
+      url?: string | null,
+      label?: string | null | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      label?: string | null
+    }[] | null,
+    addresses?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal?: string | null | null,
+      country?: string | null | null,
+      label?: string | null | null
+    }[] | null,
+    custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    creation_source?: string | null,
+    review_status?: string | null,
+    reviewed_at?: string | null | null,
+    reviewed_by?: string | null | null,
+    preferred_name_source?: string | null,
+    preferred_name_locked_at?: string | null | null,
+    created_by_identity_id?: string | null | null,
+    merged_into_contact_id?: string | null | null,
+    is_auto_created?: boolean | null,
+    is_confirmed?: boolean | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    access?: {
+      id?: string | null,
+      contact_id?: string | null,
+      identity_id?: string | null | null,
+      created_at?: string | null
+    }[] | null
+  } | null | null,
+  error?: string | null | null,
+  conflicting_contact_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Lists contacts visible to the caller, with name search `q`, `order` and `review_status` filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string \| null` | No | Case-insensitive substring match over name fields. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order` | `name \| recent` | No | — |
+| `review_status` | `(unreviewed \| confirmed)[] \| null` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null,
+  memory_count?: number | null,
+  latest_memory?: {
+    id?: string | null,
+    content?: string | null,
+    updated_at?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lookup
+
+`contacts.lookup`
+
+Finds contacts by one field: exact `email` or `phone`, or partial match with `email_contains`, `email_domain` or `phone_contains`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.contacts.lookup({ email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | — |
+| `email_contains` | `string \| null` | No | Substring match on stored email value (case-insensitive). |
+| `email_domain` | `string \| null` | No | Suffix match on '@&lt;domain&gt;'. Leading '@' is tolerated. |
+| `phone` | `string \| null` | No | — |
+| `phone_contains` | `string \| null` | No | Substring match on stored E.164 phone value. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## merge
+
+`contacts.merge`
+
+Merges duplicate contacts (`losing_contact_ids`) into this contact, combining identifiers, correspondence and memories. Requires an admin API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.contacts.merge({
+	contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	losing_contact_ids: ['7c9e6679-7425-40de-944b-e07fc1f90ae7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `losing_contact_ids` | `string[]` | Yes | — |
+| `field_sources` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `preferred_name` | `string \| null \| null` | No | — |
+| `name_prefix` | `string \| null \| null` | No | — |
+| `given_name` | `string \| null \| null` | No | — |
+| `middle_name` | `string \| null \| null` | No | — |
+| `family_name` | `string \| null \| null` | No | — |
+| `name_suffix` | `string \| null \| null` | No | — |
+| `company_name` | `string \| null \| null` | No | — |
+| `job_title` | `string \| null \| null` | No | — |
+| `birthday` | `string \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `slack_accounts` | `object[] \| null` | No | — |
+| `websites` | `object[] \| null` | No | — |
+| `dates` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `creation_source` | `string \| null` | No | — |
+| `review_status` | `string \| null` | No | — |
+| `reviewed_at` | `string \| null \| null` | No | — |
+| `reviewed_by` | `string \| null \| null` | No | — |
+| `preferred_name_source` | `string \| null` | No | — |
+| `preferred_name_locked_at` | `string \| null \| null` | No | — |
+| `created_by_identity_id` | `string \| null \| null` | No | — |
+| `merged_into_contact_id` | `string \| null \| null` | No | — |
+| `is_auto_created` | `boolean \| null` | No | — |
+| `is_confirmed` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `access` | `object[] \| null` | No | Raw ``contact_access`` rows for this contact, inlined so the console can skip a follow-up ``GET /contacts/{id}/access`` per row. Either a single wildcard row (``identity_id=null``), an explicit per-identity list, or empty when the contact has zero legacy rows. These rows do not determine communication permissions. Always populated by the list and single-contact read paths; empty does not mean 'not loaded'. |
+| `memory_count` | `number \| null` | No | — |
+| `latest_memory` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  label?: string | null | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value_e164?: string | null,
+  label?: string | null | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="slack_accounts full type">
+
+```text
+{
+  workspace_id?: string | null,
+  user_id?: string | null,
+  workspace_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="websites full type">
+
+```text
+{
+  url?: string | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  date?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  street?: string | null | null,
+  city?: string | null | null,
+  region?: string | null | null,
+  postal?: string | null | null,
+  country?: string | null | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  id?: string | null,
+  contact_id?: string | null,
+  identity_id?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latest_memory full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewImport
+
+`contacts.previewImport`
+
+Validates a vCard batch (`vcard`) and reports conflicts with existing contacts, without creating any. Returns a `preview_hash` for the import.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.contacts.previewImport({ vcard: 'BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Ada Lovelace\r\nEMAIL:ada@example.com\r\nEND:VCARD\r\n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vcard` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_count` | `number \| null` | No | — |
+| `conflicts` | `object[] \| null` | No | — |
+| `payload_hash` | `string \| null` | No | — |
+| `preview_hash` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conflicts full type">
+
+```text
+{
+  index?: number | null,
+  contact_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Updates a contact with JSON merge-patch: sent fields replace, null clears, omitted fields are kept.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.contacts.update({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `preferred_name` | `string \| null` | No | — |
+| `name_prefix` | `string \| null` | No | — |
+| `given_name` | `string \| null` | No | — |
+| `middle_name` | `string \| null` | No | — |
+| `family_name` | `string \| null` | No | — |
+| `name_suffix` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `job_title` | `string \| null` | No | — |
+| `birthday` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `websites` | `object[] \| null` | No | — |
+| `dates` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `review_status` | `unreviewed \| confirmed \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value: string,
+  label?: string | null,
+  is_primary?: boolean
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value_e164: string,
+  label?: string | null,
+  is_primary?: boolean
+}[] | null
+```
+</Accordion>
+
+<Accordion title="websites full type">
+
+```text
+{
+  url: string,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  date: string,
+  label: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  street?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postal?: string | null,
+  country?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label: string,
+  value: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `preferred_name` | `string \| null \| null` | No | — |
+| `name_prefix` | `string \| null \| null` | No | — |
+| `given_name` | `string \| null \| null` | No | — |
+| `middle_name` | `string \| null \| null` | No | — |
+| `family_name` | `string \| null \| null` | No | — |
+| `name_suffix` | `string \| null \| null` | No | — |
+| `company_name` | `string \| null \| null` | No | — |
+| `job_title` | `string \| null \| null` | No | — |
+| `birthday` | `string \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `slack_accounts` | `object[] \| null` | No | — |
+| `websites` | `object[] \| null` | No | — |
+| `dates` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `creation_source` | `string \| null` | No | — |
+| `review_status` | `string \| null` | No | — |
+| `reviewed_at` | `string \| null \| null` | No | — |
+| `reviewed_by` | `string \| null \| null` | No | — |
+| `preferred_name_source` | `string \| null` | No | — |
+| `preferred_name_locked_at` | `string \| null \| null` | No | — |
+| `created_by_identity_id` | `string \| null \| null` | No | — |
+| `merged_into_contact_id` | `string \| null \| null` | No | — |
+| `is_auto_created` | `boolean \| null` | No | — |
+| `is_confirmed` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `access` | `object[] \| null` | No | Raw ``contact_access`` rows for this contact, inlined so the console can skip a follow-up ``GET /contacts/{id}/access`` per row. Either a single wildcard row (``identity_id=null``), an explicit per-identity list, or empty when the contact has zero legacy rows. These rows do not determine communication permissions. Always populated by the list and single-contact read paths; empty does not mean 'not loaded'. |
+| `memory_count` | `number \| null` | No | — |
+| `latest_memory` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  label?: string | null | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value_e164?: string | null,
+  label?: string | null | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="slack_accounts full type">
+
+```text
+{
+  workspace_id?: string | null,
+  user_id?: string | null,
+  workspace_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="websites full type">
+
+```text
+{
+  url?: string | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  date?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  street?: string | null | null,
+  city?: string | null | null,
+  region?: string | null | null,
+  postal?: string | null | null,
+  country?: string | null | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  id?: string | null,
+  contact_id?: string | null,
+  identity_id?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latest_memory full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

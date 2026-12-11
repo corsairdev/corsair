@@ -1,0 +1,5802 @@
+---
+title: "AWS API: Sesv2"
+sidebarTitle: "Sesv2"
+description: "AWS API reference for Sesv2: 117 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associateEmailIdentityCertificate
+
+`sesv2.associateEmailIdentityCertificate`
+
+Associates an S/MIME certificate with an email identity. After the certificate is active, Amazon SES API v2 can add an S/MIME signature to messages that you send from the associated address when signing is enabled on the configuration set used to send the message.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.associateEmailIdentityCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The email identity, either an email address or a domain, to associate the certificate with. |
+| `FromAddress` | `string` | No | The email address that the certificate applies to. This value is required when the email identity is a domain, and the address must belong to that dom… |
+| `CertificateArn` | `string` | Yes | The Amazon Resource Name (ARN) of the Certificate Manager (ACM) certificate to associate with the email identity. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## batchGetMetricData
+
+`sesv2.batchGetMetricData`
+
+Retrieves batches of metric data collected based on your sending activity. You can execute this operation no more than 16 times per second, and with at most 160 queries from the batches per second (cumulative).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.batchGetMetricData({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Queries` | `object[]` | Yes | A list of queries for metrics to be retrieved. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Queries full type">
+
+```text
+{
+  Id: string,
+  Namespace: string,
+  Metric: string,
+  Dimensions?: Record<string, string>,
+  StartDate: string | number | Date,
+  EndDate: string | number | Date
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Results` | `object[] \| null` | No | A list of successfully retrieved MetricDataResult. |
+| `Errors` | `object[] \| null` | No | A list of MetricDataError encountered while processing your metric data batch request. |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Timestamps?: (string | null)[] | null,
+    Values?: (number | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Code?: string | null,
+    Message?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelExportJob
+
+`sesv2.cancelExportJob`
+
+Cancels an export job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sesv2.cancelExportJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `string` | Yes | The export job ID. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createConfigurationSet
+
+`sesv2.createConfigurationSet`
+
+Create a configuration set. Configuration sets are groups of rules that you can apply to the emails that you send. You apply a configuration set to an email by specifying the name of the configuration set when you call the Amazon SES API v2.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.createConfigurationSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set. The name can contain up to 64 alphanumeric characters, including letters, numbers, hyphens (-) and underscores (_)… |
+| `TrackingOptions` | `object` | No | An object that defines the open and click tracking options for emails that you send using the configuration set. |
+| `DeliveryOptions` | `object` | No | An object that defines the dedicated IP pool that is used to send emails that you send using the configuration set. |
+| `ReputationOptions` | `object` | No | An object that defines whether or not Amazon SES collects reputation metrics for the emails that you send that use the configuration set. |
+| `SendingOptions` | `object` | No | An object that defines whether or not Amazon SES can send email that you send using the configuration set. |
+| `Tags` | `object[]` | No | An array of objects that define the tags (keys and values) to associate with the configuration set. |
+| `SuppressionOptions` | `object` | No | An object that contains information about the suppression list preferences for the configuration set. |
+| `VdmOptions` | `object` | No | An object that defines the VDM options for emails that you send using the configuration set. |
+| `ArchivingOptions` | `object` | No | An object that defines the MailManager archiving options for emails that you send using the configuration set. |
+| `MessageSecurityOptions` | `object` | No | The message security options to apply to the configuration set, such as the signing scheme used for messages that you send with the configuration set. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TrackingOptions full type">
+
+```text
+{
+  CustomRedirectDomain: string,
+  HttpsPolicy?: string
+}
+```
+</Accordion>
+
+<Accordion title="DeliveryOptions full type">
+
+```text
+{
+  TlsPolicy?: string,
+  SendingPoolName?: string,
+  MaxDeliverySeconds?: number,
+  SharedPoolDeliveryMode?: string
+}
+```
+</Accordion>
+
+<Accordion title="ReputationOptions full type">
+
+```text
+{
+  ReputationMetricsEnabled?: boolean,
+  LastFreshStart?: string | number | Date
+}
+```
+</Accordion>
+
+<Accordion title="SendingOptions full type">
+
+```text
+{
+  SendingEnabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="SuppressionOptions full type">
+
+```text
+{
+  SuppressedReasons?: string[],
+  SuppressionScope?: string,
+  ValidationOptions?: {
+    ConditionThreshold: {
+      ConditionThresholdEnabled: string,
+      OverallConfidenceThreshold?: {
+        ConfidenceVerdictThreshold: string
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="VdmOptions full type">
+
+```text
+{
+  DashboardOptions?: {
+    EngagementMetrics?: string
+  },
+  GuardianOptions?: {
+    OptimizedSharedDelivery?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="ArchivingOptions full type">
+
+```text
+{
+  ArchiveArn?: string
+}
+```
+</Accordion>
+
+<Accordion title="MessageSecurityOptions full type">
+
+```text
+{
+  SigningScheme?: {
+    DefaultScheme?: {
+    },
+    SmimeScheme?: {
+      SignatureFormat?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createConfigurationSetEventDestination
+
+`sesv2.createConfigurationSetEventDestination`
+
+Create an event destination. Events include message sends, deliveries, opens, clicks, bounces, and complaints. Event destinations are places that you can send information about these events to.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.createConfigurationSetEventDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set . |
+| `EventDestinationName` | `string` | Yes | A name that identifies the event destination within the configuration set. |
+| `EventDestination` | `object` | Yes | An object that defines the event destination. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="EventDestination full type">
+
+```text
+{
+  Enabled?: boolean,
+  MatchingEventTypes?: string[],
+  KinesisFirehoseDestination?: {
+    IamRoleArn: string,
+    DeliveryStreamArn: string
+  },
+  CloudWatchDestination?: {
+    DimensionConfigurations: {
+      DimensionName: string,
+      DimensionValueSource: string,
+      DefaultDimensionValue: string
+    }[]
+  },
+  SnsDestination?: {
+    TopicArn: string
+  },
+  EventBridgeDestination?: {
+    EventBusArn: string
+  },
+  PinpointDestination?: {
+    ApplicationArn?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createContact
+
+`sesv2.createContact`
+
+Creates a contact, which is an end-user who is receiving the email, and adds them to a contact list.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.createContact({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactListName` | `string` | Yes | The name of the contact list to which the contact should be added. |
+| `EmailAddress` | `string` | Yes | The contact's email address. |
+| `TopicPreferences` | `object[]` | No | The contact's preferences for being opted-in to or opted-out of topics. |
+| `UnsubscribeAll` | `boolean` | No | A boolean value status noting if the contact is unsubscribed from all contact list topics. |
+| `AttributesData` | `string` | No | The attribute data attached to a contact. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TopicPreferences full type">
+
+```text
+{
+  TopicName: string,
+  SubscriptionStatus: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createContactList
+
+`sesv2.createContactList`
+
+Creates a contact list.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.createContactList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactListName` | `string` | Yes | The name of the contact list. |
+| `Topics` | `object[]` | No | An interest group, theme, or label within a list. A contact list can have multiple topics. |
+| `Description` | `string` | No | A description of what the contact list is about. |
+| `Tags` | `object[]` | No | The tags associated with a contact list. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Topics full type">
+
+```text
+{
+  TopicName: string,
+  DisplayName: string,
+  Description?: string,
+  DefaultSubscriptionStatus: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createCustomVerificationEmailTemplate
+
+`sesv2.createCustomVerificationEmailTemplate`
+
+Creates a new custom verification email template. For more information about custom verification email templates, see Using custom verification email templates in the Amazon SES Developer Guide . You can execute this operation no more than once per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.createCustomVerificationEmailTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateName` | `string` | Yes | The name of the custom verification email template. |
+| `FromEmailAddress` | `string` | Yes | The email address that the custom verification email is sent from. |
+| `TemplateSubject` | `string` | Yes | The subject line of the custom verification email. |
+| `TemplateContent` | `string` | Yes | The content of the custom verification email. The total size of the email must be less than 10 MB. |
+| `Tags` | `object[]` | No | An array of objects that define the tags (keys and values) to associate with the custom verification email template. |
+| `SuccessRedirectionURL` | `string` | Yes | The URL that the recipient of the verification email is sent to if his or her address is successfully verified. |
+| `FailureRedirectionURL` | `string` | Yes | The URL that the recipient of the verification email is sent to if his or her address is not successfully verified. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createDedicatedIpPool
+
+`sesv2.createDedicatedIpPool`
+
+Create a new pool of dedicated IP addresses. A pool can include one or more dedicated IP addresses that are associated with your Amazon Web Services account. You can associate a pool with a configuration set.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.createDedicatedIpPool({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PoolName` | `string` | Yes | The name of the dedicated IP pool. |
+| `Tags` | `object[]` | No | An object that defines the tags (keys and values) that you want to associate with the pool. |
+| `ScalingMode` | `string` | No | The type of scaling mode. One of: STANDARD, MANAGED. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createDeliverabilityTestReport
+
+`sesv2.createDeliverabilityTestReport`
+
+Create a new predictive inbox placement test. Predictive inbox placement tests can help you predict how your messages will be handled by various email providers around the world.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sesv2.createDeliverabilityTestReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReportName` | `string` | No | A unique name that helps you to identify the predictive inbox placement test when you retrieve the results. |
+| `FromEmailAddress` | `string` | Yes | The email address that the predictive inbox placement test email was sent from. |
+| `Content` | `object` | Yes | The HTML body of the message that you sent when you performed the predictive inbox placement test. |
+| `Tags` | `object[]` | No | An array of objects that define the tags (keys and values) that you want to associate with the predictive inbox placement test. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Content full type">
+
+```text
+{
+  Simple?: {
+    Subject: {
+      Data: string,
+      Charset?: string
+    },
+    Body: {
+      Text?: {
+        Data: string,
+        Charset?: string
+      },
+      Html?: {
+        Data: string,
+        Charset?: string
+      }
+    },
+    Headers?: {
+      Name: string,
+      Value: string
+    }[],
+    Attachments?: {
+      RawContent: string | {
+        base64: string
+      } | custom,
+      ContentDisposition?: string,
+      FileName: string,
+      ContentDescription?: string,
+      ContentId?: string,
+      ContentTransferEncoding?: string,
+      ContentType?: string
+    }[]
+  },
+  Raw?: {
+    Data: string | {
+      base64: string
+    } | custom
+  },
+  Template?: {
+    TemplateName?: string,
+    TemplateArn?: string,
+    TemplateContent?: {
+      Subject?: string,
+      Text?: string,
+      Html?: string
+    },
+    TemplateData?: string,
+    Headers?: {
+      Name: string,
+      Value: string
+    }[],
+    Attachments?: {
+      RawContent: string | {
+        base64: string
+      } | custom,
+      ContentDisposition?: string,
+      FileName: string,
+      ContentDescription?: string,
+      ContentId?: string,
+      ContentTransferEncoding?: string,
+      ContentType?: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReportId` | `string \| null` | No | A unique string that identifies the predictive inbox placement test. |
+| `DeliverabilityTestStatus` | `string \| null` | No | The status of the predictive inbox placement test. If the status is IN_PROGRESS, then the predictive inbox placement test is currently running. One of: IN_PROGRESS, COMPLETED. |
+
+
+
+---
+
+## createEmailIdentity
+
+`sesv2.createEmailIdentity`
+
+Starts the process of verifying an email identity. An identity is an email address or domain that you use when you send email. Before you can use an identity to send email, you first have to verify it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sesv2.createEmailIdentity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The email address or domain to verify. |
+| `Tags` | `object[]` | No | An array of objects that define the tags (keys and values) to associate with the email identity. |
+| `DkimSigningAttributes` | `object` | No | If your request includes this object, Amazon SES configures the identity to use Bring Your Own DKIM (BYODKIM) for DKIM authentication purposes, or, co… |
+| `ConfigurationSetName` | `string` | No | The configuration set to use by default when sending from this identity. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="DkimSigningAttributes full type">
+
+```text
+{
+  DomainSigningSelector?: string,
+  DomainSigningPrivateKey?: string,
+  NextSigningKeyLength?: string,
+  DomainSigningAttributesOrigin?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IdentityType` | `string \| null` | No | The email identity type. Note: the MANAGED_DOMAIN identity type is not supported. One of: EMAIL_ADDRESS, DOMAIN, MANAGED_DOMAIN. |
+| `VerifiedForSendingStatus` | `boolean \| null` | No | Specifies whether or not the identity is verified. You can only send email from verified email addresses or domains. |
+| `DkimAttributes` | `object \| null` | No | An object that contains information about the DKIM attributes for the identity. |
+
+<AccordionGroup>
+<Accordion title="DkimAttributes full type">
+
+```text
+{
+  SigningEnabled?: boolean | null,
+  Status?: string | null,
+  Tokens?: (string | null)[] | null,
+  SigningHostedZone?: string | null,
+  SigningAttributesOrigin?: string | null,
+  NextSigningKeyLength?: string | null,
+  CurrentSigningKeyLength?: string | null,
+  LastKeyGenerationTimestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createEmailIdentityPolicy
+
+`sesv2.createEmailIdentityPolicy`
+
+Creates the specified sending authorization policy for the given identity (an email address or a domain). This API is for the identity owner only. If you have not verified the identity, this API will return an error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sesv2.createEmailIdentityPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The email identity. |
+| `PolicyName` | `string` | Yes | The name of the policy. The policy name cannot exceed 64 characters and can only include alphanumeric characters, dashes, and underscores. |
+| `Policy` | `string` | Yes | The text of the policy in JSON format. The policy cannot exceed 4 KB. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createEmailTemplate
+
+`sesv2.createEmailTemplate`
+
+Creates an email template. Email templates enable you to send personalized email to one or more destinations in a single API operation. For more information, see the Amazon SES Developer Guide. You can execute this operation no more than once per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.createEmailTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateName` | `string` | Yes | The name of the template. |
+| `TemplateContent` | `object` | Yes | The content of the email template, composed of a subject line, an HTML part, and a text-only part. |
+| `Tags` | `object[]` | No | An array of objects that define the tags (keys and values) to associate with the email template. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TemplateContent full type">
+
+```text
+{
+  Subject?: string,
+  Text?: string,
+  Html?: string
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createExportJob
+
+`sesv2.createExportJob`
+
+Creates an export job for a data source and destination. Export jobs run asynchronously. This operation returns a JobId. Call GetExportJob with that ID until JobStatus is COMPLETED, FAILED, or CANCELLED.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.createExportJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExportDataSource` | `object` | Yes | The data source for the export job. |
+| `ExportDestination` | `object` | Yes | The destination for the export job. Specify only DataFormat. Do not include S3Url in this request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ExportDataSource full type">
+
+```text
+{
+  MetricsDataSource?: {
+    Dimensions: Record<string, string[]>,
+    Namespace: string,
+    Metrics: {
+      Name?: string,
+      Aggregation?: string
+    }[],
+    StartDate: string | number | Date,
+    EndDate: string | number | Date
+  },
+  MessageInsightsDataSource?: {
+    StartDate: string | number | Date,
+    EndDate: string | number | Date,
+    Include?: {
+      FromEmailAddress?: string[],
+      Destination?: string[],
+      Subject?: string[],
+      Isp?: string[],
+      TenantName?: string[],
+      LastDeliveryEvent?: string[],
+      LastEngagementEvent?: string[]
+    },
+    Exclude?: {
+      FromEmailAddress?: string[],
+      Destination?: string[],
+      Subject?: string[],
+      Isp?: string[],
+      TenantName?: string[],
+      LastDeliveryEvent?: string[],
+      LastEngagementEvent?: string[]
+    },
+    MaxResults?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="ExportDestination full type">
+
+```text
+{
+  DataFormat: string,
+  S3Url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `string \| null` | No | A string that represents the export job ID. |
+
+
+
+---
+
+## createImportJob
+
+`sesv2.createImportJob`
+
+Creates an import job for a data destination.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.createImportJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImportDestination` | `object` | Yes | The destination for the import job. |
+| `ImportDataSource` | `object` | Yes | The data source for the import job. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ImportDestination full type">
+
+```text
+{
+  SuppressionListDestination?: {
+    SuppressionListImportAction: string
+  },
+  ContactListDestination?: {
+    ContactListName: string,
+    ContactListImportAction: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="ImportDataSource full type">
+
+```text
+{
+  S3Url: string,
+  DataFormat: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `string \| null` | No | A string that represents the import job ID. |
+
+
+
+---
+
+## createMultiRegionEndpoint
+
+`sesv2.createMultiRegionEndpoint`
+
+Creates a multi-region endpoint (global-endpoint). The primary region is going to be the AWS-Region where the operation is executed. The secondary region has to be provided in request's parameters.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.createMultiRegionEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EndpointName` | `string` | Yes | The name of the multi-region endpoint (global-endpoint). |
+| `Details` | `object` | Yes | Contains details of a multi-region endpoint (global-endpoint) being created. |
+| `Tags` | `object[]` | No | An array of objects that define the tags (keys and values) to associate with the multi-region endpoint (global-endpoint). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Details full type">
+
+```text
+{
+  RoutesDetails: {
+    Region: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | A status of the multi-region endpoint (global-endpoint) right after the create request. CREATING – The resource is being provisioned. One of: CREATING, READY, FAILED, DELETING. |
+| `EndpointId` | `string \| null` | No | The ID of the multi-region endpoint (global-endpoint). |
+
+
+
+---
+
+## createTenant
+
+`sesv2.createTenant`
+
+Create a tenant. Tenants are logical containers that group related SES resources together. Each tenant can have its own set of resources like email identities, configuration sets, and templates, along with reputation metrics and sending status.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.createTenant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TenantName` | `string` | Yes | The name of the tenant to create. The name can contain up to 64 alphanumeric characters, including letters, numbers, hyphens (-) and underscores (_) o… |
+| `Tags` | `object[]` | No | An array of objects that define the tags (keys and values) to associate with the tenant |
+| `SuppressionAttributes` | `object` | No | An object that contains information about the suppression list preferences for the tenant. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="SuppressionAttributes full type">
+
+```text
+{
+  SuppressedReasons?: string[],
+  SuppressionScope?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TenantName` | `string \| null` | No | The name of the tenant. |
+| `TenantId` | `string \| null` | No | A unique identifier for the tenant. |
+| `TenantArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the tenant. |
+| `CreatedTimestamp` | `string \| null` | No | The date and time when the tenant was created. ISO 8601 date-time. |
+| `Tags` | `object[] \| null` | No | An array of objects that define the tags (keys and values) associated with the tenant. |
+| `SendingStatus` | `string \| null` | No | The status of email sending capability for the tenant. One of: ENABLED, REINSTATED, DISABLED. |
+| `SuppressionAttributes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="SuppressionAttributes full type">
+
+```text
+{
+  SuppressedReasons?: (string | null)[] | null,
+  SuppressionScope?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTenantResourceAssociation
+
+`sesv2.createTenantResourceAssociation`
+
+Associate a resource with a tenant. Resources can be email identities, configuration sets, or email templates. When you associate a resource with a tenant, you can use that resource when sending emails on behalf of that tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.createTenantResourceAssociation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TenantName` | `string` | Yes | The name of the tenant to associate the resource with. |
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the resource to associate with the tenant. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteConfigurationSet
+
+`sesv2.deleteConfigurationSet`
+
+Delete an existing configuration set. Configuration sets are groups of rules that you can apply to the emails you send. You apply a configuration set to an email by including a reference to the configuration set in the headers of the email.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.deleteConfigurationSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteConfigurationSetEventDestination
+
+`sesv2.deleteConfigurationSetEventDestination`
+
+Delete an event destination. Events include message sends, deliveries, opens, clicks, bounces, and complaints. Event destinations are places that you can send information about these events to.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.deleteConfigurationSetEventDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set that contains the event destination to delete. |
+| `EventDestinationName` | `string` | Yes | The name of the event destination to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteContact
+
+`sesv2.deleteContact`
+
+Removes a contact from a contact list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.deleteContact({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactListName` | `string` | Yes | The name of the contact list from which the contact should be removed. |
+| `EmailAddress` | `string` | Yes | The contact's email address. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteContactList
+
+`sesv2.deleteContactList`
+
+Deletes a contact list and all of the contacts on that list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.deleteContactList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactListName` | `string` | Yes | The name of the contact list. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteCustomVerificationEmailTemplate
+
+`sesv2.deleteCustomVerificationEmailTemplate`
+
+Deletes an existing custom verification email template. For more information about custom verification email templates, see Using custom verification email templates in the Amazon SES Developer Guide . You can execute this operation no more than once per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.deleteCustomVerificationEmailTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateName` | `string` | Yes | The name of the custom verification email template that you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteDedicatedIpPool
+
+`sesv2.deleteDedicatedIpPool`
+
+Delete a dedicated IP pool.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.deleteDedicatedIpPool({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PoolName` | `string` | Yes | The name of the dedicated IP pool that you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteEmailIdentity
+
+`sesv2.deleteEmailIdentity`
+
+Deletes an email identity. An identity can be either an email address or a domain name.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.deleteEmailIdentity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The identity (that is, the email address or domain) to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteEmailIdentityPolicy
+
+`sesv2.deleteEmailIdentityPolicy`
+
+Deletes the specified sending authorization policy for the given identity (an email address or a domain). This API returns successfully even if a policy with the specified name does not exist. This API is for the identity owner only.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.deleteEmailIdentityPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The email identity. |
+| `PolicyName` | `string` | Yes | The name of the policy. The policy name cannot exceed 64 characters and can only include alphanumeric characters, dashes, and underscores. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteEmailTemplate
+
+`sesv2.deleteEmailTemplate`
+
+Deletes an email template. You can execute this operation no more than once per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.deleteEmailTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateName` | `string` | Yes | The name of the template to be deleted. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMultiRegionEndpoint
+
+`sesv2.deleteMultiRegionEndpoint`
+
+Deletes a multi-region endpoint (global-endpoint). Only multi-region endpoints (global-endpoints) whose primary region is the AWS-Region where operation is executed can be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.deleteMultiRegionEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EndpointName` | `string` | Yes | The name of the multi-region endpoint (global-endpoint) to be deleted. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | A status of the multi-region endpoint (global-endpoint) right after the delete request. CREATING – The resource is being provisioned. One of: CREATING, READY, FAILED, DELETING. |
+
+
+
+---
+
+## deleteSuppressedDestination
+
+`sesv2.deleteSuppressedDestination`
+
+Removes an email address from the suppression list for your account or for a specific tenant. To target a tenant's suppression list, specify the TenantName parameter. If you omit TenantName, the address is removed from the account-level suppression list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.deleteSuppressedDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailAddress` | `string` | Yes | The suppressed email destination to remove from the suppression list for your account or for the specified tenant. |
+| `TenantName` | `string` | No | The name of the tenant whose suppression list you want to remove the address from. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteTenant
+
+`sesv2.deleteTenant`
+
+Delete an existing tenant. When you delete a tenant, its associations with resources are removed, but the resources themselves are not deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.deleteTenant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TenantName` | `string` | Yes | The name of the tenant to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteTenantResourceAssociation
+
+`sesv2.deleteTenantResourceAssociation`
+
+Delete an association between a tenant and a resource. When you delete a tenant-resource association, the resource itself is not deleted, only its association with the specific tenant is removed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.deleteTenantResourceAssociation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TenantName` | `string` | Yes | The name of the tenant to remove the resource association from. |
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the resource to remove from the tenant association. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## disassociateEmailIdentityCertificate
+
+`sesv2.disassociateEmailIdentityCertificate`
+
+Removes the association between an S/MIME certificate and an email identity. After the association is removed, Amazon SES API v2 stops adding an S/MIME signature to messages sent from that address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sesv2.disassociateEmailIdentityCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The email identity whose certificate association you want to remove. |
+| `FromAddress` | `string` | No | The email address whose certificate association you want to remove. This value is required when the email identity is a domain. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getAccount
+
+`sesv2.getAccount`
+
+Obtain information about the email-sending status and capabilities of your Amazon SES account in the current Amazon Web Services Region.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getAccount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DedicatedIpAutoWarmupEnabled` | `boolean \| null` | No | Indicates whether or not the automatic warm-up feature is enabled for dedicated IP addresses that are associated with your account. |
+| `EnforcementStatus` | `string \| null` | No | The reputation status of your Amazon SES account. The status can be one of the following: HEALTHY – There are no reputation-related issues that curren… |
+| `ProductionAccessEnabled` | `boolean \| null` | No | Indicates whether or not your account has production access in the current Amazon Web Services Region. |
+| `SendQuota` | `object \| null` | No | An object that contains information about the per-day and per-second sending limits for your Amazon SES account in the current Amazon Web Services Reg… |
+| `SendingEnabled` | `boolean \| null` | No | Indicates whether or not email sending is enabled for your Amazon SES account in the current Amazon Web Services Region. |
+| `SuppressionAttributes` | `object \| null` | No | An object that contains information about the email address suppression preferences for your account in the current Amazon Web Services Region. |
+| `Details` | `object \| null` | No | An object that defines your account details. |
+| `VdmAttributes` | `object \| null` | No | The VDM attributes that apply to your Amazon SES account. |
+| `PricingAttributes` | `object \| null` | No | The pricing attributes that apply to your Amazon SES account, including the currently active pricing plan and any scheduled change. |
+| `DeliveryAttributes` | `object \| null` | No | The delivery attributes that apply to your Amazon SES account in the current Amazon Web Services Region. |
+
+<AccordionGroup>
+<Accordion title="SendQuota full type">
+
+```text
+{
+  Max24HourSend?: number | null,
+  MaxSendRate?: number | null,
+  SentLast24Hours?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SuppressionAttributes full type">
+
+```text
+{
+  SuppressedReasons?: (string | null)[] | null,
+  ValidationAttributes?: {
+    ConditionThreshold?: {
+      ConditionThresholdEnabled?: string | null,
+      OverallConfidenceThreshold?: {
+        ConfidenceVerdictThreshold?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Details full type">
+
+```text
+{
+  MailType?: string | null,
+  WebsiteURL?: string | null,
+  ContactLanguage?: string | null,
+  UseCaseDescription?: string | null,
+  AdditionalContactEmailAddresses?: (string | null)[] | null,
+  ReviewDetails?: {
+    Status?: string | null,
+    CaseId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="VdmAttributes full type">
+
+```text
+{
+  VdmEnabled?: string | null,
+  DashboardAttributes?: {
+    EngagementMetrics?: string | null
+  } | null,
+  GuardianAttributes?: {
+    OptimizedSharedDelivery?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PricingAttributes full type">
+
+```text
+{
+  CurrentPlan?: string | null,
+  NextPlan?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DeliveryAttributes full type">
+
+```text
+{
+  SharedPoolDeliveryMode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBlacklistReports
+
+`sesv2.getBlacklistReports`
+
+Retrieve a list of the blacklists that your dedicated IP addresses appear on.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getBlacklistReports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BlacklistItemNames` | `string[]` | Yes | A list of IP addresses that you want to retrieve blacklist information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BlacklistReport` | `object \| null` | No | An object that contains information about a blacklist that one of your dedicated IP addresses appears on. |
+
+<AccordionGroup>
+<Accordion title="BlacklistReport full type">
+
+```text
+Record<string, (
+  {
+    RblName?: string | null,
+    ListingTime?: string | null,
+    Description?: string | null
+  } | null
+)[] | null> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfigurationSet
+
+`sesv2.getConfigurationSet`
+
+Get information about an existing configuration set, including the dedicated IP pool that it's associated with, whether or not it's enabled for sending email, and more. Configuration sets are groups of rules that you can apply to the emails you send.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getConfigurationSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string \| null` | No | The name of the configuration set. |
+| `TrackingOptions` | `object \| null` | No | An object that defines the open and click tracking options for emails that you send using the configuration set. |
+| `DeliveryOptions` | `object \| null` | No | An object that defines the dedicated IP pool that is used to send emails that you send using the configuration set. |
+| `ReputationOptions` | `object \| null` | No | An object that defines whether or not Amazon SES collects reputation metrics for the emails that you send that use the configuration set. |
+| `SendingOptions` | `object \| null` | No | An object that defines whether or not Amazon SES can send email that you send using the configuration set. |
+| `Tags` | `object[] \| null` | No | An array of objects that define the tags (keys and values) that are associated with the configuration set. |
+| `SuppressionOptions` | `object \| null` | No | An object that contains information about the suppression list preferences for your account or for a specific tenant. |
+| `VdmOptions` | `object \| null` | No | An object that contains information about the VDM preferences for your configuration set. |
+| `ArchivingOptions` | `object \| null` | No | An object that defines the MailManager archive where sent emails are archived that you send using the configuration set. |
+| `MessageSecurityOptions` | `object \| null` | No | The message security options that are applied to the configuration set, such as the signing scheme used for messages that you send with the configurat… |
+
+<AccordionGroup>
+<Accordion title="TrackingOptions full type">
+
+```text
+{
+  CustomRedirectDomain?: string | null,
+  HttpsPolicy?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DeliveryOptions full type">
+
+```text
+{
+  TlsPolicy?: string | null,
+  SendingPoolName?: string | null,
+  MaxDeliverySeconds?: number | null,
+  SharedPoolDeliveryMode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ReputationOptions full type">
+
+```text
+{
+  ReputationMetricsEnabled?: boolean | null,
+  LastFreshStart?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SendingOptions full type">
+
+```text
+{
+  SendingEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="SuppressionOptions full type">
+
+```text
+{
+  SuppressedReasons?: (string | null)[] | null,
+  SuppressionScope?: string | null,
+  ValidationOptions?: {
+    ConditionThreshold?: {
+      ConditionThresholdEnabled?: string | null,
+      OverallConfidenceThreshold?: {
+        ConfidenceVerdictThreshold?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="VdmOptions full type">
+
+```text
+{
+  DashboardOptions?: {
+    EngagementMetrics?: string | null
+  } | null,
+  GuardianOptions?: {
+    OptimizedSharedDelivery?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ArchivingOptions full type">
+
+```text
+{
+  ArchiveArn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="MessageSecurityOptions full type">
+
+```text
+{
+  SigningScheme?: {
+    DefaultScheme?: {
+    } | null,
+    SmimeScheme?: {
+      SignatureFormat?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfigurationSetEventDestinations
+
+`sesv2.getConfigurationSetEventDestinations`
+
+Retrieve a list of event destinations that are associated with a configuration set. Events include message sends, deliveries, opens, clicks, bounces, and complaints. Event destinations are places that you can send information about these events to.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getConfigurationSetEventDestinations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set that contains the event destination. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EventDestinations` | `object[] \| null` | No | An array that includes all of the events destinations that have been configured for the configuration set. |
+
+<AccordionGroup>
+<Accordion title="EventDestinations full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Enabled?: boolean | null,
+    MatchingEventTypes?: (string | null)[] | null,
+    KinesisFirehoseDestination?: {
+      IamRoleArn?: string | null,
+      DeliveryStreamArn?: string | null
+    } | null,
+    CloudWatchDestination?: {
+      DimensionConfigurations?: (
+        {
+          DimensionName?: string | null,
+          DimensionValueSource?: string | null,
+          DefaultDimensionValue?: string | null
+        } | null
+      )[] | null
+    } | null,
+    SnsDestination?: {
+      TopicArn?: string | null
+    } | null,
+    EventBridgeDestination?: {
+      EventBusArn?: string | null
+    } | null,
+    PinpointDestination?: {
+      ApplicationArn?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContact
+
+`sesv2.getContact`
+
+Returns a contact from a contact list.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getContact({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactListName` | `string` | Yes | The name of the contact list to which the contact belongs. |
+| `EmailAddress` | `string` | Yes | The contact's email address. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactListName` | `string \| null` | No | The name of the contact list to which the contact belongs. |
+| `EmailAddress` | `string \| null` | No | The contact's email address. |
+| `TopicPreferences` | `object[] \| null` | No | The contact's preference for being opted-in to or opted-out of a topic.&gt; |
+| `TopicDefaultPreferences` | `object[] \| null` | No | The default topic preferences applied to the contact. |
+| `UnsubscribeAll` | `boolean \| null` | No | A boolean value status noting if the contact is unsubscribed from all contact list topics. |
+| `AttributesData` | `string \| null` | No | The attribute data attached to a contact. |
+| `CreatedTimestamp` | `string \| null` | No | A timestamp noting when the contact was created. ISO 8601 date-time. |
+| `LastUpdatedTimestamp` | `string \| null` | No | A timestamp noting the last time the contact's information was updated. ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="TopicPreferences full type">
+
+```text
+(
+  {
+    TopicName?: string | null,
+    SubscriptionStatus?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="TopicDefaultPreferences full type">
+
+```text
+(
+  {
+    TopicName?: string | null,
+    SubscriptionStatus?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContactList
+
+`sesv2.getContactList`
+
+Returns contact list metadata. It does not return any information about the contacts present in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getContactList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactListName` | `string` | Yes | The name of the contact list. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactListName` | `string \| null` | No | The name of the contact list. |
+| `Topics` | `object[] \| null` | No | An interest group, theme, or label within a list. A contact list can have multiple topics. |
+| `Description` | `string \| null` | No | A description of what the contact list is about. |
+| `CreatedTimestamp` | `string \| null` | No | A timestamp noting when the contact list was created. ISO 8601 date-time. |
+| `LastUpdatedTimestamp` | `string \| null` | No | A timestamp noting the last time the contact list was updated. ISO 8601 date-time. |
+| `Tags` | `object[] \| null` | No | The tags associated with a contact list. |
+
+<AccordionGroup>
+<Accordion title="Topics full type">
+
+```text
+(
+  {
+    TopicName?: string | null,
+    DisplayName?: string | null,
+    Description?: string | null,
+    DefaultSubscriptionStatus?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomVerificationEmailTemplate
+
+`sesv2.getCustomVerificationEmailTemplate`
+
+Returns the custom email verification template for the template name you specify. For more information about custom verification email templates, see Using custom verification email templates in the Amazon SES Developer Guide . You can execute this operation no more than once per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getCustomVerificationEmailTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateName` | `string` | Yes | The name of the custom verification email template that you want to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateName` | `string \| null` | No | The name of the custom verification email template. |
+| `FromEmailAddress` | `string \| null` | No | The email address that the custom verification email is sent from. |
+| `TemplateSubject` | `string \| null` | No | The subject line of the custom verification email. |
+| `TemplateContent` | `string \| null` | No | The content of the custom verification email. |
+| `Tags` | `object[] \| null` | No | An array of objects that define the tags (keys and values) that are associated with the custom verification email template. |
+| `SuccessRedirectionURL` | `string \| null` | No | The URL that the recipient of the verification email is sent to if his or her address is successfully verified. |
+| `FailureRedirectionURL` | `string \| null` | No | The URL that the recipient of the verification email is sent to if his or her address is not successfully verified. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDedicatedIp
+
+`sesv2.getDedicatedIp`
+
+Get information about a dedicated IP address, including the name of the dedicated IP pool that it's associated with, as well information about the automatic warm-up process for the address.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getDedicatedIp({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Ip` | `string` | Yes | The IP address that you want to obtain more information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DedicatedIp` | `object \| null` | No | An object that contains information about a dedicated IP address. |
+
+<AccordionGroup>
+<Accordion title="DedicatedIp full type">
+
+```text
+{
+  Ip?: string | null,
+  WarmupStatus?: string | null,
+  WarmupPercentage?: number | null,
+  PoolName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDedicatedIpPool
+
+`sesv2.getDedicatedIpPool`
+
+Retrieve information about the dedicated pool.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getDedicatedIpPool({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PoolName` | `string` | Yes | The name of the dedicated IP pool to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DedicatedIpPool` | `object \| null` | No | An object that contains information about a dedicated IP pool. |
+
+<AccordionGroup>
+<Accordion title="DedicatedIpPool full type">
+
+```text
+{
+  PoolName?: string | null,
+  ScalingMode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDedicatedIps
+
+`sesv2.getDedicatedIps`
+
+List the dedicated IP addresses that are associated with your Amazon Web Services account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getDedicatedIps({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PoolName` | `string` | No | The name of the IP pool that the dedicated IP address is associated with. |
+| `NextToken` | `string` | No | A token returned from a previous call to GetDedicatedIps to indicate the position of the dedicated IP pool in the list of IP pools. |
+| `PageSize` | `number` | No | The number of results to show in a single call to GetDedicatedIpsRequest. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DedicatedIps` | `object[] \| null` | No | A list of dedicated IP addresses that are associated with your Amazon Web Services account. |
+| `NextToken` | `string \| null` | No | A token that indicates that there are additional dedicated IP addresses to list. |
+
+<AccordionGroup>
+<Accordion title="DedicatedIps full type">
+
+```text
+(
+  {
+    Ip?: string | null,
+    WarmupStatus?: string | null,
+    WarmupPercentage?: number | null,
+    PoolName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeliverabilityDashboardOptions
+
+`sesv2.getDeliverabilityDashboardOptions`
+
+Retrieve information about the status of the Deliverability dashboard for your account. When the Deliverability dashboard is enabled, you gain access to reputation, deliverability, and other metrics for the domains that you use to send email.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getDeliverabilityDashboardOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DashboardEnabled` | `boolean \| null` | No | Specifies whether the Deliverability dashboard is enabled. If this value is true, the dashboard is enabled. |
+| `SubscriptionExpiryDate` | `string \| null` | No | The date when your current subscription to the Deliverability dashboard is scheduled to expire, if your subscription is scheduled to expire at the end… ISO 8601 date-time. |
+| `AccountStatus` | `string \| null` | No | The current status of your Deliverability dashboard subscription. One of: ACTIVE, PENDING_EXPIRATION, DISABLED. |
+| `ActiveSubscribedDomains` | `object[] \| null` | No | An array of objects, one for each verified domain that you use to send email and currently has an active Deliverability dashboard subscription that is… |
+| `PendingExpirationSubscribedDomains` | `object[] \| null` | No | An array of objects, one for each verified domain that you use to send email and currently has an active Deliverability dashboard subscription that's… |
+
+<AccordionGroup>
+<Accordion title="ActiveSubscribedDomains full type">
+
+```text
+(
+  {
+    Domain?: string | null,
+    SubscriptionStartDate?: string | null,
+    InboxPlacementTrackingOption?: {
+      Global?: boolean | null,
+      TrackedIsps?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="PendingExpirationSubscribedDomains full type">
+
+```text
+(
+  {
+    Domain?: string | null,
+    SubscriptionStartDate?: string | null,
+    InboxPlacementTrackingOption?: {
+      Global?: boolean | null,
+      TrackedIsps?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeliverabilityTestReport
+
+`sesv2.getDeliverabilityTestReport`
+
+Retrieve the results of a predictive inbox placement test.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getDeliverabilityTestReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReportId` | `string` | Yes | A unique string that identifies the predictive inbox placement test. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DeliverabilityTestReport` | `object \| null` | No | An object that contains the results of the predictive inbox placement test. |
+| `OverallPlacement` | `object \| null` | No | An object that specifies how many test messages that were sent during the predictive inbox placement test were delivered to recipients' inboxes, how m… |
+| `IspPlacements` | `object[] \| null` | No | An object that describes how the test email was handled by several email providers, including Gmail, Hotmail, Yahoo, AOL, and others. |
+| `Message` | `string \| null` | No | An object that contains the message that you sent when you performed this predictive inbox placement test. |
+| `Tags` | `object[] \| null` | No | An array of objects that define the tags (keys and values) that are associated with the predictive inbox placement test. |
+
+<AccordionGroup>
+<Accordion title="DeliverabilityTestReport full type">
+
+```text
+{
+  ReportId?: string | null,
+  ReportName?: string | null,
+  Subject?: string | null,
+  FromEmailAddress?: string | null,
+  CreateDate?: string | null,
+  DeliverabilityTestStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="OverallPlacement full type">
+
+```text
+{
+  InboxPercentage?: number | null,
+  SpamPercentage?: number | null,
+  MissingPercentage?: number | null,
+  SpfPercentage?: number | null,
+  DkimPercentage?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="IspPlacements full type">
+
+```text
+(
+  {
+    IspName?: string | null,
+    PlacementStatistics?: {
+      InboxPercentage?: number | null,
+      SpamPercentage?: number | null,
+      MissingPercentage?: number | null,
+      SpfPercentage?: number | null,
+      DkimPercentage?: number | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDomainDeliverabilityCampaign
+
+`sesv2.getDomainDeliverabilityCampaign`
+
+Retrieve all the deliverability data for a specific campaign. This data is available for a campaign only if the campaign sent email by using a domain that the Deliverability dashboard is enabled for.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getDomainDeliverabilityCampaign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `string` | Yes | The unique identifier for the campaign. The Deliverability dashboard automatically generates and assigns this identifier to a campaign. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DomainDeliverabilityCampaign` | `object \| null` | No | An object that contains the deliverability data for the campaign. |
+
+<AccordionGroup>
+<Accordion title="DomainDeliverabilityCampaign full type">
+
+```text
+{
+  CampaignId?: string | null,
+  ImageUrl?: string | null,
+  Subject?: string | null,
+  FromAddress?: string | null,
+  SendingIps?: (string | null)[] | null,
+  FirstSeenDateTime?: string | null,
+  LastSeenDateTime?: string | null,
+  InboxCount?: number | null,
+  SpamCount?: number | null,
+  ReadRate?: number | null,
+  DeleteRate?: number | null,
+  ReadDeleteRate?: number | null,
+  ProjectedVolume?: number | null,
+  Esps?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDomainStatisticsReport
+
+`sesv2.getDomainStatisticsReport`
+
+Retrieve inbox placement and engagement rates for the domains that you use to send email.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getDomainStatisticsReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Domain` | `string` | Yes | The domain that you want to obtain deliverability metrics for. |
+| `StartDate` | `string \| number \| Date` | Yes | The first day (in Unix time) that you want to obtain domain deliverability metrics for. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `EndDate` | `string \| number \| Date` | Yes | The last day (in Unix time) that you want to obtain domain deliverability metrics for. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OverallVolume` | `object \| null` | No | An object that contains deliverability metrics for the domain that you specified. |
+| `DailyVolumes` | `object[] \| null` | No | An object that contains deliverability metrics for the domain that you specified. |
+
+<AccordionGroup>
+<Accordion title="OverallVolume full type">
+
+```text
+{
+  VolumeStatistics?: {
+    InboxRawCount?: number | null,
+    SpamRawCount?: number | null,
+    ProjectedInbox?: number | null,
+    ProjectedSpam?: number | null
+  } | null,
+  ReadRatePercent?: number | null,
+  DomainIspPlacements?: (
+    {
+      IspName?: string | null,
+      InboxRawCount?: number | null,
+      SpamRawCount?: number | null,
+      InboxPercentage?: number | null,
+      SpamPercentage?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DailyVolumes full type">
+
+```text
+(
+  {
+    StartDate?: string | null,
+    VolumeStatistics?: {
+      InboxRawCount?: number | null,
+      SpamRawCount?: number | null,
+      ProjectedInbox?: number | null,
+      ProjectedSpam?: number | null
+    } | null,
+    DomainIspPlacements?: (
+      {
+        IspName?: string | null,
+        InboxRawCount?: number | null,
+        SpamRawCount?: number | null,
+        InboxPercentage?: number | null,
+        SpamPercentage?: number | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailAddressInsights
+
+`sesv2.getEmailAddressInsights`
+
+Provides validation insights about a specific email address, including syntax validation, DNS record checks, mailbox existence, and other deliverability factors.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getEmailAddressInsights({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailAddress` | `string` | Yes | The email address to analyze for validation insights. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MailboxValidation` | `object \| null` | No | Detailed validation results for the email address. |
+
+<AccordionGroup>
+<Accordion title="MailboxValidation full type">
+
+```text
+{
+  IsValid?: {
+    ConfidenceVerdict?: string | null
+  } | null,
+  Evaluations?: {
+    HasValidSyntax?: {
+      ConfidenceVerdict?: string | null
+    } | null,
+    HasValidDnsRecords?: {
+      ConfidenceVerdict?: string | null
+    } | null,
+    MailboxExists?: {
+      ConfidenceVerdict?: string | null
+    } | null,
+    IsRoleAddress?: {
+      ConfidenceVerdict?: string | null
+    } | null,
+    IsDisposable?: {
+      ConfidenceVerdict?: string | null
+    } | null,
+    IsRandomInput?: {
+      ConfidenceVerdict?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailIdentity
+
+`sesv2.getEmailIdentity`
+
+Provides information about a specific identity, including the identity's verification status, sending authorization policies, its DKIM authentication status, and its custom Mail-From settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getEmailIdentity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The email identity. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IdentityType` | `string \| null` | No | The email identity type. Note: the MANAGED_DOMAIN identity type is not supported. One of: EMAIL_ADDRESS, DOMAIN, MANAGED_DOMAIN. |
+| `FeedbackForwardingStatus` | `boolean \| null` | No | The feedback forwarding configuration for the identity. If the value is true, you receive email notifications when bounce or complaint events occur. |
+| `VerifiedForSendingStatus` | `boolean \| null` | No | Specifies whether or not the identity is verified. You can only send email from verified email addresses or domains. |
+| `DkimAttributes` | `object \| null` | No | An object that contains information about the DKIM attributes for the identity. |
+| `MailFromAttributes` | `object \| null` | No | An object that contains information about the Mail-From attributes for the email identity. |
+| `Policies` | `Record<string, string \| null> \| null` | No | A map of policy names to policies. |
+| `Tags` | `object[] \| null` | No | An array of objects that define the tags (keys and values) that are associated with the email identity. |
+| `ConfigurationSetName` | `string \| null` | No | The configuration set used by default when sending from this identity. |
+| `VerificationStatus` | `string \| null` | No | The verification status of the identity. The status can be one of the following: PENDING – The verification process was initiated, but Amazon SES hasn… One of: PENDING, SUCCESS, FAILED, TEMPORARY_FAILURE, NOT_STARTED. |
+| `VerificationInfo` | `object \| null` | No | An object that contains additional information about the verification status for the identity. |
+
+<AccordionGroup>
+<Accordion title="DkimAttributes full type">
+
+```text
+{
+  SigningEnabled?: boolean | null,
+  Status?: string | null,
+  Tokens?: (string | null)[] | null,
+  SigningHostedZone?: string | null,
+  SigningAttributesOrigin?: string | null,
+  NextSigningKeyLength?: string | null,
+  CurrentSigningKeyLength?: string | null,
+  LastKeyGenerationTimestamp?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="MailFromAttributes full type">
+
+```text
+{
+  MailFromDomain?: string | null,
+  MailFromDomainStatus?: string | null,
+  BehaviorOnMxFailure?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="VerificationInfo full type">
+
+```text
+{
+  LastCheckedTimestamp?: string | null,
+  LastSuccessTimestamp?: string | null,
+  ErrorType?: string | null,
+  SOARecord?: {
+    PrimaryNameServer?: string | null,
+    AdminEmail?: string | null,
+    SerialNumber?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailIdentityPolicies
+
+`sesv2.getEmailIdentityPolicies`
+
+Returns the requested sending authorization policies for the given identity (an email address or a domain). The policies are returned as a map of policy names to policy contents. You can retrieve a maximum of 20 policies at a time. This API is for the identity owner only.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getEmailIdentityPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The email identity. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Policies` | `Record<string, string \| null> \| null` | No | A map of policy names to policies. |
+
+
+
+---
+
+## getEmailTemplate
+
+`sesv2.getEmailTemplate`
+
+Displays the template object (which includes the subject line, HTML part and text part) for the template you specify. You can execute this operation no more than 50 times per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getEmailTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateName` | `string` | Yes | The name of the template. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateName` | `string \| null` | No | The name of the template. |
+| `TemplateContent` | `object \| null` | No | The content of the email template, composed of a subject line, an HTML part, and a text-only part. |
+| `Tags` | `object[] \| null` | No | An array of objects that define the tags (keys and values) that are associated with the email template. |
+
+<AccordionGroup>
+<Accordion title="TemplateContent full type">
+
+```text
+{
+  Subject?: string | null,
+  Text?: string | null,
+  Html?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExportJob
+
+`sesv2.getExportJob`
+
+Provides information about an export job. When the job status is COMPLETED, the response includes a pre-signed URL in ExportDestination.S3Url that you use to download the export file.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getExportJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `string` | Yes | The export job ID. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `string \| null` | No | The export job ID. |
+| `ExportSourceType` | `string \| null` | No | The type of source of the export job. One of: METRICS_DATA, MESSAGE_INSIGHTS. |
+| `JobStatus` | `string \| null` | No | The status of the export job. One of: CREATED, PROCESSING, COMPLETED, FAILED, CANCELLED. |
+| `ExportDestination` | `object \| null` | No | The destination of the export job. When JobStatus is COMPLETED, this object includes S3Url, a pre-signed URL that you use to download the export file. |
+| `ExportDataSource` | `object \| null` | No | The data source of the export job. |
+| `CreatedTimestamp` | `string \| null` | No | The timestamp of when the export job was created. ISO 8601 date-time. |
+| `CompletedTimestamp` | `string \| null` | No | The timestamp of when the export job was completed. ISO 8601 date-time. |
+| `FailureInfo` | `object \| null` | No | The failure details about an export job. |
+| `Statistics` | `object \| null` | No | The statistics about the export job. |
+
+<AccordionGroup>
+<Accordion title="ExportDestination full type">
+
+```text
+{
+  DataFormat?: string | null,
+  S3Url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ExportDataSource full type">
+
+```text
+{
+  MetricsDataSource?: {
+    Dimensions?: Record<string, (string | null)[] | null> | null,
+    Namespace?: string | null,
+    Metrics?: (
+      {
+        Name?: string | null,
+        Aggregation?: string | null
+      } | null
+    )[] | null,
+    StartDate?: string | null,
+    EndDate?: string | null
+  } | null,
+  MessageInsightsDataSource?: {
+    StartDate?: string | null,
+    EndDate?: string | null,
+    Include?: {
+      FromEmailAddress?: (string | null)[] | null,
+      Destination?: (string | null)[] | null,
+      Subject?: (string | null)[] | null,
+      Isp?: (string | null)[] | null,
+      TenantName?: (string | null)[] | null,
+      LastDeliveryEvent?: (string | null)[] | null,
+      LastEngagementEvent?: (string | null)[] | null
+    } | null,
+    Exclude?: {
+      FromEmailAddress?: (string | null)[] | null,
+      Destination?: (string | null)[] | null,
+      Subject?: (string | null)[] | null,
+      Isp?: (string | null)[] | null,
+      TenantName?: (string | null)[] | null,
+      LastDeliveryEvent?: (string | null)[] | null,
+      LastEngagementEvent?: (string | null)[] | null
+    } | null,
+    MaxResults?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="FailureInfo full type">
+
+```text
+{
+  FailedRecordsS3Url?: string | null,
+  ErrorMessage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Statistics full type">
+
+```text
+{
+  ProcessedRecordsCount?: number | null,
+  ExportedRecordsCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getImportJob
+
+`sesv2.getImportJob`
+
+Provides information about an import job.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getImportJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `string` | Yes | The ID of the import job. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `string \| null` | No | A string that represents the import job ID. |
+| `ImportDestination` | `object \| null` | No | The destination of the import job. |
+| `ImportDataSource` | `object \| null` | No | The data source of the import job. |
+| `FailureInfo` | `object \| null` | No | The failure details about an import job. |
+| `JobStatus` | `string \| null` | No | The status of the import job. One of: CREATED, PROCESSING, COMPLETED, FAILED, CANCELLED. |
+| `CreatedTimestamp` | `string \| null` | No | The time stamp of when the import job was created. ISO 8601 date-time. |
+| `CompletedTimestamp` | `string \| null` | No | The time stamp of when the import job was completed. ISO 8601 date-time. |
+| `ProcessedRecordsCount` | `number \| null` | No | The current number of records processed. |
+| `FailedRecordsCount` | `number \| null` | No | The number of records that failed processing because of invalid input or other reasons. |
+
+<AccordionGroup>
+<Accordion title="ImportDestination full type">
+
+```text
+{
+  SuppressionListDestination?: {
+    SuppressionListImportAction?: string | null
+  } | null,
+  ContactListDestination?: {
+    ContactListName?: string | null,
+    ContactListImportAction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ImportDataSource full type">
+
+```text
+{
+  S3Url?: string | null,
+  DataFormat?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="FailureInfo full type">
+
+```text
+{
+  FailedRecordsS3Url?: string | null,
+  ErrorMessage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMessageInsights
+
+`sesv2.getMessageInsights`
+
+Provides information about a specific message, including the from address, the subject, the recipient address, email tags, as well as events associated with the message. You can execute this operation no more than once per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getMessageInsights({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MessageId` | `string` | Yes | A MessageId is a unique identifier for a message, and is returned when sending emails through Amazon SES. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MessageId` | `string \| null` | No | A unique identifier for the message. |
+| `FromEmailAddress` | `string \| null` | No | The from address used to send the message. |
+| `Subject` | `string \| null` | No | The subject line of the message. |
+| `EmailTags` | `object[] \| null` | No | A list of tags, in the form of name/value pairs, that were applied to the email you sent, along with Amazon SES Auto-Tags. |
+| `Insights` | `object[] \| null` | No | A set of insights associated with the message. |
+
+<AccordionGroup>
+<Accordion title="EmailTags full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Insights full type">
+
+```text
+(
+  {
+    Destination?: string | null,
+    Isp?: string | null,
+    Events?: (
+      {
+        Timestamp?: string | null,
+        Type?: string | null,
+        Details?: {
+          Bounce?: {
+            BounceType?: string | null,
+            BounceSubType?: string | null,
+            DiagnosticCode?: string | null
+          } | null,
+          Complaint?: {
+            ComplaintSubType?: string | null,
+            ComplaintFeedbackType?: string | null
+          } | null
+        } | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMultiRegionEndpoint
+
+`sesv2.getMultiRegionEndpoint`
+
+Displays the multi-region endpoint (global-endpoint) configuration. Only multi-region endpoints (global-endpoints) whose primary region is the AWS-Region where operation is executed can be displayed.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getMultiRegionEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EndpointName` | `string` | Yes | The name of the multi-region endpoint (global-endpoint). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EndpointName` | `string \| null` | No | The name of the multi-region endpoint (global-endpoint). |
+| `EndpointId` | `string \| null` | No | The ID of the multi-region endpoint (global-endpoint). |
+| `Routes` | `object[] \| null` | No | Contains routes information for the multi-region endpoint (global-endpoint). |
+| `Status` | `string \| null` | No | The status of the multi-region endpoint (global-endpoint). CREATING – The resource is being provisioned. READY – The resource is ready to use. One of: CREATING, READY, FAILED, DELETING. |
+| `CreatedTimestamp` | `string \| null` | No | The time stamp of when the multi-region endpoint (global-endpoint) was created. ISO 8601 date-time. |
+| `LastUpdatedTimestamp` | `string \| null` | No | The time stamp of when the multi-region endpoint (global-endpoint) was last updated. ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="Routes full type">
+
+```text
+(
+  {
+    Region?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReputationEntity
+
+`sesv2.getReputationEntity`
+
+Retrieve information about a specific reputation entity, including its reputation management policy, customer-managed status, Amazon Web Services Amazon SES-managed status, and aggregate sending status.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getReputationEntity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReputationEntityReference` | `string` | Yes | The unique identifier for the reputation entity. For resource-type entities, this is the Amazon Resource Name (ARN) of the resource. |
+| `ReputationEntityType` | `string` | Yes | The type of reputation entity. Currently, only RESOURCE type entities are supported. One of: RESOURCE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReputationEntity` | `object \| null` | No | The reputation entity information, including status records, policy configuration, and reputation impact. |
+
+<AccordionGroup>
+<Accordion title="ReputationEntity full type">
+
+```text
+{
+  ReputationEntityReference?: string | null,
+  ReputationEntityType?: string | null,
+  ReputationManagementPolicy?: string | null,
+  CustomerManagedStatus?: {
+    Status?: string | null,
+    Cause?: string | null,
+    LastUpdatedTimestamp?: string | null
+  } | null,
+  AwsSesManagedStatus?: {
+    Status?: string | null,
+    Cause?: string | null,
+    LastUpdatedTimestamp?: string | null
+  } | null,
+  SendingStatusAggregate?: string | null,
+  ReputationImpact?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSuppressedDestination
+
+`sesv2.getSuppressedDestination`
+
+Retrieves information about a specific email address that's on the suppression list for your account or for a specific tenant. To target a tenant's suppression list, specify the TenantName parameter. If you omit TenantName, the operation targets the account-level suppression list.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getSuppressedDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailAddress` | `string` | Yes | The email address that's on the suppression list for your account or for the specified tenant. |
+| `TenantName` | `string` | No | The name of the tenant whose suppression list you want to query. If you omit this parameter, the operation targets the account-level suppression list. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SuppressedDestination` | `object \| null` | No | An object containing information about the suppressed email address. |
+
+<AccordionGroup>
+<Accordion title="SuppressedDestination full type">
+
+```text
+{
+  EmailAddress?: string | null,
+  Reason?: string | null,
+  LastUpdateTime?: string | null,
+  Attributes?: {
+    MessageId?: string | null,
+    FeedbackId?: string | null
+  } | null,
+  TenantName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTenant
+
+`sesv2.getTenant`
+
+Get information about a specific tenant, including the tenant's name, ID, ARN, creation timestamp, tags, sending status, and suppression attributes.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.getTenant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TenantName` | `string` | Yes | The name of the tenant to retrieve information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Tenant` | `object \| null` | No | A structure that contains details about the tenant. |
+
+<AccordionGroup>
+<Accordion title="Tenant full type">
+
+```text
+{
+  TenantName?: string | null,
+  TenantId?: string | null,
+  TenantArn?: string | null,
+  CreatedTimestamp?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  SendingStatus?: string | null,
+  SuppressionAttributes?: {
+    SuppressedReasons?: (string | null)[] | null,
+    SuppressionScope?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConfigurationSets
+
+`sesv2.listConfigurationSets`
+
+List all of the configuration sets associated with your account in the current region. Configuration sets are groups of rules that you can apply to the emails you send. You apply a configuration set to an email by including a reference to the configuration set in the headers of the email.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listConfigurationSets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filter` | `Record<string, string>` | No | An object that contains filters to apply when listing configuration sets. You can filter by a substring of the configuration set name. |
+| `NextToken` | `string` | No | A token returned from a previous call to ListConfigurationSets to indicate the position in the list of configuration sets. |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListConfigurationSets. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSets` | `(string \| null)[] \| null` | No | An array that contains all of the configuration sets in your Amazon SES account in the current Amazon Web Services Region. |
+| `NextToken` | `string \| null` | No | A token that indicates that there are additional configuration sets to list. |
+
+
+
+---
+
+## listContactLists
+
+`sesv2.listContactLists`
+
+Lists all of the contact lists available. If your output includes a "NextToken" field with a string value, this indicates there may be additional contacts on the filtered list - regardless of the number of contacts returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listContactLists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PageSize` | `number` | No | Maximum number of contact lists to return at once. Use this parameter to paginate results. |
+| `NextToken` | `string` | No | A string token indicating that there might be additional contact lists available to be listed. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactLists` | `object[] \| null` | No | The available contact lists. |
+| `NextToken` | `string \| null` | No | A string token indicating that there might be additional contact lists available to be listed. |
+
+<AccordionGroup>
+<Accordion title="ContactLists full type">
+
+```text
+(
+  {
+    ContactListName?: string | null,
+    LastUpdatedTimestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContacts
+
+`sesv2.listContacts`
+
+Lists the contacts present in a specific contact list.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactListName` | `string` | Yes | The name of the contact list. |
+| `Filter` | `object` | No | A filter that can be applied to a list of contacts. |
+| `PageSize` | `number` | No | The number of contacts that may be returned at once, which is dependent on if there are more or less contacts than the value of the PageSize. |
+| `NextToken` | `string` | No | A string token indicating that there might be additional contacts available to be listed. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filter full type">
+
+```text
+{
+  FilteredStatus?: string,
+  TopicFilter?: {
+    TopicName?: string,
+    UseDefaultIfPreferenceUnavailable?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Contacts` | `object[] \| null` | No | The contacts present in a specific contact list. |
+| `NextToken` | `string \| null` | No | A string token indicating that there might be additional contacts available to be listed. |
+
+<AccordionGroup>
+<Accordion title="Contacts full type">
+
+```text
+(
+  {
+    EmailAddress?: string | null,
+    TopicPreferences?: (
+      {
+        TopicName?: string | null,
+        SubscriptionStatus?: string | null
+      } | null
+    )[] | null,
+    TopicDefaultPreferences?: (
+      {
+        TopicName?: string | null,
+        SubscriptionStatus?: string | null
+      } | null
+    )[] | null,
+    UnsubscribeAll?: boolean | null,
+    LastUpdatedTimestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomVerificationEmailTemplates
+
+`sesv2.listCustomVerificationEmailTemplates`
+
+Lists the existing custom verification email templates for your account in the current Amazon Web Services Region. For more information about custom verification email templates, see Using custom verification email templates in the Amazon SES Developer Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listCustomVerificationEmailTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | A token returned from a previous call to ListCustomVerificationEmailTemplates to indicate the position in the list of custom verification email templa… |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListCustomVerificationEmailTemplates. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomVerificationEmailTemplates` | `object[] \| null` | No | A list of the custom verification email templates that exist in your account. |
+| `NextToken` | `string \| null` | No | A token indicating that there are additional custom verification email templates available to be listed. |
+
+<AccordionGroup>
+<Accordion title="CustomVerificationEmailTemplates full type">
+
+```text
+(
+  {
+    TemplateName?: string | null,
+    FromEmailAddress?: string | null,
+    TemplateSubject?: string | null,
+    SuccessRedirectionURL?: string | null,
+    FailureRedirectionURL?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDedicatedIpPools
+
+`sesv2.listDedicatedIpPools`
+
+List all of the dedicated IP pools that exist in your Amazon Web Services account in the current Region.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listDedicatedIpPools({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | A token returned from a previous call to ListDedicatedIpPools to indicate the position in the list of dedicated IP pools. |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListDedicatedIpPools. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DedicatedIpPools` | `(string \| null)[] \| null` | No | A list of all of the dedicated IP pools that are associated with your Amazon Web Services account in the current Region. |
+| `NextToken` | `string \| null` | No | A token that indicates that there are additional IP pools to list. |
+
+
+
+---
+
+## listDeliverabilityTestReports
+
+`sesv2.listDeliverabilityTestReports`
+
+Show a list of the predictive inbox placement tests that you've performed, regardless of their statuses. For predictive inbox placement tests that are complete, you can use the GetDeliverabilityTestReport operation to view the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listDeliverabilityTestReports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | A token returned from a previous call to ListDeliverabilityTestReports to indicate the position in the list of predictive inbox placement tests. |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListDeliverabilityTestReports. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DeliverabilityTestReports` | `object[] \| null` | No | An object that contains a lists of predictive inbox placement tests that you've performed. |
+| `NextToken` | `string \| null` | No | A token that indicates that there are additional predictive inbox placement tests to list. |
+
+<AccordionGroup>
+<Accordion title="DeliverabilityTestReports full type">
+
+```text
+(
+  {
+    ReportId?: string | null,
+    ReportName?: string | null,
+    Subject?: string | null,
+    FromEmailAddress?: string | null,
+    CreateDate?: string | null,
+    DeliverabilityTestStatus?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDomainDeliverabilityCampaigns
+
+`sesv2.listDomainDeliverabilityCampaigns`
+
+Retrieve deliverability data for all the campaigns that used a specific domain to send email during a specified time range. This data is available for a domain only if you enabled the Deliverability dashboard for the domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listDomainDeliverabilityCampaigns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StartDate` | `string \| number \| Date` | Yes | The first day that you want to obtain deliverability data for. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `EndDate` | `string \| number \| Date` | Yes | The last day that you want to obtain deliverability data for. This value has to be less than or equal to 30 days after the value of the StartDate para… An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `SubscribedDomain` | `string` | Yes | The domain to obtain deliverability data for. |
+| `NextToken` | `string` | No | A token that’s returned from a previous call to the ListDomainDeliverabilityCampaigns operation. |
+| `PageSize` | `number` | No | The maximum number of results to include in response to a single call to the ListDomainDeliverabilityCampaigns operation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DomainDeliverabilityCampaigns` | `object[] \| null` | No | An array of responses, one for each campaign that used the domain to send email during the specified time range. |
+| `NextToken` | `string \| null` | No | A token that’s returned from a previous call to the ListDomainDeliverabilityCampaigns operation. |
+
+<AccordionGroup>
+<Accordion title="DomainDeliverabilityCampaigns full type">
+
+```text
+(
+  {
+    CampaignId?: string | null,
+    ImageUrl?: string | null,
+    Subject?: string | null,
+    FromAddress?: string | null,
+    SendingIps?: (string | null)[] | null,
+    FirstSeenDateTime?: string | null,
+    LastSeenDateTime?: string | null,
+    InboxCount?: number | null,
+    SpamCount?: number | null,
+    ReadRate?: number | null,
+    DeleteRate?: number | null,
+    ReadDeleteRate?: number | null,
+    ProjectedVolume?: number | null,
+    Esps?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmailIdentities
+
+`sesv2.listEmailIdentities`
+
+Returns a list of all of the email identities that are associated with your Amazon Web Services account. An identity can be either an email address or a domain. This operation returns identities that are verified as well as those that aren't.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listEmailIdentities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filter` | `Record<string, string>` | No | An object that contains filters to apply when listing email identities. |
+| `NextToken` | `string` | No | A token returned from a previous call to ListEmailIdentities to indicate the position in the list of identities. |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListEmailIdentities. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentities` | `object[] \| null` | No | An array that includes all of the email identities associated with your Amazon Web Services account. |
+| `NextToken` | `string \| null` | No | A token that indicates that there are additional configuration sets to list. |
+
+<AccordionGroup>
+<Accordion title="EmailIdentities full type">
+
+```text
+(
+  {
+    IdentityType?: string | null,
+    IdentityName?: string | null,
+    SendingEnabled?: boolean | null,
+    VerificationStatus?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmailIdentityCertificates
+
+`sesv2.listEmailIdentityCertificates`
+
+Lists the S/MIME certificates that are associated with the specified email identity. The results include certificates in all states, such as PROVISIONING, ACTIVE, INACTIVE, DEPROVISIONING, and FAILED. If a certificate has passed its expiration time, it's returned with a status of FAILED.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listEmailIdentityCertificates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The email identity whose certificate associations you want to list. |
+| `NextToken` | `string` | No | A token returned from a previous call to ListEmailIdentityCertificates to indicate the position in the list of certificates. |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListEmailIdentityCertificates. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Certificates` | `object[] \| null` | No | An array that contains the certificate associations for the email identity. |
+| `NextToken` | `string \| null` | No | A token that indicates that there are additional certificates to list. |
+
+<AccordionGroup>
+<Accordion title="Certificates full type">
+
+```text
+(
+  {
+    FromAddress?: string | null,
+    Status?: string | null,
+    CertificateArn?: string | null,
+    CertificateExpiryTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmailTemplates
+
+`sesv2.listEmailTemplates`
+
+Lists the email templates present in your Amazon SES account in the current Amazon Web Services Region. You can execute this operation no more than once per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listEmailTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | A token returned from a previous call to ListEmailTemplates to indicate the position in the list of email templates. |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListEmailTemplates. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplatesMetadata` | `object[] \| null` | No | An array the contains the name and creation time stamp for each template in your Amazon SES account. |
+| `NextToken` | `string \| null` | No | A token indicating that there are additional email templates available to be listed. |
+
+<AccordionGroup>
+<Accordion title="TemplatesMetadata full type">
+
+```text
+(
+  {
+    TemplateName?: string | null,
+    CreatedTimestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExportJobs
+
+`sesv2.listExportJobs`
+
+Lists all of the export jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listExportJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | The pagination token returned from a previous call to ListExportJobs to indicate the position in the list of export jobs. |
+| `PageSize` | `number` | No | Maximum number of export jobs to return at once. Use this parameter to paginate results. |
+| `ExportSourceType` | `string` | No | A value used to list export jobs that have a certain ExportSourceType. One of: METRICS_DATA, MESSAGE_INSIGHTS. |
+| `JobStatus` | `string` | No | A value used to list export jobs that have a certain JobStatus. One of: CREATED, PROCESSING, COMPLETED, FAILED, CANCELLED. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExportJobs` | `object[] \| null` | No | A list of the export job summaries. |
+| `NextToken` | `string \| null` | No | A string token indicating that there might be additional export jobs available to be listed. |
+
+<AccordionGroup>
+<Accordion title="ExportJobs full type">
+
+```text
+(
+  {
+    JobId?: string | null,
+    ExportSourceType?: string | null,
+    JobStatus?: string | null,
+    CreatedTimestamp?: string | null,
+    CompletedTimestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listImportJobs
+
+`sesv2.listImportJobs`
+
+Lists all of the import jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listImportJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImportDestinationType` | `string` | No | The destination of the import job, which can be used to list import jobs that have a certain ImportDestinationType. One of: SUPPRESSION_LIST, CONTACT_LIST. |
+| `NextToken` | `string` | No | A string token indicating that there might be additional import jobs available to be listed. |
+| `PageSize` | `number` | No | Maximum number of import jobs to return at once. Use this parameter to paginate results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImportJobs` | `object[] \| null` | No | A list of the import job summaries. |
+| `NextToken` | `string \| null` | No | A string token indicating that there might be additional import jobs available to be listed. |
+
+<AccordionGroup>
+<Accordion title="ImportJobs full type">
+
+```text
+(
+  {
+    JobId?: string | null,
+    ImportDestination?: {
+      SuppressionListDestination?: {
+        SuppressionListImportAction?: string | null
+      } | null,
+      ContactListDestination?: {
+        ContactListName?: string | null,
+        ContactListImportAction?: string | null
+      } | null
+    } | null,
+    JobStatus?: string | null,
+    CreatedTimestamp?: string | null,
+    ProcessedRecordsCount?: number | null,
+    FailedRecordsCount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMultiRegionEndpoints
+
+`sesv2.listMultiRegionEndpoints`
+
+List the multi-region endpoints (global-endpoints). Only multi-region endpoints (global-endpoints) whose primary region is the AWS-Region where operation is executed will be listed.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listMultiRegionEndpoints({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | A token returned from a previous call to ListMultiRegionEndpoints to indicate the position in the list of multi-region endpoints (global-endpoints). |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListMultiRegionEndpoints. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MultiRegionEndpoints` | `object[] \| null` | No | An array that contains key multi-region endpoint (global-endpoint) properties. |
+| `NextToken` | `string \| null` | No | A token indicating that there are additional multi-region endpoints (global-endpoints) available to be listed. |
+
+<AccordionGroup>
+<Accordion title="MultiRegionEndpoints full type">
+
+```text
+(
+  {
+    EndpointName?: string | null,
+    Status?: string | null,
+    EndpointId?: string | null,
+    Regions?: (string | null)[] | null,
+    CreatedTimestamp?: string | null,
+    LastUpdatedTimestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecommendations
+
+`sesv2.listRecommendations`
+
+Lists the recommendations present in your Amazon SES account in the current Amazon Web Services Region. You can execute this operation no more than once per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listRecommendations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filter` | `Record<string, string>` | No | Filters applied when retrieving recommendations. Can eiter be an individual filter, or combinations of STATUS and IMPACT or STATUS and TYPE |
+| `NextToken` | `string` | No | A token returned from a previous call to ListRecommendations to indicate the position in the list of recommendations. |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListRecommendations. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Recommendations` | `object[] \| null` | No | The recommendations applicable to your account. |
+| `NextToken` | `string \| null` | No | A string token indicating that there might be additional recommendations available to be listed. |
+
+<AccordionGroup>
+<Accordion title="Recommendations full type">
+
+```text
+(
+  {
+    ResourceArn?: string | null,
+    Type?: string | null,
+    Description?: string | null,
+    Status?: string | null,
+    CreatedTimestamp?: string | null,
+    LastUpdatedTimestamp?: string | null,
+    Impact?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReputationEntities
+
+`sesv2.listReputationEntities`
+
+List reputation entities in your Amazon SES account in the current Amazon Web Services Region. You can filter the results by entity type, reputation impact, sending status, or entity reference prefix.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listReputationEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filter` | `Record<string, string>` | No | An object that contains filters to apply when listing reputation entities. |
+| `NextToken` | `string` | No | A token returned from a previous call to ListReputationEntities to indicate the position in the list of reputation entities. |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListReputationEntities. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReputationEntities` | `object[] \| null` | No | An array that contains information about the reputation entities in your account. |
+| `NextToken` | `string \| null` | No | A token that indicates that there are additional reputation entities to list. |
+
+<AccordionGroup>
+<Accordion title="ReputationEntities full type">
+
+```text
+(
+  {
+    ReputationEntityReference?: string | null,
+    ReputationEntityType?: string | null,
+    ReputationManagementPolicy?: string | null,
+    CustomerManagedStatus?: {
+      Status?: string | null,
+      Cause?: string | null,
+      LastUpdatedTimestamp?: string | null
+    } | null,
+    AwsSesManagedStatus?: {
+      Status?: string | null,
+      Cause?: string | null,
+      LastUpdatedTimestamp?: string | null
+    } | null,
+    SendingStatusAggregate?: string | null,
+    ReputationImpact?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResourceTenants
+
+`sesv2.listResourceTenants`
+
+List all tenants associated with a specific resource. This operation returns a list of tenants that are associated with the specified resource. This is useful for understanding which tenants are currently using a particular resource such as an email identity, configuration set, or email template.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listResourceTenants({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the resource to list associated tenants for. |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListResourceTenants. |
+| `NextToken` | `string` | No | A token returned from a previous call to ListResourceTenants to indicate the position in the list of resource tenants. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceTenants` | `object[] \| null` | No | An array that contains information about each tenant associated with the resource. |
+| `NextToken` | `string \| null` | No | A token that indicates that there are additional tenants to list. |
+
+<AccordionGroup>
+<Accordion title="ResourceTenants full type">
+
+```text
+(
+  {
+    TenantName?: string | null,
+    TenantId?: string | null,
+    ResourceArn?: string | null,
+    AssociatedTimestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuppressedDestinations
+
+`sesv2.listSuppressedDestinations`
+
+Retrieves a list of email addresses that are on the suppression list for your account or for a specific tenant. To target a tenant's suppression list, specify the TenantName parameter. If you omit TenantName, the operation targets the account-level suppression list.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listSuppressedDestinations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TenantName` | `string` | No | The name of the tenant whose suppression list you want to retrieve. |
+| `Reasons` | `string[]` | No | The factors that caused the email address to be added to the suppression list for your account or for a specific tenant. |
+| `StartDate` | `string \| number \| Date` | No | Used to filter the list of suppressed email destinations so that it only includes addresses that were added to the list after a specific date. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `EndDate` | `string \| number \| Date` | No | Used to filter the list of suppressed email destinations so that it only includes addresses that were added to the list before a specific date. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `NextToken` | `string` | No | A token returned from a previous call to ListSuppressedDestinations to indicate the position in the list of suppressed email addresses. |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListSuppressedDestinations. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SuppressedDestinationSummaries` | `object[] \| null` | No | A list of summaries, each containing a summary for a suppressed email destination. |
+| `NextToken` | `string \| null` | No | A token that indicates that there are additional email addresses on the suppression list for your account or for the specified tenant. |
+
+<AccordionGroup>
+<Accordion title="SuppressedDestinationSummaries full type">
+
+```text
+(
+  {
+    EmailAddress?: string | null,
+    Reason?: string | null,
+    LastUpdateTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTagsForResource
+
+`sesv2.listTagsForResource`
+
+Retrieve a list of the tags (keys and values) that are associated with a specified resource. A tag is a label that you optionally define and associate with a resource. Each tag consists of a required tag key and an optional associated tag value .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listTagsForResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the resource that you want to retrieve tag information for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Tags` | `object[] \| null` | No | An array that lists all the tags that are associated with the resource. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTenantResources
+
+`sesv2.listTenantResources`
+
+List all resources associated with a specific tenant. This operation returns a list of resources (email identities, configuration sets, or email templates) that are associated with the specified tenant. You can optionally filter the results by resource type.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listTenantResources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TenantName` | `string` | Yes | The name of the tenant to list resources for. |
+| `Filter` | `Record<string, string>` | No | A map of filter keys and values for filtering the list of tenant resources. Currently, the only supported filter key is RESOURCE_TYPE. |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListTenantResources. |
+| `NextToken` | `string` | No | A token returned from a previous call to ListTenantResources to indicate the position in the list of tenant resources. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TenantResources` | `object[] \| null` | No | An array that contains information about each resource associated with the tenant. |
+| `NextToken` | `string \| null` | No | A token that indicates that there are additional resources to list. |
+
+<AccordionGroup>
+<Accordion title="TenantResources full type">
+
+```text
+(
+  {
+    ResourceType?: string | null,
+    ResourceArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTenants
+
+`sesv2.listTenants`
+
+List all tenants associated with your account in the current Amazon Web Services Region. This operation returns basic information about each tenant, such as tenant name, ID, ARN, and creation timestamp.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.listTenants({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filter` | `Record<string, string>` | No | An object that contains filters to apply when listing tenants. You can filter by a substring of the tenant name or by sending status. |
+| `NextToken` | `string` | No | A token returned from a previous call to ListTenants to indicate the position in the list of tenants. |
+| `PageSize` | `number` | No | The number of results to show in a single call to ListTenants. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Tenants` | `object[] \| null` | No | An array that contains basic information about each tenant. |
+| `NextToken` | `string \| null` | No | A token that indicates that there are additional tenants to list. |
+
+<AccordionGroup>
+<Accordion title="Tenants full type">
+
+```text
+(
+  {
+    TenantName?: string | null,
+    TenantId?: string | null,
+    TenantArn?: string | null,
+    CreatedTimestamp?: string | null,
+    SendingStatus?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putAccountDedicatedIpWarmupAttributes
+
+`sesv2.putAccountDedicatedIpWarmupAttributes`
+
+Enable or disable the automatic warm-up feature for dedicated IP addresses.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putAccountDedicatedIpWarmupAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AutoWarmupEnabled` | `boolean` | No | Enables or disables the automatic warm-up feature for dedicated IP addresses that are associated with your Amazon SES account in the current Amazon We… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putAccountDeliveryAttributes
+
+`sesv2.putAccountDeliveryAttributes`
+
+Set the shared pool delivery mode for your Amazon SES account in the current Amazon Web Services Region. The mode controls whether Amazon SES can deliver your email from shared IP addresses in other Amazon Web Services Regions within the same Amazon Web Services partition.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putAccountDeliveryAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SharedPoolDeliveryMode` | `string` | Yes | The shared pool delivery mode for your Amazon SES account in the current Amazon Web Services Region. One of: GLOBAL, REGIONAL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putAccountDetails
+
+`sesv2.putAccountDetails`
+
+Update your Amazon SES account details.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putAccountDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MailType` | `string` | Yes | The type of email your account will send. One of: MARKETING, TRANSACTIONAL. |
+| `WebsiteURL` | `string` | Yes | The URL of your website. This information helps us better understand the type of content that you plan to send. |
+| `ContactLanguage` | `string` | No | The language you would prefer to be contacted with. The contact language can be one of EN or JA. One of: EN, JA. |
+| `UseCaseDescription` | `string` | No | A description of the types of email that you plan to send. |
+| `AdditionalContactEmailAddresses` | `string[]` | No | Additional email addresses that you would like to be notified regarding Amazon SES matters. |
+| `ProductionAccessEnabled` | `boolean` | No | Indicates whether or not your account should have production access in the current Amazon Web Services Region. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putAccountPricingAttributes
+
+`sesv2.putAccountPricingAttributes`
+
+Set the pricing plan for your Amazon SES account.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putAccountPricingAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Plan` | `string` | Yes | The pricing plan to apply to your Amazon SES account. For details about each plan, see Amazon SES Pricing. One of: NONE, ESSENTIALS, PRO, ENTERPRISE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putAccountSendingAttributes
+
+`sesv2.putAccountSendingAttributes`
+
+Enable or disable the ability of your account to send email.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putAccountSendingAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SendingEnabled` | `boolean` | No | Enables or disables your account's ability to send email. Set to true to enable email sending, or set to false to disable email sending. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putAccountSuppressionAttributes
+
+`sesv2.putAccountSuppressionAttributes`
+
+Change the settings for the account-level suppression list.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putAccountSuppressionAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SuppressedReasons` | `string[]` | No | A list that contains the reasons that email addresses will be automatically added to the suppression list for your account. |
+| `ValidationAttributes` | `object` | No | An object that contains additional suppression attributes for your account. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ValidationAttributes full type">
+
+```text
+{
+  ConditionThreshold: {
+    ConditionThresholdEnabled: string,
+    OverallConfidenceThreshold?: {
+      ConfidenceVerdictThreshold: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putAccountVdmAttributes
+
+`sesv2.putAccountVdmAttributes`
+
+Update your Amazon SES account VDM attributes. You can execute this operation no more than once per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putAccountVdmAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VdmAttributes` | `object` | Yes | The VDM attributes that you wish to apply to your Amazon SES account. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="VdmAttributes full type">
+
+```text
+{
+  VdmEnabled: string,
+  DashboardAttributes?: {
+    EngagementMetrics?: string
+  },
+  GuardianAttributes?: {
+    OptimizedSharedDelivery?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putConfigurationSetArchivingOptions
+
+`sesv2.putConfigurationSetArchivingOptions`
+
+Associate the configuration set with a MailManager archive. When you send email using the SendEmail or SendBulkEmail operations the message as it will be given to the receiving SMTP server will be archived, along with the recipient information.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putConfigurationSetArchivingOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set to associate with a MailManager archive. |
+| `ArchiveArn` | `string` | No | The Amazon Resource Name (ARN) of the MailManager archive that the Amazon SES API v2 sends email to. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putConfigurationSetDeliveryOptions
+
+`sesv2.putConfigurationSetDeliveryOptions`
+
+Associate a configuration set with a dedicated IP pool. You can use dedicated IP pools to create groups of dedicated IP addresses for sending specific types of email.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putConfigurationSetDeliveryOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set to associate with a dedicated IP pool. |
+| `TlsPolicy` | `string` | No | Specifies whether messages that use the configuration set are required to use Transport Layer Security (TLS). One of: REQUIRE, OPTIONAL. |
+| `SendingPoolName` | `string` | No | The name of the dedicated IP pool to associate with the configuration set. |
+| `MaxDeliverySeconds` | `number` | No | The maximum amount of time, in seconds, that Amazon SES API v2 will attempt delivery of email. |
+| `SharedPoolDeliveryMode` | `string` | No | The shared pool delivery mode for email that you send with the configuration set from shared IP addresses. One of: GLOBAL, REGIONAL, ACCOUNT. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putConfigurationSetReputationOptions
+
+`sesv2.putConfigurationSetReputationOptions`
+
+Enable or disable collection of reputation metrics for emails that you send using a particular configuration set in a specific Amazon Web Services Region.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putConfigurationSetReputationOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set. |
+| `ReputationMetricsEnabled` | `boolean` | No | If true, tracking of reputation metrics is enabled for the configuration set. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putConfigurationSetSendingOptions
+
+`sesv2.putConfigurationSetSendingOptions`
+
+Enable or disable email sending for messages that use a particular configuration set in a specific Amazon Web Services Region.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putConfigurationSetSendingOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set to enable or disable email sending for. |
+| `SendingEnabled` | `boolean` | No | If true, email sending is enabled for the configuration set. If false, email sending is disabled for the configuration set. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putConfigurationSetSuppressionOptions
+
+`sesv2.putConfigurationSetSuppressionOptions`
+
+Specify the suppression list preferences for a configuration set. You can also use this operation to specify a SuppressionScope to override the suppression scope of the tenant or account for emails sent using this configuration set.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putConfigurationSetSuppressionOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set to change the suppression list preferences for. |
+| `SuppressionScope` | `string` | No | The suppression scope for the configuration set. This overrides the tenant or account suppression scope for emails sent using this configuration set. One of: ACCOUNT, TENANT. |
+| `SuppressedReasons` | `string[]` | No | A list that contains the reasons that email addresses are automatically added to the suppression list for your account or for a specific tenant. |
+| `ValidationOptions` | `object` | No | An object that contains information about the email address suppression preferences for the configuration set in the current Amazon Web Services Regio… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ValidationOptions full type">
+
+```text
+{
+  ConditionThreshold: {
+    ConditionThresholdEnabled: string,
+    OverallConfidenceThreshold?: {
+      ConfidenceVerdictThreshold: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putConfigurationSetTrackingOptions
+
+`sesv2.putConfigurationSetTrackingOptions`
+
+Specify a custom domain to use for open and click tracking elements in email that you send.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putConfigurationSetTrackingOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set. |
+| `CustomRedirectDomain` | `string` | No | The domain to use to track open and click events. |
+| `HttpsPolicy` | `string` | No | One of: REQUIRE, REQUIRE_OPEN_ONLY, OPTIONAL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putConfigurationSetVdmOptions
+
+`sesv2.putConfigurationSetVdmOptions`
+
+Specify VDM preferences for email that you send using the configuration set. You can execute this operation no more than once per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putConfigurationSetVdmOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set. |
+| `VdmOptions` | `object` | No | The VDM options to apply to the configuration set. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="VdmOptions full type">
+
+```text
+{
+  DashboardOptions?: {
+    EngagementMetrics?: string
+  },
+  GuardianOptions?: {
+    OptimizedSharedDelivery?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putDedicatedIpInPool
+
+`sesv2.putDedicatedIpInPool`
+
+Move a dedicated IP address to an existing dedicated IP pool. The dedicated IP address that you specify must already exist, and must be associated with your Amazon Web Services account. The dedicated IP pool you specify must already exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putDedicatedIpInPool({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Ip` | `string` | Yes | The IP address that you want to move to the dedicated IP pool. |
+| `DestinationPoolName` | `string` | Yes | The name of the IP pool that you want to add the dedicated IP address to. You have to specify an IP pool that already exists. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putDedicatedIpPoolScalingAttributes
+
+`sesv2.putDedicatedIpPoolScalingAttributes`
+
+Used to convert a dedicated IP pool to a different scaling mode. MANAGED pools cannot be converted to STANDARD scaling mode.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putDedicatedIpPoolScalingAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PoolName` | `string` | Yes | The name of the dedicated IP pool. |
+| `ScalingMode` | `string` | Yes | The scaling mode to apply to the dedicated IP pool. Changing the scaling mode from MANAGED to STANDARD is not supported. One of: STANDARD, MANAGED. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putDedicatedIpWarmupAttributes
+
+`sesv2.putDedicatedIpWarmupAttributes`
+
+SES (v2) PutDedicatedIpWarmupAttributes.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putDedicatedIpWarmupAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Ip` | `string` | Yes | The dedicated IP address that you want to update the warm-up attributes for. |
+| `WarmupPercentage` | `number` | Yes | The warm-up percentage that you want to associate with the dedicated IP address. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putDeliverabilityDashboardOption
+
+`sesv2.putDeliverabilityDashboardOption`
+
+Enable or disable the Deliverability dashboard. When you enable the Deliverability dashboard, you gain access to reputation, deliverability, and other metrics for the domains that you use to send email. You also gain the ability to perform predictive inbox placement tests.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putDeliverabilityDashboardOption({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DashboardEnabled` | `boolean` | No | Specifies whether to enable the Deliverability dashboard. To enable the dashboard, set this value to true. |
+| `SubscribedDomains` | `object[]` | No | An array of objects, one for each verified domain that you use to send email and enabled the Deliverability dashboard for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="SubscribedDomains full type">
+
+```text
+{
+  Domain?: string,
+  SubscriptionStartDate?: string | number | Date,
+  InboxPlacementTrackingOption?: {
+    Global?: boolean,
+    TrackedIsps?: string[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putEmailIdentityConfigurationSetAttributes
+
+`sesv2.putEmailIdentityConfigurationSetAttributes`
+
+Used to associate a configuration set with an email identity.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putEmailIdentityConfigurationSetAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The email address or domain to associate with a configuration set. |
+| `ConfigurationSetName` | `string` | No | The configuration set to associate with an email identity. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putEmailIdentityDkimAttributes
+
+`sesv2.putEmailIdentityDkimAttributes`
+
+Used to enable or disable DKIM authentication for an email identity.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putEmailIdentityDkimAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The email identity. |
+| `SigningEnabled` | `boolean` | No | Sets the DKIM signing configuration for the identity. When you set this value true, then the messages that are sent from the identity are signed using… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putEmailIdentityDkimSigningAttributes
+
+`sesv2.putEmailIdentityDkimSigningAttributes`
+
+Used to configure or change the DKIM authentication settings for an email domain identity. You can use this operation to do any of the following: Update the signing attributes for an identity that uses Bring Your Own DKIM (BYODKIM). Update the key length that should be used for Easy DKIM.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putEmailIdentityDkimSigningAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The email identity. |
+| `SigningAttributesOrigin` | `string` | Yes | The method to use to configure DKIM for the identity. There are the following possible values: AWS_SES – Configure DKIM for the identity by using Easy… One of: AWS_SES, EXTERNAL, AWS_SES_AF_SOUTH_1, AWS_SES_EU_NORTH_1, AWS_SES_AP_SOUTH_1, AWS_SES_EU_WEST_3, AWS_SES_EU_WEST_2, AWS_SES_EU_SOUTH_1, AWS_SES_EU_WEST_1, AWS_SES_AP_NORTHEAST_3, AWS_SES_AP_NORTHEAST_2, AWS_SES_ME_SOUTH_1, AWS_SES_AP_NORTHEAST_1, AWS_SES_IL_CENTRAL_1, AWS_SES_SA_EAST_1, AWS_SES_CA_CENTRAL_1, AWS_SES_AP_SOUTHEAST_1, AWS_SES_AP_SOUTHEAST_2, AWS_SES_AP_SOUTHEAST_3, AWS_SES_EU_CENTRAL_1, AWS_SES_US_EAST_1, AWS_SES_US_EAST_2, AWS_SES_US_WEST_1, AWS_SES_US_WEST_2, AWS_SES_ME_CENTRAL_1, AWS_SES_AP_SOUTH_2, AWS_SES_EU_CENTRAL_2, AWS_SES_AP_SOUTHEAST_5, AWS_SES_CA_WEST_1, AWS_SES_US_GOV_EAST_1, AWS_SES_US_GOV_WEST_1. |
+| `SigningAttributes` | `object` | No | An object that contains information about the private key and selector that you want to use to configure DKIM for the identity for Bring Your Own DKIM… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="SigningAttributes full type">
+
+```text
+{
+  DomainSigningSelector?: string,
+  DomainSigningPrivateKey?: string,
+  NextSigningKeyLength?: string,
+  DomainSigningAttributesOrigin?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DkimStatus` | `string \| null` | No | The DKIM authentication status of the identity. Amazon SES determines the authentication status by searching for specific records in the DNS configura… One of: PENDING, SUCCESS, FAILED, TEMPORARY_FAILURE, NOT_STARTED. |
+| `DkimTokens` | `(string \| null)[] \| null` | No | If you used Easy DKIM to configure DKIM authentication for the domain, then this object contains a set of unique strings that you use to create a set… |
+| `SigningHostedZone` | `string \| null` | No | The hosted zone where Amazon SES publishes the DKIM public key TXT records for this email identity. |
+
+
+
+---
+
+## putEmailIdentityFeedbackAttributes
+
+`sesv2.putEmailIdentityFeedbackAttributes`
+
+Used to enable or disable feedback forwarding for an identity. This setting determines what happens when an identity is used to send an email that results in a bounce or complaint event. If the value is true, you receive email notifications when bounce or complaint events occur.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putEmailIdentityFeedbackAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The email identity. |
+| `EmailForwardingEnabled` | `boolean` | No | Sets the feedback forwarding configuration for the identity. If the value is true, you receive email notifications when bounce or complaint events occ… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putEmailIdentityMailFromAttributes
+
+`sesv2.putEmailIdentityMailFromAttributes`
+
+Used to enable or disable the custom Mail-From domain configuration for an email identity.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putEmailIdentityMailFromAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The verified email identity. |
+| `MailFromDomain` | `string` | No | The custom MAIL FROM domain that you want the verified identity to use. |
+| `BehaviorOnMxFailure` | `string` | No | The action to take if the required MX record isn't found when you send an email. One of: USE_DEFAULT_VALUE, REJECT_MESSAGE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putSuppressedDestination
+
+`sesv2.putSuppressedDestination`
+
+Adds an email address to the suppression list for your account or for a specific tenant. To target a tenant's suppression list, specify the TenantName parameter. If you omit TenantName, the address is added to the account-level suppression list.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putSuppressedDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailAddress` | `string` | Yes | The email address that should be added to the suppression list for your account or for the specified tenant. |
+| `Reason` | `string` | Yes | The factors that should cause the email address to be added to the suppression list for your account or for the specified tenant. One of: BOUNCE, COMPLAINT. |
+| `TenantName` | `string` | No | The name of the tenant whose suppression list you want to add the address to. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putTenantSuppressionAttributes
+
+`sesv2.putTenantSuppressionAttributes`
+
+Configure the suppression list preferences for a tenant. Use this operation to enable or disable tenant-level suppression, or to change the suppressed reasons for a tenant. When you set the suppression scope to TENANT, Amazon SES maintains a separate suppression list for the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.putTenantSuppressionAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TenantName` | `string` | Yes | The name of the tenant to configure suppression list preferences for. |
+| `SuppressedReasons` | `string[]` | No | A list that contains the reasons that email addresses are automatically added to the suppression list for the tenant. |
+| `SuppressionScope` | `string` | No | The suppression scope for the tenant. Specify TENANT to use the tenant's own suppression list, or ACCOUNT to use the account-level suppression list. One of: ACCOUNT, TENANT. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## sendBulkEmail
+
+`sesv2.sendBulkEmail`
+
+Composes an email message to multiple destinations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.sendBulkEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FromEmailAddress` | `string` | No | The email address to use as the "From" address for the email. The address that you specify has to be verified. |
+| `FromEmailAddressIdentityArn` | `string` | No | This parameter is used only for sending authorization. It is the ARN of the identity that is associated with the sending authorization policy that per… |
+| `ReplyToAddresses` | `string[]` | No | The "Reply-to" email addresses for the message. When the recipient replies to the message, each Reply-to address receives the reply. |
+| `FeedbackForwardingEmailAddress` | `string` | No | The address that you want bounce and complaint notifications to be sent to. |
+| `FeedbackForwardingEmailAddressIdentityArn` | `string` | No | This parameter is used only for sending authorization. It is the ARN of the identity that is associated with the sending authorization policy that per… |
+| `DefaultEmailTags` | `object[]` | No | A list of tags, in the form of name/value pairs, to apply to an email that you send using the SendBulkEmail operation. |
+| `DefaultContent` | `object` | Yes | An object that contains the body of the message. You can specify a template message. |
+| `BulkEmailEntries` | `object[]` | Yes | The list of bulk email entry objects. |
+| `ConfigurationSetName` | `string` | No | The name of the configuration set to use when sending the email. |
+| `EndpointId` | `string` | No | The ID of the multi-region endpoint (global-endpoint). |
+| `TenantName` | `string` | No | The name of the tenant through which this bulk email will be sent. |
+| `ConfigurationOverrides` | `object` | No | An object that overrides, for the messages in this request only, settings that would otherwise apply to them. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="DefaultEmailTags full type">
+
+```text
+{
+  Name: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="DefaultContent full type">
+
+```text
+{
+  Template?: {
+    TemplateName?: string,
+    TemplateArn?: string,
+    TemplateContent?: {
+      Subject?: string,
+      Text?: string,
+      Html?: string
+    },
+    TemplateData?: string,
+    Headers?: {
+      Name: string,
+      Value: string
+    }[],
+    Attachments?: {
+      RawContent: string | {
+        base64: string
+      } | custom,
+      ContentDisposition?: string,
+      FileName: string,
+      ContentDescription?: string,
+      ContentId?: string,
+      ContentTransferEncoding?: string,
+      ContentType?: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="BulkEmailEntries full type">
+
+```text
+{
+  Destination: {
+    ToAddresses?: string[],
+    CcAddresses?: string[],
+    BccAddresses?: string[]
+  },
+  ReplacementTags?: {
+    Name: string,
+    Value: string
+  }[],
+  ReplacementEmailContent?: {
+    ReplacementTemplate?: {
+      ReplacementTemplateData?: string
+    }
+  },
+  ReplacementHeaders?: {
+    Name: string,
+    Value: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="ConfigurationOverrides full type">
+
+```text
+{
+  Tracking?: {
+    OpenTrackingEnabled?: string,
+    ClickTrackingEnabled?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BulkEmailEntryResults` | `object[] \| null` | No | One object per intended recipient. Check each response object and retry any messages with a failure status. |
+
+<AccordionGroup>
+<Accordion title="BulkEmailEntryResults full type">
+
+```text
+(
+  {
+    Status?: string | null,
+    Error?: string | null,
+    MessageId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendCustomVerificationEmail
+
+`sesv2.sendCustomVerificationEmail`
+
+Adds an email address to the list of identities for your Amazon SES account in the current Amazon Web Services Region and attempts to verify it. As a result of executing this operation, a customized verification email is sent to the specified address.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.sendCustomVerificationEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailAddress` | `string` | Yes | The email address to verify. |
+| `TemplateName` | `string` | Yes | The name of the custom verification email template to use when sending the verification email. |
+| `ConfigurationSetName` | `string` | No | Name of a configuration set to use when sending the verification email. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MessageId` | `string \| null` | No | The unique message identifier returned from the SendCustomVerificationEmail operation. |
+
+
+
+---
+
+## sendEmail
+
+`sesv2.sendEmail`
+
+Sends an email message. You can use the Amazon SES API v2 to send the following types of messages: Simple – A standard email message. When you create this type of message, you specify the sender, the recipient, and the message body, and Amazon SES assembles the message for you.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sesv2.sendEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FromEmailAddress` | `string` | No | The email address to use as the "From" address for the email. The address that you specify has to be verified. |
+| `FromEmailAddressIdentityArn` | `string` | No | This parameter is used only for sending authorization. It is the ARN of the identity that is associated with the sending authorization policy that per… |
+| `Destination` | `object` | No | An object that contains the recipients of the email message. |
+| `ReplyToAddresses` | `string[]` | No | The "Reply-to" email addresses for the message. When the recipient replies to the message, each Reply-to address receives the reply. |
+| `FeedbackForwardingEmailAddress` | `string` | No | The address that you want bounce and complaint notifications to be sent to. |
+| `FeedbackForwardingEmailAddressIdentityArn` | `string` | No | This parameter is used only for sending authorization. It is the ARN of the identity that is associated with the sending authorization policy that per… |
+| `Content` | `object` | Yes | An object that contains the body of the message. You can send either a Simple message, Raw message, or a Templated message. |
+| `EmailTags` | `object[]` | No | A list of tags, in the form of name/value pairs, to apply to an email that you send using the SendEmail operation. |
+| `ConfigurationSetName` | `string` | No | The name of the configuration set to use when sending the email. |
+| `EndpointId` | `string` | No | The ID of the multi-region endpoint (global-endpoint). |
+| `TenantName` | `string` | No | The name of the tenant through which this email will be sent. The email sending operation will only succeed if all referenced resources (identities, c… |
+| `ListManagementOptions` | `object` | No | An object used to specify a list or topic to which an email belongs, which will be used when a contact chooses to unsubscribe. |
+| `ConfigurationOverrides` | `object` | No | An object that overrides, for this message only, settings that would otherwise apply to it. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Destination full type">
+
+```text
+{
+  ToAddresses?: string[],
+  CcAddresses?: string[],
+  BccAddresses?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="Content full type">
+
+```text
+{
+  Simple?: {
+    Subject: {
+      Data: string,
+      Charset?: string
+    },
+    Body: {
+      Text?: {
+        Data: string,
+        Charset?: string
+      },
+      Html?: {
+        Data: string,
+        Charset?: string
+      }
+    },
+    Headers?: {
+      Name: string,
+      Value: string
+    }[],
+    Attachments?: {
+      RawContent: string | {
+        base64: string
+      } | custom,
+      ContentDisposition?: string,
+      FileName: string,
+      ContentDescription?: string,
+      ContentId?: string,
+      ContentTransferEncoding?: string,
+      ContentType?: string
+    }[]
+  },
+  Raw?: {
+    Data: string | {
+      base64: string
+    } | custom
+  },
+  Template?: {
+    TemplateName?: string,
+    TemplateArn?: string,
+    TemplateContent?: {
+      Subject?: string,
+      Text?: string,
+      Html?: string
+    },
+    TemplateData?: string,
+    Headers?: {
+      Name: string,
+      Value: string
+    }[],
+    Attachments?: {
+      RawContent: string | {
+        base64: string
+      } | custom,
+      ContentDisposition?: string,
+      FileName: string,
+      ContentDescription?: string,
+      ContentId?: string,
+      ContentTransferEncoding?: string,
+      ContentType?: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="EmailTags full type">
+
+```text
+{
+  Name: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ListManagementOptions full type">
+
+```text
+{
+  ContactListName: string,
+  TopicName?: string
+}
+```
+</Accordion>
+
+<Accordion title="ConfigurationOverrides full type">
+
+```text
+{
+  Tracking?: {
+    OpenTrackingEnabled?: string,
+    ClickTrackingEnabled?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MessageId` | `string \| null` | No | A unique identifier for the message that is generated when the message is accepted. |
+
+
+
+---
+
+## tagResource
+
+`sesv2.tagResource`
+
+Add one or more tags (keys and values) to a specified resource. A tag is a label that you optionally define and associate with a resource. Tags can help you categorize and manage resources in different ways, such as by purpose, owner, environment, or other criteria.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.tagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the resource that you want to add one or more tags to. |
+| `Tags` | `object[]` | Yes | A list of the tags that you want to add to the resource. A tag consists of a required tag key (Key) and an associated tag value (Value). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## testRenderEmailTemplate
+
+`sesv2.testRenderEmailTemplate`
+
+Creates a preview of the MIME content of an email when provided with a template and a set of replacement data. You can execute this operation no more than once per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sesv2.testRenderEmailTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateName` | `string` | Yes | The name of the template. |
+| `TemplateData` | `string` | Yes | A list of replacement values to apply to the template. This parameter is a JSON object, typically consisting of key-value pairs in which the keys corr… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RenderedTemplate` | `string \| null` | No | The complete MIME message rendered by applying the data in the TemplateData parameter to the template specified in the TemplateName parameter. |
+
+
+
+---
+
+## untagResource
+
+`sesv2.untagResource`
+
+Remove one or more tags (keys and values) from a specified resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.untagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the resource that you want to remove one or more tags from. |
+| `TagKeys` | `string[]` | Yes | The tags (tag keys) that you want to remove from the resource. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateConfigurationSet
+
+`sesv2.updateConfigurationSet`
+
+Updates an existing configuration set. This operation performs a partial update. Only the attributes that you include in the request are updated; any omitted attribute is left unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.updateConfigurationSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set to update. |
+| `MessageSecurityOptions` | `object` | No | The security options that apply to the MIME message itself for messages sent with the configuration set. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="MessageSecurityOptions full type">
+
+```text
+{
+  SigningScheme?: {
+    DefaultScheme?: {
+    },
+    SmimeScheme?: {
+      SignatureFormat?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateConfigurationSetEventDestination
+
+`sesv2.updateConfigurationSetEventDestination`
+
+Update the configuration of an event destination for a configuration set. Events include message sends, deliveries, opens, clicks, bounces, and complaints. Event destinations are places that you can send information about these events to.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.updateConfigurationSetEventDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationSetName` | `string` | Yes | The name of the configuration set that contains the event destination to modify. |
+| `EventDestinationName` | `string` | Yes | The name of the event destination. |
+| `EventDestination` | `object` | Yes | An object that defines the event destination. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="EventDestination full type">
+
+```text
+{
+  Enabled?: boolean,
+  MatchingEventTypes?: string[],
+  KinesisFirehoseDestination?: {
+    IamRoleArn: string,
+    DeliveryStreamArn: string
+  },
+  CloudWatchDestination?: {
+    DimensionConfigurations: {
+      DimensionName: string,
+      DimensionValueSource: string,
+      DefaultDimensionValue: string
+    }[]
+  },
+  SnsDestination?: {
+    TopicArn: string
+  },
+  EventBridgeDestination?: {
+    EventBusArn: string
+  },
+  PinpointDestination?: {
+    ApplicationArn?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateContact
+
+`sesv2.updateContact`
+
+Updates a contact's preferences for a list. You must specify all existing topic preferences in the TopicPreferences object, not just the ones that need updating; otherwise, all your existing preferences will be removed.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.updateContact({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactListName` | `string` | Yes | The name of the contact list. |
+| `EmailAddress` | `string` | Yes | The contact's email address. |
+| `TopicPreferences` | `object[]` | No | The contact's preference for being opted-in to or opted-out of a topic. |
+| `UnsubscribeAll` | `boolean` | No | A boolean value status noting if the contact is unsubscribed from all contact list topics. |
+| `AttributesData` | `string` | No | The attribute data attached to a contact. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TopicPreferences full type">
+
+```text
+{
+  TopicName: string,
+  SubscriptionStatus: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateContactList
+
+`sesv2.updateContactList`
+
+Updates contact list metadata. This operation does a complete replacement.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.updateContactList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactListName` | `string` | Yes | The name of the contact list. |
+| `Topics` | `object[]` | No | An interest group, theme, or label within a list. A contact list can have multiple topics. |
+| `Description` | `string` | No | A description of what the contact list is about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Topics full type">
+
+```text
+{
+  TopicName: string,
+  DisplayName: string,
+  Description?: string,
+  DefaultSubscriptionStatus: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateCustomVerificationEmailTemplate
+
+`sesv2.updateCustomVerificationEmailTemplate`
+
+Updates an existing custom verification email template. For more information about custom verification email templates, see Using custom verification email templates in the Amazon SES Developer Guide . You can execute this operation no more than once per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.updateCustomVerificationEmailTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateName` | `string` | Yes | The name of the custom verification email template that you want to update. |
+| `FromEmailAddress` | `string` | Yes | The email address that the custom verification email is sent from. |
+| `TemplateSubject` | `string` | Yes | The subject line of the custom verification email. |
+| `TemplateContent` | `string` | Yes | The content of the custom verification email. The total size of the email must be less than 10 MB. |
+| `SuccessRedirectionURL` | `string` | Yes | The URL that the recipient of the verification email is sent to if his or her address is successfully verified. |
+| `FailureRedirectionURL` | `string` | Yes | The URL that the recipient of the verification email is sent to if his or her address is not successfully verified. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateEmailIdentityPolicy
+
+`sesv2.updateEmailIdentityPolicy`
+
+Updates the specified sending authorization policy for the given identity (an email address or a domain). This API returns successfully even if a policy with the specified name does not exist. This API is for the identity owner only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sesv2.updateEmailIdentityPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailIdentity` | `string` | Yes | The email identity. |
+| `PolicyName` | `string` | Yes | The name of the policy. The policy name cannot exceed 64 characters and can only include alphanumeric characters, dashes, and underscores. |
+| `Policy` | `string` | Yes | The text of the policy in JSON format. The policy cannot exceed 4 KB. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateEmailTemplate
+
+`sesv2.updateEmailTemplate`
+
+Updates an email template. Email templates enable you to send personalized email to one or more destinations in a single API operation. For more information, see the Amazon SES Developer Guide. You can execute this operation no more than once per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.updateEmailTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateName` | `string` | Yes | The name of the template. |
+| `TemplateContent` | `object` | Yes | The content of the email template, composed of a subject line, an HTML part, and a text-only part. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TemplateContent full type">
+
+```text
+{
+  Subject?: string,
+  Text?: string,
+  Html?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateReputationEntityCustomerManagedStatus
+
+`sesv2.updateReputationEntityCustomerManagedStatus`
+
+Update the customer-managed sending status for a reputation entity. This allows you to enable, disable, or reinstate sending for the entity. The customer-managed status works in conjunction with the Amazon Web Services Amazon SES-managed status to determine the overall sending capability.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.updateReputationEntityCustomerManagedStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReputationEntityType` | `string` | Yes | The type of reputation entity. Currently, only RESOURCE type entities are supported. One of: RESOURCE. |
+| `ReputationEntityReference` | `string` | Yes | The unique identifier for the reputation entity. For resource-type entities, this is the Amazon Resource Name (ARN) of the resource. |
+| `SendingStatus` | `string` | Yes | The new customer-managed sending status for the reputation entity. This can be one of the following: ENABLED – Allow sending for this entity. One of: ENABLED, REINSTATED, DISABLED. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateReputationEntityPolicy
+
+`sesv2.updateReputationEntityPolicy`
+
+Update the reputation management policy for a reputation entity. The policy determines how the entity responds to reputation findings, such as automatically pausing sending when certain thresholds are exceeded.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sesv2.updateReputationEntityPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReputationEntityType` | `string` | Yes | The type of reputation entity. Currently, only RESOURCE type entities are supported. One of: RESOURCE. |
+| `ReputationEntityReference` | `string` | Yes | The unique identifier for the reputation entity. For resource-type entities, this is the Amazon Resource Name (ARN) of the resource. |
+| `ReputationEntityPolicy` | `string` | Yes | The Amazon Resource Name (ARN) of the reputation management policy to apply to this entity. This is an Amazon Web Services Amazon SES-managed policy. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

@@ -1,0 +1,630 @@
+---
+title: "Zoho Projects API: Custom Module Records"
+sidebarTitle: "Custom Module Records"
+description: "Zoho Projects API reference for Custom Module Records: 10 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createARecord
+
+`customModuleRecords.createARecord`
+
+Create a record in a custom module.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.customModuleRecords.createARecord({ portal_id: '123456789', module_id: '3888833000000114027', name: 'Zylker Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `name` | `string` | Yes | Enter the record name. |
+| `description` | `string` | No | Enter the record description. |
+| `status` | `object` | No | Enter the status details of the record. To get the status details, use the [Get Global Statuses API](module_meta/modules#module_meta-modules-get_global_statuses). |
+| `layout` | `object` | No | Enter the layout details of the record. To get the layout details, use the [Get Layouts API](module_meta/module_layouts#module_meta-module_layouts-get_layout_list). |
+| `project` | `object` | No | Enter the project details of the entity. |
+| `is_closed` | `boolean` | No | Specify whether the record is closed. Accepted values : true or false |
+| `is_external` | `boolean` | No | Specify whether the record is external. Accepted values : true or false |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## createMultipleRecords
+
+`customModuleRecords.createMultipleRecords`
+
+Create multiple records in a custom module.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.customModuleRecords.createMultipleRecords({ portal_id: '123456789', module_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  status?: {
+    id?: string
+  },
+  layout?: {
+    id?: string
+  },
+  project?: {
+    id?: string
+  },
+  is_closed?: boolean,
+  is_external?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `error` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: string | null,
+  is_external?: boolean | null,
+  comments_count?: number | null,
+  attachments_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  index?: number | null,
+  name?: string | null,
+  status_code?: number | null,
+  title?: string | null,
+  error_type?: string | null,
+  details?: {
+    message?: string | null,
+    field_name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customModuleRecords.delete`
+
+Remove a record permanently from the recycle bin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.customModuleRecords.delete({ portal_id: '123456789', module_id: '3888833000000114027', entity_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`customModuleRecords.get`
+
+Retrieve details of a specific record.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.customModuleRecords.get({ portal_id: '123456789', module_id: '3888833000000114027', entity_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `is_closed` | `boolean \| null` | No | — |
+| `comments_count` | `number \| null` | No | — |
+| `attachments_count` | `number \| null` | No | — |
+
+
+
+---
+
+## getEntitiesList
+
+`customModuleRecords.getEntitiesList`
+
+Retrieve the list of records from a module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.customModuleRecords.getEntitiesList({ portal_id: '123456789', module_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `index` | `number` | No | Enter the index of the record. |
+| `range` | `number` | No | Enter the range of the record. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `filter` | `object` | No | Enter the filter criteria. |
+| `sort_by` | `string` | No | Specify the sort criteria. Accepted values: ASC(field_name) or DESC(field_name). |
+| `view_id` | `string` | No | Enter the custom view ID. |
+| `project_id` | `string` | No | Enter the project ID. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    cfid?: number,
+    module?: string,
+    api_name?: string,
+    field_name?: string,
+    module_name?: string,
+    criteria_condition?: string,
+    value?: string[],
+    relative_columns?: {
+      cfid?: number,
+      field_name?: string,
+      offset?: number,
+      unit?: string,
+      prior?: string,
+      is_this_today?: boolean
+    }[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_time?: string | null,
+  created_by?: {
+    zuid?: number | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null
+  } | null,
+  updated_time?: string | null,
+  updated_by?: {
+    zuid?: number | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null
+  } | null,
+  status?: {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null,
+    color_hexcode?: string | null,
+    is_closed_type?: boolean | null
+  } | null,
+  layout?: {
+    id?: string | null,
+    name?: string | null,
+    is_default?: boolean | null,
+    type?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null,
+    project_type?: string | null,
+    business_hours_id?: string | null,
+    budget_info?: {
+    } | null
+  } | null,
+  is_closed?: boolean | null,
+  is_external?: boolean | null,
+  comments_count?: number | null,
+  attachments_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRecordCount
+
+`customModuleRecords.getRecordCount`
+
+Retrieve the count of records from a module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.customModuleRecords.getRecordCount({ portal_id: '123456789', module_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `filter` | `object` | No | Enter the filter criteria. |
+| `view_id` | `string` | No | Enter the custom view ID. |
+| `project_id` | `string` | No | Enter the project ID. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    cfid?: number,
+    module?: string,
+    api_name?: string,
+    field_name?: string,
+    module_name?: string,
+    criteria_condition?: string,
+    value?: string[],
+    relative_columns?: {
+      cfid?: number,
+      field_name?: string,
+      offset?: number,
+      unit?: string,
+      prior?: string,
+      is_this_today?: boolean
+    }[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+
+
+
+---
+
+## restoreARecord
+
+`customModuleRecords.restoreARecord`
+
+Restore the trashed record from recycle bin.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.customModuleRecords.restoreARecord({ portal_id: '123456789', module_id: '3888833000000114027', entity_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## trashARecord
+
+`customModuleRecords.trashARecord`
+
+Move a record to recycle bin within Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.customModuleRecords.trashARecord({ portal_id: '123456789', module_id: '3888833000000114027', entity_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customModuleRecords.update`
+
+Modify details of an existing record.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.customModuleRecords.update({ portal_id: '123456789', module_id: '3888833000000114027', entity_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+| `name` | `string` | No | Enter the record name. |
+| `description` | `string` | No | Enter the record description. |
+| `status` | `object` | No | Enter the status details of the record. To get the status ID, use the [Get Global Statuses API](module_meta/modules#module_meta-modules-get_global_statuses). |
+| `layout` | `object` | No | Enter the record layout. |
+| `project` | `object` | No | Enter the project details of the entity. |
+| `is_closed` | `boolean` | No | Specify whether the record is closed. Accepted values : true or false |
+| `is_external` | `boolean` | No | Specify whether the record is external. Accepted values : true or false |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## updateMultipleRecords
+
+`customModuleRecords.updateMultipleRecords`
+
+Modify details of multiple existing records in a custom module.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.customModuleRecords.updateMultipleRecords({ portal_id: '123456789', module_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  description?: string,
+  status?: {
+    id?: string
+  },
+  layout?: {
+    id?: string
+  },
+  project?: {
+    id?: string
+  },
+  is_closed?: boolean,
+  is_external?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `error` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: string | null,
+  is_external?: boolean | null,
+  comments_count?: number | null,
+  attachments_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  index?: number | null,
+  id?: string | null,
+  name?: string | null,
+  status_code?: number | null,
+  title?: string | null,
+  error_type?: string | null,
+  details?: {
+    message?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1247 @@
+---
+title: "Lightspeed Retail API: Promotions"
+sidebarTitle: "Promotions"
+description: "Lightspeed Retail API reference for Promotions: 7 `lightspeedretail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lightspeed Retail API reference](/plugins/lightspeedretail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`promotions.create`
+
+Create a promotion. Lightspeed Retail POST /api/2026-10/promotions.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.promotions.create({
+	action: { type: 'basic_percent_discount', value: 1 },
+	condition: { type: 'product_set' },
+	name: 'choco',
+	start_time: '2022-08-29T9:57:52',
+	use_promo_code: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `object` | Yes | Action triggered by a promotion. |
+| `add_promo_code` | `object[]` | No | A list of promo codes to associate with this promotion. |
+| `channels` | `string[]` | No | A list of channels for the promotion. Can be `Register`, `Ecommerce`. |
+| `combinable_with_coupon` | `boolean \| null` | No | Whether this promotion can be combined with an online coupon. |
+| `condition` | `object` | Yes | For `product_set`, use `quantity` alone or set a positive `min_quantity`. With `min_quantity`, a nonzero `max_quantity` must be greater. For `sale_price`, set a positive `min_price`. |
+| `customer_group_ids` | `string[]` | No | A list of customer group IDs for the promotion. |
+| `description` | `string` | No | A short description for the promotion. |
+| `end_time` | `string \| null` | No | The time the promotion ends, in UTC, e.g. `2006-01-02T15:04:05` (no timezone suffix). |
+| `id` | `string` | No | Auto-generated object ID. |
+| `loyalty_multiplier` | `number` | No | The loyalty multiplier for the promotion. |
+| `name` | `string` | Yes | The name of the promotion. |
+| `online_channel_ids` | `string[]` | No | A list of online channel IDs for the promotion. |
+| `outlet_ids` | `string[]` | No | A list of outlet IDs for the promotion. |
+| `promo_code_summary` | `object \| null` | No | — |
+| `recurring_promotion` | `object \| null` | No | Ignored on updates unless `status` is `active`. Set `occurrence_type` to `weekly`. Use `start_time` and a later `end_time` in 12-hour format (e.g. `9:00 AM`). Include at least one occurrence with a full weekday name. |
+| `show_potential` | `boolean` | No | Whether this promotion is shown as part of potential promotions. |
+| `start_time` | `string` | Yes | The time the promotion begins, in UTC, e.g. `2006-01-02T15:04:05` (no timezone suffix). |
+| `status` | `string` | No | The status of the promotion. |
+| `use_promo_code` | `boolean` | Yes | Whether or not this promotion uses promo codes. |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  exclude?: {
+    field: brand_id | product_id | supplier_id | tag_id | type_id | variant_parent_id,
+    value: string
+  }[],
+  include?: {
+    field: brand_id | product_id | supplier_id | tag_id | type_id | variant_parent_id,
+    value: string
+  }[],
+  max_quantity?: number,
+  min_quantity?: number,
+  quantity?: number,
+  type: basic_percent_discount | basic_fixed_discount | fixed_discount | percent_discount | loyalty | fixed_price_discount | fixed_pool_discount | percent_pool_discount,
+  value: number
+}
+```
+</Accordion>
+
+<Accordion title="add_promo_code full type">
+
+```text
+{
+  code: string,
+  created_at?: string,
+  created_user?: {
+    display_name?: string | null,
+    email?: string | null,
+    id: string,
+    image_source?: string,
+    images?: {
+      original?: string,
+      sl?: string,
+      sm?: string,
+      ss?: string,
+      st?: string,
+      standard?: string,
+      thumb?: string
+    } | null,
+    username: string
+  },
+  created_user_id?: string,
+  group_name?: string | null,
+  id?: string,
+  limit?: number,
+  promotion_id?: string,
+  redeemed?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="condition full type">
+
+```text
+{
+  exclude?: {
+    field: brand_id | product_id | supplier_id | tag_id | type_id | variant_parent_id,
+    value: string
+  }[],
+  include?: {
+    field: brand_id | product_id | supplier_id | tag_id | type_id | variant_parent_id,
+    value: string
+  }[],
+  max_quantity?: number,
+  min_price?: number,
+  min_quantity?: number,
+  quantity?: number,
+  type: product_set | sale_price
+}
+```
+</Accordion>
+
+<Accordion title="promo_code_summary full type">
+
+```text
+{
+  redeemed_amount?: number,
+  total_promo_code?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="recurring_promotion full type">
+
+```text
+{
+  end_time?: string,
+  id?: string,
+  occurrence_type?: string,
+  recurring_promotion_occurrences?: {
+    day_of_week?: string,
+    id?: string
+  }[],
+  start_time?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `object \| null` | No | Action triggered by a promotion. |
+| `add_promo_code` | `object[] \| null` | No | A list of promo codes to associate with this promotion. |
+| `channels` | `string[] \| null` | No | A list of channels for the promotion. Can be `Register`, `Ecommerce`. |
+| `combinable_with_coupon` | `boolean \| null \| null` | No | Whether this promotion can be combined with an online coupon. |
+| `condition` | `object \| null` | No | A condition to determine whether a promotion should apply to a sale. |
+| `customer_group_ids` | `string[] \| null` | No | A list of customer group IDs for the promotion. |
+| `description` | `string \| null` | No | A short description for the promotion. |
+| `end_time` | `string \| null \| null` | No | The time the promotion ends, in UTC, e.g. `2006-01-02T15:04:05` (no timezone suffix). |
+| `id` | `string \| null` | No | Auto-generated object ID. |
+| `loyalty_multiplier` | `number \| null \| null` | No | The loyalty multiplier for the promotion. |
+| `name` | `string \| null` | No | The name of the promotion. |
+| `online_channel_ids` | `string[] \| null` | No | A list of online channel IDs for the promotion. |
+| `outlet_ids` | `string[] \| null \| null` | No | A list of outlet IDs for the promotion. |
+| `promo_code_summary` | `object \| null` | No | — |
+| `recurring_promotion` | `object \| null` | No | — |
+| `show_potential` | `boolean \| null` | No | Whether this promotion is shown as part of potential promotions. |
+| `start_time` | `string \| null` | No | The time the promotion begins, in UTC, e.g. `2006-01-02T15:04:05` (no timezone suffix). |
+| `status` | `string \| null` | No | The status of the promotion. |
+| `use_promo_code` | `boolean \| null` | No | Whether or not this promotion uses promo codes. |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  exclude?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  include?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  max_quantity?: number | null,
+  min_quantity?: number | null,
+  quantity?: number | null,
+  type?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="add_promo_code full type">
+
+```text
+{
+  code?: string | null,
+  created_at?: string | null,
+  created_user?: {
+    display_name?: string | null | null,
+    email?: string | null | null,
+    id?: string | null,
+    image_source?: string | null,
+    images?: {
+      original?: string | null,
+      sl?: string | null,
+      sm?: string | null,
+      ss?: string | null,
+      st?: string | null,
+      standard?: string | null,
+      thumb?: string | null
+    } | null | null,
+    username?: string | null
+  } | null,
+  created_user_id?: string | null,
+  group_name?: string | null | null,
+  id?: string | null,
+  limit?: number | null,
+  promotion_id?: string | null,
+  redeemed?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="condition full type">
+
+```text
+{
+  exclude?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  include?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  max_quantity?: number | null,
+  min_price?: number | null,
+  min_quantity?: number | null,
+  quantity?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promo_code_summary full type">
+
+```text
+{
+  redeemed_amount?: number | null,
+  total_promo_code?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="recurring_promotion full type">
+
+```text
+{
+  end_time?: string | null,
+  id?: string | null,
+  occurrence_type?: string | null,
+  recurring_promotion_occurrences?: {
+    day_of_week?: string | null,
+    id?: string | null
+  }[] | null,
+  start_time?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`promotions.get`
+
+Get a promotion by ID. Lightspeed Retail GET /api/2026-10/promotions/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.promotions.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The promotion id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A Promotion defines rules and actions for discounting products as part of a sales promotion. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action?: {
+    exclude?: {
+      field?: string | null,
+      value?: string | null
+    }[] | null,
+    include?: {
+      field?: string | null,
+      value?: string | null
+    }[] | null,
+    max_quantity?: number | null,
+    min_quantity?: number | null,
+    quantity?: number | null,
+    type?: string | null,
+    value?: number | null
+  } | null,
+  add_promo_code?: {
+    code?: string | null,
+    created_at?: string | null,
+    created_user?: {
+      display_name?: string | null | null,
+      email?: string | null | null,
+      id?: string | null,
+      image_source?: string | null,
+      images?: {
+        original?: string | null,
+        sl?: string | null,
+        sm?: string | null,
+        ss?: string | null,
+        st?: string | null,
+        standard?: string | null,
+        thumb?: string | null
+      } | null | null,
+      username?: string | null
+    } | null,
+    created_user_id?: string | null,
+    group_name?: string | null | null,
+    id?: string | null,
+    limit?: number | null,
+    promotion_id?: string | null,
+    redeemed?: number | null
+  }[] | null,
+  channels?: string[] | null,
+  combinable_with_coupon?: boolean | null | null,
+  condition?: {
+    exclude?: {
+      field?: string | null,
+      value?: string | null
+    }[] | null,
+    include?: {
+      field?: string | null,
+      value?: string | null
+    }[] | null,
+    max_quantity?: number | null,
+    min_price?: number | null,
+    min_quantity?: number | null,
+    quantity?: number | null,
+    type?: string | null
+  } | null,
+  customer_group_ids?: string[] | null,
+  description?: string | null,
+  end_time?: string | null | null,
+  id?: string | null,
+  loyalty_multiplier?: number | null | null,
+  name?: string | null,
+  online_channel_ids?: string[] | null,
+  outlet_ids?: string[] | null | null,
+  promo_code_summary?: {
+    redeemed_amount?: number | null,
+    total_promo_code?: number | null
+  } | null | null,
+  recurring_promotion?: {
+    end_time?: string | null,
+    id?: string | null,
+    occurrence_type?: string | null,
+    recurring_promotion_occurrences?: {
+      day_of_week?: string | null,
+      id?: string | null
+    }[] | null,
+    start_time?: string | null
+  } | null | null,
+  show_potential?: boolean | null,
+  start_time?: string | null,
+  status?: string | null,
+  use_promo_code?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPromocodes
+
+`promotions.getPromocodes`
+
+Get the promo codes for a promotion. Lightspeed Retail GET /api/2026-10/promotions/&#123;id&#125;/promocodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.promotions.getPromocodes({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The promotion id |
+| `page_size` | `number` | No | The maximum number of items to be returned in the response. |
+| `expand_user` | `boolean` | No | Include `created_user` for promo codes whose creator can be found. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of promotion promo codes. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  created_at?: string | null,
+  created_user?: {
+    display_name?: string | null | null,
+    email?: string | null | null,
+    id?: string | null,
+    image_source?: string | null,
+    images?: {
+      original?: string | null,
+      sl?: string | null,
+      sm?: string | null,
+      ss?: string | null,
+      st?: string | null,
+      standard?: string | null,
+      thumb?: string | null
+    } | null | null,
+    username?: string | null
+  } | null,
+  created_user_id?: string | null,
+  group_name?: string | null | null,
+  id?: string | null,
+  limit?: number | null,
+  promotion_id?: string | null,
+  redeemed?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`promotions.list`
+
+List promotions. Lightspeed Retail GET /api/2026-10/promotions.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.promotions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `end_time_to` | `string` | No | Upper limit for the promotion end date as UTC timestamp. Format: `2020-08-08T12:00:00`. |
+| `end_time_from` | `string` | No | Lower limit for the promotion end date as UTC timestamp. Format: `2020-08-08T12:00:00`. |
+| `page_size` | `number` | No | The maximum number of items to be returned in the response. |
+| `offset` | `number` | No | The offset for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action?: {
+    exclude?: {
+      field?: string | null,
+      value?: string | null
+    }[] | null,
+    include?: {
+      field?: string | null,
+      value?: string | null
+    }[] | null,
+    max_quantity?: number | null,
+    min_quantity?: number | null,
+    quantity?: number | null,
+    type?: string | null,
+    value?: number | null
+  } | null,
+  add_promo_code?: {
+    code?: string | null,
+    created_at?: string | null,
+    created_user?: {
+      display_name?: string | null | null,
+      email?: string | null | null,
+      id?: string | null,
+      image_source?: string | null,
+      images?: {
+        original?: string | null,
+        sl?: string | null,
+        sm?: string | null,
+        ss?: string | null,
+        st?: string | null,
+        standard?: string | null,
+        thumb?: string | null
+      } | null | null,
+      username?: string | null
+    } | null,
+    created_user_id?: string | null,
+    group_name?: string | null | null,
+    id?: string | null,
+    limit?: number | null,
+    promotion_id?: string | null,
+    redeemed?: number | null
+  }[] | null,
+  channels?: string[] | null,
+  combinable_with_coupon?: boolean | null | null,
+  condition?: {
+    exclude?: {
+      field?: string | null,
+      value?: string | null
+    }[] | null,
+    include?: {
+      field?: string | null,
+      value?: string | null
+    }[] | null,
+    max_quantity?: number | null,
+    min_price?: number | null,
+    min_quantity?: number | null,
+    quantity?: number | null,
+    type?: string | null
+  } | null,
+  customer_group_ids?: string[] | null,
+  description?: string | null,
+  end_time?: string | null | null,
+  id?: string | null,
+  loyalty_multiplier?: number | null | null,
+  name?: string | null,
+  online_channel_ids?: string[] | null,
+  outlet_ids?: string[] | null | null,
+  promo_code_summary?: {
+    redeemed_amount?: number | null,
+    total_promo_code?: number | null
+  } | null | null,
+  recurring_promotion?: {
+    end_time?: string | null,
+    id?: string | null,
+    occurrence_type?: string | null,
+    recurring_promotion_occurrences?: {
+      day_of_week?: string | null,
+      id?: string | null
+    }[] | null,
+    start_time?: string | null
+  } | null | null,
+  show_potential?: boolean | null,
+  start_time?: string | null,
+  status?: string | null,
+  use_promo_code?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProducts
+
+`promotions.listProducts`
+
+Get products for a promotion. Lightspeed Retail GET /api/2026-10/promotions/&#123;id&#125;/products.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.promotions.listProducts({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The promotion id |
+| `page_size` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `name` | `string` | No | Filter products by product name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action_products?: {
+    account_code?: string | null | null,
+    account_code_purchase?: string | null | null,
+    active?: boolean | null,
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null | null,
+    brand?: {
+      deleted_at?: string | null | null,
+      id?: string | null,
+      name?: string | null,
+      version?: number | null
+    } | null | null,
+    brand_id?: string | null | null,
+    button_order?: number | null,
+    categories?: {
+      deleted_at?: string | null | null,
+      id?: string | null,
+      name?: string | null,
+      version?: number | null
+    }[] | null | null,
+    created_at?: string | null | null,
+    deleted_at?: string | null | null,
+    description?: string | null,
+    discount_excluding_tax?: number | null,
+    discount_including_tax?: number | null,
+    handle?: string | null,
+    has_inventory?: boolean | null,
+    has_variants?: boolean | null,
+    id?: string | null,
+    image_thumbnail_url?: string | null,
+    image_url?: string | null,
+    images?: {
+      id?: string | null,
+      sizes?: {
+        original?: string | null,
+        sl?: string | null,
+        sm?: string | null,
+        ss?: string | null,
+        st?: string | null,
+        standard?: string | null,
+        thumb?: string | null
+      } | null,
+      url?: string | null,
+      version?: number | null
+    }[] | null | null,
+    is_active?: boolean | null,
+    is_composite?: boolean | null,
+    loyalty_amount?: number | null | null,
+    name?: string | null,
+    price_excluding_tax?: number | null,
+    price_including_tax?: number | null,
+    product_category?: {
+      category_path?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    product_type_id?: string | null | null,
+    sku?: string | null,
+    source?: string | null,
+    source_id?: string | null | null,
+    source_variant_id?: string | null | null,
+    supplier?: {
+      deleted_at?: string | null | null,
+      description?: string | null | null,
+      id?: string | null,
+      name?: string | null,
+      source?: string | null,
+      version?: number | null
+    } | null | null,
+    supplier_code?: string | null | null,
+    supplier_id?: string | null | null,
+    supply_price?: number | null,
+    tag_ids?: string[] | null | null,
+    type?: {
+      deleted_at?: string | null | null,
+      id?: string | null,
+      name?: string | null,
+      version?: number | null
+    } | null | null,
+    updated_at?: string | null | null,
+    variant_count?: number | null | null,
+    variant_name?: string | null,
+    variant_options?: {
+      id?: string | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null | null,
+    variant_parent_id?: string | null | null,
+    version?: number | null
+  }[] | null,
+  condition_products?: {
+    account_code?: string | null | null,
+    account_code_purchase?: string | null | null,
+    active?: boolean | null,
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null | null,
+    brand?: {
+      deleted_at?: string | null | null,
+      id?: string | null,
+      name?: string | null,
+      version?: number | null
+    } | null | null,
+    brand_id?: string | null | null,
+    button_order?: number | null,
+    categories?: {
+      deleted_at?: string | null | null,
+      id?: string | null,
+      name?: string | null,
+      version?: number | null
+    }[] | null | null,
+    created_at?: string | null | null,
+    deleted_at?: string | null | null,
+    description?: string | null,
+    discount_excluding_tax?: number | null,
+    discount_including_tax?: number | null,
+    handle?: string | null,
+    has_inventory?: boolean | null,
+    has_variants?: boolean | null,
+    id?: string | null,
+    image_thumbnail_url?: string | null,
+    image_url?: string | null,
+    images?: {
+      id?: string | null,
+      sizes?: {
+        original?: string | null,
+        sl?: string | null,
+        sm?: string | null,
+        ss?: string | null,
+        st?: string | null,
+        standard?: string | null,
+        thumb?: string | null
+      } | null,
+      url?: string | null,
+      version?: number | null
+    }[] | null | null,
+    is_active?: boolean | null,
+    is_composite?: boolean | null,
+    loyalty_amount?: number | null | null,
+    name?: string | null,
+    price_excluding_tax?: number | null,
+    price_including_tax?: number | null,
+    product_category?: {
+      category_path?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    product_type_id?: string | null | null,
+    sku?: string | null,
+    source?: string | null,
+    source_id?: string | null | null,
+    source_variant_id?: string | null | null,
+    supplier?: {
+      deleted_at?: string | null | null,
+      description?: string | null | null,
+      id?: string | null,
+      name?: string | null,
+      source?: string | null,
+      version?: number | null
+    } | null | null,
+    supplier_code?: string | null | null,
+    supplier_id?: string | null | null,
+    supply_price?: number | null,
+    tag_ids?: string[] | null | null,
+    type?: {
+      deleted_at?: string | null | null,
+      id?: string | null,
+      name?: string | null,
+      version?: number | null
+    } | null | null,
+    updated_at?: string | null | null,
+    variant_count?: number | null | null,
+    variant_name?: string | null,
+    variant_options?: {
+      id?: string | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null | null,
+    variant_parent_id?: string | null | null,
+    version?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSearch
+
+`promotions.listSearch`
+
+Search promotions. Lightspeed Retail GET /api/2026-10/promotions/search.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.promotions.listSearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `current_upcoming \| past \| all` | No | Scope of the search |
+| `name` | `string` | No | Part of promotion's name being searched |
+| `start_time` | `string` | No | Only show promotions that have a start time after or equal to this |
+| `end_time` | `string \| null` | No | Only show promotions that have an end time before or equal to this |
+| `outlet_id` | `string[]` | No | Filter by linked outlets. |
+| `order_by` | `name \| start_time \| end_time` | No | Sort the result by this field |
+| `direction` | `asc \| desc` | No | Sort direction |
+| `offset` | `number` | No | Offset |
+| `page_size` | `number` | No | Number of results per page |
+| `online_channel_id` | `string[]` | No | Filter by linked online channels. |
+| `promotion_id` | `string[]` | No | Filter by promotion ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action?: {
+    exclude?: {
+      field?: string | null,
+      value?: string | null
+    }[] | null,
+    include?: {
+      field?: string | null,
+      value?: string | null
+    }[] | null,
+    max_quantity?: number | null,
+    min_quantity?: number | null,
+    quantity?: number | null,
+    type?: string | null,
+    value?: number | null
+  } | null,
+  add_promo_code?: {
+    code?: string | null,
+    created_at?: string | null,
+    created_user?: {
+      display_name?: string | null | null,
+      email?: string | null | null,
+      id?: string | null,
+      image_source?: string | null,
+      images?: {
+        original?: string | null,
+        sl?: string | null,
+        sm?: string | null,
+        ss?: string | null,
+        st?: string | null,
+        standard?: string | null,
+        thumb?: string | null
+      } | null | null,
+      username?: string | null
+    } | null,
+    created_user_id?: string | null,
+    group_name?: string | null | null,
+    id?: string | null,
+    limit?: number | null,
+    promotion_id?: string | null,
+    redeemed?: number | null
+  }[] | null,
+  channels?: string[] | null,
+  combinable_with_coupon?: boolean | null | null,
+  condition?: {
+    exclude?: {
+      field?: string | null,
+      value?: string | null
+    }[] | null,
+    include?: {
+      field?: string | null,
+      value?: string | null
+    }[] | null,
+    max_quantity?: number | null,
+    min_price?: number | null,
+    min_quantity?: number | null,
+    quantity?: number | null,
+    type?: string | null
+  } | null,
+  customer_group_ids?: string[] | null,
+  description?: string | null,
+  end_time?: string | null | null,
+  id?: string | null,
+  loyalty_multiplier?: number | null | null,
+  name?: string | null,
+  online_channel_ids?: string[] | null,
+  outlet_ids?: string[] | null | null,
+  promo_code_summary?: {
+    redeemed_amount?: number | null,
+    total_promo_code?: number | null
+  } | null | null,
+  recurring_promotion?: {
+    end_time?: string | null,
+    id?: string | null,
+    occurrence_type?: string | null,
+    recurring_promotion_occurrences?: {
+      day_of_week?: string | null,
+      id?: string | null
+    }[] | null,
+    start_time?: string | null
+  } | null | null,
+  show_potential?: boolean | null,
+  start_time?: string | null,
+  status?: string | null,
+  use_promo_code?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`promotions.update`
+
+Update a promotion. Lightspeed Retail PUT /api/2026-10/promotions/&#123;id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.promotions.update({
+	id: 'doc_8f2k1x9q',
+	action: { type: 'basic_percent_discount', value: 1 },
+	condition: { type: 'product_set' },
+	name: 'choco',
+	start_time: '2022-08-29T9:57:52',
+	use_promo_code: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The promotion id |
+| `action` | `object` | Yes | Action triggered by a promotion. |
+| `add_promo_code` | `object[]` | No | A list of promo codes to associate with this promotion. |
+| `channels` | `string[]` | No | A list of channels for the promotion. Can be `Register`, `Ecommerce`. |
+| `combinable_with_coupon` | `boolean \| null` | No | Whether this promotion can be combined with an online coupon. |
+| `condition` | `object` | Yes | For `product_set`, use `quantity` alone or set a positive `min_quantity`. With `min_quantity`, a nonzero `max_quantity` must be greater. For `sale_price`, set a positive `min_price`. |
+| `customer_group_ids` | `string[]` | No | A list of customer group IDs for the promotion. |
+| `description` | `string` | No | A short description for the promotion. |
+| `end_time` | `string \| null` | No | The time the promotion ends, in UTC, e.g. `2006-01-02T15:04:05` (no timezone suffix). |
+| `loyalty_multiplier` | `number` | No | The loyalty multiplier for the promotion. |
+| `name` | `string` | Yes | The name of the promotion. |
+| `online_channel_ids` | `string[]` | No | A list of online channel IDs for the promotion. |
+| `outlet_ids` | `string[]` | No | A list of outlet IDs for the promotion. |
+| `promo_code_summary` | `object \| null` | No | — |
+| `recurring_promotion` | `object \| null` | No | Ignored on updates unless `status` is `active`. Set `occurrence_type` to `weekly`. Use `start_time` and a later `end_time` in 12-hour format (e.g. `9:00 AM`). Include at least one occurrence with a full weekday name. |
+| `show_potential` | `boolean` | No | Whether this promotion is shown as part of potential promotions. |
+| `start_time` | `string` | Yes | The time the promotion begins, in UTC, e.g. `2006-01-02T15:04:05` (no timezone suffix). |
+| `status` | `string` | No | The status of the promotion. |
+| `use_promo_code` | `boolean` | Yes | Whether or not this promotion uses promo codes. |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  exclude?: {
+    field: brand_id | product_id | supplier_id | tag_id | type_id | variant_parent_id,
+    value: string
+  }[],
+  include?: {
+    field: brand_id | product_id | supplier_id | tag_id | type_id | variant_parent_id,
+    value: string
+  }[],
+  max_quantity?: number,
+  min_quantity?: number,
+  quantity?: number,
+  type: basic_percent_discount | basic_fixed_discount | fixed_discount | percent_discount | loyalty | fixed_price_discount | fixed_pool_discount | percent_pool_discount,
+  value: number
+}
+```
+</Accordion>
+
+<Accordion title="add_promo_code full type">
+
+```text
+{
+  code: string,
+  created_at?: string,
+  created_user?: {
+    display_name?: string | null,
+    email?: string | null,
+    id: string,
+    image_source?: string,
+    images?: {
+      original?: string,
+      sl?: string,
+      sm?: string,
+      ss?: string,
+      st?: string,
+      standard?: string,
+      thumb?: string
+    } | null,
+    username: string
+  },
+  created_user_id?: string,
+  group_name?: string | null,
+  id?: string,
+  limit?: number,
+  promotion_id?: string,
+  redeemed?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="condition full type">
+
+```text
+{
+  exclude?: {
+    field: brand_id | product_id | supplier_id | tag_id | type_id | variant_parent_id,
+    value: string
+  }[],
+  include?: {
+    field: brand_id | product_id | supplier_id | tag_id | type_id | variant_parent_id,
+    value: string
+  }[],
+  max_quantity?: number,
+  min_price?: number,
+  min_quantity?: number,
+  quantity?: number,
+  type: product_set | sale_price
+}
+```
+</Accordion>
+
+<Accordion title="promo_code_summary full type">
+
+```text
+{
+  redeemed_amount?: number,
+  total_promo_code?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="recurring_promotion full type">
+
+```text
+{
+  end_time?: string,
+  id?: string,
+  occurrence_type?: string,
+  recurring_promotion_occurrences?: {
+    day_of_week?: string,
+    id?: string
+  }[],
+  start_time?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `object \| null` | No | Action triggered by a promotion. |
+| `add_promo_code` | `object[] \| null` | No | A list of promo codes to associate with this promotion. |
+| `channels` | `string[] \| null` | No | A list of channels for the promotion. Can be `Register`, `Ecommerce`. |
+| `combinable_with_coupon` | `boolean \| null \| null` | No | Whether this promotion can be combined with an online coupon. |
+| `condition` | `object \| null` | No | A condition to determine whether a promotion should apply to a sale. |
+| `customer_group_ids` | `string[] \| null` | No | A list of customer group IDs for the promotion. |
+| `description` | `string \| null` | No | A short description for the promotion. |
+| `end_time` | `string \| null \| null` | No | The time the promotion ends, in UTC, e.g. `2006-01-02T15:04:05` (no timezone suffix). |
+| `id` | `string \| null` | No | Auto-generated object ID. |
+| `loyalty_multiplier` | `number \| null \| null` | No | The loyalty multiplier for the promotion. |
+| `name` | `string \| null` | No | The name of the promotion. |
+| `online_channel_ids` | `string[] \| null` | No | A list of online channel IDs for the promotion. |
+| `outlet_ids` | `string[] \| null \| null` | No | A list of outlet IDs for the promotion. |
+| `promo_code_summary` | `object \| null` | No | — |
+| `recurring_promotion` | `object \| null` | No | — |
+| `show_potential` | `boolean \| null` | No | Whether this promotion is shown as part of potential promotions. |
+| `start_time` | `string \| null` | No | The time the promotion begins, in UTC, e.g. `2006-01-02T15:04:05` (no timezone suffix). |
+| `status` | `string \| null` | No | The status of the promotion. |
+| `use_promo_code` | `boolean \| null` | No | Whether or not this promotion uses promo codes. |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  exclude?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  include?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  max_quantity?: number | null,
+  min_quantity?: number | null,
+  quantity?: number | null,
+  type?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="add_promo_code full type">
+
+```text
+{
+  code?: string | null,
+  created_at?: string | null,
+  created_user?: {
+    display_name?: string | null | null,
+    email?: string | null | null,
+    id?: string | null,
+    image_source?: string | null,
+    images?: {
+      original?: string | null,
+      sl?: string | null,
+      sm?: string | null,
+      ss?: string | null,
+      st?: string | null,
+      standard?: string | null,
+      thumb?: string | null
+    } | null | null,
+    username?: string | null
+  } | null,
+  created_user_id?: string | null,
+  group_name?: string | null | null,
+  id?: string | null,
+  limit?: number | null,
+  promotion_id?: string | null,
+  redeemed?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="condition full type">
+
+```text
+{
+  exclude?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  include?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  max_quantity?: number | null,
+  min_price?: number | null,
+  min_quantity?: number | null,
+  quantity?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promo_code_summary full type">
+
+```text
+{
+  redeemed_amount?: number | null,
+  total_promo_code?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="recurring_promotion full type">
+
+```text
+{
+  end_time?: string | null,
+  id?: string | null,
+  occurrence_type?: string | null,
+  recurring_promotion_occurrences?: {
+    day_of_week?: string | null,
+    id?: string | null
+  }[] | null,
+  start_time?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

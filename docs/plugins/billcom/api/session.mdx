@@ -1,0 +1,133 @@
+---
+title: "BILL API: Session"
+sidebarTitle: "Session"
+description: "BILL API reference for Session: 3 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`session.get`
+
+Get details about your current API session. This includes information about the current organization ID, user ID, and MFA status of the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.session.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| null` | No | BILL-generated ID of the current organization |
+| `userId` | `string \| null` | No | BILL-generated ID of the current user |
+| `mfaStatus` | `string \| null` | No | MFA status of the organization. * `DISABLED`: MFA is disabled for the organization. * `SETUP`: MFA setup is incomplete. Validate phone to complete MFA setup. * `CHALLENGE`: MFA setup is complete. MFA challenge is required for MFA sign in. * `COMPLETE`: Both MFA setup and MFA sign in steps are complete. The API session is MFA trusted. |
+| `mfaBypass` | `boolean \| null` | No | This field is set as `true` when MFA is disabled at the developer key level. All organizations that are linked to this developer key do not require MFA. |
+
+
+
+---
+
+## listEnterpriseOrganizations
+
+`session.listEnterpriseOrganizations`
+
+Get a list of enterprise organizations that the identity in your access token is an active user of. Each organization has a `hierarchyType`. A `CONSOLE` or `ROOT_CONSOLE` organization manages other organizations, and `parentEnterpriseOrganizationIds` identifies the parents of an organization. This endpoint requires an `Authorization` bearer token. It does not accept `sessionId` and `devKey`.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.session.listEnterpriseOrganizations({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Enterprise organizations the current identity is an active user of |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  organizationId?: string | null,
+  spendCompanyUuid?: string | null,
+  legalName?: string | null,
+  parentEnterpriseOrganizationIds?: {
+    id?: string | null,
+    hierarchyType?: string | null
+  }[] | null,
+  hierarchyType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrganizations
+
+`session.listOrganizations`
+
+Get a list of organizations you can access with your current API session. You get 100 results on one page of results. In the response, you get a list of organizations and console organizations. When a console organization is available in the response, this indicates that the console organization is a parent of the listed organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.session.listOrganizations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object \| null` | No | Get list of organizations response. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  organizations?: {
+    id?: string | null,
+    name?: string | null,
+    consoleOrganizationId?: string | null
+  }[] | null,
+  consoleOrganizations?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

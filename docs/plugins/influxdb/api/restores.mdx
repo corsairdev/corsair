@@ -1,0 +1,278 @@
+---
+title: "InfluxDB API: Restores"
+sidebarTitle: "Restores"
+description: "InfluxDB API reference for Restores: 4 `influxdb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InfluxDB API reference](/plugins/influxdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## restoreBucketMetadata
+
+`restores.restoreBucketMetadata`
+
+Create a new bucket pre-seeded with shard info from a backup. Available on InfluxDB OSS v2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.restores.restoreBucketMetadata({
+	organizationID: '09cfb87051cbe000',
+	organizationName: 'demo-org',
+	bucketID: 'ea58d6b0cbd4a3ad',
+	bucketName: 'get-started',
+	defaultRetentionPolicy: 'autogen',
+	retentionPolicies: [{
+		name: 'get-started',
+		replicaN: 1,
+		duration: 1,
+		shardGroupDuration: 1,
+		shardGroups: [{
+			id: 1,
+			startTime: '2022-01-01T00:00:00Z',
+			endTime: '2022-01-02T00:00:00Z',
+			shards: [{
+				id: 1,
+				shardOwners: [{ nodeID: 1 }],
+			}],
+		}],
+		subscriptions: [{
+			name: 'get-started',
+			mode: 'import',
+			destinations: ['http://localhost:9090'],
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationID` | `string` | Yes | — |
+| `organizationName` | `string` | Yes | — |
+| `bucketID` | `string` | Yes | — |
+| `bucketName` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `defaultRetentionPolicy` | `string` | Yes | — |
+| `retentionPolicies` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="retentionPolicies full type">
+
+```text
+{
+  name: string,
+  replicaN: number,
+  duration: number,
+  shardGroupDuration: number,
+  shardGroups: {
+    id: number,
+    startTime: string,
+    endTime: string,
+    deletedAt?: string,
+    truncatedAt?: string,
+    shards: {
+      id: number,
+      shardOwners: {
+        nodeID: number
+      }[]
+    }[]
+  }[],
+  subscriptions: {
+    name: string,
+    mode: string,
+    destinations: string[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | New ID of the restored bucket |
+| `name` | `string \| null` | No | — |
+| `shardMappings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shardMappings full type">
+
+```text
+{
+  oldId?: number | null,
+  newId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreKv
+
+`restores.restoreKv`
+
+Overwrite the embedded KV store on the server with a backed-up snapshot. Available on InfluxDB OSS v2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.restores.restoreKv({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentEncoding` | `gzip \| identity` | No | The value tells InfluxDB what compression is applied to the line protocol in the request payload. To make an API request with a GZIP payload, send `Content-Encoding: gzip` as a request header. |
+| `file` | `string \| object \| custom` | Yes | Full KV snapshot. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  token?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restoreShard
+
+`restores.restoreShard`
+
+Restore a TSM snapshot into a shard. Available on InfluxDB OSS v2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.restores.restoreShard({
+	shardID: '09cfb87051cbe000',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentEncoding` | `gzip \| identity` | No | The value tells InfluxDB what compression is applied to the line protocol in the request payload. To make an API request with a GZIP payload, send `Content-Encoding: gzip` as a request header. |
+| `shardID` | `string` | Yes | The shard ID. |
+| `file` | `string \| object \| custom` | Yes | TSM snapshot. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## restoreSql
+
+`restores.restoreSql`
+
+Overwrite the embedded SQL store on the server with a backed-up snapshot. Available on InfluxDB OSS v2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.restores.restoreSql({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentEncoding` | `gzip \| identity` | No | The value tells InfluxDB what compression is applied to the line protocol in the request payload. To make an API request with a GZIP payload, send `Content-Encoding: gzip` as a request header. |
+| `file` | `string \| object \| custom` | Yes | Full SQL snapshot. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+

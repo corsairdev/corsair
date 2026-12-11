@@ -1,0 +1,709 @@
+---
+title: "TikTok Ads API: Pixels"
+sidebarTitle: "Pixels"
+description: "TikTok Ads API reference for Pixels: 10 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pixels.create`
+
+Use this endpoint to create a Pixel and install it on your website. Please refer to Installing Pixel for help. &gt; Important &gt; By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Preconditions： - You must own a business website. Permission scope: Pixel Management &gt; Create and Update Pixels.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.pixels.create({ advertiser_id: '7012345678901234567', pixel_name: 'Northwind storefront pixel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `pixel_name` | `string` | Yes | Pixel name. Length limit: 40 characters and cannot contain emojis. Note : Duplicate pixel names are not supported. |
+| `pixel_category` | `string` | No | Pixel data connection event category. Note : This field no longer determines the pixel events that the Pixel can measure, even if it is passed. We recommend not including this field for new Pixels. Note that this field will be deprecated in the next API version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pixel_code?: any | null,
+  pixel_id?: any | null,
+  pixel_name?: any | null,
+  pixel_category?: any | null,
+  partner_name?: any | null,
+  advanced_matching_fields?: {
+    phone_number?: any | null,
+    email?: any | null
+  } | null | null,
+  automatic_advanced_matching_fields?: {
+    phone_number?: any | null,
+    email?: any | null,
+    name?: any | null,
+    address?: any | null,
+    external_id?: any | null
+  } | null | null,
+  enable_first_party_cookies?: any | null,
+  enable_expanded_data_sharing?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createEvent
+
+`pixels.createEvent`
+
+Use this endpoint to create Pixel Events. Pixel events help you measure customer actions that happen on your website. Use Events Manager to add events relevant to your business and learn more about your website visitor's experience. After creating a pixel, you can choose either an industry or custom template to define your events. Permission scope: Pixel Management &gt; Create and Update Pixels.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.pixels.createEvent({
+	advertiser_id: '7012345678901234567',
+	pixel_events: [{ event_type: 'VIEW_CONTENT' }],
+	pixel_id: 'd8cc5b67-9a7f-5e09-b369-eaef3325edba',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `pixel_events` | `object[]` | Yes | Pixel Event list. |
+| `pixel_id` | `string` | Yes | Pixel ID. |
+
+<AccordionGroup>
+<Accordion title="pixel_events full type">
+
+```text
+{
+  currency_value?: string,
+  currency?: string,
+  event_name?: string,
+  event_type: string,
+  event_code?: string,
+  event_id?: string,
+  statistic_type?: string,
+  rules?: {
+    trigger: string,
+    operator: string,
+    value: string,
+    variable: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteEvent
+
+`pixels.deleteEvent`
+
+Use this endpoint to delete Pixel events. &gt; Important &gt; By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. `Note`: You cannot delete Pixel events bound to ad groups . Permission scope: Pixel Management &gt; Create and Update Pixels.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.pixels.deleteEvent({ advertiser_id: '7012345678901234567', event_id: 'edd8c777-5ee3-5936-991f-92bc7776ee47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `event_id` | `string` | Yes | Event ID. You can get the event ID from the `event_id ` field in the response of the /pixel/list/ endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInstantPageEvent
+
+`pixels.getInstantPageEvent`
+
+Use this endpoint to get the supported events for Instant Pages based on your objective types and optimization goals. &gt; Important &gt; By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Pixel Management &gt; Create and Update Pixels.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.pixels.getInstantPageEvent({ advertiser_id: '7012345678901234567', objective_type: 'CONVERSIONS', optimization_goal: 'CLICK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `objective_type` | `string` | Yes | Objective type. Must be either `CONVERSIONS` or `APP_PROMOTION`. |
+| `optimization_goal` | `string` | Yes | Optimization goal |
+| `is_retargeting` | `boolean` | No | Whether it is for retargeting |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      business_type?: any | null,
+      instant_page_events?: {
+        objective_types?: (
+          {
+            objective_type?: any | null,
+            optimization_goals?: (
+              {
+                optimization_goal?: any | null,
+                optimization_events?: any[] | null | null
+              } | null
+            )[] | null | null
+          } | null
+        )[] | null | null
+      } | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pixels.list`
+
+Use this endpoint to obtain a list of Pixel information. The returned list contains Pixel Event list. &gt; Important &gt; By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Pixel Management &gt; Read Pixels.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.pixels.list({ advertiser_id: '7012345678901234567', pixel_id: '7045678901234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `code` | `string` | No | Pixel Code . If specified, the returned information will be filtered by Pixel Code. |
+| `pixel_id` | `string` | No | Pixel ID. If specified, the returned information will be filtered by Pixel ID. |
+| `name` | `string` | No | Pixel name. Fuzzy matching is supported. If specified, the returned information will be filtered by pixel whose name contains the passed-in data. |
+| `order_by` | `string` | No | Sorting method, optional values include: `EARLIEST_CREATE` (Prioritizes the earliest created pixel), `LATEST_CREATE` (Prioritizes the latest created pixel). Default value is `EARLIEST_CREATE` |
+| `filtering` | `object` | No | Filter conditions. |
+| `page` | `number` | No | Current page number. Default value is `1`, value range: ≥ 1 |
+| `page_size` | `number` | No | Page size. Default value is `10`, value range: 1-20 |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  available_for_catalog_only?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pixels?: (
+    {
+      pixel_id?: any | null,
+      pixel_code?: any | null,
+      pixel_name?: any | null,
+      pixel_category?: any | null,
+      pixel_script?: any | null,
+      create_time?: any | null,
+      pixel_setup_mode?: any | null,
+      partner_name?: any | null,
+      advanced_matching_fields?: {
+        phone_number?: any | null,
+        email?: any | null
+      } | null | null,
+      automatic_advanced_matching_fields?: {
+        phone_number?: any | null,
+        email?: any | null,
+        name?: any | null,
+        address?: any | null,
+        external_id?: any | null
+      } | null | null,
+      enable_first_party_cookies?: any | null,
+      enable_expanded_data_sharing?: any | null,
+      asset_ownership?: {
+        ownership_status?: any | null,
+        owner_bc_id?: any | null,
+        updated_at?: any | null
+      } | null | null,
+      events?: (
+        {
+          currency_value?: any | null,
+          currency?: any | null,
+          name?: any | null,
+          deprecated?: any | null,
+          event_type?: any | null,
+          optimization_event?: any | null,
+          custom_event_type?: any | null,
+          event_code?: any | null,
+          event_id?: any | null,
+          statistic_type?: any | null,
+          rules?: (
+            {
+              operator?: any | null,
+              trigger?: any | null,
+              value?: any | null,
+              variable?: any | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## statsEvent
+
+`pixels.statsEvent`
+
+Use this endpoint to view statistics of event data over a period of time. Statistics returned include the number of attributed events (the number of events attributed to your ads), the number of preview events (the number of events generated by the ad preview), and the total number of events received from all data sources. Permission scope: Pixel Management &gt; Pixel Level Reporting.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.pixels.statsEvent({
+	advertiser_id: '7012345678901234567',
+	pixel_ids: ['7045678901234567890'],
+	date_range: { start_date: '2024-03-31', end_date: '2024-04-06' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `date_range` | `object` | Yes | Time range, which cannot exceed 30 days. Note : There may be slight differences between the event statistics obtained from this endpoint and the statistics displayed on Events Manager. |
+| `pixel_ids` | `string[]` | Yes | Pixel ID list. Max size: 10. |
+
+<AccordionGroup>
+<Accordion title="date_range full type">
+
+```text
+{
+  start_date: string,
+  end_date: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      pixel_id?: any | null,
+      statistics?: (
+        {
+          pixel_event_type?: any | null,
+          custom_event_type?: any | null,
+          attributed_count?: any | null,
+          preview_count?: any | null,
+          total_count?: any | null,
+          browser_event_total_count?: any | null,
+          server_event_total_count?: any | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## track
+
+`pixels.track`
+
+Use this endpoint to report a Web Event. &gt; Important &gt; By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Measurement &gt; Report Pixel Event.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.pixels.track({
+	pixel_code: 'BU35TSQHT2A1QT375GMG',
+	event: 'INSTALLAPP',
+	context: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pixel_code` | `string` | Yes | Pixel ID that can be found in events manager of the TikTok ads platform. For details, see the "Where to Find pixel_code" section. |
+| `event` | `string` | Yes | Conversion event name. It can be either a Standard Event or a Custom Event. To find out the supported values for Standard Events, see the the " Event " column in the "Supported web events" section. To report a Custom Event, pass a customized name in this field. |
+| `event_id` | `string` | No | Any string or hashed ID that can identify a unique event. This is required if you are sending overlapping events from both TikTok Pixel and Events API. Please check the deduplication subsection for details and complete the setup. |
+| `timestamp` | `string` | No | Timestamp that the event took place. Timestamp with ISO 8601 format. See ISO_8601. Please note, if timestamp is not provided, the time when TikTok receives the event via the server will be used. |
+| `context` | `object` | Yes | Required to attribute events to TikTok campaigns. The context object can be removed for testing event fires. For the data fields in this object, see the "`context` object parameters" section below. |
+| `properties` | `object` | No | Properties associated with the event. For the data fields in this object, see the "`properties` object parameters" section below. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trackBatch
+
+`pixels.trackBatch`
+
+Use this endpoint to report Web Events in bulk to reduce traffic to the TikTok API for Business. You can report up to 1000 events in one request. If a request contains more than 1000 events, the entire request will be rejected. Permission scope: Measurement &gt; Report Pixel Event.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.pixels.trackBatch({ pixel_code: 'BU35TSQHT2A1QT375GMG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pixel_code` | `string` | Yes | Pixel ID that can be found in events manager of the TikTok ads platform. For details, see the "Where to Find pixel_code" section. |
+| `batch` | `object[]` | No | A list of web events. |
+
+<AccordionGroup>
+<Accordion title="batch full type">
+
+```text
+{
+  type?: string,
+  event?: string,
+  event_id?: string,
+  timestamp?: string,
+  context?: {
+  },
+  properties?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  partial_failure?: any | null,
+  failed_events?: (
+    {
+      order_in_batch?: any | null,
+      error?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pixels.update`
+
+Use this endpoint to update the Pixel name. Pixel name should correspond with your website/domain name, with length not exceeding 40 characters. Pixel name should not be duplicated. &gt; Important &gt; By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Pixel Management &gt; Create and Update Pixels.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.pixels.update({ advertiser_id: '7012345678901234567', pixel_name: 'Northwind storefront pixel', pixel_id: 'd8cc5b67-9a7f-5e09-b369-eaef3325edba' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `pixel_name` | `string` | Yes | Pixel name. Length limit: 40 characters and cannot contain emojis. Note : If you want to keep the name unchanged, set this field to an empty string ( "" ). |
+| `pixel_id` | `string` | Yes | Pixel ID. |
+| `advanced_matching_fields` | `object` | No | Manual Advanced Matching settings for the pixel. This setting is only applicable to pixels generated through partner integrations, and does not apply to manually configured pixels. |
+| `automatic_advanced_matching_fields` | `object` | No | Automatic Advanced Matching settings for the pixel. Automatic Advanced Matching automatically uses customer information collected through your TikTok Pixel, like email, name, and phone number, to improve match rates, conversion tracking, and retargeting. |
+| `enable_first_party_cookies` | `boolean` | No | Whether to allow first-party cookies. Allowing first-party cookies will allow the system to share data from your website's first-party cookies with TikTok to improve measurement and help reach more users. Learn more about using cookies with TikTok Pixel. Supported values: `true`, `false`. |
+| `enable_expanded_data_sharing` | `boolean` | No | Whether to enable expanded data sharing. Enabling expanded data sharing allows this pixel to collect more information from your website, including page content (such as meta tags, and product details), visitor actions (such as clicks, button interactions, and time spent), and website performance (su... |
+
+<AccordionGroup>
+<Accordion title="advanced_matching_fields full type">
+
+```text
+{
+  phone_number?: boolean,
+  email?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="automatic_advanced_matching_fields full type">
+
+```text
+{
+  phone_number?: boolean,
+  email?: boolean,
+  name?: boolean,
+  address?: boolean,
+  external_id?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEvent
+
+`pixels.updateEvent`
+
+Use this endpoint to update the name of a Pixel event and the conversion value. Important By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Pixel Management &gt; Create and Update Pixels.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.pixels.updateEvent({ advertiser_id: '7012345678901234567', event_id: 'edd8c777-5ee3-5936-991f-92bc7776ee47', event_name: 'Spring sale signup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `currency_value` | `string` | No | Event conversion value |
+| `currency` | `string` | No | Event conversion value representing the currency, optional values include: `INR` (Indian Rupee),` JPY` (Japanese Yen), `USD` (US Dollar). Default value is ` USD` |
+| `event_id` | `string` | Yes | Event ID. You can get the event ID from the `event_id ` field in the response of the /pixel/list/ endpoint. |
+| `event_name` | `string` | Yes | Event name. The name cannot exceed 40 characters (for all languages) and cannot contain emoji. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

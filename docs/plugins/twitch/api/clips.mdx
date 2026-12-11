@@ -1,0 +1,230 @@
+---
+title: "Twitch API: Clips"
+sidebarTitle: "Clips"
+description: "Twitch API reference for Clips: 4 `twitch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Twitch API reference](/plugins/twitch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clips.create`
+
+Create Clip through Twitch Helix. See Twitch's authorization rules for clips:edit.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.clips.create({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `duration` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  edit_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromVod
+
+`clips.createFromVod`
+
+Create Clip From VOD through Twitch Helix. See Twitch's authorization rules for editor:manage:clips, channel:manage:clips.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.clips.createFromVod({
+	editor_id: '141981764',
+	broadcaster_id: '1000',
+	vod_id: '335921245',
+	vod_offset: 1,
+	title: 'Weekly stream',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `editor_id` | `string` | Yes | — |
+| `broadcaster_id` | `string` | Yes | — |
+| `vod_id` | `string` | Yes | — |
+| `vod_offset` | `number` | Yes | — |
+| `duration` | `number` | No | — |
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  edit_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clips.list`
+
+Get Clips through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.clips.list({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | No | — |
+| `game_id` | `string` | No | — |
+| `id` | `string[]` | No | — |
+| `started_at` | `string` | No | — |
+| `ended_at` | `string` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+| `is_featured` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  embed_url?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  creator_id?: string | null,
+  creator_name?: string | null,
+  video_id?: string | null,
+  game_id?: string | null,
+  language?: string | null,
+  title?: string | null,
+  view_count?: number | null,
+  created_at?: string | null,
+  thumbnail_url?: string | null,
+  duration?: number | null,
+  vod_offset?: number | null | null,
+  is_featured?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDownloads
+
+`clips.listDownloads`
+
+Get Clips Download through Twitch Helix. See Twitch's authorization rules for editor:manage:clips, channel:manage:clips.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.clips.listDownloads({
+	editor_id: '141981764',
+	broadcaster_id: '1000',
+	clip_id: ['AwkwardHelplessSalamanderSwiftRage'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `editor_id` | `string` | Yes | — |
+| `broadcaster_id` | `string` | Yes | — |
+| `clip_id` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  clip_id?: string | null,
+  landscape_download_url?: string | null | null,
+  portrait_download_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

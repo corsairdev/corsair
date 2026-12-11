@@ -1,0 +1,327 @@
+---
+title: "Okta API: Realms"
+sidebarTitle: "Realms"
+description: "Okta API reference for Realms: 5 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`realms.create`
+
+Create a realm (POST /api/v1/realms).
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.realms.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  domains?: string[],
+  name: string,
+  realmType?: PARTNER | DEFAULT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the realm was created |
+| `id` | `string \| null` | No | Unique ID for the realm |
+| `isDefault` | `boolean \| null` | No | Indicates the default realm. Existing users will start out in the default realm and can be moved to other realms individually or through realm assignments. See [Realms Assignments API](/openapi/okta-management/management/tags/realmassignment/). |
+| `lastUpdated` | `string \| null` | No | Timestamp when the realm was updated |
+| `profile` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  domains?: string[] | null,
+  name?: string | null,
+  realmType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`realms.delete`
+
+Delete a realm (DELETE /api/v1/realms/&#123;realmId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.realms.delete({ realmId: 'vvrcFogtKCrK9aYq3fgV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | ID of the realm |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`realms.get`
+
+Retrieve a realm (GET /api/v1/realms/&#123;realmId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.realms.get({ realmId: 'vvrcFogtKCrK9aYq3fgV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | ID of the realm |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the realm was created |
+| `id` | `string \| null` | No | Unique ID for the realm |
+| `isDefault` | `boolean \| null` | No | Indicates the default realm. Existing users will start out in the default realm and can be moved to other realms individually or through realm assignments. See [Realms Assignments API](/openapi/okta-management/management/tags/realmassignment/). |
+| `lastUpdated` | `string \| null` | No | Timestamp when the realm was updated |
+| `profile` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  domains?: string[] | null,
+  name?: string | null,
+  realmType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`realms.list`
+
+List all realms (GET /api/v1/realms).
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.realms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Specifies the number of results returned. Defaults to 10 if `search` is provided. |
+| `after` | `string` | No | The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). |
+| `search` | `string` | No | Searches for realms with a supported filtering expression for most properties. Searches for realms can be filtered by the contains (`co`) operator. You can only use `co` with the `profile.name` property. See [Operators](https://developer.okta.com/docs/api/#operators). |
+| `sortBy` | `string` | No | Specifies the field to sort by and can be any single property (for search queries only) |
+| `sortOrder` | `string` | No | Specifies sort order: `asc` or `desc` (for search queries only). This parameter is ignored if `sortBy` isn't present. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as after to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created?: string | null,
+  id?: string | null,
+  isDefault?: boolean | null,
+  lastUpdated?: string | null,
+  profile?: {
+    domains?: string[] | null,
+    name?: string | null,
+    realmType?: string | null
+  } | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`realms.replace`
+
+Replace the realm profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.realms.replace({ realmId: 'vvrcFogtKCrK9aYq3fgV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | ID of the realm |
+| `profile` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  domains?: string[],
+  name: string,
+  realmType?: PARTNER | DEFAULT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the realm was created |
+| `id` | `string \| null` | No | Unique ID for the realm |
+| `isDefault` | `boolean \| null` | No | Indicates the default realm. Existing users will start out in the default realm and can be moved to other realms individually or through realm assignments. See [Realms Assignments API](/openapi/okta-management/management/tags/realmassignment/). |
+| `lastUpdated` | `string \| null` | No | Timestamp when the realm was updated |
+| `profile` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  domains?: string[] | null,
+  name?: string | null,
+  realmType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

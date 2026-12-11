@@ -1,0 +1,538 @@
+---
+title: "Segment API: Tracking"
+sidebarTitle: "Tracking"
+description: "Segment API reference for Tracking: 7 `segment.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## alias
+
+`tracking.alias`
+
+Merge two user identities. Merges two identities of one user (a previous anonymous or old id and the new userId) in destinations that need it, such as Mixpanel. Most destinations merge on identify and do not need alias. Tracking API: sent with the source write key.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.tracking.alias({ userId: 'user-1234', previousId: 'anon-5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your id for the user. Send userId, anonymousId or both. |
+| `anonymousId` | `string` | No | A pseudo-unique id for a user you have not identified yet (a session or device id). Send userId, anonymousId or both. |
+| `context` | `object` | No | Extra information about the call: ip, userAgent, locale, library, page, campaign, device and so on. Context fields Segment reads are listed in the Common fields spec. |
+| `integrations` | `object` | No | Turns destinations on or off for this call: `{ "All": false, "Mixpanel": true }`. |
+| `timestamp` | `string` | No | When the event happened, ISO 8601. Left out, Segment uses the time it received the call. Use it when you send historical data. |
+| `messageId` | `string` | No | A unique id for the message; Segment drops repeats of the same messageId. Left out, Segment makes one. |
+| `previousId` | `string` | Yes | The id the user had before. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when Segment accepted the call. |
+
+
+
+---
+
+## batch
+
+`tracking.batch`
+
+Send a batch of calls. Sends up to 2,500 calls and 500 KB of identify, track, page, screen, group and alias calls in one request (each message at most 32 KB). Use it to import historical data or to save requests. Tracking API: sent with the source write key.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.tracking.batch({
+	batch: [{
+		type: 'identify',
+		userId: 'user-1234',
+		traits: { plan: 'pro' },
+	}, {
+		type: 'track',
+		userId: 'user-1234',
+		event: 'Order Completed',
+		properties: { revenue: 42 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch` | `object[]` | Yes | The calls (at most 2,500), each with its `type` and the fields that call needs. |
+| `context` | `object` | No | Context merged into every message of the batch. |
+| `integrations` | `object` | No | Destination switches applied to every message of the batch. |
+
+<AccordionGroup>
+<Accordion title="batch full type">
+
+```text
+(
+  {
+    type: identify,
+    userId?: string,
+    anonymousId?: string,
+    context?: {
+    },
+    integrations?: {
+    },
+    timestamp?: string,
+    messageId?: string,
+    traits?: {
+    }
+  } | {
+    type: track,
+    userId?: string,
+    anonymousId?: string,
+    context?: {
+    },
+    integrations?: {
+    },
+    timestamp?: string,
+    messageId?: string,
+    event: string,
+    properties?: {
+    }
+  } | {
+    type: page,
+    userId?: string,
+    anonymousId?: string,
+    context?: {
+    },
+    integrations?: {
+    },
+    timestamp?: string,
+    messageId?: string,
+    name?: string,
+    properties?: {
+    }
+  } | {
+    type: screen,
+    userId?: string,
+    anonymousId?: string,
+    context?: {
+    },
+    integrations?: {
+    },
+    timestamp?: string,
+    messageId?: string,
+    name?: string,
+    properties?: {
+    }
+  } | {
+    type: group,
+    userId?: string,
+    anonymousId?: string,
+    context?: {
+    },
+    integrations?: {
+    },
+    timestamp?: string,
+    messageId?: string,
+    groupId: string,
+    traits?: {
+    }
+  } | {
+    type: alias,
+    userId: string,
+    anonymousId?: string,
+    context?: {
+    },
+    integrations?: {
+    },
+    timestamp?: string,
+    messageId?: string,
+    previousId: string
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when Segment accepted the call. |
+
+
+
+---
+
+## group
+
+`tracking.group`
+
+Associate a user with a group. Ties a user to a group (a company, account or team) and records traits about the group. Tracking API: sent with the source write key.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.tracking.group({
+	userId: 'user-1234',
+	groupId: 'acme-inc',
+	traits: { name: 'Acme Inc', plan: 'enterprise' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | Your id for the user. Send userId, anonymousId or both. |
+| `anonymousId` | `string` | No | A pseudo-unique id for a user you have not identified yet (a session or device id). Send userId, anonymousId or both. |
+| `context` | `object` | No | Extra information about the call: ip, userAgent, locale, library, page, campaign, device and so on. Context fields Segment reads are listed in the Common fields spec. |
+| `integrations` | `object` | No | Turns destinations on or off for this call: `{ "All": false, "Mixpanel": true }`. |
+| `timestamp` | `string` | No | When the event happened, ISO 8601. Left out, Segment uses the time it received the call. Use it when you send historical data. |
+| `messageId` | `string` | No | A unique id for the message; Segment drops repeats of the same messageId. Left out, Segment makes one. |
+| `groupId` | `string` | Yes | Your id for the group. |
+| `traits` | `object` | No | Traits of the group: name, industry, employees, plan. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="traits full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when Segment accepted the call. |
+
+
+
+---
+
+## identify
+
+`tracking.identify`
+
+Identify a user. Ties a user to their actions and records traits about them (email, name, plan). Traits stay on the user profile in destinations that keep one. Tracking API: sent with the source write key to api.segment.io (events.eu1.segmentapis.com in the EU). Segment answers 200 for every call it can parse; check the source debugger for what arrived.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.tracking.identify({
+	userId: 'user-1234',
+	traits: { plan: 'pro', name: 'Ada Lovelace' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | Your id for the user. Send userId, anonymousId or both. |
+| `anonymousId` | `string` | No | A pseudo-unique id for a user you have not identified yet (a session or device id). Send userId, anonymousId or both. |
+| `context` | `object` | No | Extra information about the call: ip, userAgent, locale, library, page, campaign, device and so on. Context fields Segment reads are listed in the Common fields spec. |
+| `integrations` | `object` | No | Turns destinations on or off for this call: `{ "All": false, "Mixpanel": true }`. |
+| `timestamp` | `string` | No | When the event happened, ISO 8601. Left out, Segment uses the time it received the call. Use it when you send historical data. |
+| `messageId` | `string` | No | A unique id for the message; Segment drops repeats of the same messageId. Left out, Segment makes one. |
+| `traits` | `object` | No | What you know about the user: email, name, plan, createdAt and any custom traits. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="traits full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when Segment accepted the call. |
+
+
+
+---
+
+## page
+
+`tracking.page`
+
+Record a page view. Records that a user viewed a page of a website. Tracking API: sent with the source write key.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.tracking.page({
+	userId: 'user-1234',
+	name: 'Pricing',
+	properties: { path: '/pricing' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | Your id for the user. Send userId, anonymousId or both. |
+| `anonymousId` | `string` | No | A pseudo-unique id for a user you have not identified yet (a session or device id). Send userId, anonymousId or both. |
+| `context` | `object` | No | Extra information about the call: ip, userAgent, locale, library, page, campaign, device and so on. Context fields Segment reads are listed in the Common fields spec. |
+| `integrations` | `object` | No | Turns destinations on or off for this call: `{ "All": false, "Mixpanel": true }`. |
+| `timestamp` | `string` | No | When the event happened, ISO 8601. Left out, Segment uses the time it received the call. Use it when you send historical data. |
+| `messageId` | `string` | No | A unique id for the message; Segment drops repeats of the same messageId. Left out, Segment makes one. |
+| `name` | `string` | No | The name of the page, such as "Home". |
+| `properties` | `object` | No | Properties of the page: url, path, referrer, title and custom properties. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when Segment accepted the call. |
+
+
+
+---
+
+## screen
+
+`tracking.screen`
+
+Record a screen view. Records that a user viewed a screen of a mobile app. Tracking API: sent with the source write key.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.tracking.screen({ anonymousId: 'anon-5678', name: 'Checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | Your id for the user. Send userId, anonymousId or both. |
+| `anonymousId` | `string` | No | A pseudo-unique id for a user you have not identified yet (a session or device id). Send userId, anonymousId or both. |
+| `context` | `object` | No | Extra information about the call: ip, userAgent, locale, library, page, campaign, device and so on. Context fields Segment reads are listed in the Common fields spec. |
+| `integrations` | `object` | No | Turns destinations on or off for this call: `{ "All": false, "Mixpanel": true }`. |
+| `timestamp` | `string` | No | When the event happened, ISO 8601. Left out, Segment uses the time it received the call. Use it when you send historical data. |
+| `messageId` | `string` | No | A unique id for the message; Segment drops repeats of the same messageId. Left out, Segment makes one. |
+| `name` | `string` | No | The name of the screen, such as "Checkout". |
+| `properties` | `object` | No | Properties of the screen. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when Segment accepted the call. |
+
+
+
+---
+
+## track
+
+`tracking.track`
+
+Track an event. Records an action the user performed, with properties describing it ("Order Completed" with revenue). Tracking API: sent with the source write key. Events go on to every destination connected to the source.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.tracking.track({
+	userId: 'user-1234',
+	event: 'Order Completed',
+	properties: { revenue: 42, currency: 'USD' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | Your id for the user. Send userId, anonymousId or both. |
+| `anonymousId` | `string` | No | A pseudo-unique id for a user you have not identified yet (a session or device id). Send userId, anonymousId or both. |
+| `context` | `object` | No | Extra information about the call: ip, userAgent, locale, library, page, campaign, device and so on. Context fields Segment reads are listed in the Common fields spec. |
+| `integrations` | `object` | No | Turns destinations on or off for this call: `{ "All": false, "Mixpanel": true }`. |
+| `timestamp` | `string` | No | When the event happened, ISO 8601. Left out, Segment uses the time it received the call. Use it when you send historical data. |
+| `messageId` | `string` | No | A unique id for the message; Segment drops repeats of the same messageId. Left out, Segment makes one. |
+| `event` | `string` | Yes | The name of the action, such as "Order Completed". |
+| `properties` | `object` | No | Properties of the event: revenue, currency, product ids and so on. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when Segment accepted the call. |
+
+
+
+---
+

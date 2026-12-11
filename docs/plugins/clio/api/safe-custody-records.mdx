@@ -1,0 +1,349 @@
+---
+title: "Clio API: Safe Custody Records"
+sidebarTitle: "Safe Custody Records"
+description: "Clio API reference for Safe Custody Records: 5 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeState
+
+`safeCustodyRecords.changeState`
+
+Transition the custody state of a SafeCustodyRecord. Records a custody state transition for the record (`held`, `temporarily_removed` or `removed`) as a new SafeCustodyRecordState. Transitions are validated against the record's state machine; an unsupported transition returns `422`. Records cannot be moved between packets. Clio returns only `id` and `etag` unless `fields` names more: created_at, date, etag, id, reason, state, updated_at. Needs approval: its action (custody) messages people, changes access, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.safeCustodyRecords.changeState({
+	id: 853756,
+	data: { state: 'held', actor_id: 830366, actor_type: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the SafeCustodyRecord. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actor_id: number,
+  actor_type: 1 | 2,
+  date?: string,
+  reason?: string,
+  state: held | temporarily_removed | removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | number | null,
+  date?: string | number | null,
+  etag?: string | number | null,
+  id?: number | string | null,
+  reason?: string | number | null,
+  state?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`safeCustodyRecords.create`
+
+Create a new SafeCustodyRecord. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: created_at, date, description, document_type_name, etag, id, stored_on, title, updated_at, packet. Needs approval: its action (custody) messages people, changes access, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.safeCustodyRecords.create({
+	data: { safe_custody_packet_id: 77460, title: 'Safe custody record A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string,
+  description?: string,
+  document_type?: abn_registration_confirmations | acknowledgement | agreement | agreement_for_sale | appointment_of_enduring_guardianship | birth_death_marriage_certificate | boe | building_certificate | care_registration_papers | certificate_of_title | client_instructions | common_seal | conveyance | crop_lien | crown_land_lease | death_certificate | deed | deed_of_family_arrangement | deep_poll | divorce_order | email | file_note | grant_of_probate | guarantee | guardianship_appointment | insurance_policy | lease | letter_sealed_envelope | medical_authority | memo_articles_of_association | minutes | miscellaneous | mortgage_bill_of_sale | other | partnership_agreement | photographs | power_of_attorney | power_of_enduring_guardianship | probate | registration_of_business_name | search | share_certificate | sharefarming_agreement | statutory_declaration | survey_certificate | tenancy_agreement | transfer | transfer_of_legal_file_authority | transfer_returned | trust_deed | valuation | water_licence | will | will_codicil_poa_peg | xref | verification_of_identity | certificate | letter | affidavit | settlement,
+  reason?: string,
+  safe_custody_packet_id: number,
+  state?: held | temporarily_removed | removed,
+  stored_on?: string,
+  title: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | number | null,
+  date?: string | number | null,
+  description?: string | number | null,
+  document_type_name?: string | number | null,
+  etag?: string | number | null,
+  id?: number | string | null,
+  stored_on?: string | number | null,
+  title?: string | number | null,
+  updated_at?: string | number | null,
+  packet?: {
+    id?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`safeCustodyRecords.get`
+
+Return the data for a single SafeCustodyRecord. Clio returns only `id` and `etag` unless `fields` names more: created_at, date, description, document_type_name, etag, id, stored_on, title, updated_at, packet.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.safeCustodyRecords.get({ id: 853756, fields: 'created_at,date,description,document_type_name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the SafeCustodyRecord. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | number | null,
+  date?: string | number | null,
+  description?: string | number | null,
+  document_type_name?: string | number | null,
+  etag?: string | number | null,
+  id?: number | string | null,
+  stored_on?: string | number | null,
+  title?: string | number | null,
+  updated_at?: string | number | null,
+  packet?: {
+    id?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`safeCustodyRecords.list`
+
+Return the data for all SafeCustodyRecords. Clio returns only `id` and `etag` unless `fields` names more: created_at, date, description, document_type_name, etag, id, stored_on, title, updated_at, packet.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.safeCustodyRecords.list({ fields: 'created_at,date,description,document_type_name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_since` | `string` | No | Filter SafeCustodyRecord records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter SafeCustodyRecord records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of SafeCustodyRecord records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `packet_id` | `number` | No | Filter SafeCustodyRecord records to those belonging to the packet with the given ID. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `state` | `held \| temporarily_removed \| removed` | No | Filter SafeCustodyRecord records by custody state (`held`, `temporarily_removed` or `removed`). Use `all` to include every state. |
+| `updated_since` | `string` | No | Filter SafeCustodyRecord records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | SafeCustodyRecord List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | number | null,
+  date?: string | number | null,
+  description?: string | number | null,
+  document_type_name?: string | number | null,
+  etag?: string | number | null,
+  id?: number | string | null,
+  stored_on?: string | number | null,
+  title?: string | number | null,
+  updated_at?: string | number | null,
+  packet?: {
+    id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`safeCustodyRecords.update`
+
+Update a single SafeCustodyRecord. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: created_at, date, description, document_type_name, etag, id, stored_on, title, updated_at, packet. Needs approval: its action (custody) messages people, changes access, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.safeCustodyRecords.update({
+	id: 853756,
+	data: { date: '2026-04-09' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the SafeCustodyRecord. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string,
+  description?: string,
+  document_type?: abn_registration_confirmations | acknowledgement | agreement | agreement_for_sale | appointment_of_enduring_guardianship | birth_death_marriage_certificate | boe | building_certificate | care_registration_papers | certificate_of_title | client_instructions | common_seal | conveyance | crop_lien | crown_land_lease | death_certificate | deed | deed_of_family_arrangement | deep_poll | divorce_order | email | file_note | grant_of_probate | guarantee | guardianship_appointment | insurance_policy | lease | letter_sealed_envelope | medical_authority | memo_articles_of_association | minutes | miscellaneous | mortgage_bill_of_sale | other | partnership_agreement | photographs | power_of_attorney | power_of_enduring_guardianship | probate | registration_of_business_name | search | share_certificate | sharefarming_agreement | statutory_declaration | survey_certificate | tenancy_agreement | transfer | transfer_of_legal_file_authority | transfer_returned | trust_deed | valuation | water_licence | will | will_codicil_poa_peg | xref | verification_of_identity | certificate | letter | affidavit | settlement,
+  stored_on?: string,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | number | null,
+  date?: string | number | null,
+  description?: string | number | null,
+  document_type_name?: string | number | null,
+  etag?: string | number | null,
+  id?: number | string | null,
+  stored_on?: string | number | null,
+  title?: string | number | null,
+  updated_at?: string | number | null,
+  packet?: {
+    id?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

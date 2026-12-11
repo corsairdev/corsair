@@ -1,0 +1,310 @@
+---
+title: "Krea API: Node Apps"
+sidebarTitle: "Node Apps"
+description: "Krea API reference for Node Apps: 4 `krea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Krea API reference](/plugins/krea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## execute
+
+`nodeApps.execute`
+
+Execute a node app by version ID. The request body should contain the input data as a JSON object matching the node app's input schema. Returns a job that can be tracked using jobs.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.nodeApps.execute({
+	id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d',
+	inputs: { prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Node app version id: `node_app_version_id` in nodeApps.list or nodeApps.listVersions (not the app's `id`). |
+| `inputs` | `Record<string, any>` | No | The version's inputs, keyed by the names in its input schema (nodeApps.getVersion), sent as the request body. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  job_id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  completed_at?: string | null,
+  result?: {
+    urls?: string[] | {
+      type?: string | null,
+      url?: string | null
+    }[] | Record<string, string> | null,
+    style_id?: string | null,
+    cutout_url?: string | null,
+    layers?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      z_index?: number | null,
+      name?: string | null,
+      description?: string | null,
+      bounding_box?: any[] | null,
+      text_recognition?: any | null
+    }[] | null,
+    transcription?: {
+      text?: string | null,
+      language_code?: string | null,
+      language_probability?: number | null,
+      words?: {
+        text?: string | null,
+        start?: number | null | null,
+        end?: number | null | null,
+        type?: string | null,
+        speaker_id?: string | null | null,
+        logprob?: number | null
+      }[] | null
+    } | null
+  } | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    param?: string | null
+  } | null,
+  progress?: number | null | null,
+  export_progress?: {
+    phase?: string | null,
+    done?: number | null,
+    total?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getVersion
+
+`nodeApps.getVersion`
+
+Get one runnable version of a node app by its version id (`node_app_version_id` in nodeApps.list and nodeApps.listVersions, not the app's `id`): its name, inputs and outputs as JSON Schema. Run it with nodeApps.execute.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.nodeApps.getVersion({ id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Node app version id: `node_app_version_id` in nodeApps.list or nodeApps.listVersions (not the app's `id`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the node app |
+| `author_id` | `string \| null` | No | ID of the node app author |
+| `workspace_id` | `string \| null` | No | ID of the workspace that owns the node app |
+| `name` | `string \| null` | No | Name of the node app |
+| `slug` | `string \| null` | No | URL-friendly identifier for the node app |
+| `description` | `string \| null` | No | Description of the node app |
+| `scope` | `string \| null` | No | Visibility scope: "public", "user", or "workspace" |
+| `created_at` | `string \| null` | No | Creation timestamp |
+| `updated_at` | `string \| null` | No | Last update timestamp |
+| `version` | `number \| null` | No | Selected node app version number |
+| `version_created_at` | `string \| null` | No | Creation timestamp of this version |
+| `username` | `string \| null` | No | Username of the node app creator |
+| `example_outputs` | `string[] \| null \| null` | No | Example output URLs |
+| `input_openapi_schema` | `object \| null` | No | OpenAPI 3.1 JSON Schema for input parameters |
+| `output_openapi_schema` | `object \| null` | No | OpenAPI 3.1 JSON Schema for output values |
+| `node_app_version_id` | `string \| null` | No | Node app version ID to pass to nodeApps.execute |
+
+<AccordionGroup>
+<Accordion title="input_openapi_schema full type">
+
+```text
+{
+  type?: string | null,
+  properties?: Record<string, {
+    type?: string | null
+  }> | null,
+  required?: string[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output_openapi_schema full type">
+
+```text
+{
+  type?: string | null,
+  properties?: Record<string, {
+    type?: string | null
+  }> | null,
+  required?: string[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`nodeApps.list`
+
+List node apps visible to the authenticated user that can be executed through the public API.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.nodeApps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items to return (1-1000, default: 100) |
+| `cursor` | `string` | No | Cursor for pagination |
+| `owner` | `all \| workspace` | No | Filter node apps by owner. Use "workspace" to return only node apps shared with the current workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  author_id?: string | null,
+  workspace_id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  scope?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  version_created_at?: string | null,
+  username?: string | null,
+  example_outputs?: string[] | null | null,
+  input_openapi_schema?: {
+    type?: string | null,
+    properties?: Record<string, {
+      type?: string | null
+    }> | null,
+    required?: string[] | null
+  } | null | null,
+  output_openapi_schema?: {
+    type?: string | null,
+    properties?: Record<string, {
+      type?: string | null
+    }> | null,
+    required?: string[] | null
+  } | null | null,
+  node_app_version_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`nodeApps.listVersions`
+
+List versions of a node app visible to the authenticated user that can be executed through the public API.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.nodeApps.listVersions({ node_app_id: 'c9ee84ce-1b58-416b-b0e9-06abbc73b669' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_app_id` | `string` | Yes | Node app ID |
+| `limit` | `number` | No | Number of items to return (1-1000, default: 100) |
+| `cursor` | `string` | No | Cursor for pagination |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  author_id?: string | null,
+  workspace_id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  scope?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  version_created_at?: string | null,
+  username?: string | null,
+  example_outputs?: string[] | null | null,
+  input_openapi_schema?: {
+    type?: string | null,
+    properties?: Record<string, {
+      type?: string | null
+    }> | null,
+    required?: string[] | null
+  } | null | null,
+  output_openapi_schema?: {
+    type?: string | null,
+    properties?: Record<string, {
+      type?: string | null
+    }> | null,
+    required?: string[] | null
+  } | null | null,
+  node_app_version_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

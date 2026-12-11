@@ -1,0 +1,2524 @@
+---
+title: "DevCycle API: Features"
+sidebarTitle: "Features"
+description: "DevCycle API reference for Features: 17 `devcycle.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DevCycle API reference](/plugins/devcycle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## auditLog.list
+
+`features.auditLog.list`
+
+Lists a feature's audit log: who changed what and when, filterable by environment, user (a0_user) and date range. Audit logging is a Business plan feature. Paged with page (from 1) and perPage, sorted with sortBy and sortOrder.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.features.auditLog.list({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sortBy` | `createdAt \| updatedAt \| name \| key \| propertyKey` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `environment` | `string` | No | — |
+| `a0_user` | `string` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  a0_user?: string | null,
+  changes?: {
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`features.create`
+
+Creates a feature in a project with its variables, variations and a configuration (status and targeting rules) per environment key, and returns it. type is release, experiment, permission or ops. An environment configured as active with targets serves the feature to SDKs at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.features.create({
+	project: 'checkout-web',
+	key: 'new-checkout-flow',
+	name: 'New checkout flow',
+	configurations: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A Project key or ID |
+| `key` | `string` | Yes | Unique key by Project, can be used in the SDK / API to reference by 'key' rather than _id. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `name` | `string` | Yes | Name of the Feature |
+| `description` | `string` | No | Feature description. |
+| `configurations` | `object` | Yes | — |
+| `type` | `release \| experiment \| permission \| ops` | No | Feature type. |
+| `tags` | `string[]` | No | Feature tags. |
+| `variations` | `object[]` | No | Variation configurations to be used by feature configurations. |
+| `controlVariation` | `string` | No | The key of the variation that is used as the control variation for Metrics |
+| `variables` | `object[]` | No | Variable definitions to be referenced in variations |
+| `settings` | `object` | No | Feature-level settings. |
+| `sdkVisibility` | `object` | No | SDK Type Visibilty Settings |
+
+<AccordionGroup>
+<Accordion title="configurations full type">
+
+```text
+Record<string, {
+  status?: active | inactive,
+  targets?: {
+    _id?: string,
+    name?: string,
+    rollout?: {
+      startPercentage?: number,
+      type: schedule | gradual | stepped,
+      startDate: string,
+      stages?: {
+        percentage: number,
+        type: linear | discrete,
+        date: string
+      }[]
+    },
+    distribution: {
+      percentage: number,
+      _variation: string
+    }[],
+    audience: {
+      name?: string,
+      filters: {
+        filters: (
+          {
+            type: all
+          } | {
+            subType: user_id | email | platform | deviceModel,
+            comparator: = | != | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith,
+            values?: string[],
+            type: user
+          } | {
+            subType: country,
+            comparator: = | != | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith,
+            values?: string[],
+            type: user
+          } | {
+            comparator: = | != |
+          > |
+        >= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
+          comparator: = | != |
+        > |>= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
+          comparator: = | != |
+        > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: (string | number | boolean)[], type: user, subType: customData} | {
+          type: audienceMatch,
+          comparator?: = | !=,
+          _audiences?: string[]
+        })[],
+        operator: and | or
+      }
+    }
+  }[]
+}>
+```
+</Accordion>
+
+<Accordion title="variations full type">
+
+```text
+{
+  key: string,
+  name: string,
+  variables?: Record<string, string | number | boolean | any[] | {
+  }>
+}[]
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  key: string,
+  _feature?: string,
+  type: String | Boolean | Number | JSON,
+  validationSchema?: {
+    schemaType: {
+    },
+    enumValues?: {
+    },
+    regexPattern?: string,
+    jsonSchema?: string,
+    description: string,
+    exampleValue: {
+    }
+  },
+  tags?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  publicName: string,
+  publicDescription: string,
+  optInEnabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sdkVisibility full type">
+
+```text
+{
+  mobile: boolean,
+  client: boolean,
+  server: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | A unique Feature ID |
+| `_project` | `string \| null` | No | The Project owning the Feature |
+| `source` | `string \| null` | No | Source that created the Feature |
+| `status` | `string \| null` | No | Status of the Feature |
+| `type` | `string \| null` | No | The Feature type |
+| `name` | `string \| null` | No | Name of the Feature |
+| `key` | `string \| null` | No | Unique key by Project, can be used in the SDK / API to reference by 'key' rather than _id. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Feature description. |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Feature |
+| `createdAt` | `string \| null` | No | The date the Feature was created |
+| `updatedAt` | `string \| null` | No | The date the Feature was last updated |
+| `prodTargetingUpdatedAt` | `string \| null` | No | The date the Feature had an update that impacted production targeting |
+| `variations` | `object[] \| null` | No | Variation configurations to be used by feature configurations. |
+| `controlVariation` | `string \| null` | No | The key of the variation that is used as the control variation for Metrics |
+| `staticVariation` | `string \| null` | No | The key of the variation that is set when the Feature's status is set to complete |
+| `variables` | `object[] \| null` | No | Variable definitions to be referenced in variations |
+| `tags` | `string[] \| null` | No | Tags to organize Features on the dashboard |
+| `ldLink` | `string \| null` | No | A link to the feature on LaunchDarkly if it has importedByLD type |
+| `readonly` | `boolean \| null` | No | Controls whether the feature is editable for a given user |
+| `settings` | `object \| null` | No | Defines feature-level settings |
+| `sdkVisibility` | `object \| null` | No | SDK Type visibility settings to filter features by platform |
+| `configurations` | `object[] \| null` | No | An array of targeting configurations for the associated environments |
+| `latestUpdate` | `object \| null` | No | Most recent audit log entry for this feature Only included in response if includeLatestUpdate query param is true |
+| `changeRequests` | `object[] \| null` | No | Pending change requests for this Feature |
+| `staleness` | `object \| null` | No | The staleness of the feature |
+| `customStatus` | `object \| null` | No | Custom status reference for this feature |
+| `summary` | `object \| null` | No | Summary details for dashboard |
+
+<AccordionGroup>
+<Accordion title="variations full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  variables?: Record<string, string | number | boolean | any[] | {
+  }> | null,
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  key?: string | null,
+  _id?: string | null,
+  _project?: string | null,
+  _feature?: string | null,
+  type?: string | null,
+  status?: string | null,
+  source?: string | null,
+  _createdBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  validationSchema?: {
+    schemaType?: {
+    } | null,
+    enumValues?: {
+    } | null,
+    regexPattern?: string | null,
+    jsonSchema?: string | null,
+    description?: string | null,
+    exampleValue?: {
+    } | null
+  } | null,
+  persistent?: boolean | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  publicName?: string | null,
+  publicDescription?: string | null,
+  optInEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sdkVisibility full type">
+
+```text
+{
+  mobile?: boolean | null,
+  client?: boolean | null,
+  server?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="configurations full type">
+
+```text
+{
+  _feature?: string | null,
+  _environment?: string | null,
+  _createdBy?: string | null,
+  status?: string | null,
+  startedAt?: string | null,
+  updatedAt?: string | null,
+  targets?: {
+    _id?: string | null,
+    name?: string | null,
+    audience?: {
+      name?: string | null,
+      filters?: {
+        filters?: (
+          {
+            type?: string | null
+          } | {
+            subType?: string | null,
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null
+          } | {
+            subType?: string | null,
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null
+          } | {
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            comparator?: string | null,
+            dataKey?: string | null,
+            dataKeyType?: string | null,
+            values?: (string | number | boolean)[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            type?: string | null,
+            comparator?: string | null,
+            _audiences?: string[] | null
+          }
+        )[] | null,
+        operator?: string | null
+      } | null
+    } | null,
+    rollout?: {
+      startPercentage?: number | null,
+      type?: string | null,
+      startDate?: string | null,
+      stages?: {
+        percentage?: number | null,
+        type?: string | null,
+        date?: string | null
+      }[] | null
+    } | null,
+    distribution?: {
+      percentage?: number | null,
+      _variation?: string | null
+    }[] | null,
+    bucketingKey?: string | null
+  }[] | null,
+  readonly?: boolean | null,
+  hasStaticConfig?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latestUpdate full type">
+
+```text
+{
+  date?: string | null,
+  a0_user?: string | null,
+  changes?: {
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="changeRequests full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="staleness full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="customStatus full type">
+
+```text
+{
+  _status?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  maintainers?: string[] | null,
+  links?: {
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  markdown?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMultiple
+
+`features.createMultiple`
+
+Creates several features in one call: features is a list of feature definitions (name and key required, as in features.create). DevCycle answers 201 even when some fail: each item of the answer is the created feature or, for a refused one, its error: name and message (ConflictException for a key already in use; ValidationError, with errors by field, for a missing or bad field). DevCycle has no v2 route for this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.features.createMultiple({
+	project: 'checkout-web',
+	features: [{ name: 'New checkout flow', key: 'new-checkout-flow' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A Project key or ID |
+| `features` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  key: string,
+  name: string,
+  description?: string,
+  configurations?: Record<string, {
+    status?: active | inactive,
+    targets?: {
+      _id?: string,
+      name?: string,
+      rollout?: {
+        startPercentage?: number,
+        type: schedule | gradual | stepped,
+        startDate: string,
+        stages?: {
+          percentage: number,
+          type: linear | discrete,
+          date: string
+        }[]
+      },
+      distribution: {
+        percentage: number,
+        _variation: string
+      }[],
+      audience: {
+        name?: string,
+        filters: {
+          filters: (
+            {
+              type: all
+            } | {
+              subType: user_id | email | platform | deviceModel,
+              comparator: = | != | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith,
+              values?: string[],
+              type: user
+            } | {
+              subType: country,
+              comparator: = | != | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith,
+              values?: string[],
+              type: user
+            } | {
+              comparator: = | != |
+            > |
+          >= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
+            comparator: = | != |
+          > |>= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
+            comparator: = | != |
+          > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: (string | number | boolean)[], type: user, subType: customData} | {
+            type: audienceMatch,
+            comparator?: = | !=,
+            _audiences?: string[]
+          })[],
+          operator: and | or
+        }
+      }
+    }[]
+  }>,
+  type?: release | experiment | permission | ops,
+  tags?: string[],
+  variations?: {
+    key: string,
+    name: string,
+    variables?: Record<string, string | number | boolean | any[] | {
+    }>
+  }[],
+  controlVariation?: string,
+  variables?: {
+    name?: string,
+    description?: string,
+    key: string,
+    _feature?: string,
+    type: String | Boolean | Number | JSON,
+    validationSchema?: {
+      schemaType: {
+      },
+      enumValues?: {
+      },
+      regexPattern?: string,
+      jsonSchema?: string,
+      description: string,
+      exampleValue: {
+      }
+    },
+    tags?: string[]
+  }[],
+  settings?: {
+    publicName: string,
+    publicDescription: string,
+    optInEnabled: boolean
+  },
+  sdkVisibility?: {
+    mobile: boolean,
+    client: boolean,
+    server: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    _id?: string | null,
+    _project?: string | null,
+    source?: string | null,
+    status?: string | null,
+    type?: string | null,
+    name?: string | null,
+    key?: string | null,
+    description?: string | null,
+    _createdBy?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    prodTargetingUpdatedAt?: string | null,
+    variations?: {
+      key?: string | null,
+      name?: string | null,
+      variables?: Record<string, string | number | boolean | any[] | {
+      }> | null,
+      _id?: string | null
+    }[] | null,
+    controlVariation?: string | null,
+    staticVariation?: string | null,
+    variables?: {
+      name?: string | null,
+      description?: string | null,
+      key?: string | null,
+      _id?: string | null,
+      _project?: string | null,
+      _feature?: string | null,
+      type?: string | null,
+      status?: string | null,
+      source?: string | null,
+      _createdBy?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      validationSchema?: {
+        schemaType?: {
+        } | null,
+        enumValues?: {
+        } | null,
+        regexPattern?: string | null,
+        jsonSchema?: string | null,
+        description?: string | null,
+        exampleValue?: {
+        } | null
+      } | null,
+      persistent?: boolean | null,
+      tags?: string[] | null
+    }[] | null,
+    tags?: string[] | null,
+    ldLink?: string | null,
+    readonly?: boolean | null,
+    settings?: {
+      publicName?: string | null,
+      publicDescription?: string | null,
+      optInEnabled?: boolean | null
+    } | null,
+    sdkVisibility?: {
+      mobile?: boolean | null,
+      client?: boolean | null,
+      server?: boolean | null
+    } | null,
+    configurations?: {
+      _feature?: string | null,
+      _environment?: string | null,
+      _createdBy?: string | null,
+      status?: string | null,
+      startedAt?: string | null,
+      updatedAt?: string | null,
+      targets?: {
+        _id?: string | null,
+        name?: string | null,
+        audience?: {
+          name?: string | null,
+          filters?: {
+            filters?: (
+              {
+                type?: string | null
+              } | {
+                subType?: string | null,
+                comparator?: string | null,
+                values?: string[] | null,
+                type?: string | null
+              } | {
+                subType?: string | null,
+                comparator?: string | null,
+                values?: string[] | null,
+                type?: string | null
+              } | {
+                comparator?: string | null,
+                values?: string[] | null,
+                type?: string | null,
+                subType?: string | null
+              } | {
+                comparator?: string | null,
+                values?: string[] | null,
+                type?: string | null,
+                subType?: string | null
+              } | {
+                comparator?: string | null,
+                dataKey?: string | null,
+                dataKeyType?: string | null,
+                values?: (string | number | boolean)[] | null,
+                type?: string | null,
+                subType?: string | null
+              } | {
+                type?: string | null,
+                comparator?: string | null,
+                _audiences?: string[] | null
+              }
+            )[] | null,
+            operator?: string | null
+          } | null
+        } | null,
+        rollout?: {
+          startPercentage?: number | null,
+          type?: string | null,
+          startDate?: string | null,
+          stages?: {
+            percentage?: number | null,
+            type?: string | null,
+            date?: string | null
+          }[] | null
+        } | null,
+        distribution?: {
+          percentage?: number | null,
+          _variation?: string | null
+        }[] | null,
+        bucketingKey?: string | null
+      }[] | null,
+      readonly?: boolean | null,
+      hasStaticConfig?: boolean | null
+    }[] | null,
+    latestUpdate?: {
+      date?: string | null,
+      a0_user?: string | null,
+      changes?: {
+      }[] | null
+    } | null,
+    changeRequests?: {
+    }[] | null,
+    staleness?: {
+    } | null,
+    customStatus?: {
+      _status?: string | null,
+      updatedAt?: string | null
+    } | null,
+    summary?: {
+      maintainers?: string[] | null,
+      links?: {
+        url?: string | null,
+        title?: string | null
+      }[] | null,
+      markdown?: string | null
+    } | null
+  }& {
+    _id: string,
+    key: string
+  } | {
+    name?: string | null,
+    message?: string | null,
+    _message?: string | null,
+    errors?: {
+    } | null
+  }& {
+    message: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`features.delete`
+
+Deletes a feature by key or ID; SDKs then serve their defaults for its variables. deleteVariables also deletes the feature's variables. DevCycle has no v2 route for this.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.devcycle.api.features.delete({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | — |
+| `deleteVariables` | `boolean` | No | Controls whether the feature's associated variables should also be deleted |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`features.get`
+
+Returns a feature by key or ID with its variables, variations, per-environment configurations (status and targeting rules), settings, tags and summary.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.features.get({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | A unique Feature ID |
+| `_project` | `string \| null` | No | The Project owning the Feature |
+| `source` | `string \| null` | No | Source that created the Feature |
+| `status` | `string \| null` | No | Status of the Feature |
+| `type` | `string \| null` | No | The Feature type |
+| `name` | `string \| null` | No | Name of the Feature |
+| `key` | `string \| null` | No | Unique key by Project, can be used in the SDK / API to reference by 'key' rather than _id. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Feature description. |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Feature |
+| `createdAt` | `string \| null` | No | The date the Feature was created |
+| `updatedAt` | `string \| null` | No | The date the Feature was last updated |
+| `prodTargetingUpdatedAt` | `string \| null` | No | The date the Feature had an update that impacted production targeting |
+| `variations` | `object[] \| null` | No | Variation configurations to be used by feature configurations. |
+| `controlVariation` | `string \| null` | No | The key of the variation that is used as the control variation for Metrics |
+| `staticVariation` | `string \| null` | No | The key of the variation that is set when the Feature's status is set to complete |
+| `variables` | `object[] \| null` | No | Variable definitions to be referenced in variations |
+| `tags` | `string[] \| null` | No | Tags to organize Features on the dashboard |
+| `ldLink` | `string \| null` | No | A link to the feature on LaunchDarkly if it has importedByLD type |
+| `readonly` | `boolean \| null` | No | Controls whether the feature is editable for a given user |
+| `settings` | `object \| null` | No | Defines feature-level settings |
+| `sdkVisibility` | `object \| null` | No | SDK Type visibility settings to filter features by platform |
+| `configurations` | `object[] \| null` | No | An array of targeting configurations for the associated environments |
+| `latestUpdate` | `object \| null` | No | Most recent audit log entry for this feature Only included in response if includeLatestUpdate query param is true |
+| `changeRequests` | `object[] \| null` | No | Pending change requests for this Feature |
+| `staleness` | `object \| null` | No | The staleness of the feature |
+| `customStatus` | `object \| null` | No | Custom status reference for this feature |
+| `summary` | `object \| null` | No | Summary details for dashboard |
+
+<AccordionGroup>
+<Accordion title="variations full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  variables?: Record<string, string | number | boolean | any[] | {
+  }> | null,
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  key?: string | null,
+  _id?: string | null,
+  _project?: string | null,
+  _feature?: string | null,
+  type?: string | null,
+  status?: string | null,
+  source?: string | null,
+  _createdBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  validationSchema?: {
+    schemaType?: {
+    } | null,
+    enumValues?: {
+    } | null,
+    regexPattern?: string | null,
+    jsonSchema?: string | null,
+    description?: string | null,
+    exampleValue?: {
+    } | null
+  } | null,
+  persistent?: boolean | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  publicName?: string | null,
+  publicDescription?: string | null,
+  optInEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sdkVisibility full type">
+
+```text
+{
+  mobile?: boolean | null,
+  client?: boolean | null,
+  server?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="configurations full type">
+
+```text
+{
+  _feature?: string | null,
+  _environment?: string | null,
+  _createdBy?: string | null,
+  status?: string | null,
+  startedAt?: string | null,
+  updatedAt?: string | null,
+  targets?: {
+    _id?: string | null,
+    name?: string | null,
+    audience?: {
+      name?: string | null,
+      filters?: {
+        filters?: (
+          {
+            type?: string | null
+          } | {
+            subType?: string | null,
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null
+          } | {
+            subType?: string | null,
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null
+          } | {
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            comparator?: string | null,
+            dataKey?: string | null,
+            dataKeyType?: string | null,
+            values?: (string | number | boolean)[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            type?: string | null,
+            comparator?: string | null,
+            _audiences?: string[] | null
+          }
+        )[] | null,
+        operator?: string | null
+      } | null
+    } | null,
+    rollout?: {
+      startPercentage?: number | null,
+      type?: string | null,
+      startDate?: string | null,
+      stages?: {
+        percentage?: number | null,
+        type?: string | null,
+        date?: string | null
+      }[] | null
+    } | null,
+    distribution?: {
+      percentage?: number | null,
+      _variation?: string | null
+    }[] | null,
+    bucketingKey?: string | null
+  }[] | null,
+  readonly?: boolean | null,
+  hasStaticConfig?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latestUpdate full type">
+
+```text
+{
+  date?: string | null,
+  a0_user?: string | null,
+  changes?: {
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="changeRequests full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="staleness full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="customStatus full type">
+
+```text
+{
+  _status?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  maintainers?: string[] | null,
+  links?: {
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  markdown?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStaleness
+
+`features.getStaleness`
+
+Returns whether a feature is stale and why (released, unused, unmodifiedShort or unmodifiedLong), with any snooze date. Stale flag detection is a Business plan feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.features.getStaleness({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | Feature key |
+| `name` | `string \| null` | No | Feature name |
+| `_feature` | `string \| null` | No | Feature ID |
+| `stale` | `boolean \| null` | No | Staleness status |
+| `updatedAt` | `string \| null` | No | Last updated at |
+| `disabled` | `boolean \| null` | No | If the Feature's staleness is disabled |
+| `snoozedUntil` | `string \| null` | No | Snooze staleness until date specified |
+| `reason` | `string \| null` | No | Reason for staleness |
+| `metaData` | `object \| null` | No | Miscellaneous metadata |
+
+<AccordionGroup>
+<Accordion title="metaData full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStaticConfiguration
+
+`features.getStaticConfiguration`
+
+Returns the static configuration of a completed feature: the one variation every user gets, per environment, and the feature's variables. Features that are not complete answer 412.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.features.getStaticConfiguration({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | Unique key by Project, can be used in the SDK / API to reference by 'key' rather than _id. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `name` | `string \| null` | No | Name of the Feature |
+| `description` | `string \| null` | No | Feature description. |
+| `variables` | `object \| null` | No | The static value of each variable in the feature |
+| `environments` | `object \| null` | No | The status of the configuration in each environment |
+| `readonly` | `boolean \| null` | No | Controls whether the static configuration is editable for a given user |
+| `type` | `string \| null` | No | Feature type. |
+| `tags` | `string[] \| null` | No | Feature tags. |
+| `controlVariation` | `string \| null` | No | The key of the variation that is used as the control variation for Metrics |
+| `settings` | `object \| null` | No | Feature-level settings. |
+| `sdkVisibility` | `object \| null` | No | SDK Type Visibilty Settings |
+| `staleness` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="environments full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  publicName?: string | null,
+  publicDescription?: string | null,
+  optInEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sdkVisibility full type">
+
+```text
+{
+  mobile?: boolean | null,
+  client?: boolean | null,
+  server?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="staleness full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  maintainers?: string[] | null,
+  links?: {
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  markdown?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jiraIssues.link
+
+`features.jiraIssues.link`
+
+Links a feature to a Jira issue by issue ID. Needs the DevCycle Jira integration connected to the project; without it DevCycle answers 500 (live 2026-12-08).
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.features.jiraIssues.link({ feature: 'new-checkout-flow', project: 'checkout-web', issueId: 'CHK-142' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | — |
+| `project` | `string` | Yes | A Project key or ID |
+| `issueId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `string \| null` | No | — |
+
+
+
+---
+
+## jiraIssues.list
+
+`features.jiraIssues.list`
+
+Lists the Jira issue IDs linked to a feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.features.jiraIssues.list({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  issueId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## jiraIssues.unlink
+
+`features.jiraIssues.unlink`
+
+Unlinks a Jira issue from a feature.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.devcycle.api.features.jiraIssues.unlink({ feature: 'new-checkout-flow', issue_id: 'CHK-142', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | — |
+| `issue_id` | `string` | Yes | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`features.list`
+
+Lists a project's features, filtered by search, type, status, custom status, keys, staleness or createdBy. includeLatestUpdate adds each feature's latest change. Paged with page (from 1) and perPage, sorted with sortBy and sortOrder.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.features.list({ project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sortBy` | `createdAt \| updatedAt \| name \| key \| propertyKey` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `search` | `string` | No | — |
+| `createdBy` | `string` | No | — |
+| `type` | `release \| experiment \| permission \| ops` | No | — |
+| `status` | `active \| complete \| archived` | No | — |
+| `customStatus` | `string[]` | No | — |
+| `keys` | `string[]` | No | — |
+| `includeLatestUpdate` | `boolean` | No | — |
+| `staleness` | `all \| unused \| released \| unmodified \| notStale` | No | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  _project?: string | null,
+  source?: string | null,
+  status?: string | null,
+  type?: string | null,
+  name?: string | null,
+  key?: string | null,
+  description?: string | null,
+  _createdBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  prodTargetingUpdatedAt?: string | null,
+  variations?: {
+    key?: string | null,
+    name?: string | null,
+    variables?: Record<string, string | number | boolean | any[] | {
+    }> | null,
+    _id?: string | null
+  }[] | null,
+  controlVariation?: string | null,
+  staticVariation?: string | null,
+  variables?: {
+    name?: string | null,
+    description?: string | null,
+    key?: string | null,
+    _id?: string | null,
+    _project?: string | null,
+    _feature?: string | null,
+    type?: string | null,
+    status?: string | null,
+    source?: string | null,
+    _createdBy?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    validationSchema?: {
+      schemaType?: {
+      } | null,
+      enumValues?: {
+      } | null,
+      regexPattern?: string | null,
+      jsonSchema?: string | null,
+      description?: string | null,
+      exampleValue?: {
+      } | null
+    } | null,
+    persistent?: boolean | null,
+    tags?: string[] | null
+  }[] | null,
+  tags?: string[] | null,
+  ldLink?: string | null,
+  readonly?: boolean | null,
+  settings?: {
+    publicName?: string | null,
+    publicDescription?: string | null,
+    optInEnabled?: boolean | null
+  } | null,
+  sdkVisibility?: {
+    mobile?: boolean | null,
+    client?: boolean | null,
+    server?: boolean | null
+  } | null,
+  configurations?: {
+    _feature?: string | null,
+    _environment?: string | null,
+    _createdBy?: string | null,
+    status?: string | null,
+    startedAt?: string | null,
+    updatedAt?: string | null,
+    targets?: {
+      _id?: string | null,
+      name?: string | null,
+      audience?: {
+        name?: string | null,
+        filters?: {
+          filters?: (
+            {
+              type?: string | null
+            } | {
+              subType?: string | null,
+              comparator?: string | null,
+              values?: string[] | null,
+              type?: string | null
+            } | {
+              subType?: string | null,
+              comparator?: string | null,
+              values?: string[] | null,
+              type?: string | null
+            } | {
+              comparator?: string | null,
+              values?: string[] | null,
+              type?: string | null,
+              subType?: string | null
+            } | {
+              comparator?: string | null,
+              values?: string[] | null,
+              type?: string | null,
+              subType?: string | null
+            } | {
+              comparator?: string | null,
+              dataKey?: string | null,
+              dataKeyType?: string | null,
+              values?: (string | number | boolean)[] | null,
+              type?: string | null,
+              subType?: string | null
+            } | {
+              type?: string | null,
+              comparator?: string | null,
+              _audiences?: string[] | null
+            }
+          )[] | null,
+          operator?: string | null
+        } | null
+      } | null,
+      rollout?: {
+        startPercentage?: number | null,
+        type?: string | null,
+        startDate?: string | null,
+        stages?: {
+          percentage?: number | null,
+          type?: string | null,
+          date?: string | null
+        }[] | null
+      } | null,
+      distribution?: {
+        percentage?: number | null,
+        _variation?: string | null
+      }[] | null,
+      bucketingKey?: string | null
+    }[] | null,
+    readonly?: boolean | null,
+    hasStaticConfig?: boolean | null
+  }[] | null,
+  latestUpdate?: {
+    date?: string | null,
+    a0_user?: string | null,
+    changes?: {
+    }[] | null
+  } | null,
+  changeRequests?: {
+  }[] | null,
+  staleness?: {
+  } | null,
+  customStatus?: {
+    _status?: string | null,
+    updatedAt?: string | null
+  } | null,
+  summary?: {
+    maintainers?: string[] | null,
+    links?: {
+      url?: string | null,
+      title?: string | null
+    }[] | null,
+    markdown?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## staleness.list
+
+`features.staleness.list`
+
+Lists the stale features of a project, each with the reason DevCycle flags it (released, unused, unmodifiedShort or unmodifiedLong), whether staleness is disabled for it and any snooze date. includeSilenced also returns silenced ones. Stale flag detection is a Business plan feature. Paged with page (from 1) and perPage, sorted with sortBy and sortOrder.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.features.staleness.list({ key: 'new-checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Project key or ID |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sortBy` | `createdAt \| updatedAt \| name \| key \| propertyKey` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `search` | `string` | No | — |
+| `createdBy` | `string` | No | — |
+| `includeSilenced` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  _feature?: string | null,
+  stale?: boolean | null,
+  updatedAt?: string | null,
+  disabled?: boolean | null,
+  snoozedUntil?: string | null,
+  reason?: string | null,
+  metaData?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`features.update`
+
+Updates a feature by key or ID: name, key, description, type, tags, variables, variations, control variation, settings, SDK visibility and per-environment configurations (status and targeting rules). Changes to configurations or variations change what SDKs serve at once. With the approval workflow on, use changeRequests.create instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.features.update({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `key` | `string` | No | Unique key by Project, can be used in the SDK / API to reference by 'key' rather than _id. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `name` | `string` | No | Name of the Feature |
+| `description` | `string` | No | Feature description. |
+| `configurations` | `object` | No | — |
+| `variations` | `object[]` | No | Variation configurations to be used by feature configurations. |
+| `staleness` | `object` | No | — |
+| `summary` | `object` | No | — |
+| `variables` | `object[]` | No | Variable definitions to be referenced in variations |
+| `type` | `release \| experiment \| permission \| ops` | No | Feature type. |
+| `tags` | `string[]` | No | Feature tags. |
+| `controlVariation` | `string` | No | The key of the variation that is used as the control variation for Metrics |
+| `settings` | `object` | No | Feature-level settings. |
+| `sdkVisibility` | `object` | No | SDK Type Visibilty Settings |
+
+<AccordionGroup>
+<Accordion title="configurations full type">
+
+```text
+Record<string, {
+  status?: active | inactive,
+  targets?: {
+    _id?: string,
+    name?: string,
+    rollout?: {
+      startPercentage?: number,
+      type: schedule | gradual | stepped,
+      startDate: string,
+      stages?: {
+        percentage: number,
+        type: linear | discrete,
+        date: string
+      }[]
+    },
+    distribution: {
+      percentage: number,
+      _variation: string
+    }[],
+    audience: {
+      name?: string,
+      filters: {
+        filters: (
+          {
+            type: all
+          } | {
+            subType: user_id | email | platform | deviceModel,
+            comparator: = | != | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith,
+            values?: string[],
+            type: user
+          } | {
+            subType: country,
+            comparator: = | != | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith,
+            values?: string[],
+            type: user
+          } | {
+            comparator: = | != |
+          > |
+        >= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
+          comparator: = | != |
+        > |>= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
+          comparator: = | != |
+        > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: (string | number | boolean)[], type: user, subType: customData} | {
+          type: audienceMatch,
+          comparator?: = | !=,
+          _audiences?: string[]
+        })[],
+        operator: and | or
+      }
+    }
+  }[]
+}>
+```
+</Accordion>
+
+<Accordion title="variations full type">
+
+```text
+{
+  key: string,
+  name: string,
+  variables?: Record<string, string | number | boolean | any[] | {
+  }>,
+  _id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="staleness full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  maintainers?: string[],
+  links?: {
+    url: string,
+    title: string
+  }[],
+  markdown?: string
+}
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  key: string,
+  _feature?: string,
+  type: String | Boolean | Number | JSON,
+  validationSchema?: {
+    schemaType: {
+    },
+    enumValues?: {
+    },
+    regexPattern?: string,
+    jsonSchema?: string,
+    description: string,
+    exampleValue: {
+    }
+  },
+  tags?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  publicName: string,
+  publicDescription: string,
+  optInEnabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sdkVisibility full type">
+
+```text
+{
+  mobile: boolean,
+  client: boolean,
+  server: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | A unique Feature ID |
+| `_project` | `string \| null` | No | The Project owning the Feature |
+| `source` | `string \| null` | No | Source that created the Feature |
+| `status` | `string \| null` | No | Status of the Feature |
+| `type` | `string \| null` | No | The Feature type |
+| `name` | `string \| null` | No | Name of the Feature |
+| `key` | `string \| null` | No | Unique key by Project, can be used in the SDK / API to reference by 'key' rather than _id. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Feature description. |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Feature |
+| `createdAt` | `string \| null` | No | The date the Feature was created |
+| `updatedAt` | `string \| null` | No | The date the Feature was last updated |
+| `prodTargetingUpdatedAt` | `string \| null` | No | The date the Feature had an update that impacted production targeting |
+| `variations` | `object[] \| null` | No | Variation configurations to be used by feature configurations. |
+| `controlVariation` | `string \| null` | No | The key of the variation that is used as the control variation for Metrics |
+| `staticVariation` | `string \| null` | No | The key of the variation that is set when the Feature's status is set to complete |
+| `variables` | `object[] \| null` | No | Variable definitions to be referenced in variations |
+| `tags` | `string[] \| null` | No | Tags to organize Features on the dashboard |
+| `ldLink` | `string \| null` | No | A link to the feature on LaunchDarkly if it has importedByLD type |
+| `readonly` | `boolean \| null` | No | Controls whether the feature is editable for a given user |
+| `settings` | `object \| null` | No | Defines feature-level settings |
+| `sdkVisibility` | `object \| null` | No | SDK Type visibility settings to filter features by platform |
+| `configurations` | `object[] \| null` | No | An array of targeting configurations for the associated environments |
+| `latestUpdate` | `object \| null` | No | Most recent audit log entry for this feature Only included in response if includeLatestUpdate query param is true |
+| `changeRequests` | `object[] \| null` | No | Pending change requests for this Feature |
+| `staleness` | `object \| null` | No | The staleness of the feature |
+| `customStatus` | `object \| null` | No | Custom status reference for this feature |
+| `summary` | `object \| null` | No | Summary details for dashboard |
+
+<AccordionGroup>
+<Accordion title="variations full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  variables?: Record<string, string | number | boolean | any[] | {
+  }> | null,
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  key?: string | null,
+  _id?: string | null,
+  _project?: string | null,
+  _feature?: string | null,
+  type?: string | null,
+  status?: string | null,
+  source?: string | null,
+  _createdBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  validationSchema?: {
+    schemaType?: {
+    } | null,
+    enumValues?: {
+    } | null,
+    regexPattern?: string | null,
+    jsonSchema?: string | null,
+    description?: string | null,
+    exampleValue?: {
+    } | null
+  } | null,
+  persistent?: boolean | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  publicName?: string | null,
+  publicDescription?: string | null,
+  optInEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sdkVisibility full type">
+
+```text
+{
+  mobile?: boolean | null,
+  client?: boolean | null,
+  server?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="configurations full type">
+
+```text
+{
+  _feature?: string | null,
+  _environment?: string | null,
+  _createdBy?: string | null,
+  status?: string | null,
+  startedAt?: string | null,
+  updatedAt?: string | null,
+  targets?: {
+    _id?: string | null,
+    name?: string | null,
+    audience?: {
+      name?: string | null,
+      filters?: {
+        filters?: (
+          {
+            type?: string | null
+          } | {
+            subType?: string | null,
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null
+          } | {
+            subType?: string | null,
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null
+          } | {
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            comparator?: string | null,
+            dataKey?: string | null,
+            dataKeyType?: string | null,
+            values?: (string | number | boolean)[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            type?: string | null,
+            comparator?: string | null,
+            _audiences?: string[] | null
+          }
+        )[] | null,
+        operator?: string | null
+      } | null
+    } | null,
+    rollout?: {
+      startPercentage?: number | null,
+      type?: string | null,
+      startDate?: string | null,
+      stages?: {
+        percentage?: number | null,
+        type?: string | null,
+        date?: string | null
+      }[] | null
+    } | null,
+    distribution?: {
+      percentage?: number | null,
+      _variation?: string | null
+    }[] | null,
+    bucketingKey?: string | null
+  }[] | null,
+  readonly?: boolean | null,
+  hasStaticConfig?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latestUpdate full type">
+
+```text
+{
+  date?: string | null,
+  a0_user?: string | null,
+  changes?: {
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="changeRequests full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="staleness full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="customStatus full type">
+
+```text
+{
+  _status?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  maintainers?: string[] | null,
+  links?: {
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  markdown?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStaleness
+
+`features.updateStaleness`
+
+Snoozes staleness for a feature until a date (snoozedUntil) or turns staleness detection off for it (disabled).
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.features.updateStaleness({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `snoozedUntil` | `string` | No | — |
+| `disabled` | `boolean` | No | — |
+| `metaData` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metaData full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | Feature key |
+| `name` | `string \| null` | No | Feature name |
+| `_feature` | `string \| null` | No | Feature ID |
+| `stale` | `boolean \| null` | No | Staleness status |
+| `updatedAt` | `string \| null` | No | Last updated at |
+| `disabled` | `boolean \| null` | No | If the Feature's staleness is disabled |
+| `snoozedUntil` | `string \| null` | No | Snooze staleness until date specified |
+| `reason` | `string \| null` | No | Reason for staleness |
+| `metaData` | `object \| null` | No | Miscellaneous metadata |
+
+<AccordionGroup>
+<Accordion title="metaData full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStaticConfiguration
+
+`features.updateStaticConfiguration`
+
+Updates the static configuration of a completed feature (which variation each environment serves, variables, name, tags, settings). SDKs serve the change at once. Features that are not complete answer 412.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.features.updateStaticConfiguration({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `key` | `string` | No | Unique key by Project, can be used in the SDK / API to reference by 'key' rather than _id. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `name` | `string` | No | Name of the Feature |
+| `description` | `string` | No | Feature description. |
+| `type` | `release \| experiment \| permission \| ops` | No | Feature type. |
+| `tags` | `string[]` | No | Feature tags. |
+| `controlVariation` | `string` | No | The key of the variation that is used as the control variation for Metrics |
+| `settings` | `object` | No | Feature-level settings. |
+| `sdkVisibility` | `object` | No | SDK Type Visibilty Settings |
+| `staleness` | `object` | No | — |
+| `summary` | `object` | No | — |
+| `variables` | `object` | No | The static value of each variable in the feature |
+| `environments` | `object` | No | The status of the configuration in each environment |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  publicName: string,
+  publicDescription: string,
+  optInEnabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sdkVisibility full type">
+
+```text
+{
+  mobile: boolean,
+  client: boolean,
+  server: boolean
+}
+```
+</Accordion>
+
+<Accordion title="staleness full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  maintainers?: string[],
+  links?: {
+    url: string,
+    title: string
+  }[],
+  markdown?: string
+}
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="environments full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | Unique key by Project, can be used in the SDK / API to reference by 'key' rather than _id. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `name` | `string \| null` | No | Name of the Feature |
+| `description` | `string \| null` | No | Feature description. |
+| `variables` | `object \| null` | No | The static value of each variable in the feature |
+| `environments` | `object \| null` | No | The status of the configuration in each environment |
+| `readonly` | `boolean \| null` | No | Controls whether the static configuration is editable for a given user |
+| `type` | `string \| null` | No | Feature type. |
+| `tags` | `string[] \| null` | No | Feature tags. |
+| `controlVariation` | `string \| null` | No | The key of the variation that is used as the control variation for Metrics |
+| `settings` | `object \| null` | No | Feature-level settings. |
+| `sdkVisibility` | `object \| null` | No | SDK Type Visibilty Settings |
+| `staleness` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="environments full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  publicName?: string | null,
+  publicDescription?: string | null,
+  optInEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sdkVisibility full type">
+
+```text
+{
+  mobile?: boolean | null,
+  client?: boolean | null,
+  server?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="staleness full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  maintainers?: string[] | null,
+  links?: {
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  markdown?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`features.updateStatus`
+
+Sets a feature's status: active, complete (pass staticVariation, the variation every user then gets in every environment) or archived; _customStatus sets a custom status. Completing a feature changes what SDKs serve at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.features.updateStatus({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `status` | `active \| complete \| archived` | No | The status to set the Feature's status to |
+| `_customStatus` | `string` | No | The ID of the custom status to set the Feature's status to |
+| `staticVariation` | `string` | No | The variation key or ID to serve if the status is set to complete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | A unique Feature ID |
+| `_project` | `string \| null` | No | The Project owning the Feature |
+| `source` | `string \| null` | No | Source that created the Feature |
+| `status` | `string \| null` | No | Status of the Feature |
+| `type` | `string \| null` | No | The Feature type |
+| `name` | `string \| null` | No | Name of the Feature |
+| `key` | `string \| null` | No | Unique key by Project, can be used in the SDK / API to reference by 'key' rather than _id. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Feature description. |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Feature |
+| `createdAt` | `string \| null` | No | The date the Feature was created |
+| `updatedAt` | `string \| null` | No | The date the Feature was last updated |
+| `prodTargetingUpdatedAt` | `string \| null` | No | The date the Feature had an update that impacted production targeting |
+| `variations` | `object[] \| null` | No | Variation configurations to be used by feature configurations. |
+| `controlVariation` | `string \| null` | No | The key of the variation that is used as the control variation for Metrics |
+| `staticVariation` | `string \| null` | No | The key of the variation that is set when the Feature's status is set to complete |
+| `variables` | `object[] \| null` | No | Variable definitions to be referenced in variations |
+| `tags` | `string[] \| null` | No | Tags to organize Features on the dashboard |
+| `ldLink` | `string \| null` | No | A link to the feature on LaunchDarkly if it has importedByLD type |
+| `readonly` | `boolean \| null` | No | Controls whether the feature is editable for a given user |
+| `settings` | `object \| null` | No | Defines feature-level settings |
+| `sdkVisibility` | `object \| null` | No | SDK Type visibility settings to filter features by platform |
+| `configurations` | `object[] \| null` | No | An array of targeting configurations for the associated environments |
+| `latestUpdate` | `object \| null` | No | Most recent audit log entry for this feature Only included in response if includeLatestUpdate query param is true |
+| `changeRequests` | `object[] \| null` | No | Pending change requests for this Feature |
+| `staleness` | `object \| null` | No | The staleness of the feature |
+| `customStatus` | `object \| null` | No | Custom status reference for this feature |
+| `summary` | `object \| null` | No | Summary details for dashboard |
+
+<AccordionGroup>
+<Accordion title="variations full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  variables?: Record<string, string | number | boolean | any[] | {
+  }> | null,
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  key?: string | null,
+  _id?: string | null,
+  _project?: string | null,
+  _feature?: string | null,
+  type?: string | null,
+  status?: string | null,
+  source?: string | null,
+  _createdBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  validationSchema?: {
+    schemaType?: {
+    } | null,
+    enumValues?: {
+    } | null,
+    regexPattern?: string | null,
+    jsonSchema?: string | null,
+    description?: string | null,
+    exampleValue?: {
+    } | null
+  } | null,
+  persistent?: boolean | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  publicName?: string | null,
+  publicDescription?: string | null,
+  optInEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sdkVisibility full type">
+
+```text
+{
+  mobile?: boolean | null,
+  client?: boolean | null,
+  server?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="configurations full type">
+
+```text
+{
+  _feature?: string | null,
+  _environment?: string | null,
+  _createdBy?: string | null,
+  status?: string | null,
+  startedAt?: string | null,
+  updatedAt?: string | null,
+  targets?: {
+    _id?: string | null,
+    name?: string | null,
+    audience?: {
+      name?: string | null,
+      filters?: {
+        filters?: (
+          {
+            type?: string | null
+          } | {
+            subType?: string | null,
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null
+          } | {
+            subType?: string | null,
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null
+          } | {
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            comparator?: string | null,
+            dataKey?: string | null,
+            dataKeyType?: string | null,
+            values?: (string | number | boolean)[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            type?: string | null,
+            comparator?: string | null,
+            _audiences?: string[] | null
+          }
+        )[] | null,
+        operator?: string | null
+      } | null
+    } | null,
+    rollout?: {
+      startPercentage?: number | null,
+      type?: string | null,
+      startDate?: string | null,
+      stages?: {
+        percentage?: number | null,
+        type?: string | null,
+        date?: string | null
+      }[] | null
+    } | null,
+    distribution?: {
+      percentage?: number | null,
+      _variation?: string | null
+    }[] | null,
+    bucketingKey?: string | null
+  }[] | null,
+  readonly?: boolean | null,
+  hasStaticConfig?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latestUpdate full type">
+
+```text
+{
+  date?: string | null,
+  a0_user?: string | null,
+  changes?: {
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="changeRequests full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="staleness full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="customStatus full type">
+
+```text
+{
+  _status?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  maintainers?: string[] | null,
+  links?: {
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  markdown?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSummary
+
+`features.updateSummary`
+
+Updates a feature's summary: its maintainers (user IDs), links (URL and title) and markdown notes.
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.features.updateSummary({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `maintainers` | `string[]` | No | Auth0 maintainers of the feature |
+| `links` | `object[]` | No | Array of links associated with the feature |
+| `markdown` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  url: string,
+  title: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maintainers` | `string[] \| null` | No | Auth0 maintainers of this feature |
+| `links` | `object[] \| null` | No | — |
+| `markdown` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  url?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

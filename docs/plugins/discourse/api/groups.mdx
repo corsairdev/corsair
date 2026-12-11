@@ -1,0 +1,646 @@
+---
+title: "Discourse API: Groups"
+sidebarTitle: "Groups"
+description: "Discourse API reference for Groups: 9 `discourse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Discourse API reference](/plugins/discourse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`groups.addMembers`
+
+Add group members. (PUT /groups/&#123;id&#125;/members.json)
+
+**Risk:** `write`
+
+```ts
+await corsair.discourse.api.groups.addMembers({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `usernames` | `string` | No | comma separated list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| null` | No | — |
+| `usernames` | `any[] \| null` | No | — |
+| `emails` | `any[] \| null` | No | — |
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Create a group. Needs an admin API key. (POST /admin/groups.json)
+
+**Risk:** `write`
+
+```ts
+await corsair.discourse.api.groups.create({
+	group: { name: 'staff' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  name: string,
+  full_name?: string,
+  bio_raw?: string,
+  usernames?: string,
+  owner_usernames?: string,
+  automatic_membership_email_domains?: string,
+  visibility_level?: number,
+  primary_group?: boolean,
+  flair_icon?: string,
+  flair_upload_id?: number,
+  flair_bg_color?: string,
+  public_admission?: boolean,
+  public_exit?: boolean,
+  default_notification_level?: number,
+  muted_category_ids?: number[],
+  regular_category_ids?: number[],
+  watching_category_ids?: number[],
+  tracking_category_ids?: number[],
+  watching_first_post_category_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `basic_group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="basic_group full type">
+
+```text
+{
+  id?: number | null,
+  automatic?: boolean | null,
+  name?: string | null,
+  user_count?: number | null,
+  mentionable_level?: number | null,
+  messageable_level?: number | null,
+  visibility_level?: number | null,
+  primary_group?: boolean | null,
+  title?: string | null | null,
+  grant_trust_level?: string | null | null,
+  incoming_email?: string | null | null,
+  has_messages?: boolean | null,
+  flair_url?: string | null | null,
+  flair_bg_color?: string | null | null,
+  flair_color?: string | null | null,
+  bio_raw?: string | null | null,
+  bio_cooked?: string | null | null,
+  bio_excerpt?: string | null | null,
+  public_admission?: boolean | null,
+  public_exit?: boolean | null,
+  allow_membership_requests?: boolean | null,
+  full_name?: string | null | null,
+  default_notification_level?: number | null,
+  membership_request_template?: string | null | null,
+  members_visibility_level?: number | null,
+  can_see_members?: boolean | null,
+  can_admin_group?: boolean | null,
+  can_edit_group?: boolean | null,
+  publish_read_state?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a group. Needs an admin API key. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.discourse.api.groups.delete({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Get a group. (GET /groups/&#123;name&#125;.json)
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.groups.get({ name: 'staff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | Use group name instead of id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+| `extras` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id?: number | null,
+  automatic?: boolean | null,
+  name?: string | null,
+  user_count?: number | null,
+  mentionable_level?: number | null,
+  messageable_level?: number | null,
+  visibility_level?: number | null,
+  primary_group?: boolean | null,
+  title?: string | null | null,
+  grant_trust_level?: string | null | null,
+  incoming_email?: string | null | null,
+  has_messages?: boolean | null,
+  flair_url?: string | null | null,
+  flair_bg_color?: string | null | null,
+  flair_color?: string | null | null,
+  bio_raw?: string | null | null,
+  bio_cooked?: string | null | null,
+  bio_excerpt?: string | null | null,
+  public_admission?: boolean | null,
+  public_exit?: boolean | null,
+  allow_membership_requests?: boolean | null,
+  full_name?: string | null | null,
+  default_notification_level?: number | null,
+  membership_request_template?: string | null | null,
+  is_group_user?: boolean | null,
+  members_visibility_level?: number | null,
+  can_see_members?: boolean | null,
+  can_admin_group?: boolean | null,
+  can_edit_group?: boolean | null,
+  publish_read_state?: boolean | null,
+  is_group_owner_display?: boolean | null,
+  mentionable?: boolean | null,
+  messageable?: boolean | null,
+  automatic_membership_email_domains?: string | null | null,
+  smtp_updated_at?: string | null | null,
+  smtp_updated_by?: {
+  } | null | null,
+  smtp_enabled?: boolean | null,
+  smtp_server?: string | null | null,
+  smtp_port?: string | null | null,
+  smtp_ssl_mode?: number | null | null,
+  email_username?: string | null | null,
+  email_from_alias?: string | null | null,
+  email_password?: string | null | null,
+  message_count?: number | null,
+  allow_unknown_sender_topic_replies?: boolean | null,
+  associated_group_ids?: any[] | null,
+  watching_category_ids?: any[] | null,
+  tracking_category_ids?: any[] | null,
+  watching_first_post_category_ids?: any[] | null,
+  regular_category_ids?: any[] | null,
+  muted_category_ids?: any[] | null,
+  watching_tags?: any[] | null,
+  watching_first_post_tags?: any[] | null,
+  tracking_tags?: any[] | null,
+  regular_tags?: any[] | null,
+  muted_tags?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extras full type">
+
+```text
+{
+  visible_group_names?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getById
+
+`groups.getById`
+
+Get a group by id. (GET /groups/by-id/&#123;id&#125;.json)
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.groups.getById({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Use group name instead of id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+| `extras` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id?: number | null,
+  automatic?: boolean | null,
+  name?: string | null,
+  user_count?: number | null,
+  mentionable_level?: number | null,
+  messageable_level?: number | null,
+  visibility_level?: number | null,
+  primary_group?: boolean | null,
+  title?: string | null | null,
+  grant_trust_level?: string | null | null,
+  incoming_email?: string | null | null,
+  has_messages?: boolean | null,
+  flair_url?: string | null | null,
+  flair_bg_color?: string | null | null,
+  flair_color?: string | null | null,
+  bio_raw?: string | null | null,
+  bio_cooked?: string | null | null,
+  bio_excerpt?: string | null | null,
+  public_admission?: boolean | null,
+  public_exit?: boolean | null,
+  allow_membership_requests?: boolean | null,
+  full_name?: string | null | null,
+  default_notification_level?: number | null,
+  membership_request_template?: string | null | null,
+  is_group_user?: boolean | null,
+  members_visibility_level?: number | null,
+  can_see_members?: boolean | null,
+  can_admin_group?: boolean | null,
+  can_edit_group?: boolean | null,
+  publish_read_state?: boolean | null,
+  is_group_owner_display?: boolean | null,
+  mentionable?: boolean | null,
+  messageable?: boolean | null,
+  automatic_membership_email_domains?: string | null | null,
+  smtp_updated_at?: string | null | null,
+  smtp_updated_by?: {
+  } | null | null,
+  smtp_enabled?: boolean | null,
+  smtp_server?: string | null | null,
+  smtp_port?: string | null | null,
+  smtp_ssl_mode?: number | null | null,
+  email_username?: string | null | null,
+  email_from_alias?: string | null | null,
+  email_password?: string | null | null,
+  message_count?: number | null,
+  allow_unknown_sender_topic_replies?: boolean | null,
+  associated_group_ids?: any[] | null,
+  watching_category_ids?: any[] | null,
+  tracking_category_ids?: any[] | null,
+  watching_first_post_category_ids?: any[] | null,
+  regular_category_ids?: any[] | null,
+  muted_category_ids?: any[] | null,
+  watching_tags?: any[] | null,
+  watching_first_post_tags?: any[] | null,
+  tracking_tags?: any[] | null,
+  regular_tags?: any[] | null,
+  muted_tags?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extras full type">
+
+```text
+{
+  visible_group_names?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List groups. (GET /groups.json)
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.groups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+| `extras` | `object \| null` | No | — |
+| `total_rows_groups` | `number \| null` | No | — |
+| `load_more_groups` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: number | null,
+  automatic?: boolean | null,
+  name?: string | null,
+  display_name?: string | null,
+  user_count?: number | null,
+  mentionable_level?: number | null,
+  messageable_level?: number | null,
+  visibility_level?: number | null,
+  primary_group?: boolean | null,
+  title?: string | null | null,
+  grant_trust_level?: string | null | null,
+  incoming_email?: string | null | null,
+  has_messages?: boolean | null,
+  flair_url?: string | null | null,
+  flair_bg_color?: string | null | null,
+  flair_color?: string | null | null,
+  bio_raw?: string | null | null,
+  bio_cooked?: string | null | null,
+  bio_excerpt?: string | null | null,
+  public_admission?: boolean | null,
+  public_exit?: boolean | null,
+  allow_membership_requests?: boolean | null,
+  full_name?: string | null | null,
+  default_notification_level?: number | null,
+  membership_request_template?: string | null | null,
+  is_group_user?: boolean | null,
+  is_group_owner?: boolean | null,
+  members_visibility_level?: number | null,
+  can_see_members?: boolean | null,
+  can_admin_group?: boolean | null,
+  can_edit_group?: boolean | null,
+  publish_read_state?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extras full type">
+
+```text
+{
+  type_filters?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`groups.listMembers`
+
+List group members. (GET /groups/&#123;name&#125;/members.json)
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.groups.listMembers({ name: 'staff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | Use group name instead of id |
+| `offset` | `number` | No | How many members to skip. |
+| `limit` | `number` | No | Members per page (50 by default). |
+| `order` | `string` | No | Sort field, for example added_at or username. |
+| `asc` | `boolean` | No | true: ascending. |
+| `filter` | `string` | No | Only members whose username or name contains this text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `owners` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: number | null,
+  username?: string | null,
+  name?: string | null | null,
+  avatar_template?: string | null,
+  title?: string | null | null,
+  last_posted_at?: string | null,
+  last_seen_at?: string | null,
+  added_at?: string | null,
+  timezone?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  id?: number | null,
+  username?: string | null,
+  name?: string | null | null,
+  avatar_template?: string | null,
+  title?: string | null | null,
+  last_posted_at?: string | null,
+  last_seen_at?: string | null,
+  added_at?: string | null,
+  timezone?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMembers
+
+`groups.removeMembers`
+
+Remove group members. Cannot be undone. (DELETE /groups/&#123;id&#125;/members.json)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.discourse.api.groups.removeMembers({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `usernames` | `string` | No | comma separated list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| null` | No | — |
+| `usernames` | `any[] \| null` | No | — |
+| `skipped_usernames` | `any[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Update a group. (PUT /groups/&#123;id&#125;.json)
+
+**Risk:** `write`
+
+```ts
+await corsair.discourse.api.groups.update({
+	id: 42,
+	group: { name: 'staff' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  name: string,
+  full_name?: string,
+  bio_raw?: string,
+  usernames?: string,
+  owner_usernames?: string,
+  automatic_membership_email_domains?: string,
+  visibility_level?: number,
+  primary_group?: boolean,
+  flair_icon?: string,
+  flair_upload_id?: number,
+  flair_bg_color?: string,
+  public_admission?: boolean,
+  public_exit?: boolean,
+  default_notification_level?: number,
+  muted_category_ids?: number[],
+  regular_category_ids?: number[],
+  watching_category_ids?: number[],
+  tracking_category_ids?: number[],
+  watching_first_post_category_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| null` | No | — |
+
+
+
+---
+

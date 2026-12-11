@@ -1,0 +1,316 @@
+---
+title: "Mailgun API: Domain Webhooks"
+sidebarTitle: "Domain Webhooks"
+description: "Mailgun API reference for Domain Webhooks: 5 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMany
+
+`domainWebhooks.createMany`
+
+Create domain webhooks (v4).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.domainWebhooks.createMany({ domain: 'mg.northwind.test', url: 'https://api.example.com/webhooks/mailgun', event_types: 'accepted' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The domain name to create webhooks for |
+| `url` | `string` | Yes | The webhook URL that will receive POST requests |
+| `event_types` | `accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained \| (accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained)[]` | Yes | Event types. Use multiple times to specify multiple event types. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object \| null` | No | List of webhooks |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  accepted?: {
+    urls?: string[] | null
+  } | null | null,
+  delivered?: {
+    urls?: string[] | null
+  } | null | null,
+  opened?: {
+    urls?: string[] | null
+  } | null | null,
+  clicked?: {
+    urls?: string[] | null
+  } | null | null,
+  unsubscribed?: {
+    urls?: string[] | null
+  } | null | null,
+  complained?: {
+    urls?: string[] | null
+  } | null | null,
+  temporary_fail?: {
+    urls?: string[] | null
+  } | null | null,
+  permanent_fail?: {
+    urls?: string[] | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`domainWebhooks.deleteMany`
+
+Delete domain webhooks (v4).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.domainWebhooks.deleteMany({
+	domain: 'mg.northwind.test',
+	url: ['https://api.example.com/webhooks/mailgun'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The domain name to delete webhooks from |
+| `url` | `string[]` | Yes | The webhook URL to delete. The URL is removed from all event types it's associated with. To delete multiple URLs in one request, repeat the parameter (e.g., `?url=https://a.example&url=https://b.example`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object \| null` | No | List of webhooks |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  accepted?: {
+    urls?: string[] | null
+  } | null | null,
+  delivered?: {
+    urls?: string[] | null
+  } | null | null,
+  opened?: {
+    urls?: string[] | null
+  } | null | null,
+  clicked?: {
+    urls?: string[] | null
+  } | null | null,
+  unsubscribed?: {
+    urls?: string[] | null
+  } | null | null,
+  complained?: {
+    urls?: string[] | null
+  } | null | null,
+  temporary_fail?: {
+    urls?: string[] | null
+  } | null | null,
+  permanent_fail?: {
+    urls?: string[] | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domainWebhooks.list`
+
+Get domain webhooks (GET /v3/domains/&#123;domain&#125;/webhooks).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.domainWebhooks.list({ domain: 'mg.northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain name you want webhooks for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object \| null` | No | List of webhooks |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  accepted?: {
+    urls?: string[] | null
+  } | null | null,
+  delivered?: {
+    urls?: string[] | null
+  } | null | null,
+  opened?: {
+    urls?: string[] | null
+  } | null | null,
+  clicked?: {
+    urls?: string[] | null
+  } | null | null,
+  unsubscribed?: {
+    urls?: string[] | null
+  } | null | null,
+  complained?: {
+    urls?: string[] | null
+  } | null | null,
+  temporary_fail?: {
+    urls?: string[] | null
+  } | null | null,
+  permanent_fail?: {
+    urls?: string[] | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`domainWebhooks.updateMany`
+
+Update domain webhooks (v4).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.domainWebhooks.updateMany({ domain: 'mg.northwind.test', url: 'https://api.example.com/webhooks/mailgun', event_types: 'accepted' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The domain name to update webhooks for |
+| `url` | `string` | Yes | The webhook URL to update |
+| `event_types` | `accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained \| (accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained)[]` | Yes | Event types to associate with this URL. Use multiple times to specify multiple event types. This replaces the existing associations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object \| null` | No | List of webhooks |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  accepted?: {
+    urls?: string[] | null
+  } | null | null,
+  delivered?: {
+    urls?: string[] | null
+  } | null | null,
+  opened?: {
+    urls?: string[] | null
+  } | null | null,
+  clicked?: {
+    urls?: string[] | null
+  } | null | null,
+  unsubscribed?: {
+    urls?: string[] | null
+  } | null | null,
+  complained?: {
+    urls?: string[] | null
+  } | null | null,
+  temporary_fail?: {
+    urls?: string[] | null
+  } | null | null,
+  permanent_fail?: {
+    urls?: string[] | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooks.get
+
+`domainWebhooks.webhooks.get`
+
+Get domain webhooks by type.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.domainWebhooks.webhooks.get({ domain_name: 'test.com', webhook_name: 'accepted' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain name you want webhooks for |
+| `webhook_name` | `accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained` | Yes | The webhook type you wish to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object \| null` | No | List of webhooks |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  urls?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

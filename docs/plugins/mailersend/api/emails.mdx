@@ -1,0 +1,312 @@
+---
+title: "MailerSend API: Emails"
+sidebarTitle: "Emails"
+description: "MailerSend API reference for Emails: 3 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`emails.get`
+
+Retrieve a single email, its content and its activity events.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.emails.get({ email_id: '5ee0b183b251345e407c936a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | The `id` of an email, as returned by `GET` /v1/emails. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  from?: string | null,
+  to?: string | null,
+  subject?: string | null,
+  text?: string | null,
+  html?: string | null,
+  template_id?: string | null,
+  domain_id?: string | null,
+  message_id?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  interaction?: string[] | null,
+  suppression_reason?: any | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  headers?: any | null,
+  activity?: {
+    id?: string | null,
+    type?: string | null,
+    created_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emails.list`
+
+Retrieve the emails sent from one of your domains. `domain_id`, `date_from` and `date_to` are required. They keep every query bounded to a single domain and a single time window, which is what allows the endpoint to stay fast over large sending volumes. Emails are returned newest first. Only emails that are still stored are returned. How long an email is stored depends on the data retention the account had when it was sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.emails.list({ domain_id: '7nxe3yjmeq28vp0k', date_from: 1796083200, date_to: 1796688000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | An unknown or unparseable ID returns `404`. Limits: Must be a domain that belongs to your account. |
+| `date_from` | `number \| string` | Yes | Unix timestamp: `1443651141` or datetime: `2015-10-01 00:00:00` Limits: Timestamp is assumed to be `UTC`. Must be lower than `date_to`. |
+| `date_to` | `number \| string` | Yes | Unix timestamp: `1443661141` or datetime: `2015-10-01 23:59:59` Limits: Timestamp is assumed to be `UTC`. Must be higher than `date_from`. |
+| `page` | `number` | No | To reach emails beyond page `100`, narrow `date_from` and `date_to` Limits: Min: `1`, Max: `100` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `1000` |
+| `status` | `(queued \| sent \| rejected \| delivered)[]` | No | Array only. Multiple values are combined with `OR`. |
+| `interaction` | `(opened \| clicked \| unsubscribed \| complained \| no_interaction)[]` | No | Array only. Multiple values are combined with `OR`. |
+| `recipient_email` | `string` | No | Exact match, case-insensitive. Limits: Must be a valid email address. |
+| `message_id` | `string` | No | Exact match. Limits: Alphanumeric. |
+| `template_id` | `string` | No | Exact match. |
+| `subject` | `string` | No | Partial, case-insensitive match. Limits: Min: `3` characters |
+| `tag` | `string` | No | Exact match against a value in the email's `tags` array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  from?: string | null,
+  to?: string | null,
+  subject?: string | null,
+  text?: any | null,
+  html?: any | null,
+  template_id?: string | null,
+  domain_id?: string | null,
+  message_id?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  interaction?: string[] | null,
+  suppression_reason?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  headers?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`emails.send`
+
+This endpoint allows you to send an asynchronous email. It returns the status of the email sent with an `x-message-id` that can be used to continuously query for the status using the Email API. Send an email.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.emails.send({
+	from: { email: 'hello@example.com', name: 'Corsair' },
+	to: [{ email: 'john@mailersend.com', name: 'John Mailer' }],
+	subject: 'corsair-plugin-test',
+	text: 'corsair-plugin-test',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `object` | No | Not required if `template_id` is present and template has default sender set. |
+| `to` | `object[]` | Yes | Limits: Min `1`, max `50`. Max `1` until your account is approved. |
+| `cc` | `object[]` | No | Limits: Max 10. Max 1 until your account is approved. |
+| `bcc` | `object[]` | No | Limits: Max 10. Max 1 until your account is approved. |
+| `reply_to` | `object` | No | — |
+| `subject` | `string` | No | Not required if `template_id` is present and template has default subject set. Limits: Max 998 |
+| `text` | `string` | No | Email represented in a text (`text/plain`) format. * Only required if there's no `html` or `template_id` present. Limits: Max size of 2 MB. |
+| `html` | `string` | No | Email represented in HTML (`text/html`) format. * Only required if there's no `text` or `template_id` present. Limits: Max size of 2 MB. |
+| `attachments` | `object[]` | No | Limits: Max size of 25MB for all attachments combined, 10MB when `from.email` is on a trial domain. *After decoding Base64* |
+| `template_id` | `string` | No | * Only required if there's no `text` or `html` present. |
+| `language` | `de \| en \| es \| fr \| it \| lt \| nl \| pl \| pt-BR` | No | Language code (e.g. `de`, `fr`, `pt-BR`). When set, MailerSend uses the template's published translation in that language. If no published translation exists for the requested language, the email is sent with the base template content (no error is returned). Only applied when `template_id` is also provided; ignored for raw HTML/text sends. |
+| `tags` | `string[]` | No | Limit is max 5 tags. If the template used already has tags, then the request will override them. |
+| `personalization` | `object[]` | No | Allows using personalization in `{{var}}` syntax. Can be used in the `subject`, `html`, `text` fields. Read more about advanced personalization. |
+| `precedence_bulk` | `boolean` | No | This parameter will override domain's advanced settings |
+| `send_at` | `number \| string` | No | Unix timestamp (integer) or ISO 8601 date string. Please note that this timestamp is a minimal guarantee and that the email could be delayed due to server load. This feature is not available on the Sandbox plan. Limits: min: `now`, max: `now + 72hours` |
+| `in_reply_to` | `string` | No | A Message-ID that this email is replying to. Please note that this feature is not available on the Sandbox plan. Limits: Max 998 characters. Valid characters: alphanumeric and `_ . @ = < > ( ~ ! # $ % ^ & * + ) - [ ]` |
+| `references` | `string[]` | No | List of Message-ID's that the current email is referencing. Read more about creating email threads. Please note that this feature is not available on the Sandbox plan. |
+| `settings` | `Record<string, boolean>` | No | Can only contain the keys: `track_clicks`, `track_opens` and `track_content` and a boolean value of `true` or `false`. |
+| `headers` | `object[]` | No | Please note that this feature is available to Professional and Enterprise accounts only |
+| `list_unsubscribe` | `string` | No | Please note that this feature is available to Professional and Enterprise accounts only Limits: Accepts a single value that complies with RFC 8058. Max 990 characters. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  content: string,
+  disposition?: inline | attachment,
+  filename: string,
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="personalization full type">
+
+```text
+{
+  email: string,
+  data: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend queued the email. |
+| `message_id` | `string` | No | The `x-message-id` header: pass it as `message_id` to emails.list to find the emails it produced. |
+| `send_paused` | `true` | No | The `x-send-paused` header: the domain's sending is paused, so the email waits. |
+| `message` | `string` | No | A warning that some recipients were suppressed. |
+| `warnings` | `Record<string, any>[]` | No | Each suppressed recipient and why. |
+
+
+
+---
+

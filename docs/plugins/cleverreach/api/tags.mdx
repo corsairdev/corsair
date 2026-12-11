@@ -1,0 +1,134 @@
+---
+title: "CleverReach API: Tags"
+sidebarTitle: "Tags"
+description: "CleverReach API reference for Tags: 4 `cleverreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CleverReach API reference](/plugins/cleverreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countReceivers
+
+`tags.countReceivers`
+
+Returns how many receivers have a given tag (`tag`), optionally in one group.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.tags.countReceivers({ tag: 'robin', group_id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | tag to get the counts for |
+| `group_id` | `string` | No | group id to filter, leave blank (or choose 0) for all groups |
+| `except` | `string` | No | tags (comma separated) that eventual receivers must not have |
+| `active` | `boolean` | No | only retrieve active receivers |
+
+
+
+**Output:** `number`
+
+
+---
+
+## countReceiversMatching
+
+`tags.countReceiversMatching`
+
+Returns how many receivers match a combination of tags (`tags`), optionally in one group.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.tags.countReceiversMatching({
+	tags: ['batman.Good', 'robin'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[]` | Yes | list of tags to get the counts for |
+| `group_id` | `string` | No | group id to filter, leave blank (or choose 0) for all groups |
+
+
+
+**Output:** `number`
+
+
+---
+
+## list
+
+`tags.list`
+
+Lists tags with how many receivers have each; `group_id` and `origin` filter ("*" for every origin), `order_by` sorts by tag, origin or count.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | No | group id to filter |
+| `origin` | `string` | No | origin to filter. Leave empty for tags without origin, give "*" for any origin. |
+| `order_by` | `tag \| origin \| count` | No | field to order by |
+| `limit` | `number` | No | number of tags to get |
+| `page` | `number` | No | the page/offset |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: any | null,
+  origin?: any | null,
+  tag?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSuper
+
+`tags.listSuper`
+
+Lists supertags (CleverReach's priority tags), optionally with how many receivers have each (`get_count`).
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.tags.listSuper({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | No | group id to filter |
+| `get_count` | `boolean` | No | get count for each tag/source |
+
+
+
+**Output:** `any[]`
+
+
+---
+

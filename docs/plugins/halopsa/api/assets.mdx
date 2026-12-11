@@ -1,0 +1,3138 @@
+---
+title: "HaloPSA API: Assets"
+sidebarTitle: "Assets"
+description: "HaloPSA API reference for Assets: 4 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`assets.createOrUpdate`
+
+Create a new Asset or update an existing one. To create an Asset, send a POST request without an id in the request body. To update an existing Asset, include its id. The request body is always an array, even for a single Asset. Note: When creating an Asset, assettype_id or assettype_name is required. When updating, id is the only required field, and any fields omitted from an update retain their current values. Entries in fields and customfields that are not sent are kept, but users replaces the whole list when sent. Returns the created or updated Asset as a single object, in the same format as GET /api/Asset/&#123;id&#125;, with the differences below. Halo returns 201 Created for both create and update. - A create response does not include client_id, client_name, site_name, assettype_name or status_name. To see them, use GET /api/Asset/&#123;id&#125;. Pass the array as `records`. It stores a remote-access password (teamviewerpassword), can merge the asset into another (_ismerge, _merge_asset_into), and can delete its child, parent and sibling assets and its contracts (the delete_* fields).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.halopsa.api.assets.createOrUpdate({
+	records: [{
+		inventory_number: 'LT-0421',
+		client_id: 12,
+		site_id: 18,
+		assettype_id: 3,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  os_override?: string | null,
+  purchaseorder_id?: number | null,
+  id?: number,
+  changeguid?: string | null,
+  intent?: string | null,
+  inventory_number?: string | null,
+  key_field?: string | null,
+  key_field2?: string | null,
+  key_field3?: string | null,
+  client_id?: number | null,
+  client_name?: string | null,
+  site_id?: number | null,
+  site_name?: string | null,
+  business_owner_id?: number | null,
+  business_owner_name?: string | null,
+  business_owner_site?: string | null,
+  business_owner_client?: string | null,
+  business_owner_cab_id?: number | null,
+  business_owner_cab_name?: string | null,
+  username?: string | null,
+  technical_owner_id?: number | null,
+  technical_owner_name?: string | null,
+  technical_owner_cab_id?: number | null,
+  technical_owner_cab_name?: string | null,
+  intune_default_site?: number | null,
+  intune_operating_system?: string | null,
+  assettype_id?: number | null,
+  assettype_name?: string | null,
+  colour?: string | null,
+  icon?: string | null,
+  warranty_end?: string | null,
+  inactive?: boolean | null,
+  is_primary_asset?: boolean | null,
+  make_primary_asset?: boolean | null,
+  parent_id?: number | null,
+  lansweeper_parent_id?: string | null,
+  child_id?: number | null,
+  sibling_id?: boolean | null,
+  contract_value?: number | null,
+  contract_ref?: string | null,
+  supplier_id?: number | null,
+  supplier_name?: string | null,
+  manufacturer_id?: number | null,
+  manufacturer_name?: string | null,
+  supplier_contract_id?: number | null,
+  supplier_contract_ref?: string | null,
+  supplier_sla_id?: number | null,
+  supplier_priority_id?: number | null,
+  fields?: {
+  }[] | null,
+  customfields?: {
+  }[] | null,
+  relationship_id?: number | null,
+  default_contract_value?: number | null,
+  itemstock_id?: number | null,
+  item_id?: number | null,
+  stock_date?: string | null,
+  non_consignable?: boolean | null,
+  reserved_salesorder_id?: number | null,
+  reserved_salesorder_line_id?: number | null,
+  matching_field?: string | null,
+  is_auto_picking_asset_tag?: boolean | null,
+  device42_id?: number | null,
+  device42_url?: string | null,
+  related_services?: string | null,
+  technical_owner?: string | null,
+  business_owner?: string | null,
+  primary_asset_chart_json?: string | null,
+  criticality?: number | null,
+  service_id?: number | null,
+  workflow_seq?: number | null,
+  ascendant_count?: number | null,
+  ascendant_assets?: {
+  }[] | null,
+  descendant_count?: number | null,
+  descendant_assets?: {
+  }[] | null,
+  service_count?: number | null,
+  user_count?: number | null,
+  licence_count?: number | null,
+  notes?: string | null,
+  pingservice?: number | null,
+  guid?: string | null,
+  import_guid?: string | null,
+  contract_id?: number | null,
+  contractvaluecurrent?: number | null,
+  contractvalueprior?: number | null,
+  warranty_note?: string | null,
+  goodsin_po_id?: number | null,
+  issue_consignment_id?: number | null,
+  supplier_expirydate?: string | null,
+  supplier_reference?: string | null,
+  third_party_id_string?: string | null,
+  supplierheaderid?: number | null,
+  purchaseorder_line_id?: number | null,
+  teamviewerpassword?: string | null,
+  commissioned?: number | null,
+  kaseyaid?: string | null,
+  children?: {
+  }[] | null,
+  parent_assets?: {
+  }[] | null,
+  child_assets?: {
+  }[] | null,
+  hierarchy?: {
+  }[] | null,
+  clone_count?: number | null,
+  _dontaddnewfields?: boolean | null,
+  _dontupdatetype?: boolean | null,
+  sla_name?: string | null,
+  supplier_sla_name?: string | null,
+  priority_name?: string | null,
+  supplier_priority_name?: string | null,
+  clone_inventory_numbers?: string | null,
+  _isclone?: boolean | null,
+  contracts?: {
+  }[] | null,
+  add_contracts?: {
+  }[] | null,
+  edit_contracts?: {
+  }[] | null,
+  delete_contracts?: number[] | null,
+  site_guid?: string | null,
+  sqlimport_user?: string | null,
+  sqlimport_id?: number | null,
+  software?: {
+  }[] | null,
+  businesscentral_id?: string | null,
+  intune_id?: string | null,
+  intune_connectionid?: number | null,
+  azure_userid?: string | null,
+  azure_userprincipalname?: string | null,
+  stockdetails?: {
+  },
+  assetgroup_name?: string | null,
+  prtg_id?: number | null,
+  prtg_details_id?: number | null,
+  status_name?: string | null,
+  services?: {
+  }[] | null,
+  datto_site_uid?: string | null,
+  ateraid?: string | null,
+  items_issued?: {
+  }[] | null,
+  lansweeper_id?: string | null,
+  lansweeper_url?: string | null,
+  lansweeper_software?: {
+  }[] | null,
+  dlastupdate?: string | null,
+  createdfrompurchaseorder?: {
+  },
+  stockdate?: string | null,
+  item_cost?: number | null,
+  old_software_version?: string | null,
+  new_software_version?: string | null,
+  user_role_breakdown?: {
+  }[] | null,
+  itglue_id?: string | null,
+  area_guid?: string | null,
+  jamf_id?: number | null,
+  jamf_type?: string | null,
+  phone_number?: string | null,
+  bookmarked?: boolean | null,
+  open_ticket_count?: number | null,
+  onhold_ticket_count?: number | null,
+  total_ticket_count?: number | null,
+  opened_thismonth_count?: number | null,
+  domotz_agentid?: number | null,
+  domotz_id?: number | null,
+  domotz_type_id?: number | null,
+  snow_client_id?: number | null,
+  deactivate_child_devices?: boolean | null,
+  auvik_network_id?: string | null,
+  parent_third_party_ids?: string[] | null,
+  snowUsers?: {
+  }[] | null,
+  tab_config?: {
+  }[] | null,
+  qualys_id?: string | null,
+  assettype_config?: {
+  },
+  passportal_client_id?: number | null,
+  addigy_policy_id?: string | null,
+  addigy_applications?: {
+  }[] | null,
+  addigy_users?: string[] | null,
+  _warning?: string | null,
+  isassetdetails?: boolean | null,
+  domotz_agent?: string | null,
+  liongardid?: number | null,
+  iskaseyaagent?: boolean | null,
+  _donotvalidate?: boolean | null,
+  datto_remote_url?: string | null,
+  qualys_software?: {
+  }[] | null,
+  xtypeunamecanedit?: {
+  }[] | null,
+  external_links?: {
+  }[] | null,
+  new_external_link?: {
+  },
+  _match_additional_id?: string | null,
+  _match_integration_button_caption?: string | null,
+  _match_integration_button_url?: string | null,
+  _match_integration_button_icon?: string | null,
+  stockbin_id?: number | null,
+  ethernetMacAddress?: string | null,
+  physicalMemoryInBytes?: string | null,
+  azureTenantId?: string | null,
+  services_hierarchy?: {
+  }[] | null,
+  _validateonly?: boolean | null,
+  copy_unmapped_info_fields?: boolean | null,
+  user_email?: string | null,
+  lansweeper_relations?: {
+  }[] | null,
+  kbs?: {
+  }[] | null,
+  site_external_link_id?: string | null,
+  workspace_orgunitpath?: string | null,
+  sibling_assets?: {
+  }[] | null,
+  import_details_id?: number | null,
+  icinga_hostname?: string | null,
+  access_control?: {
+  }[] | null,
+  new_access_control?: {
+  }[] | null,
+  jamf_details_id?: number | null,
+  access_control_level?: number | null,
+  is_stock_change?: boolean | null,
+  parent_third_party_id?: number | null,
+  is_return?: boolean | null,
+  _print_generate?: boolean | null,
+  pdftemplate_id?: number | null,
+  pdftemplate_guid?: string | null,
+  printhtml?: string | null,
+  pdf_attachment_id?: number | null,
+  _dont_fire_automations?: boolean | null,
+  last_modified?: string | null,
+  asset_chart_json?: string | null,
+  lansweeper_site_id?: string | null,
+  thirdparty_client_id?: number | null,
+  syncro_asset_type?: string | null,
+  dynatrace_to_relations?: {
+  }[] | null,
+  dynatrace_from_relations?: {
+  }[] | null,
+  open_incident_count?: number | null,
+  open_change_count?: number | null,
+  thirdparty_type_id?: number | null,
+  is_stock_site?: boolean | null,
+  matching_value?: string | null,
+  related_service_names?: string | null,
+  parent_asset_names?: string | null,
+  child_asset_names?: string | null,
+  sibling_asset_names?: string | null,
+  related_kb_names?: string | null,
+  licences?: {
+  }[] | null,
+  add_licences?: {
+  }[] | null,
+  sqlimport_accountsid?: string | null,
+  created_from_template?: number | null,
+  sqlimport_did?: number | null,
+  linked_service?: {
+  },
+  is_linked_service?: boolean | null,
+  is_linked_businessapp?: boolean | null,
+  runbook_button_id?: number | null,
+  _addserialisedassets?: boolean | null,
+  intune_lastsyncdatetime?: string | null,
+  add_parent_assets?: {
+  }[] | null,
+  add_child_assets?: {
+  }[] | null,
+  add_sibling_assets?: {
+  }[] | null,
+  edit_parent_assets?: {
+  }[] | null,
+  edit_child_assets?: {
+  }[] | null,
+  edit_sibling_assets?: {
+  }[] | null,
+  delete_parent_assets?: {
+  }[] | null,
+  delete_child_assets?: {
+  }[] | null,
+  delete_sibling_assets?: {
+  }[] | null,
+  auto_tag?: boolean | null,
+  owning_service?: number | null,
+  owning_businessapp?: number | null,
+  do_not_apply_template_in_the_api?: boolean | null,
+  related_ticket_id?: number | null,
+  environments?: {
+  }[] | null,
+  environment?: number | null,
+  allow_asset_maintenance?: boolean | null,
+  owning_portfolio?: number | null,
+  owning_ci?: number | null,
+  is_portfolio?: boolean | null,
+  is_businessapp_instance?: boolean | null,
+  primary_instance_text?: string | null,
+  meters?: {
+  }[] | null,
+  parent_asset_relationship_types?: string | null,
+  child_asset_relationship_types?: string | null,
+  sibling_asset_relationship_types?: string | null,
+  _merge_asset_into?: number | null,
+  _ismerge?: boolean | null,
+  template_id?: number | null,
+  thirdparty_type_name?: string | null,
+  changetrackingwho?: string | null,
+  risk?: number | null,
+  snowatlas_client_id?: string | null,
+  default_ticket_type?: number | null,
+  _update_item_qbo_qty?: boolean | null,
+  dont_render_dependency_chart?: boolean | null,
+  dont_load_dependency_chart?: boolean | null,
+  parent_count?: number | null,
+  child_count?: number | null,
+  sibling_count?: number | null,
+  relationshipschanged?: boolean | null,
+  workflow_history?: {
+  }[] | null,
+  automation_sequence?: number | null,
+  key?: number,
+  table?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 980 | 981 | 986 | 987 | 988 | 989 | 990 | 991 | 992 | 993 | 995 | 996 | 997 | 998 | 999 | 1001 | 1002 | 1003 | 1005 | 1006 | 1007 | 1008 | 1009 | 1010 | 1011 | 1012 | 1013 | 1014 | 1015 | 1016 | 1017 | 1018 | 1019 | 1020 | 1021 | 1022 | 1023 | 1024 | 1025 | 1026 | 1027 | 1029 | 1030 | 1031 | 1032 | 1033 | 1034 | 1035 | 1036 | 1037 | 1038 | 1039 | 1040 | 1041 | 1042 | -1,
+  use?: string | null,
+  key_field_name?: string | null,
+  key_field2_name?: string | null,
+  key_field3_name?: string | null,
+  dbusiness_owner_cab_guid?: string | null,
+  business_owner_thirdpartyid?: string | null,
+  dtechnical_owner_cab_guid?: string | null,
+  technical_owner_thirdpartyid?: string | null,
+  device_number?: number | null,
+  assettype_guid?: string | null,
+  owning_portfolio_name?: string | null,
+  owning_service_name?: string | null,
+  owning_businessapp_name?: string | null,
+  owning_ci_name?: string | null,
+  warranty_start?: string | null,
+  labour_warranty_start?: string | null,
+  labour_warranty_end?: string | null,
+  parent_guid?: string | null,
+  child_guid?: string | null,
+  status_id?: number | null,
+  third_party_id?: number | null,
+  latest_contract_ref?: string | null,
+  sequence?: number | null,
+  ncentral_url?: string | null,
+  ncentral_remote_url?: string | null,
+  contract_end_date?: string | null,
+  atera_id?: string | null,
+  automate_id?: number | null,
+  automate_url?: string | null,
+  connectwise_control_url?: string | null,
+  ninjarmm_id?: number | null,
+  ninja_url?: string | null,
+  ninja_remote_url?: string | null,
+  syncro_url?: string | null,
+  syncroid?: number | null,
+  itglue_url?: string | null,
+  defaultsequence?: number | null,
+  service_ids?: string | null,
+  bulkcreated?: boolean | null,
+  bulkbillingperiod?: number | null,
+  asset_field?: string | null,
+  datto_alternate_id?: number | null,
+  syncro_id?: string | null,
+  snow_id?: number | null,
+  passportal_id?: number | null,
+  auvik_device_id?: string | null,
+  auvik_url?: string | null,
+  allowallstatus?: boolean | null,
+  allowed_status?: {
+  }[] | null,
+  allowallcustombuttons?: boolean | null,
+  allowed_custombuttons?: {
+  }[] | null,
+  datto_id?: string | null,
+  addigy_id?: string | null,
+  liongard_url?: string | null,
+  liongard_environmnet_id?: number | null,
+  liongard_id?: string | null,
+  kaseya_id?: string | null,
+  kaseyavsa_url?: string | null,
+  addigy_url?: string | null,
+  teamviewerid?: string | null,
+  serialization_user?: number | null,
+  zabbix_id?: string | null,
+  zabbix_url?: string | null,
+  stockbin_name?: string | null,
+  issue_consignment_line_id?: number | null,
+  item_name?: string | null,
+  datto_url?: string | null,
+  ncentral_details_id?: number | null,
+  nable_id?: string | null,
+  connectwisecontrolid?: string | null,
+  _isimport?: boolean | null,
+  _importtype?: string | null,
+  _ignore_mandatory?: boolean | null,
+  workspace_id?: string | null,
+  workspace_url?: string | null,
+  supplier_purchasedate?: string | null,
+  logicmonitor_id?: string | null,
+  barracudarmm_id?: string | null,
+  sla_id?: number | null,
+  priority_id?: number | null,
+  icinga_id?: string | null,
+  related_service_name?: string | null,
+  related_service_count?: number | null,
+  connectwisermm_id?: string | null,
+  xensam_id?: string | null,
+  asset_type_priority?: number | null,
+  snipeit_id?: string | null,
+  prometheus_id?: string | null,
+  dynatrace_id?: string | null,
+  vmworkspace_id?: string | null,
+  tanium_id?: string | null,
+  tenable_id?: string | null,
+  kandji_id?: string | null,
+  criticality_description?: string | null,
+  auvik_id?: string | null,
+  is_template?: boolean | null,
+  aws_id?: string | null,
+  manageengine_id?: string | null,
+  manageengine_customer_id?: string | null,
+  lastchangeofvaluedate?: string | null,
+  commissiondate?: string | null,
+  first_user_id?: number | null,
+  changebackupexists?: boolean | null,
+  _isbatch?: boolean | null,
+  virima_id?: string | null,
+  service_guid?: string | null,
+  service_name?: string | null,
+  lansweeperid?: string | null,
+  eracent_id?: string | null,
+  changehistory_last_updated?: string | null,
+  changehistory_updated_by?: string | null,
+  changehistory_created_by?: string | null,
+  changehistory_created_date?: string | null,
+  auto_link?: boolean | null,
+  impact_statement?: string | null,
+  activity_statement?: string | null,
+  raynet_id?: string | null,
+  armis_id?: string | null,
+  kaseyavsax_id?: string | null,
+  diagram_field1?: string | null,
+  diagram_field2?: string | null,
+  diagram_field3?: string | null,
+  ci_type?: number | null,
+  manually_linked_ticket?: boolean | null,
+  assetbots_id?: string | null,
+  module_id?: number | null,
+  relationship_note?: string | null,
+  junipermist_id?: string | null,
+  junipermist_site_id?: string | null,
+  users?: {
+  }[] | null,
+  userschanged?: boolean | null,
+  workflow_id?: number | null,
+  workflow_name?: string | null,
+  workflow_step?: number | null,
+  _importtypeid?: number | null,
+  _importthirdpartyid?: string | null,
+  _isupdateimport?: boolean | null,
+  _match_thirdparty_id?: string | null,
+  _match_integration_id?: number | null,
+  _match_integration_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `os_override` | `string \| null \| null` | No | — |
+| `purchaseorder_id` | `number \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `changeguid` | `string \| null \| null` | No | — |
+| `intent` | `string \| null \| null` | No | — |
+| `inventory_number` | `string \| null \| null` | No | — |
+| `key_field` | `string \| null \| null` | No | — |
+| `key_field2` | `string \| null \| null` | No | — |
+| `key_field3` | `string \| null \| null` | No | — |
+| `client_id` | `number \| null \| null` | No | — |
+| `client_name` | `string \| null \| null` | No | — |
+| `site_id` | `number \| null \| null` | No | — |
+| `site_name` | `string \| null \| null` | No | — |
+| `business_owner_id` | `number \| null \| null` | No | — |
+| `business_owner_name` | `string \| null \| null` | No | — |
+| `business_owner_site` | `string \| null \| null` | No | — |
+| `business_owner_client` | `string \| null \| null` | No | — |
+| `business_owner_cab_id` | `number \| null \| null` | No | — |
+| `business_owner_cab_name` | `string \| null \| null` | No | — |
+| `username` | `string \| null \| null` | No | — |
+| `technical_owner_id` | `number \| null \| null` | No | — |
+| `technical_owner_name` | `string \| null \| null` | No | — |
+| `technical_owner_cab_id` | `number \| null \| null` | No | — |
+| `technical_owner_cab_name` | `string \| null \| null` | No | — |
+| `intune_default_site` | `number \| null \| null` | No | — |
+| `intune_operating_system` | `string \| null \| null` | No | — |
+| `assettype_id` | `number \| null \| null` | No | — |
+| `assettype_name` | `string \| null \| null` | No | — |
+| `colour` | `string \| null \| null` | No | — |
+| `icon` | `string \| null \| null` | No | — |
+| `warranty_end` | `string \| null \| null` | No | — |
+| `inactive` | `boolean \| null \| null` | No | — |
+| `is_primary_asset` | `boolean \| null \| null` | No | — |
+| `make_primary_asset` | `boolean \| null \| null` | No | — |
+| `parent_id` | `number \| null \| null` | No | — |
+| `lansweeper_parent_id` | `string \| null \| null` | No | — |
+| `child_id` | `number \| null \| null` | No | — |
+| `sibling_id` | `boolean \| null \| null` | No | — |
+| `contract_value` | `number \| null \| null` | No | — |
+| `contract_ref` | `string \| null \| null` | No | — |
+| `supplier_id` | `number \| null \| null` | No | — |
+| `supplier_name` | `string \| null \| null` | No | — |
+| `manufacturer_id` | `number \| null \| null` | No | — |
+| `manufacturer_name` | `string \| null \| null` | No | — |
+| `supplier_contract_id` | `number \| null \| null` | No | — |
+| `supplier_contract_ref` | `string \| null \| null` | No | — |
+| `supplier_sla_id` | `number \| null \| null` | No | — |
+| `supplier_priority_id` | `number \| null \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `customfields` | `object[] \| null` | No | — |
+| `relationship_id` | `number \| null \| null` | No | — |
+| `default_contract_value` | `number \| null \| null` | No | — |
+| `itemstock_id` | `number \| null \| null` | No | — |
+| `item_id` | `number \| null \| null` | No | — |
+| `stock_date` | `string \| null \| null` | No | — |
+| `non_consignable` | `boolean \| null \| null` | No | — |
+| `reserved_salesorder_id` | `number \| null \| null` | No | — |
+| `reserved_salesorder_line_id` | `number \| null \| null` | No | — |
+| `matching_field` | `string \| null \| null` | No | — |
+| `is_auto_picking_asset_tag` | `boolean \| null \| null` | No | — |
+| `device42_id` | `number \| null \| null` | No | — |
+| `device42_url` | `string \| null \| null` | No | — |
+| `related_services` | `string \| null \| null` | No | — |
+| `technical_owner` | `string \| null \| null` | No | — |
+| `business_owner` | `string \| null \| null` | No | — |
+| `primary_asset_chart_json` | `string \| null \| null` | No | — |
+| `criticality` | `number \| null \| null` | No | — |
+| `service_id` | `number \| null \| null` | No | — |
+| `workflow_seq` | `number \| null \| null` | No | — |
+| `ascendant_count` | `number \| null \| null` | No | — |
+| `ascendant_assets` | `object[] \| null` | No | — |
+| `descendant_count` | `number \| null \| null` | No | — |
+| `descendant_assets` | `object[] \| null` | No | — |
+| `service_count` | `number \| null \| null` | No | — |
+| `user_count` | `number \| null \| null` | No | — |
+| `licence_count` | `number \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `pingservice` | `number \| null \| null` | No | — |
+| `guid` | `string \| null \| null` | No | — |
+| `import_guid` | `string \| null \| null` | No | — |
+| `contract_id` | `number \| null \| null` | No | — |
+| `contractvaluecurrent` | `number \| null \| null` | No | — |
+| `contractvalueprior` | `number \| null \| null` | No | — |
+| `warranty_note` | `string \| null \| null` | No | — |
+| `goodsin_po_id` | `number \| null \| null` | No | — |
+| `issue_consignment_id` | `number \| null \| null` | No | — |
+| `supplier_expirydate` | `string \| null \| null` | No | — |
+| `supplier_reference` | `string \| null \| null` | No | — |
+| `third_party_id_string` | `string \| null \| null` | No | — |
+| `supplierheaderid` | `number \| null \| null` | No | — |
+| `purchaseorder_line_id` | `number \| null \| null` | No | — |
+| `commissioned` | `number \| null \| null` | No | — |
+| `kaseyaid` | `string \| null \| null` | No | — |
+| `children` | `object[] \| null` | No | — |
+| `parent_assets` | `object[] \| null` | No | — |
+| `child_assets` | `object[] \| null` | No | — |
+| `hierarchy` | `object[] \| null` | No | — |
+| `clone_count` | `number \| null \| null` | No | — |
+| `_dontaddnewfields` | `boolean \| null \| null` | No | — |
+| `_dontupdatetype` | `boolean \| null \| null` | No | — |
+| `sla_name` | `string \| null \| null` | No | — |
+| `supplier_sla_name` | `string \| null \| null` | No | — |
+| `priority_name` | `string \| null \| null` | No | — |
+| `supplier_priority_name` | `string \| null \| null` | No | — |
+| `clone_inventory_numbers` | `string \| null \| null` | No | — |
+| `_isclone` | `boolean \| null \| null` | No | — |
+| `contracts` | `object[] \| null` | No | — |
+| `add_contracts` | `object[] \| null` | No | — |
+| `edit_contracts` | `object[] \| null` | No | — |
+| `delete_contracts` | `number[] \| null \| null` | No | — |
+| `site_guid` | `string \| null \| null` | No | — |
+| `sqlimport_user` | `string \| null \| null` | No | — |
+| `sqlimport_id` | `number \| null \| null` | No | — |
+| `software` | `object[] \| null` | No | — |
+| `businesscentral_id` | `string \| null \| null` | No | — |
+| `intune_id` | `string \| null \| null` | No | — |
+| `intune_connectionid` | `number \| null \| null` | No | — |
+| `azure_userid` | `string \| null \| null` | No | — |
+| `azure_userprincipalname` | `string \| null \| null` | No | — |
+| `stockdetails` | `object \| null` | No | A nested ItemStock record. |
+| `assetgroup_name` | `string \| null \| null` | No | — |
+| `prtg_id` | `number \| null \| null` | No | — |
+| `prtg_details_id` | `number \| null \| null` | No | — |
+| `status_name` | `string \| null \| null` | No | — |
+| `services` | `object[] \| null` | No | — |
+| `datto_site_uid` | `string \| null \| null` | No | — |
+| `ateraid` | `string \| null \| null` | No | — |
+| `items_issued` | `object[] \| null` | No | — |
+| `lansweeper_id` | `string \| null \| null` | No | — |
+| `lansweeper_url` | `string \| null \| null` | No | — |
+| `lansweeper_software` | `object[] \| null` | No | — |
+| `dlastupdate` | `string \| null \| null` | No | — |
+| `createdfrompurchaseorder` | `object \| null` | No | A nested SupplierOrderHeader record. |
+| `stockdate` | `string \| null \| null` | No | — |
+| `item_cost` | `number \| null \| null` | No | — |
+| `old_software_version` | `string \| null \| null` | No | — |
+| `new_software_version` | `string \| null \| null` | No | — |
+| `user_role_breakdown` | `object[] \| null` | No | — |
+| `itglue_id` | `string \| null \| null` | No | — |
+| `area_guid` | `string \| null \| null` | No | — |
+| `jamf_id` | `number \| null \| null` | No | — |
+| `jamf_type` | `string \| null \| null` | No | — |
+| `phone_number` | `string \| null \| null` | No | — |
+| `bookmarked` | `boolean \| null \| null` | No | — |
+| `open_ticket_count` | `number \| null \| null` | No | — |
+| `onhold_ticket_count` | `number \| null \| null` | No | — |
+| `total_ticket_count` | `number \| null \| null` | No | — |
+| `opened_thismonth_count` | `number \| null \| null` | No | — |
+| `domotz_agentid` | `number \| null \| null` | No | — |
+| `domotz_id` | `number \| null \| null` | No | — |
+| `domotz_type_id` | `number \| null \| null` | No | — |
+| `snow_client_id` | `number \| null \| null` | No | — |
+| `deactivate_child_devices` | `boolean \| null \| null` | No | — |
+| `auvik_network_id` | `string \| null \| null` | No | — |
+| `parent_third_party_ids` | `string[] \| null \| null` | No | — |
+| `snowUsers` | `object[] \| null` | No | — |
+| `tab_config` | `object[] \| null` | No | — |
+| `qualys_id` | `string \| null \| null` | No | — |
+| `assettype_config` | `object \| null` | No | A nested Xtype record. |
+| `passportal_client_id` | `number \| null \| null` | No | — |
+| `addigy_policy_id` | `string \| null \| null` | No | — |
+| `addigy_applications` | `object[] \| null` | No | — |
+| `addigy_users` | `string[] \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `isassetdetails` | `boolean \| null \| null` | No | — |
+| `domotz_agent` | `string \| null \| null` | No | — |
+| `liongardid` | `number \| null \| null` | No | — |
+| `iskaseyaagent` | `boolean \| null \| null` | No | — |
+| `_donotvalidate` | `boolean \| null \| null` | No | — |
+| `datto_remote_url` | `string \| null \| null` | No | — |
+| `qualys_software` | `object[] \| null` | No | — |
+| `xtypeunamecanedit` | `object[] \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_button_caption` | `string \| null \| null` | No | — |
+| `_match_integration_button_url` | `string \| null \| null` | No | — |
+| `_match_integration_button_icon` | `string \| null \| null` | No | — |
+| `stockbin_id` | `number \| null \| null` | No | — |
+| `ethernetMacAddress` | `string \| null \| null` | No | — |
+| `physicalMemoryInBytes` | `string \| null \| null` | No | — |
+| `azureTenantId` | `string \| null \| null` | No | — |
+| `services_hierarchy` | `object[] \| null` | No | — |
+| `_validateonly` | `boolean \| null \| null` | No | — |
+| `copy_unmapped_info_fields` | `boolean \| null \| null` | No | — |
+| `user_email` | `string \| null \| null` | No | — |
+| `lansweeper_relations` | `object[] \| null` | No | — |
+| `kbs` | `object[] \| null` | No | — |
+| `site_external_link_id` | `string \| null \| null` | No | — |
+| `workspace_orgunitpath` | `string \| null \| null` | No | — |
+| `sibling_assets` | `object[] \| null` | No | — |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `icinga_hostname` | `string \| null \| null` | No | — |
+| `access_control` | `object[] \| null` | No | — |
+| `new_access_control` | `object[] \| null` | No | — |
+| `jamf_details_id` | `number \| null \| null` | No | — |
+| `access_control_level` | `number \| null \| null` | No | — |
+| `is_stock_change` | `boolean \| null \| null` | No | — |
+| `parent_third_party_id` | `number \| null \| null` | No | — |
+| `is_return` | `boolean \| null \| null` | No | — |
+| `_print_generate` | `boolean \| null \| null` | No | — |
+| `pdftemplate_id` | `number \| null \| null` | No | — |
+| `pdftemplate_guid` | `string \| null \| null` | No | — |
+| `printhtml` | `string \| null \| null` | No | — |
+| `pdf_attachment_id` | `number \| null \| null` | No | — |
+| `_dont_fire_automations` | `boolean \| null \| null` | No | — |
+| `last_modified` | `string \| null \| null` | No | — |
+| `asset_chart_json` | `string \| null \| null` | No | — |
+| `lansweeper_site_id` | `string \| null \| null` | No | — |
+| `thirdparty_client_id` | `number \| null \| null` | No | — |
+| `syncro_asset_type` | `string \| null \| null` | No | — |
+| `dynatrace_to_relations` | `object[] \| null` | No | — |
+| `dynatrace_from_relations` | `object[] \| null` | No | — |
+| `open_incident_count` | `number \| null \| null` | No | — |
+| `open_change_count` | `number \| null \| null` | No | — |
+| `thirdparty_type_id` | `number \| null \| null` | No | — |
+| `is_stock_site` | `boolean \| null \| null` | No | — |
+| `matching_value` | `string \| null \| null` | No | — |
+| `related_service_names` | `string \| null \| null` | No | — |
+| `parent_asset_names` | `string \| null \| null` | No | — |
+| `child_asset_names` | `string \| null \| null` | No | — |
+| `sibling_asset_names` | `string \| null \| null` | No | — |
+| `related_kb_names` | `string \| null \| null` | No | — |
+| `licences` | `object[] \| null` | No | — |
+| `add_licences` | `object[] \| null` | No | — |
+| `sqlimport_accountsid` | `string \| null \| null` | No | — |
+| `created_from_template` | `number \| null \| null` | No | — |
+| `sqlimport_did` | `number \| null \| null` | No | — |
+| `linked_service` | `object \| null` | No | A nested ServSite record. |
+| `is_linked_service` | `boolean \| null \| null` | No | — |
+| `is_linked_businessapp` | `boolean \| null \| null` | No | — |
+| `runbook_button_id` | `number \| null \| null` | No | — |
+| `_addserialisedassets` | `boolean \| null \| null` | No | — |
+| `intune_lastsyncdatetime` | `string \| null \| null` | No | — |
+| `add_parent_assets` | `object[] \| null` | No | — |
+| `add_child_assets` | `object[] \| null` | No | — |
+| `add_sibling_assets` | `object[] \| null` | No | — |
+| `edit_parent_assets` | `object[] \| null` | No | — |
+| `edit_child_assets` | `object[] \| null` | No | — |
+| `edit_sibling_assets` | `object[] \| null` | No | — |
+| `delete_parent_assets` | `object[] \| null` | No | — |
+| `delete_child_assets` | `object[] \| null` | No | — |
+| `delete_sibling_assets` | `object[] \| null` | No | — |
+| `auto_tag` | `boolean \| null \| null` | No | — |
+| `owning_service` | `number \| null \| null` | No | — |
+| `owning_businessapp` | `number \| null \| null` | No | — |
+| `do_not_apply_template_in_the_api` | `boolean \| null \| null` | No | — |
+| `related_ticket_id` | `number \| null \| null` | No | — |
+| `environments` | `object[] \| null` | No | — |
+| `environment` | `number \| null \| null` | No | — |
+| `allow_asset_maintenance` | `boolean \| null \| null` | No | — |
+| `owning_portfolio` | `number \| null \| null` | No | — |
+| `owning_ci` | `number \| null \| null` | No | — |
+| `is_portfolio` | `boolean \| null \| null` | No | — |
+| `is_businessapp_instance` | `boolean \| null \| null` | No | — |
+| `primary_instance_text` | `string \| null \| null` | No | — |
+| `meters` | `object[] \| null` | No | — |
+| `parent_asset_relationship_types` | `string \| null \| null` | No | — |
+| `child_asset_relationship_types` | `string \| null \| null` | No | — |
+| `sibling_asset_relationship_types` | `string \| null \| null` | No | — |
+| `_merge_asset_into` | `number \| null \| null` | No | — |
+| `_ismerge` | `boolean \| null \| null` | No | — |
+| `template_id` | `number \| null \| null` | No | — |
+| `thirdparty_type_name` | `string \| null \| null` | No | — |
+| `changetrackingwho` | `string \| null \| null` | No | — |
+| `risk` | `number \| null \| null` | No | — |
+| `snowatlas_client_id` | `string \| null \| null` | No | — |
+| `default_ticket_type` | `number \| null \| null` | No | — |
+| `_update_item_qbo_qty` | `boolean \| null \| null` | No | — |
+| `dont_render_dependency_chart` | `boolean \| null \| null` | No | — |
+| `dont_load_dependency_chart` | `boolean \| null \| null` | No | — |
+| `parent_count` | `number \| null \| null` | No | — |
+| `child_count` | `number \| null \| null` | No | — |
+| `sibling_count` | `number \| null \| null` | No | — |
+| `relationshipschanged` | `boolean \| null \| null` | No | — |
+| `workflow_history` | `object[] \| null` | No | — |
+| `automation_sequence` | `number \| null \| null` | No | — |
+| `key` | `number \| null` | No | — |
+| `table` | `number \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `key_field_name` | `string \| null \| null` | No | — |
+| `key_field2_name` | `string \| null \| null` | No | — |
+| `key_field3_name` | `string \| null \| null` | No | — |
+| `dbusiness_owner_cab_guid` | `string \| null \| null` | No | — |
+| `business_owner_thirdpartyid` | `string \| null \| null` | No | — |
+| `dtechnical_owner_cab_guid` | `string \| null \| null` | No | — |
+| `technical_owner_thirdpartyid` | `string \| null \| null` | No | — |
+| `device_number` | `number \| null \| null` | No | — |
+| `assettype_guid` | `string \| null \| null` | No | — |
+| `owning_portfolio_name` | `string \| null \| null` | No | — |
+| `owning_service_name` | `string \| null \| null` | No | — |
+| `owning_businessapp_name` | `string \| null \| null` | No | — |
+| `owning_ci_name` | `string \| null \| null` | No | — |
+| `warranty_start` | `string \| null \| null` | No | — |
+| `labour_warranty_start` | `string \| null \| null` | No | — |
+| `labour_warranty_end` | `string \| null \| null` | No | — |
+| `parent_guid` | `string \| null \| null` | No | — |
+| `child_guid` | `string \| null \| null` | No | — |
+| `status_id` | `number \| null \| null` | No | — |
+| `third_party_id` | `number \| null \| null` | No | — |
+| `latest_contract_ref` | `string \| null \| null` | No | — |
+| `sequence` | `number \| null \| null` | No | — |
+| `ncentral_url` | `string \| null \| null` | No | — |
+| `ncentral_remote_url` | `string \| null \| null` | No | — |
+| `contract_end_date` | `string \| null \| null` | No | — |
+| `atera_id` | `string \| null \| null` | No | — |
+| `automate_id` | `number \| null \| null` | No | — |
+| `automate_url` | `string \| null \| null` | No | — |
+| `connectwise_control_url` | `string \| null \| null` | No | — |
+| `ninjarmm_id` | `number \| null \| null` | No | — |
+| `ninja_url` | `string \| null \| null` | No | — |
+| `ninja_remote_url` | `string \| null \| null` | No | — |
+| `syncro_url` | `string \| null \| null` | No | — |
+| `syncroid` | `number \| null \| null` | No | — |
+| `itglue_url` | `string \| null \| null` | No | — |
+| `defaultsequence` | `number \| null \| null` | No | — |
+| `service_ids` | `string \| null \| null` | No | — |
+| `bulkcreated` | `boolean \| null \| null` | No | — |
+| `bulkbillingperiod` | `number \| null \| null` | No | — |
+| `asset_field` | `string \| null \| null` | No | — |
+| `datto_alternate_id` | `number \| null \| null` | No | — |
+| `syncro_id` | `string \| null \| null` | No | — |
+| `snow_id` | `number \| null \| null` | No | — |
+| `passportal_id` | `number \| null \| null` | No | — |
+| `auvik_device_id` | `string \| null \| null` | No | — |
+| `auvik_url` | `string \| null \| null` | No | — |
+| `allowallstatus` | `boolean \| null \| null` | No | — |
+| `allowed_status` | `object[] \| null` | No | — |
+| `allowallcustombuttons` | `boolean \| null \| null` | No | — |
+| `allowed_custombuttons` | `object[] \| null` | No | — |
+| `datto_id` | `string \| null \| null` | No | — |
+| `addigy_id` | `string \| null \| null` | No | — |
+| `liongard_url` | `string \| null \| null` | No | — |
+| `liongard_environmnet_id` | `number \| null \| null` | No | — |
+| `liongard_id` | `string \| null \| null` | No | — |
+| `kaseya_id` | `string \| null \| null` | No | — |
+| `kaseyavsa_url` | `string \| null \| null` | No | — |
+| `addigy_url` | `string \| null \| null` | No | — |
+| `teamviewerid` | `string \| null \| null` | No | — |
+| `serialization_user` | `number \| null \| null` | No | — |
+| `zabbix_id` | `string \| null \| null` | No | — |
+| `zabbix_url` | `string \| null \| null` | No | — |
+| `stockbin_name` | `string \| null \| null` | No | — |
+| `issue_consignment_line_id` | `number \| null \| null` | No | — |
+| `item_name` | `string \| null \| null` | No | — |
+| `datto_url` | `string \| null \| null` | No | — |
+| `ncentral_details_id` | `number \| null \| null` | No | — |
+| `nable_id` | `string \| null \| null` | No | — |
+| `connectwisecontrolid` | `string \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `_ignore_mandatory` | `boolean \| null \| null` | No | — |
+| `workspace_id` | `string \| null \| null` | No | — |
+| `workspace_url` | `string \| null \| null` | No | — |
+| `supplier_purchasedate` | `string \| null \| null` | No | — |
+| `logicmonitor_id` | `string \| null \| null` | No | — |
+| `barracudarmm_id` | `string \| null \| null` | No | — |
+| `sla_id` | `number \| null \| null` | No | — |
+| `priority_id` | `number \| null \| null` | No | — |
+| `icinga_id` | `string \| null \| null` | No | — |
+| `related_service_name` | `string \| null \| null` | No | — |
+| `related_service_count` | `number \| null \| null` | No | — |
+| `connectwisermm_id` | `string \| null \| null` | No | — |
+| `xensam_id` | `string \| null \| null` | No | — |
+| `asset_type_priority` | `number \| null \| null` | No | — |
+| `snipeit_id` | `string \| null \| null` | No | — |
+| `prometheus_id` | `string \| null \| null` | No | — |
+| `dynatrace_id` | `string \| null \| null` | No | — |
+| `vmworkspace_id` | `string \| null \| null` | No | — |
+| `tanium_id` | `string \| null \| null` | No | — |
+| `tenable_id` | `string \| null \| null` | No | — |
+| `kandji_id` | `string \| null \| null` | No | — |
+| `criticality_description` | `string \| null \| null` | No | — |
+| `auvik_id` | `string \| null \| null` | No | — |
+| `is_template` | `boolean \| null \| null` | No | — |
+| `aws_id` | `string \| null \| null` | No | — |
+| `manageengine_id` | `string \| null \| null` | No | — |
+| `manageengine_customer_id` | `string \| null \| null` | No | — |
+| `lastchangeofvaluedate` | `string \| null \| null` | No | — |
+| `commissiondate` | `string \| null \| null` | No | — |
+| `first_user_id` | `number \| null \| null` | No | — |
+| `changebackupexists` | `boolean \| null \| null` | No | — |
+| `_isbatch` | `boolean \| null \| null` | No | — |
+| `virima_id` | `string \| null \| null` | No | — |
+| `service_guid` | `string \| null \| null` | No | — |
+| `service_name` | `string \| null \| null` | No | — |
+| `lansweeperid` | `string \| null \| null` | No | — |
+| `eracent_id` | `string \| null \| null` | No | — |
+| `changehistory_last_updated` | `string \| null \| null` | No | — |
+| `changehistory_updated_by` | `string \| null \| null` | No | — |
+| `changehistory_created_by` | `string \| null \| null` | No | — |
+| `changehistory_created_date` | `string \| null \| null` | No | — |
+| `auto_link` | `boolean \| null \| null` | No | — |
+| `impact_statement` | `string \| null \| null` | No | — |
+| `activity_statement` | `string \| null \| null` | No | — |
+| `raynet_id` | `string \| null \| null` | No | — |
+| `armis_id` | `string \| null \| null` | No | — |
+| `kaseyavsax_id` | `string \| null \| null` | No | — |
+| `diagram_field1` | `string \| null \| null` | No | — |
+| `diagram_field2` | `string \| null \| null` | No | — |
+| `diagram_field3` | `string \| null \| null` | No | — |
+| `ci_type` | `number \| null \| null` | No | — |
+| `manually_linked_ticket` | `boolean \| null \| null` | No | — |
+| `assetbots_id` | `string \| null \| null` | No | — |
+| `module_id` | `number \| null \| null` | No | — |
+| `relationship_note` | `string \| null \| null` | No | — |
+| `junipermist_id` | `string \| null \| null` | No | — |
+| `junipermist_site_id` | `string \| null \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+| `userschanged` | `boolean \| null \| null` | No | — |
+| `workflow_id` | `number \| null \| null` | No | — |
+| `workflow_name` | `string \| null \| null` | No | — |
+| `workflow_step` | `number \| null \| null` | No | — |
+| `_importtypeid` | `number \| null \| null` | No | — |
+| `_importthirdpartyid` | `string \| null \| null` | No | — |
+| `_isupdateimport` | `boolean \| null \| null` | No | — |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ascendant_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="descendant_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="parent_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="child_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="hierarchy full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="contracts full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="add_contracts full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="edit_contracts full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="software full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="stockdetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="services full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="items_issued full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="lansweeper_software full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="createdfrompurchaseorder full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="user_role_breakdown full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="snowUsers full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="tab_config full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="assettype_config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="addigy_applications full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="qualys_software full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="xtypeunamecanedit full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="services_hierarchy full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="lansweeper_relations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="kbs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="sibling_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="access_control full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_access_control full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="dynatrace_to_relations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="dynatrace_from_relations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="licences full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="add_licences full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="linked_service full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="add_parent_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="add_child_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="add_sibling_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="edit_parent_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="edit_child_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="edit_sibling_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="delete_parent_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="delete_child_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="delete_sibling_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="environments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="meters full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="workflow_history full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_status full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_custombuttons full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`assets.delete`
+
+Delete a specific Asset in Halo. Use this endpoint to delete one specific Asset from Halo by appending that Asset’s ID to the request URL. Note: A DELETE request for an Asset that does not exist returns 400 Bad Request, not 404 Not Found. If successful, returns 200 OK and the deleted Asset, in the same format as GET /api/Asset/&#123;id&#125;. No field confirms the deletion; a subsequent GET for the Asset returns 404 Not Found.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.halopsa.api.assets.delete({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Asset being deleted |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  os_override?: string | null | null,
+  purchaseorder_id?: number | null | null,
+  id?: number | null,
+  changeguid?: string | null | null,
+  intent?: string | null | null,
+  inventory_number?: string | null | null,
+  key_field?: string | null | null,
+  key_field2?: string | null | null,
+  key_field3?: string | null | null,
+  client_id?: number | null | null,
+  client_name?: string | null | null,
+  site_id?: number | null | null,
+  site_name?: string | null | null,
+  business_owner_id?: number | null | null,
+  business_owner_name?: string | null | null,
+  business_owner_site?: string | null | null,
+  business_owner_client?: string | null | null,
+  business_owner_cab_id?: number | null | null,
+  business_owner_cab_name?: string | null | null,
+  username?: string | null | null,
+  technical_owner_id?: number | null | null,
+  technical_owner_name?: string | null | null,
+  technical_owner_cab_id?: number | null | null,
+  technical_owner_cab_name?: string | null | null,
+  intune_default_site?: number | null | null,
+  intune_operating_system?: string | null | null,
+  assettype_id?: number | null | null,
+  assettype_name?: string | null | null,
+  colour?: string | null | null,
+  icon?: string | null | null,
+  warranty_end?: string | null | null,
+  inactive?: boolean | null | null,
+  is_primary_asset?: boolean | null | null,
+  make_primary_asset?: boolean | null | null,
+  parent_id?: number | null | null,
+  lansweeper_parent_id?: string | null | null,
+  child_id?: number | null | null,
+  sibling_id?: boolean | null | null,
+  contract_value?: number | null | null,
+  contract_ref?: string | null | null,
+  supplier_id?: number | null | null,
+  supplier_name?: string | null | null,
+  manufacturer_id?: number | null | null,
+  manufacturer_name?: string | null | null,
+  supplier_contract_id?: number | null | null,
+  supplier_contract_ref?: string | null | null,
+  supplier_sla_id?: number | null | null,
+  supplier_priority_id?: number | null | null,
+  fields?: {
+  }[] | null | null,
+  customfields?: {
+  }[] | null | null,
+  relationship_id?: number | null | null,
+  default_contract_value?: number | null | null,
+  itemstock_id?: number | null | null,
+  item_id?: number | null | null,
+  stock_date?: string | null | null,
+  non_consignable?: boolean | null | null,
+  reserved_salesorder_id?: number | null | null,
+  reserved_salesorder_line_id?: number | null | null,
+  matching_field?: string | null | null,
+  is_auto_picking_asset_tag?: boolean | null | null,
+  device42_id?: number | null | null,
+  device42_url?: string | null | null,
+  related_services?: string | null | null,
+  technical_owner?: string | null | null,
+  business_owner?: string | null | null,
+  primary_asset_chart_json?: string | null | null,
+  criticality?: number | null | null,
+  service_id?: number | null | null,
+  workflow_seq?: number | null | null,
+  ascendant_count?: number | null | null,
+  ascendant_assets?: {
+  }[] | null | null,
+  descendant_count?: number | null | null,
+  descendant_assets?: {
+  }[] | null | null,
+  service_count?: number | null | null,
+  user_count?: number | null | null,
+  licence_count?: number | null | null,
+  notes?: string | null | null,
+  pingservice?: number | null | null,
+  guid?: string | null | null,
+  import_guid?: string | null | null,
+  contract_id?: number | null | null,
+  contractvaluecurrent?: number | null | null,
+  contractvalueprior?: number | null | null,
+  warranty_note?: string | null | null,
+  goodsin_po_id?: number | null | null,
+  issue_consignment_id?: number | null | null,
+  supplier_expirydate?: string | null | null,
+  supplier_reference?: string | null | null,
+  third_party_id_string?: string | null | null,
+  supplierheaderid?: number | null | null,
+  purchaseorder_line_id?: number | null | null,
+  commissioned?: number | null | null,
+  kaseyaid?: string | null | null,
+  children?: {
+  }[] | null | null,
+  parent_assets?: {
+  }[] | null | null,
+  child_assets?: {
+  }[] | null | null,
+  hierarchy?: {
+  }[] | null | null,
+  clone_count?: number | null | null,
+  _dontaddnewfields?: boolean | null | null,
+  _dontupdatetype?: boolean | null | null,
+  sla_name?: string | null | null,
+  supplier_sla_name?: string | null | null,
+  priority_name?: string | null | null,
+  supplier_priority_name?: string | null | null,
+  clone_inventory_numbers?: string | null | null,
+  _isclone?: boolean | null | null,
+  contracts?: {
+  }[] | null | null,
+  add_contracts?: {
+  }[] | null | null,
+  edit_contracts?: {
+  }[] | null | null,
+  delete_contracts?: number[] | null | null,
+  site_guid?: string | null | null,
+  sqlimport_user?: string | null | null,
+  sqlimport_id?: number | null | null,
+  software?: {
+  }[] | null | null,
+  businesscentral_id?: string | null | null,
+  intune_id?: string | null | null,
+  intune_connectionid?: number | null | null,
+  azure_userid?: string | null | null,
+  azure_userprincipalname?: string | null | null,
+  stockdetails?: {
+  } | null,
+  assetgroup_name?: string | null | null,
+  prtg_id?: number | null | null,
+  prtg_details_id?: number | null | null,
+  status_name?: string | null | null,
+  services?: {
+  }[] | null | null,
+  datto_site_uid?: string | null | null,
+  ateraid?: string | null | null,
+  items_issued?: {
+  }[] | null | null,
+  lansweeper_id?: string | null | null,
+  lansweeper_url?: string | null | null,
+  lansweeper_software?: {
+  }[] | null | null,
+  dlastupdate?: string | null | null,
+  createdfrompurchaseorder?: {
+  } | null,
+  stockdate?: string | null | null,
+  item_cost?: number | null | null,
+  old_software_version?: string | null | null,
+  new_software_version?: string | null | null,
+  user_role_breakdown?: {
+  }[] | null | null,
+  itglue_id?: string | null | null,
+  area_guid?: string | null | null,
+  jamf_id?: number | null | null,
+  jamf_type?: string | null | null,
+  phone_number?: string | null | null,
+  bookmarked?: boolean | null | null,
+  open_ticket_count?: number | null | null,
+  onhold_ticket_count?: number | null | null,
+  total_ticket_count?: number | null | null,
+  opened_thismonth_count?: number | null | null,
+  domotz_agentid?: number | null | null,
+  domotz_id?: number | null | null,
+  domotz_type_id?: number | null | null,
+  snow_client_id?: number | null | null,
+  deactivate_child_devices?: boolean | null | null,
+  auvik_network_id?: string | null | null,
+  parent_third_party_ids?: string[] | null | null,
+  snowUsers?: {
+  }[] | null | null,
+  tab_config?: {
+  }[] | null | null,
+  qualys_id?: string | null | null,
+  assettype_config?: {
+  } | null,
+  passportal_client_id?: number | null | null,
+  addigy_policy_id?: string | null | null,
+  addigy_applications?: {
+  }[] | null | null,
+  addigy_users?: string[] | null | null,
+  _warning?: string | null | null,
+  isassetdetails?: boolean | null | null,
+  domotz_agent?: string | null | null,
+  liongardid?: number | null | null,
+  iskaseyaagent?: boolean | null | null,
+  _donotvalidate?: boolean | null | null,
+  datto_remote_url?: string | null | null,
+  qualys_software?: {
+  }[] | null | null,
+  xtypeunamecanedit?: {
+  }[] | null | null,
+  external_links?: {
+  }[] | null | null,
+  new_external_link?: {
+  } | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null,
+  stockbin_id?: number | null | null,
+  ethernetMacAddress?: string | null | null,
+  physicalMemoryInBytes?: string | null | null,
+  azureTenantId?: string | null | null,
+  services_hierarchy?: {
+  }[] | null | null,
+  _validateonly?: boolean | null | null,
+  copy_unmapped_info_fields?: boolean | null | null,
+  user_email?: string | null | null,
+  lansweeper_relations?: {
+  }[] | null | null,
+  kbs?: {
+  }[] | null | null,
+  site_external_link_id?: string | null | null,
+  workspace_orgunitpath?: string | null | null,
+  sibling_assets?: {
+  }[] | null | null,
+  import_details_id?: number | null | null,
+  icinga_hostname?: string | null | null,
+  access_control?: {
+  }[] | null | null,
+  new_access_control?: {
+  }[] | null | null,
+  jamf_details_id?: number | null | null,
+  access_control_level?: number | null | null,
+  is_stock_change?: boolean | null | null,
+  parent_third_party_id?: number | null | null,
+  is_return?: boolean | null | null,
+  _print_generate?: boolean | null | null,
+  pdftemplate_id?: number | null | null,
+  pdftemplate_guid?: string | null | null,
+  printhtml?: string | null | null,
+  pdf_attachment_id?: number | null | null,
+  _dont_fire_automations?: boolean | null | null,
+  last_modified?: string | null | null,
+  asset_chart_json?: string | null | null,
+  lansweeper_site_id?: string | null | null,
+  thirdparty_client_id?: number | null | null,
+  syncro_asset_type?: string | null | null,
+  dynatrace_to_relations?: {
+  }[] | null | null,
+  dynatrace_from_relations?: {
+  }[] | null | null,
+  open_incident_count?: number | null | null,
+  open_change_count?: number | null | null,
+  thirdparty_type_id?: number | null | null,
+  is_stock_site?: boolean | null | null,
+  matching_value?: string | null | null,
+  related_service_names?: string | null | null,
+  parent_asset_names?: string | null | null,
+  child_asset_names?: string | null | null,
+  sibling_asset_names?: string | null | null,
+  related_kb_names?: string | null | null,
+  licences?: {
+  }[] | null | null,
+  add_licences?: {
+  }[] | null | null,
+  sqlimport_accountsid?: string | null | null,
+  created_from_template?: number | null | null,
+  sqlimport_did?: number | null | null,
+  linked_service?: {
+  } | null,
+  is_linked_service?: boolean | null | null,
+  is_linked_businessapp?: boolean | null | null,
+  runbook_button_id?: number | null | null,
+  _addserialisedassets?: boolean | null | null,
+  intune_lastsyncdatetime?: string | null | null,
+  add_parent_assets?: {
+  }[] | null | null,
+  add_child_assets?: {
+  }[] | null | null,
+  add_sibling_assets?: {
+  }[] | null | null,
+  edit_parent_assets?: {
+  }[] | null | null,
+  edit_child_assets?: {
+  }[] | null | null,
+  edit_sibling_assets?: {
+  }[] | null | null,
+  delete_parent_assets?: {
+  }[] | null | null,
+  delete_child_assets?: {
+  }[] | null | null,
+  delete_sibling_assets?: {
+  }[] | null | null,
+  auto_tag?: boolean | null | null,
+  owning_service?: number | null | null,
+  owning_businessapp?: number | null | null,
+  do_not_apply_template_in_the_api?: boolean | null | null,
+  related_ticket_id?: number | null | null,
+  environments?: {
+  }[] | null | null,
+  environment?: number | null | null,
+  allow_asset_maintenance?: boolean | null | null,
+  owning_portfolio?: number | null | null,
+  owning_ci?: number | null | null,
+  is_portfolio?: boolean | null | null,
+  is_businessapp_instance?: boolean | null | null,
+  primary_instance_text?: string | null | null,
+  meters?: {
+  }[] | null | null,
+  parent_asset_relationship_types?: string | null | null,
+  child_asset_relationship_types?: string | null | null,
+  sibling_asset_relationship_types?: string | null | null,
+  _merge_asset_into?: number | null | null,
+  _ismerge?: boolean | null | null,
+  template_id?: number | null | null,
+  thirdparty_type_name?: string | null | null,
+  changetrackingwho?: string | null | null,
+  risk?: number | null | null,
+  snowatlas_client_id?: string | null | null,
+  default_ticket_type?: number | null | null,
+  _update_item_qbo_qty?: boolean | null | null,
+  dont_render_dependency_chart?: boolean | null | null,
+  dont_load_dependency_chart?: boolean | null | null,
+  parent_count?: number | null | null,
+  child_count?: number | null | null,
+  sibling_count?: number | null | null,
+  relationshipschanged?: boolean | null | null,
+  workflow_history?: {
+  }[] | null | null,
+  automation_sequence?: number | null | null,
+  key?: number | null,
+  table?: number | null,
+  use?: string | null | null,
+  key_field_name?: string | null | null,
+  key_field2_name?: string | null | null,
+  key_field3_name?: string | null | null,
+  dbusiness_owner_cab_guid?: string | null | null,
+  business_owner_thirdpartyid?: string | null | null,
+  dtechnical_owner_cab_guid?: string | null | null,
+  technical_owner_thirdpartyid?: string | null | null,
+  device_number?: number | null | null,
+  assettype_guid?: string | null | null,
+  owning_portfolio_name?: string | null | null,
+  owning_service_name?: string | null | null,
+  owning_businessapp_name?: string | null | null,
+  owning_ci_name?: string | null | null,
+  warranty_start?: string | null | null,
+  labour_warranty_start?: string | null | null,
+  labour_warranty_end?: string | null | null,
+  parent_guid?: string | null | null,
+  child_guid?: string | null | null,
+  status_id?: number | null | null,
+  third_party_id?: number | null | null,
+  latest_contract_ref?: string | null | null,
+  sequence?: number | null | null,
+  ncentral_url?: string | null | null,
+  ncentral_remote_url?: string | null | null,
+  contract_end_date?: string | null | null,
+  atera_id?: string | null | null,
+  automate_id?: number | null | null,
+  automate_url?: string | null | null,
+  connectwise_control_url?: string | null | null,
+  ninjarmm_id?: number | null | null,
+  ninja_url?: string | null | null,
+  ninja_remote_url?: string | null | null,
+  syncro_url?: string | null | null,
+  syncroid?: number | null | null,
+  itglue_url?: string | null | null,
+  defaultsequence?: number | null | null,
+  service_ids?: string | null | null,
+  bulkcreated?: boolean | null | null,
+  bulkbillingperiod?: number | null | null,
+  asset_field?: string | null | null,
+  datto_alternate_id?: number | null | null,
+  syncro_id?: string | null | null,
+  snow_id?: number | null | null,
+  passportal_id?: number | null | null,
+  auvik_device_id?: string | null | null,
+  auvik_url?: string | null | null,
+  allowallstatus?: boolean | null | null,
+  allowed_status?: {
+  }[] | null | null,
+  allowallcustombuttons?: boolean | null | null,
+  allowed_custombuttons?: {
+  }[] | null | null,
+  datto_id?: string | null | null,
+  addigy_id?: string | null | null,
+  liongard_url?: string | null | null,
+  liongard_environmnet_id?: number | null | null,
+  liongard_id?: string | null | null,
+  kaseya_id?: string | null | null,
+  kaseyavsa_url?: string | null | null,
+  addigy_url?: string | null | null,
+  teamviewerid?: string | null | null,
+  serialization_user?: number | null | null,
+  zabbix_id?: string | null | null,
+  zabbix_url?: string | null | null,
+  stockbin_name?: string | null | null,
+  issue_consignment_line_id?: number | null | null,
+  item_name?: string | null | null,
+  datto_url?: string | null | null,
+  ncentral_details_id?: number | null | null,
+  nable_id?: string | null | null,
+  connectwisecontrolid?: string | null | null,
+  _isimport?: boolean | null | null,
+  _importtype?: string | null | null,
+  _ignore_mandatory?: boolean | null | null,
+  workspace_id?: string | null | null,
+  workspace_url?: string | null | null,
+  supplier_purchasedate?: string | null | null,
+  logicmonitor_id?: string | null | null,
+  barracudarmm_id?: string | null | null,
+  sla_id?: number | null | null,
+  priority_id?: number | null | null,
+  icinga_id?: string | null | null,
+  related_service_name?: string | null | null,
+  related_service_count?: number | null | null,
+  connectwisermm_id?: string | null | null,
+  xensam_id?: string | null | null,
+  asset_type_priority?: number | null | null,
+  snipeit_id?: string | null | null,
+  prometheus_id?: string | null | null,
+  dynatrace_id?: string | null | null,
+  vmworkspace_id?: string | null | null,
+  tanium_id?: string | null | null,
+  tenable_id?: string | null | null,
+  kandji_id?: string | null | null,
+  criticality_description?: string | null | null,
+  auvik_id?: string | null | null,
+  is_template?: boolean | null | null,
+  aws_id?: string | null | null,
+  manageengine_id?: string | null | null,
+  manageengine_customer_id?: string | null | null,
+  lastchangeofvaluedate?: string | null | null,
+  commissiondate?: string | null | null,
+  first_user_id?: number | null | null,
+  changebackupexists?: boolean | null | null,
+  _isbatch?: boolean | null | null,
+  virima_id?: string | null | null,
+  service_guid?: string | null | null,
+  service_name?: string | null | null,
+  lansweeperid?: string | null | null,
+  eracent_id?: string | null | null,
+  changehistory_last_updated?: string | null | null,
+  changehistory_updated_by?: string | null | null,
+  changehistory_created_by?: string | null | null,
+  changehistory_created_date?: string | null | null,
+  auto_link?: boolean | null | null,
+  impact_statement?: string | null | null,
+  activity_statement?: string | null | null,
+  raynet_id?: string | null | null,
+  armis_id?: string | null | null,
+  kaseyavsax_id?: string | null | null,
+  diagram_field1?: string | null | null,
+  diagram_field2?: string | null | null,
+  diagram_field3?: string | null | null,
+  ci_type?: number | null | null,
+  manually_linked_ticket?: boolean | null | null,
+  assetbots_id?: string | null | null,
+  module_id?: number | null | null,
+  relationship_note?: string | null | null,
+  junipermist_id?: string | null | null,
+  junipermist_site_id?: string | null | null,
+  users?: {
+  }[] | null | null,
+  userschanged?: boolean | null | null,
+  workflow_id?: number | null | null,
+  workflow_name?: string | null | null,
+  workflow_step?: number | null | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`assets.get`
+
+Retrieve a specific Asset in Halo. Use this endpoint to retrieve all information on one specific Asset in Halo by appending that Asset’s ID to the request URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.assets.get({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Asset being retrieved |
+| `assettype_id` | `number` | No | — |
+| `includeactivity` | `boolean` | No | (bool) Include activity details in the response. |
+| `includeallowedstatus` | `boolean` | No | (bool) Include allowed statuses details in the response. |
+| `includedetails` | `boolean` | No | Includes related data, such as parent and child Assets, assigned Users, counts, associated licences and the related purchase order |
+| `includediagramdetails` | `boolean` | No | Includes relationship information, returned as a dependency tree in `children` |
+| `includehierarchy` | `boolean` | No | (bool) Include hierarchy details in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `os_override` | `string \| null \| null` | No | — |
+| `purchaseorder_id` | `number \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `changeguid` | `string \| null \| null` | No | — |
+| `intent` | `string \| null \| null` | No | — |
+| `inventory_number` | `string \| null \| null` | No | — |
+| `key_field` | `string \| null \| null` | No | — |
+| `key_field2` | `string \| null \| null` | No | — |
+| `key_field3` | `string \| null \| null` | No | — |
+| `client_id` | `number \| null \| null` | No | — |
+| `client_name` | `string \| null \| null` | No | — |
+| `site_id` | `number \| null \| null` | No | — |
+| `site_name` | `string \| null \| null` | No | — |
+| `business_owner_id` | `number \| null \| null` | No | — |
+| `business_owner_name` | `string \| null \| null` | No | — |
+| `business_owner_site` | `string \| null \| null` | No | — |
+| `business_owner_client` | `string \| null \| null` | No | — |
+| `business_owner_cab_id` | `number \| null \| null` | No | — |
+| `business_owner_cab_name` | `string \| null \| null` | No | — |
+| `username` | `string \| null \| null` | No | — |
+| `technical_owner_id` | `number \| null \| null` | No | — |
+| `technical_owner_name` | `string \| null \| null` | No | — |
+| `technical_owner_cab_id` | `number \| null \| null` | No | — |
+| `technical_owner_cab_name` | `string \| null \| null` | No | — |
+| `intune_default_site` | `number \| null \| null` | No | — |
+| `intune_operating_system` | `string \| null \| null` | No | — |
+| `assettype_id` | `number \| null \| null` | No | — |
+| `assettype_name` | `string \| null \| null` | No | — |
+| `colour` | `string \| null \| null` | No | — |
+| `icon` | `string \| null \| null` | No | — |
+| `warranty_end` | `string \| null \| null` | No | — |
+| `inactive` | `boolean \| null \| null` | No | — |
+| `is_primary_asset` | `boolean \| null \| null` | No | — |
+| `make_primary_asset` | `boolean \| null \| null` | No | — |
+| `parent_id` | `number \| null \| null` | No | — |
+| `lansweeper_parent_id` | `string \| null \| null` | No | — |
+| `child_id` | `number \| null \| null` | No | — |
+| `sibling_id` | `boolean \| null \| null` | No | — |
+| `contract_value` | `number \| null \| null` | No | — |
+| `contract_ref` | `string \| null \| null` | No | — |
+| `supplier_id` | `number \| null \| null` | No | — |
+| `supplier_name` | `string \| null \| null` | No | — |
+| `manufacturer_id` | `number \| null \| null` | No | — |
+| `manufacturer_name` | `string \| null \| null` | No | — |
+| `supplier_contract_id` | `number \| null \| null` | No | — |
+| `supplier_contract_ref` | `string \| null \| null` | No | — |
+| `supplier_sla_id` | `number \| null \| null` | No | — |
+| `supplier_priority_id` | `number \| null \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `customfields` | `object[] \| null` | No | — |
+| `relationship_id` | `number \| null \| null` | No | — |
+| `default_contract_value` | `number \| null \| null` | No | — |
+| `itemstock_id` | `number \| null \| null` | No | — |
+| `item_id` | `number \| null \| null` | No | — |
+| `stock_date` | `string \| null \| null` | No | — |
+| `non_consignable` | `boolean \| null \| null` | No | — |
+| `reserved_salesorder_id` | `number \| null \| null` | No | — |
+| `reserved_salesorder_line_id` | `number \| null \| null` | No | — |
+| `matching_field` | `string \| null \| null` | No | — |
+| `is_auto_picking_asset_tag` | `boolean \| null \| null` | No | — |
+| `device42_id` | `number \| null \| null` | No | — |
+| `device42_url` | `string \| null \| null` | No | — |
+| `related_services` | `string \| null \| null` | No | — |
+| `technical_owner` | `string \| null \| null` | No | — |
+| `business_owner` | `string \| null \| null` | No | — |
+| `primary_asset_chart_json` | `string \| null \| null` | No | — |
+| `criticality` | `number \| null \| null` | No | — |
+| `service_id` | `number \| null \| null` | No | — |
+| `workflow_seq` | `number \| null \| null` | No | — |
+| `ascendant_count` | `number \| null \| null` | No | — |
+| `ascendant_assets` | `object[] \| null` | No | — |
+| `descendant_count` | `number \| null \| null` | No | — |
+| `descendant_assets` | `object[] \| null` | No | — |
+| `service_count` | `number \| null \| null` | No | — |
+| `user_count` | `number \| null \| null` | No | — |
+| `licence_count` | `number \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `pingservice` | `number \| null \| null` | No | — |
+| `guid` | `string \| null \| null` | No | — |
+| `import_guid` | `string \| null \| null` | No | — |
+| `contract_id` | `number \| null \| null` | No | — |
+| `contractvaluecurrent` | `number \| null \| null` | No | — |
+| `contractvalueprior` | `number \| null \| null` | No | — |
+| `warranty_note` | `string \| null \| null` | No | — |
+| `goodsin_po_id` | `number \| null \| null` | No | — |
+| `issue_consignment_id` | `number \| null \| null` | No | — |
+| `supplier_expirydate` | `string \| null \| null` | No | — |
+| `supplier_reference` | `string \| null \| null` | No | — |
+| `third_party_id_string` | `string \| null \| null` | No | — |
+| `supplierheaderid` | `number \| null \| null` | No | — |
+| `purchaseorder_line_id` | `number \| null \| null` | No | — |
+| `commissioned` | `number \| null \| null` | No | — |
+| `kaseyaid` | `string \| null \| null` | No | — |
+| `children` | `object[] \| null` | No | — |
+| `parent_assets` | `object[] \| null` | No | — |
+| `child_assets` | `object[] \| null` | No | — |
+| `hierarchy` | `object[] \| null` | No | — |
+| `clone_count` | `number \| null \| null` | No | — |
+| `_dontaddnewfields` | `boolean \| null \| null` | No | — |
+| `_dontupdatetype` | `boolean \| null \| null` | No | — |
+| `sla_name` | `string \| null \| null` | No | — |
+| `supplier_sla_name` | `string \| null \| null` | No | — |
+| `priority_name` | `string \| null \| null` | No | — |
+| `supplier_priority_name` | `string \| null \| null` | No | — |
+| `clone_inventory_numbers` | `string \| null \| null` | No | — |
+| `_isclone` | `boolean \| null \| null` | No | — |
+| `contracts` | `object[] \| null` | No | — |
+| `add_contracts` | `object[] \| null` | No | — |
+| `edit_contracts` | `object[] \| null` | No | — |
+| `delete_contracts` | `number[] \| null \| null` | No | — |
+| `site_guid` | `string \| null \| null` | No | — |
+| `sqlimport_user` | `string \| null \| null` | No | — |
+| `sqlimport_id` | `number \| null \| null` | No | — |
+| `software` | `object[] \| null` | No | — |
+| `businesscentral_id` | `string \| null \| null` | No | — |
+| `intune_id` | `string \| null \| null` | No | — |
+| `intune_connectionid` | `number \| null \| null` | No | — |
+| `azure_userid` | `string \| null \| null` | No | — |
+| `azure_userprincipalname` | `string \| null \| null` | No | — |
+| `stockdetails` | `object \| null` | No | A nested ItemStock record. |
+| `assetgroup_name` | `string \| null \| null` | No | — |
+| `prtg_id` | `number \| null \| null` | No | — |
+| `prtg_details_id` | `number \| null \| null` | No | — |
+| `status_name` | `string \| null \| null` | No | — |
+| `services` | `object[] \| null` | No | — |
+| `datto_site_uid` | `string \| null \| null` | No | — |
+| `ateraid` | `string \| null \| null` | No | — |
+| `items_issued` | `object[] \| null` | No | — |
+| `lansweeper_id` | `string \| null \| null` | No | — |
+| `lansweeper_url` | `string \| null \| null` | No | — |
+| `lansweeper_software` | `object[] \| null` | No | — |
+| `dlastupdate` | `string \| null \| null` | No | — |
+| `createdfrompurchaseorder` | `object \| null` | No | A nested SupplierOrderHeader record. |
+| `stockdate` | `string \| null \| null` | No | — |
+| `item_cost` | `number \| null \| null` | No | — |
+| `old_software_version` | `string \| null \| null` | No | — |
+| `new_software_version` | `string \| null \| null` | No | — |
+| `user_role_breakdown` | `object[] \| null` | No | — |
+| `itglue_id` | `string \| null \| null` | No | — |
+| `area_guid` | `string \| null \| null` | No | — |
+| `jamf_id` | `number \| null \| null` | No | — |
+| `jamf_type` | `string \| null \| null` | No | — |
+| `phone_number` | `string \| null \| null` | No | — |
+| `bookmarked` | `boolean \| null \| null` | No | — |
+| `open_ticket_count` | `number \| null \| null` | No | — |
+| `onhold_ticket_count` | `number \| null \| null` | No | — |
+| `total_ticket_count` | `number \| null \| null` | No | — |
+| `opened_thismonth_count` | `number \| null \| null` | No | — |
+| `domotz_agentid` | `number \| null \| null` | No | — |
+| `domotz_id` | `number \| null \| null` | No | — |
+| `domotz_type_id` | `number \| null \| null` | No | — |
+| `snow_client_id` | `number \| null \| null` | No | — |
+| `deactivate_child_devices` | `boolean \| null \| null` | No | — |
+| `auvik_network_id` | `string \| null \| null` | No | — |
+| `parent_third_party_ids` | `string[] \| null \| null` | No | — |
+| `snowUsers` | `object[] \| null` | No | — |
+| `tab_config` | `object[] \| null` | No | — |
+| `qualys_id` | `string \| null \| null` | No | — |
+| `assettype_config` | `object \| null` | No | A nested Xtype record. |
+| `passportal_client_id` | `number \| null \| null` | No | — |
+| `addigy_policy_id` | `string \| null \| null` | No | — |
+| `addigy_applications` | `object[] \| null` | No | — |
+| `addigy_users` | `string[] \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `isassetdetails` | `boolean \| null \| null` | No | — |
+| `domotz_agent` | `string \| null \| null` | No | — |
+| `liongardid` | `number \| null \| null` | No | — |
+| `iskaseyaagent` | `boolean \| null \| null` | No | — |
+| `_donotvalidate` | `boolean \| null \| null` | No | — |
+| `datto_remote_url` | `string \| null \| null` | No | — |
+| `qualys_software` | `object[] \| null` | No | — |
+| `xtypeunamecanedit` | `object[] \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_button_caption` | `string \| null \| null` | No | — |
+| `_match_integration_button_url` | `string \| null \| null` | No | — |
+| `_match_integration_button_icon` | `string \| null \| null` | No | — |
+| `stockbin_id` | `number \| null \| null` | No | — |
+| `ethernetMacAddress` | `string \| null \| null` | No | — |
+| `physicalMemoryInBytes` | `string \| null \| null` | No | — |
+| `azureTenantId` | `string \| null \| null` | No | — |
+| `services_hierarchy` | `object[] \| null` | No | — |
+| `_validateonly` | `boolean \| null \| null` | No | — |
+| `copy_unmapped_info_fields` | `boolean \| null \| null` | No | — |
+| `user_email` | `string \| null \| null` | No | — |
+| `lansweeper_relations` | `object[] \| null` | No | — |
+| `kbs` | `object[] \| null` | No | — |
+| `site_external_link_id` | `string \| null \| null` | No | — |
+| `workspace_orgunitpath` | `string \| null \| null` | No | — |
+| `sibling_assets` | `object[] \| null` | No | — |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `icinga_hostname` | `string \| null \| null` | No | — |
+| `access_control` | `object[] \| null` | No | — |
+| `new_access_control` | `object[] \| null` | No | — |
+| `jamf_details_id` | `number \| null \| null` | No | — |
+| `access_control_level` | `number \| null \| null` | No | — |
+| `is_stock_change` | `boolean \| null \| null` | No | — |
+| `parent_third_party_id` | `number \| null \| null` | No | — |
+| `is_return` | `boolean \| null \| null` | No | — |
+| `_print_generate` | `boolean \| null \| null` | No | — |
+| `pdftemplate_id` | `number \| null \| null` | No | — |
+| `pdftemplate_guid` | `string \| null \| null` | No | — |
+| `printhtml` | `string \| null \| null` | No | — |
+| `pdf_attachment_id` | `number \| null \| null` | No | — |
+| `_dont_fire_automations` | `boolean \| null \| null` | No | — |
+| `last_modified` | `string \| null \| null` | No | — |
+| `asset_chart_json` | `string \| null \| null` | No | — |
+| `lansweeper_site_id` | `string \| null \| null` | No | — |
+| `thirdparty_client_id` | `number \| null \| null` | No | — |
+| `syncro_asset_type` | `string \| null \| null` | No | — |
+| `dynatrace_to_relations` | `object[] \| null` | No | — |
+| `dynatrace_from_relations` | `object[] \| null` | No | — |
+| `open_incident_count` | `number \| null \| null` | No | — |
+| `open_change_count` | `number \| null \| null` | No | — |
+| `thirdparty_type_id` | `number \| null \| null` | No | — |
+| `is_stock_site` | `boolean \| null \| null` | No | — |
+| `matching_value` | `string \| null \| null` | No | — |
+| `related_service_names` | `string \| null \| null` | No | — |
+| `parent_asset_names` | `string \| null \| null` | No | — |
+| `child_asset_names` | `string \| null \| null` | No | — |
+| `sibling_asset_names` | `string \| null \| null` | No | — |
+| `related_kb_names` | `string \| null \| null` | No | — |
+| `licences` | `object[] \| null` | No | — |
+| `add_licences` | `object[] \| null` | No | — |
+| `sqlimport_accountsid` | `string \| null \| null` | No | — |
+| `created_from_template` | `number \| null \| null` | No | — |
+| `sqlimport_did` | `number \| null \| null` | No | — |
+| `linked_service` | `object \| null` | No | A nested ServSite record. |
+| `is_linked_service` | `boolean \| null \| null` | No | — |
+| `is_linked_businessapp` | `boolean \| null \| null` | No | — |
+| `runbook_button_id` | `number \| null \| null` | No | — |
+| `_addserialisedassets` | `boolean \| null \| null` | No | — |
+| `intune_lastsyncdatetime` | `string \| null \| null` | No | — |
+| `add_parent_assets` | `object[] \| null` | No | — |
+| `add_child_assets` | `object[] \| null` | No | — |
+| `add_sibling_assets` | `object[] \| null` | No | — |
+| `edit_parent_assets` | `object[] \| null` | No | — |
+| `edit_child_assets` | `object[] \| null` | No | — |
+| `edit_sibling_assets` | `object[] \| null` | No | — |
+| `delete_parent_assets` | `object[] \| null` | No | — |
+| `delete_child_assets` | `object[] \| null` | No | — |
+| `delete_sibling_assets` | `object[] \| null` | No | — |
+| `auto_tag` | `boolean \| null \| null` | No | — |
+| `owning_service` | `number \| null \| null` | No | — |
+| `owning_businessapp` | `number \| null \| null` | No | — |
+| `do_not_apply_template_in_the_api` | `boolean \| null \| null` | No | — |
+| `related_ticket_id` | `number \| null \| null` | No | — |
+| `environments` | `object[] \| null` | No | — |
+| `environment` | `number \| null \| null` | No | — |
+| `allow_asset_maintenance` | `boolean \| null \| null` | No | — |
+| `owning_portfolio` | `number \| null \| null` | No | — |
+| `owning_ci` | `number \| null \| null` | No | — |
+| `is_portfolio` | `boolean \| null \| null` | No | — |
+| `is_businessapp_instance` | `boolean \| null \| null` | No | — |
+| `primary_instance_text` | `string \| null \| null` | No | — |
+| `meters` | `object[] \| null` | No | — |
+| `parent_asset_relationship_types` | `string \| null \| null` | No | — |
+| `child_asset_relationship_types` | `string \| null \| null` | No | — |
+| `sibling_asset_relationship_types` | `string \| null \| null` | No | — |
+| `_merge_asset_into` | `number \| null \| null` | No | — |
+| `_ismerge` | `boolean \| null \| null` | No | — |
+| `template_id` | `number \| null \| null` | No | — |
+| `thirdparty_type_name` | `string \| null \| null` | No | — |
+| `changetrackingwho` | `string \| null \| null` | No | — |
+| `risk` | `number \| null \| null` | No | — |
+| `snowatlas_client_id` | `string \| null \| null` | No | — |
+| `default_ticket_type` | `number \| null \| null` | No | — |
+| `_update_item_qbo_qty` | `boolean \| null \| null` | No | — |
+| `dont_render_dependency_chart` | `boolean \| null \| null` | No | — |
+| `dont_load_dependency_chart` | `boolean \| null \| null` | No | — |
+| `parent_count` | `number \| null \| null` | No | — |
+| `child_count` | `number \| null \| null` | No | — |
+| `sibling_count` | `number \| null \| null` | No | — |
+| `relationshipschanged` | `boolean \| null \| null` | No | — |
+| `workflow_history` | `object[] \| null` | No | — |
+| `automation_sequence` | `number \| null \| null` | No | — |
+| `key` | `number \| null` | No | — |
+| `table` | `number \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `key_field_name` | `string \| null \| null` | No | — |
+| `key_field2_name` | `string \| null \| null` | No | — |
+| `key_field3_name` | `string \| null \| null` | No | — |
+| `dbusiness_owner_cab_guid` | `string \| null \| null` | No | — |
+| `business_owner_thirdpartyid` | `string \| null \| null` | No | — |
+| `dtechnical_owner_cab_guid` | `string \| null \| null` | No | — |
+| `technical_owner_thirdpartyid` | `string \| null \| null` | No | — |
+| `device_number` | `number \| null \| null` | No | — |
+| `assettype_guid` | `string \| null \| null` | No | — |
+| `owning_portfolio_name` | `string \| null \| null` | No | — |
+| `owning_service_name` | `string \| null \| null` | No | — |
+| `owning_businessapp_name` | `string \| null \| null` | No | — |
+| `owning_ci_name` | `string \| null \| null` | No | — |
+| `warranty_start` | `string \| null \| null` | No | — |
+| `labour_warranty_start` | `string \| null \| null` | No | — |
+| `labour_warranty_end` | `string \| null \| null` | No | — |
+| `parent_guid` | `string \| null \| null` | No | — |
+| `child_guid` | `string \| null \| null` | No | — |
+| `status_id` | `number \| null \| null` | No | — |
+| `third_party_id` | `number \| null \| null` | No | — |
+| `latest_contract_ref` | `string \| null \| null` | No | — |
+| `sequence` | `number \| null \| null` | No | — |
+| `ncentral_url` | `string \| null \| null` | No | — |
+| `ncentral_remote_url` | `string \| null \| null` | No | — |
+| `contract_end_date` | `string \| null \| null` | No | — |
+| `atera_id` | `string \| null \| null` | No | — |
+| `automate_id` | `number \| null \| null` | No | — |
+| `automate_url` | `string \| null \| null` | No | — |
+| `connectwise_control_url` | `string \| null \| null` | No | — |
+| `ninjarmm_id` | `number \| null \| null` | No | — |
+| `ninja_url` | `string \| null \| null` | No | — |
+| `ninja_remote_url` | `string \| null \| null` | No | — |
+| `syncro_url` | `string \| null \| null` | No | — |
+| `syncroid` | `number \| null \| null` | No | — |
+| `itglue_url` | `string \| null \| null` | No | — |
+| `defaultsequence` | `number \| null \| null` | No | — |
+| `service_ids` | `string \| null \| null` | No | — |
+| `bulkcreated` | `boolean \| null \| null` | No | — |
+| `bulkbillingperiod` | `number \| null \| null` | No | — |
+| `asset_field` | `string \| null \| null` | No | — |
+| `datto_alternate_id` | `number \| null \| null` | No | — |
+| `syncro_id` | `string \| null \| null` | No | — |
+| `snow_id` | `number \| null \| null` | No | — |
+| `passportal_id` | `number \| null \| null` | No | — |
+| `auvik_device_id` | `string \| null \| null` | No | — |
+| `auvik_url` | `string \| null \| null` | No | — |
+| `allowallstatus` | `boolean \| null \| null` | No | — |
+| `allowed_status` | `object[] \| null` | No | — |
+| `allowallcustombuttons` | `boolean \| null \| null` | No | — |
+| `allowed_custombuttons` | `object[] \| null` | No | — |
+| `datto_id` | `string \| null \| null` | No | — |
+| `addigy_id` | `string \| null \| null` | No | — |
+| `liongard_url` | `string \| null \| null` | No | — |
+| `liongard_environmnet_id` | `number \| null \| null` | No | — |
+| `liongard_id` | `string \| null \| null` | No | — |
+| `kaseya_id` | `string \| null \| null` | No | — |
+| `kaseyavsa_url` | `string \| null \| null` | No | — |
+| `addigy_url` | `string \| null \| null` | No | — |
+| `teamviewerid` | `string \| null \| null` | No | — |
+| `serialization_user` | `number \| null \| null` | No | — |
+| `zabbix_id` | `string \| null \| null` | No | — |
+| `zabbix_url` | `string \| null \| null` | No | — |
+| `stockbin_name` | `string \| null \| null` | No | — |
+| `issue_consignment_line_id` | `number \| null \| null` | No | — |
+| `item_name` | `string \| null \| null` | No | — |
+| `datto_url` | `string \| null \| null` | No | — |
+| `ncentral_details_id` | `number \| null \| null` | No | — |
+| `nable_id` | `string \| null \| null` | No | — |
+| `connectwisecontrolid` | `string \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `_ignore_mandatory` | `boolean \| null \| null` | No | — |
+| `workspace_id` | `string \| null \| null` | No | — |
+| `workspace_url` | `string \| null \| null` | No | — |
+| `supplier_purchasedate` | `string \| null \| null` | No | — |
+| `logicmonitor_id` | `string \| null \| null` | No | — |
+| `barracudarmm_id` | `string \| null \| null` | No | — |
+| `sla_id` | `number \| null \| null` | No | — |
+| `priority_id` | `number \| null \| null` | No | — |
+| `icinga_id` | `string \| null \| null` | No | — |
+| `related_service_name` | `string \| null \| null` | No | — |
+| `related_service_count` | `number \| null \| null` | No | — |
+| `connectwisermm_id` | `string \| null \| null` | No | — |
+| `xensam_id` | `string \| null \| null` | No | — |
+| `asset_type_priority` | `number \| null \| null` | No | — |
+| `snipeit_id` | `string \| null \| null` | No | — |
+| `prometheus_id` | `string \| null \| null` | No | — |
+| `dynatrace_id` | `string \| null \| null` | No | — |
+| `vmworkspace_id` | `string \| null \| null` | No | — |
+| `tanium_id` | `string \| null \| null` | No | — |
+| `tenable_id` | `string \| null \| null` | No | — |
+| `kandji_id` | `string \| null \| null` | No | — |
+| `criticality_description` | `string \| null \| null` | No | — |
+| `auvik_id` | `string \| null \| null` | No | — |
+| `is_template` | `boolean \| null \| null` | No | — |
+| `aws_id` | `string \| null \| null` | No | — |
+| `manageengine_id` | `string \| null \| null` | No | — |
+| `manageengine_customer_id` | `string \| null \| null` | No | — |
+| `lastchangeofvaluedate` | `string \| null \| null` | No | — |
+| `commissiondate` | `string \| null \| null` | No | — |
+| `first_user_id` | `number \| null \| null` | No | — |
+| `changebackupexists` | `boolean \| null \| null` | No | — |
+| `_isbatch` | `boolean \| null \| null` | No | — |
+| `virima_id` | `string \| null \| null` | No | — |
+| `service_guid` | `string \| null \| null` | No | — |
+| `service_name` | `string \| null \| null` | No | — |
+| `lansweeperid` | `string \| null \| null` | No | — |
+| `eracent_id` | `string \| null \| null` | No | — |
+| `changehistory_last_updated` | `string \| null \| null` | No | — |
+| `changehistory_updated_by` | `string \| null \| null` | No | — |
+| `changehistory_created_by` | `string \| null \| null` | No | — |
+| `changehistory_created_date` | `string \| null \| null` | No | — |
+| `auto_link` | `boolean \| null \| null` | No | — |
+| `impact_statement` | `string \| null \| null` | No | — |
+| `activity_statement` | `string \| null \| null` | No | — |
+| `raynet_id` | `string \| null \| null` | No | — |
+| `armis_id` | `string \| null \| null` | No | — |
+| `kaseyavsax_id` | `string \| null \| null` | No | — |
+| `diagram_field1` | `string \| null \| null` | No | — |
+| `diagram_field2` | `string \| null \| null` | No | — |
+| `diagram_field3` | `string \| null \| null` | No | — |
+| `ci_type` | `number \| null \| null` | No | — |
+| `manually_linked_ticket` | `boolean \| null \| null` | No | — |
+| `assetbots_id` | `string \| null \| null` | No | — |
+| `module_id` | `number \| null \| null` | No | — |
+| `relationship_note` | `string \| null \| null` | No | — |
+| `junipermist_id` | `string \| null \| null` | No | — |
+| `junipermist_site_id` | `string \| null \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+| `userschanged` | `boolean \| null \| null` | No | — |
+| `workflow_id` | `number \| null \| null` | No | — |
+| `workflow_name` | `string \| null \| null` | No | — |
+| `workflow_step` | `number \| null \| null` | No | — |
+| `_importtypeid` | `number \| null \| null` | No | — |
+| `_importthirdpartyid` | `string \| null \| null` | No | — |
+| `_isupdateimport` | `boolean \| null \| null` | No | — |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ascendant_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="descendant_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="parent_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="child_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="hierarchy full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="contracts full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="add_contracts full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="edit_contracts full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="software full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="stockdetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="services full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="items_issued full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="lansweeper_software full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="createdfrompurchaseorder full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="user_role_breakdown full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="snowUsers full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="tab_config full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="assettype_config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="addigy_applications full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="qualys_software full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="xtypeunamecanedit full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="services_hierarchy full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="lansweeper_relations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="kbs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="sibling_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="access_control full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_access_control full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="dynatrace_to_relations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="dynatrace_from_relations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="licences full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="add_licences full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="linked_service full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="add_parent_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="add_child_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="add_sibling_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="edit_parent_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="edit_child_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="edit_sibling_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="delete_parent_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="delete_child_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="delete_sibling_assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="environments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="meters full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="workflow_history full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_status full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_custombuttons full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assets.list`
+
+Retrieve a list of Assets in Halo. Use this endpoint to retrieve a list of Assets in Halo. Note: By default, the response returns the first 50 active Assets, sorted by inventory_number, and record_count shows the number returned. To retrieve all Assets, use count, or paginate with pageinate, page_size and page_no together. When paginating, record_count shows the total number of Assets, and results are sorted by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.assets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeinactive` | `string` | No | (string) Filter on active/inactive assets - comma seperated, first value being true or false for active, second for inactive. |
+| `advanced_search` | `string` | No | See the Advanced Search guide |
+| `assetgroup_id` | `number` | No | (int) Filter by Assets belonging to a particular Asset group. |
+| `assetgroups` | `string` | No | Comma-separated list of Asset Groups to filter by; Only Assets in the specified groups are returned |
+| `assets` | `string` | No | — |
+| `assetstatuses` | `string` | No | Comma-separated list of Asset statuses to filter by; Only Assets with the specified statuses are returned |
+| `assettype` | `number` | No | — |
+| `assettype_id` | `number` | No | (int) Filter by Assets belonging to a particular Asset type. |
+| `assettypes` | `string` | No | Comma-separated list of Asset Types to filter by; Only Assets of the specified types are returned |
+| `bookmarked` | `boolean` | No | (bool) Include only Assets that are bookmarked in the response. |
+| `client_id` | `number` | No | Halo ID of the Client to filter by; Only Assets belonging to that Client are returned |
+| `client_ids` | `string` | No | (array of int) Returns Assets based on client ID's in the array. |
+| `columns_id` | `number` | No | (int) The column profile ID. |
+| `consignable` | `boolean` | No | (bool) Include only the Assets that are consignable in the response. |
+| `consignment_id` | `number` | No | (int) Filter by Assets consignment id. |
+| `contract_id` | `number` | No | (int) Filter by Assets assigned to a particular contract. |
+| `contract_id_adding_to` | `number` | No | (int) Include the billing period of the linked contract id in the response. |
+| `count` | `number` | No | Sets the maximum number of records to return |
+| `domotzagents` | `boolean` | No | (bool) Include only Assets with a linked Domotz agent in the response. |
+| `excludethese` | `string` | No | (string) Returns Assets based on the exclusion of these Asset ID's, comma seperated. |
+| `globalSearchID` | `string` | No | — |
+| `idonly` | `boolean` | No | Returns minimal Asset information only, such as `id`, `client_name`, `site_id` and `site_name` |
+| `includeactive` | `boolean` | No | (bool) Include active Assets in the response. |
+| `includeallowedstatus` | `boolean` | No | (bool) Include the Asset column 'tallowallstatus' in the response. |
+| `includeassetfields` | `boolean` | No | Includes Asset Fields and their values in the response, returned in `fields` |
+| `includechildren` | `boolean` | No | (bool) Include child Assets in the response. |
+| `includecolumns` | `boolean` | No | (bool) Include column details in the response. |
+| `includeinactive` | `boolean` | No | Includes inactive Assets in the response; Inactive Assets are excluded by default |
+| `includeservices` | `boolean` | No | (bool) Include Assets linked service ids in the response. |
+| `includeuser` | `boolean` | No | (bool) Include user details in the response. |
+| `integration_tenantids` | `number[]` | No | — |
+| `integration_type` | `string` | No | Name of the integration that imported the Assets, not its ID; Only Assets from that integration are returned |
+| `inventory_number` | `string` | No | — |
+| `islogonbehalfview` | `boolean` | No | — |
+| `item_id` | `number` | No | (int) Filter by Assets item id. |
+| `itemstock_id` | `number` | No | (int) Filter by Assets item stock id. |
+| `kb_id` | `number` | No | — |
+| `lastupdatefromdate` | `boolean` | No | (bool) Include the field lastupdatefromdate in the response. |
+| `lastupdatetodate` | `boolean` | No | (bool) Include the field lastupdatetodate in the response. |
+| `licence_id` | `number` | No | (int) Filter by Assets assigned to a particular licence. |
+| `linked_to_ticket` | `boolean` | No | — |
+| `linkedto_id` | `number` | No | (int) Filter by Assets linked to a particular Asset. |
+| `mine` | `boolean` | No | (bool) Include only the Assets that belong to yourself in the response. |
+| `mysite` | `boolean` | No | (bool) Include only the Assets that belong to your site in the response. |
+| `noicon` | `boolean` | No | (bool) Exclude the Asset icon in the response. |
+| `order` | `string` | No | Name of the field to sort by; Ascending by default |
+| `order2` | `string` | No | (string) The name of the field to order by second. |
+| `order3` | `string` | No | (string) The name of the field to order by third. |
+| `order4` | `string` | No | (string) The name of the field to order by fourth. |
+| `order5` | `string` | No | (string) The name of the field to order by fifth. |
+| `orderdesc` | `boolean` | No | Set to true to return records in descending order; Used with `order` |
+| `orderdesc2` | `boolean` | No | (bool) Whether to order ascending or descending on second order. |
+| `orderdesc3` | `boolean` | No | (bool) Whether to order ascending or descending on third order. |
+| `orderdesc4` | `boolean` | No | (bool) Whether to order ascending or descending on fourth order. |
+| `orderdesc5` | `boolean` | No | (bool) Whether to order ascending or descending on fifth order. |
+| `page_no` | `number` | No | Page number to return; Must be sent with `pageinate` and `page_size` |
+| `page_size` | `number` | No | Number of records to return per page; Must be sent with `pageinate` and `page_no` |
+| `pageinate` | `boolean` | No | Set to true to return the response in pages; Must be sent with `page_size` and `page_no` |
+| `previously_selected` | `boolean` | No | (bool) Include the most recent dateoccured field from a linked ticket in the response. |
+| `previously_selected_client_id` | `number` | No | (int) Filter previously_selected by client id. |
+| `previously_selected_site_id` | `number` | No | (int) Filter previously_selected by site id. |
+| `previously_selected_user_id` | `number` | No | (int) Filter previously_selected by user id. |
+| `salesorder_id` | `number` | No | (int) Filter by Assets sales order id. |
+| `salesorder_line` | `number` | No | (int) Filter by Assets sales order line id. |
+| `search` | `string` | No | (string) Filters response based on the search string. |
+| `search_inventory_number_only` | `boolean` | No | (bool) Whether to search only on inventory number in the search string. |
+| `service_id` | `number` | No | (int) Filter by Assets belonging to a particular service. |
+| `service_ids` | `string` | No | (string) Filter Assets on service ids, comma seperated ids. |
+| `site_id` | `number` | No | (int) Filter by Assets belonging to a particular site. |
+| `stockbin_id` | `number` | No | — |
+| `stockbin_ids` | `number[]` | No | — |
+| `supplier_contract_id` | `number` | No | (int) Filter by Assets assigned to a particular supplier contract. |
+| `supplier_id` | `number` | No | (int) Filter by Assets belonging to a particular supplier. |
+| `suppliercontracts` | `string` | No | (string) Filter Assets on supplier contracts, comma seperated ids. |
+| `ticket_id` | `number` | No | (int) Filter by Assets belonging to a particular ticket. |
+| `tickettype_id` | `number` | No | — |
+| `user_id` | `number` | No | — |
+| `username` | `string` | No | (string) Filters by the specified username. |
+| `include_custom_fields` | `string` | No | (string) Comma separated list of Custom Field IDs to include in the response. |
+| `includechangehistorylastupdated` | `boolean` | No | Includes the date the Asset was last edited in the response, returned as `changehistory_last_updated` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_no` | `number \| null \| null` | No | — |
+| `page_size` | `number \| null \| null` | No | — |
+| `record_count` | `number \| null` | No | — |
+| `assets` | `object[] \| null` | No | — |
+| `columns_id` | `number \| null \| null` | No | — |
+| `columns_tilehtml` | `string \| null \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `xtypeunamecancreatenew` | `object[] \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  id?: number | null,
+  changeguid?: string | null | null,
+  intent?: string | null | null,
+  inventory_number?: string | null | null,
+  key_field?: string | null | null,
+  key_field2?: string | null | null,
+  key_field3?: string | null | null,
+  client_id?: number | null | null,
+  client_name?: string | null | null,
+  site_id?: number | null | null,
+  site_name?: string | null | null,
+  business_owner_id?: number | null | null,
+  business_owner_name?: string | null | null,
+  business_owner_site?: string | null | null,
+  business_owner_client?: string | null | null,
+  business_owner_cab_id?: number | null | null,
+  business_owner_cab_name?: string | null | null,
+  username?: string | null | null,
+  technical_owner_id?: number | null | null,
+  technical_owner_name?: string | null | null,
+  technical_owner_cab_id?: number | null | null,
+  technical_owner_cab_name?: string | null | null,
+  intune_default_site?: number | null | null,
+  intune_operating_system?: string | null | null,
+  assettype_id?: number | null | null,
+  assettype_name?: string | null | null,
+  colour?: string | null | null,
+  icon?: string | null | null,
+  warranty_end?: string | null | null,
+  inactive?: boolean | null | null,
+  is_primary_asset?: boolean | null | null,
+  make_primary_asset?: boolean | null | null,
+  parent_id?: number | null | null,
+  lansweeper_parent_id?: string | null | null,
+  child_id?: number | null | null,
+  sibling_id?: boolean | null | null,
+  contract_value?: number | null | null,
+  contract_ref?: string | null | null,
+  contract_id?: number | null | null,
+  supplier_id?: number | null | null,
+  supplier_name?: string | null | null,
+  manufacturer_id?: number | null | null,
+  manufacturer_name?: string | null | null,
+  supplier_contract_id?: number | null | null,
+  supplier_contract_ref?: string | null | null,
+  supplier_sla_id?: number | null | null,
+  supplier_priority_id?: number | null | null,
+  fields?: {
+  }[] | null | null,
+  customfields?: {
+  }[] | null | null,
+  relationship_id?: number | null | null,
+  default_contract_value?: number | null | null,
+  itemstock_id?: number | null | null,
+  item_id?: number | null | null,
+  stock_date?: string | null | null,
+  non_consignable?: boolean | null | null,
+  reserved_salesorder_id?: number | null | null,
+  reserved_salesorder_line_id?: number | null | null,
+  matching_field?: string | null | null,
+  is_auto_picking_asset_tag?: boolean | null | null,
+  device42_id?: number | null | null,
+  device42_url?: string | null | null,
+  related_services?: string | null | null,
+  technical_owner?: string | null | null,
+  business_owner?: string | null | null,
+  primary_asset_chart_json?: string | null | null,
+  criticality?: number | null | null,
+  service_id?: number | null | null,
+  workflow_seq?: number | null | null,
+  key?: number | null,
+  table?: number | null,
+  use?: string | null | null,
+  key_field_name?: string | null | null,
+  key_field2_name?: string | null | null,
+  key_field3_name?: string | null | null,
+  dbusiness_owner_cab_guid?: string | null | null,
+  business_owner_thirdpartyid?: string | null | null,
+  dtechnical_owner_cab_guid?: string | null | null,
+  technical_owner_thirdpartyid?: string | null | null,
+  device_number?: number | null | null,
+  assettype_guid?: string | null | null,
+  owning_portfolio_name?: string | null | null,
+  owning_service_name?: string | null | null,
+  owning_businessapp_name?: string | null | null,
+  owning_ci_name?: string | null | null,
+  warranty_start?: string | null | null,
+  labour_warranty_start?: string | null | null,
+  labour_warranty_end?: string | null | null,
+  parent_guid?: string | null | null,
+  child_guid?: string | null | null,
+  status_id?: number | null | null,
+  status_name?: string | null | null,
+  third_party_id?: number | null | null,
+  sla_name?: string | null | null,
+  priority_name?: string | null | null,
+  latest_contract_ref?: string | null | null,
+  sequence?: number | null | null,
+  ncentral_url?: string | null | null,
+  ncentral_remote_url?: string | null | null,
+  contract_end_date?: string | null | null,
+  atera_id?: string | null | null,
+  automate_id?: number | null | null,
+  automate_url?: string | null | null,
+  connectwise_control_url?: string | null | null,
+  ninjarmm_id?: number | null | null,
+  ninja_url?: string | null | null,
+  ninja_remote_url?: string | null | null,
+  syncro_url?: string | null | null,
+  syncroid?: number | null | null,
+  itglue_url?: string | null | null,
+  defaultsequence?: number | null | null,
+  service_ids?: string | null | null,
+  bulkcreated?: boolean | null | null,
+  bulkbillingperiod?: number | null | null,
+  asset_field?: string | null | null,
+  datto_alternate_id?: number | null | null,
+  syncro_id?: string | null | null,
+  domotz_id?: string | null | null,
+  snow_id?: number | null | null,
+  passportal_id?: number | null | null,
+  auvik_device_id?: string | null | null,
+  auvik_url?: string | null | null,
+  allowallstatus?: boolean | null | null,
+  allowed_status?: {
+  }[] | null | null,
+  allowallcustombuttons?: boolean | null | null,
+  allowed_custombuttons?: {
+  }[] | null | null,
+  datto_id?: string | null | null,
+  addigy_id?: string | null | null,
+  liongard_url?: string | null | null,
+  liongard_environmnet_id?: number | null | null,
+  liongard_id?: string | null | null,
+  kaseya_id?: string | null | null,
+  iskaseyaagent?: boolean | null | null,
+  kaseyavsa_url?: string | null | null,
+  addigy_url?: string | null | null,
+  teamviewerid?: string | null | null,
+  serialization_user?: number | null | null,
+  zabbix_id?: string | null | null,
+  zabbix_url?: string | null | null,
+  stockbin_name?: string | null | null,
+  issue_consignment_line_id?: number | null | null,
+  item_name?: string | null | null,
+  datto_url?: string | null | null,
+  ncentral_details_id?: number | null | null,
+  nable_id?: string | null | null,
+  connectwisecontrolid?: string | null | null,
+  _isimport?: boolean | null | null,
+  _importtype?: string | null | null,
+  _ignore_mandatory?: boolean | null | null,
+  workspace_id?: string | null | null,
+  workspace_url?: string | null | null,
+  intune_id?: string | null | null,
+  supplier_purchasedate?: string | null | null,
+  logicmonitor_id?: string | null | null,
+  barracudarmm_id?: string | null | null,
+  sla_id?: number | null | null,
+  priority_id?: number | null | null,
+  icinga_id?: string | null | null,
+  related_service_name?: string | null | null,
+  related_service_count?: number | null | null,
+  connectwisermm_id?: string | null | null,
+  xensam_id?: string | null | null,
+  asset_type_priority?: number | null | null,
+  snipeit_id?: string | null | null,
+  prometheus_id?: string | null | null,
+  dynatrace_id?: string | null | null,
+  vmworkspace_id?: string | null | null,
+  tanium_id?: string | null | null,
+  tenable_id?: string | null | null,
+  kandji_id?: string | null | null,
+  criticality_description?: string | null | null,
+  auvik_id?: string | null | null,
+  is_template?: boolean | null | null,
+  aws_id?: string | null | null,
+  manageengine_id?: string | null | null,
+  manageengine_customer_id?: string | null | null,
+  lastchangeofvaluedate?: string | null | null,
+  commissiondate?: string | null | null,
+  first_user_id?: number | null | null,
+  changebackupexists?: boolean | null | null,
+  _isbatch?: boolean | null | null,
+  virima_id?: string | null | null,
+  service_guid?: string | null | null,
+  service_name?: string | null | null,
+  lansweeperid?: string | null | null,
+  eracent_id?: string | null | null,
+  changehistory_last_updated?: string | null | null,
+  changehistory_updated_by?: string | null | null,
+  changehistory_created_by?: string | null | null,
+  changehistory_created_date?: string | null | null,
+  auto_link?: boolean | null | null,
+  impact_statement?: string | null | null,
+  activity_statement?: string | null | null,
+  raynet_id?: string | null | null,
+  armis_id?: string | null | null,
+  kaseyavsax_id?: string | null | null,
+  diagram_field1?: string | null | null,
+  diagram_field2?: string | null | null,
+  diagram_field3?: string | null | null,
+  ci_type?: number | null | null,
+  manually_linked_ticket?: boolean | null | null,
+  notes?: string | null | null,
+  assetbots_id?: string | null | null,
+  module_id?: number | null | null,
+  relationship_note?: string | null | null,
+  junipermist_id?: string | null | null,
+  junipermist_site_id?: string | null | null,
+  users?: {
+  }[] | null | null,
+  userschanged?: boolean | null | null,
+  workflow_id?: number | null | null,
+  workflow_name?: string | null | null,
+  workflow_step?: number | null | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  new_external_link?: {
+  } | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  id?: number | null,
+  columns_id?: number | null | null,
+  column_seq?: number | null | null,
+  column_name?: string | null | null,
+  width?: number | null | null,
+  order_seq?: number | null | null,
+  order_desc?: boolean | null | null,
+  column_title_override?: string | null | null,
+  groupbystatus?: number | null | null,
+  column_default_width?: number | null | null,
+  aggregation_type?: string | null | null,
+  columns_guid?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="xtypeunamecancreatenew full type">
+
+```text
+{
+  id?: number | null,
+  create?: boolean | null,
+  read?: boolean | null,
+  edit?: boolean | null,
+  viewatt?: boolean | null,
+  uploadatt?: boolean | null,
+  downloadatt?: boolean | null,
+  editatt?: boolean | null,
+  viewactionhistory?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

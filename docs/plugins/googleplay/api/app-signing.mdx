@@ -1,0 +1,154 @@
+---
+title: "Google Play API: App Signing"
+sidebarTitle: "App Signing"
+description: "Google Play API reference for App Signing: 2 `googleplay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Play API reference](/plugins/googleplay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enroll
+
+`appSigning.enroll`
+
+Enrolls an app in Play App Signing using a self-hosted Google Cloud KMS key. Warning: Do not use this method for standard Play App Signing enrollment. * Standard enrollment with Google-generated or Google-managed keys cannot be done via API. * This advanced API is strictly for enterprise organizations with mandatory compliance, regulatory, or policy requirements to retain key custody in an external Google Cloud KMS instance. * Prerequisites: Requires an active, properly configured Google Cloud KMS key with appropriate IAM permissions granted to Google Play before calling this method. See Help Center: https://support.google.com/googleplay/android-developer/answer/9842756
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.appSigning.enroll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enrollNewApp?: {
+    cloudKmsKeyAndCert: {
+      pemCertificate: string,
+      cloudKmsKey: {
+        cryptoKeyVersionResource: string
+      }
+    }
+  },
+  enrollExistingApp?: {
+    cloudKmsKey: {
+      cryptoKeyVersionResource: string
+    }
+  },
+  pemUploadCertificate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signingCertificate` | `object \| null` | No | — |
+| `uploadCertificate` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signingCertificate full type">
+
+```text
+{
+  certificateHashMd5?: string | null,
+  certificateHashSha256?: string | null,
+  certificateHashSha1?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="uploadCertificate full type">
+
+```text
+{
+  certificateHashMd5?: string | null,
+  certificateHashSha256?: string | null,
+  certificateHashSha1?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateKey
+
+`appSigning.rotateKey`
+
+Rotates an app's signing key to a new self-hosted Google Cloud KMS key. Warning: This method only applies to apps enrolled with self-hosted Cloud KMS keys. For apps using standard Google-managed Play App Signing, key rotation requests must be initiated through the Google Play Console UI. See Help Center: https://support.google.com/googleplay/android-developer/answer/9842756
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.appSigning.rotateKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  rotatedCloudKmsKey: {
+    cloudKmsKeyAndCert: {
+      pemCertificate: string,
+      cloudKmsKey: {
+        cryptoKeyVersionResource: string
+      }
+    },
+    signingCertificateLineage: string
+  },
+  keyRotationReason: KEY_ROTATION_REASON_UNSPECIFIED | COMPROMISED_KEY | USE_STRONGER_KEY | USE_SAME_KEY_FOR_MULTIPLE_APPS | ROUTINE_KEY_UPGRADE | OTHER
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rotatedKeyCertificate` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rotatedKeyCertificate full type">
+
+```text
+{
+  certificateHashMd5?: string | null,
+  certificateHashSha256?: string | null,
+  certificateHashSha1?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

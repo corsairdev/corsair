@@ -1,0 +1,219 @@
+---
+title: "DefiLlama API: Dat"
+sidebarTitle: "Dat"
+description: "DefiLlama API reference for Dat: 2 `defillama.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DefiLlama API reference](/plugins/defillama/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## institution
+
+`dat.institution`
+
+Get individual institution Digital Asset Treasury details (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.dat.institution({ symbol: 'USDT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | Institution ticker symbol (e.g., MSTR for MicroStrategy) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `institutionId` | `number \| null` | No | Unique institution identifier |
+| `ticker` | `string \| null` | No | Institution ticker symbol |
+| `name` | `string \| null` | No | Institution name |
+| `type` | `string \| null` | No | Institution type |
+| `rank` | `number \| null` | No | Institution rank |
+| `price` | `number \| null` | No | Current share price |
+| `priceChange24h` | `number \| null` | No | 24h price change percentage |
+| `volume24h` | `number \| null` | No | 24h trading volume |
+| `fd_realized` | `string \| null` | No | Fully diluted shares - realized count |
+| `fd_realistic` | `string \| null` | No | Fully diluted shares - realistic count |
+| `fd_max` | `string \| null` | No | Fully diluted shares - maximum count |
+| `mcap_realized` | `number \| null` | No | Market cap using realized share count |
+| `mcap_realistic` | `number \| null` | No | Market cap using realistic share count |
+| `mcap_max` | `number \| null` | No | Market cap using maximum share count |
+| `realized_mNAV` | `number \| null` | No | Realized mNAV ratio |
+| `realistic_mNAV` | `number \| null` | No | Realistic mNAV ratio |
+| `max_mNAV` | `number \| null` | No | Maximum mNAV ratio |
+| `totalCost` | `number \| null` | No | Total cost basis of crypto holdings |
+| `totalUsdValue` | `number \| null` | No | Total USD value of crypto holdings |
+| `assets` | `object \| null` | No | Asset holdings by asset type |
+| `assetsMeta` | `object \| null` | No | Metadata for assets held |
+| `ohlcv` | `[number \| null, number \| null, number \| null, number \| null, number \| null, number \| null, ...any[]][] \| null` | No | Historical OHLCV data |
+| `assetValue` | `[number \| null, number \| null, ...any[]][] \| null` | No | Historical asset value data |
+| `stats` | `[number \| null, number \| null, number \| null, number \| null, number \| null, number \| null, number \| null, number \| null, number \| null, number \| null, ...any[]][] \| null` | No | Compact historical stats: [timestamp, fd_realized, fd_realistic, fd_maximum, mcap_realized, mcap_realistic, mcap_max, mnav_realized, mnav_realistic, mnav_max] |
+| `transactions` | `object[] \| null` | No | Transaction history |
+| `lastUpdated` | `string \| null` | No | Last update timestamp |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+Record<string, {
+  amount?: number | null,
+  avgPrice?: number | null,
+  usdValue?: number | null,
+  cost?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="assetsMeta full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  ticker?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  id?: number | null,
+  asset?: string | null,
+  amount?: string | null,
+  avg_price?: string | null,
+  usd_value?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  report_date?: string | null,
+  type?: string | null,
+  source_type?: string | null,
+  source_url?: string | null,
+  source_note?: string | null,
+  is_approved?: boolean | null,
+  reject_reason?: string | null | null,
+  last_updated?: string | null,
+  ticker?: string | null,
+  assetName?: string | null,
+  assetTicker?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## institutions
+
+`dat.institutions`
+
+Get list of all institutions with Digital Asset Treasury data (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.dat.institutions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `institutionMetadata` | `object \| null` | No | — |
+| `assetMetadata` | `object \| null` | No | — |
+| `institutions` | `object[] \| null` | No | — |
+| `assets` | `object \| null` | No | — |
+| `totalCompanies` | `number \| null` | No | Total number of companies tracked |
+| `flows` | `Record<string, [number \| null, number \| null, number \| null, number \| null, number \| null, number \| null, ...any[]][]> \| null` | No | — |
+| `mNAV` | `Record<string, Record<string, [number \| null, number \| null, number \| null, number \| null, ...any[]][]>> \| null` | No | — |
+| `lastUpdated` | `string \| null` | No | Last update timestamp |
+
+<AccordionGroup>
+<Accordion title="institutionMetadata full type">
+
+```text
+Record<string, {
+  institutionId?: number | null,
+  ticker?: string | null,
+  name?: string | null,
+  type?: string | null,
+  price?: number | null,
+  priceChange24h?: number | null,
+  volume24h?: number | null,
+  mcapRealized?: number | null,
+  mcapRealistic?: number | null,
+  mcapMax?: number | null,
+  realized_mNAV?: number | null,
+  realistic_mNAV?: number | null,
+  max_mNAV?: number | null,
+  totalUsdValue?: number | null,
+  totalCost?: number | null,
+  holdings?: Record<string, {
+    amount?: number | null,
+    avgPrice?: number | null,
+    usdValue?: number | null,
+    cost?: number | null,
+    transactionCount?: number | null,
+    firstAnnouncementDate?: string | null,
+    lastAnnouncementDate?: string | null,
+    supplyPercentage?: number | null
+  }> | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="assetMetadata full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  ticker?: string | null,
+  geckoId?: string | null,
+  companies?: number | null,
+  totalAmount?: number | null,
+  totalUsdValue?: number | null,
+  circSupplyPerc?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="institutions full type">
+
+```text
+{
+  institutionId?: number | null,
+  totalUsdValue?: number | null,
+  totalCost?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+Record<string, {
+  institutionId?: number | null,
+  usdValue?: number | null,
+  amount?: number | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

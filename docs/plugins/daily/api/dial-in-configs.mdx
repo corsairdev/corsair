@@ -1,0 +1,320 @@
+---
+title: "Daily API: Dial In Configs"
+sidebarTitle: "Dial In Configs"
+description: "Daily API reference for Dial In Configs: 5 `daily.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daily API reference](/plugins/daily/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dialInConfigs.create`
+
+create new config through the Daily API.
+
+**Risk:** `write`
+
+```ts
+await corsair.daily.api.dialInConfigs.create({ type: 'pin_dialin', phone_number: '+14155550100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `pin_dialin \| pinless_dialin` | Yes | The type of dial-in configuration to create. |
+| `phone_number` | `string` | Yes | The phone number to configure for pinless_dialin or pin_dialin, in E.164 format (e.g. "+18058700061"). If the same number is used by any other config then the API will fail. Required for pinless_dialin, optional for pin_dialin. |
+| `name_prefix` | `string` | No | friendly name for the configuration. |
+| `hmac` | `string` | No | The [HMAC signature](/guides/products/dial-in-dial-out/dialin-pinless#hmac) used to verify the webhook called to "room_creation_api". (only for pinless_dialin type) |
+| `room_creation_api` | `string` | No | The API to request when a call is received on configured phoneNumber or sip_uri. (only for pinless_dialin type). flow is described [here](/guides/products/dial-in-dial-out/dialin-pinless#quick-overview) |
+| `hold_music_url` | `string` | No | The URL to the hold music to play when the call is received, (only for pinless_dialin type). The hold music must be a publicly accessible URL in MP3 format. The hold music must be less than 10MB in size and less than 60 seconds in duration. In pinless_dialin, the hold music will be played twice. |
+| `timeout_config` | `object` | No | The timeout configuration for the dial-in config. |
+| `ivr_greeting` | `object` | No | configuration when the call is received on phone number (only for pin_dialin). |
+
+<AccordionGroup>
+<Accordion title="timeout_config full type">
+
+```text
+{
+  message?: string
+}
+```
+</Accordion>
+
+<Accordion title="ivr_greeting full type">
+
+```text
+{
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations. |
+| `type` | `string \| null` | No | describes the type of configuration. It can be pinless_dialin or pin_dialin. |
+| `config` | `object \| null` | No | the configuration object passed to the POST API that creates the dial-in config. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  type?: string | null,
+  phone_number?: string | null,
+  name_prefix?: string | null,
+  hmac?: string | null,
+  room_creation_api?: string | null,
+  hold_music_url?: string | null,
+  timeout_config?: {
+    message?: string | null
+  } | null,
+  ivr_greeting?: {
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dialInConfigs.delete`
+
+domain-dialin-config/:id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daily.api.dialInConfigs.delete({ id: '0b4e4c7c-5eaf-46fe-990b-a3752f5684f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`dialInConfigs.get`
+
+domain-dialin-config/:id.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.dialInConfigs.get({ id: '0b4e4c7c-5eaf-46fe-990b-a3752f5684f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations. |
+| `type` | `string \| null` | No | describes the type of configuration. It can be pinless_dialin or pin_dialin. |
+| `config` | `object \| null` | No | the configuration object passed to the POST API that creates the dial-in config. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  type?: string | null,
+  phone_number?: string | null,
+  name_prefix?: string | null,
+  hmac?: string | null,
+  room_creation_api?: string | null,
+  hold_music_url?: string | null,
+  timeout_config?: {
+    message?: string | null
+  } | null,
+  ivr_greeting?: {
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dialInConfigs.list`
+
+/domain-dialin-config.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.dialInConfigs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `ending_before` | `string` | No | — |
+| `starting_after` | `string` | No | — |
+| `phone_number` | `string` | No | — |
+| `phone_numbers` | `string` | No | a comma separated list of phone numbers to filter by. The filter will match any phone number that contains the provided numbers as a substring (partial match). |
+| `sip_username` | `string` | No | The sip username associated with this dial-in config (only the username part of the sip uri) |
+| `name_prefix` | `string` | No | — |
+| `type` | `string` | No | The type of dial-in config. It can be pinless_dialin or pin_dialin. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  config?: {
+    type?: string | null,
+    phone_number?: string | null,
+    name_prefix?: string | null,
+    hmac?: string | null,
+    room_creation_api?: string | null,
+    hold_music_url?: string | null,
+    timeout_config?: {
+      message?: string | null
+    } | null,
+    ivr_greeting?: {
+      message?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dialInConfigs.update`
+
+domain-dialin-config/:id.
+
+**Risk:** `write`
+
+```ts
+await corsair.daily.api.dialInConfigs.update({ id: '0b4e4c7c-5eaf-46fe-990b-a3752f5684f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `phone_number` | `string` | No | The phone number to update to the existing dial-in config, in E.164 format (e.g. "+18058700061"). If the same number is used by any other config then the API will fail. |
+| `name_prefix` | `string` | No | Update the name_prefix of an existing config. |
+| `hmac` | `string` | No | The [HMAC signature](/guides/products/dial-in-dial-out/dialin-pinless#hmac) used to verify the webhook called to "room_creation_api". (only for pinless_dialin type). |
+| `room_creation_api` | `string` | No | The URL to call when a call is received on configured phoneNumber or sip_uri. (only for pinless_dialin type). flow is described [here](/guides/products/dial-in-dial-out/dialin-pinless#quick-overview) |
+| `hold_music_url` | `string` | No | The URL to the hold music to play when the call is received, (only for pinless_dialin type). The hold music must be a publicly accessible URL in MP3 format. The hold music must be less than 10MB in size and less than 60 seconds in duration. In pinless_dialin, the hold music will be played twice. |
+| `timeout_config` | `object` | No | The timeout configuration for the dial-in config. |
+| `ivr_greeting` | `object` | No | configuration when the call is received on phone number (only for pin_dialin). |
+
+<AccordionGroup>
+<Accordion title="timeout_config full type">
+
+```text
+{
+  message?: string
+}
+```
+</Accordion>
+
+<Accordion title="ivr_greeting full type">
+
+```text
+{
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations. |
+| `type` | `string \| null` | No | describes the type of configuration. It can be pinless_dialin or pin_dialin. |
+| `config` | `object \| null` | No | the configuration object passed to the POST API that creates the dial-in config. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  type?: string | null,
+  phone_number?: string | null,
+  name_prefix?: string | null,
+  hmac?: string | null,
+  room_creation_api?: string | null,
+  hold_music_url?: string | null,
+  timeout_config?: {
+    message?: string | null
+  } | null,
+  ivr_greeting?: {
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

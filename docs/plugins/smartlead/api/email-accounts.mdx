@@ -1,0 +1,1130 @@
+---
+title: "Smartlead API: Email Accounts"
+sidebarTitle: "Email Accounts"
+description: "Smartlead API reference for Email Accounts: 20 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addOauth
+
+`emailAccounts.addOauth`
+
+Connect Gmail or Outlook account using OAuth 2.0 with automatic token refresh.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.emailAccounts.addOauth({
+	from_name: 'Customer kickoff',
+	from_email: 'jane.doe@northwind.test',
+	username: 'Customer kickoff',
+	type: 'GMAIL',
+	warmup_enabled: true,
+	use_whitelabel_credentials: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_name` | `string` | Yes | Display name for outgoing emails |
+| `from_email` | `string` | Yes | Email address (must match OAuth account) |
+| `username` | `string` | Yes | Email username (typically same as from_email) |
+| `type` | `GMAIL \| OUTLOOK` | Yes | Provider type. Valid values: `GMAIL`, `OUTLOOK` |
+| `token` | `object \| null` | No | OAuth token object obtained from provider |
+| `warmup_enabled` | `boolean` | Yes | Whether to enable email warmup for this account |
+| `use_whitelabel_credentials` | `true \| false` | Yes | Whether to use whitelabel OAuth credentials. Must be `true` or `false` |
+| `id` | `number \| null` | No | Email account ID (only for updates, null for new accounts) |
+| `max_email_per_day` | `number` | No | Maximum emails allowed per day (including warmup and campaigns) |
+| `custom_tracking_url` | `string \| null` | No | Custom domain for tracking links |
+| `bcc` | `string \| null` | No | BCC email address for all outgoing emails |
+| `time_to_wait_in_mins` | `number \| null` | No | Minimum time to wait between emails in minutes |
+| `signature` | `string \| null` | No | Email signature HTML |
+| `total_warmup_per_day` | `number \| null` | No | Number of warmup emails per day (if warmup_enabled is true) |
+| `daily_rampup` | `number \| null` | No | Daily increase in warmup email count |
+| `reply_rate_percentage` | `number \| null` | No | Target reply rate percentage for warmup |
+| `client_id` | `number \| null` | No | Client ID for multi-tenant accounts |
+
+<AccordionGroup>
+<Accordion title="token full type">
+
+```text
+{
+  scope: string,
+  token_type: Bearer,
+  access_token?: string,
+  refresh_token?: string,
+  expiry_date: number,
+  id_token?: string,
+  expiry?: string,
+  expires_in?: number,
+  ext_expires_in?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `emailAccountId` | `number \| null` | No | — |
+| `warmupKey` | `string \| null` | No | — |
+
+
+
+---
+
+## addSmtp
+
+`emailAccounts.addSmtp`
+
+Add new SMTP/IMAP email account with connection validation and optional warmup configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.emailAccounts.addSmtp({
+	from_name: 'Customer kickoff',
+	from_email: 'jane.doe@northwind.test',
+	user_name: 'Customer kickoff',
+	password: 'your-password',
+	smtp_host: 'Northwind',
+	smtp_port: 1,
+	imap_host: 'Northwind',
+	imap_port: 1,
+	warmup_enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_name` | `string` | Yes | Display name for outgoing emails (e.g., "John Doe") |
+| `from_email` | `string` | Yes | Email address (must be valid email format) |
+| `user_name` | `string` | Yes | SMTP username (usually the email address) |
+| `password` | `string` | Yes | SMTP password or app-specific password |
+| `smtp_host` | `string` | Yes | SMTP server hostname (e.g., "smtp.gmail.com") |
+| `smtp_port` | `number` | Yes | SMTP server port (common ports: 587 for TLS, 465 for SSL, 25 for plain) |
+| `imap_host` | `string` | Yes | IMAP server hostname (e.g., "imap.gmail.com") |
+| `imap_port` | `number` | Yes | IMAP server port (common ports: 993 for SSL, 143 for plain) |
+| `warmup_enabled` | `boolean` | Yes | Whether to enable email warmup for this account |
+| `id` | `number \| null` | No | Email account ID (only for updates, null for new accounts) |
+| `type` | `SMTP \| GMAIL \| OUTLOOK \| "" \| null` | No | Email provider type. Valid values: `GMAIL`, `OUTLOOK`, `SMTP` |
+| `token` | `object \| null` | No | OAuth token object (for Gmail/Outlook OAuth accounts) |
+| `different_reply_to_address` | `string \| null` | No | Custom reply-to email address (if different from from_email) |
+| `imap_user_name` | `string \| null` | No | IMAP username (if different from SMTP username) |
+| `imap_password` | `string \| null` | No | IMAP password (if different from SMTP password) |
+| `max_email_per_day` | `number` | No | Maximum emails allowed per day (including warmup and campaign emails) |
+| `custom_tracking_url` | `string \| null` | No | Custom domain for tracking links |
+| `bcc` | `string \| null` | No | BCC email address for all outgoing emails |
+| `time_to_wait_in_mins` | `number \| null` | No | Minimum time to wait between emails in minutes |
+| `signature` | `string \| null` | No | Email signature HTML |
+| `total_warmup_per_day` | `number \| null` | No | Number of warmup emails to send per day (if warmup_enabled is true) |
+| `daily_rampup` | `number \| null` | No | Daily increase in warmup email count |
+| `reply_rate_percentage` | `number \| null` | No | Target reply rate percentage for warmup emails |
+| `client_id` | `number \| null` | No | Client ID for multi-tenant accounts |
+| `is_suspended` | `boolean \| null` | No | Whether the account should be suspended upon creation |
+
+<AccordionGroup>
+<Accordion title="token full type">
+
+```text
+{
+  scope: string,
+  access_token?: string,
+  refresh_token?: string,
+  id_token?: string,
+  expiry_date: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `emailAccountId` | `number \| null` | No | — |
+| `warmupKey` | `string \| null` | No | — |
+
+
+
+---
+
+## bulkUpdateConfig
+
+`emailAccounts.bulkUpdateConfig`
+
+Update sending settings, warmup settings, tags and client for many email accounts in one call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.emailAccounts.bulkUpdateConfig({
+	emailAccountIds: [1],
+	updateData: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailAccountIds` | `number[]` | Yes | Email account IDs to update (positive integers, 1–1000 per request) |
+| `updateData` | `object` | Yes | Fields to update (at least one) |
+
+<AccordionGroup>
+<Accordion title="updateData full type">
+
+```text
+{
+  messagePerDay?: number | null,
+  minTimeToWaitInMins?: number | null,
+  fromName?: string | null,
+  signature?: string | null,
+  customTrackingDomain?: string | null,
+  status?: ACTIVE | INACTIVE | "" | null,
+  maxEmailPerDay?: number | null,
+  warmupMinCount?: number | null,
+  warmupMaxCount?: number | null,
+  replyRate?: number | null,
+  isRampupEnabled?: boolean | null,
+  rampupValue?: number | null,
+  sendWarmupsOnlyOnWeekdays?: boolean | null,
+  autoAdjustWarmup?: boolean | null,
+  useCustomDomain?: boolean | null,
+  warmupTagIdentifier?: string | null,
+  dailyReplyLimit?: number | null,
+  tags?: number[] | null,
+  clientId?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## bulkWarmup
+
+`emailAccounts.bulkWarmup`
+
+Turn warmup on or off for up to 1000 email accounts in one all-or-nothing request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.emailAccounts.bulkWarmup({
+	email_account_ids: [1],
+	warmup_enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_ids` | `number[]` | Yes | Email account ids (positive integers, no duplicates). 1 to 1000 ids. |
+| `warmup_enabled` | `boolean` | Yes | `true` turns warmup on with `settings`; `false` turns it off (status `INACTIVE`) and ignores `settings`. Must be a real boolean, not the string `"true"`. |
+| `settings` | `object` | No | Required when `warmup_enabled` is `true`. Fields you leave out use the default shown. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  total_warmup_per_day?: number,
+  is_rampup_enabled?: boolean,
+  daily_rampup?: number,
+  reply_rate_percentage?: number,
+  auto_adjust_warmup?: boolean,
+  use_custom_domain?: boolean,
+  send_warmups_only_on_weekdays?: boolean,
+  warmup_key_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `updated_count` | `number \| null` | No | — |
+
+
+
+---
+
+## bulkWarmupStats
+
+`emailAccounts.bulkWarmupStats`
+
+Warmup stats of up to 50 email accounts in one request, over a window of up to 90 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.emailAccounts.bulkWarmupStats({
+	email_account_ids: ['jane.doe@northwind.test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_ids` | `any[]` | Yes | Email account IDs (positive integers). 1 to 50 IDs. A repeated ID is read once. |
+| `start_date` | `string` | No | Start of the window, an ISO 8601 date or date-time (for example `2026-11-01` or `2026-11-01T00:00:00Z`). Default: 7 days before `end_date`. |
+| `end_date` | `string` | No | End of the window, an ISO 8601 date or date-time. Default: now. Must be on or after `start_date` and at most 90 days after it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `not_found` | `number[] \| null` | No | — |
+| `failed` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email_account_id?: number | null,
+  from_email?: string | null,
+  stats?: {
+    id?: number | null,
+    sent_count?: string | null,
+    spam_count?: string | null,
+    warmup_email_received_count?: string | null,
+    inbox_count?: string | null,
+    stats_by_date?: {
+      date?: string | null,
+      sent_count?: number | null,
+      reply_count?: number | null,
+      save_from_spam_count?: number | null,
+      id?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`emailAccounts.delete`
+
+Delete an email account and remove it from all campaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.emailAccounts.delete({ email_account_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_id` | `number` | Yes | The email account ID to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `emailAccountId` | `number \| null` | No | — |
+
+
+
+---
+
+## dnsCheck
+
+`emailAccounts.dnsCheck`
+
+Live MX, SPF, DKIM and DMARC lookup for up to 50 email accounts (read-only).
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.emailAccounts.dnsCheck({
+	email_account_ids: ['jane.doe@northwind.test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_ids` | `any[]` | Yes | Email account IDs (positive integers). 1 to 50 IDs. A repeated ID is read once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `checked_at` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `not_found` | `number[] \| null` | No | — |
+| `failed` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email_account_id?: number | null,
+  from_email?: string | null,
+  domain?: string | null,
+  mx?: boolean | null,
+  spf?: boolean | null,
+  dkim?: boolean | null,
+  dmarc?: boolean | null,
+  stored_dns_validation_status?: {
+    isSPFVerified?: boolean | null,
+    isDKIMVerified?: boolean | null,
+    isDMARCVerified?: boolean | null,
+    lastVerifiedTime?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## domainDeliverability
+
+`emailAccounts.domainDeliverability`
+
+Live DNS check (MX, SPF, DKIM, DMARC), blacklist check and recent bounce and reply rates for one of your sending domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.emailAccounts.domainDeliverability({ domain: 'northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Sending domain, for example `example.com` (not an email address) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain?: string | null,
+  dnsRecords?: {
+    mx?: {
+      exists?: boolean | null,
+      records?: {
+        priority?: number | null,
+        exchange?: string | null
+      }[] | null
+    } | null,
+    spf?: {
+      exists?: boolean | null,
+      record?: string | null
+    } | null,
+    dkim?: {
+      exists?: boolean | null,
+      checked?: string | null
+    } | null,
+    dmarc?: {
+      exists?: boolean | null,
+      record?: any | null
+    } | null
+  } | null,
+  blacklistStatus?: {
+    isBlacklisted?: boolean | null,
+    count?: number | null,
+    details?: any | null
+  } | null,
+  reputation?: {
+    last30Days?: {
+      sent?: number | null,
+      bounced?: number | null,
+      replied?: number | null,
+      opened?: number | null,
+      bounceRate?: string | null,
+      replyRate?: string | null
+    } | null
+  } | null,
+  diagnostics?: {
+    hasValidMX?: boolean | null,
+    hasSpf?: boolean | null,
+    hasDkim?: boolean | null,
+    hasDmarc?: boolean | null,
+    isBlacklisted?: boolean | null,
+    hasHighBounceRate?: boolean | null,
+    recommendation?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`emailAccounts.get`
+
+Retrieve complete configuration, credentials, and warmup details for a specific email account.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.emailAccounts.get({ email_account_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_id` | `number` | Yes | The email account ID to retrieve |
+| `fetch_campaigns` | `boolean` | No | If `true`, includes array of campaign IDs using this email account |
+| `fetch_tags` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `from_name` | `string \| null` | No | — |
+| `from_email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `smtp_host` | `string \| null` | No | — |
+| `smtp_port` | `number \| null` | No | — |
+| `smtp_port_type` | `string \| null` | No | — |
+| `message_per_day` | `number \| null` | No | — |
+| `is_smtp_success` | `boolean \| null` | No | — |
+| `is_imap_success` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `daily_sent_count` | `number \| null` | No | — |
+| `client_id` | `any \| null` | No | — |
+| `is_suspended` | `boolean \| null` | No | — |
+| `use_whitelabel_credentials` | `boolean \| null` | No | — |
+| `dns_validation_status` | `any \| null` | No | — |
+| `warmup_details` | `object \| null` | No | — |
+| `campaign_ids` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warmup_details full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  reply_rate?: number | null,
+  warmup_key_id?: string | null,
+  blocked_reason?: any | null,
+  total_sent_count?: number | null,
+  total_spam_count?: number | null,
+  warmup_max_count?: number | null,
+  warmup_min_count?: number | null,
+  is_warmup_blocked?: boolean | null,
+  max_email_per_day?: number | null,
+  warmup_reputation?: number | null,
+  is_rampup_enabled?: boolean | null,
+  rampup_value?: number | null,
+  auto_adjust_warmup?: boolean | null,
+  use_custom_domain?: boolean | null,
+  send_warmups_only_on_weekdays?: boolean | null,
+  daily_reply_limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByEmail
+
+`emailAccounts.getByEmail`
+
+Look up a single email account by its email address instead of paging through every account.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.emailAccounts.getByEmail({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address to look up, matched against the account's `from_email`. Case-insensitive for addresses stored in lowercase; otherwise pass the address exactly as it appears in `from_email`. |
+| `fetch_campaigns` | `boolean` | No | If `true`, includes array of campaign IDs using this email account |
+| `fetch_tags` | `boolean` | No | If `true`, includes the tags assigned to this email account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `from_name` | `string \| null` | No | — |
+| `from_email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `smtp_host` | `string \| null` | No | — |
+| `smtp_port` | `number \| null` | No | — |
+| `smtp_port_type` | `string \| null` | No | — |
+| `message_per_day` | `number \| null` | No | — |
+| `is_smtp_success` | `boolean \| null` | No | — |
+| `is_imap_success` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `daily_sent_count` | `number \| null` | No | — |
+| `client_id` | `any \| null` | No | — |
+| `warmup_details` | `object \| null` | No | — |
+| `campaign_ids` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warmup_details full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  reply_rate?: number | null,
+  warmup_key_id?: string | null,
+  blocked_reason?: any | null,
+  total_sent_count?: number | null,
+  total_spam_count?: number | null,
+  warmup_max_count?: number | null,
+  warmup_min_count?: number | null,
+  is_warmup_blocked?: boolean | null,
+  max_email_per_day?: number | null,
+  warmup_reputation?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emailAccounts.list`
+
+Retrieve all email accounts with advanced filtering and pagination options.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.emailAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Pagination offset (minimum: 0) |
+| `limit` | `number` | No | Number of accounts to return per page (1-500) |
+| `isInUse` | `boolean` | No | Filter by usage status. Valid values: `true` (used in campaigns), `false` (not used in campaigns) |
+| `emailWarmupStatus` | `ACTIVE \| INACTIVE` | No | Filter by warmup status. Valid values: `ACTIVE`, `INACTIVE` |
+| `isSmtpSuccess` | `boolean` | No | Filter by SMTP connection status. Valid values: `true` (connected), `false` (failed) |
+| `isWarmupBlocked` | `boolean` | No | Filter by warmup blocked status. Valid values: `true` (blocked), `false` (not blocked) |
+| `esp` | `GMAIL \| OUTLOOK \| SMTP` | No | Filter by email service provider. Valid values: `GMAIL`, `OUTLOOK`, `SMTP` |
+| `username` | `string` | No | Filter by email username (partial match supported) |
+| `client_id` | `number` | No | Filter by client ID (for multi-tenant accounts) |
+| `fetch_campaigns` | `boolean` | No | If `true`, includes an array of campaign IDs for each email account. Returns a `campaign_ids` field on each account object. |
+| `fetch_tags` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  updated_at?: string | null,
+  user_id?: number | null,
+  from_name?: string | null,
+  from_email?: string | null,
+  minTimeToWaitInMins?: number | null,
+  username?: string | null,
+  password?: string | null,
+  smtp_host?: string | null,
+  smtp_port?: number | null,
+  smtp_port_type?: string | null,
+  message_per_day?: number | null,
+  different_reply_to_address?: any | null,
+  is_different_imap_account?: boolean | null,
+  imap_username?: string | null,
+  imap_password?: string | null,
+  imap_host?: string | null,
+  imap_port?: number | null,
+  imap_port_type?: string | null,
+  signature?: string | null,
+  custom_tracking_domain?: any | null,
+  bcc_email?: any | null,
+  is_smtp_success?: boolean | null,
+  is_imap_success?: boolean | null,
+  smtp_failure_error?: any | null,
+  imap_failure_error?: any | null,
+  type?: string | null,
+  daily_sent_count?: number | null,
+  client_id?: any | null,
+  dns_validation_status?: any | null,
+  campaign_count?: number | null,
+  is_connected_to_campaign?: any | null,
+  tags?: {
+    tag_id?: number | null,
+    tag_name?: string | null,
+    tag_color?: string | null
+  }[] | null,
+  warmup_details?: {
+    status?: string | null,
+    total_sent_count?: number | null,
+    total_spam_count?: number | null,
+    warmup_reputation?: string | null,
+    warmup_key_id?: string | null,
+    warmup_created_at?: string | null,
+    reply_rate?: number | null,
+    blocked_reason?: any | null,
+    warmup_min_count?: number | null,
+    warmup_max_count?: number | null,
+    max_email_per_day?: number | null,
+    is_rampup_enabled?: boolean | null,
+    rampup_value?: number | null
+  } | null,
+  campaign_ids?: number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTags
+
+`emailAccounts.listTags`
+
+Retrieve all inbox tags belonging to the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.emailAccounts.listTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  color?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reconnectFailed
+
+`emailAccounts.reconnectFailed`
+
+Queue a reconnect of all email accounts whose SMTP or IMAP connection has failed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.emailAccounts.reconnectFailed({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## sendWarmupUnblockOtp
+
+`emailAccounts.sendWarmupUnblockOtp`
+
+Email a one-time password to a warmup-blocked email account so its warmup can be unblocked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.emailAccounts.sendWarmupUnblockOtp({ account_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | Email account ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## suspend
+
+`emailAccounts.suspend`
+
+Temporarily suspend an email account from all sending activities including campaigns and warmup.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.emailAccounts.suspend({ email_account_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_id` | `number` | Yes | The email account ID to suspend |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accountId?: number | null,
+  isSuspended?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsuspend
+
+`emailAccounts.unsuspend`
+
+Reactivate a suspended email account and restore sending capabilities.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.emailAccounts.unsuspend({ email_account_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_id` | `number` | Yes | The email account ID to unsuspend |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accountId?: number | null,
+  isSuspended?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`emailAccounts.update`
+
+Update email account settings including sending limits, tracking domain, signature, and client association.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.emailAccounts.update({ email_account_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_id` | `number` | Yes | The email account ID to update |
+| `max_email_per_day` | `number` | No | Maximum emails allowed per day (including warmup and campaign emails) |
+| `from_name` | `string \| null` | No | Display name for outgoing emails |
+| `custom_tracking_url` | `string \| null` | No | Custom domain for tracking links (e.g., "track.yourdomain.com") |
+| `bcc` | `string \| null` | No | BCC email address for all outgoing emails |
+| `signature` | `string \| null` | No | Email signature HTML |
+| `client_id` | `number \| null` | No | Client ID to associate this email account with (for multi-tenant accounts) |
+| `time_to_wait_in_mins` | `number \| null` | No | Minimum time to wait between emails in minutes |
+| `is_suspended` | `boolean \| null` | No | Whether to suspend or unsuspend the account |
+| `different_reply_to_address` | `string \| null` | No | — |
+| `expected_reply_to_address` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `emailAccountId` | `number \| null` | No | — |
+
+
+
+---
+
+## verifyWarmupUnblockOtp
+
+`emailAccounts.verifyWarmupUnblockOtp`
+
+Submit the warmup unblock OTP to unblock and re-activate warmup for an email account.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.emailAccounts.verifyWarmupUnblockOtp({ account_id: 1, otp: 'your-otp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | Email account ID |
+| `otp` | `string` | Yes | The OTP from the unblock email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## warmupSettings
+
+`emailAccounts.warmupSettings`
+
+Configure email warmup parameters to gradually build sender reputation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.emailAccounts.warmupSettings({ email_account_id: 1, warmup_enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_id` | `number` | Yes | The email account ID to configure warmup for |
+| `warmup_enabled` | `boolean` | Yes | Whether to enable or disable warmup for this account |
+| `total_warmup_per_day` | `number \| null` | No | Number of warmup emails to send per day (minimum: 1, maximum: 50) |
+| `daily_rampup` | `number \| null` | No | Daily ramp-up increase (5-20 while ramp-up is on; 0-20 when is_rampup_enabled is false) |
+| `reply_rate_percentage` | `number \| null` | No | Target reply rate percentage for warmup emails (minimum: 20, maximum: 100) |
+| `warmup_key_id` | `string \| null` | No | Warmup service key identifier |
+| `auto_adjust_warmup` | `boolean \| null` | No | Whether to automatically adjust warmup volume based on performance |
+| `is_rampup_enabled` | `boolean \| null` | No | Whether to enable gradual rampup of warmup volume |
+| `warmup_min_count` | `number \| null` | No | Minimum warmup emails per day (integer, minimum: 1, maximum: 50). Cannot exceed the resolved `warmup_max_count`. When omitted, it is set to `warmup_max_count - 5` (or `warmup_max_count` if that is 5 or less). Applied only when `warmup_enabled` is `true`. |
+| `warmup_max_count` | `number \| null` | No | Maximum warmup emails per day (integer, minimum: 1, maximum: 50). Cannot exceed the daily warmup cap set by `total_warmup_per_day`. When omitted, it is set to that cap. Applied only when `warmup_enabled` is `true`. |
+| `send_warmups_only_on_weekdays` | `boolean` | No | Send warmup emails only on weekdays. When omitted, the account's current value is kept. Applied only when `warmup_enabled` is `true`. |
+| `use_custom_domain` | `boolean` | No | Warm up the account's custom domain tracking link. When omitted, the account's current value is kept. Applied only when `warmup_enabled` is `true`. |
+| `daily_reply_limit` | `number \| null` | No | Daily warmup reply limit (3-80). Omit or send null to keep the automatic limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `emailAccountId` | `number \| null` | No | — |
+| `warmupKey` | `string \| null` | No | — |
+
+
+
+---
+
+## warmupStats
+
+`emailAccounts.warmupStats`
+
+Retrieve daily warmup performance statistics for the past 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.emailAccounts.warmupStats({ email_account_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_id` | `number` | Yes | The email account ID to retrieve warmup stats for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `sent_count` | `string \| null` | No | — |
+| `spam_count` | `string \| null` | No | — |
+| `warmup_email_received_count` | `string \| null` | No | — |
+| `inbox_count` | `string \| null` | No | — |
+| `stats_by_date` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats_by_date full type">
+
+```text
+{
+  date?: string | null,
+  sent_count?: number | null,
+  reply_count?: number | null,
+  save_from_spam_count?: number | null,
+  id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

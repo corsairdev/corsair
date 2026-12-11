@@ -1,0 +1,287 @@
+---
+title: "CoinGecko API: Treasury"
+sidebarTitle: "Treasury"
+description: "CoinGecko API reference for Treasury: 5 `coingecko.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CoinGecko API reference](/plugins/coingecko/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## entities
+
+`treasury.entities`
+
+Query all the supported entities on CoinGecko with entity ID, name, symbol, country, and FIGI.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.treasury.entities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_type` | `company \| government` | No | Filter by entity type. |
+| `per_page` | `number` | No | Total results per page. Default value: 100 Valid values: 1...250 |
+| `page` | `number` | No | Page through results. Default value: 1 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  symbol?: string | null,
+  name?: string | null,
+  country?: string | null,
+  figi?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`treasury.get`
+
+Query public companies' and governments' cryptocurrency holdings by entity ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.treasury.get({ entity_id: 'strategy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string` | Yes | Public company or government entity ID. *refers to [`/entities/list`](/reference/entities-list). |
+| `holding_amount_change` | `string` | No | Include holding amount change for specified timeframes, comma-separated if querying more than 1 timeframe. Valid values: `7d`, `14d`, `30d`, `90d`, `1y`, `ytd` |
+| `holding_change_percentage` | `string` | No | Include holding change percentage for specified timeframes, comma-separated if querying more than 1 timeframe. Valid values: `7d`, `14d`, `30d`, `90d`, `1y`, `ytd` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Entity name |
+| `id` | `string \| null` | No | Entity ID |
+| `type` | `string \| null` | No | Entity type: company or government |
+| `symbol` | `string \| null \| null` | No | Stock market ticker symbol |
+| `country` | `string \| null` | No | Country code |
+| `figi` | `string \| null \| null` | No | Financial Instrument Global Identifier (FIGI) of the entity |
+| `website_url` | `string \| null` | No | Official website URL |
+| `twitter_screen_name` | `string \| null` | No | Official Twitter handle |
+| `total_treasury_value_usd` | `number \| null` | No | Total current value of all holdings in USD |
+| `unrealized_pnl` | `number \| null` | No | Unrealized profit and loss (current value minus total entry value) |
+| `m_nav` | `number \| null` | No | Market to net asset value ratio |
+| `total_asset_value_per_share_usd` | `number \| null` | No | Total asset value per share in USD |
+| `holdings` | `object[] \| null` | No | List of cryptocurrency assets held by the entity |
+
+<AccordionGroup>
+<Accordion title="holdings full type">
+
+```text
+{
+  coin_id?: string | null,
+  amount?: number | null,
+  percentage_of_total_supply?: number | null,
+  amount_per_share?: number | null,
+  entity_value_usd_percentage?: number | null,
+  current_value_usd?: number | null,
+  total_entry_value_usd?: number | null,
+  average_entry_value_usd?: number | null,
+  unrealized_pnl?: number | null,
+  holding_amount_change?: {
+    7d?: number | null,
+    14d?: number | null,
+    30d?: number | null,
+    90d?: number | null,
+    1y?: number | null,
+    ytd?: number | null
+  } | null,
+  holding_change_percentage?: {
+    7d?: number | null,
+    14d?: number | null,
+    30d?: number | null,
+    90d?: number | null,
+    1y?: number | null,
+    ytd?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## holders
+
+`treasury.holders`
+
+Query public companies' and governments' cryptocurrency holdings by coin ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.treasury.holders({ entity: 'companies', coin_id: 'bitcoin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `companies \| governments` | Yes | Public company or government entity. |
+| `coin_id` | `string` | Yes | Coin ID. e.g. `bitcoin`, `ethereum`, `solana`, `binancecoin` |
+| `per_page` | `number` | No | Total results per page. Default value: 250 Valid values: 1...250 |
+| `page` | `number` | No | Page through results. Default value: 1 |
+| `order` | `total_holdings_usd_desc \| total_holdings_usd_asc` | No | Sort order for results. Default: `total_holdings_usd_desc` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_holdings` | `number \| null` | No | Total crypto holdings |
+| `total_value_usd` | `number \| null` | No | Total crypto holdings value in USD |
+| `market_cap_dominance` | `number \| null` | No | Market cap dominance percentage |
+| `companies` | `object[] \| null` | No | List of companies holding crypto |
+| `governments` | `object[] \| null` | No | List of governments holding crypto |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+{
+  name?: string | null,
+  symbol?: string | null | null,
+  country?: string | null,
+  total_holdings?: number | null,
+  total_entry_value_usd?: number | null,
+  total_current_value_usd?: number | null,
+  percentage_of_total_supply?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="governments full type">
+
+```text
+{
+  name?: string | null,
+  symbol?: string | null | null,
+  country?: string | null,
+  total_holdings?: number | null,
+  total_entry_value_usd?: number | null,
+  total_current_value_usd?: number | null,
+  percentage_of_total_supply?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## holdingChart
+
+`treasury.holdingChart`
+
+Query historical cryptocurrency holdings chart of public companies and governments by entity ID and coin ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.treasury.holdingChart({ entity_id: 'strategy', coin_id: 'bitcoin', days: '365' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string` | Yes | Public company or government entity ID. *refers to [`/entities/list`](/reference/entities-list). |
+| `coin_id` | `string` | Yes | Coin ID. e.g. `bitcoin`, `ethereum`, `solana`, `binancecoin` |
+| `days` | `string` | Yes | Data up to number of days ago. Valid values: `7`, `14`, `30`, `90`, `180`, `365` |
+| `include_empty_intervals` | `boolean` | No | Include empty intervals with no transaction data. Default: `false` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holdings` | `number[][] \| null` | No | Historical holdings data as [timestamp, amount] pairs |
+| `holding_value_in_usd` | `number[][] \| null` | No | Historical holdings value in USD as [timestamp, value_usd] pairs |
+
+
+
+---
+
+## transactions
+
+`treasury.transactions`
+
+Query public companies' and governments' cryptocurrency transaction history by entity ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.treasury.transactions({ entity_id: 'strategy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string` | Yes | Public company or government entity ID. *refers to [`/entities/list`](/reference/entities-list). |
+| `per_page` | `number` | No | Total results per page. Default value: 100 Valid values: 1...250 |
+| `page` | `number` | No | Page through results. Default value: 1 |
+| `order` | `date_desc \| date_asc \| holding_net_change_desc \| holding_net_change_asc \| transaction_value_usd_desc \| transaction_value_usd_asc \| average_cost_desc \| average_cost_asc` | No | Sort order of transactions. Default: `date_desc` |
+| `coin_ids` | `string` | No | Filter transactions by coin IDs, comma-separated if querying more than 1 coin. *refers to [`/coins/list`](/reference/coins-list). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  date?: number | null,
+  source_url?: string | null,
+  coin_id?: string | null,
+  type?: string | null,
+  holding_net_change?: number | null,
+  transaction_value_usd?: number | null,
+  holding_balance?: number | null,
+  average_entry_value_usd?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,333 @@
+---
+title: "Google Cloud API: Monitoring, part 2 of 2"
+sidebarTitle: "Monitoring (2/2)"
+description: "Google Cloud API reference for Monitoring, part 2 of 2: 2 `googlecloud.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `monitoring.uptimeCheckConfigs.patch` to `monitoring.uptimeCheckIps.list`. Part of the [Google Cloud API reference](/plugins/googlecloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## uptimeCheckConfigs.patch
+
+`monitoring.uptimeCheckConfigs.patch`
+
+Updates an Uptime check configuration. You can either replace the entire configuration with a new one or replace only certain fields in the current configuration by specifying the fields to be updated via updateMask
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.monitoring.uptimeCheckConfigs.patch({ name: 'projects/demo-project/uptimeCheckConfigs/homepage', displayName: 'Production', updateMask: 'displayName' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | Optional. If present, only the listed fields in the current Uptime check configuration are updated with values from the new configuration. If this field is empty, then the current configuration is completely replaced with the new configuration. |
+| `name` | `string` | Yes | Identifier. A unique resource name for this Uptime check configuration. The format is: projects/[PROJECT_ID_OR_NUMBER]/uptimeCheckConfigs/[UPTIME_CHECK_ID] [PROJECT_ID_OR_NUMBER] is the Workspace host project associated with the Uptime check.This field should be omitted when creating the Uptime check configuration; on create, the resource name is assigned by the server and included in the response. Format: `projects/<id>/uptimeCheckConfigs/<id>`. |
+| `checkerType` | `CHECKER_TYPE_UNSPECIFIED \| STATIC_IP_CHECKERS \| VPC_CHECKERS` | No | The type of checkers to use to execute the Uptime check. |
+| `contentMatchers` | `object[]` | No | The content that is expected to appear in the data returned by the target server against which the check is run. Currently, only the first entry in the content_matchers list is supported, and additional entries will be ignored. This field is optional and should only be specified if a content match is required as part of the/ Uptime check. |
+| `syntheticMonitor` | `object` | No | Describes a Synthetic Monitor to be invoked by Uptime. |
+| `httpCheck` | `object` | No | Information involved in an HTTP/HTTPS Uptime check request. |
+| `selectedRegions` | `(REGION_UNSPECIFIED \| USA \| EUROPE \| SOUTH_AMERICA \| ASIA_PACIFIC \| USA_OREGON \| USA_IOWA \| USA_VIRGINIA)[]` | No | The list of regions from which the check will be run. Some regions contain one location, and others contain more than one. If this field is specified, enough regions must be provided to include a minimum of 3 locations. Not specifying this field will result in Uptime checks running from all available regions. |
+| `tcpCheck` | `object` | No | Information required for a TCP Uptime check request. |
+| `body_name` | `string` | No | Identifier. A unique resource name for this Uptime check configuration. The format is: projects/[PROJECT_ID_OR_NUMBER]/uptimeCheckConfigs/[UPTIME_CHECK_ID] [PROJECT_ID_OR_NUMBER] is the Workspace host project associated with the Uptime check.This field should be omitted when creating the Uptime check configuration; on create, the resource name is assigned by the server and included in the response. |
+| `resourceGroup` | `object` | No | The resource submessage for group checks. It can be used instead of a monitored resource, when multiple resources are being monitored. |
+| `period` | `string` | No | How often, in seconds, the Uptime check is performed. Currently, the only supported values are 60s (1 minute), 300s (5 minutes), 600s (10 minutes), and 900s (15 minutes). Optional, defaults to 60s. |
+| `displayName` | `string` | No | A human-friendly name for the Uptime check configuration. The display name should be unique within a Cloud Monitoring Workspace in order to make it easier to identify; however, uniqueness is not enforced. Required. |
+| `isInternal` | `boolean` | No | If this is true, then checks are made only from the 'internal_checkers'. If it is false, then checks are made only from the 'selected_regions'. It is an error to provide 'selected_regions' when is_internal is true, or to provide 'internal_checkers' when is_internal is false. |
+| `logCheckFailures` | `boolean` | No | To specify whether to log the results of failed probes to Cloud Logging. |
+| `internalCheckers` | `object[]` | No | The internal checkers that this check will egress from. If is_internal is true and this list is empty, the check will egress from all the InternalCheckers configured for the project that owns this UptimeCheckConfig. |
+| `timeout` | `string` | No | The maximum amount of time to wait for the request to complete (must be between 1 and 60 seconds). Required. |
+| `disabled` | `boolean` | No | Whether the check is disabled or not. |
+| `monitoredResource` | `object` | No | An object representing a resource that can be used for monitoring, logging, billing, or other purposes. Examples include virtual machine instances, databases, and storage devices such as disks. The type field identifies a MonitoredResourceDescriptor object that describes the resource's schema. Information in the labels field identifies the actual resource and its attributes according to the schema. |
+| `userLabels` | `Record<string, string>` | No | User-supplied key/value data to be used for organizing and identifying the UptimeCheckConfig objects.The field can contain up to 64 entries. Each key and value is limited to 63 Unicode characters or 128 bytes, whichever is smaller. Labels and values can contain only lowercase letters, numerals, underscores, and dashes. Keys must begin with a letter. |
+
+<AccordionGroup>
+<Accordion title="contentMatchers full type">
+
+```text
+{
+  content?: string,
+  jsonPathMatcher?: {
+    jsonPath?: string,
+    jsonMatcher?: JSON_PATH_MATCHER_OPTION_UNSPECIFIED | EXACT_MATCH | REGEX_MATCH
+  },
+  matcher?: CONTENT_MATCHER_OPTION_UNSPECIFIED | CONTAINS_STRING | NOT_CONTAINS_STRING | MATCHES_REGEX | NOT_MATCHES_REGEX | MATCHES_JSON_PATH | NOT_MATCHES_JSON_PATH
+}[]
+```
+</Accordion>
+
+<Accordion title="syntheticMonitor full type">
+
+```text
+{
+  cloudFunctionV2?: {
+    name?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="httpCheck full type">
+
+```text
+{
+  useSsl?: boolean,
+  customContentType?: string,
+  body?: string,
+  port?: number,
+  validateSsl?: boolean,
+  requestMethod?: METHOD_UNSPECIFIED | GET | POST,
+  maskHeaders?: boolean,
+  authInfo?: {
+    password?: string,
+    username?: string
+  },
+  contentType?: TYPE_UNSPECIFIED | URL_ENCODED | USER_PROVIDED,
+  acceptedResponseStatusCodes?: {
+    statusValue?: number,
+    statusClass?: STATUS_CLASS_UNSPECIFIED | STATUS_CLASS_1XX | STATUS_CLASS_2XX | STATUS_CLASS_3XX | STATUS_CLASS_4XX | STATUS_CLASS_5XX | STATUS_CLASS_ANY
+  }[],
+  serviceAgentAuthentication?: {
+    type?: SERVICE_AGENT_AUTHENTICATION_TYPE_UNSPECIFIED | OIDC_TOKEN
+  },
+  pingConfig?: {
+    pingsCount?: number
+  },
+  headers?: Record<string, string>,
+  path?: string
+}
+```
+</Accordion>
+
+<Accordion title="tcpCheck full type">
+
+```text
+{
+  pingConfig?: {
+    pingsCount?: number
+  },
+  port?: number
+}
+```
+</Accordion>
+
+<Accordion title="resourceGroup full type">
+
+```text
+{
+  groupId?: string,
+  resourceType?: RESOURCE_TYPE_UNSPECIFIED | INSTANCE | AWS_ELB_LOAD_BALANCER
+}
+```
+</Accordion>
+
+<Accordion title="internalCheckers full type">
+
+```text
+{
+  network?: string,
+  peerProjectId?: string,
+  name?: string,
+  state?: UNSPECIFIED | CREATING | RUNNING,
+  gcpZone?: string,
+  displayName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="monitoredResource full type">
+
+```text
+{
+  type?: string,
+  labels?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkerType` | `string \| null` | No | The type of checkers to use to execute the Uptime check. |
+| `contentMatchers` | `object[] \| null` | No | The content that is expected to appear in the data returned by the target server against which the check is run. Currently, only the first entry in the content_matchers list is supported, and additional entries will be ignored. This field is optional and should only be specified if a content match is required as part of the/ Uptime check. |
+| `syntheticMonitor` | `object \| null` | No | Describes a Synthetic Monitor to be invoked by Uptime. |
+| `httpCheck` | `object \| null` | No | Information involved in an HTTP/HTTPS Uptime check request. |
+| `selectedRegions` | `string[] \| null` | No | The list of regions from which the check will be run. Some regions contain one location, and others contain more than one. If this field is specified, enough regions must be provided to include a minimum of 3 locations. Not specifying this field will result in Uptime checks running from all available regions. |
+| `tcpCheck` | `object \| null` | No | Information required for a TCP Uptime check request. |
+| `name` | `string \| null` | No | Identifier. A unique resource name for this Uptime check configuration. The format is: projects/[PROJECT_ID_OR_NUMBER]/uptimeCheckConfigs/[UPTIME_CHECK_ID] [PROJECT_ID_OR_NUMBER] is the Workspace host project associated with the Uptime check.This field should be omitted when creating the Uptime check configuration; on create, the resource name is assigned by the server and included in the response. |
+| `resourceGroup` | `object \| null` | No | The resource submessage for group checks. It can be used instead of a monitored resource, when multiple resources are being monitored. |
+| `period` | `string \| null` | No | How often, in seconds, the Uptime check is performed. Currently, the only supported values are 60s (1 minute), 300s (5 minutes), 600s (10 minutes), and 900s (15 minutes). Optional, defaults to 60s. |
+| `displayName` | `string \| null` | No | A human-friendly name for the Uptime check configuration. The display name should be unique within a Cloud Monitoring Workspace in order to make it easier to identify; however, uniqueness is not enforced. Required. |
+| `isInternal` | `boolean \| null` | No | If this is true, then checks are made only from the 'internal_checkers'. If it is false, then checks are made only from the 'selected_regions'. It is an error to provide 'selected_regions' when is_internal is true, or to provide 'internal_checkers' when is_internal is false. |
+| `logCheckFailures` | `boolean \| null` | No | To specify whether to log the results of failed probes to Cloud Logging. |
+| `internalCheckers` | `object[] \| null` | No | The internal checkers that this check will egress from. If is_internal is true and this list is empty, the check will egress from all the InternalCheckers configured for the project that owns this UptimeCheckConfig. |
+| `timeout` | `string \| null` | No | The maximum amount of time to wait for the request to complete (must be between 1 and 60 seconds). Required. |
+| `disabled` | `boolean \| null` | No | Whether the check is disabled or not. |
+| `monitoredResource` | `object \| null` | No | An object representing a resource that can be used for monitoring, logging, billing, or other purposes. Examples include virtual machine instances, databases, and storage devices such as disks. The type field identifies a MonitoredResourceDescriptor object that describes the resource's schema. Information in the labels field identifies the actual resource and its attributes according to the schema. |
+| `userLabels` | `Record<string, string> \| null` | No | User-supplied key/value data to be used for organizing and identifying the UptimeCheckConfig objects.The field can contain up to 64 entries. Each key and value is limited to 63 Unicode characters or 128 bytes, whichever is smaller. Labels and values can contain only lowercase letters, numerals, underscores, and dashes. Keys must begin with a letter. |
+
+<AccordionGroup>
+<Accordion title="contentMatchers full type">
+
+```text
+{
+  content?: string | null,
+  jsonPathMatcher?: {
+    jsonPath?: string | null,
+    jsonMatcher?: string | null
+  } | null,
+  matcher?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="syntheticMonitor full type">
+
+```text
+{
+  cloudFunctionV2?: {
+    cloudRunRevision?: {
+      type?: string | null,
+      labels?: Record<string, string> | null
+    } | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpCheck full type">
+
+```text
+{
+  useSsl?: boolean | null,
+  customContentType?: string | null,
+  body?: string | null,
+  port?: number | null,
+  validateSsl?: boolean | null,
+  requestMethod?: string | null,
+  maskHeaders?: boolean | null,
+  authInfo?: {
+    password?: string | null,
+    username?: string | null
+  } | null,
+  contentType?: string | null,
+  acceptedResponseStatusCodes?: {
+    statusValue?: number | null,
+    statusClass?: string | null
+  }[] | null,
+  serviceAgentAuthentication?: {
+    type?: string | null
+  } | null,
+  pingConfig?: {
+    pingsCount?: number | null
+  } | null,
+  headers?: Record<string, string> | null,
+  path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tcpCheck full type">
+
+```text
+{
+  pingConfig?: {
+    pingsCount?: number | null
+  } | null,
+  port?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resourceGroup full type">
+
+```text
+{
+  groupId?: string | null,
+  resourceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="internalCheckers full type">
+
+```text
+{
+  network?: string | null,
+  peerProjectId?: string | null,
+  name?: string | null,
+  state?: string | null,
+  gcpZone?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="monitoredResource full type">
+
+```text
+{
+  type?: string | null,
+  labels?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uptimeCheckIps.list
+
+`monitoring.uptimeCheckIps.list`
+
+Returns the list of IP addresses that checkers run from (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.monitoring.uptimeCheckIps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of results to return in a single response. The server may further constrain the maximum number of results returned in a single page. If the page_size is &lt;=0, the server will decide the number of results to be returned. NOTE: this field is not yet implemented |
+| `pageToken` | `string` | No | If this field is not empty then it must contain the nextPageToken value returned by a previous call to this method. Using this field causes the method to return more results from the previous method call. NOTE: this field is not yet implemented |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uptimeCheckIps` | `object[] \| null` | No | The returned list of IP addresses (including region and location) that the checkers run from. |
+| `nextPageToken` | `string \| null` | No | This field represents the pagination token to retrieve the next page of results. If the value is empty, it means no further results for the request. To retrieve the next page of results, the value of the next_page_token is passed to the subsequent List method call (in the request message's page_token field). NOTE: this field is not yet implemented |
+
+<AccordionGroup>
+<Accordion title="uptimeCheckIps full type">
+
+```text
+{
+  location?: string | null,
+  region?: string | null,
+  ipAddress?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

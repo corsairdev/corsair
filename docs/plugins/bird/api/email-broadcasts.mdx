@@ -1,0 +1,2335 @@
+---
+title: "Bird API: Email Broadcasts"
+sidebarTitle: "Email Broadcasts"
+description: "Bird API reference for Email Broadcasts: 18 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`emailBroadcasts.cancel`
+
+Cancel a broadcast using the Bird API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.emailBroadcasts.cancel({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | Broadcast identifier. Starts with `eb_`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automatic_seeding` | `object \| null` | No | The broadcast's automatic seeding choice, or null when a seed test starts only from a contact at the workspace's trigger address in the audience. Returned on single-broadcast reads and on create and update responses to callers with Inbox Insights read and contact read permission. Not included in lists. |
+| `id` | `string \| null` | No | Broadcast ID. |
+| `display_label` | `string \| null` | No | Label for selecting this broadcast on list and single-broadcast reads. With `email_management` read access, uses the retained subject from the template version resolved when execution starts, then its non-generated name. Draft and scheduled broadcasts use the name. Omitted when no authoritative label is available; clients can show a localized Untitled broadcast fallback. Without that access, uses the canonical broadcast ID. Absent from mutation responses. |
+| `from` | `object \| null` | No | An email address with an optional display name. |
+| `audience_id` | `string \| null` | No | — |
+| `template` | `object \| null` | No | The template this broadcast sends, and the language it sends in. A broadcast sends the template's published version, and the exact version is fixed when the broadcast is prepared for sending, so publishing a new version afterwards does not change what this broadcast sends. Null on a draft that has not chosen a template yet. |
+| `html_bytes` | `number \| null` | No | Size of the HTML body this broadcast sends, in bytes, or 0 when its content has no HTML part. Measured on the template version the broadcast sends, using the selected language. Recipient merge values can change its size. Returned on a single broadcast read, and absent from the list and from the broadcast that creating, updating, sending, resuming or canceling one returns, none of which measure the content. Absent too when the broadcast has no template or its content can no longer be read. |
+| `text_bytes` | `number \| null` | No | Size of the plain-text body this broadcast sends, in bytes, or 0 when its content has no plain-text part. Measured, and absent, the same way as `html_bytes`. |
+| `category` | `string \| null` | No | What kind of email this is, which decides how suppressions apply to it. A `marketing` broadcast is held back from every suppressed address. A `transactional` one still goes to addresses suppressed for a complaint or an unsubscribe, because those suppressions are about marketing mail. |
+| `ip_pool_id` | `string \| null` | No | The IP pool this broadcast sends from, or `ipp_shared` when it sends through the shared pool. Absent when it sends on your organization's default pool. |
+| `reply_to` | `object[] \| null` | No | Where replies to this broadcast go, if you want them somewhere other than the `from` address. Absent when you have not set one. |
+| `headers` | `Record<string, string> \| null` | No | Any custom email headers set on the broadcast. Returned on a single broadcast read and on the broadcast that creating, updating, sending, resuming or canceling one returns, and absent from the list. The unsubscribe headers we add ourselves are not included. |
+| `status` | `string \| null` | No | Where the broadcast itself has got to, separate from what happened to individual recipients: for that, read `sent_count`, `delivered_count`, `bounced_count` and `complained_count` below. When it is `failed`, `failure_reason` says why. When it is `waiting_for_funds` or `paused`, `funding_hold` says why and what happens next. |
+| `funding_hold` | `object \| null` | No | Why sending stopped for funds or a sending limit, and what happens next. Present only while `status` is `waiting_for_funds` or `paused`. For a funds hold, add funds during the wait to let sending continue automatically. After the broadcast pauses, check the balance and add funds if it is still short, then resume it explicitly. For `send_limit_reached`, adding funds does not help: sending continues when the limit allows more email, and after a pause you resume it once it does. Resume sends what the limits allow and is refused while not even part of the next batch can be paid for or fits within the sending limits. A failed broadcast cannot resume. Each interruption can wait up to 20 minutes for funds. An interruption for the daily limit waits until 10 minutes after the next midnight UTC, when the daily limit resets. Other sending limits pause the broadcast within a few minutes, after sending what still fits, unless they reset before that deadline. Checks, refused batches and top-ups that still let nothing send do not extend its deadline. A top-up that lets part of the next batch send ends the interruption, so a later refusal starts a new 20-minute wait. Automatic continuation or an explicit resume clears the hold; if sending later stops again, a new wait begins. |
+| `next` | `object[] \| null` | No | What to do next about this broadcast, given the state it is in. Each entry names one action and says why it is worth taking. Responses that compute next actions include this field: an empty list means there is nothing to do. Other responses omit it. |
+| `failure_reason` | `string \| null \| null` | No | Why the broadcast failed. Set when `status` is `failed`, and `null` the rest of the time. A failed broadcast cannot be sent again; once the cause is fixed, create a new broadcast. - `empty_audience`: There was nobody to send to. Either the audience has no members, or every address in it is suppressed. - `audience_unavailable`: The audience no longer exists, so there was nothing to resolve. - `content_invalid`: The broadcast could not be set up to send. `failure_detail` explains what went wrong. It is one of these: - The broadcast has no template, or the template it uses no longer exists. Choose an existing template for the new broadcast. - The template has no published version, or its published version has no subject and no body. Publish the template, or add content and publish it. - The template uses a loop or reads a value that a broadcast cannot provide. Remove it, or use a contact property instead, then publish the template again. - The template requires a language, but the broadcast has not selected one. Set `template.language` on the new broadcast to one of the template's languages. - The selected language is not available on the published template version. Choose one of that version's languages, or publish a version that includes the selected language. - The sending domain is no longer verified. Verify the domain again. - The configured IP pool has no usable IP address. - We could not hand the prepared message to the delivery system. This is a problem on our side. - `insufficient_funds`: There was not enough in the workspace balance to pay for the send. - `quota_exceeded`: The send would have gone past your organization's daily or monthly email allowance, whichever runs out first. This can happen when the broadcast is being prepared, or partway through sending if the remaining recipients no longer fit. `failure_detail` gives you the count and the limit. - `internal_error`: Something went wrong on our side. Open a support ticket if it keeps happening. - `workspace_suspended`: The workspace is suspended, so the broadcast stopped sending. Recipients not yet sent to are not sent to, even after reactivation. Contact Bird support to reactivate the workspace. - `pause_expired`: The broadcast stayed paused for 35 days and was not resumed. Recipients not yet sent to were not sent to. |
+| `failure_detail` | `string \| null \| null` | No | A sentence explaining the failure in more detail than `failure_reason` does, and `null` when the broadcast has not failed. Show it to the person using your app. Do not write code that reads it, because the wording can change. Branch on `failure_reason` instead. |
+| `recipient_count` | `number \| null` | No | Number of recipients after suppressed addresses are removed from the audience. This is 0 until sending starts and the audience becomes a recipient list. |
+| `sent_count` | `number \| null` | No | Saved count of recipients whose status is `processed` or later. Counters refresh periodically and can change after the broadcast reaches `sent`. Read the broadcast again to get the latest saved totals. These counts use exact retained delivery and engagement records; the email stats endpoints report approximate totals. List and single-broadcast reads return the last saved values during refresh delays or failures. A new broadcast starts with saved zero counters, which remain until its first refresh. Counters are absent while historical totals have not been calculated or their retained history is incomplete. A failure to read saved counters fails the request. Creating, updating, sending, resuming, and canceling a broadcast return no counters. |
+| `delivered_count` | `number \| null` | No | How many recipients' messages were accepted by their mail server. Absent when `sent_count` is. |
+| `bounced_count` | `number \| null` | No | How many recipients the message could not be delivered to at all. Absent when `sent_count` is. |
+| `complained_count` | `number \| null` | No | How many recipients marked the message as spam. Absent when `sent_count` is. |
+| `open_count` | `number \| null` | No | How many times the message was opened, added up across every recipient. One recipient opening it twice counts twice. Absent when `sent_count` is. |
+| `click_count` | `number \| null` | No | How many times a link in the message was clicked, added up across every recipient. One recipient clicking twice counts twice. Absent when `sent_count` is. |
+| `sending_ips` | `string[] \| null` | No | The saved IP addresses this broadcast's messages went out from, up to 100 of them. These refresh with the counters and stay absent when the saved counters are unavailable or incomplete. A broadcast is spread across every address in its pool, so more than one can appear. The receiving mail systems name the address when they deliver, bounce or defer a message, so this stays absent until the first of those comes back. Returned on a single broadcast read, and absent from the list and from the broadcast that creating, updating, sending, resuming or canceling one returns, none of which read them. For delivery and latency broken down per address, read the sending-IP stats. |
+| `unique_opens_non_prefetched` | `number \| null` | No | How many distinct recipients opened the message at least once, excluding opens auto-fetched by inbox privacy features (such as Apple Mail Privacy Protection and the Gmail image proxy). A recipient who opened several times, or whose inbox prefetched the message, counts once. Absent when `sent_count` is. |
+| `unique_clicks` | `number \| null` | No | How many distinct recipients clicked a link in the message at least once. A recipient who clicked several times counts once. Absent when `sent_count` is. |
+| `out_of_band_bounces` | `number \| null` | No | How many recipients bounced after the message had already been accepted for delivery. A recipient who bounced this way more than once counts once. Absent when `sent_count` is. |
+| `delivered_recipients` | `number \| null` | No | How many distinct recipients a delivery landed for. This is the denominator to measure `unique_opens_non_prefetched`, `unique_clicks` and `complained_count` against. It differs from `delivered_count`, which reports how many recipients are currently in the delivered state: a recipient who was delivered to and then complained moves to `complained_count` and leaves `delivered_count`, but stays here, because the message did reach them. Absent when `sent_count` is. |
+| `tags` | `object[] \| null` | No | Labels on this broadcast, each one a `name` and a `value`, that you can filter and search broadcasts by. Use tags for anything you want to find broadcasts by later, and `metadata` for data you only want handed back to you. |
+| `metadata` | `object \| null` | No | Any JSON you want to keep on the broadcast. We store it and hand it back in webhook payloads, and that is all it does. If you want to search or filter by it, use `tags` instead. |
+| `track_opens` | `boolean \| null` | No | Whether opens are tracked for this broadcast. |
+| `track_clicks` | `boolean \| null` | No | Whether link clicks are tracked for this broadcast. |
+| `created_at` | `string \| null` | No | When the broadcast was created. |
+| `scheduled_at` | `string \| null` | No | When the broadcast is due to send, and absent when it is not scheduled. |
+| `started_at` | `string \| null` | No | When the broadcast started sending. Absent until then. Older broadcasts waiting or paused for funds may lack that timestamp; they report their send authorization time, or creation time if that is also missing, so late-resume confirmation uses the same conservative time as the server. Compare with `sent_at`, which is when the broadcast finished sending. |
+| `sent_at` | `string \| null \| null` | No | When the last recipient was sent to and the broadcast became `sent`. Null until then. Compare with `started_at`, which is when the broadcast started sending. |
+| `canceled_at` | `string \| null` | No | When the broadcast was canceled, and absent if it never was. This is when cancellation was requested, so it is set as soon as the status is `canceling` and does not move while the remaining sends stop and the status becomes `canceled`. |
+| `failure_parameters` | `object \| null` | No | Why a broadcast stopped because its template inputs could not be prepared or rendered. It names fields and contacts and never includes input or contact values. |
+| `brand_id` | `string \| null \| null` | No | The business whose email preferences and unsubscribe page apply. |
+
+<AccordionGroup>
+<Accordion title="automatic_seeding full type">
+
+```text
+{
+  enabled?: boolean | null,
+  example_contact_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: string | null,
+  language?: string | null | null,
+  version_id?: string | null | null,
+  parameters?: Record<string, string | number | boolean | null> | null,
+  parameter_overrides?: Record<string, Record<string, string | number | boolean | null>> | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="funding_hold full type">
+
+```text
+{
+  reason?: string | null,
+  wait_until?: string | null,
+  paused_at?: string | null,
+  expires_at?: string | null,
+  limit?: {
+    key?: string | null,
+    value?: number | null,
+    resets_at?: string | null
+  } | null,
+  resolution?: {
+    action?: string | null,
+    plan_id?: string | null,
+    resets_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="failure_parameters full type">
+
+```text
+{
+  code?: string | null,
+  phase?: string | null,
+  pointer?: string | null,
+  observed_version_id?: string | null,
+  problems?: {
+    code?: string | null,
+    phase?: string | null,
+    severity?: string | null,
+    pointer?: string | null,
+    site?: string | null,
+    budget?: string | null,
+    limit?: number | null,
+    contact_id?: string | null
+  }[] | null,
+  failure_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`emailBroadcasts.create`
+
+Create a broadcast using the Bird API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.emailBroadcasts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `automatic_seeding` | `object` | No | Whether this broadcast sends seed copies for an automatic seed test. Leave it out to start a seed test only when the audience contains a contact at the workspace's trigger address. Send `enabled: false` to send no seed copies at all. Needs Inbox Insights write permission, and contact read permission to choose an example contact. Turning seeding on returns `404 not_found` while automatic seeding is unavailable to the workspace. |
+| `from` | `string \| object` | No | A sender or recipient address. Accepts a plain email string (`jane@acme.com`), an RFC 5322 mailbox string with an embedded display name (`Jane Doe <jane@acme.com>`), or an object carrying the address and an optional display name. All forms can be mixed freely within one request. Responses always return the object form. |
+| `audience_id` | `string` | No | — |
+| `template` | `object` | No | The template a new broadcast sends, and which of that template's languages goes out. |
+| `reply_to` | `object[]` | No | Where replies to this broadcast should go. Give each address as a plain address, as `Jane <jane@acme.com>` to include a display name, or as an object with an address and a name. You can list more than one. |
+| `headers` | `Record<string, string>` | No | Custom email headers as name and value pairs. Up to 25 of them, each value up to 998 characters. |
+| `tags` | `object[]` | No | Labels on this broadcast, each one a `name` and a `value`, up to 20 of them. You can filter the broadcast list by a tag, break your stats down by one, and read them back off webhook payloads. Use tags for anything you want to find broadcasts by later, and `metadata` for data you only want handed back to you. |
+| `metadata` | `object` | No | Any JSON you want to keep on the broadcast. We store it, hand it back when you read the broadcast, and include it in webhook payloads, and you can break stats down by a path inside it such as `metadata.order_id`. It can be up to 2 KB once serialized. |
+| `track_opens` | `boolean` | No | Whether to track opens for this broadcast. |
+| `track_clicks` | `boolean` | No | Whether to track link clicks for this broadcast. |
+| `ip_pool_id` | `string` | No | The IP pool to send this broadcast from. Pass a pool ID, or `ipp_shared` to send through the shared pool on purpose. Leave it out and the broadcast uses your organization's default pool. A pool we do not recognize, or one with no IPs available to send from, is refused with a `422`. |
+| `category` | `marketing \| transactional` | No | What kind of email this is. A broadcast sets this itself rather than taking it from its template, and it decides two things: which suppressions apply, and whether we add an unsubscribe header. `marketing`, the default, is held back from every suppressed address and has the one-click unsubscribe headers. `transactional` still goes to addresses suppressed for a complaint or an unsubscribe, and has no unsubscribe header. Only use `transactional` for genuine operational mail such as a terms-of-service update or a service outage notice. Marketing content sent this way still reaches people who have already unsubscribed from you. |
+| `send` | `boolean` | No | Whether to send the broadcast as soon as it is created. Set it to true and the broadcast goes out immediately, or at `scheduled_at` if you set one. Leave it false, which is the default, and you get a draft you can update and send later. |
+| `scheduled_at` | `string` | No | When to send the broadcast. It has to be at least 30 seconds and at most 365 days from now. It requires `send` to be true, so a `scheduled_at` on its own is refused rather than saved on the draft. |
+| `brand_id` | `string \| null` | No | Selects the business whose email preferences and unsubscribe page apply. Omission or null selects the workspace's default Brand when the broadcast is first scheduled or sent. An explicit ID must belong to this workspace and be active; unknown, foreign or archived IDs return `422`. The selected Brand stays fixed through delivery and retries. |
+
+<AccordionGroup>
+<Accordion title="automatic_seeding full type">
+
+```text
+{
+  enabled: boolean,
+  example_contact_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+string | {
+  email: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id: string,
+  language?: string,
+  parameters?: Record<string, string | number | boolean | null>,
+  parameter_overrides?: Record<string, Record<string, string | number | boolean | null>>
+}
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+(string | {
+  email: string,
+  name?: string
+})[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automatic_seeding` | `object \| null` | No | The broadcast's automatic seeding choice, or null when a seed test starts only from a contact at the workspace's trigger address in the audience. Returned on single-broadcast reads and on create and update responses to callers with Inbox Insights read and contact read permission. Not included in lists. |
+| `id` | `string \| null` | No | Broadcast ID. |
+| `display_label` | `string \| null` | No | Label for selecting this broadcast on list and single-broadcast reads. With `email_management` read access, uses the retained subject from the template version resolved when execution starts, then its non-generated name. Draft and scheduled broadcasts use the name. Omitted when no authoritative label is available; clients can show a localized Untitled broadcast fallback. Without that access, uses the canonical broadcast ID. Absent from mutation responses. |
+| `from` | `object \| null` | No | An email address with an optional display name. |
+| `audience_id` | `string \| null` | No | — |
+| `template` | `object \| null` | No | The template this broadcast sends, and the language it sends in. A broadcast sends the template's published version, and the exact version is fixed when the broadcast is prepared for sending, so publishing a new version afterwards does not change what this broadcast sends. Null on a draft that has not chosen a template yet. |
+| `html_bytes` | `number \| null` | No | Size of the HTML body this broadcast sends, in bytes, or 0 when its content has no HTML part. Measured on the template version the broadcast sends, using the selected language. Recipient merge values can change its size. Returned on a single broadcast read, and absent from the list and from the broadcast that creating, updating, sending, resuming or canceling one returns, none of which measure the content. Absent too when the broadcast has no template or its content can no longer be read. |
+| `text_bytes` | `number \| null` | No | Size of the plain-text body this broadcast sends, in bytes, or 0 when its content has no plain-text part. Measured, and absent, the same way as `html_bytes`. |
+| `category` | `string \| null` | No | What kind of email this is, which decides how suppressions apply to it. A `marketing` broadcast is held back from every suppressed address. A `transactional` one still goes to addresses suppressed for a complaint or an unsubscribe, because those suppressions are about marketing mail. |
+| `ip_pool_id` | `string \| null` | No | The IP pool this broadcast sends from, or `ipp_shared` when it sends through the shared pool. Absent when it sends on your organization's default pool. |
+| `reply_to` | `object[] \| null` | No | Where replies to this broadcast go, if you want them somewhere other than the `from` address. Absent when you have not set one. |
+| `headers` | `Record<string, string> \| null` | No | Any custom email headers set on the broadcast. Returned on a single broadcast read and on the broadcast that creating, updating, sending, resuming or canceling one returns, and absent from the list. The unsubscribe headers we add ourselves are not included. |
+| `status` | `string \| null` | No | Where the broadcast itself has got to, separate from what happened to individual recipients: for that, read `sent_count`, `delivered_count`, `bounced_count` and `complained_count` below. When it is `failed`, `failure_reason` says why. When it is `waiting_for_funds` or `paused`, `funding_hold` says why and what happens next. |
+| `funding_hold` | `object \| null` | No | Why sending stopped for funds or a sending limit, and what happens next. Present only while `status` is `waiting_for_funds` or `paused`. For a funds hold, add funds during the wait to let sending continue automatically. After the broadcast pauses, check the balance and add funds if it is still short, then resume it explicitly. For `send_limit_reached`, adding funds does not help: sending continues when the limit allows more email, and after a pause you resume it once it does. Resume sends what the limits allow and is refused while not even part of the next batch can be paid for or fits within the sending limits. A failed broadcast cannot resume. Each interruption can wait up to 20 minutes for funds. An interruption for the daily limit waits until 10 minutes after the next midnight UTC, when the daily limit resets. Other sending limits pause the broadcast within a few minutes, after sending what still fits, unless they reset before that deadline. Checks, refused batches and top-ups that still let nothing send do not extend its deadline. A top-up that lets part of the next batch send ends the interruption, so a later refusal starts a new 20-minute wait. Automatic continuation or an explicit resume clears the hold; if sending later stops again, a new wait begins. |
+| `next` | `object[] \| null` | No | What to do next about this broadcast, given the state it is in. Each entry names one action and says why it is worth taking. Responses that compute next actions include this field: an empty list means there is nothing to do. Other responses omit it. |
+| `failure_reason` | `string \| null \| null` | No | Why the broadcast failed. Set when `status` is `failed`, and `null` the rest of the time. A failed broadcast cannot be sent again; once the cause is fixed, create a new broadcast. - `empty_audience`: There was nobody to send to. Either the audience has no members, or every address in it is suppressed. - `audience_unavailable`: The audience no longer exists, so there was nothing to resolve. - `content_invalid`: The broadcast could not be set up to send. `failure_detail` explains what went wrong. It is one of these: - The broadcast has no template, or the template it uses no longer exists. Choose an existing template for the new broadcast. - The template has no published version, or its published version has no subject and no body. Publish the template, or add content and publish it. - The template uses a loop or reads a value that a broadcast cannot provide. Remove it, or use a contact property instead, then publish the template again. - The template requires a language, but the broadcast has not selected one. Set `template.language` on the new broadcast to one of the template's languages. - The selected language is not available on the published template version. Choose one of that version's languages, or publish a version that includes the selected language. - The sending domain is no longer verified. Verify the domain again. - The configured IP pool has no usable IP address. - We could not hand the prepared message to the delivery system. This is a problem on our side. - `insufficient_funds`: There was not enough in the workspace balance to pay for the send. - `quota_exceeded`: The send would have gone past your organization's daily or monthly email allowance, whichever runs out first. This can happen when the broadcast is being prepared, or partway through sending if the remaining recipients no longer fit. `failure_detail` gives you the count and the limit. - `internal_error`: Something went wrong on our side. Open a support ticket if it keeps happening. - `workspace_suspended`: The workspace is suspended, so the broadcast stopped sending. Recipients not yet sent to are not sent to, even after reactivation. Contact Bird support to reactivate the workspace. - `pause_expired`: The broadcast stayed paused for 35 days and was not resumed. Recipients not yet sent to were not sent to. |
+| `failure_detail` | `string \| null \| null` | No | A sentence explaining the failure in more detail than `failure_reason` does, and `null` when the broadcast has not failed. Show it to the person using your app. Do not write code that reads it, because the wording can change. Branch on `failure_reason` instead. |
+| `recipient_count` | `number \| null` | No | Number of recipients after suppressed addresses are removed from the audience. This is 0 until sending starts and the audience becomes a recipient list. |
+| `sent_count` | `number \| null` | No | Saved count of recipients whose status is `processed` or later. Counters refresh periodically and can change after the broadcast reaches `sent`. Read the broadcast again to get the latest saved totals. These counts use exact retained delivery and engagement records; the email stats endpoints report approximate totals. List and single-broadcast reads return the last saved values during refresh delays or failures. A new broadcast starts with saved zero counters, which remain until its first refresh. Counters are absent while historical totals have not been calculated or their retained history is incomplete. A failure to read saved counters fails the request. Creating, updating, sending, resuming, and canceling a broadcast return no counters. |
+| `delivered_count` | `number \| null` | No | How many recipients' messages were accepted by their mail server. Absent when `sent_count` is. |
+| `bounced_count` | `number \| null` | No | How many recipients the message could not be delivered to at all. Absent when `sent_count` is. |
+| `complained_count` | `number \| null` | No | How many recipients marked the message as spam. Absent when `sent_count` is. |
+| `open_count` | `number \| null` | No | How many times the message was opened, added up across every recipient. One recipient opening it twice counts twice. Absent when `sent_count` is. |
+| `click_count` | `number \| null` | No | How many times a link in the message was clicked, added up across every recipient. One recipient clicking twice counts twice. Absent when `sent_count` is. |
+| `sending_ips` | `string[] \| null` | No | The saved IP addresses this broadcast's messages went out from, up to 100 of them. These refresh with the counters and stay absent when the saved counters are unavailable or incomplete. A broadcast is spread across every address in its pool, so more than one can appear. The receiving mail systems name the address when they deliver, bounce or defer a message, so this stays absent until the first of those comes back. Returned on a single broadcast read, and absent from the list and from the broadcast that creating, updating, sending, resuming or canceling one returns, none of which read them. For delivery and latency broken down per address, read the sending-IP stats. |
+| `unique_opens_non_prefetched` | `number \| null` | No | How many distinct recipients opened the message at least once, excluding opens auto-fetched by inbox privacy features (such as Apple Mail Privacy Protection and the Gmail image proxy). A recipient who opened several times, or whose inbox prefetched the message, counts once. Absent when `sent_count` is. |
+| `unique_clicks` | `number \| null` | No | How many distinct recipients clicked a link in the message at least once. A recipient who clicked several times counts once. Absent when `sent_count` is. |
+| `out_of_band_bounces` | `number \| null` | No | How many recipients bounced after the message had already been accepted for delivery. A recipient who bounced this way more than once counts once. Absent when `sent_count` is. |
+| `delivered_recipients` | `number \| null` | No | How many distinct recipients a delivery landed for. This is the denominator to measure `unique_opens_non_prefetched`, `unique_clicks` and `complained_count` against. It differs from `delivered_count`, which reports how many recipients are currently in the delivered state: a recipient who was delivered to and then complained moves to `complained_count` and leaves `delivered_count`, but stays here, because the message did reach them. Absent when `sent_count` is. |
+| `tags` | `object[] \| null` | No | Labels on this broadcast, each one a `name` and a `value`, that you can filter and search broadcasts by. Use tags for anything you want to find broadcasts by later, and `metadata` for data you only want handed back to you. |
+| `metadata` | `object \| null` | No | Any JSON you want to keep on the broadcast. We store it and hand it back in webhook payloads, and that is all it does. If you want to search or filter by it, use `tags` instead. |
+| `track_opens` | `boolean \| null` | No | Whether opens are tracked for this broadcast. |
+| `track_clicks` | `boolean \| null` | No | Whether link clicks are tracked for this broadcast. |
+| `created_at` | `string \| null` | No | When the broadcast was created. |
+| `scheduled_at` | `string \| null` | No | When the broadcast is due to send, and absent when it is not scheduled. |
+| `started_at` | `string \| null` | No | When the broadcast started sending. Absent until then. Older broadcasts waiting or paused for funds may lack that timestamp; they report their send authorization time, or creation time if that is also missing, so late-resume confirmation uses the same conservative time as the server. Compare with `sent_at`, which is when the broadcast finished sending. |
+| `sent_at` | `string \| null \| null` | No | When the last recipient was sent to and the broadcast became `sent`. Null until then. Compare with `started_at`, which is when the broadcast started sending. |
+| `canceled_at` | `string \| null` | No | When the broadcast was canceled, and absent if it never was. This is when cancellation was requested, so it is set as soon as the status is `canceling` and does not move while the remaining sends stop and the status becomes `canceled`. |
+| `failure_parameters` | `object \| null` | No | Why a broadcast stopped because its template inputs could not be prepared or rendered. It names fields and contacts and never includes input or contact values. |
+| `brand_id` | `string \| null \| null` | No | The business whose email preferences and unsubscribe page apply. |
+
+<AccordionGroup>
+<Accordion title="automatic_seeding full type">
+
+```text
+{
+  enabled?: boolean | null,
+  example_contact_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: string | null,
+  language?: string | null | null,
+  version_id?: string | null | null,
+  parameters?: Record<string, string | number | boolean | null> | null,
+  parameter_overrides?: Record<string, Record<string, string | number | boolean | null>> | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="funding_hold full type">
+
+```text
+{
+  reason?: string | null,
+  wait_until?: string | null,
+  paused_at?: string | null,
+  expires_at?: string | null,
+  limit?: {
+    key?: string | null,
+    value?: number | null,
+    resets_at?: string | null
+  } | null,
+  resolution?: {
+    action?: string | null,
+    plan_id?: string | null,
+    resets_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="failure_parameters full type">
+
+```text
+{
+  code?: string | null,
+  phase?: string | null,
+  pointer?: string | null,
+  observed_version_id?: string | null,
+  problems?: {
+    code?: string | null,
+    phase?: string | null,
+    severity?: string | null,
+    pointer?: string | null,
+    site?: string | null,
+    budget?: string | null,
+    limit?: number | null,
+    contact_id?: string | null
+  }[] | null,
+  failure_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`emailBroadcasts.delete`
+
+Delete a broadcast using the Bird API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.emailBroadcasts.delete({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | Broadcast identifier. Starts with `eb_`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`emailBroadcasts.get`
+
+Get a broadcast using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailBroadcasts.get({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | Broadcast identifier. Starts with `eb_`. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automatic_seeding` | `object \| null` | No | The broadcast's automatic seeding choice, or null when a seed test starts only from a contact at the workspace's trigger address in the audience. Returned on single-broadcast reads and on create and update responses to callers with Inbox Insights read and contact read permission. Not included in lists. |
+| `id` | `string \| null` | No | Broadcast ID. |
+| `display_label` | `string \| null` | No | Label for selecting this broadcast on list and single-broadcast reads. With `email_management` read access, uses the retained subject from the template version resolved when execution starts, then its non-generated name. Draft and scheduled broadcasts use the name. Omitted when no authoritative label is available; clients can show a localized Untitled broadcast fallback. Without that access, uses the canonical broadcast ID. Absent from mutation responses. |
+| `from` | `object \| null` | No | An email address with an optional display name. |
+| `audience_id` | `string \| null` | No | — |
+| `template` | `object \| null` | No | The template this broadcast sends, and the language it sends in. A broadcast sends the template's published version, and the exact version is fixed when the broadcast is prepared for sending, so publishing a new version afterwards does not change what this broadcast sends. Null on a draft that has not chosen a template yet. |
+| `html_bytes` | `number \| null` | No | Size of the HTML body this broadcast sends, in bytes, or 0 when its content has no HTML part. Measured on the template version the broadcast sends, using the selected language. Recipient merge values can change its size. Returned on a single broadcast read, and absent from the list and from the broadcast that creating, updating, sending, resuming or canceling one returns, none of which measure the content. Absent too when the broadcast has no template or its content can no longer be read. |
+| `text_bytes` | `number \| null` | No | Size of the plain-text body this broadcast sends, in bytes, or 0 when its content has no plain-text part. Measured, and absent, the same way as `html_bytes`. |
+| `category` | `string \| null` | No | What kind of email this is, which decides how suppressions apply to it. A `marketing` broadcast is held back from every suppressed address. A `transactional` one still goes to addresses suppressed for a complaint or an unsubscribe, because those suppressions are about marketing mail. |
+| `ip_pool_id` | `string \| null` | No | The IP pool this broadcast sends from, or `ipp_shared` when it sends through the shared pool. Absent when it sends on your organization's default pool. |
+| `reply_to` | `object[] \| null` | No | Where replies to this broadcast go, if you want them somewhere other than the `from` address. Absent when you have not set one. |
+| `headers` | `Record<string, string> \| null` | No | Any custom email headers set on the broadcast. Returned on a single broadcast read and on the broadcast that creating, updating, sending, resuming or canceling one returns, and absent from the list. The unsubscribe headers we add ourselves are not included. |
+| `status` | `string \| null` | No | Where the broadcast itself has got to, separate from what happened to individual recipients: for that, read `sent_count`, `delivered_count`, `bounced_count` and `complained_count` below. When it is `failed`, `failure_reason` says why. When it is `waiting_for_funds` or `paused`, `funding_hold` says why and what happens next. |
+| `funding_hold` | `object \| null` | No | Why sending stopped for funds or a sending limit, and what happens next. Present only while `status` is `waiting_for_funds` or `paused`. For a funds hold, add funds during the wait to let sending continue automatically. After the broadcast pauses, check the balance and add funds if it is still short, then resume it explicitly. For `send_limit_reached`, adding funds does not help: sending continues when the limit allows more email, and after a pause you resume it once it does. Resume sends what the limits allow and is refused while not even part of the next batch can be paid for or fits within the sending limits. A failed broadcast cannot resume. Each interruption can wait up to 20 minutes for funds. An interruption for the daily limit waits until 10 minutes after the next midnight UTC, when the daily limit resets. Other sending limits pause the broadcast within a few minutes, after sending what still fits, unless they reset before that deadline. Checks, refused batches and top-ups that still let nothing send do not extend its deadline. A top-up that lets part of the next batch send ends the interruption, so a later refusal starts a new 20-minute wait. Automatic continuation or an explicit resume clears the hold; if sending later stops again, a new wait begins. |
+| `next` | `object[] \| null` | No | What to do next about this broadcast, given the state it is in. Each entry names one action and says why it is worth taking. Responses that compute next actions include this field: an empty list means there is nothing to do. Other responses omit it. |
+| `failure_reason` | `string \| null \| null` | No | Why the broadcast failed. Set when `status` is `failed`, and `null` the rest of the time. A failed broadcast cannot be sent again; once the cause is fixed, create a new broadcast. - `empty_audience`: There was nobody to send to. Either the audience has no members, or every address in it is suppressed. - `audience_unavailable`: The audience no longer exists, so there was nothing to resolve. - `content_invalid`: The broadcast could not be set up to send. `failure_detail` explains what went wrong. It is one of these: - The broadcast has no template, or the template it uses no longer exists. Choose an existing template for the new broadcast. - The template has no published version, or its published version has no subject and no body. Publish the template, or add content and publish it. - The template uses a loop or reads a value that a broadcast cannot provide. Remove it, or use a contact property instead, then publish the template again. - The template requires a language, but the broadcast has not selected one. Set `template.language` on the new broadcast to one of the template's languages. - The selected language is not available on the published template version. Choose one of that version's languages, or publish a version that includes the selected language. - The sending domain is no longer verified. Verify the domain again. - The configured IP pool has no usable IP address. - We could not hand the prepared message to the delivery system. This is a problem on our side. - `insufficient_funds`: There was not enough in the workspace balance to pay for the send. - `quota_exceeded`: The send would have gone past your organization's daily or monthly email allowance, whichever runs out first. This can happen when the broadcast is being prepared, or partway through sending if the remaining recipients no longer fit. `failure_detail` gives you the count and the limit. - `internal_error`: Something went wrong on our side. Open a support ticket if it keeps happening. - `workspace_suspended`: The workspace is suspended, so the broadcast stopped sending. Recipients not yet sent to are not sent to, even after reactivation. Contact Bird support to reactivate the workspace. - `pause_expired`: The broadcast stayed paused for 35 days and was not resumed. Recipients not yet sent to were not sent to. |
+| `failure_detail` | `string \| null \| null` | No | A sentence explaining the failure in more detail than `failure_reason` does, and `null` when the broadcast has not failed. Show it to the person using your app. Do not write code that reads it, because the wording can change. Branch on `failure_reason` instead. |
+| `recipient_count` | `number \| null` | No | Number of recipients after suppressed addresses are removed from the audience. This is 0 until sending starts and the audience becomes a recipient list. |
+| `sent_count` | `number \| null` | No | Saved count of recipients whose status is `processed` or later. Counters refresh periodically and can change after the broadcast reaches `sent`. Read the broadcast again to get the latest saved totals. These counts use exact retained delivery and engagement records; the email stats endpoints report approximate totals. List and single-broadcast reads return the last saved values during refresh delays or failures. A new broadcast starts with saved zero counters, which remain until its first refresh. Counters are absent while historical totals have not been calculated or their retained history is incomplete. A failure to read saved counters fails the request. Creating, updating, sending, resuming, and canceling a broadcast return no counters. |
+| `delivered_count` | `number \| null` | No | How many recipients' messages were accepted by their mail server. Absent when `sent_count` is. |
+| `bounced_count` | `number \| null` | No | How many recipients the message could not be delivered to at all. Absent when `sent_count` is. |
+| `complained_count` | `number \| null` | No | How many recipients marked the message as spam. Absent when `sent_count` is. |
+| `open_count` | `number \| null` | No | How many times the message was opened, added up across every recipient. One recipient opening it twice counts twice. Absent when `sent_count` is. |
+| `click_count` | `number \| null` | No | How many times a link in the message was clicked, added up across every recipient. One recipient clicking twice counts twice. Absent when `sent_count` is. |
+| `sending_ips` | `string[] \| null` | No | The saved IP addresses this broadcast's messages went out from, up to 100 of them. These refresh with the counters and stay absent when the saved counters are unavailable or incomplete. A broadcast is spread across every address in its pool, so more than one can appear. The receiving mail systems name the address when they deliver, bounce or defer a message, so this stays absent until the first of those comes back. Returned on a single broadcast read, and absent from the list and from the broadcast that creating, updating, sending, resuming or canceling one returns, none of which read them. For delivery and latency broken down per address, read the sending-IP stats. |
+| `unique_opens_non_prefetched` | `number \| null` | No | How many distinct recipients opened the message at least once, excluding opens auto-fetched by inbox privacy features (such as Apple Mail Privacy Protection and the Gmail image proxy). A recipient who opened several times, or whose inbox prefetched the message, counts once. Absent when `sent_count` is. |
+| `unique_clicks` | `number \| null` | No | How many distinct recipients clicked a link in the message at least once. A recipient who clicked several times counts once. Absent when `sent_count` is. |
+| `out_of_band_bounces` | `number \| null` | No | How many recipients bounced after the message had already been accepted for delivery. A recipient who bounced this way more than once counts once. Absent when `sent_count` is. |
+| `delivered_recipients` | `number \| null` | No | How many distinct recipients a delivery landed for. This is the denominator to measure `unique_opens_non_prefetched`, `unique_clicks` and `complained_count` against. It differs from `delivered_count`, which reports how many recipients are currently in the delivered state: a recipient who was delivered to and then complained moves to `complained_count` and leaves `delivered_count`, but stays here, because the message did reach them. Absent when `sent_count` is. |
+| `tags` | `object[] \| null` | No | Labels on this broadcast, each one a `name` and a `value`, that you can filter and search broadcasts by. Use tags for anything you want to find broadcasts by later, and `metadata` for data you only want handed back to you. |
+| `metadata` | `object \| null` | No | Any JSON you want to keep on the broadcast. We store it and hand it back in webhook payloads, and that is all it does. If you want to search or filter by it, use `tags` instead. |
+| `track_opens` | `boolean \| null` | No | Whether opens are tracked for this broadcast. |
+| `track_clicks` | `boolean \| null` | No | Whether link clicks are tracked for this broadcast. |
+| `created_at` | `string \| null` | No | When the broadcast was created. |
+| `scheduled_at` | `string \| null` | No | When the broadcast is due to send, and absent when it is not scheduled. |
+| `started_at` | `string \| null` | No | When the broadcast started sending. Absent until then. Older broadcasts waiting or paused for funds may lack that timestamp; they report their send authorization time, or creation time if that is also missing, so late-resume confirmation uses the same conservative time as the server. Compare with `sent_at`, which is when the broadcast finished sending. |
+| `sent_at` | `string \| null \| null` | No | When the last recipient was sent to and the broadcast became `sent`. Null until then. Compare with `started_at`, which is when the broadcast started sending. |
+| `canceled_at` | `string \| null` | No | When the broadcast was canceled, and absent if it never was. This is when cancellation was requested, so it is set as soon as the status is `canceling` and does not move while the remaining sends stop and the status becomes `canceled`. |
+| `failure_parameters` | `object \| null` | No | Why a broadcast stopped because its template inputs could not be prepared or rendered. It names fields and contacts and never includes input or contact values. |
+| `brand_id` | `string \| null \| null` | No | The business whose email preferences and unsubscribe page apply. |
+
+<AccordionGroup>
+<Accordion title="automatic_seeding full type">
+
+```text
+{
+  enabled?: boolean | null,
+  example_contact_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: string | null,
+  language?: string | null | null,
+  version_id?: string | null | null,
+  parameters?: Record<string, string | number | boolean | null> | null,
+  parameter_overrides?: Record<string, Record<string, string | number | boolean | null>> | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="funding_hold full type">
+
+```text
+{
+  reason?: string | null,
+  wait_until?: string | null,
+  paused_at?: string | null,
+  expires_at?: string | null,
+  limit?: {
+    key?: string | null,
+    value?: number | null,
+    resets_at?: string | null
+  } | null,
+  resolution?: {
+    action?: string | null,
+    plan_id?: string | null,
+    resets_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="failure_parameters full type">
+
+```text
+{
+  code?: string | null,
+  phase?: string | null,
+  pointer?: string | null,
+  observed_version_id?: string | null,
+  problems?: {
+    code?: string | null,
+    phase?: string | null,
+    severity?: string | null,
+    pointer?: string | null,
+    site?: string | null,
+    budget?: string | null,
+    limit?: number | null,
+    contact_id?: string | null
+  }[] | null,
+  failure_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCounts
+
+`emailBroadcasts.getCounts`
+
+Get a broadcast's audience counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailBroadcasts.getCounts({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string \| null` | No | The broadcast these counts are for. |
+| `status` | `string \| null` | No | Where the broadcast is in its lifecycle, so the counts read in context. Anything past `draft` or `scheduled` means these numbers describe an audience the broadcast has already been sent to, not one it is about to reach. |
+| `next` | `object[] \| null` | No | What to do next, given where the broadcast is. On a broadcast that has already sent this names the reads that carry delivery outcomes, which these counts never do. An empty list means there is nothing to do; the field is absent entirely on responses that do not report next actions. |
+| `total` | `number \| null` | No | How many contacts are in the audience. |
+| `addressable` | `number \| null` | No | How many of those contacts have an email address. A contact with no address is not counted. This is never higher than `total`. |
+| `sendable` | `number \| null` | No | How many of the addressable contacts are not suppressed for this broadcast's category, which is who the email would actually go to. This is never higher than `addressable`. Which suppressions apply depends on the category, so the same audience can give a higher number for a transactional broadcast than for a marketing one. A transactional broadcast still reaches people who unsubscribed from or complained about marketing mail, and a marketing broadcast does not. |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExport
+
+`emailBroadcasts.getExport`
+
+Export broadcasts as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailBroadcasts.getExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(draft \| scheduled \| accepted \| sending \| waiting_for_funds \| paused \| sent \| canceling \| canceled \| failed)[]` | No | Filter by lifecycle status. Repeat the parameter to match more than one status, for example `?status=accepted&status=sending`. |
+| `audience_id` | `string` | No | — |
+| `tag` | `string` | No | Filter by tag. Pass `name` to match any broadcast that has that tag name, or pass `name:value` to match a specific tag pair, for example `campaign:spring_launch`. |
+| `q` | `string` | No | Case-insensitive literal substring match against the broadcast's tags or the referenced template's name. With `email_management` read access, also matches the subject in the effective language of the template version resolved when this broadcast's execution starts. Draft and scheduled broadcasts have no execution subject to search. Percent signs, underscores, and backslashes are literal characters. |
+| `created_after` | `string` | No | Limits the response to resources created at or after this timestamp. Combine it with `created_before` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `created_before` | `string` | No | Limits the response to resources created before this timestamp. Combine it with `created_after` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getRecipientsExport
+
+`emailBroadcasts.getRecipientsExport`
+
+Export a broadcast's recipients as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailBroadcasts.getRecipientsExport({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | Broadcast identifier. Starts with `eb_`. |
+| `to` | `string` | No | Return only the recipient at this address. Exact match, normalised to lowercase before comparison, so the file carries at most one row. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getSendQuota
+
+`emailBroadcasts.getSendQuota`
+
+Get the email send allowance for a broadcast.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailBroadcasts.getSendQuota({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+| `send_at` | `string` | No | The proposed send time as an RFC 3339 date-time. If a daily or monthly window resets at or before this time, the check uses its full allowance. Otherwise, it uses the allowance remaining now. The check estimates your send quota at this time using current limits without subtracting broadcasts that are scheduled but have not sent yet, including those scheduled before this time. It does not reflect plan changes or temporary limit changes that take effect before this time. Must be at least 30 seconds and no more than 365 days in the future, the same range accepted by `scheduled_at`. Omit `send_at` to check a send now. A scheduled broadcast's `scheduled_at` is used only if you pass it as `send_at`. Does not change `broadcasts`. The broadcast count allowance is used when you submit the send or schedule request. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients` | `number \| null` | No | Number of contacts the broadcast could reach now. Excludes contacts without an email address and contacts suppressed for the broadcast's category. Matches the sendable count from the broadcast's audience counts. |
+| `allowed` | `number \| null` | No | Number of recipients covered by the organization's email send allowance at `send_at`, or now if you omit it. Equals `recipients` when no email limit restricts the send. It is lower when the remaining allowance cannot cover the audience. Partially covered broadcasts send in whole batches. This count is rounded down to a batch boundary and can be lower than `remaining`. Read this value directly instead of calculating it from `limit` and `remaining`. A broadcast whose audience is larger than this sends what the allowance covers, then waits or pauses at the limit. A value of 0 means no recipients are currently covered. This happens if a temporary funding restriction blocks sending or the remaining allowance cannot cover a batch. Use `can_start` to decide whether a broadcast with insufficient funds can start and wait for funds. |
+| `limited_by` | `string \| null` | No | The email limit that prevents a broadcast from reaching its full audience. - `none`: the email send allowance covers every recipient. - `monthly`: the monthly email limit for the billing period. - `daily`: the daily email limit, which resets at the end of each UTC day. When both email limits apply, the response reports the more restrictive one. If you pass `send_at`, the check evaluates both at that time. |
+| `limit` | `number \| null` | No | The email limit identified by `limited_by`, in emails. Omitted when no email limit restricts the send. |
+| `remaining` | `number \| null` | No | The allowance remaining under the email limit identified by `limited_by`, in emails, at `send_at`, or now if you omit it. If the window resets by `send_at`, the check uses its full allowance. Omitted when no email limit restricts the send. |
+| `resets_at` | `string \| null` | No | When usage resets to 0 for the email limit identified by `limited_by`, evaluated at `send_at`, or now if you omit it. A broadcast sent before this time uses the same window and the allowance left after other sends. A broadcast sent at or after this time uses a new window. When `limit_reason` is `unfunded`, the reported `limit` can instead be a temporary funding restriction; use `can_start` to determine whether the broadcast can start and wait for funds. Pass the later time as `send_at` to check whether the other email limit still restricts the send. Omitted when no email limit restricts the send, when the reset is at or before `send_at`, or when the billing period has ended and the next one has not started. |
+| `limit_reason` | `string \| null` | No | What sets the monthly email limit and how to raise it. - `plan`: the organization's monthly email limit. This is the plan's included volume unless we have set a different limit for the organization. If the limit matches the included volume, a plan with more included volume raises it. Otherwise, contact Bird support. - `overage_off`: email overage is turned off, so sending stops at the included volume. Turn email overage back on to raise the monthly email limit. - `overdue_payment`: an overdue payment pauses email overage, so sending stops at the included volume. Pay the overdue invoice to raise the monthly email limit. - `unfunded`: funding for email overage could not be confirmed, so sending stops at the included volume. Top up the wallet if it lacks funds. If it has sufficient funds, retry the allowance check. Email overage resumes once sufficient funding is confirmed. - `overage_ceiling`: email overage is billed up to a configured multiple of the included volume. A plan with more included volume raises the email overage ceiling. - `custom_limit`: we have set a monthly email limit for the organization that differs from the plan's included volume. Contact Bird support to change it. These limits currently report as `plan`. This enum value is declared in advance so reporting them as `custom_limit` will not be a breaking change. |
+| `broadcasts` | `object \| null` | No | The organization's broadcast count allowance for the current window. This counts broadcasts rather than emails. The window is the billing period, or the UTC day when no current billing period is available. Sending or scheduling a draft uses one broadcast from the window current when you submit the request. The scheduled send time does not determine the window. Sending an already scheduled broadcast again uses no additional broadcast allowance. `send_at` on the send-quota request does not change this allowance. |
+| `can_start` | `boolean \| null` | No | Whether the organization's email limits let this broadcast start at `send_at`, or now if you omit it. This ignores a temporary funding restriction, including exhausted included volume when paid overage is available. It still checks daily limits and the monthly limit that applies after funding is restored. It is `false` when no recipient fits the daily or funded monthly limits because usage has exhausted either limit. An audience larger than a limit can start: the broadcast sends what fits, then waits or pauses at the limit. The response field `remaining` can instead reflect the temporary funding restriction: with `limit_reason: unfunded`, `remaining: 0` can accompany `can_start: true` if those daily and funded monthly limits allow sending. The broadcast can then start and wait for funds. A `true` value does not reserve allowance or promise that every recipient is sent. Other checks still apply when you send. |
+
+<AccordionGroup>
+<Accordion title="broadcasts full type">
+
+```text
+{
+  limit?: number | null,
+  remaining?: number | null,
+  resets_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emailBroadcasts.list`
+
+List broadcasts using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailBroadcasts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `status` | `(draft \| scheduled \| accepted \| sending \| waiting_for_funds \| paused \| sent \| canceling \| canceled \| failed)[]` | No | Filter by lifecycle status. Repeat the parameter to match more than one status, for example `?status=accepted&status=sending`. |
+| `audience_id` | `string` | No | — |
+| `tag` | `string` | No | Filter by tag. Pass `name` to match any broadcast that has that tag name, or pass `name:value` to match a specific tag pair, for example `campaign:spring_launch`. |
+| `q` | `string` | No | Case-insensitive literal substring match against the broadcast's tags or the referenced template's name. With `email_management` read access, also matches the subject in the effective language of the template version resolved when this broadcast's execution starts. Draft and scheduled broadcasts have no execution subject to search. Percent signs, underscores, and backslashes are literal characters. |
+| `created_after` | `string` | No | Limits the response to resources created at or after this timestamp. Combine it with `created_before` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `created_before` | `string` | No | Limits the response to resources created before this timestamp. Combine it with `created_after` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of broadcast objects. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  automatic_seeding?: {
+    enabled?: boolean | null,
+    example_contact_id?: string | null | null
+  } | null | null,
+  id?: string | null,
+  display_label?: string | null,
+  from?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  audience_id?: string | null,
+  template?: {
+    id?: string | null,
+    language?: string | null | null,
+    version_id?: string | null | null,
+    parameters?: Record<string, string | number | boolean | null> | null,
+    parameter_overrides?: Record<string, Record<string, string | number | boolean | null>> | null
+  } | null | null,
+  html_bytes?: number | null,
+  text_bytes?: number | null,
+  category?: string | null,
+  ip_pool_id?: string | null,
+  reply_to?: {
+    email?: string | null,
+    name?: string | null
+  }[] | null,
+  headers?: Record<string, string> | null,
+  status?: string | null,
+  funding_hold?: {
+    reason?: string | null,
+    wait_until?: string | null,
+    paused_at?: string | null,
+    expires_at?: string | null,
+    limit?: {
+      key?: string | null,
+      value?: number | null,
+      resets_at?: string | null
+    } | null,
+    resolution?: {
+      action?: string | null,
+      plan_id?: string | null,
+      resets_at?: string | null
+    } | null
+  } | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null,
+  failure_reason?: string | null | null,
+  failure_detail?: string | null | null,
+  recipient_count?: number | null,
+  sent_count?: number | null,
+  delivered_count?: number | null,
+  bounced_count?: number | null,
+  complained_count?: number | null,
+  open_count?: number | null,
+  click_count?: number | null,
+  sending_ips?: string[] | null,
+  unique_opens_non_prefetched?: number | null,
+  unique_clicks?: number | null,
+  out_of_band_bounces?: number | null,
+  delivered_recipients?: number | null,
+  tags?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  metadata?: {
+  } | null,
+  track_opens?: boolean | null,
+  track_clicks?: boolean | null,
+  created_at?: string | null,
+  scheduled_at?: string | null,
+  started_at?: string | null,
+  sent_at?: string | null | null,
+  canceled_at?: string | null,
+  failure_parameters?: {
+    code?: string | null,
+    phase?: string | null,
+    pointer?: string | null,
+    observed_version_id?: string | null,
+    problems?: {
+      code?: string | null,
+      phase?: string | null,
+      severity?: string | null,
+      pointer?: string | null,
+      site?: string | null,
+      budget?: string | null,
+      limit?: number | null,
+      contact_id?: string | null
+    }[] | null,
+    failure_count?: number | null
+  } | null,
+  brand_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClickedLinks
+
+`emailBroadcasts.listClickedLinks`
+
+List a broadcast's clicked links.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailBroadcasts.listClickedLinks({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The broadcast's clicked URLs, most-clicked first, capped at 100 rows. |
+| `total` | `number \| null` | No | Total number of distinct URLs the broadcast's recipients clicked, regardless of the cap on `data`. When it exceeds the number of rows returned, the list was capped at the 100 most-clicked URLs. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  name?: string | null | null,
+  click_count?: number | null,
+  recipient_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`emailBroadcasts.listEvents`
+
+List events for a broadcast.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailBroadcasts.listEvents({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | ID of the broadcast whose event timeline to read. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `type` | `string` | No | Type of an event in a message's per-recipient delivery timeline. - `email.scheduled`: We accepted a send scheduled for a future time. Fires once for each message regardless of its recipient count. - `email.accepted`: We accepted the send and are getting ready to deliver it. Fires once per requested recipient. - `email.processed`: We queued the message for delivery to the recipient's mail server. - `email.deferred`: The recipient's mail server temporarily refused the message. Delivery remains pending and is retried. Can fire more than once per recipient. - `email.delivered`: The recipient's mail server accepted the message. - `email.bounced`: Delivery permanently failed at the recipient's mail server. - `email.out_of_band_bounce`: A bounce notification arrived after the message had already been accepted for delivery. - `email.rejected`: We rejected the message before attempting delivery, for example because the recipient is suppressed. - `email.canceled`: A scheduled send was canceled before it fired. Fires once for each message regardless of its recipient count. - `email.opened`: The recipient opened the message. Can fire more than once per recipient. - `email.clicked`: The recipient clicked a tracked link in the message. Can fire more than once per recipient. - `email.unsubscribed`: The recipient opted out through a tracked unsubscribe link in the message. - `email.list_unsubscribed`: The recipient opted out through the one-click unsubscribe control in their mail client. - `email.complained`: The recipient reported the message as spam through their mailbox provider. We can add new event types to this list over time, so treat a value you do not recognize as a new type rather than as an error. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of timeline events for this email send, in chronological order. |
+| `next` | `object[] \| null` | No | What to do next, given what this page reports. Present only where the read computes it: an empty list means the answer you were looking for is here and there is nothing further to do. Absent entirely on reads that do not report next actions. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  occurred_at?: string | null,
+  recipient_id?: string | null,
+  broadcast_id?: string | null | null,
+  bounce_type?: string | null | null,
+  bounce_class?: number | null | null,
+  bounce_code?: string | null | null,
+  bounce_description?: string | null | null,
+  rejection_reason?: string | null | null,
+  sending_ip?: string | null | null,
+  mailbox_provider?: string | null | null,
+  mailbox_provider_region?: string | null | null,
+  is_prefetched?: boolean | null | null,
+  url?: string | null | null,
+  link_name?: string | null | null,
+  country?: string | null | null,
+  ip_address?: string | null | null,
+  user_agent?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecipients
+
+`emailBroadcasts.listRecipients`
+
+List recipients of a broadcast.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailBroadcasts.listRecipients({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | ID of the broadcast whose recipients to read. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `to` | `string` | No | Return only the recipient at this address. Exact match, normalised to lowercase before comparison, so it returns at most one row. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of recipient objects for this email send. |
+| `next` | `object[] \| null` | No | What to do next, given what this page reports. Present only where the read computes it: an empty list means the answer you were looking for is here and there is nothing further to do. Absent entirely on reads that do not report next actions. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  parent_id?: string | null,
+  role?: string | null,
+  recipient?: string | null,
+  name?: string | null | null,
+  subject?: string | null,
+  copy_of_recipient_id?: string | null,
+  status?: string | null,
+  rejection_reason?: string | null | null,
+  bounce_type?: string | null | null,
+  bounce_code?: string | null | null,
+  bounce_description?: string | null | null,
+  processed_at?: string | null | null,
+  delivered_at?: string | null | null,
+  processing_latency_ms?: number | null | null,
+  delivery_latency_ms?: number | null | null,
+  total_latency_ms?: number | null | null,
+  open_count?: number | null,
+  click_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`emailBroadcasts.preview`
+
+Preview a broadcast for a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailBroadcasts.preview({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `template` | `object \| null` | No | Replaces the template, language or parameters for this request. Null removes the template for this request. |
+| `from` | `string \| object` | No | A sender or recipient address. Accepts a plain email string (`jane@acme.com`), an RFC 5322 mailbox string with an embedded display name (`Jane Doe <jane@acme.com>`), or an object carrying the address and an optional display name. All forms can be mixed freely within one request. Responses always return the object form. |
+| `reply_to` | `object[] \| null` | No | Replaces the reply-to addresses for this request. Null removes them. |
+| `headers` | `Record<string, string>` | No | Custom email headers as name and value pairs. Up to 25 of them, each value up to 998 characters. |
+| `brand_id` | `string \| null` | No | Changes the Brand for this validation, preview or test only, without changing the saved broadcast. Null selects the workspace default Brand. Omission keeps a historical broadcast's saved identity. An unavailable saved Brand remains renderable with a brand_unavailable diagnostic. Before sending a test, preview again with an available ID or null, then send the same override and fresh preview_fingerprint. Explicit unavailable overrides return 422. |
+| `contact_id` | `string` | No | — |
+| `validation` | `strict \| relaxed` | No | How the preview treats a missing value: a parameter with no value or contact data with no `contact_id`. Contact property fallbacks apply first. `strict` returns `422` naming it. `relaxed` renders it blank and lists it in `problems`. Defaults to `strict`. |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id?: string,
+  language?: string | null,
+  parameters?: Record<string, string | number | boolean | null>,
+  parameter_overrides?: Record<string, Record<string, string | number | boolean | null>>
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+string | {
+  email: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+(string | {
+  email: string,
+  name?: string
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resolution` | `object \| null` | No | The published template version and language a validation or preview checked. It does not fix the version a later send uses. |
+| `contact_id` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | The rendered subject line. |
+| `preheader` | `string \| null` | No | The text of the hidden preview block that this render of `html` includes, which inbox clients can show beside the subject. It is empty when the template has no preview text, when the text renders empty, or when the rendered HTML does not include the block. A version published earlier can have preview text whose block its markup leaves out, escapes or removes; publishing the template again places the block. This value describes the rendered HTML and does not show how a provider or inbox displays it. Use it instead of reading the hidden block in `html`. |
+| `html` | `string \| null` | No | The rendered HTML body. When `preheader` is not empty, it includes the hidden block that carries that text. |
+| `text` | `string \| null` | No | The rendered plain-text body. |
+| `resolved_parameters` | `Record<string, string \| number \| boolean \| null> \| null` | No | The broadcast inputs this render used, by name, each with the string, number, boolean or null value it used. It holds the values taken from `template.parameters` or the selected language's `template.parameter_overrides` entry, and only for names the rendered content or envelope uses. Contact values are never included. A number keeps the digits it was supplied with. |
+| `problems` | `object[] \| null` | No | Problems with the broadcast's inputs found while rendering this preview. |
+| `preview_fingerprint` | `string \| null` | No | An opaque value for this rendered content. It changes when the published version, an input, a contact value, a fallback or the envelope changes. To send this content as a test, repeat the same inputs with this value. Do not parse it. |
+
+<AccordionGroup>
+<Accordion title="resolution full type">
+
+```text
+{
+  template_id?: string | null,
+  observed_version_id?: string | null,
+  requested_language?: string | null,
+  effective_language?: string | null,
+  requirements_fingerprint?: string | null,
+  default_language?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="problems full type">
+
+```text
+{
+  code?: string | null,
+  phase?: string | null,
+  severity?: string | null,
+  pointer?: string | null,
+  site?: string | null,
+  budget?: string | null,
+  limit?: number | null,
+  contact_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`emailBroadcasts.resume`
+
+Resume a broadcast using the Bird API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.emailBroadcasts.resume({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `confirm` | `boolean` | No | Acknowledgment that the message reaches the remaining recipients later than intended. It is required to resume a broadcast that started sending at least 24 hours ago. Before setting it, read the broadcast's `started_at` and have a reviewer with `email_management:read` read its template by `template.id` to check `scope`, then, for a workspace template or one the template read reports deleted (`404`), its pinned version using `template.id` and `template.version_id`. Workspace versions retain the template's own original content; sections linked from reusable blocks show as currently published. A built-in template (`scope: system`) shows current catalogue content, and only the template read returns `scope`. Broadcasts with frozen content keep it, but older broadcasts can read the catalogue again when resumed. Neither a current lookup nor an earlier message alone proves what remaining recipients will receive. Leave the broadcast paused unless you can verify that content. Ask an authorized teammate if you lack that permission. It does not skip the funds or concurrent-broadcast checks. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automatic_seeding` | `object \| null` | No | The broadcast's automatic seeding choice, or null when a seed test starts only from a contact at the workspace's trigger address in the audience. Returned on single-broadcast reads and on create and update responses to callers with Inbox Insights read and contact read permission. Not included in lists. |
+| `id` | `string \| null` | No | Broadcast ID. |
+| `display_label` | `string \| null` | No | Label for selecting this broadcast on list and single-broadcast reads. With `email_management` read access, uses the retained subject from the template version resolved when execution starts, then its non-generated name. Draft and scheduled broadcasts use the name. Omitted when no authoritative label is available; clients can show a localized Untitled broadcast fallback. Without that access, uses the canonical broadcast ID. Absent from mutation responses. |
+| `from` | `object \| null` | No | An email address with an optional display name. |
+| `audience_id` | `string \| null` | No | — |
+| `template` | `object \| null` | No | The template this broadcast sends, and the language it sends in. A broadcast sends the template's published version, and the exact version is fixed when the broadcast is prepared for sending, so publishing a new version afterwards does not change what this broadcast sends. Null on a draft that has not chosen a template yet. |
+| `html_bytes` | `number \| null` | No | Size of the HTML body this broadcast sends, in bytes, or 0 when its content has no HTML part. Measured on the template version the broadcast sends, using the selected language. Recipient merge values can change its size. Returned on a single broadcast read, and absent from the list and from the broadcast that creating, updating, sending, resuming or canceling one returns, none of which measure the content. Absent too when the broadcast has no template or its content can no longer be read. |
+| `text_bytes` | `number \| null` | No | Size of the plain-text body this broadcast sends, in bytes, or 0 when its content has no plain-text part. Measured, and absent, the same way as `html_bytes`. |
+| `category` | `string \| null` | No | What kind of email this is, which decides how suppressions apply to it. A `marketing` broadcast is held back from every suppressed address. A `transactional` one still goes to addresses suppressed for a complaint or an unsubscribe, because those suppressions are about marketing mail. |
+| `ip_pool_id` | `string \| null` | No | The IP pool this broadcast sends from, or `ipp_shared` when it sends through the shared pool. Absent when it sends on your organization's default pool. |
+| `reply_to` | `object[] \| null` | No | Where replies to this broadcast go, if you want them somewhere other than the `from` address. Absent when you have not set one. |
+| `headers` | `Record<string, string> \| null` | No | Any custom email headers set on the broadcast. Returned on a single broadcast read and on the broadcast that creating, updating, sending, resuming or canceling one returns, and absent from the list. The unsubscribe headers we add ourselves are not included. |
+| `status` | `string \| null` | No | Where the broadcast itself has got to, separate from what happened to individual recipients: for that, read `sent_count`, `delivered_count`, `bounced_count` and `complained_count` below. When it is `failed`, `failure_reason` says why. When it is `waiting_for_funds` or `paused`, `funding_hold` says why and what happens next. |
+| `funding_hold` | `object \| null` | No | Why sending stopped for funds or a sending limit, and what happens next. Present only while `status` is `waiting_for_funds` or `paused`. For a funds hold, add funds during the wait to let sending continue automatically. After the broadcast pauses, check the balance and add funds if it is still short, then resume it explicitly. For `send_limit_reached`, adding funds does not help: sending continues when the limit allows more email, and after a pause you resume it once it does. Resume sends what the limits allow and is refused while not even part of the next batch can be paid for or fits within the sending limits. A failed broadcast cannot resume. Each interruption can wait up to 20 minutes for funds. An interruption for the daily limit waits until 10 minutes after the next midnight UTC, when the daily limit resets. Other sending limits pause the broadcast within a few minutes, after sending what still fits, unless they reset before that deadline. Checks, refused batches and top-ups that still let nothing send do not extend its deadline. A top-up that lets part of the next batch send ends the interruption, so a later refusal starts a new 20-minute wait. Automatic continuation or an explicit resume clears the hold; if sending later stops again, a new wait begins. |
+| `next` | `object[] \| null` | No | What to do next about this broadcast, given the state it is in. Each entry names one action and says why it is worth taking. Responses that compute next actions include this field: an empty list means there is nothing to do. Other responses omit it. |
+| `failure_reason` | `string \| null \| null` | No | Why the broadcast failed. Set when `status` is `failed`, and `null` the rest of the time. A failed broadcast cannot be sent again; once the cause is fixed, create a new broadcast. - `empty_audience`: There was nobody to send to. Either the audience has no members, or every address in it is suppressed. - `audience_unavailable`: The audience no longer exists, so there was nothing to resolve. - `content_invalid`: The broadcast could not be set up to send. `failure_detail` explains what went wrong. It is one of these: - The broadcast has no template, or the template it uses no longer exists. Choose an existing template for the new broadcast. - The template has no published version, or its published version has no subject and no body. Publish the template, or add content and publish it. - The template uses a loop or reads a value that a broadcast cannot provide. Remove it, or use a contact property instead, then publish the template again. - The template requires a language, but the broadcast has not selected one. Set `template.language` on the new broadcast to one of the template's languages. - The selected language is not available on the published template version. Choose one of that version's languages, or publish a version that includes the selected language. - The sending domain is no longer verified. Verify the domain again. - The configured IP pool has no usable IP address. - We could not hand the prepared message to the delivery system. This is a problem on our side. - `insufficient_funds`: There was not enough in the workspace balance to pay for the send. - `quota_exceeded`: The send would have gone past your organization's daily or monthly email allowance, whichever runs out first. This can happen when the broadcast is being prepared, or partway through sending if the remaining recipients no longer fit. `failure_detail` gives you the count and the limit. - `internal_error`: Something went wrong on our side. Open a support ticket if it keeps happening. - `workspace_suspended`: The workspace is suspended, so the broadcast stopped sending. Recipients not yet sent to are not sent to, even after reactivation. Contact Bird support to reactivate the workspace. - `pause_expired`: The broadcast stayed paused for 35 days and was not resumed. Recipients not yet sent to were not sent to. |
+| `failure_detail` | `string \| null \| null` | No | A sentence explaining the failure in more detail than `failure_reason` does, and `null` when the broadcast has not failed. Show it to the person using your app. Do not write code that reads it, because the wording can change. Branch on `failure_reason` instead. |
+| `recipient_count` | `number \| null` | No | Number of recipients after suppressed addresses are removed from the audience. This is 0 until sending starts and the audience becomes a recipient list. |
+| `sent_count` | `number \| null` | No | Saved count of recipients whose status is `processed` or later. Counters refresh periodically and can change after the broadcast reaches `sent`. Read the broadcast again to get the latest saved totals. These counts use exact retained delivery and engagement records; the email stats endpoints report approximate totals. List and single-broadcast reads return the last saved values during refresh delays or failures. A new broadcast starts with saved zero counters, which remain until its first refresh. Counters are absent while historical totals have not been calculated or their retained history is incomplete. A failure to read saved counters fails the request. Creating, updating, sending, resuming, and canceling a broadcast return no counters. |
+| `delivered_count` | `number \| null` | No | How many recipients' messages were accepted by their mail server. Absent when `sent_count` is. |
+| `bounced_count` | `number \| null` | No | How many recipients the message could not be delivered to at all. Absent when `sent_count` is. |
+| `complained_count` | `number \| null` | No | How many recipients marked the message as spam. Absent when `sent_count` is. |
+| `open_count` | `number \| null` | No | How many times the message was opened, added up across every recipient. One recipient opening it twice counts twice. Absent when `sent_count` is. |
+| `click_count` | `number \| null` | No | How many times a link in the message was clicked, added up across every recipient. One recipient clicking twice counts twice. Absent when `sent_count` is. |
+| `sending_ips` | `string[] \| null` | No | The saved IP addresses this broadcast's messages went out from, up to 100 of them. These refresh with the counters and stay absent when the saved counters are unavailable or incomplete. A broadcast is spread across every address in its pool, so more than one can appear. The receiving mail systems name the address when they deliver, bounce or defer a message, so this stays absent until the first of those comes back. Returned on a single broadcast read, and absent from the list and from the broadcast that creating, updating, sending, resuming or canceling one returns, none of which read them. For delivery and latency broken down per address, read the sending-IP stats. |
+| `unique_opens_non_prefetched` | `number \| null` | No | How many distinct recipients opened the message at least once, excluding opens auto-fetched by inbox privacy features (such as Apple Mail Privacy Protection and the Gmail image proxy). A recipient who opened several times, or whose inbox prefetched the message, counts once. Absent when `sent_count` is. |
+| `unique_clicks` | `number \| null` | No | How many distinct recipients clicked a link in the message at least once. A recipient who clicked several times counts once. Absent when `sent_count` is. |
+| `out_of_band_bounces` | `number \| null` | No | How many recipients bounced after the message had already been accepted for delivery. A recipient who bounced this way more than once counts once. Absent when `sent_count` is. |
+| `delivered_recipients` | `number \| null` | No | How many distinct recipients a delivery landed for. This is the denominator to measure `unique_opens_non_prefetched`, `unique_clicks` and `complained_count` against. It differs from `delivered_count`, which reports how many recipients are currently in the delivered state: a recipient who was delivered to and then complained moves to `complained_count` and leaves `delivered_count`, but stays here, because the message did reach them. Absent when `sent_count` is. |
+| `tags` | `object[] \| null` | No | Labels on this broadcast, each one a `name` and a `value`, that you can filter and search broadcasts by. Use tags for anything you want to find broadcasts by later, and `metadata` for data you only want handed back to you. |
+| `metadata` | `object \| null` | No | Any JSON you want to keep on the broadcast. We store it and hand it back in webhook payloads, and that is all it does. If you want to search or filter by it, use `tags` instead. |
+| `track_opens` | `boolean \| null` | No | Whether opens are tracked for this broadcast. |
+| `track_clicks` | `boolean \| null` | No | Whether link clicks are tracked for this broadcast. |
+| `created_at` | `string \| null` | No | When the broadcast was created. |
+| `scheduled_at` | `string \| null` | No | When the broadcast is due to send, and absent when it is not scheduled. |
+| `started_at` | `string \| null` | No | When the broadcast started sending. Absent until then. Older broadcasts waiting or paused for funds may lack that timestamp; they report their send authorization time, or creation time if that is also missing, so late-resume confirmation uses the same conservative time as the server. Compare with `sent_at`, which is when the broadcast finished sending. |
+| `sent_at` | `string \| null \| null` | No | When the last recipient was sent to and the broadcast became `sent`. Null until then. Compare with `started_at`, which is when the broadcast started sending. |
+| `canceled_at` | `string \| null` | No | When the broadcast was canceled, and absent if it never was. This is when cancellation was requested, so it is set as soon as the status is `canceling` and does not move while the remaining sends stop and the status becomes `canceled`. |
+| `failure_parameters` | `object \| null` | No | Why a broadcast stopped because its template inputs could not be prepared or rendered. It names fields and contacts and never includes input or contact values. |
+| `brand_id` | `string \| null \| null` | No | The business whose email preferences and unsubscribe page apply. |
+
+<AccordionGroup>
+<Accordion title="automatic_seeding full type">
+
+```text
+{
+  enabled?: boolean | null,
+  example_contact_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: string | null,
+  language?: string | null | null,
+  version_id?: string | null | null,
+  parameters?: Record<string, string | number | boolean | null> | null,
+  parameter_overrides?: Record<string, Record<string, string | number | boolean | null>> | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="funding_hold full type">
+
+```text
+{
+  reason?: string | null,
+  wait_until?: string | null,
+  paused_at?: string | null,
+  expires_at?: string | null,
+  limit?: {
+    key?: string | null,
+    value?: number | null,
+    resets_at?: string | null
+  } | null,
+  resolution?: {
+    action?: string | null,
+    plan_id?: string | null,
+    resets_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="failure_parameters full type">
+
+```text
+{
+  code?: string | null,
+  phase?: string | null,
+  pointer?: string | null,
+  observed_version_id?: string | null,
+  problems?: {
+    code?: string | null,
+    phase?: string | null,
+    severity?: string | null,
+    pointer?: string | null,
+    site?: string | null,
+    budget?: string | null,
+    limit?: number | null,
+    contact_id?: string | null
+  }[] | null,
+  failure_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`emailBroadcasts.send`
+
+Send a broadcast using the Bird API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.emailBroadcasts.send({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | Broadcast identifier. Starts with `eb_`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `scheduled_at` | `string` | No | When to send the broadcast. It has to be at least 30 seconds and at most 365 days from now. Leave it out to send straight away. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automatic_seeding` | `object \| null` | No | The broadcast's automatic seeding choice, or null when a seed test starts only from a contact at the workspace's trigger address in the audience. Returned on single-broadcast reads and on create and update responses to callers with Inbox Insights read and contact read permission. Not included in lists. |
+| `id` | `string \| null` | No | Broadcast ID. |
+| `display_label` | `string \| null` | No | Label for selecting this broadcast on list and single-broadcast reads. With `email_management` read access, uses the retained subject from the template version resolved when execution starts, then its non-generated name. Draft and scheduled broadcasts use the name. Omitted when no authoritative label is available; clients can show a localized Untitled broadcast fallback. Without that access, uses the canonical broadcast ID. Absent from mutation responses. |
+| `from` | `object \| null` | No | An email address with an optional display name. |
+| `audience_id` | `string \| null` | No | — |
+| `template` | `object \| null` | No | The template this broadcast sends, and the language it sends in. A broadcast sends the template's published version, and the exact version is fixed when the broadcast is prepared for sending, so publishing a new version afterwards does not change what this broadcast sends. Null on a draft that has not chosen a template yet. |
+| `html_bytes` | `number \| null` | No | Size of the HTML body this broadcast sends, in bytes, or 0 when its content has no HTML part. Measured on the template version the broadcast sends, using the selected language. Recipient merge values can change its size. Returned on a single broadcast read, and absent from the list and from the broadcast that creating, updating, sending, resuming or canceling one returns, none of which measure the content. Absent too when the broadcast has no template or its content can no longer be read. |
+| `text_bytes` | `number \| null` | No | Size of the plain-text body this broadcast sends, in bytes, or 0 when its content has no plain-text part. Measured, and absent, the same way as `html_bytes`. |
+| `category` | `string \| null` | No | What kind of email this is, which decides how suppressions apply to it. A `marketing` broadcast is held back from every suppressed address. A `transactional` one still goes to addresses suppressed for a complaint or an unsubscribe, because those suppressions are about marketing mail. |
+| `ip_pool_id` | `string \| null` | No | The IP pool this broadcast sends from, or `ipp_shared` when it sends through the shared pool. Absent when it sends on your organization's default pool. |
+| `reply_to` | `object[] \| null` | No | Where replies to this broadcast go, if you want them somewhere other than the `from` address. Absent when you have not set one. |
+| `headers` | `Record<string, string> \| null` | No | Any custom email headers set on the broadcast. Returned on a single broadcast read and on the broadcast that creating, updating, sending, resuming or canceling one returns, and absent from the list. The unsubscribe headers we add ourselves are not included. |
+| `status` | `string \| null` | No | Where the broadcast itself has got to, separate from what happened to individual recipients: for that, read `sent_count`, `delivered_count`, `bounced_count` and `complained_count` below. When it is `failed`, `failure_reason` says why. When it is `waiting_for_funds` or `paused`, `funding_hold` says why and what happens next. |
+| `funding_hold` | `object \| null` | No | Why sending stopped for funds or a sending limit, and what happens next. Present only while `status` is `waiting_for_funds` or `paused`. For a funds hold, add funds during the wait to let sending continue automatically. After the broadcast pauses, check the balance and add funds if it is still short, then resume it explicitly. For `send_limit_reached`, adding funds does not help: sending continues when the limit allows more email, and after a pause you resume it once it does. Resume sends what the limits allow and is refused while not even part of the next batch can be paid for or fits within the sending limits. A failed broadcast cannot resume. Each interruption can wait up to 20 minutes for funds. An interruption for the daily limit waits until 10 minutes after the next midnight UTC, when the daily limit resets. Other sending limits pause the broadcast within a few minutes, after sending what still fits, unless they reset before that deadline. Checks, refused batches and top-ups that still let nothing send do not extend its deadline. A top-up that lets part of the next batch send ends the interruption, so a later refusal starts a new 20-minute wait. Automatic continuation or an explicit resume clears the hold; if sending later stops again, a new wait begins. |
+| `next` | `object[] \| null` | No | What to do next about this broadcast, given the state it is in. Each entry names one action and says why it is worth taking. Responses that compute next actions include this field: an empty list means there is nothing to do. Other responses omit it. |
+| `failure_reason` | `string \| null \| null` | No | Why the broadcast failed. Set when `status` is `failed`, and `null` the rest of the time. A failed broadcast cannot be sent again; once the cause is fixed, create a new broadcast. - `empty_audience`: There was nobody to send to. Either the audience has no members, or every address in it is suppressed. - `audience_unavailable`: The audience no longer exists, so there was nothing to resolve. - `content_invalid`: The broadcast could not be set up to send. `failure_detail` explains what went wrong. It is one of these: - The broadcast has no template, or the template it uses no longer exists. Choose an existing template for the new broadcast. - The template has no published version, or its published version has no subject and no body. Publish the template, or add content and publish it. - The template uses a loop or reads a value that a broadcast cannot provide. Remove it, or use a contact property instead, then publish the template again. - The template requires a language, but the broadcast has not selected one. Set `template.language` on the new broadcast to one of the template's languages. - The selected language is not available on the published template version. Choose one of that version's languages, or publish a version that includes the selected language. - The sending domain is no longer verified. Verify the domain again. - The configured IP pool has no usable IP address. - We could not hand the prepared message to the delivery system. This is a problem on our side. - `insufficient_funds`: There was not enough in the workspace balance to pay for the send. - `quota_exceeded`: The send would have gone past your organization's daily or monthly email allowance, whichever runs out first. This can happen when the broadcast is being prepared, or partway through sending if the remaining recipients no longer fit. `failure_detail` gives you the count and the limit. - `internal_error`: Something went wrong on our side. Open a support ticket if it keeps happening. - `workspace_suspended`: The workspace is suspended, so the broadcast stopped sending. Recipients not yet sent to are not sent to, even after reactivation. Contact Bird support to reactivate the workspace. - `pause_expired`: The broadcast stayed paused for 35 days and was not resumed. Recipients not yet sent to were not sent to. |
+| `failure_detail` | `string \| null \| null` | No | A sentence explaining the failure in more detail than `failure_reason` does, and `null` when the broadcast has not failed. Show it to the person using your app. Do not write code that reads it, because the wording can change. Branch on `failure_reason` instead. |
+| `recipient_count` | `number \| null` | No | Number of recipients after suppressed addresses are removed from the audience. This is 0 until sending starts and the audience becomes a recipient list. |
+| `sent_count` | `number \| null` | No | Saved count of recipients whose status is `processed` or later. Counters refresh periodically and can change after the broadcast reaches `sent`. Read the broadcast again to get the latest saved totals. These counts use exact retained delivery and engagement records; the email stats endpoints report approximate totals. List and single-broadcast reads return the last saved values during refresh delays or failures. A new broadcast starts with saved zero counters, which remain until its first refresh. Counters are absent while historical totals have not been calculated or their retained history is incomplete. A failure to read saved counters fails the request. Creating, updating, sending, resuming, and canceling a broadcast return no counters. |
+| `delivered_count` | `number \| null` | No | How many recipients' messages were accepted by their mail server. Absent when `sent_count` is. |
+| `bounced_count` | `number \| null` | No | How many recipients the message could not be delivered to at all. Absent when `sent_count` is. |
+| `complained_count` | `number \| null` | No | How many recipients marked the message as spam. Absent when `sent_count` is. |
+| `open_count` | `number \| null` | No | How many times the message was opened, added up across every recipient. One recipient opening it twice counts twice. Absent when `sent_count` is. |
+| `click_count` | `number \| null` | No | How many times a link in the message was clicked, added up across every recipient. One recipient clicking twice counts twice. Absent when `sent_count` is. |
+| `sending_ips` | `string[] \| null` | No | The saved IP addresses this broadcast's messages went out from, up to 100 of them. These refresh with the counters and stay absent when the saved counters are unavailable or incomplete. A broadcast is spread across every address in its pool, so more than one can appear. The receiving mail systems name the address when they deliver, bounce or defer a message, so this stays absent until the first of those comes back. Returned on a single broadcast read, and absent from the list and from the broadcast that creating, updating, sending, resuming or canceling one returns, none of which read them. For delivery and latency broken down per address, read the sending-IP stats. |
+| `unique_opens_non_prefetched` | `number \| null` | No | How many distinct recipients opened the message at least once, excluding opens auto-fetched by inbox privacy features (such as Apple Mail Privacy Protection and the Gmail image proxy). A recipient who opened several times, or whose inbox prefetched the message, counts once. Absent when `sent_count` is. |
+| `unique_clicks` | `number \| null` | No | How many distinct recipients clicked a link in the message at least once. A recipient who clicked several times counts once. Absent when `sent_count` is. |
+| `out_of_band_bounces` | `number \| null` | No | How many recipients bounced after the message had already been accepted for delivery. A recipient who bounced this way more than once counts once. Absent when `sent_count` is. |
+| `delivered_recipients` | `number \| null` | No | How many distinct recipients a delivery landed for. This is the denominator to measure `unique_opens_non_prefetched`, `unique_clicks` and `complained_count` against. It differs from `delivered_count`, which reports how many recipients are currently in the delivered state: a recipient who was delivered to and then complained moves to `complained_count` and leaves `delivered_count`, but stays here, because the message did reach them. Absent when `sent_count` is. |
+| `tags` | `object[] \| null` | No | Labels on this broadcast, each one a `name` and a `value`, that you can filter and search broadcasts by. Use tags for anything you want to find broadcasts by later, and `metadata` for data you only want handed back to you. |
+| `metadata` | `object \| null` | No | Any JSON you want to keep on the broadcast. We store it and hand it back in webhook payloads, and that is all it does. If you want to search or filter by it, use `tags` instead. |
+| `track_opens` | `boolean \| null` | No | Whether opens are tracked for this broadcast. |
+| `track_clicks` | `boolean \| null` | No | Whether link clicks are tracked for this broadcast. |
+| `created_at` | `string \| null` | No | When the broadcast was created. |
+| `scheduled_at` | `string \| null` | No | When the broadcast is due to send, and absent when it is not scheduled. |
+| `started_at` | `string \| null` | No | When the broadcast started sending. Absent until then. Older broadcasts waiting or paused for funds may lack that timestamp; they report their send authorization time, or creation time if that is also missing, so late-resume confirmation uses the same conservative time as the server. Compare with `sent_at`, which is when the broadcast finished sending. |
+| `sent_at` | `string \| null \| null` | No | When the last recipient was sent to and the broadcast became `sent`. Null until then. Compare with `started_at`, which is when the broadcast started sending. |
+| `canceled_at` | `string \| null` | No | When the broadcast was canceled, and absent if it never was. This is when cancellation was requested, so it is set as soon as the status is `canceling` and does not move while the remaining sends stop and the status becomes `canceled`. |
+| `failure_parameters` | `object \| null` | No | Why a broadcast stopped because its template inputs could not be prepared or rendered. It names fields and contacts and never includes input or contact values. |
+| `brand_id` | `string \| null \| null` | No | The business whose email preferences and unsubscribe page apply. |
+
+<AccordionGroup>
+<Accordion title="automatic_seeding full type">
+
+```text
+{
+  enabled?: boolean | null,
+  example_contact_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: string | null,
+  language?: string | null | null,
+  version_id?: string | null | null,
+  parameters?: Record<string, string | number | boolean | null> | null,
+  parameter_overrides?: Record<string, Record<string, string | number | boolean | null>> | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="funding_hold full type">
+
+```text
+{
+  reason?: string | null,
+  wait_until?: string | null,
+  paused_at?: string | null,
+  expires_at?: string | null,
+  limit?: {
+    key?: string | null,
+    value?: number | null,
+    resets_at?: string | null
+  } | null,
+  resolution?: {
+    action?: string | null,
+    plan_id?: string | null,
+    resets_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="failure_parameters full type">
+
+```text
+{
+  code?: string | null,
+  phase?: string | null,
+  pointer?: string | null,
+  observed_version_id?: string | null,
+  problems?: {
+    code?: string | null,
+    phase?: string | null,
+    severity?: string | null,
+    pointer?: string | null,
+    site?: string | null,
+    budget?: string | null,
+    limit?: number | null,
+    contact_id?: string | null
+  }[] | null,
+  failure_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTest
+
+`emailBroadcasts.sendTest`
+
+Send a rendered broadcast test.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.emailBroadcasts.sendTest({
+	broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg',
+	idempotencyKey: 'send-customer-kickoff-20250115',
+	to: 'jane.doe@northwind.test',
+	preview_fingerprint: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | Yes | Required key for one logical broadcast test send, scoped to the workspace, the authenticated caller and this operation. Reuse the same key and the exact same request when retrying. - A confirmed `202` response replays unchanged for the same key and request within the configured window, 3 hours by default. Authorization is checked again on every retry; on an email test, so is the destination's member access. - `409 request_in_progress` (E01004) or `503 IdempotencyUnavailable` (E01033): retry with backoff using the same key. Switching keys can send another test. - `409 idempotency_key_reuse` (E01005): the key was used for a different request or broadcast. Use a new key for a different test send. - After the window, saved results and unresolved requests can be removed. Reusing the key after removal can send another test, even if the earlier response was not confirmed. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `template` | `object \| null` | No | Replaces the template, language or parameters for this request. Null removes the template for this request. |
+| `from` | `string \| object` | No | A sender or recipient address. Accepts a plain email string (`jane@acme.com`), an RFC 5322 mailbox string with an embedded display name (`Jane Doe <jane@acme.com>`), or an object carrying the address and an optional display name. All forms can be mixed freely within one request. Responses always return the object form. |
+| `reply_to` | `object[] \| null` | No | Replaces the reply-to addresses for this request. Null removes them. |
+| `headers` | `Record<string, string>` | No | Custom email headers as name and value pairs. Up to 25 of them, each value up to 998 characters. |
+| `brand_id` | `string \| null` | No | Changes the Brand for this validation, preview or test only, without changing the saved broadcast. Null selects the workspace default Brand. Omission keeps a historical broadcast's saved identity. An unavailable saved Brand remains renderable with a brand_unavailable diagnostic. Before sending a test, preview again with an available ID or null, then send the same override and fresh preview_fingerprint. Explicit unavailable overrides return 422. |
+| `contact_id` | `string` | No | — |
+| `to` | `string` | Yes | The email address of a current organization member with access to this workspace. |
+| `preview_fingerprint` | `string` | Yes | The `preview_fingerprint` returned by the preview whose content you are sending. |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id?: string,
+  language?: string | null,
+  parameters?: Record<string, string | number | boolean | null>,
+  parameter_overrides?: Record<string, Record<string, string | number | boolean | null>>
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+string | {
+  email: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+(string | {
+  email: string,
+  name?: string
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `from` | `object \| null` | No | An email address with an optional display name. |
+| `to` | `object[] \| null` | No | Primary recipients. Length is the recipient count. Use the broadcasts endpoint for audience-targeted sends. Each entry's `name` is present when a display name was provided on the send. |
+| `cc` | `object[] \| null` | No | CC recipients. |
+| `bcc` | `object[] \| null` | No | BCC recipients. |
+| `subject` | `string \| null` | No | The resolved subject. For a template send with recipient snapshots, this is the subject accepted for the first To recipient in the original request. It remains available when body storage is disabled. Legacy messages use their message-wide subject and caller parameters. For sends with recipient snapshots, `subject_recipient_id` identifies the recipient represented by `subject` and is present for scheduled and canceled messages too. |
+| `subject_recipient_id` | `string \| null` | No | — |
+| `category` | `string \| null` | No | Content classification, which controls suppression policy: - `marketing`: Blocks on all suppression reasons. - `transactional`: Allows delivery through complaint and unsubscribe suppressions, for receipts, password resets, and similar operational mail. |
+| `reply_to` | `object[] \| null` | No | Reply-To addresses, if set on the send. Empty/null when no Reply-To was provided. |
+| `status` | `string \| null` | No | Aggregate delivery status of an email, derived from its recipients' states. In flight: - `scheduled`: The message is queued to send at a future time and has not been dispatched yet. - `accepted`: The initial status of an immediate send. The message is queued for its recipients. - `processed`: Delivery is underway, so at least one recipient's message is on its way out and none has failed. - `deferred`: At least one recipient's mailbox provider asked for a retry, and delivery attempts continue. Final: - `delivered`: Every recipient's mail server accepted the message. - `bounced`: Every recipient permanently failed (bounced or was rejected). - `rejected`: Every recipient was rejected before a delivery attempt (for example, all recipients were suppressed). - `partial_failure`: Some recipients permanently failed while others were delivered or are still in flight. - `canceled`: A scheduled message was canceled before it was sent. `complained` takes precedence over every other status: at least one recipient reported the message as spam, regardless of what happened to the rest. |
+| `accepted_count` | `number \| null` | No | How many recipients are in the `accepted` state, meaning we have the message and are getting ready to deliver it. |
+| `processed_count` | `number \| null` | No | How many recipients the message has been prepared for and queued for delivery. |
+| `delivered_count` | `number \| null` | No | How many recipients' messages were accepted by their mail server. |
+| `bounced_count` | `number \| null` | No | Number of recipients that resulted in a permanent delivery failure. |
+| `complained_count` | `number \| null` | No | Number of recipients that reported spam. |
+| `deferred_count` | `number \| null` | No | Number of recipients in transient delivery deferral. Their mail server asked for a retry, and delivery attempts continue. |
+| `rejected_count` | `number \| null` | No | Number of recipients rejected before delivery. Read the per-recipient `rejection_reason` field on `GET /v1/email/messages/{message_id}/recipients` for the specific cause. |
+| `processing_latency_ms` | `number \| null \| null` | No | Time between the send being accepted and the message being prepared for delivery, in milliseconds, for the fastest recipient. Null until the first recipient reaches `processed`. |
+| `delivery_latency_ms` | `number \| null \| null` | No | Time between the message being processed and the receiving mail server accepting it, in milliseconds, for the fastest delivered recipient. Null until the first recipient is delivered. |
+| `total_latency_ms` | `number \| null \| null` | No | End-to-end accept → delivered time for the fastest delivered recipient, in milliseconds. Null until the first recipient is delivered. |
+| `open_count` | `number \| null` | No | Total open events across all recipients. |
+| `click_count` | `number \| null` | No | Total click events across all recipients. |
+| `requested_language` | `string \| null \| null` | No | The template language this send asked for, in canonical form (`pt-BR` for a request of `pt-br`). Null when the send named no language (it took the template's default) or used no template at all. Compare it with `resolved_language`: when they differ, the language you asked for was not available and the template's `on_missing_language` policy chose the one shown there instead. |
+| `resolved_language` | `string \| null \| null` | No | The template language this send was actually delivered in, in canonical form. Null when the send used no template. A non-null value with a null `requested_language` means the send named no language and took the template's default. |
+| `template_id` | `string \| null \| null` | No | The template this send rendered from, or null for a send that supplied its content inline. |
+| `template_version_id` | `string \| null \| null` | No | The exact template version this send rendered from, or null for an inline send. A template's live version changes every time you submit it, so this identifies the source of the send, together with `resolved_language`. Reading that version later does not reproduce the delivered wording when the template links a reusable block, because the block shows its latest published content. The stored message content holds the delivered body while it is available. |
+| `broadcast_id` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | Labels on this message, each one a `name` and a `value`, that you can filter and search messages by. Use tags for anything you want to find messages by later, and `metadata` for data you only want handed back to you. |
+| `metadata` | `object \| null` | No | Any JSON you kept on the message. We store it and hand it back in webhook payloads, and that is all it does. If you want to search or filter by it, use `tags` instead. |
+| `reference` | `string \| null` | No | The `reference` from the send request. Absent when the send set none. |
+| `parameters` | `object \| null` | No | Public substitution values used for the subject and message bodies, whether supplied inline or through a template. Reserved internal keys and the exact top-level `bird_unsub_token` key are omitted, even if caller-supplied. Returns null when no public values remain. |
+| `attachments` | `object[] \| null` | No | Attachment metadata for the send. Empty when no attachments were included. Raw content is not echoed. When content storage is enabled, download an attachment by its `id` via the message's attachment endpoint. |
+| `track_opens` | `boolean \| null` | No | Whether open tracking is enabled for this send. |
+| `track_clicks` | `boolean \| null` | No | Whether click tracking is enabled for this send. |
+| `created_at` | `string \| null` | No | When the send request was accepted. |
+| `thread_id` | `string \| null \| null` | No | Thread this message belongs to, or null when the message is not part of one. |
+| `in_reply_to_message_id` | `string \| null \| null` | No | The message this one is a reply to, if any. |
+| `delivered_at` | `string \| null \| null` | No | When all recipients reached a terminal delivered state, or null if not yet fully delivered. |
+| `scheduled_at` | `string \| null` | No | When this message is scheduled to send, for a send created with a future send time. Absent for an immediate send. Stays set after the scheduled send fires. |
+| `brand_id` | `string \| null \| null` | No | The business whose email preferences and unsubscribe page apply. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  inline?: boolean | null,
+  content_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`emailBroadcasts.update`
+
+Update a broadcast using the Bird API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.emailBroadcasts.update({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | Broadcast identifier. Starts with `eb_`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `automatic_seeding` | `object \| null` | No | Replaces the broadcast's automatic seeding choice. Leave it out to keep the saved choice. Send null to start a seed test only when the audience contains a contact at the workspace's trigger address. An object without `example_contact_id` removes the example contact, so seed copies use fallback values. Needs Inbox Insights write permission, and contact read permission to choose an example contact. Turning seeding on, or changing it while it is on, returns `404 not_found` while automatic seeding is unavailable to the workspace. Resending the saved choice, turning it off and sending null still succeed. |
+| `from` | `string \| object` | No | A sender or recipient address. Accepts a plain email string (`jane@acme.com`), an RFC 5322 mailbox string with an embedded display name (`Jane Doe <jane@acme.com>`), or an object carrying the address and an optional display name. All forms can be mixed freely within one request. Responses always return the object form. |
+| `audience_id` | `string` | No | — |
+| `template` | `object \| null` | No | The template the broadcast sends, and the language to send it in, each changeable on its own. Set this to null to take the template and its language off a draft, or leave it out to keep the template, language and fixed version already set. |
+| `reply_to` | `object[] \| null` | No | Where replies to this broadcast should go. Set this to null to remove the addresses already set. |
+| `headers` | `Record<string, string>` | No | Custom email headers as name and value pairs. Up to 25 of them, each value up to 998 characters. |
+| `tags` | `object[]` | No | Labels on this broadcast, each one a `name` and a `value`, that you can filter and search broadcasts by. What you send replaces the tags the draft already had rather than adding to them. |
+| `metadata` | `object` | No | Any JSON you want to keep on the broadcast, up to 2 KB once serialized. What you send replaces the metadata the draft already had rather than merging into it. |
+| `track_opens` | `boolean` | No | Whether to track opens for this broadcast. |
+| `track_clicks` | `boolean` | No | Whether to track link clicks for this broadcast. |
+| `ip_pool_id` | `string \| null` | No | The IP pool to send this broadcast from. Pass a pool ID, or `ipp_shared` to send through the shared pool on purpose. Set it to null to fall back to your organization's default pool. |
+| `category` | `marketing \| transactional` | No | What kind of email this is. It decides two things: which suppressions apply, and whether we add an unsubscribe header. `marketing` is held back from every suppressed address and has the one-click unsubscribe headers. `transactional` still goes to addresses suppressed for a complaint or an unsubscribe, and has no unsubscribe header. Only use `transactional` for genuine operational mail such as a terms-of-service update or a service outage notice. Marketing content sent this way reaches people who have already unsubscribed from you. |
+| `brand_id` | `string \| null` | No | Changes the business whose email preferences and unsubscribe page apply while this broadcast is a draft. Omission keeps the selection; null clears it so the workspace's default Brand is selected at first scheduling or sending. Explicit selection returns `422` when unavailable or when the ID is unknown, belongs to another workspace or is archived. Changing the Brand on a scheduled broadcast returns `422`. Broadcasts that are no longer editable retain the existing `409` conflict response. |
+
+<AccordionGroup>
+<Accordion title="automatic_seeding full type">
+
+```text
+{
+  enabled: boolean,
+  example_contact_id?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+string | {
+  email: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: string,
+  language?: string | null,
+  parameters?: Record<string, string | number | boolean | null>,
+  parameter_overrides?: Record<string, Record<string, string | number | boolean | null>>
+} | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+(string | {
+  email: string,
+  name?: string
+})[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automatic_seeding` | `object \| null` | No | The broadcast's automatic seeding choice, or null when a seed test starts only from a contact at the workspace's trigger address in the audience. Returned on single-broadcast reads and on create and update responses to callers with Inbox Insights read and contact read permission. Not included in lists. |
+| `id` | `string \| null` | No | Broadcast ID. |
+| `display_label` | `string \| null` | No | Label for selecting this broadcast on list and single-broadcast reads. With `email_management` read access, uses the retained subject from the template version resolved when execution starts, then its non-generated name. Draft and scheduled broadcasts use the name. Omitted when no authoritative label is available; clients can show a localized Untitled broadcast fallback. Without that access, uses the canonical broadcast ID. Absent from mutation responses. |
+| `from` | `object \| null` | No | An email address with an optional display name. |
+| `audience_id` | `string \| null` | No | — |
+| `template` | `object \| null` | No | The template this broadcast sends, and the language it sends in. A broadcast sends the template's published version, and the exact version is fixed when the broadcast is prepared for sending, so publishing a new version afterwards does not change what this broadcast sends. Null on a draft that has not chosen a template yet. |
+| `html_bytes` | `number \| null` | No | Size of the HTML body this broadcast sends, in bytes, or 0 when its content has no HTML part. Measured on the template version the broadcast sends, using the selected language. Recipient merge values can change its size. Returned on a single broadcast read, and absent from the list and from the broadcast that creating, updating, sending, resuming or canceling one returns, none of which measure the content. Absent too when the broadcast has no template or its content can no longer be read. |
+| `text_bytes` | `number \| null` | No | Size of the plain-text body this broadcast sends, in bytes, or 0 when its content has no plain-text part. Measured, and absent, the same way as `html_bytes`. |
+| `category` | `string \| null` | No | What kind of email this is, which decides how suppressions apply to it. A `marketing` broadcast is held back from every suppressed address. A `transactional` one still goes to addresses suppressed for a complaint or an unsubscribe, because those suppressions are about marketing mail. |
+| `ip_pool_id` | `string \| null` | No | The IP pool this broadcast sends from, or `ipp_shared` when it sends through the shared pool. Absent when it sends on your organization's default pool. |
+| `reply_to` | `object[] \| null` | No | Where replies to this broadcast go, if you want them somewhere other than the `from` address. Absent when you have not set one. |
+| `headers` | `Record<string, string> \| null` | No | Any custom email headers set on the broadcast. Returned on a single broadcast read and on the broadcast that creating, updating, sending, resuming or canceling one returns, and absent from the list. The unsubscribe headers we add ourselves are not included. |
+| `status` | `string \| null` | No | Where the broadcast itself has got to, separate from what happened to individual recipients: for that, read `sent_count`, `delivered_count`, `bounced_count` and `complained_count` below. When it is `failed`, `failure_reason` says why. When it is `waiting_for_funds` or `paused`, `funding_hold` says why and what happens next. |
+| `funding_hold` | `object \| null` | No | Why sending stopped for funds or a sending limit, and what happens next. Present only while `status` is `waiting_for_funds` or `paused`. For a funds hold, add funds during the wait to let sending continue automatically. After the broadcast pauses, check the balance and add funds if it is still short, then resume it explicitly. For `send_limit_reached`, adding funds does not help: sending continues when the limit allows more email, and after a pause you resume it once it does. Resume sends what the limits allow and is refused while not even part of the next batch can be paid for or fits within the sending limits. A failed broadcast cannot resume. Each interruption can wait up to 20 minutes for funds. An interruption for the daily limit waits until 10 minutes after the next midnight UTC, when the daily limit resets. Other sending limits pause the broadcast within a few minutes, after sending what still fits, unless they reset before that deadline. Checks, refused batches and top-ups that still let nothing send do not extend its deadline. A top-up that lets part of the next batch send ends the interruption, so a later refusal starts a new 20-minute wait. Automatic continuation or an explicit resume clears the hold; if sending later stops again, a new wait begins. |
+| `next` | `object[] \| null` | No | What to do next about this broadcast, given the state it is in. Each entry names one action and says why it is worth taking. Responses that compute next actions include this field: an empty list means there is nothing to do. Other responses omit it. |
+| `failure_reason` | `string \| null \| null` | No | Why the broadcast failed. Set when `status` is `failed`, and `null` the rest of the time. A failed broadcast cannot be sent again; once the cause is fixed, create a new broadcast. - `empty_audience`: There was nobody to send to. Either the audience has no members, or every address in it is suppressed. - `audience_unavailable`: The audience no longer exists, so there was nothing to resolve. - `content_invalid`: The broadcast could not be set up to send. `failure_detail` explains what went wrong. It is one of these: - The broadcast has no template, or the template it uses no longer exists. Choose an existing template for the new broadcast. - The template has no published version, or its published version has no subject and no body. Publish the template, or add content and publish it. - The template uses a loop or reads a value that a broadcast cannot provide. Remove it, or use a contact property instead, then publish the template again. - The template requires a language, but the broadcast has not selected one. Set `template.language` on the new broadcast to one of the template's languages. - The selected language is not available on the published template version. Choose one of that version's languages, or publish a version that includes the selected language. - The sending domain is no longer verified. Verify the domain again. - The configured IP pool has no usable IP address. - We could not hand the prepared message to the delivery system. This is a problem on our side. - `insufficient_funds`: There was not enough in the workspace balance to pay for the send. - `quota_exceeded`: The send would have gone past your organization's daily or monthly email allowance, whichever runs out first. This can happen when the broadcast is being prepared, or partway through sending if the remaining recipients no longer fit. `failure_detail` gives you the count and the limit. - `internal_error`: Something went wrong on our side. Open a support ticket if it keeps happening. - `workspace_suspended`: The workspace is suspended, so the broadcast stopped sending. Recipients not yet sent to are not sent to, even after reactivation. Contact Bird support to reactivate the workspace. - `pause_expired`: The broadcast stayed paused for 35 days and was not resumed. Recipients not yet sent to were not sent to. |
+| `failure_detail` | `string \| null \| null` | No | A sentence explaining the failure in more detail than `failure_reason` does, and `null` when the broadcast has not failed. Show it to the person using your app. Do not write code that reads it, because the wording can change. Branch on `failure_reason` instead. |
+| `recipient_count` | `number \| null` | No | Number of recipients after suppressed addresses are removed from the audience. This is 0 until sending starts and the audience becomes a recipient list. |
+| `sent_count` | `number \| null` | No | Saved count of recipients whose status is `processed` or later. Counters refresh periodically and can change after the broadcast reaches `sent`. Read the broadcast again to get the latest saved totals. These counts use exact retained delivery and engagement records; the email stats endpoints report approximate totals. List and single-broadcast reads return the last saved values during refresh delays or failures. A new broadcast starts with saved zero counters, which remain until its first refresh. Counters are absent while historical totals have not been calculated or their retained history is incomplete. A failure to read saved counters fails the request. Creating, updating, sending, resuming, and canceling a broadcast return no counters. |
+| `delivered_count` | `number \| null` | No | How many recipients' messages were accepted by their mail server. Absent when `sent_count` is. |
+| `bounced_count` | `number \| null` | No | How many recipients the message could not be delivered to at all. Absent when `sent_count` is. |
+| `complained_count` | `number \| null` | No | How many recipients marked the message as spam. Absent when `sent_count` is. |
+| `open_count` | `number \| null` | No | How many times the message was opened, added up across every recipient. One recipient opening it twice counts twice. Absent when `sent_count` is. |
+| `click_count` | `number \| null` | No | How many times a link in the message was clicked, added up across every recipient. One recipient clicking twice counts twice. Absent when `sent_count` is. |
+| `sending_ips` | `string[] \| null` | No | The saved IP addresses this broadcast's messages went out from, up to 100 of them. These refresh with the counters and stay absent when the saved counters are unavailable or incomplete. A broadcast is spread across every address in its pool, so more than one can appear. The receiving mail systems name the address when they deliver, bounce or defer a message, so this stays absent until the first of those comes back. Returned on a single broadcast read, and absent from the list and from the broadcast that creating, updating, sending, resuming or canceling one returns, none of which read them. For delivery and latency broken down per address, read the sending-IP stats. |
+| `unique_opens_non_prefetched` | `number \| null` | No | How many distinct recipients opened the message at least once, excluding opens auto-fetched by inbox privacy features (such as Apple Mail Privacy Protection and the Gmail image proxy). A recipient who opened several times, or whose inbox prefetched the message, counts once. Absent when `sent_count` is. |
+| `unique_clicks` | `number \| null` | No | How many distinct recipients clicked a link in the message at least once. A recipient who clicked several times counts once. Absent when `sent_count` is. |
+| `out_of_band_bounces` | `number \| null` | No | How many recipients bounced after the message had already been accepted for delivery. A recipient who bounced this way more than once counts once. Absent when `sent_count` is. |
+| `delivered_recipients` | `number \| null` | No | How many distinct recipients a delivery landed for. This is the denominator to measure `unique_opens_non_prefetched`, `unique_clicks` and `complained_count` against. It differs from `delivered_count`, which reports how many recipients are currently in the delivered state: a recipient who was delivered to and then complained moves to `complained_count` and leaves `delivered_count`, but stays here, because the message did reach them. Absent when `sent_count` is. |
+| `tags` | `object[] \| null` | No | Labels on this broadcast, each one a `name` and a `value`, that you can filter and search broadcasts by. Use tags for anything you want to find broadcasts by later, and `metadata` for data you only want handed back to you. |
+| `metadata` | `object \| null` | No | Any JSON you want to keep on the broadcast. We store it and hand it back in webhook payloads, and that is all it does. If you want to search or filter by it, use `tags` instead. |
+| `track_opens` | `boolean \| null` | No | Whether opens are tracked for this broadcast. |
+| `track_clicks` | `boolean \| null` | No | Whether link clicks are tracked for this broadcast. |
+| `created_at` | `string \| null` | No | When the broadcast was created. |
+| `scheduled_at` | `string \| null` | No | When the broadcast is due to send, and absent when it is not scheduled. |
+| `started_at` | `string \| null` | No | When the broadcast started sending. Absent until then. Older broadcasts waiting or paused for funds may lack that timestamp; they report their send authorization time, or creation time if that is also missing, so late-resume confirmation uses the same conservative time as the server. Compare with `sent_at`, which is when the broadcast finished sending. |
+| `sent_at` | `string \| null \| null` | No | When the last recipient was sent to and the broadcast became `sent`. Null until then. Compare with `started_at`, which is when the broadcast started sending. |
+| `canceled_at` | `string \| null` | No | When the broadcast was canceled, and absent if it never was. This is when cancellation was requested, so it is set as soon as the status is `canceling` and does not move while the remaining sends stop and the status becomes `canceled`. |
+| `failure_parameters` | `object \| null` | No | Why a broadcast stopped because its template inputs could not be prepared or rendered. It names fields and contacts and never includes input or contact values. |
+| `brand_id` | `string \| null \| null` | No | The business whose email preferences and unsubscribe page apply. |
+
+<AccordionGroup>
+<Accordion title="automatic_seeding full type">
+
+```text
+{
+  enabled?: boolean | null,
+  example_contact_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: string | null,
+  language?: string | null | null,
+  version_id?: string | null | null,
+  parameters?: Record<string, string | number | boolean | null> | null,
+  parameter_overrides?: Record<string, Record<string, string | number | boolean | null>> | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="funding_hold full type">
+
+```text
+{
+  reason?: string | null,
+  wait_until?: string | null,
+  paused_at?: string | null,
+  expires_at?: string | null,
+  limit?: {
+    key?: string | null,
+    value?: number | null,
+    resets_at?: string | null
+  } | null,
+  resolution?: {
+    action?: string | null,
+    plan_id?: string | null,
+    resets_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="failure_parameters full type">
+
+```text
+{
+  code?: string | null,
+  phase?: string | null,
+  pointer?: string | null,
+  observed_version_id?: string | null,
+  problems?: {
+    code?: string | null,
+    phase?: string | null,
+    severity?: string | null,
+    pointer?: string | null,
+    site?: string | null,
+    budget?: string | null,
+    limit?: number | null,
+    contact_id?: string | null
+  }[] | null,
+  failure_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`emailBroadcasts.validate`
+
+Validate a broadcast.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailBroadcasts.validate({ broadcast_id: 'eb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `template` | `object \| null` | No | Replaces the template, language or parameters for this request. Null removes the template for this request. |
+| `from` | `string \| object` | No | A sender or recipient address. Accepts a plain email string (`jane@acme.com`), an RFC 5322 mailbox string with an embedded display name (`Jane Doe <jane@acme.com>`), or an object carrying the address and an optional display name. All forms can be mixed freely within one request. Responses always return the object form. |
+| `reply_to` | `object[] \| null` | No | Replaces the reply-to addresses for this request. Null removes them. |
+| `headers` | `Record<string, string>` | No | Custom email headers as name and value pairs. Up to 25 of them, each value up to 998 characters. |
+| `brand_id` | `string \| null` | No | Changes the Brand for this validation, preview or test only, without changing the saved broadcast. Null selects the workspace default Brand. Omission keeps a historical broadcast's saved identity. An unavailable saved Brand remains renderable with a brand_unavailable diagnostic. Before sending a test, preview again with an available ID or null, then send the same override and fresh preview_fingerprint. Explicit unavailable overrides return 422. |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id?: string,
+  language?: string | null,
+  parameters?: Record<string, string | number | boolean | null>,
+  parameter_overrides?: Record<string, Record<string, string | number | boolean | null>>
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+string | {
+  email: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+(string | {
+  email: string,
+  name?: string
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ready_for_admission` | `boolean \| null` | No | Whether the current template and supplied broadcast inputs pass validation, including checks that the sender, audience and selected Brand can be used. Sending also checks permissions, limits, the audience's recipients and their values, so `true` does not guarantee the broadcast sends. |
+| `resolution` | `object \| null` | No | The published template version and language a validation or preview checked. It does not fix the version a later send uses. |
+| `problems` | `object[] \| null` | No | The problems found. Problems with severity `error` block sending, and none remain when `ready_for_admission` is true. Problems with severity `warning` do not block sending. |
+| `unused_parameters` | `string[] \| null` | No | Names supplied in `template.parameters`, or in the selected language's `template.parameter_overrides` entry, that the selected content and envelope do not use. Rendering the selected content ignores them. With `template.parameter_overrides`, this can include a name in `base_parameters` that only the default language uses, and `template.parameters` must still hold its value. |
+| `base_parameters` | `string[] \| null` | No | Input names `template.parameters` must hold, returned with `resolution`. Without `template.parameter_overrides` these are the inputs the selected language uses. With it they are every input the default language's content or the envelope uses, including names the selected language does not use. |
+| `override_parameters` | `string[] \| null` | No | Input names only the selected language uses, returned with `resolution`. Each may come from that language's entry in `template.parameter_overrides` or from `template.parameters`. Always empty without `template.parameter_overrides`. |
+
+<AccordionGroup>
+<Accordion title="resolution full type">
+
+```text
+{
+  template_id?: string | null,
+  observed_version_id?: string | null,
+  requested_language?: string | null,
+  effective_language?: string | null,
+  requirements_fingerprint?: string | null,
+  default_language?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="problems full type">
+
+```text
+{
+  code?: string | null,
+  phase?: string | null,
+  severity?: string | null,
+  pointer?: string | null,
+  site?: string | null,
+  budget?: string | null,
+  limit?: number | null,
+  contact_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

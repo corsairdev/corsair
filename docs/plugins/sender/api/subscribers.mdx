@@ -1,0 +1,577 @@
+---
+title: "Sender API: Subscribers"
+sidebarTitle: "Subscribers"
+description: "Sender API reference for Subscribers: 9 `sender.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sender API reference](/plugins/sender/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addToGroup
+
+`subscribers.addToGroup`
+
+Add existing subscribers (by email) to a group. Can start automations unless trigger_automation is false.
+
+**Risk:** `write`
+
+```ts
+await corsair.sender.api.subscribers.addToGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The group id. |
+| `subscribers` | `string[]` | Yes | Email addresses of existing subscribers. |
+| `trigger_automation` | `boolean` | No | Start automations for this change (default true). |
+
+POST /v2/subscribers/groups/&#123;groupId&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## create
+
+`subscribers.create`
+
+Add a subscriber (or update the one with that email), optionally into groups. Can start automations unless trigger_automation is false.
+
+**Risk:** `write`
+
+```ts
+await corsair.sender.api.subscribers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address. |
+| `firstname` | `string` | No | First name. |
+| `lastname` | `string` | No | Last name. |
+| `groups` | `string[]` | No | Group ids to add the subscriber to. |
+| `fields` | `Record<string, string \| number \| boolean \| null>` | No | Custom field values keyed by field name, e.g. &#123;"&#123;$company&#125;": "Acme"&#125;. |
+| `phone` | `string` | No | Phone number with country code (+370...). |
+| `trigger_automation` | `boolean` | No | Start automations for this change (default true). |
+
+POST /v2/subscribers
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+| `data` | `object \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  phone?: string | null,
+  phone_country?: {
+    phone_code?: number | null,
+    country_code?: string | null
+  } | null,
+  created?: string | null,
+  status?: Record<string, any> | null,
+  ip_address?: string | null,
+  bounced_at?: string | null,
+  unsubscribed_at?: string | null,
+  unsubscribed?: boolean | number | null,
+  bounced?: boolean | number | null,
+  spam_reported?: boolean | number | null,
+  location?: any,
+  source?: string | null,
+  subscriber_tags?: (
+    {
+      id?: string | number | null,
+      title?: string | null
+    } | string
+  )[] | null,
+  columns?: {
+    id?: string | number | null,
+    title?: string | null,
+    type?: string | null,
+    default?: boolean | number | null,
+    value?: any
+  }[] | Record<string, any> | null,
+  sms_campaign?: Record<string, any> | null,
+  email_campaign?: Record<string, any> | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subscribers.delete`
+
+Delete subscribers by email address (soft delete, processed in the background).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sender.api.subscribers.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribers` | `string[]` | Yes | Email addresses to delete. |
+
+DELETE /v2/subscribers
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `delete_instance` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## events
+
+`subscribers.events`
+
+List a subscriber's email activity: campaigns received, opened, clicked, bounced or unsubscribed from.
+
+**Risk:** `read`
+
+```ts
+await corsair.sender.api.subscribers.events({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber` | `string` | Yes | The subscriber's id, email address or phone number. |
+| `actions` | `(opened \| bounced \| clicked \| unsubscribed \| got)[]` | Yes | Which activity to return. |
+
+GET /v2/subscribers/&#123;subscriber&#125;/events
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `Record<string, any> \| null` | No | — |
+| `sms` | `any` | No | — |
+| `temail` | `any` | No | — |
+| `sms_campaign` | `Record<string, any> \| null` | No | — |
+| `email_campaign` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`subscribers.get`
+
+Get one subscriber by id, email address or phone number, with group memberships and field values.
+
+**Risk:** `read`
+
+```ts
+await corsair.sender.api.subscribers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber` | `string` | Yes | The subscriber's id, email address or phone number. |
+
+GET /v2/subscribers/&#123;subscriber&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  phone?: string | null,
+  phone_country?: {
+    phone_code?: number | null,
+    country_code?: string | null
+  } | null,
+  created?: string | null,
+  status?: Record<string, any> | null,
+  ip_address?: string | null,
+  bounced_at?: string | null,
+  unsubscribed_at?: string | null,
+  unsubscribed?: boolean | number | null,
+  bounced?: boolean | number | null,
+  spam_reported?: boolean | number | null,
+  location?: any,
+  source?: string | null,
+  subscriber_tags?: (
+    {
+      id?: string | number | null,
+      title?: string | null
+    } | string
+  )[] | null,
+  columns?: {
+    id?: string | number | null,
+    title?: string | null,
+    type?: string | null,
+    default?: boolean | number | null,
+    value?: any
+  }[] | Record<string, any> | null,
+  sms_campaign?: Record<string, any> | null,
+  email_campaign?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscribers.list`
+
+List subscribers, newest first, a page at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.sender.api.subscribers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `limit` | `number` | No | Items per page. |
+| `order` | `string` | No | Field to sort by, any key of the returned records. |
+| `direction` | `asc \| desc` | No | Sort direction (default desc). |
+
+GET /v2/subscribers
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `has_more_resources` | `boolean \| null` | No | — |
+| `has_more_not_deleted_subscribers` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  phone?: string | null,
+  phone_country?: {
+    phone_code?: number | null,
+    country_code?: string | null
+  } | null,
+  created?: string | null,
+  status?: Record<string, any> | null,
+  ip_address?: string | null,
+  bounced_at?: string | null,
+  unsubscribed_at?: string | null,
+  unsubscribed?: boolean | number | null,
+  bounced?: boolean | number | null,
+  spam_reported?: boolean | number | null,
+  location?: any,
+  source?: string | null,
+  subscriber_tags?: (
+    {
+      id?: string | number | null,
+      title?: string | null
+    } | string
+  )[] | null,
+  columns?: {
+    id?: string | number | null,
+    title?: string | null,
+    type?: string | null,
+    default?: boolean | number | null,
+    value?: any
+  }[] | Record<string, any> | null,
+  sms_campaign?: Record<string, any> | null,
+  email_campaign?: Record<string, any> | null
+}[] | {
+  id: string | number,
+  email?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  phone?: string | null,
+  phone_country?: {
+    phone_code?: number | null,
+    country_code?: string | null
+  } | null,
+  created?: string | null,
+  status?: Record<string, any> | null,
+  ip_address?: string | null,
+  bounced_at?: string | null,
+  unsubscribed_at?: string | null,
+  unsubscribed?: boolean | number | null,
+  bounced?: boolean | number | null,
+  spam_reported?: boolean | number | null,
+  location?: any,
+  source?: string | null,
+  subscriber_tags?: (
+    {
+      id?: string | number | null,
+      title?: string | null
+    } | string
+  )[] | null,
+  columns?: {
+    id?: string | number | null,
+    title?: string | null,
+    type?: string | null,
+    default?: boolean | number | null,
+    value?: any
+  }[] | Record<string, any> | null,
+  sms_campaign?: Record<string, any> | null,
+  email_campaign?: Record<string, any> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | null,
+  total?: number | null,
+  links?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromGroup
+
+`subscribers.removeFromGroup`
+
+Remove subscribers (by email) from a group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sender.api.subscribers.removeFromGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The group id. |
+| `subscribers` | `string[]` | Yes | Email addresses to remove from the group. |
+| `trigger_automation` | `boolean` | No | Start automations for this change (default true). |
+
+DELETE /v2/subscribers/groups/&#123;groupId&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## removePhone
+
+`subscribers.removePhone`
+
+Remove the phone number from a subscriber.
+
+**Risk:** `write`
+
+```ts
+await corsair.sender.api.subscribers.removePhone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The subscriber id. |
+
+DELETE /v2/subscribers/&#123;id&#125;/remove_phone
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## update
+
+`subscribers.update`
+
+Update a subscriber's name, groups, field values, phone or email/SMS/transactional status.
+
+**Risk:** `write`
+
+```ts
+await corsair.sender.api.subscribers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber` | `string` | Yes | The subscriber's id, email address or phone number. |
+| `firstname` | `string` | No | First name. |
+| `lastname` | `string` | No | Last name. |
+| `groups` | `string[]` | No | Group ids the subscriber should be in. |
+| `fields` | `Record<string, string \| number \| boolean \| null>` | No | Custom field values keyed by field name. |
+| `phone` | `string` | No | Phone number with country code. |
+| `subscriber_status` | `ACTIVE \| UNSUBSCRIBED \| BOUNCED \| SPAM_REPORTED` | No | Email status. |
+| `sms_status` | `ACTIVE \| UNSUBSCRIBED \| BOUNCED \| SPAM_REPORTED` | No | SMS status. |
+| `transactional_email_status` | `ACTIVE \| UNSUBSCRIBED \| BOUNCED \| SPAM_REPORTED` | No | Transactional email status. |
+| `trigger_automation` | `boolean` | No | Start automations for this change (default true). |
+
+PATCH /v2/subscribers/&#123;subscriber&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+| `data` | `object \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  phone?: string | null,
+  phone_country?: {
+    phone_code?: number | null,
+    country_code?: string | null
+  } | null,
+  created?: string | null,
+  status?: Record<string, any> | null,
+  ip_address?: string | null,
+  bounced_at?: string | null,
+  unsubscribed_at?: string | null,
+  unsubscribed?: boolean | number | null,
+  bounced?: boolean | number | null,
+  spam_reported?: boolean | number | null,
+  location?: any,
+  source?: string | null,
+  subscriber_tags?: (
+    {
+      id?: string | number | null,
+      title?: string | null
+    } | string
+  )[] | null,
+  columns?: {
+    id?: string | number | null,
+    title?: string | null,
+    type?: string | null,
+    default?: boolean | number | null,
+    value?: any
+  }[] | Record<string, any> | null,
+  sms_campaign?: Record<string, any> | null,
+  email_campaign?: Record<string, any> | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

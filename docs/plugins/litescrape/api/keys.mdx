@@ -1,0 +1,133 @@
+---
+title: "LiteScrape API: Keys"
+sidebarTitle: "Keys"
+description: "LiteScrape API reference for Keys: 2 `litescrape.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## status
+
+`keys.status`
+
+Get LiteScrape key status, remaining calls and concurrency limit
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.keys.status({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remaining_calls` | `number` | Yes | — |
+| `concurrency_limit` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `zdr_enabled` | `boolean` | No | — |
+| `zdr_available` | `boolean` | No | — |
+| `credit_expiry_months` | `number \| null` | No | — |
+| `credits_expire_at` | `string \| null` | No | — |
+| `expiring_calls` | `number \| null` | No | — |
+| `cents_per_1000_calls` | `number \| null` | No | — |
+
+
+
+---
+
+## usage
+
+`keys.usage`
+
+Get call usage for the key over the last 24 hours to 90 days
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.keys.usage({ range: '7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `range` | `24h \| 7d \| 30d \| 90d` | No | Reporting window ending now. Defaults to 30d. |
+| `tz` | `string` | No | IANA timezone for the buckets, such as UTC or America/Chicago. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `range` | `string \| null` | No | — |
+| `bucket` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `since` | `string \| null` | No | — |
+| `until` | `string \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `previous` | `object \| null` | No | — |
+| `series` | `object[] \| null` | No | — |
+| `apis` | `any[] \| null` | No | — |
+| `providers` | `any[] \| null` | No | — |
+| `channels` | `any[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  requests?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null,
+  success_rate?: number | null,
+  p50_ms?: number | null,
+  p95_ms?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previous full type">
+
+```text
+{
+  requests?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null,
+  success_rate?: number | null,
+  p50_ms?: number | null,
+  p95_ms?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="series full type">
+
+```text
+{
+  requests?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null,
+  success_rate?: number | null,
+  p50_ms?: number | null,
+  p95_ms?: number | null,
+  bucket?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

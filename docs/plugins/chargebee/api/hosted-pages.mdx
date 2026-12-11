@@ -1,0 +1,2422 @@
+---
+title: "Chargebee API: Hosted Pages"
+sidebarTitle: "Hosted Pages"
+description: "Chargebee API reference for Hosted Pages: 20 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptQuote
+
+`hostedPages.acceptQuote`
+
+Accept a quote. This API generates a hosted page URL for the customer to accept a quote. If the hosted page URL has expired, a new URL will be generated automatically. * Customers with existing subscriptions can generate a quote for new subscriptions.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.acceptQuote({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `brand_id` | `string` | No | The unique ID of the [brand](/docs/api/brands) this hosted page should be linked to. Applicable only when multiple brands have been created for the site. This need not match the brand of the customer or subscription in the request; when the two differ, the value provided here is used for the hosted page. An alternative way of passing this parameter is by means of the `chargebee-brand-id` custom HTTP header; when both are provided, they must specify the same brand. **Default behavior** * When not provided, the hosted page is linked to the brand of the customer or subscription in the request. |
+| `redirect_url` | `string` | No | The customers will be redirected to this URL upon successful checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : * Although the customer will be redirected to the `redirect_url` after successful checkout, we do not recommend relying on it for completing critical post-checkout actions. This is because redirection may not happen due to unforeseen reasons such as user closing the tab, or exiting the browser, and so on. If there is any synchronization that you are doing after the redirection, you will have to have a backup. Chargebee recommends listening to appropriate webhooks such as [`subscription_created`](/docs/api/events) or [`invoice_generated`](/docs/api/events) to verify a successful checkout. * Redirect URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this redirect URL. * *Eg :* *http://yoursite.com?id=\\*\\*\\&state=succeeded* * This parameter is not applicable for iframe messaging. |
+| `layout` | `in_app \| full_page` | No | Specifies the UI layout for the hosted page. This overrides [the layout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/hosted-checkout#ui-layout-options) configured in Chargebee Billing. * full_page - Renders the hosted page in a full-page layout. * in_app - Renders the hosted page in an in-app layout. |
+| `quote` | `object` | No | Parameters for quote |
+
+<AccordionGroup>
+<Accordion title="quote full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## acknowledge
+
+`hostedPages.acknowledge`
+
+Acknowledge a hosted page. When a hosted page is successfully completed by the user and processed by Chargebee, its state is automatically changed to succeeded . Acknowledging a hosted page confirms that you have moved the customer details from Chargebee into your system and are ready to fulfill it.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.acknowledge({ hostedPageId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `hostedPageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkoutExisting
+
+`hostedPages.checkoutExisting`
+
+Checkout existing subscription. You can checkout an existing subscription(typically in the trial state) by passing in the plan, quantity and addon details(like Update a Subscription) When the redirect URL is notified of the result, we would advise you to retrieve the subscription and verify the details. Product Catalog 1.0 sites only.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.checkoutExisting({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `replace_addon_list` | `boolean` | No | Should be true if the existing addons should be replaced with the ones that are being passed. |
+| `mandatory_addons_to_remove` | `string[]` | No | List of addons IDs that are mandatory to the plan and has to be removed from the subscription. |
+| `invoice_date` | `number` | No | The document date displayed on the invoice PDF. The default value is the current date. Provide this value to backdate the invoice. Backdating an invoice is done for reasons such as booking revenue for a previous date or when the subscription is effective as of a past date. Moreover, if `create_pending_invoices` is set to `true` , and if the site is configured to set invoice dates to date of closing, then upon invoice closure, this date is changed to the invoice closing date. taxes and line_item_taxes are computed based on the tax configuration as of `invoice_date`. When passing this parameter, the following prerequisites must be met: * `invoice_date` must be in the past. * `invoice_date` is not more than one calendar month into the past. For example, if today is 13th January, then you cannot pass a value that is earlier than 13th December. * It is not earlier than `changes_scheduled_at`, `reactivate_from`, or `trial_end`. * `invoice_immediately` is `true`. . |
+| `billing_cycles` | `number` | No | The number of billing cycles the subscription runs before canceling. If not provided, then the billing cycles set for the plan is used. |
+| `terms_to_charge` | `number` | No | The number of subscription billing cycles to [invoice in advance](https://www.chargebee.com/docs/advance-invoices.html). If a new term is started for the subscription due to this API call, then `terms_to_charge` is inclusive of this new term. See description for the `force_term_reset` parameter to learn more about when a subscription term is reset. |
+| `reactivate_from` | `number` | No | If the subscription `status` is `cancelled` and it is being reactivated via this operation, this is the date/time at which the subscription should be reactivated. **Note:** It is recommended not to pass this parameter along with `changed_scheduled_at`. `reactivate_from` can be backdated (set to a value in the past). Use backdating when the subscription has been reactivated already but its billing has been delayed. Backdating is allowed only when the following prerequisites are met: * Backdating must be enabled for subscription reactivation operations. * The current day of the month does not exceed the limit set in Chargebee for backdating subscription change. This limit is the day of the month by which the accounting for the previous month must be closed. * The date is on or after the last date/time any of the product catalog items of the subscription were changed. * The date is not more than duration X into the past where X is the billing period of the plan. For example, if the period of the plan in the subscription is 2 months and today is 14th April, `changes_scheduled_at` cannot be earlier than 14th February. . |
+| `billing_alignment_mode` | `immediate \| delayed` | No | Override the [billing alignment mode](https://www.chargebee.com/docs/calendar-billing.html#alignment-of-billing-date) chosen for the site for calendar billing. Only applicable when using calendar billing. * delayed - Subscription period will be aligned with the configured billing date at the next renewal. * immediate - Subscription period will be aligned with the configured billing date immediately, with credits or charges raised accordingly.. |
+| `coupon_ids` | `string[]` | No | List of coupons to be applied to this subscription. You can provide coupon ids or coupon codes. |
+| `replace_coupon_list` | `boolean` | No | If `true` then the existing `coupon_ids` list for the subscription is replaced by the one provided. If `false` then the provided `coupon_ids` list gets added to the existing list. |
+| `reactivate` | `boolean` | No | Applicable only for cancelled subscriptions. Once this is passed as true, cancelled subscription will become active; otherwise subscription changes will be made but the subscription state will remain cancelled. If not passed, subscription will be activated only if there is any change in subscription data. |
+| `force_term_reset` | `boolean` | No | **Note** : This parameter is relevant only for subscriptions with `status` of `active`, `non_renewing`, or `cancelled`. When you set this parameter to `true`, the subscription term resets to the date of the subscription change. By default, if you change the plan to another with the same billing period, the subscription term remains unchanged. For example, if the subscription renews on the 28th of every month, it will continue to renew on the 28th after the change. **Note** : If the new plan has a different billing period from the current plan, the subscription term resets automatically, regardless of the value of `force_term_reset`. |
+| `redirect_url` | `string` | No | The customers will be redirected to this URL upon successful checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : * Although the customer will be redirected to the `redirect_url` after successful checkout, we do not recommend relying on it for completing critical post-checkout actions. This is because redirection may not happen due to unforeseen reasons such as user closing the tab, or exiting the browser, and so on. If there is any synchronization that you are doing after the redirection, you will have to have a backup. Chargebee recommends listening to appropriate webhooks such as [`subscription_created`](/docs/api/events) or [`invoice_generated`](/docs/api/events) to verify a successful checkout. * Redirect URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this redirect URL. * *Eg :* *http://yoursite.com?id=\\*\\*\\&state=succeeded* * This parameter is not applicable for iframe messaging. |
+| `cancel_url` | `string` | No | The customers will be redirected to this URL upon canceling checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : - Cancel URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this cancel URL. *Eg : http://yoursite.com?id=\\&state=cancelled* * This parameter is not applicable for iframe messaging and [in-app](https://www.chargebee.com/docs/2.0/checkout.html) checkout. |
+| `pass_thru_content` | `string` | No | This attribute allows you to store custom information with the `hosted_page` object. You can use it to associate specific data with a hosted page session. For example, you can store the ID of the marketing campaign that initiated the user session. After a successful checkout, when the customer is redirected, you can retrieve the hosted page ID from the [redirect URL](/docs/api/v2/pcv-1/hosted_pages/checkout-existing-subscription#redirect_url)'s query parameters. Using this ID, you can fetch the hosted page and perform actions related to the success of the marketing campaign. |
+| `embed` | `boolean` | No | If true then hosted page formatted to be shown in iframe. If false, it is formatted to be shown as a separate page. **Note** : For [in-app](https://www.chargebee.com/docs/checkout-v3.html) checkout, default is false. |
+| `iframe_messaging` | `boolean` | No | If true then iframe will communicate with the parent window. Applicable only for embedded(iframe) hosted pages. If you're using iframe_messaging you need to implement onSuccess \\& onCancel callbacks. **Note** : This parameter is not applicable for [in-app](https://www.chargebee.com/docs/checkout-v3.html) checkout. |
+| `allow_offline_payment_methods` | `boolean` | No | Allow the customer to select an offline payment method during checkout. The choice of payment methods can be configured via the Chargebee UI. |
+| `subscription` | `object` | No | Parameters for subscription |
+| `customer` | `object` | No | Parameters for customer |
+| `card` | `object` | No | Parameters for card |
+| `contract_term` | `object` | No | Parameters for contract_term |
+| `addons` | `object` | No | Parameters for addons |
+| `event_based_addons` | `object` | No | Parameters for event_based_addons |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string,
+  plan_id?: string,
+  plan_quantity?: number,
+  plan_unit_price?: number,
+  setup_fee?: number,
+  plan_quantity_in_decimal?: string,
+  plan_unit_price_in_decimal?: string,
+  start_date?: number,
+  trial_end?: number,
+  auto_collection?: on | off,
+  offline_payment_method?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+  invoice_notes?: string,
+  contract_term_billing_cycle_on_renewal?: number
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  vat_number?: string,
+  vat_number_prefix?: string
+}
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  gateway_account_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="contract_term full type">
+
+```text
+{
+  action_at_term_end?: renew | evergreen | cancel,
+  cancellation_cutoff_period?: number
+}
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  id?: string[],
+  quantity?: number[],
+  unit_price?: number[],
+  billing_cycles?: number[],
+  quantity_in_decimal?: string[],
+  unit_price_in_decimal?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="event_based_addons full type">
+
+```text
+{
+  id?: string[],
+  quantity?: number[],
+  unit_price?: number[],
+  service_period_in_days?: number[],
+  charge_on?: (immediately | on_event)[],
+  on_event?: (subscription_creation | subscription_trial_start | plan_activation | subscription_activation | contract_termination)[],
+  charge_once?: boolean[],
+  quantity_in_decimal?: string[],
+  unit_price_in_decimal?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest and most secure way to integrate chargebee with your website. By using hosted pages, you can avoid the sensitive card information passing through your server and be compliant with most of the PCI DSS requirements. When you request for a hosted page, a **secure** and **unique URL** will be returned which you could either embed or redirect depending upon the embed parameter value that you had passed. Specifying **"embed"** parameter as **true** allows you to embed the "hosted page" in an iframe in your own website. This helps you provide the best experience to your user as they do not have to leave your website to provide card information. There are a few limitations: * Your site URL must be embedded with HTTPS. * Set the appropriate height and width for the iframe to avoid scrolling. To use the hosted pages, you must configure **Redirect URL** in the Chargebee web interface under **Hosted Pages Settings** \\&gt; **Configuration**. The configured redirect URL will be called with the following parameters after user had submitted the page. * **id** - unique identifier of the hosted page resource * **state** - succeeded, failed or cancelled After the **Redirect URL** is called by Chargebee with the above parameters, the details of the hosted page can be fetched using [Retrieve a hosted page](/docs/api/v2/pcv-1/hosted_pages/retrieve-a-hosted-page) API. The **content** attribute will have the details about the customer, subscription, card and invoice based on the type of the hosted page. [Checkout New Subscription](/docs/api/v2/pcv-1/hosted_pages/checkout-new-subscription): * [Customer](/docs/api/customers/customer-object) - The details about the new customer created. * [Subscription](/docs/api/subscriptions/subscription-object) - The details about the new subscription created. * [Card](/docs/api/cards/card-object) - The details about the card provided while subscribing. * [Invoice](/docs/api/invoices/invoice-object) - The details about the invoice, if one is generated. [Checkout Existing Subscription](/docs/api/v2/pcv-1/hosted_pages/checkout-existing-subscription): * [Customer](/docs/api/customers/customer-object) - The updated details of the customer. * [Subscription](/docs/api/subscriptions/subscription-object) - The updated details of the subscription. * [Card](/docs/api/cards/card-object) - The details about the card provided while subscribing. * [Invoice](/docs/api/invoices/invoice-object) - The details about the invoice, if one is generated. [Manage Payment Sources](/docs/api/v2/pcv-1/hosted_pages/manage-payment-sources): * [Customer](/docs/api/customers/customer-object) - The details about the customer for whom the card was updated. * [Card](/docs/api/cards/card-object) - The details about the updated card. It will be present only if the type of payment method is card. When an embedded hosted page is cancelled by your end user, the **content** attribute will have the unmodified details of customer, subscription and card resources. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  embed?: boolean | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkoutExistingForItems
+
+`hostedPages.checkoutExistingForItems`
+
+Create checkout to update a subscription. Create a Chargebee hosted page to accept payment details from a customer and checkout to update the subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.checkoutExistingForItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `layout` | `in_app \| full_page` | No | Specifies the UI layout for the hosted page. This overrides [the layout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/hosted-checkout#ui-layout-options) configured in Chargebee Billing. * in_app - Renders the hosted page in an in-app layout. * full_page - Renders the hosted page in a full-page layout. |
+| `brand_id` | `string` | No | The unique ID of the [brand](/docs/api/brands) this hosted page should be linked to. Applicable only when multiple brands have been created for the site. This need not match the brand of the customer or subscription in the request; when the two differ, the value provided here is used for the hosted page. An alternative way of passing this parameter is by means of the `chargebee-brand-id` custom HTTP header; when both are provided, they must specify the same brand. **Default behavior** * When not provided, the hosted page is linked to the brand of the customer or subscription in the request. |
+| `mandatory_items_to_remove` | `string[]` | No | Item ids of [mandatorily attached addons](/docs/api/attached_items) that are to be removed from the subscription. |
+| `replace_items_list` | `boolean` | No | If `true` then the existing `subscription_items` list for the subscription is replaced by the one provided. If `false` then the provided `subscription_items` list gets added to the existing list. |
+| `invoice_date` | `number` | No | The document date displayed on the invoice PDF. The default value is the current date. Provide this value to backdate the invoice. Backdating an invoice is done for reasons such as booking revenue for a previous date or when the subscription is effective as of a past date. Moreover, if `create_pending_invoices` is set to `true` , and if the site is configured to set invoice dates to date of closing, then upon invoice closure, this date is changed to the invoice closing date. taxes and line_item_taxes are computed based on the tax configuration as of `invoice_date`. When passing this parameter, the following prerequisites must be met: * `invoice_date` must be in the past. * `invoice_date` is not more than one calendar month into the past. For example, if today is 13th January, then you cannot pass a value that is earlier than 13th December. * It is not earlier than `changes_scheduled_at`, `reactivate_from`, or `trial_end`. * `invoice_immediately` is `true`. . |
+| `billing_cycles` | `number` | No | Billing cycles set for plan-item price is used by default. |
+| `terms_to_charge` | `number` | No | The number of subscription billing cycles to [invoice in advance](https://www.chargebee.com/docs/advance-invoices.html). If a new term is started for the subscription due to this API call, then `terms_to_charge` is inclusive of this new term. See description for the `force_term_reset` parameter to learn more about when a subscription term is reset. |
+| `reactivate_from` | `number` | No | If the subscription `status` is `cancelled` and it is being reactivated via this operation, this is the date/time at which the subscription should be reactivated. **Note:** It is recommended not to pass this parameter along with `changed_scheduled_at`. `reactivate_from` can be backdated (set to a value in the past). Use backdating when the subscription has been reactivated already but its billing has been delayed. Backdating is allowed only when the following prerequisites are met: * Backdating must be enabled for subscription reactivation operations. * The current day of the month does not exceed the limit set in Chargebee for backdating subscription change. This limit is the day of the month by which the accounting for the previous month must be closed. * The date is on or after the last date/time any of the product catalog items of the subscription were changed. * The date is not more than duration X into the past where X is the billing period of the plan. For example, if the period of the plan in the subscription is 2 months and today is 14th April, `changes_scheduled_at` cannot be earlier than 14th February. . |
+| `billing_alignment_mode` | `immediate \| delayed` | No | Override the [billing alignment mode](https://www.chargebee.com/docs/calendar-billing.html#alignment-of-billing-date) chosen for the site for calendar billing. Only applicable when using calendar billing. * immediate - Subscription period will be aligned with the configured billing date immediately, with credits or charges raised accordingly.. * delayed - Subscription period will be aligned with the configured billing date at the next renewal. |
+| `coupon_ids` | `string[]` | No | List of coupons to be applied to this subscription. You can provide coupon ids or [coupon codes](/docs/api/coupon_codes) . |
+| `replace_coupon_list` | `boolean` | No | If `true` then the existing `coupon_ids` list for the subscription is replaced by the one provided. If `false` then the provided `coupon_ids` list gets added to the existing list. |
+| `reactivate` | `boolean` | No | This parameter is only relevant for `cancelled` subscriptions. When set to `true` , it activates the canceled subscription; otherwise, subscription changes are applied without altering its `status`. Additionally, if not explicitly set and the `subscription_items` provided in the API differ from the existing items, the subscription will still be reactivated. |
+| `force_term_reset` | `boolean` | No | **Note** : This parameter is relevant only for subscriptions with `status` of `active`, `non_renewing`, or `cancelled`. When you set this parameter to `true`, the subscription term resets to the date of the subscription change. By default, if you change the plan-item price to another with the same billing period, the subscription term remains unchanged. For example, if the subscription renews on the 28th of every month, it will continue to renew on the 28th after the change. **Note** : If the new plan-item price has a different billing period from the current plan-item price, the subscription term resets automatically, regardless of the value of `force_term_reset`. **Constraints** If you pass `force_term_reset`, you must also pass `invoice_usages` with the same value when **all** of the following site configuration settings are enabled: * [Usage-based billing](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/setting-up-usage-based-billing) * Mid-term changes for usage-based items * [Invoice and charge for usage-based items when a subscription is changing](https://www.chargebee.com/docs/billing/2.0/subscriptions/metered_billing#configuring-metered-billing) |
+| `change_option` | `immediately \| end_of_term \| specific_date` | No | Specifies when the subscription change takes effect. **See also** * [Impacts on existing scheduled changes](/docs/api/subscriptions/update-subscription-for-items#impact-scheduled-changes). * end_of_term - **Deprecated** This option is deprecated; use the [Create a ramp API](/docs/api/ramps/create-a-ramp) instead. The change is carried out at the end of the current billing cycle of the subscription. * specific_date - **Deprecated for scheduling changes** This option is deprecated for scheduling changes to occur at a future date-time, use the [Create a ramp API](/docs/api/ramps/create-a-ramp) instead. Executes the change on a specified date. The change occurs as of the date-time defined in `changes_scheduled_at`. * immediately - The subscription change takes effect immediately. |
+| `changes_scheduled_at` | `number` | No | The date-time at which the subscription change is to happen or has happened. **Required if** * `change_option` is set to `specific_date`. **Deprecated for scheduling changes** * Setting this parameter to a future date-time for scheduling changes is deprecated. Use the [Create a ramp API](/docs/api/ramps/create-a-ramp) instead. **Constraints** * Do not pass this parameter along with `reactivate_from`. **Backdated changes** `changes_scheduled_at`can be set to a value in the past. This is called backdating the subscription change and is performed when the subscription change has already been provisioned but its billing has been delayed. Backdating is allowed only when the following prerequisites are met: * Backdating must be [enabled](https://www.chargebee.com/docs/billing/2.0/subscriptions/backdating#configuring-backdated-subscription-actions-and-invoicing) for subscription change operations. * Only the following changes can be backdated: * Changes in the recurring items or their prices. * Addition of non-recurring items. * Subscription `status` is `active`, `cancelled`, or `non_renewing`. * The current day of the month does not exceed the limit set in Chargebee for backdating subscription change. This limit is typically the day of the month by which the accounting for the previous month must be closed. * The date is on or after `current_term_start`. * The date is on or after the last date/time any of the following changes were made: * Changes in the recurring items or their prices. * Addition of non-recurring items. |
+| `invoice_usages` | `boolean` | No | Setting this attribute to `true` will invoice the overages for the metered items during the subscription change. **Constraints** If you pass `invoice_usages`, you must also pass `force_term_reset` with the same value when **all** of the following site configuration settings are enabled: * [Usage-based billing](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/setting-up-usage-based-billing) * Mid-term changes for usage-based items * [Invoice and charge for usage-based items when a subscription is changing](https://www.chargebee.com/docs/billing/2.0/subscriptions/metered_billing#configuring-metered-billing) |
+| `redirect_url` | `string` | No | The customers will be redirected to this URL upon successful checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : * Although the customer will be redirected to the `redirect_url` after successful checkout, we do not recommend relying on it for completing critical post-checkout actions. This is because redirection may not happen due to unforeseen reasons such as user closing the tab, or exiting the browser, and so on. If there is any synchronization that you are doing after the redirection, you will have to have a backup. Chargebee recommends listening to appropriate webhooks such as [`subscription_created`](/docs/api/events) or [`invoice_generated`](/docs/api/events) to verify a successful checkout. * Redirect URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this redirect URL. * *Eg :* *http://yoursite.com?id=\\*\\*\\&state=succeeded* * This parameter is not applicable for iframe messaging. |
+| `cancel_url` | `string` | No | The customers will be redirected to this URL upon canceling checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : - Cancel URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this cancel URL. *Eg : http://yoursite.com?id=\\&state=cancelled* * This parameter is not applicable for iframe messaging and [in-app](https://www.chargebee.com/docs/2.0/checkout.html) checkout. |
+| `pass_thru_content` | `string` | No | This attribute allows you to store custom information with the `hosted_page` object. You can use it to associate specific data with a hosted page session. For example, you can store the ID of the marketing campaign that initiated the user session. After a successful checkout, when the customer is redirected, you can retrieve the hosted page ID from the [redirect URL](/docs/api/hosted_pages/create-checkout-to-update-a-subscription#redirect_url)'s query parameters. Using this ID, you can fetch the hosted page and perform actions related to the success of the marketing campaign. |
+| `show_billing_frequency_selector` | `boolean` | No | — |
+| `allow_offline_payment_methods` | `boolean` | No | Allow the customer to select an offline payment method during checkout. The choice of payment methods can be configured via the Chargebee UI. |
+| `subscription` | `object` | No | Parameters for subscription |
+| `customer` | `object` | No | Parameters for customer |
+| `card` | `object` | No | Parameters for card |
+| `contract_term` | `object` | No | Parameters for contract_term |
+| `subscription_items` | `object` | No | Parameters for subscription_items |
+| `discounts` | `object` | No | Parameters for discounts |
+| `item_tiers` | `object` | No | Parameters for item_tiers |
+| `entity_identifiers` | `object` | No | Parameters for entity_identifiers |
+| `allowed_billing_frequencies` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string,
+  start_date?: number,
+  trial_end?: number,
+  auto_collection?: on | off,
+  offline_payment_method?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+  invoice_notes?: string,
+  contract_term_billing_cycle_on_renewal?: number
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  vat_number?: string,
+  vat_number_prefix?: string,
+  is_einvoice_enabled?: boolean,
+  entity_identifier_scheme?: string,
+  entity_identifier_standard?: string
+}
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  gateway_account_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="contract_term full type">
+
+```text
+{
+  action_at_term_end?: renew | evergreen | cancel,
+  cancellation_cutoff_period?: number
+}
+```
+</Accordion>
+
+<Accordion title="subscription_items full type">
+
+```text
+{
+  item_price_id: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[],
+  unit_price?: number[],
+  unit_price_in_decimal?: string[],
+  billing_cycles?: number[],
+  trial_end?: number[],
+  service_period_days?: number[],
+  charge_on_event?: (subscription_creation | subscription_trial_start | plan_activation | subscription_activation | contract_termination)[],
+  charge_once?: boolean[],
+  charge_on_option?: (immediately | on_event)[]
+}
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  apply_on?: (invoice_amount | specific_item_price)[],
+  duration_type: (one_time | forever | limited_period)[],
+  percentage?: number[],
+  amount?: number[],
+  period?: number[],
+  period_unit?: (day | week | month | year)[],
+  included_in_mrr?: boolean[],
+  item_price_id?: string[],
+  quantity?: number[],
+  operation_type: (add | remove)[],
+  id?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="item_tiers full type">
+
+```text
+{
+  item_price_id?: string[],
+  starting_unit?: number[],
+  ending_unit?: number[],
+  price?: number[],
+  starting_unit_in_decimal?: string[],
+  ending_unit_in_decimal?: string[],
+  price_in_decimal?: string[],
+  pricing_type?: (per_unit | flat_fee | package)[],
+  package_size?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="entity_identifiers full type">
+
+```text
+{
+  id?: string[],
+  scheme?: string[],
+  value?: string[],
+  operation?: (create | update | delete)[],
+  standard?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="allowed_billing_frequencies full type">
+
+```text
+{
+  period?: number[],
+  period_unit?: (day | week | month | year)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkoutGift
+
+`hostedPages.checkoutGift`
+
+Checkout gift subscription. Creates a hosted page for a customer (called the gifter) to gift a subscription to another customer (called the receiver). Product Catalog 1.0 sites only.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.checkoutGift({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `redirect_url` | `string` | No | The customers will be redirected to this URL upon successful checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : * Although the customer will be redirected to the `redirect_url` after successful checkout, we do not recommend relying on it for completing critical post-checkout actions. This is because redirection may not happen due to unforeseen reasons such as user closing the tab, or exiting the browser, and so on. If there is any synchronization that you are doing after the redirection, you will have to have a backup. Chargebee recommends listening to appropriate webhooks such as [`subscription_created`](/docs/api/events) or [`invoice_generated`](/docs/api/events) to verify a successful checkout. * Redirect URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this redirect URL. * *Eg :* *http://yoursite.com?id=\\*\\*\\&state=succeeded* * This parameter is not applicable for iframe messaging. |
+| `coupon_ids` | `string[]` | No | List of coupons to be applied to this subscription. You can provide coupon ids or [coupon codes](/docs/api/coupon_codes) . |
+| `gifter` | `object` | No | Parameters for gifter |
+| `subscription` | `object` | No | Parameters for subscription |
+| `addons` | `object` | No | Parameters for addons |
+
+<AccordionGroup>
+<Accordion title="gifter full type">
+
+```text
+{
+  customer_id?: string,
+  locale?: string
+}
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  plan_id: string,
+  plan_quantity?: number,
+  plan_quantity_in_decimal?: string
+}
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  id?: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest and most secure way to integrate chargebee with your website. By using hosted pages, you can avoid the sensitive card information passing through your server and be compliant with most of the PCI DSS requirements. When you request for a hosted page, a **secure** and **unique URL** will be returned which you could either embed or redirect depending upon the embed parameter value that you had passed. Specifying **"embed"** parameter as **true** allows you to embed the "hosted page" in an iframe in your own website. This helps you provide the best experience to your user as they do not have to leave your website to provide card information. There are a few limitations: * Your site URL must be embedded with HTTPS. * Set the appropriate height and width for the iframe to avoid scrolling. To use the hosted pages, you must configure **Redirect URL** in the Chargebee web interface under **Hosted Pages Settings** \\&gt; **Configuration**. The configured redirect URL will be called with the following parameters after user had submitted the page. * **id** - unique identifier of the hosted page resource * **state** - succeeded, failed or cancelled After the **Redirect URL** is called by Chargebee with the above parameters, the details of the hosted page can be fetched using [Retrieve a hosted page](/docs/api/v2/pcv-1/hosted_pages/retrieve-a-hosted-page) API. The **content** attribute will have the details about the customer, subscription, card and invoice based on the type of the hosted page. [Checkout New Subscription](/docs/api/v2/pcv-1/hosted_pages/checkout-new-subscription): * [Customer](/docs/api/customers/customer-object) - The details about the new customer created. * [Subscription](/docs/api/subscriptions/subscription-object) - The details about the new subscription created. * [Card](/docs/api/cards/card-object) - The details about the card provided while subscribing. * [Invoice](/docs/api/invoices/invoice-object) - The details about the invoice, if one is generated. [Checkout Existing Subscription](/docs/api/v2/pcv-1/hosted_pages/checkout-existing-subscription): * [Customer](/docs/api/customers/customer-object) - The updated details of the customer. * [Subscription](/docs/api/subscriptions/subscription-object) - The updated details of the subscription. * [Card](/docs/api/cards/card-object) - The details about the card provided while subscribing. * [Invoice](/docs/api/invoices/invoice-object) - The details about the invoice, if one is generated. [Manage Payment Sources](/docs/api/v2/pcv-1/hosted_pages/manage-payment-sources): * [Customer](/docs/api/customers/customer-object) - The details about the customer for whom the card was updated. * [Card](/docs/api/cards/card-object) - The details about the updated card. It will be present only if the type of payment method is card. When an embedded hosted page is cancelled by your end user, the **content** attribute will have the unmodified details of customer, subscription and card resources. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  embed?: boolean | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkoutGiftForItems
+
+`hostedPages.checkoutGiftForItems`
+
+Checkout gift subscription for items. Creates a hosted page for a customer (called the gifter) to gift a subscription to another customer (called the receiver).
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.checkoutGiftForItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `layout` | `in_app \| full_page` | No | Specifies the UI layout for the hosted page. This overrides [the layout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/hosted-checkout#ui-layout-options) configured in Chargebee Billing. * in_app - Renders the hosted page in an in-app layout. * full_page - Renders the hosted page in a full-page layout. |
+| `business_entity_id` | `string` | No | Sets the [context]() for this operation to the [business entity](/docs/api/advanced-features) specified. Applicable only when multiple business entities have been created for the site. When this parameter is provided, the operation is able to read/write data associated only to the business entity specified. When not provided, the operation can read/write data for the entire site. **Note** An alternative way of passing this parameter is by means of a [custom HTTP header](/docs/api/advanced-features). **See also** Gifter customer resource lookup and creation. |
+| `brand_id` | `string` | No | The unique ID of the [brand](/docs/api/brands) this hosted page should be linked to. Applicable only when multiple brands have been created for the site. Resources created through the hosted page, such as the customer and the subscription, are linked to the same brand. An alternative way of passing this parameter is by means of the `chargebee-brand-id` custom HTTP header; when both are provided, they must specify the same brand. **Default behavior** * When not provided, the brand of the customer or subscription referenced in the request is used, or the default brand defined for the site when the request references neither. |
+| `redirect_url` | `string` | No | The customers will be redirected to this URL upon successful checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : * Although the customer will be redirected to the `redirect_url` after successful checkout, we do not recommend relying on it for completing critical post-checkout actions. This is because redirection may not happen due to unforeseen reasons such as user closing the tab, or exiting the browser, and so on. If there is any synchronization that you are doing after the redirection, you will have to have a backup. Chargebee recommends listening to appropriate webhooks such as [`subscription_created`](/docs/api/events) or [`invoice_generated`](/docs/api/events) to verify a successful checkout. * Redirect URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this redirect URL. * *Eg :* *http://yoursite.com?id=\\*\\*\\&state=succeeded* * This parameter is not applicable for iframe messaging. |
+| `coupon_ids` | `string[]` | No | List of coupons to be applied to this subscription. You can provide coupon ids or [coupon codes](/docs/api/coupon_codes) . |
+| `show_billing_frequency_selector` | `boolean` | No | — |
+| `gifter` | `object` | No | Parameters for gifter |
+| `subscription_items` | `object` | No | Parameters for subscription_items |
+| `item_tiers` | `object` | No | Parameters for item_tiers |
+| `allowed_billing_frequencies` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="gifter full type">
+
+```text
+{
+  customer_id?: string,
+  locale?: string
+}
+```
+</Accordion>
+
+<Accordion title="subscription_items full type">
+
+```text
+{
+  item_price_id?: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[],
+  unit_price?: number[],
+  unit_price_in_decimal?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="item_tiers full type">
+
+```text
+{
+  item_price_id?: string[],
+  starting_unit?: number[],
+  ending_unit?: number[],
+  price?: number[],
+  starting_unit_in_decimal?: string[],
+  ending_unit_in_decimal?: string[],
+  price_in_decimal?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="allowed_billing_frequencies full type">
+
+```text
+{
+  period?: number[],
+  period_unit?: (day | week | month | year)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkoutNew
+
+`hostedPages.checkoutNew`
+
+Checkout new subscription. Hosted page to accept card details from the subscriber and create a new subscription. This is similar to our server to server API Create a Subscription. When the redirect URL is notified of the result, we would advise you to retrieve the subscription and verify the details. Product Catalog 1.0 sites only.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.checkoutNew({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `billing_cycles` | `number` | No | Number of cycles(plan interval) this subscription should be charged. After the billing cycles exhausted, the subscription will be cancelled. |
+| `mandatory_addons_to_remove` | `string[]` | No | List of addons IDs that are mandatory to the plan and has to be removed from the subscription. |
+| `terms_to_charge` | `number` | No | The number of subscription billing cycles (including the first one) to [invoice in advance](https://www.chargebee.com/docs/advance-invoices.html) . |
+| `billing_alignment_mode` | `immediate \| delayed` | No | Override the [billing alignment mode](https://www.chargebee.com/docs/calendar-billing.html#alignment-of-billing-date) for Calendar Billing. Only applicable when using Calendar Billing. The default value is that which has been configured for the site. * immediate - Subscription period will be aligned with the configured billing date immediately, with credits or charges raised accordingly.. * delayed - Subscription period will be aligned with the configured billing date at the next renewal. |
+| `coupon_ids` | `string[]` | No | List of coupons to be applied to this subscription. You can provide coupon ids or coupon codes. |
+| `redirect_url` | `string` | No | The customers will be redirected to this URL upon successful checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : * Although the customer will be redirected to the `redirect_url` after successful checkout, we do not recommend relying on it for completing critical post-checkout actions. This is because redirection may not happen due to unforeseen reasons such as user closing the tab, or exiting the browser, and so on. If there is any synchronization that you are doing after the redirection, you will have to have a backup. Chargebee recommends listening to appropriate webhooks such as [`subscription_created`](/docs/api/events) or [`invoice_generated`](/docs/api/events) to verify a successful checkout. * Redirect URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this redirect URL. * *Eg :* *http://yoursite.com?id=\\*\\*\\&state=succeeded* * This parameter is not applicable for iframe messaging. |
+| `cancel_url` | `string` | No | The customers will be redirected to this URL upon canceling checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : - Cancel URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this cancel URL. *Eg : http://yoursite.com?id=\\&state=cancelled* * This parameter is not applicable for iframe messaging and [in-app](https://www.chargebee.com/docs/2.0/checkout.html) checkout. |
+| `pass_thru_content` | `string` | No | This attribute allows you to store custom information with the `hosted_page` object. You can use it to associate specific data with a hosted page session. For example, you can store the ID of the marketing campaign that initiated the user session. After a successful checkout, when the customer is redirected, you can retrieve the hosted page ID from the [redirect URL](/docs/api/v2/pcv-1/hosted_pages/checkout-new-subscription#redirect_url)'s query parameters. Using this ID, you can fetch the hosted page and perform actions related to the success of the marketing campaign. |
+| `embed` | `boolean` | No | If true then hosted page formatted to be shown in iframe. If false, it is formatted to be shown as a separate page. **Note** : For [in-app](https://www.chargebee.com/docs/checkout-v3.html) checkout, default is false. |
+| `iframe_messaging` | `boolean` | No | If true then iframe will communicate with the parent window. Applicable only for embedded(iframe) hosted pages. If you're using iframe_messaging you need to implement onSuccess \\& onCancel callbacks. **Note** : This parameter is not applicable for [in-app](https://www.chargebee.com/docs/checkout-v3.html) checkout. |
+| `allow_offline_payment_methods` | `boolean` | No | Allow the customer to select an offline payment method during checkout. The choice of payment methods can be configured via the Chargebee UI. |
+| `subscription` | `object` | No | Parameters for subscription |
+| `customer` | `object` | No | Parameters for customer |
+| `card` | `object` | No | Parameters for card |
+| `billing_address` | `object` | No | Parameters for billing_address |
+| `shipping_address` | `object` | No | Parameters for shipping_address |
+| `contract_term` | `object` | No | Parameters for contract_term |
+| `addons` | `object` | No | Parameters for addons |
+| `event_based_addons` | `object` | No | Parameters for event_based_addons |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string,
+  plan_id: string,
+  plan_quantity?: number,
+  plan_quantity_in_decimal?: string,
+  plan_unit_price?: number,
+  plan_unit_price_in_decimal?: string,
+  setup_fee?: number,
+  trial_end?: number,
+  start_date?: number,
+  auto_collection?: on | off,
+  offline_payment_method?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+  invoice_notes?: string,
+  affiliate_token?: string,
+  contract_term_billing_cycle_on_renewal?: number
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  email?: string,
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  phone?: string,
+  locale?: string,
+  taxability?: taxable | exempt | zero_rated,
+  vat_number?: string,
+  vat_number_prefix?: string,
+  consolidated_invoicing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  gateway_account_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  company?: string,
+  phone?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  state_code?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  validation_status?: not_validated | valid | partially_valid | invalid
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  company?: string,
+  phone?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  state_code?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  validation_status?: not_validated | valid | partially_valid | invalid
+}
+```
+</Accordion>
+
+<Accordion title="contract_term full type">
+
+```text
+{
+  action_at_term_end?: renew | evergreen | cancel,
+  cancellation_cutoff_period?: number
+}
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  id?: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[],
+  unit_price?: number[],
+  unit_price_in_decimal?: string[],
+  billing_cycles?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="event_based_addons full type">
+
+```text
+{
+  id?: string[],
+  quantity?: number[],
+  unit_price?: number[],
+  quantity_in_decimal?: string[],
+  unit_price_in_decimal?: string[],
+  service_period_in_days?: number[],
+  on_event?: (subscription_creation | subscription_trial_start | plan_activation | subscription_activation | contract_termination)[],
+  charge_once?: boolean[],
+  charge_on?: (immediately | on_event)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest and most secure way to integrate chargebee with your website. By using hosted pages, you can avoid the sensitive card information passing through your server and be compliant with most of the PCI DSS requirements. When you request for a hosted page, a **secure** and **unique URL** will be returned which you could either embed or redirect depending upon the embed parameter value that you had passed. Specifying **"embed"** parameter as **true** allows you to embed the "hosted page" in an iframe in your own website. This helps you provide the best experience to your user as they do not have to leave your website to provide card information. There are a few limitations: * Your site URL must be embedded with HTTPS. * Set the appropriate height and width for the iframe to avoid scrolling. To use the hosted pages, you must configure **Redirect URL** in the Chargebee web interface under **Hosted Pages Settings** \\&gt; **Configuration**. The configured redirect URL will be called with the following parameters after user had submitted the page. * **id** - unique identifier of the hosted page resource * **state** - succeeded, failed or cancelled After the **Redirect URL** is called by Chargebee with the above parameters, the details of the hosted page can be fetched using [Retrieve a hosted page](/docs/api/v2/pcv-1/hosted_pages/retrieve-a-hosted-page) API. The **content** attribute will have the details about the customer, subscription, card and invoice based on the type of the hosted page. [Checkout New Subscription](/docs/api/v2/pcv-1/hosted_pages/checkout-new-subscription): * [Customer](/docs/api/customers/customer-object) - The details about the new customer created. * [Subscription](/docs/api/subscriptions/subscription-object) - The details about the new subscription created. * [Card](/docs/api/cards/card-object) - The details about the card provided while subscribing. * [Invoice](/docs/api/invoices/invoice-object) - The details about the invoice, if one is generated. [Checkout Existing Subscription](/docs/api/v2/pcv-1/hosted_pages/checkout-existing-subscription): * [Customer](/docs/api/customers/customer-object) - The updated details of the customer. * [Subscription](/docs/api/subscriptions/subscription-object) - The updated details of the subscription. * [Card](/docs/api/cards/card-object) - The details about the card provided while subscribing. * [Invoice](/docs/api/invoices/invoice-object) - The details about the invoice, if one is generated. [Manage Payment Sources](/docs/api/v2/pcv-1/hosted_pages/manage-payment-sources): * [Customer](/docs/api/customers/customer-object) - The details about the customer for whom the card was updated. * [Card](/docs/api/cards/card-object) - The details about the updated card. It will be present only if the type of payment method is card. When an embedded hosted page is cancelled by your end user, the **content** attribute will have the unmodified details of customer, subscription and card resources. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  embed?: boolean | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkoutNewForItems
+
+`hostedPages.checkoutNewForItems`
+
+Create checkout for a new subscription. Create a Chargebee hosted page to accept payment details from a customer and checkout a new subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.checkoutNewForItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `layout` | `in_app \| full_page` | No | Specifies the UI layout for the hosted page. This overrides [the layout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/hosted-checkout#ui-layout-options) configured in Chargebee Billing. * in_app - Renders the hosted page in an in-app layout. * full_page - Renders the hosted page in a full-page layout. |
+| `business_entity_id` | `string` | No | Sets the [context]() for this operation to the [business entity](/docs/api/advanced-features) specified. Applicable only when multiple business entities have been created for the site. When this parameter is provided, the operation is able to read/write data associated only to the business entity specified. When not provided, the operation can read/write data for the entire site. **Note** An alternative way of passing this parameter is by means of a [custom HTTP header](/docs/api/advanced-features). **See also** [Customer resource lookup and creation.](/docs/api/hosted_pages) |
+| `brand_id` | `string` | No | The unique ID of the [brand](/docs/api/brands) this hosted page should be linked to. Applicable only when multiple brands have been created for the site. Resources created through the hosted page, such as the customer and the subscription, are linked to the same brand. An alternative way of passing this parameter is by means of the `chargebee-brand-id` custom HTTP header; when both are provided, they must specify the same brand. **Default behavior** * When not provided, the brand of the customer or subscription referenced in the request is used, or the default brand defined for the site when the request references neither. |
+| `billing_cycles` | `number` | No | The number of billing cycles the subscription runs before canceling. If not provided, then the billing cycles [set for the plan-item price](/docs/api/item_prices/item_price-object#billing_cycles) is used. |
+| `mandatory_items_to_remove` | `string[]` | No | Item ids of [mandatorily attached addons](/docs/api/attached_items) that are to be removed from the subscription. |
+| `terms_to_charge` | `number` | No | The number of subscription billing cycles (including the first one) to [invoice in advance](https://www.chargebee.com/docs/advance-invoices.html) . |
+| `billing_alignment_mode` | `immediate \| delayed` | No | Override the [billing alignment mode](https://www.chargebee.com/docs/calendar-billing.html#alignment-of-billing-date) for Calendar Billing. Only applicable when using Calendar Billing. The default value is that which has been configured for the site. * immediate - Subscription period will be aligned with the configured billing date immediately, with credits or charges raised accordingly.. * delayed - Subscription period will be aligned with the configured billing date at the next renewal. |
+| `coupon_ids` | `string[]` | No | List of coupons to be applied to this subscription. You can provide coupon ids or [coupon codes](/docs/api/coupon_codes) . |
+| `redirect_url` | `string` | No | The customers will be redirected to this URL upon successful checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : * Although the customer will be redirected to the `redirect_url` after successful checkout, we do not recommend relying on it for completing critical post-checkout actions. This is because redirection may not happen due to unforeseen reasons such as user closing the tab, or exiting the browser, and so on. If there is any synchronization that you are doing after the redirection, you will have to have a backup. Chargebee recommends listening to appropriate webhooks such as [`subscription_created`](/docs/api/events) or [`invoice_generated`](/docs/api/events) to verify a successful checkout. * Redirect URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this redirect URL. * *Eg :* *http://yoursite.com?id=\\*\\*\\&state=succeeded* * This parameter is not applicable for iframe messaging. |
+| `cancel_url` | `string` | No | The customers will be redirected to this URL upon canceling checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : - Cancel URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this cancel URL. *Eg : http://yoursite.com?id=\\&state=cancelled* * This parameter is not applicable for iframe messaging and [in-app](https://www.chargebee.com/docs/2.0/checkout.html) checkout. |
+| `pass_thru_content` | `string` | No | This attribute allows you to store custom information with the `hosted_page` object. You can use it to associate specific data with a hosted page session. For example, you can store the ID of the marketing campaign that initiated the user session. After a successful checkout, when the customer is redirected, you can retrieve the hosted page ID from the [redirect URL](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#redirect_url)'s query parameters. Using this ID, you can fetch the hosted page and perform actions related to the success of the marketing campaign. |
+| `show_billing_frequency_selector` | `boolean` | No | — |
+| `allow_offline_payment_methods` | `boolean` | No | Allow the customer to select an offline payment method during checkout. The choice of payment methods can be configured via the Chargebee UI. |
+| `subscription` | `object` | No | Parameters for subscription |
+| `customer` | `object` | No | Parameters for customer |
+| `card` | `object` | No | Parameters for card |
+| `billing_address` | `object` | No | Parameters for billing_address |
+| `shipping_address` | `object` | No | Parameters for shipping_address |
+| `contract_term` | `object` | No | Parameters for contract_term |
+| `subscription_items` | `object` | No | Parameters for subscription_items |
+| `discounts` | `object` | No | Parameters for discounts |
+| `item_tiers` | `object` | No | Parameters for item_tiers |
+| `entity_identifiers` | `object` | No | Parameters for entity_identifiers |
+| `allowed_billing_frequencies` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string,
+  trial_end?: number,
+  start_date?: number,
+  coupon?: string,
+  auto_collection?: on | off,
+  offline_payment_method?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+  invoice_notes?: string,
+  po_number?: string,
+  contract_term_billing_cycle_on_renewal?: number
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  email?: string,
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  phone?: string,
+  locale?: string,
+  taxability?: taxable | exempt | zero_rated,
+  vat_number?: string,
+  vat_number_prefix?: string,
+  is_einvoice_enabled?: boolean,
+  entity_identifier_scheme?: string,
+  entity_identifier_standard?: string,
+  einvoicing_method?: automatic | manual | site_default
+}
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  gateway_account_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  company?: string,
+  phone?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  state_code?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  validation_status?: not_validated | valid | partially_valid | invalid
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  company?: string,
+  phone?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  state_code?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  validation_status?: not_validated | valid | partially_valid | invalid
+}
+```
+</Accordion>
+
+<Accordion title="contract_term full type">
+
+```text
+{
+  action_at_term_end?: renew | evergreen | cancel,
+  cancellation_cutoff_period?: number
+}
+```
+</Accordion>
+
+<Accordion title="subscription_items full type">
+
+```text
+{
+  item_price_id: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[],
+  unit_price?: number[],
+  unit_price_in_decimal?: string[],
+  billing_cycles?: number[],
+  trial_end?: number[],
+  service_period_days?: number[],
+  charge_on_event?: (subscription_creation | subscription_trial_start | plan_activation | subscription_activation | contract_termination)[],
+  charge_once?: boolean[],
+  charge_on_option?: (immediately | on_event)[]
+}
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  apply_on?: (invoice_amount | specific_item_price)[],
+  duration_type: (one_time | forever | limited_period)[],
+  percentage?: number[],
+  amount?: number[],
+  period?: number[],
+  period_unit?: (day | week | month | year)[],
+  included_in_mrr?: boolean[],
+  item_price_id?: string[],
+  quantity?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="item_tiers full type">
+
+```text
+{
+  item_price_id?: string[],
+  starting_unit?: number[],
+  ending_unit?: number[],
+  price?: number[],
+  starting_unit_in_decimal?: string[],
+  ending_unit_in_decimal?: string[],
+  price_in_decimal?: string[],
+  pricing_type?: (per_unit | flat_fee | package)[],
+  package_size?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="entity_identifiers full type">
+
+```text
+{
+  id?: string[],
+  scheme?: string[],
+  value?: string[],
+  operation?: (create | update | delete)[],
+  standard?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="allowed_billing_frequencies full type">
+
+```text
+{
+  period?: number[],
+  period_unit?: (day | week | month | year)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkoutOneTime
+
+`hostedPages.checkoutOneTime`
+
+Checkout one-time payments. Create a Chargebee hosted page to accept payment from a customer and checkout non-recurring addons and one-time charges. The following steps describe how best to use this API: 1. Product Catalog 1.0 sites only.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.checkoutOneTime({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `currency_code` | `string` | No | The currency code (ISO 4217 format) of the invoice amount. |
+| `invoice_note` | `string` | No | A note for this particular invoice. This, and [all other notes](/docs/api/invoices/invoice-object#notes) for the invoice are displayed on the PDF invoice sent to the customer. |
+| `coupon_ids` | `string[]` | No | Identifier of the coupon as a List. Coupon Codes can also be passed. |
+| `redirect_url` | `string` | No | The customers will be redirected to this URL upon successful checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : * Although the customer will be redirected to the `redirect_url` after successful checkout, we do not recommend relying on it for completing critical post-checkout actions. This is because redirection may not happen due to unforeseen reasons such as user closing the tab, or exiting the browser, and so on. If there is any synchronization that you are doing after the redirection, you will have to have a backup. Chargebee recommends listening to appropriate webhooks such as [`subscription_created`](/docs/api/events) or [`invoice_generated`](/docs/api/events) to verify a successful checkout. * Redirect URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this redirect URL. * *Eg :* *http://yoursite.com?id=\\*\\*\\&state=succeeded* * This parameter is not applicable for iframe messaging. |
+| `cancel_url` | `string` | No | The customers will be redirected to this URL upon canceling checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : - Cancel URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this cancel URL. *Eg : http://yoursite.com?id=\\&state=cancelled* * This parameter is not applicable for iframe messaging and [in-app](https://www.chargebee.com/docs/2.0/checkout.html) checkout. |
+| `pass_thru_content` | `string` | No | This attribute allows you to store custom information with the `hosted_page` object. You can use it to associate specific data with a hosted page session. For example, you can store the ID of the marketing campaign that initiated the user session. After a successful checkout, when the customer is redirected, you can retrieve the hosted page ID from the [redirect URL](/docs/api/v2/pcv-1/hosted_pages/checkout-one-time-payments)'s query parameters. Using this ID, you can fetch the hosted page and perform actions related to the success of the marketing campaign. |
+| `embed` | `boolean` | No | If true then hosted page formatted to be shown in iframe. If false, it is formatted to be shown as a separate page. **Note** : For [in-app](https://www.chargebee.com/docs/checkout-v3.html) checkout, default is false. |
+| `iframe_messaging` | `boolean` | No | If true then iframe will communicate with the parent window. Applicable only for embedded(iframe) hosted pages. If you're using iframe_messaging you need to implement onSuccess \\& onCancel callbacks. **Note** : This parameter is not applicable for [in-app](https://www.chargebee.com/docs/checkout-v3.html) checkout. |
+| `customer` | `object` | No | Parameters for customer |
+| `invoice` | `object` | No | Parameters for invoice |
+| `card` | `object` | No | Parameters for card |
+| `billing_address` | `object` | No | Parameters for billing_address |
+| `shipping_address` | `object` | No | Parameters for shipping_address |
+| `addons` | `object` | No | Parameters for addons |
+| `charges` | `object` | No | Parameters for charges |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  email?: string,
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  phone?: string,
+  locale?: string,
+  taxability?: taxable | exempt | zero_rated,
+  vat_number?: string,
+  vat_number_prefix?: string,
+  consolidated_invoicing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  po_number?: string
+}
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  gateway_account_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  company?: string,
+  phone?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  state_code?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  validation_status?: not_validated | valid | partially_valid | invalid
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  company?: string,
+  phone?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  state_code?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  validation_status?: not_validated | valid | partially_valid | invalid
+}
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  id?: string[],
+  quantity?: number[],
+  unit_price?: number[],
+  quantity_in_decimal?: string[],
+  unit_price_in_decimal?: string[],
+  date_from?: number[],
+  date_to?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="charges full type">
+
+```text
+{
+  amount?: number[],
+  amount_in_decimal?: string[],
+  description?: string[],
+  taxable?: boolean[],
+  tax_profile_id?: string[],
+  avalara_tax_code?: string[],
+  hsn_code?: string[],
+  taxjar_product_code?: string[],
+  avalara_sale_type?: (wholesale | retail | consumed | vendor_use)[],
+  avalara_transaction_type?: number[],
+  avalara_service_type?: number[],
+  date_from?: number[],
+  date_to?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest and most secure way to integrate chargebee with your website. By using hosted pages, you can avoid the sensitive card information passing through your server and be compliant with most of the PCI DSS requirements. When you request for a hosted page, a **secure** and **unique URL** will be returned which you could either embed or redirect depending upon the embed parameter value that you had passed. Specifying **"embed"** parameter as **true** allows you to embed the "hosted page" in an iframe in your own website. This helps you provide the best experience to your user as they do not have to leave your website to provide card information. There are a few limitations: * Your site URL must be embedded with HTTPS. * Set the appropriate height and width for the iframe to avoid scrolling. To use the hosted pages, you must configure **Redirect URL** in the Chargebee web interface under **Hosted Pages Settings** \\&gt; **Configuration**. The configured redirect URL will be called with the following parameters after user had submitted the page. * **id** - unique identifier of the hosted page resource * **state** - succeeded, failed or cancelled After the **Redirect URL** is called by Chargebee with the above parameters, the details of the hosted page can be fetched using [Retrieve a hosted page](/docs/api/v2/pcv-1/hosted_pages/retrieve-a-hosted-page) API. The **content** attribute will have the details about the customer, subscription, card and invoice based on the type of the hosted page. [Checkout New Subscription](/docs/api/v2/pcv-1/hosted_pages/checkout-new-subscription): * [Customer](/docs/api/customers/customer-object) - The details about the new customer created. * [Subscription](/docs/api/subscriptions/subscription-object) - The details about the new subscription created. * [Card](/docs/api/cards/card-object) - The details about the card provided while subscribing. * [Invoice](/docs/api/invoices/invoice-object) - The details about the invoice, if one is generated. [Checkout Existing Subscription](/docs/api/v2/pcv-1/hosted_pages/checkout-existing-subscription): * [Customer](/docs/api/customers/customer-object) - The updated details of the customer. * [Subscription](/docs/api/subscriptions/subscription-object) - The updated details of the subscription. * [Card](/docs/api/cards/card-object) - The details about the card provided while subscribing. * [Invoice](/docs/api/invoices/invoice-object) - The details about the invoice, if one is generated. [Manage Payment Sources](/docs/api/v2/pcv-1/hosted_pages/manage-payment-sources): * [Customer](/docs/api/customers/customer-object) - The details about the customer for whom the card was updated. * [Card](/docs/api/cards/card-object) - The details about the updated card. It will be present only if the type of payment method is card. When an embedded hosted page is cancelled by your end user, the **content** attribute will have the unmodified details of customer, subscription and card resources. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  embed?: boolean | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkoutOneTimeForItems
+
+`hostedPages.checkoutOneTimeForItems`
+
+Checkout charge-items and one-time charges. Create a Chargebee hosted page to accept payment details from a customer and checkout charge-items and one-time charges. The following steps describe how best to use this API: 1.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.checkoutOneTimeForItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `business_entity_id` | `string` | No | Sets the [context]() for this operation to the [business entity](/docs/api/advanced-features) specified. Applicable only when multiple business entities have been created for the site. When this parameter is provided, the operation is able to read/write data associated only to the business entity specified. When not provided, the operation can read/write data for the entire site. **Note** An alternative way of passing this parameter is by means of a [custom HTTP header](/docs/api/advanced-features). **See also** [Customer resource lookup and creation.](/docs/api/hosted_pages) |
+| `brand_id` | `string` | No | The unique ID of the [brand](/docs/api/brands) this hosted page should be linked to. Applicable only when multiple brands have been created for the site. Resources created through the hosted page, such as the customer and the subscription, are linked to the same brand. An alternative way of passing this parameter is by means of the `chargebee-brand-id` custom HTTP header; when both are provided, they must specify the same brand. **Default behavior** * When not provided, the brand of the customer or subscription referenced in the request is used, or the default brand defined for the site when the request references neither. |
+| `layout` | `in_app \| full_page` | No | Specifies the UI layout for the hosted page. This overrides [the layout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/hosted-checkout#ui-layout-options) configured in Chargebee Billing. * in_app - Renders the hosted page in an in-app layout. * full_page - Renders the hosted page in a full-page layout. |
+| `invoice_note` | `string` | No | A note for this particular invoice. This, and [all other notes](/docs/api/invoices/invoice-object#notes) for the invoice are displayed on the PDF invoice sent to the customer. |
+| `coupon_ids` | `string[]` | No | List of Coupons to be added. |
+| `currency_code` | `string` | No | The currency code (ISO 4217 format) of the invoice amount. |
+| `redirect_url` | `string` | No | The customers will be redirected to this URL upon successful checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : * Although the customer will be redirected to the `redirect_url` after successful checkout, we do not recommend relying on it for completing critical post-checkout actions. This is because redirection may not happen due to unforeseen reasons such as user closing the tab, or exiting the browser, and so on. If there is any synchronization that you are doing after the redirection, you will have to have a backup. Chargebee recommends listening to appropriate webhooks such as [`subscription_created`](/docs/api/events) or [`invoice_generated`](/docs/api/events) to verify a successful checkout. * Redirect URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this redirect URL. * *Eg :* *http://yoursite.com?id=\\*\\*\\&state=succeeded* * This parameter is not applicable for iframe messaging. |
+| `cancel_url` | `string` | No | The customers will be redirected to this URL upon canceling checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : - Cancel URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this cancel URL. *Eg : http://yoursite.com?id=\\&state=cancelled* * This parameter is not applicable for iframe messaging and [in-app](https://www.chargebee.com/docs/2.0/checkout.html) checkout. |
+| `pass_thru_content` | `string` | No | This attribute allows you to store custom information with the `hosted_page` object. You can use it to associate specific data with a hosted page session. For example, you can store the ID of the marketing campaign that initiated the user session. After a successful checkout, when the customer is redirected, you can retrieve the hosted page ID from the [redirect URL](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges)'s query parameters. Using this ID, you can fetch the hosted page and perform actions related to the success of the marketing campaign. |
+| `customer` | `object` | No | Parameters for customer |
+| `invoice` | `object` | No | Parameters for invoice |
+| `card` | `object` | No | Parameters for card |
+| `billing_address` | `object` | No | Parameters for billing_address |
+| `shipping_address` | `object` | No | Parameters for shipping_address |
+| `item_prices` | `object` | No | Parameters for item_prices |
+| `item_tiers` | `object` | No | Parameters for item_tiers |
+| `charges` | `object` | No | Parameters for charges |
+| `discounts` | `object` | No | Parameters for discounts |
+| `entity_identifiers` | `object` | No | Parameters for entity_identifiers |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  email?: string,
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  phone?: string,
+  locale?: string,
+  taxability?: taxable | exempt | zero_rated,
+  vat_number?: string,
+  vat_number_prefix?: string,
+  einvoicing_method?: automatic | manual | site_default,
+  is_einvoice_enabled?: boolean,
+  entity_identifier_scheme?: string,
+  entity_identifier_standard?: string,
+  consolidated_invoicing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  po_number?: string
+}
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  gateway_account_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  company?: string,
+  phone?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  state_code?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  validation_status?: not_validated | valid | partially_valid | invalid
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  company?: string,
+  phone?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  state_code?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  validation_status?: not_validated | valid | partially_valid | invalid
+}
+```
+</Accordion>
+
+<Accordion title="item_prices full type">
+
+```text
+{
+  item_price_id?: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[],
+  unit_price?: number[],
+  unit_price_in_decimal?: string[],
+  date_from?: number[],
+  date_to?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="item_tiers full type">
+
+```text
+{
+  item_price_id?: string[],
+  starting_unit?: number[],
+  ending_unit?: number[],
+  price?: number[],
+  starting_unit_in_decimal?: string[],
+  ending_unit_in_decimal?: string[],
+  price_in_decimal?: string[],
+  pricing_type?: (per_unit | flat_fee | package)[],
+  package_size?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="charges full type">
+
+```text
+{
+  amount?: number[],
+  amount_in_decimal?: string[],
+  description?: string[],
+  taxable?: boolean[],
+  tax_profile_id?: string[],
+  avalara_tax_code?: string[],
+  hsn_code?: string[],
+  taxjar_product_code?: string[],
+  avalara_sale_type?: (wholesale | retail | consumed | vendor_use)[],
+  avalara_transaction_type?: number[],
+  avalara_service_type?: number[],
+  date_from?: number[],
+  date_to?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  percentage?: number[],
+  amount?: number[],
+  quantity?: number[],
+  apply_on: (invoice_amount | specific_item_price)[],
+  item_price_id?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="entity_identifiers full type">
+
+```text
+{
+  id?: string[],
+  scheme?: string[],
+  value?: string[],
+  operation?: (create | update | delete)[],
+  standard?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## claimGift
+
+`hostedPages.claimGift`
+
+Claim a gift subscription. This API generates a hosted page URL to claim a gifted subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.claimGift({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `brand_id` | `string` | No | The unique ID of the [brand](/docs/api/brands) this hosted page should be linked to. Applicable only when multiple brands have been created for the site. This need not match the brand of the customer or subscription in the request; when the two differ, the value provided here is used for the hosted page. An alternative way of passing this parameter is by means of the `chargebee-brand-id` custom HTTP header; when both are provided, they must specify the same brand. **Default behavior** * When not provided, the hosted page is linked to the brand of the customer or subscription in the request. |
+| `redirect_url` | `string` | No | The customers will be redirected to this URL upon successful checkout. The hosted page id and state will be passed as parameters to this URL. **Note** : * Although the customer will be redirected to the `redirect_url` after successful checkout, we do not recommend relying on it for completing critical post-checkout actions. This is because redirection may not happen due to unforeseen reasons such as user closing the tab, or exiting the browser, and so on. If there is any synchronization that you are doing after the redirection, you will have to have a backup. Chargebee recommends listening to appropriate webhooks such as [`subscription_created`](/docs/api/events) or [`invoice_generated`](/docs/api/events) to verify a successful checkout. * Redirect URL configured in Settings \\&gt; Hosted Pages Settings would be overriden by this redirect URL. * *Eg :* *http://yoursite.com?id=\\*\\*\\&state=succeeded* * This parameter is not applicable for iframe messaging. |
+| `gift` | `object` | No | Parameters for gift |
+| `customer` | `object` | No | Parameters for customer |
+
+<AccordionGroup>
+<Accordion title="gift full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  locale?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## collectNow
+
+`hostedPages.collectNow`
+
+Collect now. This API generates a hosted page URL to collect due payments for the customer. Open the hosted page in a new browser tab or window using the url from this API's response. Do not embed it in your own iframe.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.hostedPages.collectNow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `brand_id` | `string` | No | The unique ID of the [brand](/docs/api/brands) this hosted page should be linked to. Applicable only when multiple brands have been created for the site. This need not match the brand of the customer or subscription in the request; when the two differ, the value provided here is used for the hosted page. An alternative way of passing this parameter is by means of the `chargebee-brand-id` custom HTTP header; when both are provided, they must specify the same brand. **Default behavior** * When not provided, the hosted page is linked to the brand of the customer or subscription in the request. |
+| `redirect_url` | `string` | No | Used to specify the destination URL to which a user is redirected after invoices are paid. The [transaction ID](/docs/api/transactions/transaction-object#id) of the transactions made through the Pay Now hosted page will be sent as return variables along with the URL. |
+| `currency_code` | `string` | No | The currency code (ISO 4217 format) of the specified *credit amount* . |
+| `payment_method_save_policy` | `always \| ask \| never` | No | Determines whether the payment method should be saved to the customer's account. * ask - Let the customer choose whether to save the payment method. * never - Do not save the payment method. * always - Automatically save the payment method to the customer's account for future use. |
+| `customer` | `object` | No | Parameters for customer |
+| `card` | `object` | No | Parameters for card |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  gateway_account_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## extendSubscription
+
+`hostedPages.extendSubscription`
+
+Extend subscription. This API generates a hosted page URL to extend the billing cycle of a subscription. Use one of the following methods to open the hosted page: * In-app modal : Use Chargebee.js openCheckout() to open the hosted page in a modal popup in your website or application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.hostedPages.extendSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `brand_id` | `string` | No | The unique ID of the [brand](/docs/api/brands) this hosted page should be linked to. Applicable only when multiple brands have been created for the site. This need not match the brand of the customer or subscription in the request; when the two differ, the value provided here is used for the hosted page. An alternative way of passing this parameter is by means of the `chargebee-brand-id` custom HTTP header; when both are provided, they must specify the same brand. **Default behavior** * When not provided, the hosted page is linked to the brand of the customer or subscription in the request. |
+| `expiry` | `number` | No | Expiry (in days) for the link generated. No expiry will be set if this is not specified. |
+| `billing_cycle` | `number` | No | The number of billing cycles by which the subscription should be extended. **Default behavior** * If the subscription's plan has [`billing_cycles`](/docs/api/item_prices#billing_cycles) set, that value is used. * If the plan's billing cycles attribute is not set, `1` is used. |
+| `subscription` | `object` | No | Parameters for subscription |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`hostedPages.get`
+
+Retrieve a hosted page. When you retrieve a hosted page whose status is successful, the content attribute has the following objects based on the type of the hosted page.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.hostedPages.get({ hostedPageId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `hostedPageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`hostedPages.list`
+
+List hosted pages. This API retrieves the list of hosted page resources.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.hostedPages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `id` | `object` | No | optional, string filter Unique identifier generated for each hosted page requested. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id\\[is\\] = "Edi69nxpu6BeGBd9Fjcd0tqCSwb0sRcuKa"* |
+| `type` | `object` | No | optional, enumerated string filter Type of the requested hosted page. Possible values are : checkout_new, checkout_existing, update_payment_method, manage_payment_sources, collect_now, extend_subscription, checkout_one_time, pre_cancel. **Supported operators :** is, is_not, in, not_in **Example →** *type\\[is_not\\] = "checkout_new"* |
+| `state` | `object` | No | optional, enumerated string filter Indicating the current state of the hosted page resource. Possible values are : created, requested, succeeded, cancelled, acknowledged. **Supported operators :** is, is_not, in, not_in **Example →** *state\\[is\\] = "succeeded"* |
+| `updated_at` | `object` | No | optional, timestamp(UTC) in seconds filter Timestamp indicating when this hosted page was last updated. **Supported operators :** after, before, on, between **Example →** *updated_at\\[on\\] = "1490784813"* |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  is?: checkout_new | checkout_existing | manage_payment_sources | collect_now | extend_subscription | checkout_one_time | pre_cancel | view_voucher | accept_quote,
+  is_not?: checkout_new | checkout_existing | manage_payment_sources | collect_now | extend_subscription | checkout_one_time | pre_cancel | view_voucher | accept_quote,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  is?: created | requested | succeeded | cancelled | acknowledged,
+  is_not?: created | requested | succeeded | cancelled | acknowledged,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  hosted_page?: {
+    id?: string | null,
+    type?: string | null,
+    url?: string | null,
+    state?: string | null,
+    pass_thru_content?: string | null,
+    created_at?: number | null,
+    expires_at?: number | null,
+    layout?: string | null,
+    content?: {
+    } | null,
+    updated_at?: number | null,
+    resource_version?: number | null,
+    checkout_info?: {
+    } | null,
+    business_entity_id?: string | null,
+    brand_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## managePaymentSources
+
+`hostedPages.managePaymentSources`
+
+Manage payment sources. This API generates a hosted page URL to add new or update existing payment sources for the customer. Use one of the following methods to open the hosted page: * In-app modal : Use Chargebee.js openCheckout() to open the hosted page in a modal popup in your website or application.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.managePaymentSources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `business_entity_id` | `string` | No | The unique ID of the [business entity](/docs/api/business_entities) of this hosted page. This is always the same as the business entity of the customer. |
+| `brand_id` | `string` | No | The unique ID of the [brand](/docs/api/brands) this hosted page should be linked to. Applicable only when multiple brands have been created for the site. This need not match the brand of the customer or subscription in the request; when the two differ, the value provided here is used for the hosted page. An alternative way of passing this parameter is by means of the `chargebee-brand-id` custom HTTP header; when both are provided, they must specify the same brand. **Default behavior** * When not provided, the hosted page is linked to the brand of the customer or subscription in the request. |
+| `redirect_url` | `string` | No | URL to redirect after payment method is added. |
+| `customer` | `object` | No | Parameters for customer |
+| `card` | `object` | No | Parameters for card |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  gateway_account_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notifyEvent
+
+`hostedPages.notifyEvent`
+
+Notify an event. Use this API to notify Chargebee about important events that occur on your web pages, such as subscription cancellations. An event contains data about affected resources and additional details such as when the change occurred.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.notifyEvent({
+	event_data: {},
+	event_name: 'cancellation_page_loaded',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `event_name` | `cancellation_page_loaded` | Yes | The event that need to passed to a different system. * cancellation_page_loaded - Indicates native cancellation flow provided by the merchant is loaded rather than the retention flow. |
+| `occurred_at` | `number` | No | Timestamp indicating when this event had occurred. . |
+| `event_data` | `object` | Yes | The meta data description of the event in key-value pair. The value is a JSON object with the following keys and their values. * `subscription_id`: A unique and immutable identifier for the subscription. . |
+
+<AccordionGroup>
+<Accordion title="event_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Event was processed successfully. |
+
+
+
+---
+
+## preCancel
+
+`hostedPages.preCancel`
+
+Create a pre-cancel hosted page. Creates a hosted_page resource of type pre_cancel . Route canceling users to this page to provide them a retention experience and start saving revenue.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.preCancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `brand_id` | `string` | No | The unique ID of the [brand](/docs/api/brands) this hosted page should be linked to. Applicable only when multiple brands have been created for the site. This need not match the brand of the customer or subscription in the request; when the two differ, the value provided here is used for the hosted page. An alternative way of passing this parameter is by means of the `chargebee-brand-id` custom HTTP header; when both are provided, they must specify the same brand. **Default behavior** * When not provided, the hosted page is linked to the brand of the customer or subscription in the request. |
+| `pass_thru_content` | `string` | No | Additional data to be passed to Chargebee Growth. Only the value of `pass_thru_content.custom` is sent to Chargebee Growth. It is sent as the value of the [`custom`](https://www.chargebee.com/docs/js/cancel-page-api-ref#parameters) property. The fields provided in `pass_thru_content.custom` must be preconfigured in Chargebee Growth. Although only `pass_thru_content.custom` is sent to Chargebee Growth, all of `pass_thru_content` is stored by Chargebee Billing and is retrievable as an [attribute](/docs/api/hosted_pages/hosted_page-object#pass_thru_content) of the `hosted_page`. . |
+| `cancel_url` | `string` | No | The customer is sent to this URL if they finally decide to cancel the subscription, despite the attempt to retain them. |
+| `redirect_url` | `string` | No | The customer is sent to this URL upon successful retention. In other words, this is the page to which the customer is sent when they decide **not** to cancel the subscription. |
+| `locale` | `string` | No | — |
+| `subscription` | `object` | No | Parameters for subscription |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveAgreementPdf
+
+`hostedPages.retrieveAgreementPdf`
+
+Retrieve direct debit agreement PDF. This is applicable only for Direct Debit via SEPA, Bacs, Bg Autogiro, BECS (for both Australia and New Zealand) and PAD. For Direct Debit, the customer needs to accept an agreement that allows the merchant to debit their bank account.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.hostedPages.retrieveAgreementPdf({ payment_source_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `payment_source_id` | `string` | Yes | Payment source to be used for this payment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## viewVoucher
+
+`hostedPages.viewVoucher`
+
+Create a hosted page to view Boleto vouchers. Creates a hosted_page resource of type, view_voucher . When your end customers choose the Boleto payment method, you can generate a voucher for their pending invoice. Using this API, you can create a voucher_detail hosted page for your customers and email them a link to this hosted page.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.hostedPages.viewVoucher({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `payment_voucher` | `object` | No | Parameters for payment_voucher |
+| `customer` | `object` | No | Parameters for customer |
+
+<AccordionGroup>
+<Accordion title="payment_voucher full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  locale?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

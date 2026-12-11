@@ -1,0 +1,401 @@
+---
+title: "PromptLayer API: Tools"
+sidebarTitle: "Tools"
+description: "PromptLayer API reference for Tools: 5 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tools.create`
+
+Create a tool registry entry. PromptLayer automatically runs a configured execution body between LLM turns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.tools.create({
+	name: 'get_customer_tier',
+	tool_definition: {
+		type: 'function',
+		function: {
+			name: 'get_customer_tier',
+			parameters: {
+				type: 'object',
+				properties: {
+					customer_id: { type: 'string' },
+				},
+				required: ['customer_id'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Tool name (unique per workspace) |
+| `tool_definition` | `object` | Yes | Tool definition in OpenAI function-calling format |
+| `description` | `string \| null` | No | Optional human-readable description of the tool |
+| `folder_id` | `number \| null` | No | Folder ID to place tool in |
+| `commit_message` | `string \| null` | No | Commit message for the initial version |
+| `external_ids` | `object[]` | No | Identifiers from other systems. |
+| `execution` | `object \| null` | No | Optional sandbox-executable body for the tool. When set, PromptLayer auto-runs the body between LLM turns. See the Auto Tool Execution feature page. |
+
+<AccordionGroup>
+<Accordion title="tool_definition full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+  source: string,
+  external_id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="execution full type">
+
+```text
+{
+  type: code,
+  language: python | javascript,
+  code: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `tool_registry` | `object \| null` | No | — |
+| `version` | `object \| null` | No | — |
+| `external_ids` | `object[] \| null` | No | External ID mappings for the tool. |
+
+<AccordionGroup>
+<Accordion title="tool_registry full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+  source?: string | null,
+  external_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVersion
+
+`tools.createVersion`
+
+Create a new immutable version of an existing tool. Use this to update the schema or to attach an auto-execution (https://docs.promptlayer.com/features/tool-registry/auto-execution.md) body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.tools.createVersion({
+	identifier: 'tier-lookup',
+	tool_definition: {
+		type: 'function',
+		function: {
+			name: 'get_customer_tier',
+			parameters: {
+				type: 'object',
+				properties: {
+					customer_id: { type: 'string' },
+				},
+				required: ['customer_id'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Tool ID (numeric) or name |
+| `tool_definition` | `object` | Yes | Tool definition in OpenAI function-calling format |
+| `execution` | `object \| null` | No | Optional sandbox-executable body. When set, PromptLayer auto-runs the body between LLM turns whenever a prompt uses this version. See Auto Tool Execution. |
+| `commit_message` | `string \| null` | No | Commit message for the new version |
+
+<AccordionGroup>
+<Accordion title="tool_definition full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="execution full type">
+
+```text
+{
+  type: code,
+  language: python | javascript,
+  code: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `version` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tools.get`
+
+Retrieve a tool from the Tool Registry by ID or name. Optionally resolve a specific version using the `label` or `version` query parameter. If neither is specified, the latest version is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.tools.get({ identifier: 'tier-lookup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Tool ID (numeric) or name |
+| `label` | `string` | No | Resolve version by label name (e.g. production) |
+| `version` | `string` | No | Resolve by specific version number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `tool_registry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tool_registry full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  workspace_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  labels?: {
+  }[] | null,
+  version?: {
+  } | null | null,
+  tool_definition?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tools.list`
+
+List all tools in the Tool Registry for the workspace. Returns tool names, IDs, and metadata ordered by most recently updated.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.tools.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_by_email` | `string` | No | Filter by the creator's email address. |
+| `created_after` | `string` | No | Filter resources created at or after this timestamp. |
+| `created_before` | `string` | No | Filter resources created at or before this timestamp. |
+| `updated_after` | `string` | No | Filter resources updated at or after this timestamp. |
+| `updated_before` | `string` | No | Filter resources updated at or before this timestamp. |
+| `external_source` | `string` | No | External ID source to filter by. Must be provided with external_id. |
+| `external_id` | `string` | No | External ID value to filter by. Must be provided with external_source. |
+| `sort_by` | `created_at \| updated_at \| name \| id` | No | Sort field. |
+| `sort_order` | `asc \| desc` | No | Sort direction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `tool_registries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tool_registries full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  workspace_id?: number | null,
+  folder_id?: number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  external_ids?: {
+    source?: string | null,
+    external_id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testExecute
+
+`tools.testExecute`
+
+Run a tool's execution body (https://docs.promptlayer.com/features/tool-registry/auto-execution.md) in the sandbox against test inputs. This is what the editor's Test Run button calls behind the scenes; useful for verifying a body works as expected before promoting the version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.tools.testExecute({ identifier: 'tier-lookup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Tool ID (numeric) or name |
+| `label` | `string` | No | Resolve version by label name (e.g. production). Falls back to latest if neither label nor version supplied. |
+| `version` | `string` | No | Resolve by specific version number |
+| `inputs` | `object` | No | Arguments passed to the tool body. Same shape the LLM would emit — keys match the tool's parameter names. |
+| `execution` | `object \| null` | No | In-flight override of the stored execution config. Lets you test unsaved code. |
+| `tool_definition` | `object \| null` | No | In-flight override of the stored tool definition. Used to test against a different function name without saving. |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="execution full type">
+
+```text
+{
+  type: code,
+  language: python | javascript,
+  code: string
+} | null
+```
+</Accordion>
+
+<Accordion title="tool_definition full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status?: string | null,
+  result?: any | null | null,
+  stdout?: string | null,
+  stderr?: string | null,
+  duration_ms?: number | null,
+  error?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

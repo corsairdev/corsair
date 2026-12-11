@@ -1,0 +1,679 @@
+---
+title: "Agile CRM API: Documents"
+sidebarTitle: "Documents"
+description: "Agile CRM API reference for Documents: 2 `agilecrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Agile CRM API reference](/plugins/agilecrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`documents.create`
+
+Adds a document (a link to a file) to contacts or deals and returns it. url is required.
+
+**Risk:** `write`
+
+```ts
+await corsair.agilecrm.api.documents.create({
+	extension: 'chrome-window2.PNG',
+	doc_type: 'ATTACHMENT',
+	name: 'Address proof',
+	url: 'https://s3.amazonaws.com/agilecrm/panel/uploaded-logo/ghanshyam/1489549880850/chrome-window2.PNG?id=uploadDocumentForm',
+	network_type: 'S3',
+	contact_ids: ['5668302869233664'],
+	deal_ids: ['6238333076242432'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `url` | `string` | Yes | Link to the file. |
+| `extension` | `string` | No | File name with extension, such as proposal.pdf. |
+| `doc_type` | `string` | No | Document kind; ATTACHMENT for a linked file. |
+| `size` | `number \| string` | No | Size in bytes. |
+| `network_type` | `string` | No | Where the file is stored, such as S3. |
+| `contact_ids` | `(number \| string)[]` | No | Ids of the related contacts. |
+| `deal_ids` | `(number \| string)[]` | No | Ids of the related deals. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `extension` | `string \| null` | No | — |
+| `doc_type` | `string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `network_type` | `string \| null` | No | — |
+| `uploaded_time` | `number \| null` | No | — |
+| `contact_ids` | `(number \| string)[] \| null` | No | — |
+| `deal_ids` | `(number \| string)[] \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `deals` | `object[] \| null` | No | — |
+| `ownerPic` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | An Agile CRM user of the account. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  created_time?: number | null,
+  updated_time?: number | null,
+  last_contacted?: number | null,
+  last_emailed?: number | null,
+  last_campaign_emaild?: number | null,
+  last_called?: number | null,
+  viewed_time?: number | null,
+  viewed?: {
+    viewed_time?: number | null,
+    viewer_id?: number | string | null
+  } | null,
+  star_value?: number | null,
+  lead_score?: number | null,
+  klout_score?: string | null,
+  tags?: string[] | null,
+  tagsWithTime?: {
+    tag?: string | null,
+    createdTime?: number | null,
+    availableCount?: number | null,
+    entity_type?: string | null
+  }[] | null,
+  properties?: {
+    name?: string | null,
+    type?: string | null,
+    subtype?: string | null,
+    value?: any | null
+  }[] | null,
+  campaignStatus?: {
+  }[] | null,
+  unsubscribeStatus?: {
+  }[] | null,
+  emailBounceStatus?: {
+  }[] | null,
+  entity_type?: string | null,
+  contact_company_id?: number | string | null,
+  formId?: number | null,
+  owner?: {
+    id?: number | string | null,
+    domain?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    pic?: string | null,
+    is_admin?: boolean | null,
+    is_account_owner?: boolean | null,
+    is_disabled?: boolean | null,
+    schedule_id?: string | null,
+    calendar_url?: string | null
+  } | null,
+  cursor?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deals full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  expected_value?: number | string | null,
+  pipeline_id?: number | string | null,
+  milestone?: string | null,
+  probability?: number | null,
+  close_date?: number | string | null,
+  won_date?: number | string | null,
+  created_time?: number | null,
+  updated_time?: number | null,
+  owner_id?: number | string | null,
+  owner?: {
+    id?: number | string | null,
+    domain?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    pic?: string | null,
+    is_admin?: boolean | null,
+    is_account_owner?: boolean | null,
+    is_disabled?: boolean | null,
+    schedule_id?: string | null,
+    calendar_url?: string | null
+  } | null,
+  total_deal_value?: number | null,
+  products?: {
+  }[] | null,
+  note_ids?: (number | string)[] | null,
+  contact_ids?: (number | string)[] | null,
+  contacts?: {
+    id?: number | string | null,
+    type?: string | null,
+    created_time?: number | null,
+    updated_time?: number | null,
+    last_contacted?: number | null,
+    last_emailed?: number | null,
+    last_campaign_emaild?: number | null,
+    last_called?: number | null,
+    viewed_time?: number | null,
+    viewed?: {
+      viewed_time?: number | null,
+      viewer_id?: number | string | null
+    } | null,
+    star_value?: number | null,
+    lead_score?: number | null,
+    klout_score?: string | null,
+    tags?: string[] | null,
+    tagsWithTime?: {
+      tag?: string | null,
+      createdTime?: number | null,
+      availableCount?: number | null,
+      entity_type?: string | null
+    }[] | null,
+    properties?: {
+      name?: string | null,
+      type?: string | null,
+      subtype?: string | null,
+      value?: any | null
+    }[] | null,
+    campaignStatus?: {
+    }[] | null,
+    unsubscribeStatus?: {
+    }[] | null,
+    emailBounceStatus?: {
+    }[] | null,
+    entity_type?: string | null,
+    contact_company_id?: number | string | null,
+    formId?: number | null,
+    owner?: {
+      id?: number | string | null,
+      domain?: string | null,
+      email?: string | null,
+      name?: string | null,
+      phone?: string | null,
+      pic?: string | null,
+      is_admin?: boolean | null,
+      is_account_owner?: boolean | null,
+      is_disabled?: boolean | null,
+      schedule_id?: string | null,
+      calendar_url?: string | null
+    } | null,
+    cursor?: string | null,
+    count?: number | string | null
+  }[] | null,
+  custom_data?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null,
+  entity_type?: string | null,
+  track?: string | null,
+  archived?: boolean | null,
+  lost_reason_id?: number | string | null,
+  deal_source_id?: number | string | null,
+  colorName?: string | null,
+  tags?: string[] | null,
+  tagsWithTime?: {
+    tag?: string | null
+  }[] | null,
+  notes?: (
+    {
+      id?: number | string | null,
+      created_time?: number | null,
+      subject?: string | null,
+      description?: string | null,
+      entity_type?: string | null,
+      contact_ids?: (number | string)[] | null,
+      deal_ids?: (number | string)[] | null,
+      contacts?: {
+        id?: number | string | null,
+        type?: string | null,
+        created_time?: number | null,
+        updated_time?: number | null,
+        last_contacted?: number | null,
+        last_emailed?: number | null,
+        last_campaign_emaild?: number | null,
+        last_called?: number | null,
+        viewed_time?: number | null,
+        viewed?: {
+          viewed_time?: number | null,
+          viewer_id?: number | string | null
+        } | null,
+        star_value?: number | null,
+        lead_score?: number | null,
+        klout_score?: string | null,
+        tags?: string[] | null,
+        tagsWithTime?: {
+          tag?: string | null,
+          createdTime?: number | null,
+          availableCount?: number | null,
+          entity_type?: string | null
+        }[] | null,
+        properties?: {
+          name?: string | null,
+          type?: string | null,
+          subtype?: string | null,
+          value?: any | null
+        }[] | null,
+        campaignStatus?: {
+        }[] | null,
+        unsubscribeStatus?: {
+        }[] | null,
+        emailBounceStatus?: {
+        }[] | null,
+        entity_type?: string | null,
+        contact_company_id?: number | string | null,
+        formId?: number | null,
+        owner?: {
+          id?: number | string | null,
+          domain?: string | null,
+          email?: string | null,
+          name?: string | null,
+          phone?: string | null,
+          pic?: string | null,
+          is_admin?: boolean | null,
+          is_account_owner?: boolean | null,
+          is_disabled?: boolean | null,
+          schedule_id?: string | null,
+          calendar_url?: string | null
+        } | null,
+        cursor?: string | null,
+        count?: number | string | null
+      }[] | null,
+      domainOwner?: {
+        id?: number | string | null,
+        domain?: string | null,
+        email?: string | null,
+        name?: string | null,
+        phone?: string | null,
+        pic?: string | null,
+        is_admin?: boolean | null,
+        is_account_owner?: boolean | null,
+        is_disabled?: boolean | null,
+        schedule_id?: string | null,
+        calendar_url?: string | null
+      } | null,
+      cursor?: string | null,
+      count?: number | string | null
+    } | number | string
+  )[] | null,
+  note_description?: string | null,
+  pic?: string | null,
+  prefs?: {
+  } | null,
+  cursor?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  domain?: string | null,
+  email?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  pic?: string | null,
+  is_admin?: boolean | null,
+  is_account_owner?: boolean | null,
+  is_disabled?: boolean | null,
+  schedule_id?: string | null,
+  calendar_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Updates a document by id and returns it.
+
+**Risk:** `write`
+
+```ts
+await corsair.agilecrm.api.documents.update({
+	id: '4823318989373440',
+	extension: 'chrome-window2.PNG',
+	doc_type: 'ATTACHMENT',
+	name: 'Address proof3',
+	url: 'https://s3.amazonaws.com/agilecrm/panel/uploaded-logo/ghanshyam/1489549880850/chrome-window2.PNG?id=uploadDocumentForm',
+	contact_ids: ['5735113836986368'],
+	deal_ids: ['6238333076242432'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | An Agile CRM id (a long; some routes send it as a string). |
+| `name` | `string` | Yes | — |
+| `url` | `string` | Yes | Link to the file. |
+| `extension` | `string` | No | File name with extension, such as proposal.pdf. |
+| `doc_type` | `string` | No | Document kind; ATTACHMENT for a linked file. |
+| `size` | `number \| string` | No | Size in bytes. |
+| `network_type` | `string` | No | Where the file is stored, such as S3. |
+| `contact_ids` | `(number \| string)[]` | No | Ids of the related contacts. |
+| `deal_ids` | `(number \| string)[]` | No | Ids of the related deals. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `extension` | `string \| null` | No | — |
+| `doc_type` | `string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `network_type` | `string \| null` | No | — |
+| `uploaded_time` | `number \| null` | No | — |
+| `contact_ids` | `(number \| string)[] \| null` | No | — |
+| `deal_ids` | `(number \| string)[] \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `deals` | `object[] \| null` | No | — |
+| `ownerPic` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | An Agile CRM user of the account. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  created_time?: number | null,
+  updated_time?: number | null,
+  last_contacted?: number | null,
+  last_emailed?: number | null,
+  last_campaign_emaild?: number | null,
+  last_called?: number | null,
+  viewed_time?: number | null,
+  viewed?: {
+    viewed_time?: number | null,
+    viewer_id?: number | string | null
+  } | null,
+  star_value?: number | null,
+  lead_score?: number | null,
+  klout_score?: string | null,
+  tags?: string[] | null,
+  tagsWithTime?: {
+    tag?: string | null,
+    createdTime?: number | null,
+    availableCount?: number | null,
+    entity_type?: string | null
+  }[] | null,
+  properties?: {
+    name?: string | null,
+    type?: string | null,
+    subtype?: string | null,
+    value?: any | null
+  }[] | null,
+  campaignStatus?: {
+  }[] | null,
+  unsubscribeStatus?: {
+  }[] | null,
+  emailBounceStatus?: {
+  }[] | null,
+  entity_type?: string | null,
+  contact_company_id?: number | string | null,
+  formId?: number | null,
+  owner?: {
+    id?: number | string | null,
+    domain?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    pic?: string | null,
+    is_admin?: boolean | null,
+    is_account_owner?: boolean | null,
+    is_disabled?: boolean | null,
+    schedule_id?: string | null,
+    calendar_url?: string | null
+  } | null,
+  cursor?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deals full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  expected_value?: number | string | null,
+  pipeline_id?: number | string | null,
+  milestone?: string | null,
+  probability?: number | null,
+  close_date?: number | string | null,
+  won_date?: number | string | null,
+  created_time?: number | null,
+  updated_time?: number | null,
+  owner_id?: number | string | null,
+  owner?: {
+    id?: number | string | null,
+    domain?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    pic?: string | null,
+    is_admin?: boolean | null,
+    is_account_owner?: boolean | null,
+    is_disabled?: boolean | null,
+    schedule_id?: string | null,
+    calendar_url?: string | null
+  } | null,
+  total_deal_value?: number | null,
+  products?: {
+  }[] | null,
+  note_ids?: (number | string)[] | null,
+  contact_ids?: (number | string)[] | null,
+  contacts?: {
+    id?: number | string | null,
+    type?: string | null,
+    created_time?: number | null,
+    updated_time?: number | null,
+    last_contacted?: number | null,
+    last_emailed?: number | null,
+    last_campaign_emaild?: number | null,
+    last_called?: number | null,
+    viewed_time?: number | null,
+    viewed?: {
+      viewed_time?: number | null,
+      viewer_id?: number | string | null
+    } | null,
+    star_value?: number | null,
+    lead_score?: number | null,
+    klout_score?: string | null,
+    tags?: string[] | null,
+    tagsWithTime?: {
+      tag?: string | null,
+      createdTime?: number | null,
+      availableCount?: number | null,
+      entity_type?: string | null
+    }[] | null,
+    properties?: {
+      name?: string | null,
+      type?: string | null,
+      subtype?: string | null,
+      value?: any | null
+    }[] | null,
+    campaignStatus?: {
+    }[] | null,
+    unsubscribeStatus?: {
+    }[] | null,
+    emailBounceStatus?: {
+    }[] | null,
+    entity_type?: string | null,
+    contact_company_id?: number | string | null,
+    formId?: number | null,
+    owner?: {
+      id?: number | string | null,
+      domain?: string | null,
+      email?: string | null,
+      name?: string | null,
+      phone?: string | null,
+      pic?: string | null,
+      is_admin?: boolean | null,
+      is_account_owner?: boolean | null,
+      is_disabled?: boolean | null,
+      schedule_id?: string | null,
+      calendar_url?: string | null
+    } | null,
+    cursor?: string | null,
+    count?: number | string | null
+  }[] | null,
+  custom_data?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null,
+  entity_type?: string | null,
+  track?: string | null,
+  archived?: boolean | null,
+  lost_reason_id?: number | string | null,
+  deal_source_id?: number | string | null,
+  colorName?: string | null,
+  tags?: string[] | null,
+  tagsWithTime?: {
+    tag?: string | null
+  }[] | null,
+  notes?: (
+    {
+      id?: number | string | null,
+      created_time?: number | null,
+      subject?: string | null,
+      description?: string | null,
+      entity_type?: string | null,
+      contact_ids?: (number | string)[] | null,
+      deal_ids?: (number | string)[] | null,
+      contacts?: {
+        id?: number | string | null,
+        type?: string | null,
+        created_time?: number | null,
+        updated_time?: number | null,
+        last_contacted?: number | null,
+        last_emailed?: number | null,
+        last_campaign_emaild?: number | null,
+        last_called?: number | null,
+        viewed_time?: number | null,
+        viewed?: {
+          viewed_time?: number | null,
+          viewer_id?: number | string | null
+        } | null,
+        star_value?: number | null,
+        lead_score?: number | null,
+        klout_score?: string | null,
+        tags?: string[] | null,
+        tagsWithTime?: {
+          tag?: string | null,
+          createdTime?: number | null,
+          availableCount?: number | null,
+          entity_type?: string | null
+        }[] | null,
+        properties?: {
+          name?: string | null,
+          type?: string | null,
+          subtype?: string | null,
+          value?: any | null
+        }[] | null,
+        campaignStatus?: {
+        }[] | null,
+        unsubscribeStatus?: {
+        }[] | null,
+        emailBounceStatus?: {
+        }[] | null,
+        entity_type?: string | null,
+        contact_company_id?: number | string | null,
+        formId?: number | null,
+        owner?: {
+          id?: number | string | null,
+          domain?: string | null,
+          email?: string | null,
+          name?: string | null,
+          phone?: string | null,
+          pic?: string | null,
+          is_admin?: boolean | null,
+          is_account_owner?: boolean | null,
+          is_disabled?: boolean | null,
+          schedule_id?: string | null,
+          calendar_url?: string | null
+        } | null,
+        cursor?: string | null,
+        count?: number | string | null
+      }[] | null,
+      domainOwner?: {
+        id?: number | string | null,
+        domain?: string | null,
+        email?: string | null,
+        name?: string | null,
+        phone?: string | null,
+        pic?: string | null,
+        is_admin?: boolean | null,
+        is_account_owner?: boolean | null,
+        is_disabled?: boolean | null,
+        schedule_id?: string | null,
+        calendar_url?: string | null
+      } | null,
+      cursor?: string | null,
+      count?: number | string | null
+    } | number | string
+  )[] | null,
+  note_description?: string | null,
+  pic?: string | null,
+  prefs?: {
+  } | null,
+  cursor?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  domain?: string | null,
+  email?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  pic?: string | null,
+  is_admin?: boolean | null,
+  is_account_owner?: boolean | null,
+  is_disabled?: boolean | null,
+  schedule_id?: string | null,
+  calendar_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,207 @@
+---
+title: "Aircall API: Messages"
+sidebarTitle: "Messages"
+description: "Aircall API reference for Messages: 6 `aircall.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aircall API reference](/plugins/aircall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`messages.send`
+
+Send a text message or a multimedia message from a public api configured number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.messages.send({ id: 1, to: '+12025550110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `to` | `string` | Yes | number you want to send the message Mandatory field |
+| `body` | `string` | No | text you want to send |
+| `mediaUrl` | `string[]` | No | media urls you want to send Optional field |
+
+
+
+**Output:** `any`
+
+
+---
+
+## sendGroup
+
+`messages.sendGroup`
+
+Send a group message with text or multimedia from a public api configured number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.messages.sendGroup({
+	id: 1,
+	participants: ['+12025550110'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `participants` | `any[]` | Yes | array of phone numbers to include in the group conversation Mandatory field |
+| `body` | `string` | No | text you want to send Optioal field |
+| `mediaUrl` | `any[]` | No | media urls you want to send Optional field |
+
+
+
+**Output:** `any`
+
+
+---
+
+## sendGroupInWorkspace
+
+`messages.sendGroupInWorkspace`
+
+Send a group text message from an Aircall SMS-capable number that will be stored and added in the group conversation. If no group conversation with the recipients already exists, it will be created.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.messages.sendGroupInWorkspace({
+	id: 1,
+	participants: ['+12025550110'],
+	body: 'Please call our support team.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `string` | Yes | text you want to send Mandatory field |
+| `participants` | `string[]` | Yes | array of phone numbers to include in the group conversation Mandatory field |
+| `agentId` | `number` | No | user's id Optional field |
+
+
+
+**Output:** `any`
+
+
+---
+
+## sendInWorkspace
+
+`messages.sendInWorkspace`
+
+Send a text message from an Aircall SMS-capable number that will be stored and added in the agents’ conversation. If no conversation with the recipient already exists, it will be created.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.messages.sendInWorkspace({ id: 1, to: '+12025550110', body: 'Please call our support team.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `to` | `string` | Yes | number you want to send the message Mandatory field |
+| `body` | `string` | Yes | text you want to send Mandatory field |
+| `agentId` | `number` | No | user's id Optional field |
+
+
+
+**Output:** `any`
+
+
+---
+
+## sendWhatsApp
+
+`messages.sendWhatsApp`
+
+Send a WhatsApp message (text, media, or template) from a WhatsApp-capable number directly to a recipient, without storing the message in the Aircall agent inbox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.messages.sendWhatsApp({ lineId: 1, to: '+12025550110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineId` | `number` | Yes | Unique identifier for the WhatsApp-capable Number. Mandatory field |
+| `to` | `string` | Yes | Recipient phone number in E.164 format, or a WhatsApp Business Solution User ID (BSUID), for example MY.2203663737234521 . Mandatory field |
+| `text` | `string` | No | Text message body (max 4096 characters). Mutually exclusive with templateParams . Can only be sent within an open 24-hour conversation window. Outside the window, use templateParams to initiate contact. Sending text outside the window returns 200 but delivers error 63016 on the message.updated callback configured for the number. Optional field |
+| `mediaUrl` | `string` | No | Publicly accessible media URL to send. Mutually exclusive with templateParams . Optional field |
+| `templateParams` | `object` | No | Template send parameters. Mutually exclusive with text and mediaUrl . Optional field |
+
+<AccordionGroup>
+<Accordion title="templateParams full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## sendWhatsAppInWorkspace
+
+`messages.sendWhatsAppInWorkspace`
+
+Send a WhatsApp message from an Aircall WhatsApp-capable number that will be stored and visible in the agents' conversation inbox. If no conversation with the recipient already exists, it will be created.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.messages.sendWhatsAppInWorkspace({ lineId: 1, externalNumber: '+12025550110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineId` | `number` | Yes | Unique identifier for the WhatsApp-capable Number. Mandatory field |
+| `externalNumber` | `string` | Yes | Recipient phone number in E.164 format, or a WhatsApp Business Solution User ID (BSUID), for example MY.2203663737234521 . Mandatory field |
+| `agentId` | `number` | No | The agent's user ID to associate with the sent message. Optional field |
+| `text` | `string` | No | Text message body (max 4096 characters). Mutually exclusive with templateParams. Can only be sent within an open 24-hour conversation window. Outside the window, use templateParams to initiate or re-initiate contact. Sending text outside the window fails synchronously with a 422 error. Optional field |
+| `templateParams` | `object` | No | Template send parameters. Mutually exclusive with text. Optional field |
+
+<AccordionGroup>
+<Accordion title="templateParams full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+

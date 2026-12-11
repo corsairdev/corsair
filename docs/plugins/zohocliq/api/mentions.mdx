@@ -1,0 +1,101 @@
+---
+title: "Zoho Cliq API: Mentions"
+sidebarTitle: "Mentions"
+description: "Zoho Cliq API reference for Mentions: 1 `zohocliq.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`mentions.list`
+
+Retrieve Mentions and Replies.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.mentions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_time` | `number` | No | &lt;ul&gt; &lt;li&gt;Return mentions created after this epoch time (ms).&lt;/li&gt; &lt;li&gt;By default, mentions from the last 30 days are returned.&lt;/li&gt; &lt;li&gt;If both &lt;code&gt;from_time&lt;/code&gt; and &lt;code&gt;to_time&lt;/code&gt; are provided, the API will return mentions created within that time range.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Example:&lt;/b&gt; 1622217600000 (June 1, 2021 12:00:00 AM GMT). |
+| `to_time` | `number` | No | &lt;ul&gt; &lt;li&gt;Return mentions created before this epoch time (ms).&lt;/li&gt; &lt;li&gt;By default, mentions up to the current time are returned.&lt;/li&gt; &lt;li&gt;If both &lt;code&gt;from_time&lt;/code&gt; and &lt;code&gt;to_time&lt;/code&gt; are provided, the API will return mentions created within that time range.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Example:&lt;/b&gt; 1624809600000 (July 1, 2021 12:00:00 AM GMT). |
+| `limit` | `number` | No | Maximum number of mentions to return in the response.&lt;br&gt; &lt;ul&gt; &lt;li&gt;Default value is 25 if not specified.&lt;/li&gt; &lt;li&gt;Maximum allowed value is 100.&lt;/li&gt; &lt;li&gt;If the total number of mentions exceeds this limit, a pagination token will be provided in the response to fetch the next set of results.&lt;/li&gt; &lt;/ul&gt; |
+| `next_token` | `string` | No | Pagination token to retrieve the next set of mentions when the total number exceeds the specified limit. This token is provided in the response when there are more mentions to fetch. |
+| `chid` | `string` | No | Filter mentions by a specific chat ID.&lt;br&gt; To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `chat_ids` | `string` | No | Filter mentions by multiple chat IDs (comma-separated, maximum 5).&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt;&lt;br&gt; Example: &lt;code&gt;chat_ids = CT_1207124854_60002085329,CT_17960055085329-T-12915799199&lt;/code&gt;&lt;br&gt; To learn how to retrieve these IDs, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `user_ids` | `string` | No | Filter mentions by sender user IDs (comma-separated, maximum 5).&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt;&lt;br&gt; Example: &lt;code&gt;user_ids = 60040396507,60040376665&lt;/code&gt;&lt;br&gt; To learn how to retrieve these IDs, see &lt;a href="/cliq/help/restapi/v3/glossary/#USER_ID" target="_blank"&gt;USER_ID&lt;/a&gt; in the Glossary page. |
+| `type` | `mentions \| replies \| all` | No | Filter results by activity type.&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;mentions&lt;/code&gt;: Returns messages where the user was mentioned.&lt;/li&gt; &lt;li&gt;&lt;code&gt;replies&lt;/code&gt;: Returns messages where the user was replied to.&lt;/li&gt; &lt;li&gt;&lt;code&gt;all&lt;/code&gt;: Returns both mentions and replies.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Default&lt;/b&gt;: mentions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Always "mention". |
+| `has_more` | `boolean \| null` | No | Whether more results are available. |
+| `next_token` | `string \| null` | No | Pagination token. Present only when has_more is true. |
+| `url` | `string \| null` | No | Request URL. |
+| `data` | `object[] \| null` | No | List of mention entries. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  activity_type?: string | null,
+  chat?: {
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    channel_type?: string | null,
+    channel_display_name?: string | null
+  } | null,
+  message?: {
+    id?: string | null,
+    type?: string | null,
+    time?: string | null,
+    content?: {
+    } | null,
+    sender?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    replied_to?: {
+      id?: string | null,
+      time?: string | null,
+      content?: {
+      } | null,
+      sender?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null
+  } | null,
+  mention?: {
+    recipient_id?: string | null,
+    mentioned_users?: {
+      id?: string | null,
+      name?: string | null,
+      display_name?: string | null,
+      type?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
