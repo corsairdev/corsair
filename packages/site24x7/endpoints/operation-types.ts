@@ -421,15 +421,51 @@ type Site24x7ProviderOutputs = {
 		code?: number | null;
 		message?: string | null;
 		data?: Array<{
-			down?: number | null;
-			up?: number | null;
-			critical?: number | null;
-			trouble?: number | null;
-			suspended?: number | null;
-			maintenance?: number | null;
-			discovery?: number | null;
-			configuration_error?: number | null;
-			total?: number | null;
+			down?: {
+				count?: number | null;
+				status?: number | null;
+				status_name?: string | null;
+			} | null;
+			up?: {
+				count?: number | null;
+				status?: number | null;
+				status_name?: string | null;
+			} | null;
+			critical?: {
+				count?: number | null;
+				status?: number | null;
+				status_name?: string | null;
+			} | null;
+			trouble?: {
+				count?: number | null;
+				status?: number | null;
+				status_name?: string | null;
+			} | null;
+			suspended?: {
+				count?: number | null;
+				status?: number | null;
+				status_name?: string | null;
+			} | null;
+			maintenance?: {
+				count?: number | null;
+				status?: number | null;
+				status_name?: string | null;
+			} | null;
+			discovery?: {
+				count?: number | null;
+				status?: number | null;
+				status_name?: string | null;
+			} | null;
+			configuration_error?: {
+				count?: number | null;
+				status?: number | null;
+				status_name?: string | null;
+			} | null;
+			total?: {
+				count?: number | null;
+				status?: number | null;
+				status_name?: string | null;
+			} | null;
 			monitor_type?: string | null;
 			monitor_type_name?: string | null;
 			status_name?: string | null;

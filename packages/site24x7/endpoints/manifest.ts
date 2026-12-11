@@ -55,7 +55,7 @@ export type Site24x7OpenApiSchema = z.infer<typeof OpenApiSchemaDocument>;
 type Site24x7Manifest = z.infer<typeof Site24x7ManifestSchema>;
 
 export const site24x7Manifest =
-	// `unknown` is necessary because a JSON import's inferred type is too wide to assign directly; schema.test.ts parses the file with Site24x7ManifestSchema.
+	// `unknown` is necessary because a JSON import's inferred type is too wide to assign directly; endpoints.test.ts parses the file with Site24x7ManifestSchema.
 	site24x7ManifestJson as unknown as Site24x7Manifest;
 
 export const site24x7Operations: readonly Site24x7OperationDefinition[] =

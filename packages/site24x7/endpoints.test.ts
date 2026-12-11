@@ -1,9 +1,11 @@
 import { ApiError } from 'corsair/http';
 import { site24x7ApiError } from './client';
 import { createSite24x7Operation } from './endpoints';
+import { Site24x7ManifestSchema } from './endpoints/manifest';
 import type { Site24x7OperationId } from './endpoints/operation-types';
 import type { Site24x7Context } from './index';
 import fixtures from './reference-fixtures.json';
+import manifest from './site24x7-manifest.json';
 
 const token = 'mock-site24x7-oauth-token';
 const context = {
@@ -23,7 +25,11 @@ function assertRequest(
 	expect(request?.method).toBe(method);
 	const headers = new Headers(request?.headers);
 	expect(headers.get('authorization')).toBe(`Zoho-oauthtoken ${token}`);
-	expect(headers.get('accept')).toBe('application/json; version=2.0');
+	expect(headers.get('accept')).toBe(
+		method === 'GET' && /^\/monitors\/\d+$/.test(path)
+			? 'application/json; version=2.1'
+			: 'application/json; version=2.0',
+	);
 	if (body !== undefined) {
 		expect(headers.get('content-type')).toBe('application/json');
 		expect(JSON.parse(String(request?.body))).toEqual(body);
@@ -35,6 +41,7 @@ function assertRequest(
 it.each(fixtures)(
 	'parses the response example and sends the documented request for $id',
 	async (test) => {
+		expect(test.responses.length).toBeGreaterThan(0);
 		for (const response of test.responses) {
 			const send = jest
 				.spyOn(globalThis, 'fetch')
@@ -258,4 +265,28 @@ it('acknowledges empty reads and successful writes whose answers cannot be parse
 			tag_name: 'Database',
 		}),
 	).toEqual({ ok: true, status: 200 });
+});
+
+it.each(['Li', 'customer-a.site24x7.com'])(
+	'redacts a submitted tag value %p and keeps the vendor reason',
+	async (tag_name) => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json(
+				{
+					code: 1,
+					message: `Tag ${tag_name} is unavailable. Contact support@site24x7.com.`,
+				},
+				{ status: 400 },
+			),
+		);
+		await expect(
+			createSite24x7Operation('tags.create')(context, { tag_name }),
+		).rejects.toThrow(
+			'Tag [REDACTED] is unavailable. Contact support@site24x7.com.',
+		);
+	},
+);
+
+it('validates the manifest used by the endpoint registry', () => {
+	expect(Site24x7ManifestSchema.parse(manifest).operations).toHaveLength(25);
 });
