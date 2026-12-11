@@ -138,7 +138,7 @@ it('rejects an unknown field in a nested note position without sending it', asyn
 
 const image = {
 	base64:
-		'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+W2ioAAAAASUVORK5CYII=',
+		'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==',
 	filename: 'login.png',
 	contentType: 'image/png',
 };
@@ -163,7 +163,7 @@ it('uploads a screen with one CSV tags part and a binary image', async () => {
 	expect(body.get('image')).toMatchObject({
 		name: 'image.png',
 		type: 'image/png',
-		size: 68,
+		size: 70,
 	});
 });
 
@@ -303,3 +303,17 @@ it('keeps Zeplin rate-limit headers and refuses a wait longer than one minute', 
 	});
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+it.each([{ id: [] }, { type: [] }])(
+	'refuses an empty notification filter before sending',
+	async (filter) => {
+		const fetch = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			createZeplinOperation('notifications.updateMany')(context, {
+				is_read: true,
+				...filter,
+			}),
+		).rejects.toThrow(/expected array to have >=1/);
+		expect(fetch).not.toHaveBeenCalled();
+	},
+);
