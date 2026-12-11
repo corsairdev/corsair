@@ -3,28 +3,35 @@ const confidentialField =
 const signedParameters =
 	/[?&](?:access[_-]?(?:key|token)|api[_-]?key|key|token|signature|sig|secret|x-amz-[a-z-]+|x-goog-[a-z-]+|key-pair-id|policy)=/i;
 
-export function maskQuireOutput(value: unknown, key = '', depth = 0): unknown {
-	if (depth > 64) return '[REDACTED]';
-	if (typeof value === 'string') {
-		const text = key ? value.replaceAll(key, '[REDACTED]') : value;
-		return text.replace(/https?:\/\/[^\s<>"']+/gi, (url) =>
-			signedParameters.test(url) || /^https?:\/\/[^/]+@/i.test(url)
-				? '[REDACTED]'
-				: url,
-		);
-	}
-	if (Array.isArray(value)) {
-		return value.map((item) => maskQuireOutput(item, key, depth + 1));
-	}
-	if (value === null || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value).flatMap(([name, item]) => {
+function maskText(value: string, key: string): string {
+	const text = key ? value.replaceAll(key, '[REDACTED]') : value;
+	return text.replace(/https?:\/\/[^\s<>"']+/gi, (url) =>
+		signedParameters.test(url) || /^https?:\/\/[^/]+@/i.test(url)
+			? '[REDACTED]'
+			: url,
+	);
+}
+
+/** Scrub the parsed response in place, including deep task subtrees. */
+export function maskQuireOutput(value: unknown, key = ''): unknown {
+	if (typeof value === 'string') return maskText(value, key);
+	const pending = [value];
+	while (pending.length > 0) {
+		const node = pending.pop();
+		if (node === null || typeof node !== 'object') continue;
+		const fields = node as Record<string, unknown>;
+		for (const [name, item] of Object.entries(fields)) {
 			const field = name
 				.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
 				.replaceAll('-', '_');
-			return confidentialField.test(field)
-				? []
-				: [[name, maskQuireOutput(item, key, depth + 1)]];
-		}),
-	);
+			if (confidentialField.test(field)) {
+				delete fields[name];
+			} else if (typeof item === 'string') {
+				fields[name] = maskText(item, key);
+			} else if (item !== null && typeof item === 'object') {
+				pending.push(item);
+			}
+		}
+	}
+	return value;
 }

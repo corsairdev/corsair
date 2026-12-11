@@ -1501,12 +1501,12 @@ export const quireEndpointMeta = {
 	'tasks.uploadAttachment': {
 		riskLevel: 'destructive',
 		description:
-			"Uploads an attachment to an existing task. The request body is the raw file content. To upload into one of the task's File custom fields instead, pass the field's name as `field`: the file is added to the files the field holds. Executable files (`.exe`, `.com`, `.bat`) are rejected unless the project has enabled uploading executable files. A file over the plan's per-file size limit, or one that would take the organization past its storage quota, is rejected with `402` (`code` `469`).",
+			"Uploads an attachment to an existing task. The request body is the raw file content. To upload into one of the task's File custom fields instead, pass the field's name as `field`: the file is added to the files the field holds. Executable files (`.exe`, `.com`, `.bat`) are rejected unless the project has enabled uploading executable files. Corsair caps each upload at 25 MiB. A file over Quire's plan-specific per-file size limit, or one that would take the organization past its storage quota, is rejected with `402` (`code` `469`).",
 	},
 	'tasks.uploadAttachmentById': {
 		riskLevel: 'destructive',
 		description:
-			"Uploads an attachment to an existing task. The request body is the raw file content. To upload into one of the task's File custom fields instead, pass the field's name as `field`: the file is added to the files the field holds. Executable files (`.exe`, `.com`, `.bat`) are rejected unless the project has enabled uploading executable files. A file over the plan's per-file size limit, or one that would take the organization past its storage quota, is rejected with `402` (`code` `469`).",
+			"Uploads an attachment to an existing task. The request body is the raw file content. To upload into one of the task's File custom fields instead, pass the field's name as `field`: the file is added to the files the field holds. Executable files (`.exe`, `.com`, `.bat`) are rejected unless the project has enabled uploading executable files. Corsair caps each upload at 25 MiB. A file over Quire's plan-specific per-file size limit, or one that would take the organization past its storage quota, is rejected with `402` (`code` `469`).",
 	},
 	'users.get': {
 		riskLevel: 'read',

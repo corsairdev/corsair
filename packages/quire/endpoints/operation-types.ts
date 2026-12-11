@@ -5773,15 +5773,15 @@ export type QuireOperationInputs = {
 		/** (Optional) User the existing log is credited to (OID, ID, or email). Omitted defaults to the authenticated caller. */
 		user?: string;
 		/** (Optional) New end timestamp (ISO 8601, UTC). Must be on or after the (new or existing) start. Sub-second precision is truncated to whole seconds. Omit or set `null` to preserve. */
-		newEnd?: string;
+		newEnd?: string | null;
 		/** (Optional) New start timestamp (ISO 8601, UTC). Sub-second precision is truncated to whole seconds. Omit or set `null` to preserve. */
-		newStart?: string;
+		newStart?: string | null;
 		/** (Optional) New user the log is credited to (OID, ID, or email). Omit or set `null` to preserve. Send empty string to reset to the authenticated caller. */
-		newUser?: string;
+		newUser?: string | null;
 		/** (Optional) New billable flag. Omit or set `null` to preserve. */
-		billable?: boolean;
+		billable?: boolean | null;
 		/** (Optional) New note. Omit or set `null` to preserve. Send empty string to clear. */
-		note?: string;
+		note?: string | null;
 	};
 	'tasks.updateTimelogById': {
 		/** Project ID. */
@@ -5795,15 +5795,15 @@ export type QuireOperationInputs = {
 		/** (Optional) User the existing log is credited to (OID, ID, or email). Omitted defaults to the authenticated caller. */
 		user?: string;
 		/** (Optional) New end timestamp (ISO 8601, UTC). Must be on or after the (new or existing) start. Sub-second precision is truncated to whole seconds. Omit or set `null` to preserve. */
-		newEnd?: string;
+		newEnd?: string | null;
 		/** (Optional) New start timestamp (ISO 8601, UTC). Sub-second precision is truncated to whole seconds. Omit or set `null` to preserve. */
-		newStart?: string;
+		newStart?: string | null;
 		/** (Optional) New user the log is credited to (OID, ID, or email). Omit or set `null` to preserve. Send empty string to reset to the authenticated caller. */
-		newUser?: string;
+		newUser?: string | null;
 		/** (Optional) New billable flag. Omit or set `null` to preserve. */
-		billable?: boolean;
+		billable?: boolean | null;
 		/** (Optional) New note. Omit or set `null` to preserve. Send empty string to clear. */
-		note?: string;
+		note?: string | null;
 	};
 	'tasks.uploadAttachment': {
 		/** Task OID. */
@@ -6165,8 +6165,8 @@ type QuireDocumentedOutputs = {
 	'tasks.transferManyById': Array<QuireTaskWithParentInfo>;
 	'tasks.update': QuireTaskWithParentInfo;
 	'tasks.updateById': QuireTaskWithParentInfo;
-	'tasks.updateMany': Array<QuireTaskWithParentInfo>;
-	'tasks.updateManyById': Array<QuireTaskWithParentInfo>;
+	'tasks.updateMany': Array<QuireTaskWithParentInfo | null>;
+	'tasks.updateManyById': Array<QuireTaskWithParentInfo | null>;
 	'tasks.updateTimelog': Array<QuireTimelog>;
 	'tasks.updateTimelogById': Array<QuireTimelog>;
 	'tasks.uploadAttachment': QuireSimpleAttachment;

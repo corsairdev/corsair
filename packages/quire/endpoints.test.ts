@@ -74,6 +74,65 @@ it('continues a task list with its last item cursor and the same filters', async
 	);
 });
 
+it('keeps deeply nested full-subtree tasks while masking their credentials', async () => {
+	let received: Record<string, unknown> = {
+		...task,
+		description: 'https://quire.io/att/file?token=mock',
+		apiKey: token,
+	};
+	let expected: Record<string, unknown> = {
+		...task,
+		description: '[REDACTED]',
+	};
+	for (let i = 0; i < 40; i++) {
+		received = { ...task, name: `Parent ${i}`, tasks: [received] };
+		expected = { ...task, name: `Parent ${i}`, tasks: [expected] };
+	}
+	queue(json([received]));
+	await expect(
+		createQuireOperation('tasks.listByParent')(ctx, { oid, depth: 'full' }),
+	).resolves.toEqual([expected]);
+});
+
+it.each([
+	['tasks.updateMany', { projectOid: oid }],
+	['tasks.updateManyById', { projectId: 'project-one' }],
+] as const)('preserves a missing item slot in %s', async (id, project) => {
+	queue(json([task, null]));
+	await expect(
+		createQuireOperation(id)(ctx, {
+			...project,
+			items: [
+				{ id: 101, name: 'Updated' },
+				{ id: 102, name: 'Missing' },
+			],
+		}),
+	).resolves.toEqual([task, null]);
+});
+
+it.each([
+	['tasks.updateTimelog', { oid }],
+	['tasks.updateTimelogById', { projectId: 'project-one', taskId: 101 }],
+] as const)(
+	'passes null, empty, and omitted time-log fields distinctly in %s',
+	async (id, taskArgs) => {
+		const mock = queue(json([]));
+		await createQuireOperation(id)(ctx, {
+			...taskArgs,
+			start: '2026-12-11T10:00:00Z',
+			end: '2026-12-11T11:00:00Z',
+			newEnd: '2026-12-11T12:00:00Z',
+			newUser: null,
+			note: '',
+		});
+		expect(JSON.parse(String(sent(mock).init?.body))).toEqual({
+			end: '2026-12-11T12:00:00Z',
+			user: null,
+			note: '',
+		});
+	},
+);
+
 it('adds a task and its nested task and redirects no credentials', async () => {
 	const mock = queue(json(task));
 	await expect(
