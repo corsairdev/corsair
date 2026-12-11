@@ -537,7 +537,7 @@ export type ExactOnlineOperationInputs = {
 	'contacts.create': {
 		division: number;
 		/** The account to which the contact belongs */
-		Account: string | null;
+		Account: string;
 		/** Birth date */
 		BirthDate?: string | null;
 		/** Obsolete. Please don't use this field anymore as it may overwrite LastName. */
@@ -1205,7 +1205,7 @@ export type ExactOnlineOperationInputs = {
 		/** The GL Account of the sales invoice line. This field is mandatory. This field is generated based on the revenue account of the item (or the related item group). G/L Account is also used to determine whether the costcenter / costunit is mandatory */
 		GLAccount?: string | null;
 		/** The InvoiceID identifies the sales invoice. All the lines of a sales invoice have the same InvoiceID */
-		InvoiceID: string | null;
+		InvoiceID: string;
 		/** Reference to the item that is sold in this sales invoice line */
 		Item?: string | null;
 		/** Net price of the sales invoice line */
@@ -1348,11 +1348,11 @@ export type ExactOnlineOperationInputs = {
 		/** Indicates whether the invoice has extra duty */
 		IsExtraDuty?: boolean | null;
 		/** The journal code. Every invoice should be linked to a sales journal */
-		Journal: string | null;
+		Journal: string;
 		/** Order date */
 		OrderDate?: string | null;
 		/** Customer who ordered the invoice */
-		OrderedBy: string | null;
+		OrderedBy: string;
 		/** Contact person of customer who ordered the invoice */
 		OrderedByContactPerson?: string | null;
 		/** Number to identify the order. By default the number is based on a setting for the first free number, but you can post your own number. */

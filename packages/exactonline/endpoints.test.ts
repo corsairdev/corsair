@@ -6,6 +6,7 @@ import {
 	exactonlineDefinitions,
 	exactonlineOperations,
 } from './endpoints/manifest';
+import { getExactOnlineInputSchema } from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { ExactOnlineContext } from './index';
 
@@ -250,4 +251,27 @@ describe('errors', () => {
 			'ExactOnline 502: Bad Gateway',
 		);
 	});
+});
+
+it('requires a linked account and one nonblank name for a new contact', () => {
+	const schema = getExactOnlineInputSchema('contacts.create');
+	const account = '5b3debef-9b1c-4bcd-b7ae-003e8d4139df';
+	expect(schema.safeParse({ division: 123456, Account: account }).success).toBe(
+		false,
+	);
+	expect(
+		schema.safeParse({ division: 123456, Account: account, FirstName: '  ' })
+			.success,
+	).toBe(false);
+	expect(
+		schema.safeParse({
+			division: 123456,
+			Account: account,
+			LastName: 'Example',
+		}).success,
+	).toBe(true);
+	expect(
+		schema.safeParse({ division: 123456, Account: null, FirstName: 'Example' })
+			.success,
+	).toBe(false);
 });

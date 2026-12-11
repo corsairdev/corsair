@@ -10,7 +10,7 @@ const sites = {
 export type ExactOnlineSite = keyof typeof sites;
 
 export function exactOnlineOrigin(site: ExactOnlineSite = 'nl') {
-	const origin = sites[site];
-	if (!origin) throw new Error('Choose a supported Exact Online site');
-	return origin;
+	if (!Object.hasOwn(sites, site))
+		throw new Error('Choose a supported Exact Online site');
+	return sites[site];
 }

@@ -470,6 +470,17 @@ function buildInputSchema(
 	operation: ExactOnlineOperationDefinition,
 ): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'contacts.create') {
+		return schema.refine(
+			(value) => {
+				const input = isRecord(value) ? value : {};
+				return [input.FirstName, input.LastName].some(
+					(name) => typeof name === 'string' && name.trim().length > 0,
+				);
+			},
+			{ message: 'Provide a first name or last name.', path: ['FirstName'] },
+		);
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

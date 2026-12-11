@@ -134,8 +134,10 @@ async function sendExactOnlineRequest(
 					if (!response.ok) content = plain;
 				}
 			}
-		} catch (error) {
-			if (!response.ok) throw error;
+		} catch {
+			if (response.ok && request.method === 'GET') {
+				throw new Error('Exact Online response body could not be read');
+			}
 		}
 		if (response.ok) {
 			const location = safeLocation(response.headers.get('Location'), base);
