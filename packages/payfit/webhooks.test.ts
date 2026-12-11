@@ -1,8 +1,10 @@
 import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
+import type { WebhookRequest } from 'corsair/core';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { identifyCompany } from './client';
+import type { PayfitContext } from './index';
 import { payfit } from './index';
 import examples from './webhook-examples.json';
 
@@ -62,8 +64,13 @@ describe('PayFit webhook deliveries', () => {
 		);
 	});
 
-	it('isolates the stored Svix signing secret by company', async () => {
+	it('only invokes before hooks for deliveries signed for the selected company', async () => {
 		const testDb = createTestDatabase();
+		const before = jest.fn((ctx: PayfitContext, args: WebhookRequest) => ({
+			ctx,
+			args,
+			continue: true as const,
+		}));
 		try {
 			await createIntegrationAndAccount(testDb.db, 'payfit', 'harbor');
 			const now = new Date();
@@ -80,7 +87,9 @@ describe('PayFit webhook deliveries', () => {
 				} as never)
 				.execute();
 			const corsair = createCorsair({
-				plugins: [payfit()],
+				plugins: [
+					payfit({ webhookHooks: { integration: { activated: { before } } } }),
+				],
 				database: testDb.db,
 				kek: '0123456789abcdef0123456789abcdef',
 				multiTenancy: true,
@@ -107,11 +116,13 @@ describe('PayFit webhook deliveries', () => {
 			}
 			const raw = JSON.stringify(sample);
 			const wrong = `whsec_${Buffer.from('mock northside signing key').toString('base64')}`;
+			expect(before).toHaveBeenCalledTimes(2);
 			await expect(
 				processWebhook(corsair, headers(wrong, raw), raw),
 			).resolves.toMatchObject({
 				response: { success: false, statusCode: 401 },
 			});
+			expect(before).toHaveBeenCalledTimes(2);
 		} finally {
 			testDb.cleanup();
 		}

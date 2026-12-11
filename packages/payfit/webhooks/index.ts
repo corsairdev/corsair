@@ -87,27 +87,27 @@ export function verifyPayfitSignature(
 	});
 }
 
+export function payfitWebhookAuthorized(key: string, request: WebhookRequest) {
+	if (request.hubVerified === true) return true;
+	const stored = key ? storedKeySchema.safeParse(JSON.parse(key)) : undefined;
+	return (
+		stored?.success === true &&
+		asRecord(bodyFields(request.payload).data).companyId === stored.data[0] &&
+		verifyPayfitSignature(request, stored.data[1])
+	);
+}
+
 function event(type: EventType): CorsairWebhook<PayfitContext, unknown> {
 	return {
 		match: (request) => bodyFields(request.body).type === type,
 		handler: async (ctx, request) => {
 			const body = bodyFields(request.payload);
-			if (!request.hubVerified) {
-				const key = ctx.key
-					? storedKeySchema.safeParse(JSON.parse(ctx.key))
-					: undefined;
-				if (
-					!key?.success ||
-					asRecord(body.data).companyId !== key.data[0] ||
-					!verifyPayfitSignature(request, key.data[1])
-				) {
-					return {
-						success: false,
-						statusCode: 401,
-						error: 'Invalid PayFit webhook signature',
-					};
-				}
-			}
+			if (!payfitWebhookAuthorized(ctx.key, request))
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid PayFit webhook signature',
+				};
 			const parsed = schemas[type].safeParse(maskOutput(body, true));
 			if (!parsed.success)
 				return {

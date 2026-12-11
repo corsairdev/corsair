@@ -27,6 +27,7 @@ import { PayfitSchema } from './schema';
 import {
 	matchPayfit,
 	matchPayfitCompany,
+	payfitWebhookAuthorized,
 	payfitWebhookSchemas,
 	payfitWebhooks,
 } from './webhooks';
@@ -94,6 +95,26 @@ export type InternalPayfitPlugin = BasePayfitPlugin<PayfitPluginOptions>;
 export type ExternalPayfitPlugin<T extends PayfitPluginOptions> =
 	BasePayfitPlugin<T>;
 
+type PayfitEventHooks = NonNullable<
+	NonNullable<
+		NonNullable<InternalPayfitPlugin['webhookHooks']>['payroll']
+	>['run']
+>;
+
+function verifyBeforeHook(
+	hooks?: PayfitEventHooks,
+): PayfitEventHooks | undefined {
+	const before = hooks?.before;
+	if (!before) return hooks;
+	return {
+		...hooks,
+		before: (ctx, request) =>
+			payfitWebhookAuthorized(ctx.key, request)
+				? before(ctx, request)
+				: { ctx, args: request, continue: true },
+	};
+}
+
 export function payfit<const T extends PayfitPluginOptions>(
 	// Safe: every PayfitPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: PayfitPluginOptions & T = {} as PayfitPluginOptions & T,
@@ -102,6 +123,7 @@ export function payfit<const T extends PayfitPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	const hooks = options.webhookHooks;
 	return {
 		id: 'payfit',
 		schema: PayfitSchema,
@@ -110,7 +132,15 @@ export function payfit<const T extends PayfitPluginOptions>(
 		endpoints: payfitEndpointsNested,
 		webhooks: payfitWebhooks,
 		webhookSchemas: payfitWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: hooks
+			? {
+					integration: {
+						activated: verifyBeforeHook(hooks.integration?.activated),
+						deactivated: verifyBeforeHook(hooks.integration?.deactivated),
+					},
+					payroll: { run: verifyBeforeHook(hooks.payroll?.run) },
+				}
+			: undefined,
 		authConfig: payfitAuthConfig,
 		oauthConfig: {
 			providerName: 'PayFit',
