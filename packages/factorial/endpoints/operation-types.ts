@@ -12986,10 +12986,10 @@ export type FactorialOperationInputs = {
 	};
 	'timeRecords.bulkProcess': {
 		items: Array<{
-			time_record_id?: string;
-			attendance_shift_id?: string;
-			project_worker_id?: string;
-			subproject_id?: string;
+			time_record_id?: string | number | null;
+			attendance_shift_id?: string | number | null;
+			project_worker_id?: string | number | null;
+			subproject_id?: string | number | null;
 			project_task_id?: string;
 			/** Imputed minutes for the time record (used when no attendance shift is provided) */
 			imputed_minutes?: number;
