@@ -184,16 +184,25 @@ export function justworks<const T extends JustworksPluginOptions>(
 				);
 			}
 			const local = ctx.tenantId === 'default' ? options.key : undefined;
-			if (local !== undefined || ctx.authType === 'api_key') {
-				const token =
-					local ??
-					(ctx.authType === 'api_key'
+			if (options.authType === 'api_key') {
+				const stored =
+					ctx.keys && ctx.authType === 'api_key'
 						? await storedKey(() => ctx.keys.get_api_key())
-						: undefined);
-				if (!token?.trim())
-					throw new AuthMissingError('justworks', ctx.authType);
+						: undefined;
+				const token = stored || local;
+				if (!token?.trim()) throw new AuthMissingError('justworks', 'api_key');
 				return token;
 			}
+			if (local?.trim()) {
+				const stored =
+					ctx.keys && ctx.authType === 'oauth_2'
+						? await storedKey(() => ctx.keys.get_access_token())
+						: undefined;
+				const token = stored || local;
+				return token;
+			}
+			if (!ctx.keys || ctx.authType !== 'oauth_2')
+				throw new AuthMissingError('justworks', 'oauth_2');
 			if (options.environment === 'tour') {
 				const token = await storedKey(() => ctx.keys.get_access_token());
 				if (!token?.trim())

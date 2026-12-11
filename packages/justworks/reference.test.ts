@@ -254,3 +254,33 @@ it('propagates a read failure after successful headers', async () => {
 		'Mock body read failure',
 	);
 });
+
+it('uses configured credentials with an empty database and prefers saved credentials', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'justworks');
+		const account = createCorsair({
+			plugins: [justworks({ key: TOKEN })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		}).justworks;
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => new Response(null, { status: 204 }));
+		await account.api.company.get({});
+		await account.keys.issue_new_dek();
+		await expect(account.keys.get_access_token()).resolves.toBeNull();
+		await account.api.company.get({});
+		await account.keys.set_access_token('mock-stored-credential');
+		await account.api.company.get({});
+		expect(fetch).toHaveBeenCalledTimes(3);
+		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+			([, init]) => new Headers(init?.headers),
+		);
+		expect(uninitialized?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(fallback?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(saved?.get('Authorization')).toBe('Bearer mock-stored-credential');
+	} finally {
+		db.cleanup();
+	}
+});
