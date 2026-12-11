@@ -1,0 +1,114 @@
+displayName: "Cardly"
+description: "Send physical cards and manage artwork, contacts, orders, and invitations."
+category: marketing
+docsUrl: https://api.card.ly/v2/docs
+recommendedAuth: api_key
+domain: cardly.net
+overviewNote: |
+  Create a test or live API key in your Cardly business portal. Use the test key to validate requests without sending cards or changing account data. A live order uses account funds and queues physical mail. Reuse the same idempotency key when retrying a POST. Cardly accepts keys up to 64 characters.
+
+  For signed events, register the callback in the Cardly portal or the API, keep the signing secret in Corsair's encrypted account keys, and add the configured routing ID to the subscription metadata. Generate a UUID, store it as the account key `routing_id`, and use the same UUID as `metadata.corsairRoutingId` on the Cardly subscription. Set `webhook_secrets` to a JSON map of up to ten Cardly subscription IDs to secrets. Associate the routing ID with the tenant's `routing_id` webhook link. Cardly shows each secret once at creation. Direct delivery verifies Cardly's time and raw-body MD5 signature. The keys pass should confirm the real event envelope and metadata.
+examples:
+  read:
+    path: account.getBalance
+    title: Get account balance
+    args: {}
+  write:
+    path: orders.preview
+    title: Preview a card order
+    args: {"body": {"artwork": "11111111-1111-4111-8111-111111111111", "recipient": {"firstName": "Sample", "address": "1 Example Road", "city": "New York", "region": "NY", "postcode": "10001", "country": "US"}}}
+exampleWebhook:
+  path: orders.sent
+apiExamples:
+  account.getBalance:
+    args: {}
+  account.listCreditHistory:
+    args: {"limit": 10, "page": 2}
+  account.listGiftCreditHistory:
+    args: {"limit": 10, "page": 2}
+  artwork.list:
+    args: {"limit": 10, "page": 2}
+  artwork.create:
+    args: {"body": {"media": "11111111-1111-4111-8111-111111111111", "name": "Example", "artwork": [{"page": 1, "image": "iVBORw0KGgo="}]}}
+  artwork.get:
+    args: {"id": "11111111-1111-4111-8111-111111111111"}
+  artwork.update:
+    args: {"id": "11111111-1111-4111-8111-111111111111", "body": {"name": "Sample design"}}
+  artwork.delete:
+    args: {"id": "11111111-1111-4111-8111-111111111111"}
+  contactLists.list:
+    args: {"limit": 10, "page": 2}
+  contactLists.create:
+    args: {"body": {"name": "Example"}}
+  contactLists.get:
+    args: {"id": "11111111-1111-4111-8111-111111111111"}
+  contactLists.delete:
+    args: {"id": "11111111-1111-4111-8111-111111111111"}
+  contacts.list:
+    args: {"listId": "22222222-2222-4222-8222-222222222222", "limit": 10, "page": 2}
+  contacts.create:
+    args: {"listId": "22222222-2222-4222-8222-222222222222", "body": {"firstName": "Sample", "address": "1 Example Road", "locality": "New York", "region": "NY", "country": "US", "postcode": "10001"}}
+  contacts.deleteByIdentifier:
+    args: {"listId": "22222222-2222-4222-8222-222222222222", "body": {"externalId": "example-contact"}}
+  contacts.get:
+    args: {"listId": "22222222-2222-4222-8222-222222222222", "id": "11111111-1111-4111-8111-111111111111"}
+  contacts.update:
+    args: {"listId": "22222222-2222-4222-8222-222222222222", "id": "11111111-1111-4111-8111-111111111111", "body": {"firstName": "Sample"}}
+  contacts.delete:
+    args: {"listId": "22222222-2222-4222-8222-222222222222", "id": "11111111-1111-4111-8111-111111111111"}
+  contacts.search:
+    args: {"listId": "22222222-2222-4222-8222-222222222222", "query": "Example"}
+  contacts.sync:
+    args: {"listId": "22222222-2222-4222-8222-222222222222", "body": {"firstName": "Sample", "address": "1 Example Road", "locality": "New York", "region": "NY", "country": "US", "postcode": "10001", "externalId": "example-contact"}}
+  doodles.list:
+    args: {"limit": 10, "page": 2}
+  fonts.list:
+    args: {"limit": 10, "page": 2}
+  invitations.list:
+    args: {"limit": 10, "page": 2}
+  invitations.create:
+    args: {"body": {"email": "sample@example.com"}}
+  invitations.deleteByEmail:
+    args: {"body": {"email": "sample@example.com"}}
+  invitations.get:
+    args: {"id": "11111111-1111-4111-8111-111111111111"}
+  invitations.delete:
+    args: {"id": "11111111-1111-4111-8111-111111111111"}
+  invitations.find:
+    args: {"email": "sample@example.com"}
+  invitations.resendByEmail:
+    args: {"body": {"email": "sample@example.com"}}
+  invitations.resend:
+    args: {"id": "11111111-1111-4111-8111-111111111111"}
+  media.list:
+    args: {"limit": 10, "page": 2}
+  orders.list:
+    args: {"limit": 10, "page": 2}
+  orders.get:
+    args: {"id": "11111111-1111-4111-8111-111111111111"}
+  orders.preview:
+    args: {"body": {"artwork": "11111111-1111-4111-8111-111111111111", "recipient": {"firstName": "Sample", "address": "1 Example Road", "city": "New York", "region": "NY", "postcode": "10001", "country": "US"}}}
+  orders.place:
+    args: {"body": {"lines": [{"artwork": "11111111-1111-4111-8111-111111111111", "recipient": {"firstName": "Sample", "address": "1 Example Road", "city": "New York", "region": "NY", "postcode": "10001", "country": "US"}}]}}
+  templates.list:
+    args: {"limit": 10, "page": 2}
+  users.list:
+    args: {"limit": 10, "page": 2}
+  users.deleteByEmail:
+    args: {"body": {"email": "sample@example.com"}}
+  users.get:
+    args: {"id": "11111111-1111-4111-8111-111111111111"}
+  users.delete:
+    args: {"id": "11111111-1111-4111-8111-111111111111"}
+  users.find:
+    args: {"email": "sample@example.com"}
+  webhooks.list:
+    args: {"limit": 10, "page": 2}
+  webhooks.get:
+    args: {"id": "11111111-1111-4111-8111-111111111111"}
+  webhooks.update:
+    args: {"id": "11111111-1111-4111-8111-111111111111", "body": {"disabled": true}}
+  webhooks.delete:
+    args: {"id": "11111111-1111-4111-8111-111111111111"}
+  writingStyles.list:
+    args: {"limit": 10, "page": 2}
