@@ -61,11 +61,11 @@ pnpm add @corsair-dev/luma
 | `guests.sendInvites` | `luma.api.guests.sendInvites` | `destructive` | Send guests an invite to an event. |
 | `guests.updateStatus` | `luma.api.guests.updateStatus` | `destructive` | Update a guest’s status. |
 | `guests.updateTickets` | `luma.api.guests.updateTickets` | `destructive` | Add or remove tickets from an existing guest. |
-| `hosts.add` | `luma.api.hosts.add` | `write` | Add a host to an event. |
+| `hosts.add` | `luma.api.hosts.add` | `destructive` | Add a host to an event and send a calendar invitation. |
 | `hosts.remove` | `luma.api.hosts.remove` | `destructive` | Remove a host from an event. |
 | `hosts.update` | `luma.api.hosts.update` | `write` | Update a host's permissions, visibility, or display order on an event. |
 | `images.search` | `luma.api.images.search` | `read` | Search Luma’s gallery of stock event cover images by keyword. |
-| `membershipMembers.add` | `luma.api.membershipMembers.add` | `write` | Add a user to a membership tier. |
+| `membershipMembers.add` | `luma.api.membershipMembers.add` | `destructive` | Add a user to a membership tier and send its welcome email. |
 | `membershipMembers.updateStatus` | `luma.api.membershipMembers.updateStatus` | `destructive` | Update a member's membership status. |
 | `membershipTiers.list` | `luma.api.membershipTiers.list` | `read` | List the calendar's membership tiers, including hidden ones (see is_hidden). |
 | `organizationAdmins.list` | `luma.api.organizationAdmins.list` | `read` | List all admins for the organization. |

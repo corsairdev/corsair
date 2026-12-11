@@ -14,6 +14,14 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
+it('marks invitations and welcome emails destructive', () => {
+	const { endpointMeta } = luma({ key });
+	expect(endpointMeta?.['hosts.add']?.riskLevel).toBe('destructive');
+	expect(endpointMeta?.['membershipMembers.add']?.riskLevel).toBe(
+		'destructive',
+	);
+});
+
 it.each(fixtures)(
 	'$op preserves the documented Luma request',
 	async ({ op, method, url, input, answer }) => {

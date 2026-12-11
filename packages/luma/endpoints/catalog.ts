@@ -4573,7 +4573,10 @@ export const meta = {
 		riskLevel: 'destructive',
 		description: 'Add guests to the event.',
 	},
-	'hosts.add': { riskLevel: 'write', description: 'Add a host to an event.' },
+	'hosts.add': {
+		riskLevel: 'destructive',
+		description: 'Add a host to an event and send a calendar invitation.',
+	},
 	'hosts.update': {
 		riskLevel: 'write',
 		description:
@@ -4701,8 +4704,8 @@ export const meta = {
 		description: 'Delete Blast in Luma.',
 	},
 	'membershipMembers.add': {
-		riskLevel: 'write',
-		description: 'Add a user to a membership tier.',
+		riskLevel: 'destructive',
+		description: 'Add a user to a membership tier and send its welcome email.',
 	},
 	'membershipMembers.updateStatus': {
 		riskLevel: 'destructive',
