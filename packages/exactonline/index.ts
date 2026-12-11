@@ -10,7 +10,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { getOAuthAccessToken } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import type { ExactOnlineSite } from './auth';
 import { exactOnlineOrigin } from './auth';
 import { tryGetStoredKey } from './client';
@@ -151,27 +151,31 @@ export function exactonline<const T extends ExactOnlinePluginOptions>(
 		})(),
 		keyBuilder: async (ctx: ExactOnlineKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				const stored =
-					options.webhookSecret ??
-					(await tryGetStoredKey(
-						async () =>
-							(
-								await ctx.keys.get_integration_credentials()
-							).webhook_secret,
-					));
-				if (
-					stored &&
-					options.webhookSecret &&
-					stored !== options.webhookSecret
-				) {
-					throw new Error(
-						'Exact Online signing secret differs from the connected application',
-					);
-				}
-				return stored ?? options.webhookSecret ?? '';
+				const stored = await tryGetStoredKey(
+					async () =>
+						(await ctx.keys?.get_integration_credentials?.())?.webhook_secret,
+				);
+				return (
+					stored ||
+					((ctx.tenantId ?? 'default') === 'default'
+						? options.webhookSecret
+						: undefined) ||
+					''
+				);
 			}
-			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
-				return options.key;
+			const storedToken = await tryGetStoredKey(() =>
+				ctx.keys?.get_access_token?.(),
+			);
+			const refreshToken = await tryGetStoredKey(() =>
+				ctx.keys?.get_refresh_token?.(),
+			);
+			if (!refreshToken) {
+				const key =
+					storedToken ||
+					((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+				if (key) return key;
+				throw new AuthMissingError('exactonline', 'oauth_2');
+			}
 			return getOAuthAccessToken(ctx, {
 				plugin: 'exactonline',
 				tokenUrl: `${origin}/api/oauth2/token`,

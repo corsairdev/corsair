@@ -1,4 +1,6 @@
+import { createCorsair as createCredentialTestClient } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { exactonlineEndpointMeta } from './endpoints/catalog';
 import { exactonlineOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
@@ -92,4 +94,44 @@ describe('error handlers', () => {
 			),
 		).resolves.toEqual({ maxRetries: 0 });
 	});
+});
+
+it('falls back to option credentials with a database and prefers stored credentials when present', async () => {
+	const db = createTestDatabase();
+	const optionKey = 'mock-option-credential';
+	const storedKey = 'mock-stored-credential';
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ d: { results: [] } }));
+	try {
+		await createIntegrationAndAccount(db.db, 'exactonline');
+		const c = createCredentialTestClient({
+			plugins: [exactonline({ key: optionKey })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const { keys } = c.exactonline;
+		await keys.issue_new_dek();
+		expect(await keys.get_access_token()).toBeNull();
+		await c.exactonline.api.accounts.list({
+			division: 123456,
+			filter: "Code eq '1000'",
+		});
+		await keys.set_access_token(storedKey);
+
+		await c.exactonline.api.accounts.list({
+			division: 123456,
+			filter: "Code eq '1000'",
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		for (const [i, key] of [optionKey, storedKey].entries()) {
+			const init = fetchMock.mock.calls[i]?.[1];
+			expect(new Headers(init?.headers).get('Authorization')).toEqual(
+				`Bearer ${key}`,
+			);
+		}
+	} finally {
+		fetchMock.mockRestore();
+		db.cleanup();
+	}
 });

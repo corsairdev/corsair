@@ -32,11 +32,13 @@ it('verifies the raw Content node and routes it to the division matching a store
 			} as never)
 			.execute();
 		const corsair = createCorsair({
-			plugins: [exactonline({ webhookSecret: secret })],
+			plugins: [exactonline({ webhookSecret: 'mock-default-fallback' })],
 			database: db.db,
 			multiTenancy: true,
 			kek: '0123456789abcdef0123456789abcdef',
 		});
+		await corsair.keys.exactonline.issue_new_dek();
+		await corsair.keys.exactonline.set_webhook_secret(secret);
 		for (const [tenant, division] of [
 			['ledger-a', 123456],
 			['ledger-b', 123457],
@@ -73,4 +75,26 @@ it('matches a Hub-verified event by its Content topic', async () => {
 		action: 'accounts.changed',
 		response: { success: true },
 	});
+});
+
+it('uses the configured webhook secret for the default tenant when storage is empty', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'exactonline');
+		const corsair = createCorsair({
+			plugins: [exactonline({ webhookSecret: secret })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		await corsair.exactonline.keys.issue_new_dek();
+		await corsair.exactonline.keys.set_webhook_division('123456');
+		await expect(
+			processWebhook(corsair, {}, envelope(123456)),
+		).resolves.toMatchObject({
+			action: 'accounts.changed',
+			response: { success: true },
+		});
+	} finally {
+		db.cleanup();
+	}
 });
