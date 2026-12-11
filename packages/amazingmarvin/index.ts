@@ -42,6 +42,7 @@ export type AmazingMarvinPluginOptions = {
 	 */
 	baseUrl?: string;
 	hooks?: InternalAmazingMarvinPlugin['hooks'];
+	webhookHooks?: InternalAmazingMarvinPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof amazingmarvinEndpointsNested>;
 };
@@ -116,6 +117,7 @@ export function amazingmarvin<const T extends AmazingMarvinPluginOptions>(
 		schema: AmazingMarvinSchema,
 		options: options,
 		hooks: options.hooks,
+		webhookHooks: options.webhookHooks,
 		endpoints: amazingmarvinEndpointsNested,
 		webhooks: amazingmarvinWebhooks,
 		webhookSchemas: amazingmarvinWebhookSchemas,

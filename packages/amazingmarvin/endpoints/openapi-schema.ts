@@ -389,7 +389,11 @@ function schemaFromOpenApi(
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
 				shape[name] =
 					strict && required.includes(name)
-						? propertySchema
+						? propertySchema instanceof z.ZodUnknown
+							? propertySchema.refine((item) => item !== undefined, {
+									message: 'Required',
+								})
+							: propertySchema
 						: strict
 							? propertySchema.optional()
 							: propertySchema.nullish();
@@ -506,6 +510,20 @@ function buildOutputSchema(
 		'response',
 		definitionCache,
 	);
+	if (
+		operation.id === 'tasks.create' ||
+		operation.id === 'projects.create' ||
+		operation.id === 'events.create'
+	) {
+		return z.union([
+			z.strictObject({
+				success: z.literal(true),
+				status: z.number().int(),
+				responseUnrecognized: z.literal(true),
+			}),
+			schema,
+		]);
+	}
 	return operation.emptyOk
 		? z.union([schema, AmazingMarvinEmptyResponseSchema])
 		: schema;
@@ -614,42 +632,6 @@ export function amazingmarvinInputFields(
 	});
 	fieldCache.set(id, fields);
 	return fields;
-}
-
-/**
- * The keys a caller chose inside map-shaped fields (metadata, filters by
- * key): customer data the transport can't tell from field names, so the
- * client scrubs them from error bodies too. Declared field names are not
- * collected.
- */
-// `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(
-	schema: unknown,
-	value: unknown,
-	depth = 0,
-): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
-	const options = alternatives(schema);
-	if (Array.isArray(value)) {
-		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
-	}
-	const keys: string[] = [];
-	for (const [key, inner] of Object.entries(value)) {
-		const declared = options.find(
-			(option) => isRecord(option.properties) && key in option.properties,
-		);
-		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
-			continue;
-		}
-		keys.push(key);
-		const map = options.find((option) =>
-			isRecord(option.additionalProperties),
-		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
-	}
-	return keys;
 }
 
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */

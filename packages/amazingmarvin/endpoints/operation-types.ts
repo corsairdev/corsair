@@ -55,7 +55,7 @@ export type AmazingMarvinOperationId =
 	(typeof AMAZINGMARVIN_OPERATION_IDS)[number];
 
 export type AmazingMarvinReminderInput = {
-	/** Unix timestamp in seconds */
+	/** Unix timestamp for the reminder. The reminder/set example uses milliseconds. */
 	time?: number;
 	/** Minutes ahead of time to remind (-1 = use default) */
 	offset?: number;
@@ -219,7 +219,7 @@ export type AmazingMarvinProject = {
 };
 
 export type AmazingMarvinReminder = {
-	/** Unix timestamp in seconds */
+	/** Unix timestamp for the reminder. The reminder/set example uses milliseconds. */
 	time?: number | null;
 	/** Minutes ahead of time to remind (-1 = use default) */
 	offset?: number | null;
@@ -323,9 +323,9 @@ export type AmazingMarvinOperationInputs = {
 	'categories.list': Record<string, never>;
 	'documents.create': {
 		document: {
-			_id: string;
+			_id?: string;
 			db: string;
-			[field: string]: AmazingMarvinJsonValue;
+			[field: string]: AmazingMarvinJsonValue | undefined;
 		};
 	};
 	'documents.delete': {
@@ -525,6 +525,12 @@ export type AmazingMarvinOperationInputs = {
 	};
 };
 
+type AmazingMarvinUnrecognizedCreation = {
+	success: true;
+	status: number;
+	responseUnrecognized: true;
+};
+
 export type AmazingMarvinOperationOutputs = {
 	'account.get': AmazingMarvinProfile;
 	'account.testKey': {
@@ -548,6 +554,7 @@ export type AmazingMarvinOperationOutputs = {
 	'documents.get': Record<string, AmazingMarvinJsonValue>;
 	'documents.update': Record<string, AmazingMarvinJsonValue>;
 	'events.create':
+		| AmazingMarvinUnrecognizedCreation
 		| string
 		| {
 				_id?: string | null;
@@ -587,6 +594,7 @@ export type AmazingMarvinOperationOutputs = {
 	};
 	'notebooks.list': Array<Record<string, AmazingMarvinJsonValue>>;
 	'projects.create':
+		| AmazingMarvinUnrecognizedCreation
 		| string
 		| {
 				_id?: string | null;
@@ -630,6 +638,7 @@ export type AmazingMarvinOperationOutputs = {
 		success: true;
 	};
 	'tasks.create':
+		| AmazingMarvinUnrecognizedCreation
 		| string
 		| {
 				_id?: string | null;

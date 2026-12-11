@@ -188,7 +188,7 @@ export const amazingmarvinEndpointMeta = {
 	},
 	'items.listCompleted': {
 		riskLevel: 'read',
-		description: 'List tasks and projects completed on a date.',
+		description: 'List completed tasks and projects by scheduled day.',
 	},
 	'items.listDue': {
 		riskLevel: 'read',

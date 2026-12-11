@@ -1,16 +1,11 @@
 import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
-import {
-	AMAZINGMARVIN_API_BASE,
-	baseUrlOf,
-	withoutRequestData,
-} from './client';
+import { AMAZINGMARVIN_API_BASE, baseUrlOf } from './client';
 import { amazingmarvinEndpointsNested } from './endpoints/catalog';
 import {
 	amazingmarvinDefinitions,
 	amazingmarvinOperations,
 } from './endpoints/manifest';
-import { customerMapKeys } from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { AmazingMarvinContext } from './index';
 
@@ -280,6 +275,84 @@ describe('requests', () => {
 });
 
 describe('responses', () => {
+	it('creates a document without an explicit ID', async () => {
+		reply(200, { _id: 'generated-id', db: 'Tasks', title: 'Example' });
+		await expect(
+			endpointFor('documents.create')(ctx(), {
+				document: { db: 'Tasks', title: 'Example' },
+			}),
+		).resolves.toMatchObject({ _id: 'generated-id' });
+		expect(JSON.parse(String(calls[0]?.body))).toEqual({
+			db: 'Tasks',
+			title: 'Example',
+		});
+	});
+
+	it('reports the documented missing-document envelope', async () => {
+		reply(200, { error: 'not_found', reason: 'missing' });
+		await expect(
+			endpointFor('documents.get')(ctx(), { id: 'missing-id' }),
+		).rejects.toThrow('document not found');
+	});
+
+	it('rejects a fractional habit value and an undefined required setter', async () => {
+		reply(200, {});
+		await expect(
+			endpointFor('habits.update')(ctx(), {
+				habitId: 'habit-01',
+				time: 123,
+				value: 1.5,
+			}),
+		).rejects.toThrow('Invalid input');
+		await expect(
+			endpointFor('documents.update')(ctx(), {
+				itemId: 'test-doc',
+				setters: [{ key: 'field', val: undefined }],
+			}),
+		).rejects.toThrow('Invalid input');
+		expect(calls).toHaveLength(0);
+
+		await endpointFor('documents.update')(ctx(), {
+			itemId: 'test-doc',
+			setters: [{ key: 'field', val: null }],
+		});
+		expect(JSON.parse(String(calls[0]?.body)).setters).toEqual([
+			{ key: 'field', val: null },
+		]);
+	});
+
+	it('acknowledges an accepted creation with malformed JSON without inventing an ID', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response('{"id":', {
+				status: 201,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+		await expect(
+			endpointFor('tasks.create')(ctx(), { title: 'Example' }),
+		).resolves.toEqual({
+			success: true,
+			status: 201,
+			responseUnrecognized: true,
+		});
+	});
+
+	it('keeps deeply nested document data when removing saved credentials', async () => {
+		let document: Record<string, unknown> = {
+			title: 'Nested title',
+			authorization: 'hidden',
+		};
+		let expected: Record<string, unknown> = { title: 'Nested title' };
+		for (let i = 0; i < 45; i++) {
+			document = { item: document };
+			expected = { item: expected };
+		}
+		reply(200, document);
+		await expect(
+			endpointFor('documents.get')(ctx(), { id: 'test-doc' }),
+		).resolves.toEqual(expected);
+	});
+
 	it('refuses a JSON route that answers something other than JSON', async () => {
 		const operation = amazingmarvinOperations.find(
 			(o) => o.response === 'json' && o.emptyOk,
@@ -313,54 +386,16 @@ describe('responses', () => {
 });
 
 describe('errors', () => {
-	it('omits provider data while preserving status and retry metadata', () => {
-		const error = new ApiError(
-			{
-				method: 'POST',
-				url: '/contacts/{id}',
-				path: { id: 'customer-id' },
-				query: { token: KEY },
-				body: { email: 'input@example.test' },
-			},
-			{
-				url: `${AMAZINGMARVIN_API_BASE}/contacts/customer-id?token=${KEY}`,
-				ok: false,
-				status: 429,
-				statusText: 'Result for returned@example.test',
-				body: { email: 'returned@example.test' },
-			},
-			'input@example.test',
-			{ retryAfter: 2000 },
+	it('omits provider data from a failed document read', async () => {
+		reply(404, { message: 'Private task name', code: 'customer-id' });
+		const error = await endpointFor('documents.get')(ctx(), {
+			id: 'requested-id',
+		}).catch((error: unknown) => error);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({ status: 404 });
+		expect(JSON.stringify(error)).not.toMatch(
+			/Private task name|customer-id|requested-id/,
 		);
-		const clean = withoutRequestData(error, AMAZINGMARVIN_API_BASE);
-		expect(clean).toBeInstanceOf(ApiError);
-		expect(clean.status).toBe(429);
-		expect(clean.retryAfter).toBe(2000);
-		expect(clean.body).toBeUndefined();
-		expect(clean.request).toEqual({ method: 'POST', url: '/contacts/{id}' });
-		expect(clean.message).toBe('Amazing Marvin HTTP 429: Too Many Requests');
-		expect(clean.url).toBe(
-			`${AMAZINGMARVIN_API_BASE}/contacts/{id}?[REDACTED]`,
-		);
-		expect(JSON.stringify(clean)).not.toMatch(
-			/customer-id|example[.]test|mock-/,
-		);
-	});
-
-	it('finds the keys a caller chose inside map fields', () => {
-		const schema = {
-			type: 'object',
-			properties: {
-				name: { type: 'string' },
-				metadata: { type: 'object', additionalProperties: { type: 'string' } },
-			},
-		};
-		expect(
-			customerMapKeys(schema, {
-				name: 'x',
-				metadata: { 'carol@example.test': 'y' },
-			}),
-		).toEqual(['carol@example.test']);
 	});
 
 	it('refuses an HTML page on a text route', async () => {

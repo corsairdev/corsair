@@ -37,7 +37,9 @@ it('uses only the least-privilege token for each documented request', async () =
 });
 
 it('refuses a full-access route when only a limited token is configured', async () => {
-	const mock = jest.spyOn(globalThis, 'fetch');
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected outbound request'));
 	const corsair = createCorsair({
 		plugins: [amazingmarvin({ key: limited, fullAccessToken: ' ' })],
 	});
@@ -82,8 +84,14 @@ it('resolves each credential independently and prefers the stored token', async 
 });
 
 it('checks the webhook secret and event selected by the callback URL', async () => {
+	const after = jest.fn();
 	const corsair = createCorsair({
-		plugins: [amazingmarvin({ webhookSecret: secret })],
+		plugins: [
+			amazingmarvin({
+				webhookSecret: secret,
+				webhookHooks: { events: { addTask: { after } } },
+			}),
+		],
 		multiTenancy: true,
 	});
 	const headers = { 'X-Marvin-Webhook-Secret': secret };
@@ -100,6 +108,7 @@ it('checks the webhook secret and event selected by the callback URL', async () 
 			marvinEvent: 'addTask',
 		}),
 	).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+	expect(after).toHaveBeenCalledTimes(1);
 	await expect(
 		processWebhook(corsair, headers, JSON.stringify(task), {
 			marvinEvent: 'addTask',
@@ -169,5 +178,21 @@ it('uses one request and retains retry timing when the shared quota is exhausted
 		status: 429,
 		retryAfter: 3_600_000,
 	});
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('returns an HTTP-date Retry-After without retrying a quota response', async () => {
+	const retry = new Date(Date.now() + 120_000).toUTCString();
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			new Response('', { status: 429, headers: { 'Retry-After': retry } }),
+		);
+	const corsair = createCorsair({ plugins: [amazingmarvin({ key: limited })] });
+	const result = corsair.amazingmarvin.api.items.listScheduled({});
+	await expect(result).rejects.toMatchObject({ status: 429 });
+	const error = await result.catch((error: { retryAfter: number }) => error);
+	expect(error).toHaveProperty('retryAfter', expect.any(Number));
+	expect(error).toHaveProperty('retryAfter', expect.closeTo(120_000, -4));
 	expect(mock).toHaveBeenCalledTimes(1);
 });

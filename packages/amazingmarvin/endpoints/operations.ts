@@ -2,12 +2,11 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse } from 'corsair/http';
 import type { AmazingMarvinRequest } from '../client';
-import { makeAmazingMarvinRequest } from '../client';
+import { MALFORMED_MARVIN_JSON, makeAmazingMarvinRequest } from '../client';
 import type { AmazingMarvinContext } from '../index';
 import {
 	amazingmarvinInputFields,
 	amazingmarvinOperationFor,
-	customerMapKeys,
 	getAmazingMarvinInputSchema,
 	getAmazingMarvinOutputSchema,
 	MASKED_KEY,
@@ -206,7 +205,6 @@ export function createAmazingMarvinOperation<
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
@@ -258,20 +256,21 @@ export function createAmazingMarvinOperation<
 			id === 'documents.create' &&
 			(typeof rawBody !== 'object' || rawBody === null)
 		) {
-			throw new Error(
-				'Pass an Amazing Marvin document with an ID and database',
-			);
+			throw new Error('Pass an Amazing Marvin document with a database');
 		}
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
+		let status: number;
 		if (operation.response === 'text') {
 			request.responseType = 'binary';
 			request.headers = {
 				Accept: 'text/plain, text/markdown, */*',
 				...headers,
 			};
-			const binary = await makeAmazingMarvinRequest(ctx, request);
+			const result = await makeAmazingMarvinRequest(ctx, request);
+			const binary = result.body;
+			status = result.status;
 			if (!isBinaryResponse(binary))
 				throw new Error('AmazingMarvin returned no body');
 			// A text route answers text; an HTML page is a proxy or login page.
@@ -290,10 +289,23 @@ export function createAmazingMarvinOperation<
 			// is still read: JSON is fine, but bytes that aren't JSON point at
 			// something other than AmazingMarvin (a proxy page) and throw instead of
 			// counting as a success.
-			decodeMaybeEmpty(id, await makeAmazingMarvinRequest(ctx, request));
+			const result = await makeAmazingMarvinRequest(ctx, request);
+			status = result.status;
+			decodeMaybeEmpty(id, result.body);
 			response = { success: true };
 		} else {
-			let result = await makeAmazingMarvinRequest(ctx, request);
+			const answer = await makeAmazingMarvinRequest(ctx, request);
+			status = answer.status;
+			let result = answer.body;
+			if (
+				id === 'documents.get' &&
+				typeof result === 'object' &&
+				result !== null &&
+				'error' in result &&
+				result.error === 'not_found'
+			) {
+				throw new Error('Amazing Marvin document not found');
+			}
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a AmazingMarvin answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
@@ -309,7 +321,15 @@ export function createAmazingMarvinOperation<
 					`AmazingMarvin ${id} answered without a valid JSON body`,
 				);
 			}
-			response = result === EMPTY ? { success: true } : result;
+			response =
+				result === MALFORMED_MARVIN_JSON &&
+				(id === 'tasks.create' ||
+					id === 'projects.create' ||
+					id === 'events.create')
+					? { success: true, status, responseUnrecognized: true }
+					: result === EMPTY
+						? { success: true }
+						: result;
 		}
 
 		// The output schema is built from the documented response; a body that
@@ -336,19 +356,23 @@ export function createAmazingMarvinOperation<
 }
 
 /** Profile documents can contain saved credentials, including webhook header dictionaries. */
-function stripSecretFields(data: unknown, depth = 0): unknown {
-	if (depth > 40) return undefined;
-	if (Array.isArray(data))
-		return data.map((value) => stripSecretFields(value, depth + 1));
-	if (typeof data !== 'object' || data === null) return data;
-	return Object.fromEntries(
-		Object.entries(data)
-			.filter(
-				([name]) =>
-					!/^(?:headers|authorization|cookies?|passwords?|api[_-]?keys?|api[_-]?tokens?|full[_-]?access[_-]?tokens?|access[_-]?tokens?|refresh[_-]?tokens?|client[_-]?secrets?|webhook[_-]?secrets?|x-webhook-secret)$/i.test(
-						name,
-					),
-			)
-			.map(([name, value]) => [name, stripSecretFields(value, depth + 1)]),
-	);
+function stripSecretFields(data: unknown): unknown {
+	const pending = [data];
+	while (pending.length > 0) {
+		const next = pending.pop();
+		if (typeof next !== 'object' || next === null) continue;
+		const fields = next as Record<string, unknown>;
+		for (const [name, value] of Object.entries(fields)) {
+			if (
+				/^(?:headers|authorization|cookies?|passwords?|api[_-]?keys?|api[_-]?tokens?|full[_-]?access[_-]?tokens?|access[_-]?tokens?|refresh[_-]?tokens?|client[_-]?secrets?|webhook[_-]?secrets?|x-webhook-secret)$/i.test(
+					name,
+				)
+			) {
+				delete fields[name];
+			} else if (typeof value === 'object' && value !== null) {
+				pending.push(value);
+			}
+		}
+	}
+	return data;
 }
