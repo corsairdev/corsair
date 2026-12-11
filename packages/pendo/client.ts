@@ -97,25 +97,27 @@ function isDefault(ctx: PendoContext): boolean {
 	return (ctx.tenantId ?? 'default') === 'default';
 }
 
-async function accountOrigin(ctx: PendoContext): Promise<string> {
-	const stored = ctx.database
-		? await tryGetStoredKey(() => ctx.keys.get_api_origin())
-		: undefined;
-	return validatePendoOrigin(
-		stored ??
-			(isDefault(ctx) ? ctx.options.apiOrigin : undefined) ??
-			PENDO_API_BASE,
-	);
-}
-
-async function trackSecret(ctx: PendoContext): Promise<string | undefined> {
-	const configured = isDefault(ctx) ? ctx.options.trackEventSecret : undefined;
-	return (
-		configured ??
-		(ctx.database
-			? await tryGetStoredKey(() => ctx.keys.get_track_event_secret())
-			: undefined)
-	);
+async function requestCredentials(ctx: PendoContext, ingestion: boolean) {
+	const [storedKey, storedOrigin] = ctx.database
+		? await Promise.all([
+				tryGetStoredKey(() =>
+					ingestion
+						? ctx.keys?.get_track_event_secret?.()
+						: ctx.keys?.get_api_key?.(),
+				),
+				tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
+			])
+		: [undefined, undefined];
+	if (!ingestion && storedKey && storedKey !== ctx.key) {
+		throw new Error(
+			'The Pendo account credential changed during request setup',
+		);
+	}
+	const optionKey = isDefault(ctx) ? ctx.options.trackEventSecret : undefined;
+	const optionOrigin = isDefault(ctx) ? ctx.options.apiOrigin : undefined;
+	const key = ingestion ? (storedKey ?? optionKey) : ctx.key;
+	const origin = storedKey ? storedOrigin : optionOrigin;
+	return { key, apiOrigin: validatePendoOrigin(origin ?? PENDO_API_BASE) };
 }
 
 /**
@@ -147,10 +149,9 @@ export async function makePendoRequest(
 	ctx: PendoContext,
 	options: PendoRequest,
 ): Promise<PendoResponse> {
-	const apiOrigin = await accountOrigin(ctx);
 	const ingestion =
 		options.path === '/data/track' || options.path === '/data/agentic';
-	const key = ingestion ? await trackSecret(ctx) : ctx.key;
+	const { key, apiOrigin } = await requestCredentials(ctx, ingestion);
 	if (!key) {
 		if (ingestion)
 			throw new Error(

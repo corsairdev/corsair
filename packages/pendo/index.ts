@@ -141,20 +141,18 @@ export function pendo<const T extends PendoPluginOptions>(
 		keyBuilder: async (ctx: PendoKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				const [subscriptionId, secret] = await Promise.all([
-					tryGetStoredKey(() => ctx.keys.get_subscription_id()),
-					tryGetStoredKey(() => ctx.keys.get_webhook_signature()),
+					tryGetStoredKey(() => ctx.keys?.get_subscription_id?.()),
+					tryGetStoredKey(() => ctx.keys?.get_webhook_signature?.()),
 				]);
 				return subscriptionId && secret
 					? JSON.stringify({ subscriptionId, secret })
 					: '';
 			}
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
+			if (storedKey) return storedKey;
 			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
 				return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('pendo', 'api_key');
-			return storedKey;
+			throw new AuthMissingError('pendo', 'api_key');
 		},
 	} satisfies InternalPendoPlugin;
 }

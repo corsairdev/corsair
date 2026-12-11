@@ -290,3 +290,93 @@ it.each(pendoOperations.map((operation) => [operation.id, operation] as const))(
 		expect(request?.redirect).toBe('manual');
 	},
 );
+
+it('uses a configured credential with an empty vault and the stored credential after connection', async () => {
+	const { createCorsair } = await import('corsair/core');
+	const { createIntegrationAndAccount, createTestDatabase } = await import(
+		'corsair/tests'
+	);
+	const { pendo } = await import('./index');
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'pendo', 'default');
+		const corsair = createCorsair({
+			plugins: [
+				pendo({
+					apiOrigin: 'https://app.eu.pendo.io',
+					key: 'mock-options-credential',
+				}),
+			],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const response = () =>
+			new Response(JSON.stringify({ valid: true }), {
+				headers: { 'content-type': 'application/json' },
+			});
+		const outgoing = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response());
+		await corsair.pendo.api.integrationKeys.verify({});
+		const keys = corsair.pendo.keys;
+		await keys.issue_new_dek();
+		await keys.set_api_origin('https://app.jpn.pendo.io');
+		await keys.set_api_key('mock-stored-credential');
+		await corsair.pendo.api.integrationKeys.verify({});
+		const expected = (kind: 'options' | 'stored') =>
+			'mock-' + kind + '-credential';
+		expect(
+			outgoing.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('x-pendo-integration-key'),
+			),
+		).toEqual([expected('options'), expected('stored')]);
+		expect(
+			outgoing.mock.calls.map(([target]) => new URL(String(target)).origin),
+		).toEqual(['https://app.eu.pendo.io', 'https://app.jpn.pendo.io']);
+	} finally {
+		testDb.cleanup();
+	}
+});
+
+it('falls back to the configured ingestion secret with a database and empty vault', async () => {
+	const { createIntegrationAndAccount, createTestDatabase } = await import(
+		'corsair/tests'
+	);
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'pendo', 'default');
+		const client = createCorsair({
+			plugins: [pendo({ key, apiOrigin: region, trackEventSecret: eventsKey })],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const sent = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(null, { status: 200 }))
+			.mockResolvedValueOnce(new Response(null, { status: 200 }));
+		const args = {
+			type: 'track' as const,
+			event: 'Signup',
+			visitorId: 'mock-visitor',
+			timestamp: 1789905600000,
+		};
+		await client.pendo.api.events.track(args);
+		const keys = client.pendo.keys;
+		await keys.issue_new_dek();
+		await keys.set_track_event_secret('mock-stored-ingestion-secret');
+		await keys.set_api_origin('https://app.jpn.pendo.io');
+		await client.pendo.api.events.track(args);
+		expect(
+			sent.mock.calls.map(([url, init]) => [
+				String(url),
+				new Headers(init?.headers).get('x-pendo-integration-key'),
+			]),
+		).toEqual([
+			['https://data.eu.pendo.io/data/track', eventsKey],
+			['https://data.jpn.pendo.io/data/track', 'mock-stored-ingestion-secret'],
+		]);
+	} finally {
+		testDb.cleanup();
+	}
+});
