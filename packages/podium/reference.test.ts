@@ -374,3 +374,16 @@ it('uses the inline webhook secret for a stored default scope until a secret is 
 		db.cleanup();
 	}
 });
+
+it('uses bracketed repeated location keys for review site summaries', async () => {
+	const corsair = createCorsair({ plugins: [podium({ key: 'mock-access' })] });
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: [] }));
+	await corsair.podium.api.reviewSiteSummaries.list({
+		locationUids: [scopeA, scopeB],
+	});
+	const url = new URL(String(mock.mock.calls[0]?.[0]));
+	expect(url.searchParams.getAll('locationUids[]')).toEqual([scopeA, scopeB]);
+	expect(url.searchParams.has('locationUids')).toBe(false);
+});
