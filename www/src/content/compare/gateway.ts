@@ -51,7 +51,7 @@ const CORSAIR = {
 		"Paste the URL into any MCP client; it signs in with OAuth, or sends the path's key in a header. At most 11 tools however many apps are connected.",
 	apps: `${APP_COUNT} apps you sign in to, several accounts per app.`,
 	paid: "Exa, Firecrawl and other pay-per-call APIs on Corsair's accounts, paid from credits ($5 per 1,000).",
-	free: 'Free: 30 connections, 10,000 tool calls and 100 credits a month, 5 GB of files.',
+	free: 'Free: 30 connections, 10,000 tool calls and 100 credits a month.',
 	paidPlans:
 		'Pro $20 a month: unlimited connections, 100,000 tool calls and 10,000 credits a month. Enterprise: custom.',
 	builtIns:
