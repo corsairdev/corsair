@@ -283,6 +283,7 @@ it('uses the inline token for an empty default account and prefers stored OAuth'
 		const account = corsair.bullhorn;
 		await account.keys.issue_new_dek();
 		expect(await account.keys.get_access_token()).toBeNull();
+		expect(await account.keys.get_data_center()).toBeNull();
 		const mock = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
@@ -310,6 +311,10 @@ it('uses the inline token for an empty default account and prefers stored OAuth'
 		expect(logins.map((url) => url.searchParams.get('access_token'))).toEqual([
 			'mock-inline',
 			'mock-stored',
+		]);
+		expect(logins.map((url) => url.origin)).toEqual([
+			'https://rest-east.bullhornstaffing.com',
+			'https://rest-east.bullhornstaffing.com',
 		]);
 	} finally {
 		db.cleanup();
