@@ -435,7 +435,7 @@ export const tsheetsEndpointMeta = {
 			'Retrieves a list of all jobcode assignments associated with users, with optional filters to narrow down the results. Note that jobcodes with the property `assigned_to_all` set to _true_ will always be considered assigned to any given user. `assigned_to_all` jobcode assignments are indicated by a `user_id` value of _0_ in the results. Also note that only active jobcodes will be considered assigned, as once a jobcode is archived, it is no longer available for selection for time entry. Increment page while more is true.',
 	},
 	'jobcodes.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Add one or more jobcodes to your company. Inspect the per-item status before retrying a batch.',
 	},
@@ -445,7 +445,7 @@ export const tsheetsEndpointMeta = {
 			'Retrieves a list of all jobcodes associated with your company, with optional filters to narrow down the results. For a more efficient way of retrieving jobcodes assigned to a _specific user_, please see the Jobcode Assignments endpoint. Increment page while more is true.',
 	},
 	'jobcodes.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Edit one or more jobcodes in your company. Inspect the per-item status before retrying a batch.',
 	},
@@ -498,7 +498,7 @@ export const tsheetsEndpointMeta = {
 	'projectActivities.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieves a list of all project activities associated with a project, with optional filters to narrow down the results. Increment page while more is true.',
+			'Retrieves a list of all project activities associated with a project, with optional filters to narrow down the results. Supply at least one of project_id, ids. Increment page while more is true.',
 	},
 	'projectActivityReadTimes.create': {
 		riskLevel: 'write',
@@ -669,7 +669,7 @@ export const tsheetsEndpointMeta = {
 	'timesheets.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieves a list of all timesheets associated with your company, with filters to narrow down the results. Increment page while more is true.',
+			'Retrieves a list of all timesheets associated with your company, with filters to narrow down the results. Supply at least one of ids, start_date, modified_before, modified_since. Increment page while more is true.',
 	},
 	'timesheets.update': {
 		riskLevel: 'destructive',

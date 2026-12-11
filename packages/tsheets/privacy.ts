@@ -1,7 +1,7 @@
 const REDACTED = '[REDACTED]';
 const HAS_TEXT = /[\p{L}\p{N}]/u;
 const CREDENTIAL =
-	/^(?:authorization|cookie|setcookie|clientsecret|secret|password|pin|loginpin|signature|(?:access|refresh|auth|bearer)?token|(?:api|access|private|encryption|signing)key)$/i;
+	/^(?:authorization|cookie|setcookie|clientsecret|secret|password|emppanelpasswd|pin|loginpin|signature|(?:access|refresh|auth|bearer)?token|(?:api|access|private|encryption|signing)key)$/i;
 const FINANCIAL_ID =
 	/^(?:(?:employee|employer|federal|national|bank|primary|secondary)*)(?:ssn|socialsecurity(?:number)?|(?:federal)?(?:employer)?identificationnumber|(?:bank)?(?:account|routing|routingtransit)(?:number|no)|aba(?:number)?|iban|(?:ein|tin|taxid)(?:number)?|passport(?:id|number)?|nationalid(?:number)?|driverslicense(?:number)?|accountnumberunmasked)$/i;
 const CONTACT_FIELD =
@@ -56,7 +56,7 @@ export function maskOutput(
 	);
 }
 
-export type Echo = { text: string; exact: boolean };
+export type Echo = { text: string; exact: boolean; secret?: boolean };
 const STRUCTURAL_SUFFIX =
 	/^(?:dettypes|codeResource|category)$|(?:Code|reason|status|gender|relationship|filingStatus|ratePer)$/i;
 const PERSON_NAME = /^(?:first|last|middle|preferred|priorlast)name$/i;
@@ -97,7 +97,7 @@ export function collectEcho(
 			HAS_TEXT.test(text) &&
 			(secret || text.length >= 3 || /ids?$/i.test(name))
 		) {
-			echoes.push({ text, exact: !secret || text.length < 6 });
+			echoes.push({ text, exact: !secret || text.length < 6, secret });
 			if (text.length >= 3 && PERSON_NAME.test(name)) {
 				for (const part of text.split(/\s+/)) {
 					if (part !== text && part.length >= 3 && HAS_TEXT.test(part))
@@ -121,11 +121,12 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		(match) => [match.index, match.index + match[0].length] as const,
 	);
 	const marks = new Uint8Array(message.length);
-	for (const { text, exact } of echoes) {
+	const credentials = new Uint8Array(message.length);
+	for (const { text, exact, secret } of echoes) {
 		if (!HAS_TEXT.test(text)) continue;
 		const spellings = new Set([
 			text,
-			encodeURIComponent(text),
+			encodeURIComponent(Buffer.from(text).toString()),
 			new URLSearchParams({ v: text }).toString().slice(2),
 		]);
 		for (const spelling of spellings) {
@@ -135,7 +136,11 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 				'gu',
 			);
 			for (const hit of message.matchAll(pattern))
-				marks.fill(1, hit.index, hit.index + hit[0].length);
+				(secret ? credentials : marks).fill(
+					1,
+					hit.index,
+					hit.index + hit[0].length,
+				);
 		}
 	}
 	for (const match of message.matchAll(CONTACT_VALUE))
@@ -143,8 +148,9 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 	for (const [start, end] of protectedSpans) marks.fill(0, start, end);
 	let output = '';
 	for (let index = 0; index < message.length; index++) {
-		if (!marks[index]) output += message[index];
-		else if (index === 0 || !marks[index - 1]) output += REDACTED;
+		if (!marks[index] && !credentials[index]) output += message[index];
+		else if (index === 0 || (!marks[index - 1] && !credentials[index - 1]))
+			output += REDACTED;
 	}
 	return output.replace(SIGNED_LINK, REDACTED);
 }

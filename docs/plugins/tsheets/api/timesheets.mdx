@@ -39,18 +39,31 @@ await corsair.tsheets.api.timesheets.create({
 <Accordion title="data full type">
 
 ```text
-{
-  user_id: number,
-  jobcode_id: number,
-  notes?: string,
-  customfields?: Record<string, any>,
-  type: regular | manual,
-  attached_files?: number,
-  date?: string,
-  duration?: number,
-  start?: string,
-  end?: string
-}[]
+(
+  {
+    user_id: number,
+    jobcode_id: number,
+    notes?: string,
+    customfields?: Record<string, any>,
+    type: regular,
+    attached_files?: number[],
+    date?: string,
+    duration?: number,
+    start: string,
+    end: string
+  } | {
+    user_id: number,
+    jobcode_id: number,
+    notes?: string,
+    customfields?: Record<string, any>,
+    type: manual,
+    attached_files?: number[],
+    date: string,
+    duration: number,
+    start?: string,
+    end?: string
+  }
+)[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -131,7 +144,7 @@ await corsair.tsheets.api.timesheets.delete({
 
 `timesheets.list`
 
-Retrieves a list of all timesheets associated with your company, with filters to narrow down the results. Increment page while more is true.
+Retrieves a list of all timesheets associated with your company, with filters to narrow down the results. Supply at least one of ids, start_date, modified_before, modified_since. Increment page while more is true.
 
 **Risk:** `read`
 
@@ -217,7 +230,7 @@ await corsair.tsheets.api.timesheets.update({
   notes?: string,
   customfields?: Record<string, any>,
   type?: regular | manual,
-  attached_files?: string[],
+  attached_files?: number[],
   date?: string,
   duration?: number,
   id: number,

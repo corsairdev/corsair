@@ -30,8 +30,12 @@ export async function send(url: URL, init: RequestInit, retrySafe: boolean) {
 			await wait(250 * 2 ** attempt);
 			continue;
 		}
-		const delay = retryAfter(response) ?? 250 * 2 ** attempt;
-		const retryable = retrySafe && response.status >= 500;
+		const advisory = retryAfter(response);
+		const delay = advisory ?? 250 * 2 ** attempt;
+		const retryable =
+			retrySafe &&
+			(response.status >= 500 ||
+				(response.status === 429 && advisory !== undefined));
 		if (!retryable || attempt >= 2 || delay > 15_000) return response;
 		await response.body?.cancel().catch(() => undefined);
 		await wait(delay);

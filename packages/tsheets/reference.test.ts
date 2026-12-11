@@ -229,3 +229,82 @@ it.each(['', ' '])(
 		expect(fetch).toHaveBeenCalledTimes(2);
 	},
 );
+
+it('uses numeric reverse ordering on the wire and keeps decimal jobcode rates and filter maps', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ results: { timesheets_deleted: {} }, more: false }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				results: {
+					jobcodes: {
+						'42': {
+							id: 42,
+							billable_rate: 37.5,
+							filtered_customfielditems: { '117893': [703671] },
+						},
+					},
+				},
+				more: false,
+			}),
+		);
+	const api = client().tsheets.api;
+	await api.deletedTimesheets.list({
+		modified_since: '2026-04-15T00:00:00Z',
+		order_results_reverse: false,
+	});
+	expect(
+		new URL(String(fetch.mock.calls[0]?.[0])).searchParams.get(
+			'order_results_reverse',
+		),
+	).toBe('0');
+	await expect(api.jobcodes.list({})).resolves.toMatchObject({
+		results: {
+			jobcodes: {
+				'42': {
+					billable_rate: 37.5,
+					filtered_customfielditems: { '117893': [703671] },
+				},
+			},
+		},
+	});
+});
+
+it('drops the employee panel password from effective settings', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				results: {
+					effective_settings: {
+						'11': { emp_panel_passwd: 'mock-private-panel-password' },
+					},
+				},
+			}),
+		);
+	const result = await client().tsheets.api.effectiveSettings.list({});
+	expect(JSON.stringify(result)).not.toContain('mock-private-panel-password');
+});
+
+it('validates clocked and manual entries against their own fields', async () => {
+	const invoke = createTsheetsOperation('timesheets.create') as CorsairEndpoint<
+		TsheetsContext,
+		unknown,
+		unknown
+	>;
+	await expect(
+		invoke({ key: TOKEN } as TsheetsContext, {
+			data: [
+				{
+					user_id: 1,
+					jobcode_id: 2,
+					type: 'manual',
+					start: '2026-04-15T09:00:00-04:00',
+					end: '2026-04-15T17:00:00-04:00',
+				},
+			],
+		}),
+	).rejects.toThrow('Invalid QuickBooks Time input');
+});

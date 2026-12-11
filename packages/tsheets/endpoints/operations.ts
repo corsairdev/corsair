@@ -66,6 +66,7 @@ export function createTsheetsOperation<Id extends TsheetsOperationId>(
 		const echoes: Echo[] = [token, ...credentials].map((text) => ({
 			text,
 			exact: false,
+			secret: true,
 		}));
 		const fields = tsheetsInputFields(id);
 		let path = operation.path;
@@ -83,7 +84,18 @@ export function createTsheetsOperation<Id extends TsheetsOperationId>(
 				if (Array.isArray(value)) {
 					if (typeof join === 'string') query.append(wire, value.join(join));
 					else for (const entry of value) query.append(wire, String(entry));
-				} else if (value !== null) query.append(wire, String(value));
+				} else if (value !== null) {
+					query.append(
+						wire,
+						id === 'deletedTimesheets.list' &&
+							wire === 'order_results_reverse' &&
+							typeof value === 'boolean'
+							? value
+								? '1'
+								: '0'
+							: String(value),
+					);
+				}
 			} else body[wire] = value;
 		}
 		if (operation.request === 'json' && Object.keys(body).length === 0) {
@@ -109,7 +121,9 @@ export function createTsheetsOperation<Id extends TsheetsOperationId>(
 			operation.method === 'GET' && !operation.singleAttempt,
 		);
 
-		const raw = await readBody(response).catch(() => undefined);
+		const raw = response.ok
+			? await readBody(response)
+			: await readBody(response).catch(() => undefined);
 		if (!response.ok)
 			throw providerError(
 				operation.method,
@@ -133,7 +147,9 @@ export function createTsheetsOperation<Id extends TsheetsOperationId>(
 		const output = getTsheetsOutputSchema(id).safeParse(result);
 		if (output.success) return output.data as TsheetsOperationOutputs[Id];
 		if (operation.method !== 'GET')
-			return { ...done, body: result } as TsheetsOperationOutputs[Id];
+			throw new Error(
+				`QuickBooks Time ${id} returned HTTP ${response.status} with an invalid response. Check the outcome before retrying.`,
+			);
 		throw new Error(
 			`QuickBooks Time ${id} response did not match its documented schema`,
 		);

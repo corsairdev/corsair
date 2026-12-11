@@ -352,7 +352,7 @@ export type TsheetsOperationInputs = {
 		/** Only estimate items modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`) */
 		modified_since?: string;
 		/** 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. */
-		supplemental_data?: boolean;
+		supplemental_data?: 'yes' | 'no';
 		/** Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. */
 		limit?: number;
 		/** Represents the page of results you'd like to retrieve. */
@@ -394,7 +394,7 @@ export type TsheetsOperationInputs = {
 		/** Only estimates modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`) */
 		modified_since?: string;
 		/** 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. */
-		supplemental_data?: boolean;
+		supplemental_data?: 'yes' | 'no';
 		/** Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. */
 		limit?: number;
 		/** Represents the page of results you'd like to retrieve. */
@@ -814,7 +814,6 @@ export type TsheetsOperationInputs = {
 			user_id?: number;
 			/** Id of Project object. */
 			project_id: number;
-			id: number;
 		}>;
 	};
 	'projectActivityReplies.create': {
@@ -1043,7 +1042,7 @@ export type TsheetsOperationInputs = {
 			/** A comma-separated list of user ids. Only time for these users will be included. */
 			user_ids?: string;
 			/** A comma-seperated list of group ids. Only time for users from these groups will be included. */
-			group_ids?: number;
+			group_ids?: string;
 			/** 'yes' or 'no'. Default is 'no'. If 'yes', all users will be included in the output, even if they had zero hours for the time period. */
 			include_zero_time?: 'yes' | 'no';
 			/** 'yes' or 'no'. If 'yes', overtime will be formatted such that it includes the time for individual multipliers and can support more than just 1.5x (ot) and 2x (dt) overtime. _Note: For `advanced_overtime` the default for api keys created before Oct 25th 2017 is 'no', however, the default for api… */
@@ -1073,9 +1072,9 @@ export type TsheetsOperationInputs = {
 			/** A comma-separated list of user ids. Only time for these users will be included. */
 			user_ids?: string;
 			/** A comma-seperated list of group ids. Only time for users from these groups will be included. */
-			group_ids?: number;
+			group_ids?: string;
 			/** A comma-seperated list of jobcode ids. Only time for these jobcodes will be included. */
-			jobcode_ids?: number;
+			jobcode_ids?: string;
 			/** The type of jobcodes to include. 'regular', 'pto', 'unpaid_break', 'paid_break', or 'all'. Default is 'all' */
 			jobcode_type?: string;
 			/** An object with customfield_id as the properties, and each value being an array of customfielditem values. i.e. `"customfielditems": {` `"12437": [` `"ProjectX",` `"Wolverine"` `]` `}` */
@@ -1085,11 +1084,11 @@ export type TsheetsOperationInputs = {
 	'reports.projectEstimate': {
 		data: {
 			/** Array of one or more project ids. Only time for these projects will be included. */
-			project_ids?: number;
+			project_ids?: Array<number>;
 			/** A jobcode id. Only time for projects under this jobcode will be included. */
 			parent_jobcode_id?: number;
 			/** Array of one or more jobcode ids. Only time for projects associated with these jobcodes will be included. */
-			jobcode_ids?: number;
+			jobcode_ids?: Array<number>;
 			/** Array of one or more project statuses. 'in_progress', 'complete'. */
 			statuses?: Array<string>;
 			/** A page number. Default is 1. */
@@ -1142,10 +1141,8 @@ export type TsheetsOperationInputs = {
 		data: Array<{
 			/** Id of the Schedule Calendar that contains this event. */
 			schedule_calendar_id: number;
-			/** Date/time that represents the start time of this event, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). */
-			start: number;
-			/** Date/time that represents the end time of this event, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). */
-			end: number;
+			start: string;
+			end: string;
 			/** If _true_, the event duration is all day on the day specified in start. If _false_, the event duration is determined by date/time specified in end. */
 			all_day: boolean;
 			/** Ids of the user(s) assigned to this event. Empty array if the event is unassigned. Changing the assigned user IDs of an event may result in multiple event modifications. Check for a `201` status code and the supplemental data portion of the response for additional event modifications. */
@@ -1348,10 +1345,16 @@ export type TsheetsOperationInputs = {
 		data: Array<{
 			/** User id for the user that this time off request belongs to. */
 			user_id?: number;
-			/** An array of Time Off Request Note ids associated with this time off request. */
-			time_off_request_notes?: number;
-			/** An array of Time Off Request Entry ids associated with this time off request. */
-			time_off_request_entries?: number;
+			time_off_request_notes?: Array<{
+				id?: number;
+				note: string;
+			}>;
+			time_off_request_entries?: Array<{
+				id?: number;
+				date?: string;
+				duration?: number;
+				jobcode_id?: number;
+			}>;
 			/** One of: 'pending', 'approved', 'denied', or 'canceled'. */
 			status?: string;
 			/** If _true_, this time off request is active. If _false_, this time off request is archived. */
@@ -1364,28 +1367,50 @@ export type TsheetsOperationInputs = {
 		}>;
 	};
 	'timesheets.create': {
-		data: Array<{
-			/** User id that this timesheet will be recorded against. */
-			user_id: number;
-			/** Jobcode id that you'd like this timesheet to be recorded against. */
-			jobcode_id: number;
-			/** Notes associated with this timesheet. */
-			notes?: string;
-			/** A key/value map of customfield ids to the customfield items that are associated with the timesheet. _Note: this property is present only if the Custom Fields Add-On is installed._ */
-			customfields?: Record<string, TsheetsJsonValue>;
-			/** Either 'regular' or 'manual'. */
-			type: 'regular' | 'manual';
-			/** Ids of files attached to this timesheet. */
-			attached_files?: number;
-			/** `YYYY-MM-DD` formatted date string. Date you'd like the manual timesheet recorded against. */
-			date?: string;
-			/** Number of seconds that you'd like to record against this manual timesheet. Will get converted to hours, rounded to the nearest 2 decimal places when the timesheet is saved. */
-			duration?: number;
-			/** Start time of the timesheet, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). Time should reflect the user's local time. */
-			start?: string;
-			/** End time of the timesheet, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). Time should reflect the user's local time. */
-			end?: string;
-		}>;
+		data: Array<
+			| {
+					/** User id that this timesheet will be recorded against. */
+					user_id: number;
+					/** Jobcode id that you'd like this timesheet to be recorded against. */
+					jobcode_id: number;
+					/** Notes associated with this timesheet. */
+					notes?: string;
+					/** A key/value map of customfield ids to the customfield items that are associated with the timesheet. _Note: this property is present only if the Custom Fields Add-On is installed._ */
+					customfields?: Record<string, TsheetsJsonValue>;
+					type: 'regular';
+					/** Attachment IDs. */
+					attached_files?: Array<number>;
+					/** `YYYY-MM-DD` formatted date string. Date you'd like the manual timesheet recorded against. */
+					date?: string;
+					/** Number of seconds that you'd like to record against this manual timesheet. Will get converted to hours, rounded to the nearest 2 decimal places when the timesheet is saved. */
+					duration?: number;
+					/** Start time of the timesheet, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). Time should reflect the user's local time. */
+					start: string;
+					/** End time of the timesheet, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). Time should reflect the user's local time. */
+					end: string;
+			  }
+			| {
+					/** User id that this timesheet will be recorded against. */
+					user_id: number;
+					/** Jobcode id that you'd like this timesheet to be recorded against. */
+					jobcode_id: number;
+					/** Notes associated with this timesheet. */
+					notes?: string;
+					/** A key/value map of customfield ids to the customfield items that are associated with the timesheet. _Note: this property is present only if the Custom Fields Add-On is installed._ */
+					customfields?: Record<string, TsheetsJsonValue>;
+					type: 'manual';
+					/** Attachment IDs. */
+					attached_files?: Array<number>;
+					/** `YYYY-MM-DD` formatted date string. Date you'd like the manual timesheet recorded against. */
+					date: string;
+					/** Number of seconds that you'd like to record against this manual timesheet. Will get converted to hours, rounded to the nearest 2 decimal places when the timesheet is saved. */
+					duration: number;
+					/** Start time of the timesheet, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). Time should reflect the user's local time. */
+					start?: string;
+					/** End time of the timesheet, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). Time should reflect the user's local time. */
+					end?: string;
+			  }
+		>;
 	};
 	'timesheets.delete': {
 		/** Comma separated list of timesheet ids you'd like to delete. Note that timesheets are actually _deleted_, not archived. */
@@ -1433,8 +1458,8 @@ export type TsheetsOperationInputs = {
 			customfields?: Record<string, TsheetsJsonValue>;
 			/** Either 'regular' or 'manual'. Regular timesheets have a `start` & `end` time (duration is calculated by TSheets). Manual timesheets have a `date` and a `duration` (in seconds). Unique properties for each timesheet type are below. */
 			type?: 'regular' | 'manual';
-			/** Ids of files attached to this timesheet. */
-			attached_files?: Array<string>;
+			/** Attachment IDs. */
+			attached_files?: Array<number>;
 			/** `YYYY-MM-DD` formatted date string. Date you'd like the manual timesheet recorded against. */
 			date?: string;
 			/** Number of seconds that you'd like to record against this manual timesheet. Will get converted to hours, rounded to the nearest 2 decimal places when the timesheet is saved. */
@@ -1616,7 +1641,9 @@ export type TsheetsOperationOutputs = {
 						{
 							id?: number | null;
 							last_modified?: string | null;
-							filtered_customfielditems?: Record<string, Array<string>> | null;
+							filtered_customfielditems?:
+								| (string | Record<string, Array<number>>)
+								| null;
 						}
 					> | null;
 				} | null;
@@ -1632,7 +1659,9 @@ export type TsheetsOperationOutputs = {
 							id?: number | null;
 							type?: string | null;
 							last_modified?: string | null;
-							filtered_customfielditems?: Record<string, Array<string>> | null;
+							filtered_customfielditems?:
+								| (string | Record<string, Array<number>>)
+								| null;
 						}
 					> | null;
 				} | null;
@@ -2444,30 +2473,14 @@ export type TsheetsOperationOutputs = {
 	'jobcodeAssignments.delete':
 		| {
 				results?: {
-					jobcode_assignments?: {
-						'56788052'?: {
+					jobcode_assignments?: Record<
+						string,
+						{
 							_status_code?: number | null;
 							_status_message?: string | null;
-							id?: number | null;
-						} | null;
-						'58078296'?: {
-							_status_code?: number | null;
-							_status_message?: string | null;
-							id?: number | null;
-						} | null;
-						''?: {
-							_status_code?: number | null;
-							_status_message?: string | null;
-							_status_extra?: string | null;
-							id?: string | null;
-						} | null;
-						'1234'?: {
-							_status_code?: number | null;
-							_status_message?: string | null;
-							_status_extra?: string | null;
-							id?: string | null;
-						} | null;
-					} | null;
+							_status_extra?: TsheetsJsonValue | null;
+						}
+					> | null;
 				} | null;
 		  }
 		| { ok: true; status: number; body?: unknown };
@@ -2530,7 +2543,9 @@ export type TsheetsOperationOutputs = {
 							last_modified?: string | null;
 							created?: string | null;
 							required_customfields?: Array<TsheetsJsonValue> | null;
-							filtered_customfielditems?: string | null;
+							filtered_customfielditems?:
+								| (string | Record<string, Array<number>>)
+								| null;
 							connect_with_quickbooks?: boolean | null;
 						}
 					> | null;
@@ -2552,7 +2567,9 @@ export type TsheetsOperationOutputs = {
 							last_modified?: string | null;
 							created?: string | null;
 							required_customfields?: Array<TsheetsJsonValue> | null;
-							filtered_customfielditems?: string | null;
+							filtered_customfielditems?:
+								| (string | Record<string, Array<number>>)
+								| null;
 							connect_with_quickbooks?: boolean | null;
 						}
 					> | null;
@@ -2577,7 +2594,9 @@ export type TsheetsOperationOutputs = {
 							name?: string | null;
 							last_modified?: string | null;
 							created?: string | null;
-							filtered_customfielditems?: string | null;
+							filtered_customfielditems?:
+								| (string | Record<string, Array<number>>)
+								| null;
 							required_customfields?: Array<TsheetsJsonValue> | null;
 							locations?: Array<TsheetsJsonValue> | null;
 							connect_with_quickbooks?: boolean | null;
@@ -2751,7 +2770,9 @@ export type TsheetsOperationOutputs = {
 							last_modified?: string | null;
 							has_children?: boolean | null;
 							required_customfields?: Array<number> | null;
-							filtered_customfielditems?: Record<string, Array<number>> | null;
+							filtered_customfielditems?:
+								| (string | Record<string, Array<number>>)
+								| null;
 							locations?: Array<number> | null;
 						}
 					> | null;
@@ -2807,7 +2828,9 @@ export type TsheetsOperationOutputs = {
 							last_modified?: string | null;
 							has_children?: boolean | null;
 							required_customfields?: Array<TsheetsJsonValue> | null;
-							filtered_customfielditems?: string | null;
+							filtered_customfielditems?:
+								| (string | Record<string, Array<number>>)
+								| null;
 							locations?: Array<number> | null;
 						}
 					> | null;
@@ -2875,7 +2898,9 @@ export type TsheetsOperationOutputs = {
 							last_modified?: string | null;
 							has_children?: boolean | null;
 							required_customfields?: Array<number> | null;
-							filtered_customfielditems?: Record<string, Array<number>> | null;
+							filtered_customfielditems?:
+								| (string | Record<string, Array<number>>)
+								| null;
 							locations?: Array<TsheetsJsonValue> | null;
 						}
 					> | null;
@@ -3787,10 +3812,9 @@ export type TsheetsOperationOutputs = {
 							last_modified?: string | null;
 							has_children?: boolean | null;
 							required_customfields?: Array<TsheetsJsonValue> | null;
-							filtered_customfielditems?: Record<
-								string,
-								TsheetsJsonValue
-							> | null;
+							filtered_customfielditems?:
+								| (string | Record<string, Array<number>>)
+								| null;
 							locations?: Array<TsheetsJsonValue> | null;
 							geofence_config_id?: TsheetsJsonValue | null;
 							project_id?: number | null;
@@ -3840,7 +3864,9 @@ export type TsheetsOperationOutputs = {
 							last_modified?: string | null;
 							has_children?: boolean | null;
 							required_customfields?: Array<TsheetsJsonValue> | null;
-							filtered_customfielditems?: Record<string, Array<number>> | null;
+							filtered_customfielditems?:
+								| (string | Record<string, Array<number>>)
+								| null;
 							locations?: Array<TsheetsJsonValue> | null;
 						}
 					> | null;
@@ -3891,7 +3917,9 @@ export type TsheetsOperationOutputs = {
 							last_modified?: string | null;
 							has_children?: boolean | null;
 							required_customfields?: Array<TsheetsJsonValue> | null;
-							filtered_customfielditems?: Array<TsheetsJsonValue> | null;
+							filtered_customfielditems?:
+								| (string | Record<string, Array<number>>)
+								| null;
 							locations?: Array<TsheetsJsonValue> | null;
 							geofence_config_id?: TsheetsJsonValue | null;
 							project_id?: number | null;
@@ -3995,14 +4023,24 @@ export type TsheetsOperationOutputs = {
 		| { ok: true; status: number; body?: unknown };
 	'reports.projectEstimate':
 		| {
-				results?: Record<string, TsheetsJsonValue> | null;
+				results?:
+					| (
+							| Record<string, TsheetsJsonValue>
+							| Array<Record<string, TsheetsJsonValue>>
+					  )
+					| null;
 				more?: boolean | null;
 				supplemental_data?: Record<string, TsheetsJsonValue> | null;
 		  }
 		| { ok: true; status: number; body?: unknown };
 	'reports.projectEstimateDetail':
 		| {
-				results?: Record<string, TsheetsJsonValue> | null;
+				results?:
+					| (
+							| Record<string, TsheetsJsonValue>
+							| Array<Record<string, TsheetsJsonValue>>
+					  )
+					| null;
 				more?: boolean | null;
 				supplemental_data?: Record<string, TsheetsJsonValue> | null;
 		  }
@@ -4656,7 +4694,9 @@ export type TsheetsOperationOutputs = {
 							name?: string | null;
 							last_modified?: string | null;
 							created?: string | null;
-							filtered_customfielditems?: string | null;
+							filtered_customfielditems?:
+								| (string | Record<string, Array<number>>)
+								| null;
 							required_customfields?: Array<TsheetsJsonValue> | null;
 							locations?: Array<TsheetsJsonValue> | null;
 						}
