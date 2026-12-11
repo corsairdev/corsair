@@ -1,0 +1,2570 @@
+---
+title: "Qualtrics API reference"
+sidebarTitle: "API"
+description: "API reference for the Qualtrics plugin in Corsair: every `qualtrics.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Blocks
+
+### create
+
+`blocks.create`
+
+Create a survey block and set its questions and options.
+
+**Risk:** `write`
+
+```ts
+await corsair.qualtrics.api.blocks.create({
+	surveyId: 'SV_AC9djukXwTm',
+	block: {
+		Description: 'Customer satisfaction',
+		Type: 'Standard',
+		BlockElements: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `block` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="block full type">
+
+```text
+{
+  Description: string,
+  Type: Standard | Default | Trash,
+  ID?: string,
+  SubType?: Reference,
+  LibraryID?: string,
+  ReferencedBlockID?: string,
+  BlockElements: [],
+  Options?: {
+    BlockLocking?: string,
+    RandomizeQuestions?: string,
+    BlockVisiblity?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`blocks.delete`
+
+Permanently delete a block from the survey definition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.blocks.delete({ surveyId: 'SV_AC9djukXwTm', blockId: 'BL_LGLfV7cMxlfjM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `blockId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`blocks.get`
+
+Read the elements and options of one survey block.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.blocks.get({ surveyId: 'SV_AC9djukXwTm', blockId: 'BL_LGLfV7cMxlfjM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `blockId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`blocks.update`
+
+Update a survey block and set its questions and options.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.blocks.update({
+	surveyId: 'SV_AC9djukXwTm',
+	blockId: 'BL_LGLfV7cMxlfjM',
+	block: {
+		Description: 'Customer satisfaction',
+		Type: 'Standard',
+		BlockElements: [{ Type: 'Question', QuestionID: 'QID1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `blockId` | `string` | Yes | — |
+| `block` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="block full type">
+
+```text
+{
+  Description: string,
+  Type: Standard | Default | Trash,
+  ID?: string,
+  SubType?: Reference,
+  LibraryID?: string,
+  ReferencedBlockID?: string,
+  BlockElements?: (
+    {
+      Type: Question,
+      QuestionID: string
+    } | {
+      Type: Page Break
+    }
+  )[],
+  Options?: {
+    BlockLocking?: string,
+    RandomizeQuestions?: string,
+    BlockVisiblity?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Definitions
+
+### get
+
+`definitions.get`
+
+Get a survey definition, including questions and blocks. Request qsf to retrieve the QSF representation.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.definitions.get({ surveyId: 'SV_AC9djukXwTm', format: 'qsf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `format` | `qsf` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Flows
+
+### get
+
+`flows.get`
+
+Read the survey flow that controls which blocks a respondent sees.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.flows.get({ surveyId: 'SV_AC9djukXwTm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Languages
+
+### get
+
+`languages.get`
+
+List the languages available in a survey.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.languages.get({ surveyId: 'SV_AC9djukXwTm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`languages.update`
+
+Replace the set of enabled survey languages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.languages.update({
+	surveyId: 'SV_AC9djukXwTm',
+	AvailableLanguages: ['EN', 'FR'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `AvailableLanguages` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Metadata
+
+### get
+
+`metadata.get`
+
+Get the name, language, owner, status, and lifecycle dates of a survey.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.metadata.get({ surveyId: 'SV_AC9djukXwTm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`metadata.update`
+
+Update survey metadata, including its name, status, and lifecycle dates. Status can activate a survey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.metadata.update({ surveyId: 'SV_AC9djukXwTm', SurveyName: 'Customer Satisfaction Survey', SurveyStatus: 'Inactive' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `SurveyName` | `string` | No | — |
+| `SurveyDescription` | `string` | No | — |
+| `SurveyStatus` | `Active \| Inactive` | No | — |
+| `SurveyStartDate` | `string \| string` | No | — |
+| `SurveyExpirationDate` | `string \| string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Options
+
+### get
+
+`options.get`
+
+Read the survey presentation and response options. Credential fields are removed.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.options.get({ surveyId: 'SV_AC9djukXwTm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Questions
+
+### create
+
+`questions.create`
+
+Create a survey question, including its text and choices.
+
+**Risk:** `write`
+
+```ts
+await corsair.qualtrics.api.questions.create({
+	surveyId: 'SV_AC9djukXwTm',
+	question: {
+		QuestionText: 'How satisfied are you?',
+		QuestionType: 'MC',
+		Selector: 'SACOL',
+		Choices: {
+			1: { Display: 'Satisfied' },
+			2: { Display: 'Dissatisfied' },
+		},
+		ChoiceOrder: ['1', '2'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `blockId` | `string` | No | — |
+| `question` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="question full type">
+
+```text
+{
+  QuestionText: string,
+  QuestionDescription?: string,
+  QuestionType: MC | TE | DB | Matrix | Slider | RO | SBS | DD | Timing | CS | SS | GAP | HotSpot | HeatMap | Highlight | Meta | Captcha | FileUpload | PGR | RankOrder | Signature | DrillDown | NPS | Text | Graphic | DescriptiveText,
+  Selector: string,
+  SubSelector?: string,
+  Choices?: Record<string, {
+    Display: string,
+    Image?: string,
+    TextEntry?: boolean,
+    Exclusive?: boolean,
+    Recode?: string
+  }>,
+  ChoiceOrder?: string[],
+  Answers?: Record<string, {
+    Display: string,
+    Image?: string,
+    TextEntry?: boolean,
+    Exclusive?: boolean,
+    Recode?: string
+  }>,
+  AnswerOrder?: string[],
+  Configuration?: {
+    QuestionDescriptionOption?: UseText | SpecifyLabel,
+    TextPosition?: string,
+    ChoiceColumnWidth?: number,
+    RepeatHeaders?: string,
+    WhiteSpace?: string,
+    LabelPosition?: string,
+    NumColumns?: number,
+    MobileFirst?: boolean
+  },
+  Language?: string[] | Record<string, JsonValue>,
+  Validation?: {
+    Settings: {
+      ForceResponse?: string,
+      ForceResponseType?: string,
+      Type?: string
+    }
+  },
+  DataExportTag?: string,
+  NextAnswerId?: number,
+  NextChoiceId?: number,
+  QuestionID?: string,
+  RecodeValues?: Record<string, string | number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`questions.delete`
+
+Delete a question from a survey permanently.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.questions.delete({ surveyId: 'SV_AC9djukXwTm', questionId: 'QID1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `questionId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`questions.get`
+
+Fetch a survey question by its QID.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.questions.get({ surveyId: 'SV_AC9djukXwTm', questionId: 'QID1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `questionId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`questions.list`
+
+List questions in a survey definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.questions.list({ surveyId: 'SV_AC9djukXwTm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+    elements?: {
+    }[] | null,
+    nextPage?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`questions.update`
+
+Update a survey question, including its text and choices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.questions.update({
+	surveyId: 'SV_AC9djukXwTm',
+	questionId: 'QID1',
+	question: {
+		QuestionText: 'How satisfied are you?',
+		QuestionType: 'MC',
+		Selector: 'SACOL',
+		Choices: {
+			1: { Display: 'Satisfied' },
+			2: { Display: 'Dissatisfied' },
+		},
+		ChoiceOrder: ['1', '2'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `questionId` | `string` | Yes | — |
+| `question` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="question full type">
+
+```text
+{
+  QuestionText: string,
+  QuestionDescription?: string,
+  QuestionType: MC | TE | DB | Matrix | Slider | RO | SBS | DD | Timing | CS | SS | GAP | HotSpot | HeatMap | Highlight | Meta | Captcha | FileUpload | PGR | RankOrder | Signature | DrillDown | NPS | Text | Graphic | DescriptiveText,
+  Selector: string,
+  SubSelector?: string,
+  Choices?: Record<string, {
+    Display: string,
+    Image?: string,
+    TextEntry?: boolean,
+    Exclusive?: boolean,
+    Recode?: string
+  }>,
+  ChoiceOrder?: string[],
+  Answers?: Record<string, {
+    Display: string,
+    Image?: string,
+    TextEntry?: boolean,
+    Exclusive?: boolean,
+    Recode?: string
+  }>,
+  AnswerOrder?: string[],
+  Configuration?: {
+    QuestionDescriptionOption?: UseText | SpecifyLabel,
+    TextPosition?: string,
+    ChoiceColumnWidth?: number,
+    RepeatHeaders?: string,
+    WhiteSpace?: string,
+    LabelPosition?: string,
+    NumColumns?: number,
+    MobileFirst?: boolean
+  },
+  Language?: string[] | Record<string, JsonValue>,
+  Validation?: {
+    Settings: {
+      ForceResponse?: string,
+      ForceResponseType?: string,
+      Type?: string
+    }
+  },
+  DataExportTag?: string,
+  NextAnswerId?: number,
+  NextChoiceId?: number,
+  QuestionID?: string,
+  RecodeValues?: Record<string, string | number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Quota Groups
+
+### delete
+
+`quotaGroups.delete`
+
+Delete a survey quota group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.quotaGroups.delete({ surveyId: 'SV_AC9djukXwTm', quotaGroupId: 'QG_yg4QmOvhWMd8B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `quotaGroupId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`quotaGroups.get`
+
+Fetch the thresholds and quota membership of one quota group.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.quotaGroups.get({ surveyId: 'SV_AC9djukXwTm', quotaGroupId: 'QG_yg4QmOvhWMd8B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `quotaGroupId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`quotaGroups.list`
+
+List quota groups. Continue from nextPage with skipToken.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.quotaGroups.list({ surveyId: 'SV_AC9djukXwTm', pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `skipToken` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+    elements?: {
+    }[] | null,
+    nextPage?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Quotas
+
+### delete
+
+`quotas.delete`
+
+Delete a quota and its recorded count.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.quotas.delete({ surveyId: 'SV_AC9djukXwTm', quotaId: 'QO_Upm2VICehtw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `quotaId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`quotas.get`
+
+Fetch a quota and its current count from a survey.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.quotas.get({ surveyId: 'SV_AC9djukXwTm', quotaId: 'QO_Upm2VICehtw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `quotaId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`quotas.list`
+
+Page through survey quotas using pageSize and skipToken.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.quotas.list({ surveyId: 'SV_AC9djukXwTm', pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `skipToken` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+    elements?: {
+    }[] | null,
+    nextPage?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Response Exports
+
+### download
+
+`responseExports.download`
+
+Download the file for a completed response export.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.responseExports.download({ surveyId: 'SV_AC9djukXwTm', fileId: 'c3VyFpbmdfaW5mbw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getProgress
+
+`responseExports.getProgress`
+
+Poll a survey response export. When status is complete, pass fileId to responseExports.download.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.responseExports.getProgress({ surveyId: 'SV_AC9djukXwTm', exportProgressId: 'ES_3zD4JmsKSo0S2nD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `exportProgressId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+    progressId?: string | null,
+    fileId?: string | null,
+    status?: inProgress | complete | failed | null,
+    percentComplete?: number | null,
+    continuationToken?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listFilters
+
+`responseExports.listFilters`
+
+List the survey response export filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.responseExports.listFilters({ surveyId: 'SV_AC9djukXwTm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+    elements?: {
+    }[] | null,
+    nextPage?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### start
+
+`responseExports.start`
+
+Start preparing a survey response export. Use the returned progressId to poll responseExports.getProgress.
+
+**Risk:** `write`
+
+```ts
+await corsair.qualtrics.api.responseExports.start({ surveyId: 'SV_AC9djukXwTm', format: 'csv', compress: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `format` | `csv \| ndjson \| tsv \| xml \| json \| spss` | Yes | — |
+| `breakoutSets` | `boolean` | No | — |
+| `compress` | `boolean` | No | — |
+| `endDate` | `string` | No | — |
+| `exportResponsesInProgress` | `boolean` | No | — |
+| `filterId` | `string` | No | — |
+| `formatDecimalAsComma` | `boolean` | No | — |
+| `includeDisplayOrder` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `multiselectSeenUnansweredRecode` | `number` | No | — |
+| `newlineReplacement` | `string` | No | — |
+| `seenUnansweredRecode` | `number` | No | — |
+| `startDate` | `string` | No | — |
+| `timeZone` | `string` | No | — |
+| `useLabels` | `boolean` | No | — |
+| `embeddedDataIds` | `string[]` | No | — |
+| `questionIds` | `string[]` | No | — |
+| `surveyMetadataIds` | `string[]` | No | — |
+| `continuationToken` | `string` | No | — |
+| `allowContinuation` | `boolean` | No | — |
+| `includeLabelColumns` | `boolean` | No | — |
+| `sortByLastModifiedDate` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+    progressId?: string | null,
+    fileId?: string | null,
+    status?: inProgress | complete | failed | null,
+    percentComplete?: number | null,
+    continuationToken?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Response Files
+
+### delete
+
+`responseFiles.delete`
+
+Delete an attachment uploaded with a survey response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.responseFiles.delete({ surveyId: 'SV_AC9djukXwTm', responseId: 'R_2wi681bbsyaTItU', fileId: 'c3VyFpbmdfaW5mbw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `responseId` | `string` | Yes | — |
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### download
+
+`responseFiles.download`
+
+Download a file uploaded with a survey response.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.responseFiles.download({ surveyId: 'SV_AC9djukXwTm', responseId: 'R_2wi681bbsyaTItU', fileId: 'c3VyFpbmdfaW5mbw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `responseId` | `string` | Yes | — |
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Response Imports
+
+### getProgress
+
+`responseImports.getProgress`
+
+Get the current status and percentage of a survey response import.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.responseImports.getProgress({ surveyId: 'SV_AC9djukXwTm', importProgressId: 'IP_0OB7U1a9ZkfMLhB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `importProgressId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+    progressId?: string | null,
+    fileId?: string | null,
+    status?: inProgress | complete | failed | null,
+    percentComplete?: number | null,
+    continuationToken?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### start
+
+`responseImports.start`
+
+Import survey responses from a CSV file URL. An existing import can produce HTTP 429.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.responseImports.start({
+	surveyId: 'SV_AC9djukXwTm',
+	format: 'csv',
+	fileUrl: 'https://www.qualtrics.com/survey-responses.csv',
+	charset: 'UTF-8',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `format` | `csv` | Yes | — |
+| `fileUrl` | `string` | Yes | — |
+| `charset` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+    progressId?: string | null,
+    fileId?: string | null,
+    status?: inProgress | complete | failed | null,
+    percentComplete?: number | null,
+    continuationToken?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Responses
+
+### delete
+
+`responses.delete`
+
+Permanently delete a response. Set decrementQuotas to adjust its associated counts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.responses.delete({ surveyId: 'SV_AC9djukXwTm', responseId: 'R_2wi681bbsyaTItU', decrementQuotas: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `responseId` | `string` | Yes | — |
+| `decrementQuotas` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`responses.get`
+
+Retrieve one completed response with its values, labels, and displayed fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.responses.get({ surveyId: 'SV_AC9djukXwTm', responseId: 'R_2wi681bbsyaTItU' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `responseId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getSchema
+
+`responses.getSchema`
+
+Retrieve the custom JSON schema for a survey response.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.responses.getSchema({ surveyId: 'SV_AC9djukXwTm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`responses.update`
+
+Update embedded data for an existing response, optionally setting a new recorded date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.responses.update({
+	responseId: 'R_2wi681bbsyaTItU',
+	surveyId: 'SV_AC9djukXwTm',
+	embeddedData: { ExternalReference: 'Customer Satisfaction Survey' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseId` | `string` | Yes | — |
+| `surveyId` | `string` | Yes | — |
+| `embeddedData` | `Record<string, string \| number \| boolean \| null>` | No | — |
+| `resetRecordedDate` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Subscriptions
+
+### delete
+
+`subscriptions.delete`
+
+Remove a Qualtrics event subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.subscriptions.delete({ subscriptionId: 'ES_0OB7U1a9ZkfMLhB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`subscriptions.get`
+
+Read the topics and delivery settings for an event subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.subscriptions.get({ subscriptionId: 'ES_0OB7U1a9ZkfMLhB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+List existing Qualtrics event subscriptions using offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.subscriptions.list({ offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+    elements?: {
+    }[] | null,
+    nextPage?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Surveys
+
+### create
+
+`surveys.create`
+
+Create a survey project and its initial question block.
+
+**Risk:** `write`
+
+```ts
+await corsair.qualtrics.api.surveys.create({ SurveyName: 'Customer Satisfaction Survey', Language: 'EN', ProjectCategory: 'CORE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SurveyName` | `string` | Yes | — |
+| `Language` | `string` | Yes | — |
+| `ProjectCategory` | `CORE \| CX \| EX \| BX \| PX \| MX` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+    SurveyID?: string | null,
+    DefaultBlockID?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`surveys.delete`
+
+Permanently delete a survey and its responses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.surveys.delete({ surveyId: 'SV_AC9djukXwTm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`surveys.get`
+
+Fetch a survey and its top-level metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.surveys.get({ surveyId: 'SV_AC9djukXwTm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`surveys.list`
+
+List surveys the API user can access. Use offset from the nextPage link to load the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.surveys.list({ offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+    elements?: {
+    }[] | null,
+    nextPage?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`surveys.update`
+
+Change the survey name, activation, expiration, or owner. Activation or ownership changes affect other users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.surveys.update({ surveyId: 'SV_AC9djukXwTm', name: 'Customer Satisfaction Survey', isActive: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `isActive` | `boolean` | No | — |
+| `expiration` | `object` | No | — |
+| `ownerId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="expiration full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Translations
+
+### get
+
+`translations.get`
+
+Retrieve the survey translations for a language.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.translations.get({ surveyId: 'SV_AC9djukXwTm', languageCode: 'EN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `languageCode` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Versions
+
+### create
+
+`versions.create`
+
+Save a new version. Published can publish it immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qualtrics.api.versions.create({ surveyId: 'SV_AC9djukXwTm', Description: 'Customer Satisfaction Survey', Published: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `Description` | `string` | No | — |
+| `Published` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`versions.get`
+
+Fetch one version of the survey definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.versions.get({ surveyId: 'SV_AC9djukXwTm', versionId: '1', format: 'qsf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `versionId` | `string` | Yes | — |
+| `format` | `qsf` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`versions.list`
+
+List stored versions of a survey definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.qualtrics.api.versions.list({ surveyId: 'SV_AC9djukXwTm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    requestId?: string | null,
+    httpStatus?: string | null
+  } | null,
+  result?: {
+    elements?: {
+    }[] | null,
+    nextPage?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
