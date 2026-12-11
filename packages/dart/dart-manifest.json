@@ -1,0 +1,3682 @@
+{
+  "source": "https://app.dartai.com/api/v0/public/schema/",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "account.getCurrent",
+      "method": "GET",
+      "path": "/me",
+      "tag": "Auth",
+      "summary": "Check authentication",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "Me"
+      }
+    },
+    {
+      "id": "agents.create",
+      "method": "POST",
+      "path": "/agents",
+      "tag": "Agent",
+      "summary": "Create a new agent",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "allOf": [
+              {
+                "$ref": "AgentCreate"
+              }
+            ],
+            "description": "The new agent's name and optional instructions and execution settings."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["item"]
+      },
+      "output": {
+        "$ref": "WrappedAgent"
+      }
+    },
+    {
+      "id": "agents.delete",
+      "method": "DELETE",
+      "path": "/agents/{id}",
+      "tag": "Agent",
+      "summary": "Delete an agent",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The agent's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. Use an internal agent ID returned by the agent listing.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedAgent"
+      }
+    },
+    {
+      "id": "agents.get",
+      "method": "GET",
+      "path": "/agents/{id}",
+      "tag": "Agent",
+      "summary": "Retrieve an existing agent",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The agent's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. Use an internal agent ID returned by the agent listing.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedAgent"
+      }
+    },
+    {
+      "id": "agents.list",
+      "method": "GET",
+      "path": "/agents/list",
+      "tag": "Agent",
+      "summary": "List all agents",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results to return per page.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The initial index from which to return the results.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaginatedAgentList"
+      }
+    },
+    {
+      "id": "agents.update",
+      "method": "PUT",
+      "path": "/agents/{id}",
+      "tag": "Agent",
+      "summary": "Update an agent",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The agent's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. Use an internal agent ID returned by the agent listing.",
+            "x-corsair-in": "path"
+          },
+          "item": {
+            "allOf": [
+              {
+                "$ref": "AgentUpdate"
+              }
+            ],
+            "description": "The agent ID and fields to change. Use the same ID as the path id; omitted top-level fields keep their current values."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "item"]
+      },
+      "output": {
+        "$ref": "WrappedAgent"
+      }
+    },
+    {
+      "id": "comments.create",
+      "method": "POST",
+      "path": "/comments",
+      "tag": "Comment",
+      "summary": "Create a new comment",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "allOf": [
+              {
+                "$ref": "CommentCreate"
+              }
+            ],
+            "description": "The target task ID and comment text, with an optional parent comment ID for a reply."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["item"]
+      },
+      "output": {
+        "$ref": "WrappedComment"
+      }
+    },
+    {
+      "id": "comments.list",
+      "method": "GET",
+      "path": "/comments/list",
+      "tag": "Comment",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "author": {
+            "type": "string",
+            "description": "Case-insensitive substring of the comment author's name or email.",
+            "x-corsair-in": "query"
+          },
+          "author_id": {
+            "type": "string",
+            "description": "The Dart user ID of the comment author; accepts an ID, not a name or email.",
+            "x-corsair-in": "query"
+          },
+          "ids": {
+            "type": "string",
+            "description": "Comma-separated Dart IDs to include. Each ID is a 12-character alphanumeric string.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results to return per page.",
+            "x-corsair-in": "query"
+          },
+          "o": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["-published_at", "hierarchical", "published_at"]
+            },
+            "description": "Ordering * `published_at` - Published At * `-published_at` - Published At (descending) * `hierarchical` - Hierarchical",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The initial index from which to return the results.",
+            "x-corsair-in": "query"
+          },
+          "parent_id": {
+            "type": "string",
+            "description": "The Dart ID of the parent comment whose replies to return. An empty string matches top-level comments.",
+            "x-corsair-in": "query"
+          },
+          "published_at": {
+            "type": "string",
+            "description": "Exact comment publication time to match. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z.",
+            "x-corsair-in": "query"
+          },
+          "published_at_after": {
+            "type": "string",
+            "description": "Inclusive lower bound on comment publication time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z.",
+            "x-corsair-in": "query"
+          },
+          "published_at_before": {
+            "type": "string",
+            "description": "Inclusive upper bound on comment publication time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z.",
+            "x-corsair-in": "query"
+          },
+          "task": {
+            "type": "string",
+            "description": "Case-insensitive substring of the commented task's title.",
+            "x-corsair-in": "query"
+          },
+          "task_id": {
+            "type": "string",
+            "description": "The Dart ID of the task whose comments to list; required even when task is provided.",
+            "x-corsair-in": "query"
+          },
+          "text": {
+            "type": "string",
+            "description": "Case-insensitive substring of the stored rich-text content, including formatting metadata.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["task_id"]
+      },
+      "output": {
+        "$ref": "PaginatedCommentList"
+      }
+    },
+    {
+      "id": "dartboards.get",
+      "method": "GET",
+      "path": "/dartboards/{id}",
+      "tag": "Dartboard",
+      "summary": "Retrieve an existing dartboard",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The dartboard's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedDartboard"
+      }
+    },
+    {
+      "id": "docs.create",
+      "method": "POST",
+      "path": "/docs",
+      "tag": "Doc",
+      "summary": "Create a new doc",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "allOf": [
+              {
+                "$ref": "DocCreate"
+              }
+            ],
+            "description": "The new doc's title and optional folder and Markdown text."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["item"]
+      },
+      "output": {
+        "$ref": "WrappedDoc"
+      }
+    },
+    {
+      "id": "docs.delete",
+      "method": "DELETE",
+      "path": "/docs/{id}",
+      "tag": "Doc",
+      "summary": "Delete an existing doc",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The doc's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedDoc"
+      }
+    },
+    {
+      "id": "docs.get",
+      "method": "GET",
+      "path": "/docs/{id}",
+      "tag": "Doc",
+      "summary": "Retrieve an existing doc",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The doc's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedDoc"
+      }
+    },
+    {
+      "id": "docs.list",
+      "method": "GET",
+      "path": "/docs/list",
+      "tag": "Doc",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "editor": {
+            "type": "string",
+            "description": "Case-insensitive substring of the editor's name or email. An empty string matches items with no editor.",
+            "x-corsair-in": "query"
+          },
+          "folder": {
+            "type": "string",
+            "description": "Case-insensitive substring of the folder title, optionally prefixed with Space/ to also match the space title.",
+            "x-corsair-in": "query"
+          },
+          "folder_id": {
+            "type": "string",
+            "description": "The Dart ID of the folder to filter by; accepts an ID, not a title.",
+            "x-corsair-in": "query"
+          },
+          "ids": {
+            "type": "string",
+            "description": "Comma-separated Dart IDs to include. Each ID is a 12-character alphanumeric string.",
+            "x-corsair-in": "query"
+          },
+          "in_trash": {
+            "type": "boolean",
+            "description": "Whether to return trashed items instead of non-trashed items. Defaults to false, even with no_defaults=true.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results to return per page.",
+            "x-corsair-in": "query"
+          },
+          "no_defaults": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether to skip workspace-specific default filters. Defaults to true. Default ordering and the exclusion of trashed items still apply; use o and in_trash to override them.",
+            "x-corsair-in": "query"
+          },
+          "o": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "-created_at",
+                "-folder__order",
+                "-order",
+                "-title",
+                "-updated_at",
+                "created_at",
+                "folder__order",
+                "order",
+                "title",
+                "updated_at"
+              ]
+            },
+            "description": "Ordering * `folder__order` - Folder order * `-folder__order` - Folder order (desc) * `order` - Order * `-order` - Order (desc) * `created_at` - Created * `-created_at` - Created (desc) * `updated_at` - Updated * `-updated_at` - Updated (desc) * `title` - Title * `-title` - Title (desc)",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The initial index from which to return the results.",
+            "x-corsair-in": "query"
+          },
+          "s": {
+            "type": "string",
+            "description": "Search by title, text, or folder title",
+            "x-corsair-in": "query"
+          },
+          "text": {
+            "type": "string",
+            "description": "Case-insensitive substring of the stored rich-text content, including formatting metadata.",
+            "x-corsair-in": "query"
+          },
+          "title": {
+            "type": "string",
+            "description": "Case-insensitive substring of the title.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaginatedConciseDocList"
+      }
+    },
+    {
+      "id": "docs.update",
+      "method": "PUT",
+      "path": "/docs/{id}",
+      "tag": "Doc",
+      "summary": "Update an existing doc",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The doc's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          },
+          "item": {
+            "allOf": [
+              {
+                "$ref": "DocUpdate"
+              }
+            ],
+            "description": "The doc ID and fields to change. Use the same ID as the path id; omitted fields keep their current values."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "item"]
+      },
+      "output": {
+        "$ref": "WrappedDoc"
+      }
+    },
+    {
+      "id": "docs.updateText",
+      "method": "POST",
+      "path": "/docs/{id}/update-text",
+      "tag": "Doc",
+      "summary": "Update a doc's text content with text updates",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The doc's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          },
+          "updates": {
+            "type": "array",
+            "items": {
+              "$ref": "TextUpdate"
+            },
+            "description": "An ordered list of text updates to apply. Each one operates on the result of the previous one. Applied atomically — if any update fails, none are persisted.",
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "updates"]
+      },
+      "output": {
+        "$ref": "WrappedDoc"
+      }
+    },
+    {
+      "id": "folders.get",
+      "method": "GET",
+      "path": "/folders/{id}",
+      "tag": "Folder",
+      "summary": "Retrieve an existing folder",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The folder's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedFolder"
+      }
+    },
+    {
+      "id": "helpCenter.search",
+      "method": "GET",
+      "path": "/help-center-articles/list",
+      "tag": "Help center article",
+      "summary": "List help center articles by query",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The search query (1-5 words) to find relevant help articles",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "WrappedHelpCenterArticles"
+      }
+    },
+    {
+      "id": "skills.create",
+      "method": "POST",
+      "path": "/skills",
+      "tag": "Skill",
+      "summary": "Create a new skill",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "SkillCreate"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["item"]
+      },
+      "output": {
+        "$ref": "WrappedSkill"
+      }
+    },
+    {
+      "id": "skills.delete",
+      "method": "DELETE",
+      "path": "/skills/{id}",
+      "tag": "Skill",
+      "summary": "Delete an existing skill",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedSkill"
+      }
+    },
+    {
+      "id": "skills.get",
+      "method": "GET",
+      "path": "/skills/{id}",
+      "tag": "Skill",
+      "summary": "Retrieve an existing skill",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedSkill"
+      }
+    },
+    {
+      "id": "skills.getByTitle",
+      "method": "GET",
+      "path": "/skills/by-title",
+      "tag": "Skill",
+      "summary": "Retrieve a skill by title",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The title of the skill to retrieve",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["title"]
+      },
+      "output": {
+        "$ref": "WrappedSkill"
+      }
+    },
+    {
+      "id": "skills.list",
+      "method": "GET",
+      "path": "/skills/list",
+      "tag": "Skill",
+      "summary": "List all skills",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results to return per page.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The initial index from which to return the results.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaginatedSkillList"
+      }
+    },
+    {
+      "id": "skills.update",
+      "method": "PUT",
+      "path": "/skills/{id}",
+      "tag": "Skill",
+      "summary": "Update an existing skill",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "x-corsair-in": "path"
+          },
+          "item": {
+            "$ref": "SkillUpdate"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "item"]
+      },
+      "output": {
+        "$ref": "WrappedSkill"
+      }
+    },
+    {
+      "id": "tasks.addAttachmentFromUrl",
+      "method": "POST",
+      "path": "/tasks/{id}/attachments/from-url",
+      "tag": "Attachment",
+      "summary": "Attach a file from a provided URL to a task",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the file to upload."
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL of the file to upload.",
+            "pattern": "^https?://[^/\\s?#]+(?:[/?#][^\\s]*)?$"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "name", "url"]
+      },
+      "output": {
+        "$ref": "Attachment"
+      }
+    },
+    {
+      "id": "tasks.addTimeTracking",
+      "method": "POST",
+      "path": "/tasks/{id}/time-tracking",
+      "tag": "Task",
+      "summary": "Add a time tracking entry to a task",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          },
+          "user": {
+            "type": ["string", "null"],
+            "description": "The name or email of the user to attribute the tracked time to or null to use the current user.",
+            "nullable": true
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "The start timestamp for the tracked time entry. Use an ISO 8601 date and time with Z or a UTC offset, e.g. 2026-09-09T10:00:00Z or 2026-09-09T12:00:00+02:00. A date alone or a timestamp without a timezone is invalid.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:Z|[+-]\\d{2}:\\d{2})$"
+          },
+          "finishedAt": {
+            "type": "string",
+            "description": "The end timestamp for the tracked time entry. Must be after the start time. Use an ISO 8601 date and time with Z or a UTC offset, e.g. 2026-09-09T10:00:00Z or 2026-09-09T12:00:00+02:00. A date alone or a timestamp without a timezone is invalid.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:Z|[+-]\\d{2}:\\d{2})$"
+          },
+          "customPropertyName": {
+            "type": ["string", "null"],
+            "description": "The time tracking custom property name listed in config customProperties. Must be a time tracking type. If omitted, defaults to the main time tracking property."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "finishedAt", "startedAt"]
+      },
+      "output": {
+        "$ref": "WrappedTask"
+      }
+    },
+    {
+      "id": "tasks.create",
+      "method": "POST",
+      "path": "/tasks",
+      "tag": "Task",
+      "summary": "Create a new task",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "allOf": [
+              {
+                "$ref": "TaskCreate"
+              }
+            ],
+            "description": "The new task's title and optional properties. Use workspace config for workspace-specific property values."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["item"]
+      },
+      "output": {
+        "$ref": "WrappedTask"
+      }
+    },
+    {
+      "id": "tasks.delete",
+      "method": "DELETE",
+      "path": "/tasks/{id}",
+      "tag": "Task",
+      "summary": "Delete an existing task",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedTask"
+      }
+    },
+    {
+      "id": "tasks.get",
+      "method": "GET",
+      "path": "/tasks/{id}",
+      "tag": "Task",
+      "summary": "Retrieve an existing task",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedTask"
+      }
+    },
+    {
+      "id": "tasks.list",
+      "method": "GET",
+      "path": "/tasks/list",
+      "tag": "Task",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "assignee": {
+            "type": "string",
+            "description": "Case-insensitive substring of the assignee's name or email. An empty string matches items with no assignee.",
+            "x-corsair-in": "query"
+          },
+          "assignee_id": {
+            "type": "string",
+            "description": "The Dart user ID of the assignee; accepts an ID, not a name or email. An empty string matches items with no assignee.",
+            "x-corsair-in": "query"
+          },
+          "completed_at": {
+            "type": "string",
+            "description": "Exact completion time to match. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z.",
+            "x-corsair-in": "query"
+          },
+          "completed_at_after": {
+            "type": "string",
+            "description": "Inclusive lower bound on completion time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z.",
+            "x-corsair-in": "query"
+          },
+          "completed_at_before": {
+            "type": "string",
+            "description": "Inclusive upper bound on completion time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z.",
+            "x-corsair-in": "query"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Exact creation time to match. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z.",
+            "x-corsair-in": "query"
+          },
+          "created_at_after": {
+            "type": "string",
+            "description": "Inclusive lower bound on creation time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z.",
+            "x-corsair-in": "query"
+          },
+          "created_at_before": {
+            "type": "string",
+            "description": "Inclusive upper bound on creation time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z.",
+            "x-corsair-in": "query"
+          },
+          "created_by": {
+            "type": "string",
+            "description": "Case-insensitive substring of the creator's name or email.",
+            "x-corsair-in": "query"
+          },
+          "created_by_id": {
+            "type": "string",
+            "description": "The Dart user ID of the creator; accepts an ID, not a name or email. An empty string matches items with no creator.",
+            "x-corsair-in": "query"
+          },
+          "dartboard": {
+            "type": "string",
+            "description": "Dartboard title or full Space/Dartboard title, matched exactly ignoring case. Use the configuration response for available values.",
+            "x-corsair-in": "query"
+          },
+          "dartboard_id": {
+            "type": "string",
+            "description": "The Dart ID of the dartboard to filter by; accepts an ID, not a title.",
+            "x-corsair-in": "query"
+          },
+          "description": {
+            "type": "string",
+            "description": "Case-insensitive substring of the stored task description, including rich-text formatting metadata.",
+            "x-corsair-in": "query"
+          },
+          "due_at": {
+            "type": "string",
+            "description": "Exact due calendar date to match. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ.",
+            "x-corsair-in": "query"
+          },
+          "due_at_after": {
+            "type": "string",
+            "description": "Inclusive lower bound on due calendar date. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ.",
+            "x-corsair-in": "query"
+          },
+          "due_at_before": {
+            "type": "string",
+            "description": "Inclusive upper bound on due calendar date. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ.",
+            "x-corsair-in": "query"
+          },
+          "ids": {
+            "type": "string",
+            "description": "Comma-separated Dart IDs to include. Each ID is a 12-character alphanumeric string.",
+            "x-corsair-in": "query"
+          },
+          "in_trash": {
+            "type": "boolean",
+            "description": "Whether to return trashed items instead of non-trashed items. Defaults to false, even with no_defaults=true.",
+            "x-corsair-in": "query"
+          },
+          "is_completed": {
+            "type": "boolean",
+            "description": "Whether to return tasks with a completed status; false returns tasks without one.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results to return per page.",
+            "x-corsair-in": "query"
+          },
+          "no_defaults": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether to skip workspace-specific default filters. Defaults to true. Default ordering and the exclusion of trashed items still apply; use o and in_trash to override them.",
+            "x-corsair-in": "query"
+          },
+          "o": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "-completed_at",
+                "-created_at",
+                "-dartboard__order",
+                "-order",
+                "-title",
+                "-updated_at",
+                "completed_at",
+                "created_at",
+                "dartboard__order",
+                "order",
+                "title",
+                "updated_at"
+              ]
+            },
+            "description": "Ordering * `dartboard__order` - Dartboard order * `-dartboard__order` - Dartboard order (desc) * `order` - Order * `-order` - Order (desc) * `created_at` - Created * `-created_at` - Created (desc) * `updated_at` - Updated * `-updated_at` - Updated (desc) * `completed_at` - Completed * `-completed_at` - Completed (desc) * `title` - Title * `-title` - Title (desc)",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The initial index from which to return the results.",
+            "x-corsair-in": "query"
+          },
+          "parent_id": {
+            "type": "string",
+            "description": "The Dart ID of the parent task whose direct subtasks to return. An empty string matches tasks with no parent.",
+            "x-corsair-in": "query"
+          },
+          "priority": {
+            "type": "string",
+            "description": "Case-insensitive substring of a priority (Critical, High, Medium, or Low). An empty string matches tasks with no priority.",
+            "x-corsair-in": "query"
+          },
+          "reviewer": {
+            "type": "string",
+            "description": "Case-insensitive substring of the reviewer's name or email. An empty string matches items with no reviewer.",
+            "x-corsair-in": "query"
+          },
+          "reviewer_id": {
+            "type": "string",
+            "description": "The Dart user ID of the reviewer; accepts an ID, not a name or email. An empty string matches items with no reviewer.",
+            "x-corsair-in": "query"
+          },
+          "size": {
+            "type": "integer",
+            "description": "Exact numeric task size, including the stored numeric value for T-shirt sizes.",
+            "x-corsair-in": "query"
+          },
+          "start_at": {
+            "type": "string",
+            "description": "Exact start calendar date to match. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ.",
+            "x-corsair-in": "query"
+          },
+          "start_at_after": {
+            "type": "string",
+            "description": "Inclusive lower bound on start calendar date. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ.",
+            "x-corsair-in": "query"
+          },
+          "start_at_before": {
+            "type": "string",
+            "description": "Inclusive upper bound on start calendar date. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ.",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "description": "Case-insensitive substring of the task status title. Use the configuration response for available statuses.",
+            "x-corsair-in": "query"
+          },
+          "status_id": {
+            "type": "string",
+            "description": "The Dart ID of the task status to filter by; accepts an ID, not a title.",
+            "x-corsair-in": "query"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Case-insensitive substring of a tag title. An empty string matches tasks with no tags.",
+            "x-corsair-in": "query"
+          },
+          "tag_id": {
+            "type": "string",
+            "description": "The Dart ID of a tag. An empty string matches tasks with no tags.",
+            "x-corsair-in": "query"
+          },
+          "title": {
+            "type": "string",
+            "description": "Case-insensitive substring of the title.",
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "description": "Case-insensitive substring of the task type title. Use the configuration response for available types.",
+            "x-corsair-in": "query"
+          },
+          "type_id": {
+            "type": "string",
+            "description": "The Dart ID of the task type to filter by; accepts an ID, not a title.",
+            "x-corsair-in": "query"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Exact last update time to match. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z.",
+            "x-corsair-in": "query"
+          },
+          "updated_at_after": {
+            "type": "string",
+            "description": "Inclusive lower bound on last update time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z.",
+            "x-corsair-in": "query"
+          },
+          "updated_at_before": {
+            "type": "string",
+            "description": "Inclusive upper bound on last update time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z.",
+            "x-corsair-in": "query"
+          },
+          "updated_by": {
+            "type": "string",
+            "description": "Case-insensitive substring of the last updater's name or email.",
+            "x-corsair-in": "query"
+          },
+          "updated_by_id": {
+            "type": "string",
+            "description": "The Dart user ID of the last updater; accepts an ID, not a name or email. An empty string matches items with no last updater.",
+            "x-corsair-in": "query"
+          },
+          "view": {
+            "type": "string",
+            "description": "Case-insensitive substring of a view title. Uses the first matching view; use the view ID filter for an unambiguous selection.",
+            "x-corsair-in": "query"
+          },
+          "view_id": {
+            "type": "string",
+            "description": "The Dart ID of the view whose tasks to return; accepts an ID, not a title.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaginatedConciseTaskList"
+      }
+    },
+    {
+      "id": "tasks.move",
+      "method": "POST",
+      "path": "/tasks/{id}/move",
+      "tag": "Task",
+      "summary": "Move a task within its dartboard",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          },
+          "beforeTaskId": {
+            "oneOf": [
+              {
+                "$ref": "TaskId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Move the task immediately before this task. For example: if tasks are [A, B, C], then beforeTaskId=B produces [A, moved_task, B, C]. Use null to move to the beginning (first position).",
+            "nullable": true
+          },
+          "afterTaskId": {
+            "oneOf": [
+              {
+                "$ref": "TaskId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Move the task immediately after this task. For example: if tasks are [A, B, C], then afterTaskId=B produces [A, B, moved_task, C]. Use null to move to the end (last position).",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedTask"
+      }
+    },
+    {
+      "id": "tasks.update",
+      "method": "PUT",
+      "path": "/tasks/{id}",
+      "tag": "Task",
+      "summary": "Update an existing task",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          },
+          "item": {
+            "allOf": [
+              {
+                "$ref": "TaskUpdate"
+              }
+            ],
+            "description": "The task ID and fields to change. Use the same ID as the path id; omitted fields keep their current values."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "item"]
+      },
+      "output": {
+        "$ref": "WrappedTask"
+      }
+    },
+    {
+      "id": "tasks.updateDescription",
+      "method": "POST",
+      "path": "/tasks/{id}/update-description",
+      "tag": "Task",
+      "summary": "Update a task's description with text updates",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          },
+          "updates": {
+            "type": "array",
+            "items": {
+              "$ref": "TextUpdate"
+            },
+            "description": "An ordered list of text updates to apply. Each one operates on the result of the previous one. Applied atomically — if any update fails, none are persisted.",
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "updates"]
+      },
+      "output": {
+        "$ref": "WrappedTask"
+      }
+    },
+    {
+      "id": "views.get",
+      "method": "GET",
+      "path": "/views/{id}",
+      "tag": "View",
+      "summary": "Retrieve an existing view",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "description": "The view's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedView"
+      }
+    },
+    {
+      "id": "webhooks.create",
+      "method": "POST",
+      "path": "/webhooks",
+      "tag": "Webhook",
+      "summary": "Create a new webhook",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "WebhookCreate"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["item"]
+      },
+      "output": {
+        "$ref": "WrappedWebhook"
+      }
+    },
+    {
+      "id": "webhooks.delete",
+      "method": "DELETE",
+      "path": "/webhooks/{id}",
+      "tag": "Webhook",
+      "summary": "Delete an existing webhook",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedWebhook"
+      }
+    },
+    {
+      "id": "webhooks.get",
+      "method": "GET",
+      "path": "/webhooks/{id}",
+      "tag": "Webhook",
+      "summary": "Retrieve an existing webhook",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WrappedWebhook"
+      }
+    },
+    {
+      "id": "webhooks.list",
+      "method": "GET",
+      "path": "/webhooks/list",
+      "tag": "Webhook",
+      "summary": "List all webhooks",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results to return per page.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The initial index from which to return the results.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaginatedWebhookList"
+      }
+    },
+    {
+      "id": "webhooks.update",
+      "method": "PUT",
+      "path": "/webhooks/{id}",
+      "tag": "Webhook",
+      "summary": "Update an existing webhook",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9]{12}$",
+            "x-corsair-in": "path"
+          },
+          "item": {
+            "$ref": "WebhookUpdate"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "item"]
+      },
+      "output": {
+        "$ref": "WrappedWebhook"
+      }
+    },
+    {
+      "id": "workspace.getConfig",
+      "method": "GET",
+      "path": "/config",
+      "tag": "Config",
+      "summary": "Get user space configuration",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "UserSpaceConfiguration"
+      }
+    }
+  ],
+  "definitions": {
+    "Agent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "allOf": [
+            {
+              "$ref": "AgentId"
+            }
+          ],
+          "readOnly": true,
+          "description": "The unique ID of the agent."
+        },
+        "name": {
+          "type": "string",
+          "readOnly": true,
+          "description": "The display name of the agent."
+        },
+        "enabled": {
+          "type": "boolean",
+          "readOnly": true,
+          "description": "Whether the agent is currently enabled."
+        },
+        "executionMode": {
+          "allOf": [
+            {
+              "$ref": "AgentExecutionMode"
+            }
+          ],
+          "readOnly": true,
+          "description": "How the agent runs when triggered."
+        },
+        "instructions": {
+          "allOf": [
+            {
+              "$ref": "AgentInstructions"
+            }
+          ],
+          "readOnly": true,
+          "description": "Instructions-mode configuration."
+        },
+        "forwarding": {
+          "allOf": [
+            {
+              "$ref": "AgentForwarding"
+            }
+          ],
+          "readOnly": true,
+          "description": "Forwarding-mode configuration. Include url to apply this configuration; other forwarding fields are ignored without it. Providing url replaces the configuration: omitted headers become empty, and omitted body and responseKey become empty strings."
+        },
+        "local": {
+          "allOf": [
+            {
+              "$ref": "AgentLocal"
+            }
+          ],
+          "readOnly": true,
+          "description": "Local-mode configuration."
+        }
+      },
+      "required": [
+        "enabled",
+        "executionMode",
+        "forwarding",
+        "id",
+        "instructions",
+        "local",
+        "name"
+      ]
+    },
+    "AgentCreate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The display name of the new agent.",
+          "minLength": 1
+        },
+        "executionMode": {
+          "allOf": [
+            {
+              "$ref": "AgentExecutionMode"
+            }
+          ],
+          "description": "How the agent runs when triggered."
+        },
+        "instructions": {
+          "allOf": [
+            {
+              "$ref": "AgentInstructions"
+            }
+          ],
+          "description": "Instructions-mode configuration."
+        },
+        "forwarding": {
+          "allOf": [
+            {
+              "$ref": "AgentForwarding"
+            }
+          ],
+          "description": "Forwarding-mode configuration. Include url to apply this configuration; other forwarding fields are ignored without it. Providing url replaces the configuration: omitted headers become empty, and omitted body and responseKey become empty strings."
+        },
+        "local": {
+          "allOf": [
+            {
+              "$ref": "AgentLocal"
+            }
+          ],
+          "description": "Local-mode configuration."
+        }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "AgentExecutionMode": {
+      "enum": ["Instructions", "Forwarding", "Local", "None"],
+      "type": "string",
+      "description": "* `Instructions` - INSTRUCTIONS * `Forwarding` - FORWARDING * `Local` - LOCAL * `None` - NONE"
+    },
+    "AgentForwarding": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "description": "The URL to call when the agent is triggered.",
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^https?://[^/\\s?#]+(?:[/?#][^\\s]*)?$"
+            },
+            {
+              "type": "string",
+              "maxLength": 0
+            }
+          ]
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Headers to include with the forwarding request."
+        },
+        "body": {
+          "type": "string",
+          "description": "The JSON body template for the forwarding request."
+        },
+        "responseKey": {
+          "type": "string",
+          "description": "The JSON response key to use as the agent's comment."
+        }
+      },
+      "additionalProperties": false
+    },
+    "AgentId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9]{12}$",
+      "description": "The universal, unique ID of the agent."
+    },
+    "AgentInstructions": {
+      "type": "object",
+      "properties": {
+        "markdown": {
+          "type": "string",
+          "description": "The agent's instructions in markdown format."
+        },
+        "model": {
+          "allOf": [
+            {
+              "$ref": "AiModel"
+            }
+          ],
+          "description": "The model used by instructions agents."
+        },
+        "thinkingLevel": {
+          "allOf": [
+            {
+              "$ref": "AiThinkingLevel"
+            }
+          ],
+          "description": "The thinking level used by instructions agents."
+        },
+        "webEnabled": {
+          "type": "boolean",
+          "description": "Whether web access is enabled for instructions agents."
+        }
+      },
+      "additionalProperties": false
+    },
+    "AgentLocal": {
+      "type": "object",
+      "properties": {
+        "agent": {
+          "allOf": [
+            {
+              "$ref": "LocalAgent"
+            }
+          ],
+          "description": "The local agent type used by local agents."
+        }
+      }
+    },
+    "AgentUpdate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The new display name for the agent.",
+          "minLength": 1
+        },
+        "executionMode": {
+          "allOf": [
+            {
+              "$ref": "AgentExecutionMode"
+            }
+          ],
+          "description": "How the agent runs when triggered."
+        },
+        "instructions": {
+          "allOf": [
+            {
+              "$ref": "AgentInstructions"
+            }
+          ],
+          "description": "Instructions-mode configuration."
+        },
+        "forwarding": {
+          "allOf": [
+            {
+              "$ref": "AgentForwarding"
+            }
+          ],
+          "description": "Forwarding-mode configuration. Include url to apply this configuration; other forwarding fields are ignored without it. Providing url replaces the configuration: omitted headers become empty, and omitted body and responseKey become empty strings."
+        },
+        "local": {
+          "allOf": [
+            {
+              "$ref": "AgentLocal"
+            }
+          ],
+          "description": "Local-mode configuration."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AiModel": {
+      "enum": [
+        "auto",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6-luna",
+        "claude-fable-5-2",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "gemini-4-carbon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
+        "grok-4.7",
+        "grok-4.20",
+        "muse-wonder-1.0",
+        "muse-spark-1.3",
+        "global.amazon.nova-2-lite-v1:0",
+        "us.amazon.nova-pro-v1:0",
+        "command-a-plus-05-2026",
+        "command-a-03-2025"
+      ],
+      "type": "string",
+      "description": "* `auto` - AUTO * `gpt-6.2-astra` - GPT_6_2_ASTRA * `gpt-6.2-sol` - GPT_6_2_SOL * `gpt-6-luna` - GPT_6_LUNA * `claude-fable-5-2` - CLAUDE_FABLE_5_2 * `claude-opus-5-5` - CLAUDE_OPUS_5_5 * `claude-sonnet-5-5` - CLAUDE_SONNET_5_5 * `gemini-4-carbon` - GEMINI_4_CARBON * `gemini-4-hydrogen` - GEMINI_4_HYDROGEN * `gemini-4-neon` - GEMINI_4_NEON * `grok-4.7` - GROK_4_7 * `grok-4.20` - GROK_4_20 * `muse-wonder-1.0` - MUSE_WONDER_1_0 * `muse-spark-1.3` - MUSE_SPARK_1_3 * `global.amazon.nova-2-lite-v1:0` - NOVA_2_LITE * `us.amazon.nova-pro-v1:0` - NOVA_PRO_1_0 * `command-a-plus-05-2026` - COMMAND_A_PLUS * `command-a-03-2025` - COMMAND_A"
+    },
+    "AiThinkingLevel": {
+      "enum": ["none", "low", "medium", "high", "xhigh"],
+      "type": "string",
+      "description": "* `none` - NONE * `low` - LOW * `medium` - MEDIUM * `high` - HIGH * `xhigh` - XHIGH"
+    },
+    "Attachment": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the attachment."
+        },
+        "url": {
+          "type": "string",
+          "description": "The link to access the attachment."
+        },
+        "kind": {
+          "type": "string",
+          "description": "The MIME type of the attachment"
+        }
+      },
+      "required": ["kind", "name", "url"]
+    },
+    "AuthenticatedUser": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        }
+      },
+      "required": ["email", "id", "name"]
+    },
+    "Comment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "CommentId"
+        },
+        "parentId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9]{12}$",
+          "description": "The universal, unique ID of the parent comment, if any."
+        },
+        "htmlUrl": {
+          "type": "string",
+          "description": "The URL that can be used to open the comment in the Dart web UI."
+        },
+        "author": {
+          "type": "string",
+          "description": "The name or email of the user that authored the comment."
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9]{12}$",
+          "description": "The universal, unique ID of the task that the comment is associated with."
+        },
+        "text": {
+          "type": "string",
+          "description": "The full content of the comment, which can include markdown formatting."
+        }
+      },
+      "required": ["author", "htmlUrl", "id", "taskId", "text"]
+    },
+    "CommentCreate": {
+      "type": "object",
+      "properties": {
+        "parentId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9]{12}$",
+          "description": "The universal, unique ID of the parent comment, if any."
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9]{12}$",
+          "description": "The universal, unique ID of the task that the comment is associated with."
+        },
+        "text": {
+          "type": "string",
+          "description": "The full content of the comment, which can include markdown formatting."
+        }
+      },
+      "required": ["taskId", "text"],
+      "additionalProperties": false
+    },
+    "CommentId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9]{12}$",
+      "description": "The universal, unique ID of the comment."
+    },
+    "ConciseDoc": {
+      "type": "object",
+      "description": "This concise doc serializer is going to be used in docs listing view only.",
+      "properties": {
+        "id": {
+          "$ref": "DocId"
+        },
+        "htmlUrl": {
+          "type": "string",
+          "description": "The URL that can be used to open the doc in the Dart web UI."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title, which is a short description of the doc."
+        },
+        "folder": {
+          "type": "string",
+          "description": "The full title of the folder, which is a project or list of docs."
+        }
+      },
+      "required": ["folder", "htmlUrl", "id", "title"]
+    },
+    "ConciseTask": {
+      "type": "object",
+      "description": "This concise task serializer is going to be used in tasks listing view only.",
+      "properties": {
+        "id": {
+          "$ref": "TaskId"
+        },
+        "htmlUrl": {
+          "type": "string",
+          "description": "The URL that can be used to open the task in the Dart web UI."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title, which is a short description of what needs to be done."
+        },
+        "parentId": {
+          "oneOf": [
+            {
+              "$ref": "TaskId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The universal, unique ID of the parent task. This can be null. These tasks have a parent-child relationship where the current task is the child and this task ID corresponds to the parent. Subtasks inherit context from their parent and are typically smaller units of work."
+        },
+        "dartboard": {
+          "type": "string",
+          "description": "The full title of the dartboard, which is a project or list of tasks."
+        },
+        "type": {
+          "type": "string",
+          "description": "The title of the type of the task."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status from the list of available statuses."
+        },
+        "assignees": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Names or emails replacing all assignees for a workspace allowing multiple assignees. An empty array clears them."
+        },
+        "assignee": {
+          "type": ["string", "null"],
+          "description": "The assignee's name or email for a workspace using a single assignee. Null clears the assignee."
+        },
+        "reviewers": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Names or emails replacing all reviewers for a workspace allowing multiple reviewers. An empty array clears them."
+        },
+        "reviewer": {
+          "type": ["string", "null"],
+          "description": "The reviewer's name or email for a workspace using a single reviewer. Null clears the reviewer."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tag titles replacing all task tags. An empty array clears them. Unknown titles create new tags; use / for nested tags."
+        },
+        "priority": {
+          "oneOf": [
+            {
+              "$ref": "Priority"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The priority, which is a string that can be one of the specified options. This is used to sort tasks and determine which tasks should be done first."
+        },
+        "startAt": {
+          "type": ["string", "null"],
+          "description": "The start date, which is a date that the task should be started by in ISO format, like YYYY-MM-DD."
+        },
+        "dueAt": {
+          "type": ["string", "null"],
+          "description": "The due date, which is a date that the task should be completed by in ISO format, like YYYY-MM-DD."
+        },
+        "size": {
+          "type": ["string", "integer", "null"],
+          "description": "The size, which represents the amount of work that needs to be done. This is used to determine how long the task will take to complete."
+        },
+        "timeTracking": {
+          "type": "string",
+          "description": "The time tracking, which is a string that indicates the amount of time spent on the task in hh:mm:ss format (or an empty string if no time has been tracked)."
+        },
+        "customProperties": {
+          "type": ["object", "null"],
+          "description": "Custom properties as a dict mapping the exact, case-sensitive name values from workspace config customProperties to values. These are generated keys, not display titles or IDs (e.g., {\"customCheckboxProperty\": true, \"customTextProperty\": \"Some text\"}).",
+          "properties": {},
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": ["array", "null"],
+                "items": {
+                  "type": ["string", "null"]
+                }
+              },
+              {
+                "type": ["string", "null"]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": ["integer", "null"]
+              },
+              {
+                "type": ["integer", "null"]
+              },
+              {
+                "type": ["number", "null"]
+              },
+              {
+                "type": ["string", "null"]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+:[0-5][0-9]:[0-5][0-9]$",
+                "description": "Duration in HH:MM:SS format",
+                "readOnly": true
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": ["string", "null"]
+              }
+            ]
+          }
+        },
+        "createdBy": {
+          "type": ["string", "null"],
+          "description": "The name or email (moniker) of the user that created the task."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The date and time when the task was created in ISO format."
+        },
+        "updatedBy": {
+          "type": ["string", "null"],
+          "description": "The name or email (moniker) of the user that last updated the task."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "The date and time when the task was last updated in ISO format."
+        },
+        "completedAt": {
+          "type": ["string", "null"],
+          "description": "The date and time when the task was completed in ISO format. Null if the task is not completed."
+        }
+      },
+      "required": [
+        "completedAt",
+        "createdAt",
+        "dartboard",
+        "htmlUrl",
+        "id",
+        "parentId",
+        "status",
+        "title",
+        "type",
+        "updatedAt"
+      ]
+    },
+    "Dartboard": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "DartboardId"
+        },
+        "htmlUrl": {
+          "type": "string",
+          "description": "The URL that can be used to open the dartboard in the Dart web UI."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title, which is a short description of the dartboard."
+        },
+        "description": {
+          "type": "string",
+          "description": "The description, which is a longer description of the dartboard."
+        }
+      },
+      "required": ["description", "htmlUrl", "id", "title"]
+    },
+    "DartboardId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9]{12}$",
+      "description": "The universal, unique ID of the dartboard."
+    },
+    "Doc": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "DocId"
+        },
+        "htmlUrl": {
+          "type": "string",
+          "description": "The URL that can be used to open the doc in the Dart web UI."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title, which is a short description of the doc."
+        },
+        "folder": {
+          "type": "string",
+          "description": "The full title of the folder, which is a project or list of docs."
+        },
+        "text": {
+          "type": "string",
+          "description": "The full content of the doc, which can include markdown formatting."
+        }
+      },
+      "required": ["folder", "htmlUrl", "id", "text", "title"]
+    },
+    "DocCreate": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title, which is a short description of the doc."
+        },
+        "folder": {
+          "type": "string",
+          "description": "The full title of the folder, which is a project or list of docs."
+        },
+        "text": {
+          "type": "string",
+          "description": "The full content of the doc, which can include markdown formatting."
+        }
+      },
+      "required": ["title"],
+      "additionalProperties": false
+    },
+    "DocId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9]{12}$",
+      "description": "The universal, unique ID of the doc."
+    },
+    "DocUpdate": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title, which is a short description of the doc."
+        },
+        "folder": {
+          "type": "string",
+          "description": "The full title of the folder, which is a project or list of docs."
+        },
+        "text": {
+          "type": "string",
+          "description": "The full content of the doc, which can include markdown formatting."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "EventKindsEnum": {
+      "type": "string",
+      "enum": [
+        "task.created",
+        "task.deleted",
+        "task.updated",
+        "task.status_updated",
+        "task.assignees_updated",
+        "doc.created",
+        "doc.deleted",
+        "doc.updated",
+        "comment.created"
+      ],
+      "description": "* `task.created` - TASK_CREATED * `task.deleted` - TASK_DELETED * `task.updated` - TASK_UPDATED * `task.status_updated` - TASK_STATUS_UPDATED * `task.assignees_updated` - TASK_ASSIGNEES_UPDATED * `doc.created` - DOC_CREATED * `doc.deleted` - DOC_DELETED * `doc.updated` - DOC_UPDATED * `comment.created` - COMMENT_CREATED"
+    },
+    "Folder": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "FolderId"
+        },
+        "htmlUrl": {
+          "type": "string",
+          "description": "The URL that can be used to open the folder in the Dart web UI."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title, which is a short description of the folder."
+        },
+        "description": {
+          "type": "string",
+          "description": "The description, which is a longer description of the folder."
+        }
+      },
+      "required": ["description", "htmlUrl", "id", "title"]
+    },
+    "FolderId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9]{12}$",
+      "description": "The universal, unique ID of the folder."
+    },
+    "HelpCenterArticle": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": ["description", "title", "url"]
+    },
+    "LocalAgent": {
+      "enum": [
+        "agy",
+        "claude",
+        "codex",
+        "copilot",
+        "cursor",
+        "devin",
+        "gemini",
+        "grok",
+        "muse",
+        "opencode",
+        "prime-agent",
+        "vibe"
+      ],
+      "type": "string",
+      "description": "* `agy` - AGY * `claude` - CLAUDE * `codex` - CODEX * `copilot` - COPILOT * `cursor` - CURSOR * `devin` - DEVIN * `gemini` - GEMINI * `grok` - GROK * `muse` - MUSE * `opencode` - OPENCODE * `prime-agent` - PRIME_AGENT * `vibe` - VIBE"
+    },
+    "Me": {
+      "type": "object",
+      "properties": {
+        "isLoggedIn": {
+          "type": "boolean"
+        },
+        "user": {
+          "$ref": "AuthenticatedUser"
+        }
+      },
+      "required": ["isLoggedIn", "user"]
+    },
+    "PaginatedAgentList": {
+      "type": "object",
+      "required": ["count", "results"],
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "next": {
+          "type": "string",
+          "nullable": true
+        },
+        "previous": {
+          "type": "string",
+          "nullable": true
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "Agent"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "defaultsApplied": {
+              "type": "boolean",
+              "description": "Whether default filters or ordering were applied to the response."
+            },
+            "appliedDefaultFilters": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "The default filters that were applied automatically, if any."
+            },
+            "appliedDefaultSorts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The default ordering fields that were applied automatically, if any."
+            },
+            "instructions": {
+              "type": "string",
+              "description": "Guidance on how to disable or override default filters and ordering."
+            }
+          }
+        }
+      }
+    },
+    "PaginatedCommentList": {
+      "type": "object",
+      "required": ["count", "results"],
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "next": {
+          "type": "string",
+          "nullable": true
+        },
+        "previous": {
+          "type": "string",
+          "nullable": true
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "Comment"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "defaultsApplied": {
+              "type": "boolean",
+              "description": "Whether default filters or ordering were applied to the response."
+            },
+            "appliedDefaultFilters": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "The default filters that were applied automatically, if any."
+            },
+            "appliedDefaultSorts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The default ordering fields that were applied automatically, if any."
+            },
+            "instructions": {
+              "type": "string",
+              "description": "Guidance on how to disable or override default filters and ordering."
+            }
+          }
+        }
+      }
+    },
+    "PaginatedConciseDocList": {
+      "type": "object",
+      "required": ["count", "results"],
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "next": {
+          "type": "string",
+          "nullable": true
+        },
+        "previous": {
+          "type": "string",
+          "nullable": true
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "ConciseDoc"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "defaultsApplied": {
+              "type": "boolean",
+              "description": "Whether default filters or ordering were applied to the response."
+            },
+            "appliedDefaultFilters": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "The default filters that were applied automatically, if any."
+            },
+            "appliedDefaultSorts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The default ordering fields that were applied automatically, if any."
+            },
+            "instructions": {
+              "type": "string",
+              "description": "Guidance on how to disable or override default filters and ordering."
+            }
+          }
+        }
+      }
+    },
+    "PaginatedConciseTaskList": {
+      "type": "object",
+      "required": ["count", "results"],
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "next": {
+          "type": "string",
+          "nullable": true
+        },
+        "previous": {
+          "type": "string",
+          "nullable": true
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "ConciseTask"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "defaultsApplied": {
+              "type": "boolean",
+              "description": "Whether default filters or ordering were applied to the response."
+            },
+            "appliedDefaultFilters": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "The default filters that were applied automatically, if any."
+            },
+            "appliedDefaultSorts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The default ordering fields that were applied automatically, if any."
+            },
+            "instructions": {
+              "type": "string",
+              "description": "Guidance on how to disable or override default filters and ordering."
+            }
+          }
+        }
+      }
+    },
+    "PaginatedSkillList": {
+      "type": "object",
+      "required": ["count", "results"],
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "next": {
+          "type": "string",
+          "nullable": true
+        },
+        "previous": {
+          "type": "string",
+          "nullable": true
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "Skill"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "defaultsApplied": {
+              "type": "boolean",
+              "description": "Whether default filters or ordering were applied to the response."
+            },
+            "appliedDefaultFilters": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "The default filters that were applied automatically, if any."
+            },
+            "appliedDefaultSorts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The default ordering fields that were applied automatically, if any."
+            },
+            "instructions": {
+              "type": "string",
+              "description": "Guidance on how to disable or override default filters and ordering."
+            }
+          }
+        }
+      }
+    },
+    "PaginatedWebhookList": {
+      "type": "object",
+      "required": ["count", "results"],
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "next": {
+          "type": "string",
+          "nullable": true
+        },
+        "previous": {
+          "type": "string",
+          "nullable": true
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "Webhook"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "defaultsApplied": {
+              "type": "boolean",
+              "description": "Whether default filters or ordering were applied to the response."
+            },
+            "appliedDefaultFilters": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "The default filters that were applied automatically, if any."
+            },
+            "appliedDefaultSorts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The default ordering fields that were applied automatically, if any."
+            },
+            "instructions": {
+              "type": "string",
+              "description": "Guidance on how to disable or override default filters and ordering."
+            }
+          }
+        }
+      }
+    },
+    "Priority": {
+      "enum": ["Critical", "High", "Medium", "Low"],
+      "type": "string",
+      "description": "* `Critical` - CRITICAL * `High` - HIGH * `Medium` - MEDIUM * `Low` - LOW"
+    },
+    "Skill": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "SkillId"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the skill, describing the task type."
+        },
+        "promptMarkdown": {
+          "type": "string",
+          "description": "User-defined instructions for performing this skill in markdown format."
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "Attachment"
+          },
+          "description": "Attachments linked to the skill, including their accessible URLs."
+        }
+      },
+      "required": ["attachments", "id", "promptMarkdown", "title"]
+    },
+    "SkillCreate": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the skill, describing the task type."
+        },
+        "promptMarkdown": {
+          "type": "string",
+          "description": "User-defined instructions for performing this skill in markdown format."
+        }
+      },
+      "required": ["promptMarkdown", "title"],
+      "additionalProperties": false
+    },
+    "SkillId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9]{12}$",
+      "description": "The universal, unique ID of the skill."
+    },
+    "SkillUpdate": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the skill, describing the task type."
+        },
+        "promptMarkdown": {
+          "type": "string",
+          "description": "User-defined instructions for performing this skill in markdown format."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Task": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "TaskId"
+        },
+        "htmlUrl": {
+          "type": "string",
+          "description": "The URL that can be used to open the task in the Dart web UI."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title, which is a short description of what needs to be done."
+        },
+        "parentId": {
+          "oneOf": [
+            {
+              "$ref": "TaskId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The universal, unique ID of the parent task. This can be null. These tasks have a parent-child relationship where the current task is the child and this task ID corresponds to the parent. Subtasks inherit context from their parent and are typically smaller units of work."
+        },
+        "dartboard": {
+          "type": "string",
+          "description": "The full title of the dartboard, which is a project or list of tasks."
+        },
+        "type": {
+          "type": "string",
+          "description": "The title of the type of the task."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status from the list of available statuses."
+        },
+        "description": {
+          "type": "string",
+          "description": "A longer description of the task, which can include markdown formatting."
+        },
+        "assignees": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Names or emails replacing all assignees for a workspace allowing multiple assignees. An empty array clears them."
+        },
+        "assignee": {
+          "type": ["string", "null"],
+          "description": "The assignee's name or email for a workspace using a single assignee. Null clears the assignee."
+        },
+        "reviewers": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Names or emails replacing all reviewers for a workspace allowing multiple reviewers. An empty array clears them."
+        },
+        "reviewer": {
+          "type": ["string", "null"],
+          "description": "The reviewer's name or email for a workspace using a single reviewer. Null clears the reviewer."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tag titles replacing all task tags. An empty array clears them. Unknown titles create new tags; use / for nested tags."
+        },
+        "priority": {
+          "oneOf": [
+            {
+              "$ref": "Priority"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The priority, which is a string that can be one of the specified options. This is used to sort tasks and determine which tasks should be done first."
+        },
+        "startAt": {
+          "type": ["string", "null"],
+          "description": "The start date, which is a date that the task should be started by in ISO format, like YYYY-MM-DD."
+        },
+        "dueAt": {
+          "type": ["string", "null"],
+          "description": "The due date, which is a date that the task should be completed by in ISO format, like YYYY-MM-DD."
+        },
+        "size": {
+          "type": ["string", "integer", "null"],
+          "description": "The size, which represents the amount of work that needs to be done. This is used to determine how long the task will take to complete."
+        },
+        "timeTracking": {
+          "type": "string",
+          "description": "The time tracking, which is a string that indicates the amount of time spent on the task in hh:mm:ss format (or an empty string if no time has been tracked)."
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "Attachment"
+          },
+          "description": "The attachments, which is a list of attachments that are associated with the task."
+        },
+        "customProperties": {
+          "type": ["object", "null"],
+          "description": "Custom properties as a dict mapping the exact, case-sensitive name values from workspace config customProperties to values. These are generated keys, not display titles or IDs (e.g., {\"customCheckboxProperty\": true, \"customTextProperty\": \"Some text\"}).",
+          "properties": {},
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": ["array", "null"],
+                "items": {
+                  "type": ["string", "null"]
+                }
+              },
+              {
+                "type": ["string", "null"]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": ["integer", "null"]
+              },
+              {
+                "type": ["integer", "null"]
+              },
+              {
+                "type": ["number", "null"]
+              },
+              {
+                "type": ["string", "null"]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+:[0-5][0-9]:[0-5][0-9]$",
+                "description": "Duration in HH:MM:SS format",
+                "readOnly": true
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": ["string", "null"]
+              }
+            ]
+          }
+        },
+        "taskRelationships": {
+          "oneOf": [
+            {
+              "$ref": "TaskRelationships"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The relationships associated with the task."
+        },
+        "createdBy": {
+          "type": ["string", "null"],
+          "description": "The name or email (moniker) of the user that created the task."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The date and time when the task was created in ISO format."
+        },
+        "updatedBy": {
+          "type": ["string", "null"],
+          "description": "The name or email (moniker) of the user that last updated the task."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "The date and time when the task was last updated in ISO format."
+        },
+        "completedAt": {
+          "type": ["string", "null"],
+          "description": "The date and time when the task was completed in ISO format. Null if the task is not completed."
+        }
+      },
+      "required": [
+        "attachments",
+        "completedAt",
+        "createdAt",
+        "dartboard",
+        "description",
+        "htmlUrl",
+        "id",
+        "parentId",
+        "status",
+        "title",
+        "type",
+        "updatedAt"
+      ]
+    },
+    "TaskCreate": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title, which is a short description of what needs to be done."
+        },
+        "parentId": {
+          "oneOf": [
+            {
+              "$ref": "TaskId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The universal, unique ID of the parent task. This can be null. These tasks have a parent-child relationship where the current task is the child and this task ID corresponds to the parent. Subtasks inherit context from their parent and are typically smaller units of work."
+        },
+        "dartboard": {
+          "type": "string",
+          "description": "The full title of the dartboard, which is a project or list of tasks."
+        },
+        "type": {
+          "type": "string",
+          "description": "The title of the type of the task."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status from the list of available statuses."
+        },
+        "description": {
+          "type": "string",
+          "description": "A longer description of the task, which can include markdown formatting."
+        },
+        "assignees": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Names or emails replacing all assignees for a workspace allowing multiple assignees. An empty array clears them."
+        },
+        "assignee": {
+          "type": ["string", "null"],
+          "description": "The assignee's name or email for a workspace using a single assignee. Null clears the assignee."
+        },
+        "reviewers": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Names or emails replacing all reviewers for a workspace allowing multiple reviewers. An empty array clears them."
+        },
+        "reviewer": {
+          "type": ["string", "null"],
+          "description": "The reviewer's name or email for a workspace using a single reviewer. Null clears the reviewer."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tag titles replacing all task tags. An empty array clears them. Unknown titles create new tags; use / for nested tags."
+        },
+        "priority": {
+          "oneOf": [
+            {
+              "$ref": "Priority"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The priority, which is a string that can be one of the specified options. This is used to sort tasks and determine which tasks should be done first."
+        },
+        "startAt": {
+          "type": ["string", "null"],
+          "description": "The start date, which is a date that the task should be started by in ISO format, like YYYY-MM-DD."
+        },
+        "dueAt": {
+          "type": ["string", "null"],
+          "description": "The due date, which is a date that the task should be completed by in ISO format, like YYYY-MM-DD."
+        },
+        "size": {
+          "type": ["string", "integer", "null"],
+          "description": "The size, which represents the amount of work that needs to be done. This is used to determine how long the task will take to complete."
+        },
+        "customProperties": {
+          "type": ["object", "null"],
+          "description": "Custom properties as a dict mapping the exact, case-sensitive name values from workspace config customProperties to values. These are generated keys, not display titles or IDs (e.g., {\"customCheckboxProperty\": true, \"customTextProperty\": \"Some text\"}).",
+          "properties": {},
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": ["array", "null"],
+                "items": {
+                  "type": ["string", "null"]
+                }
+              },
+              {
+                "type": ["string", "null"]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": ["integer", "null"]
+              },
+              {
+                "type": ["integer", "null"]
+              },
+              {
+                "type": ["number", "null"]
+              },
+              {
+                "type": ["string", "null"]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": ["string", "null"]
+              }
+            ]
+          }
+        },
+        "taskRelationships": {
+          "oneOf": [
+            {
+              "$ref": "TaskRelationships"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The relationships associated with the task."
+        }
+      },
+      "required": ["title"],
+      "additionalProperties": false
+    },
+    "TaskId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9]{12}$",
+      "description": "The universal, unique ID of the task."
+    },
+    "TaskRelationships": {
+      "type": "object",
+      "properties": {
+        "subtaskIds": {
+          "type": "array",
+          "items": {
+            "$ref": "TaskId"
+          },
+          "description": "Array of task IDs that are subtasks of this task. These tasks have a parent-child relationship where this task is the parent. Subtasks inherit context from their parent and are typically smaller units of work."
+        },
+        "blockerIds": {
+          "type": "array",
+          "items": {
+            "$ref": "TaskId"
+          },
+          "description": "Array of task IDs that block this task from being completed. These are dependencies that must be resolved/completed before this task can proceed. The blocking tasks have priority over this task."
+        },
+        "blockingIds": {
+          "type": "array",
+          "items": {
+            "$ref": "TaskId"
+          },
+          "description": "Array of task IDs that are blocked by this task. This task must be completed before the blocked tasks can proceed. This task is a dependency for the blocked tasks and has priority over them."
+        },
+        "duplicateIds": {
+          "type": "array",
+          "items": {
+            "$ref": "TaskId"
+          },
+          "description": "Array of task IDs that are duplicates of this task. These represent the same work item and should typically be consolidated to avoid duplicate effort. Only one of the duplicates should be completed."
+        },
+        "relatedIds": {
+          "type": "array",
+          "items": {
+            "$ref": "TaskId"
+          },
+          "description": "Array of task IDs that are related to this task. These tasks have some contextual relationship but no direct dependency. They may share similar goals, components, or be part of the same feature/epic."
+        }
+      },
+      "additionalProperties": false,
+      "nullable": true
+    },
+    "TaskUpdate": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title, which is a short description of what needs to be done."
+        },
+        "parentId": {
+          "oneOf": [
+            {
+              "$ref": "TaskId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The universal, unique ID of the parent task. This can be null. These tasks have a parent-child relationship where the current task is the child and this task ID corresponds to the parent. Subtasks inherit context from their parent and are typically smaller units of work."
+        },
+        "dartboard": {
+          "type": "string",
+          "description": "The full title of the dartboard, which is a project or list of tasks."
+        },
+        "type": {
+          "type": "string",
+          "description": "The title of the type of the task."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status from the list of available statuses."
+        },
+        "description": {
+          "type": "string",
+          "description": "A longer description of the task, which can include markdown formatting."
+        },
+        "assignees": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Names or emails replacing all assignees for a workspace allowing multiple assignees. An empty array clears them."
+        },
+        "assignee": {
+          "type": ["string", "null"],
+          "description": "The assignee's name or email for a workspace using a single assignee. Null clears the assignee."
+        },
+        "reviewers": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Names or emails replacing all reviewers for a workspace allowing multiple reviewers. An empty array clears them."
+        },
+        "reviewer": {
+          "type": ["string", "null"],
+          "description": "The reviewer's name or email for a workspace using a single reviewer. Null clears the reviewer."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tag titles replacing all task tags. An empty array clears them. Unknown titles create new tags; use / for nested tags."
+        },
+        "priority": {
+          "oneOf": [
+            {
+              "$ref": "Priority"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The priority, which is a string that can be one of the specified options. This is used to sort tasks and determine which tasks should be done first."
+        },
+        "startAt": {
+          "type": ["string", "null"],
+          "description": "The start date, which is a date that the task should be started by in ISO format, like YYYY-MM-DD."
+        },
+        "dueAt": {
+          "type": ["string", "null"],
+          "description": "The due date, which is a date that the task should be completed by in ISO format, like YYYY-MM-DD."
+        },
+        "size": {
+          "type": ["string", "integer", "null"],
+          "description": "The size, which represents the amount of work that needs to be done. This is used to determine how long the task will take to complete."
+        },
+        "customProperties": {
+          "type": ["object", "null"],
+          "description": "Custom properties as a dict mapping the exact, case-sensitive name values from workspace config customProperties to values. These are generated keys, not display titles or IDs (e.g., {\"customCheckboxProperty\": true, \"customTextProperty\": \"Some text\"}). Only supplied properties change. Null clears all custom properties; a null entry clears that property when its type accepts null.",
+          "properties": {},
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": ["array", "null"],
+                "items": {
+                  "type": ["string", "null"]
+                }
+              },
+              {
+                "type": ["string", "null"]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": ["integer", "null"]
+              },
+              {
+                "type": ["integer", "null"]
+              },
+              {
+                "type": ["number", "null"]
+              },
+              {
+                "type": ["string", "null"]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": ["string", "null"]
+              }
+            ]
+          }
+        },
+        "taskRelationships": {
+          "oneOf": [
+            {
+              "$ref": "TaskRelationships"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The relationships associated with the task."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "TextUpdate": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "allOf": [
+            {
+              "$ref": "TextUpdateKind"
+            }
+          ],
+          "description": "The kind of update. \"replace\" swaps oldText for newText. \"insert_before\" and \"insert_after\" insert newText immediately before or after anchorText. \"delete\" removes oldText."
+        },
+        "oldText": {
+          "type": "string",
+          "description": "The exact text to find. Required for \"replace\" and \"delete\"."
+        },
+        "anchorText": {
+          "type": "string",
+          "description": "The exact text to find as an insertion anchor. Required for \"insert_before\" and \"insert_after\"."
+        },
+        "newText": {
+          "type": "string",
+          "description": "The text to insert. Required for \"replace\", \"insert_before\", and \"insert_after\"."
+        },
+        "occurrence": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Which occurrence of oldText or anchorText to act on, 1-indexed. When omitted, the search text must be unique in the current content."
+        }
+      },
+      "required": ["type"],
+      "additionalProperties": false
+    },
+    "TextUpdateKind": {
+      "enum": ["replace", "insert_before", "insert_after", "delete"],
+      "type": "string",
+      "description": "* `replace` - REPLACE * `insert_before` - INSERT_BEFORE * `insert_after` - INSERT_AFTER * `delete` - DELETE"
+    },
+    "User": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        }
+      },
+      "required": ["name"]
+    },
+    "UserSpaceConfiguration": {
+      "type": "object",
+      "properties": {
+        "today": {
+          "type": "string",
+          "readOnly": true
+        },
+        "user": {
+          "$ref": "User"
+        },
+        "dartboards": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "folders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "statuses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assignees": {
+          "type": "array",
+          "items": {
+            "$ref": "User"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "priorities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sizes": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              }
+            }
+          ],
+          "readOnly": true
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "customProperties": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "Checkbox"
+                  }
+                },
+                "required": ["name", "type"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "Dates"
+                  },
+                  "isRange": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["name", "type", "isRange"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "Multiselect"
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": ["name", "type", "options"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "Number"
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": ["Dollars", "Integer", "Percentage"]
+                  }
+                },
+                "required": ["name", "type", "format"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "Select"
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": ["name", "type", "options"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "Status"
+                  },
+                  "statuses": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": ["name", "type"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "Text"
+                  }
+                },
+                "required": ["name", "type"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "Time tracking"
+                  }
+                },
+                "required": ["name", "type"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "User"
+                  },
+                  "isMultiple": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["name", "type", "isMultiple"]
+              }
+            ]
+          },
+          "readOnly": true
+        }
+      },
+      "required": [
+        "assignees",
+        "customProperties",
+        "dartboards",
+        "folders",
+        "priorities",
+        "sizes",
+        "skills",
+        "statuses",
+        "tags",
+        "today",
+        "types",
+        "user"
+      ]
+    },
+    "View": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "ViewId"
+        },
+        "htmlUrl": {
+          "type": "string",
+          "description": "The URL that can be used to open the view in the Dart web UI."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title, which is a short description of the view."
+        },
+        "description": {
+          "type": "string",
+          "description": "The description, which is a longer description of the view."
+        }
+      },
+      "required": ["description", "htmlUrl", "id", "title"]
+    },
+    "ViewId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9]{12}$",
+      "description": "The universal, unique ID of the view."
+    },
+    "Webhook": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "WebhookId"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string",
+          "description": "The webhook title."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL that webhook events will be sent to."
+        },
+        "eventKinds": {
+          "type": "array",
+          "items": {
+            "$ref": "EventKindsEnum"
+          },
+          "description": "The event kinds that will trigger the webhook."
+        }
+      },
+      "required": ["enabled", "eventKinds", "id", "title", "url"]
+    },
+    "WebhookCreate": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string",
+          "description": "The webhook title."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL that webhook events will be sent to.",
+          "pattern": "^https?://[^/\\s?#]+(?:[/?#][^\\s]*)?$"
+        },
+        "eventKinds": {
+          "type": "array",
+          "items": {
+            "$ref": "EventKindsEnum"
+          },
+          "description": "The event kinds that will trigger the webhook."
+        }
+      },
+      "required": ["eventKinds", "url"],
+      "additionalProperties": false
+    },
+    "WebhookId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9]{12}$",
+      "description": "The universal, unique ID of the webhook."
+    },
+    "WebhookUpdate": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string",
+          "description": "The webhook title."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL that webhook events will be sent to.",
+          "pattern": "^https?://[^/\\s?#]+(?:[/?#][^\\s]*)?$"
+        },
+        "eventKinds": {
+          "type": "array",
+          "items": {
+            "$ref": "EventKindsEnum"
+          },
+          "description": "The event kinds that will trigger the webhook."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "WrappedAgent": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "Agent"
+        }
+      },
+      "required": ["item"]
+    },
+    "WrappedComment": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "Comment"
+        }
+      },
+      "required": ["item"]
+    },
+    "WrappedDartboard": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "Dartboard"
+        }
+      },
+      "required": ["item"]
+    },
+    "WrappedDoc": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "Doc"
+        }
+      },
+      "required": ["item"]
+    },
+    "WrappedFolder": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "Folder"
+        }
+      },
+      "required": ["item"]
+    },
+    "WrappedHelpCenterArticles": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "HelpCenterArticle"
+          }
+        }
+      },
+      "required": ["items"]
+    },
+    "WrappedSkill": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "Skill"
+        }
+      },
+      "required": ["item"]
+    },
+    "WrappedTask": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "Task"
+        }
+      },
+      "required": ["item"]
+    },
+    "WrappedView": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "View"
+        }
+      },
+      "required": ["item"]
+    },
+    "WrappedWebhook": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "Webhook"
+        }
+      },
+      "required": ["item"]
+    }
+  }
+}

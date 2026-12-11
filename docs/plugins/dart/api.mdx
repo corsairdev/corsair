@@ -1,0 +1,2597 @@
+---
+title: "Dart API reference"
+sidebarTitle: "API"
+description: "API reference for the Dart plugin in Corsair: every `dart.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getCurrent
+
+`account.getCurrent`
+
+Check the current public API authentication token and return the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.account.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  isLoggedIn?: boolean | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Agents
+
+### create
+
+`agents.create`
+
+Create a new agent in the workspace with a name and optional description or instructions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dart.api.agents.create({
+	item: { name: 'Planning Assistant' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | The new agent's name and optional instructions and execution settings. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  name: string,
+  executionMode?: Instructions | Forwarding | Local | None,
+  instructions?: {
+    markdown?: string,
+    model?: auto | gpt-6.2-astra | gpt-6.2-sol | gpt-6-luna | claude-fable-5-2 | claude-opus-5-5 | claude-sonnet-5-5 | gemini-4-carbon | gemini-4-hydrogen | gemini-4-neon | grok-4.7 | grok-4.20 | muse-wonder-1.0 | muse-spark-1.3 | global.amazon.nova-2-lite-v1:0 | us.amazon.nova-pro-v1:0 | command-a-plus-05-2026 | command-a-03-2025,
+    thinkingLevel?: none | low | medium | high | xhigh,
+    webEnabled?: boolean
+  },
+  forwarding?: {
+    url?: string | string,
+    headers?: Record<string, string>,
+    body?: string,
+    responseKey?: string
+  },
+  local?: {
+    agent?: agy | claude | codex | copilot | cursor | devin | gemini | grok | muse | opencode | prime-agent | vibe
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    executionMode?: string | null,
+    instructions?: {
+      markdown?: string | null,
+      model?: string | null,
+      thinkingLevel?: string | null,
+      webEnabled?: boolean | null
+    } | null,
+    forwarding?: {
+      url?: string | string | null,
+      headers?: Record<string, string> | null,
+      body?: string | null,
+      responseKey?: string | null
+    } | null,
+    local?: {
+      agent?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`agents.delete`
+
+Delete an agent by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dart.api.agents.delete({ id: 'drt00Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The agent's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. Use an internal agent ID returned by the agent listing. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    executionMode?: string | null,
+    instructions?: {
+      markdown?: string | null,
+      model?: string | null,
+      thinkingLevel?: string | null,
+      webEnabled?: boolean | null
+    } | null,
+    forwarding?: {
+      url?: string | string | null,
+      headers?: Record<string, string> | null,
+      body?: string | null,
+      responseKey?: string | null
+    } | null,
+    local?: {
+      agent?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`agents.get`
+
+Retrieve an existing agent by its ID, including its name and current description or instructions.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.agents.get({ id: 'drt00Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The agent's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. Use an internal agent ID returned by the agent listing. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    executionMode?: string | null,
+    instructions?: {
+      markdown?: string | null,
+      model?: string | null,
+      thinkingLevel?: string | null,
+      webEnabled?: boolean | null
+    } | null,
+    forwarding?: {
+      url?: string | string | null,
+      headers?: Record<string, string> | null,
+      body?: string | null,
+      responseKey?: string | null
+    } | null,
+    local?: {
+      agent?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`agents.list`
+
+List all agents in the workspace. Agents are AI assistants that can be assigned tasks and have customizable instructions.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.agents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. |
+| `offset` | `number` | No | The initial index from which to return the results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    executionMode?: string | null,
+    instructions?: {
+      markdown?: string | null,
+      model?: string | null,
+      thinkingLevel?: string | null,
+      webEnabled?: boolean | null
+    } | null,
+    forwarding?: {
+      url?: string | string | null,
+      headers?: Record<string, string> | null,
+      body?: string | null,
+      responseKey?: string | null
+    } | null,
+    local?: {
+      agent?: string | null
+    } | null
+  }[] | null,
+  meta?: {
+    defaultsApplied?: boolean | null,
+    appliedDefaultFilters?: Record<string, string> | null,
+    appliedDefaultSorts?: string[] | null,
+    instructions?: string | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`agents.update`
+
+Update an existing agent.  Use the same ID as the path id; omitted top-level fields keep their current values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dart.api.agents.update({
+	id: 'drt00Example',
+	item: { name: 'Review Assistant' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The agent's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. Use an internal agent ID returned by the agent listing. |
+| `item` | `object` | Yes | The agent ID and fields to change. Use the same ID as the path id; omitted top-level fields keep their current values. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  name?: string,
+  executionMode?: Instructions | Forwarding | Local | None,
+  instructions?: {
+    markdown?: string,
+    model?: auto | gpt-6.2-astra | gpt-6.2-sol | gpt-6-luna | claude-fable-5-2 | claude-opus-5-5 | claude-sonnet-5-5 | gemini-4-carbon | gemini-4-hydrogen | gemini-4-neon | grok-4.7 | grok-4.20 | muse-wonder-1.0 | muse-spark-1.3 | global.amazon.nova-2-lite-v1:0 | us.amazon.nova-pro-v1:0 | command-a-plus-05-2026 | command-a-03-2025,
+    thinkingLevel?: none | low | medium | high | xhigh,
+    webEnabled?: boolean
+  },
+  forwarding?: {
+    url?: string | string,
+    headers?: Record<string, string>,
+    body?: string,
+    responseKey?: string
+  },
+  local?: {
+    agent?: agy | claude | codex | copilot | cursor | devin | gemini | grok | muse | opencode | prime-agent | vibe
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    executionMode?: string | null,
+    instructions?: {
+      markdown?: string | null,
+      model?: string | null,
+      thinkingLevel?: string | null,
+      webEnabled?: boolean | null
+    } | null,
+    forwarding?: {
+      url?: string | string | null,
+      headers?: Record<string, string> | null,
+      body?: string | null,
+      responseKey?: string | null
+    } | null,
+    local?: {
+      agent?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Comments
+
+### create
+
+`comments.create`
+
+Record a new comment that the user intends to add to a given task. This will save the comment in Dart for later access, search, etc.
+
+**Risk:** `write`
+
+```ts
+await corsair.dart.api.comments.create({
+	item: { taskId: 'drt00Example', text: 'Review the agenda.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | The target task ID and comment text, with an optional parent comment ID for a reply. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  parentId?: string,
+  taskId: string,
+  text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    parentId?: string | null,
+    htmlUrl?: string | null,
+    author?: string | null,
+    taskId?: string | null,
+    text?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`comments.list`
+
+List comments for a task with filtering options. Filter by author, text content, or date range. Sort by date or hierarchical thread order. Task ID required. Supports pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.comments.list({ task_id: 'drt00Example', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author` | `string` | No | Case-insensitive substring of the comment author's name or email. |
+| `author_id` | `string` | No | The Dart user ID of the comment author; accepts an ID, not a name or email. |
+| `ids` | `string` | No | Comma-separated Dart IDs to include. Each ID is a 12-character alphanumeric string. |
+| `limit` | `number` | No | Number of results to return per page. |
+| `o` | `(-published_at \| hierarchical \| published_at)[]` | No | Ordering * `published_at` - Published At * `-published_at` - Published At (descending) * `hierarchical` - Hierarchical |
+| `offset` | `number` | No | The initial index from which to return the results. |
+| `parent_id` | `string` | No | The Dart ID of the parent comment whose replies to return. An empty string matches top-level comments. |
+| `published_at` | `string` | No | Exact comment publication time to match. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z. |
+| `published_at_after` | `string` | No | Inclusive lower bound on comment publication time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z. |
+| `published_at_before` | `string` | No | Inclusive upper bound on comment publication time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z. |
+| `task` | `string` | No | Case-insensitive substring of the commented task's title. |
+| `task_id` | `string` | Yes | The Dart ID of the task whose comments to list; required even when task is provided. |
+| `text` | `string` | No | Case-insensitive substring of the stored rich-text content, including formatting metadata. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    id?: string | null,
+    parentId?: string | null,
+    htmlUrl?: string | null,
+    author?: string | null,
+    taskId?: string | null,
+    text?: string | null
+  }[] | null,
+  meta?: {
+    defaultsApplied?: boolean | null,
+    appliedDefaultFilters?: Record<string, string> | null,
+    appliedDefaultSorts?: string[] | null,
+    instructions?: string | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Dartboards
+
+### get
+
+`dartboards.get`
+
+Retrieve an existing dartboard. This will return the dartboard's information, including the title and description.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.dartboards.get({ id: 'drt00Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The dartboard's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    description?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Docs
+
+### create
+
+`docs.create`
+
+Record a new doc that the user intends to write down. This will save the doc in Dart for later access, search, etc. By default the created doc will be in the Docs folder. More information can be included in the text.
+
+**Risk:** `write`
+
+```ts
+await corsair.dart.api.docs.create({
+	item: { title: 'Planning', text: '# Agenda' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | The new doc's title and optional folder and Markdown text. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  title: string,
+  folder?: string,
+  text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    folder?: string | null,
+    text?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`docs.delete`
+
+Move an existing doc to the trash, where it can be recovered if needed. Nothing else about the doc will be changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dart.api.docs.delete({ id: 'drt00Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The doc's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    folder?: string | null,
+    text?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`docs.get`
+
+Retrieve an existing doc. This will return the doc's information, including the title, folder, text and others.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.docs.get({ id: 'drt00Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The doc's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    folder?: string | null,
+    text?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`docs.list`
+
+List docs with filtering and search capabilities. Filter by folder, title, text content, or use full-text search. Sort by creation/update date or title. Supports pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.docs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `editor` | `string` | No | Case-insensitive substring of the editor's name or email. An empty string matches items with no editor. |
+| `folder` | `string` | No | Case-insensitive substring of the folder title, optionally prefixed with Space/ to also match the space title. |
+| `folder_id` | `string` | No | The Dart ID of the folder to filter by; accepts an ID, not a title. |
+| `ids` | `string` | No | Comma-separated Dart IDs to include. Each ID is a 12-character alphanumeric string. |
+| `in_trash` | `boolean` | No | Whether to return trashed items instead of non-trashed items. Defaults to false, even with no_defaults=true. |
+| `limit` | `number` | No | Number of results to return per page. |
+| `no_defaults` | `boolean` | No | Whether to skip workspace-specific default filters. Defaults to true. Default ordering and the exclusion of trashed items still apply; use o and in_trash to override them. |
+| `o` | `(-created_at \| -folder__order \| -order \| -title \| -updated_at \| created_at \| folder__order \| order \| title \| updated_at)[]` | No | Ordering * `folder__order` - Folder order * `-folder__order` - Folder order (desc) * `order` - Order * `-order` - Order (desc) * `created_at` - Created * `-created_at` - Created (desc) * `updated_at` - Updated * `-updated_at` - Updated (desc) * `title` - Title * `-title` - Title (desc) |
+| `offset` | `number` | No | The initial index from which to return the results. |
+| `s` | `string` | No | Search by title, text, or folder title |
+| `text` | `string` | No | Case-insensitive substring of the stored rich-text content, including formatting metadata. |
+| `title` | `string` | No | Case-insensitive substring of the title. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    folder?: string | null
+  }[] | null,
+  meta?: {
+    defaultsApplied?: boolean | null,
+    appliedDefaultFilters?: Record<string, string> | null,
+    appliedDefaultSorts?: string[] | null,
+    instructions?: string | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`docs.update`
+
+Update certain properties of an existing doc. This will save the doc in Dart for later access, search, etc. Any properties that are not specified will not be changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dart.api.docs.update({
+	id: 'drt00Example',
+	item: { title: 'Updated agenda' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The doc's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+| `item` | `object` | Yes | The doc ID and fields to change. Use the same ID as the path id; omitted fields keep their current values. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  title?: string,
+  folder?: string,
+  text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    folder?: string | null,
+    text?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateText
+
+`docs.updateText`
+
+Apply targeted text updates to a doc's content; use instead of updateDoc when only the text body changes. Each update is one of: "replace" (swap oldText for newText), "insert_before" / "insert_after" (insert newText relative to anchorText), or "delete" (remove oldText), applied in order and atomically. When occurrence is omitted, the target text must be unique; otherwise specify occurrence (1-indexed). Preferred over a full update for long content: fewer tokens, and no risk of rewriting unrelated text.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dart.api.docs.updateText({
+	id: 'drt00Example',
+	updates: [{ type: 'replace', oldText: 'Previous agenda', newText: 'Current agenda' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The doc's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+| `updates` | `object[]` | Yes | An ordered list of text updates to apply. Each one operates on the result of the previous one. Applied atomically — if any update fails, none are persisted. |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  type: replace | insert_before | insert_after | delete,
+  oldText?: string,
+  anchorText?: string,
+  newText?: string,
+  occurrence?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    folder?: string | null,
+    text?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Folders
+
+### get
+
+`folders.get`
+
+Retrieve an existing folder. This will return the folder's information, including the title, description, all docs within it, and others.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.folders.get({ id: 'drt00Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The folder's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    description?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Help Center
+
+### search
+
+`helpCenter.search`
+
+Search for up to two help center articles by their semantic similarity to a short (1-5 word) query.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.helpCenter.search({ query: 'date filters' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | The search query (1-5 words) to find relevant help articles |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  items?: {
+    url?: string | null,
+    title?: string | null,
+    description?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Skills
+
+### create
+
+`skills.create`
+
+Create a new custom skill with a title and instructions in markdown. The skill will be available to all workspace members.
+
+**Risk:** `write`
+
+```ts
+await corsair.dart.api.skills.create({
+	item: { title: 'Meeting notes', promptMarkdown: 'Summarize action items.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  title: string,
+  promptMarkdown: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    title?: string | null,
+    promptMarkdown?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null,
+      kind?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`skills.delete`
+
+Delete a skill by its ID. The skill will be permanently removed from the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dart.api.skills.delete({ id: 'drt00Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    title?: string | null,
+    promptMarkdown?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null,
+      kind?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`skills.get`
+
+Retrieve an existing skill by its ID. Returns the skill's title and instructions.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.skills.get({ id: 'drt00Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    title?: string | null,
+    promptMarkdown?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null,
+      kind?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getByTitle
+
+`skills.getByTitle`
+
+Retrieve a skill by its title. Skills are user-defined instructions or templates for performing specific task types in the workspace. Returns the skill's title and instructions if found.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.skills.getByTitle({ title: 'Meeting notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | The title of the skill to retrieve |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    title?: string | null,
+    promptMarkdown?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null,
+      kind?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`skills.list`
+
+List all skills in the workspace. Skills are user-defined instructions or templates for performing specific task types.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.skills.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. |
+| `offset` | `number` | No | The initial index from which to return the results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    id?: string | null,
+    title?: string | null,
+    promptMarkdown?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null,
+      kind?: string | null
+    }[] | null
+  }[] | null,
+  meta?: {
+    defaultsApplied?: boolean | null,
+    appliedDefaultFilters?: Record<string, string> | null,
+    appliedDefaultSorts?: string[] | null,
+    instructions?: string | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`skills.update`
+
+Update an existing skill's title and/or instructions. Only the fields provided will be updated. The skill is identified by its ID in the URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.dart.api.skills.update({
+	id: 'drt00Example',
+	item: { title: 'Updated notes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  title?: string,
+  promptMarkdown?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    title?: string | null,
+    promptMarkdown?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null,
+      kind?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tasks
+
+### addAttachmentFromUrl
+
+`tasks.addAttachmentFromUrl`
+
+Attach a file from a provided URL to a task. The file will be downloaded and attached asynchronously. This operation may take a few moments to complete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dart.api.tasks.addAttachmentFromUrl({ id: 'drt00Example', url: 'https://example.com/agenda.pdf', name: 'agenda.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+| `name` | `string` | Yes | The name of the file to upload. |
+| `url` | `string` | Yes | The URL of the file to upload. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  name?: string | null,
+  url?: string | null,
+  kind?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### addTimeTracking
+
+`tasks.addTimeTracking`
+
+Record an additional time tracking entry on a task and return the updated task with refreshed time tracking.
+
+**Risk:** `write`
+
+```ts
+await corsair.dart.api.tasks.addTimeTracking({ id: 'drt00Example', startedAt: '2026-12-11T10:00:00Z', finishedAt: '2026-12-11T10:15:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+| `user` | `string \| null` | No | The name or email of the user to attribute the tracked time to or null to use the current user. |
+| `startedAt` | `string` | Yes | The start timestamp for the tracked time entry. Use an ISO 8601 date and time with Z or a UTC offset, e.g. 2026-09-09T10:00:00Z or 2026-09-09T12:00:00+02:00. A date alone or a timestamp without a timezone is invalid. |
+| `finishedAt` | `string` | Yes | The end timestamp for the tracked time entry. Must be after the start time. Use an ISO 8601 date and time with Z or a UTC offset, e.g. 2026-09-09T10:00:00Z or 2026-09-09T12:00:00+02:00. A date alone or a timestamp without a timezone is invalid. |
+| `customPropertyName` | `string \| null` | No | The time tracking custom property name listed in config customProperties. Must be a time tracking type. If omitted, defaults to the main time tracking property. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    parentId?: string | null | null,
+    dartboard?: string | null,
+    type?: string | null,
+    status?: string | null,
+    description?: string | null,
+    assignees?: string[] | null | null,
+    assignee?: string | null | null,
+    reviewers?: string[] | null | null,
+    reviewer?: string | null | null,
+    tags?: string[] | null,
+    priority?: string | null | null,
+    startAt?: string | null | null,
+    dueAt?: string | null | null,
+    size?: string | number | null | null,
+    timeTracking?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null,
+      kind?: string | null
+    }[] | null,
+    customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null,
+    taskRelationships?: {
+      subtaskIds?: string[] | null,
+      blockerIds?: string[] | null,
+      blockingIds?: string[] | null,
+      duplicateIds?: string[] | null,
+      relatedIds?: string[] | null
+    } | null | null | null,
+    createdBy?: string | null | null,
+    createdAt?: string | null,
+    updatedBy?: string | null | null,
+    updatedAt?: string | null,
+    completedAt?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`tasks.create`
+
+Record a new task that the user intends to do. By default the task will be assigned to the current user, have an unstarted status, have no parent, and be in the default dartboard. More information can be included in the description.
+
+**Risk:** `write`
+
+```ts
+await corsair.dart.api.tasks.create({
+	item: { title: 'Review agenda', description: 'Planning meeting' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | The new task's title and optional properties. Use workspace config for workspace-specific property values. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  title: string,
+  parentId?: string | null,
+  dartboard?: string,
+  type?: string,
+  status?: string,
+  description?: string,
+  assignees?: string[] | null,
+  assignee?: string | null,
+  reviewers?: string[] | null,
+  reviewer?: string | null,
+  tags?: string[],
+  priority?: Critical | High | Medium | Low | null,
+  startAt?: string | null,
+  dueAt?: string | null,
+  size?: string | number | null,
+  customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string[] | string | null> | null,
+  taskRelationships?: {
+    subtaskIds?: string[],
+    blockerIds?: string[],
+    blockingIds?: string[],
+    duplicateIds?: string[],
+    relatedIds?: string[]
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    parentId?: string | null | null,
+    dartboard?: string | null,
+    type?: string | null,
+    status?: string | null,
+    description?: string | null,
+    assignees?: string[] | null | null,
+    assignee?: string | null | null,
+    reviewers?: string[] | null | null,
+    reviewer?: string | null | null,
+    tags?: string[] | null,
+    priority?: string | null | null,
+    startAt?: string | null | null,
+    dueAt?: string | null | null,
+    size?: string | number | null | null,
+    timeTracking?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null,
+      kind?: string | null
+    }[] | null,
+    customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null,
+    taskRelationships?: {
+      subtaskIds?: string[] | null,
+      blockerIds?: string[] | null,
+      blockingIds?: string[] | null,
+      duplicateIds?: string[] | null,
+      relatedIds?: string[] | null
+    } | null | null | null,
+    createdBy?: string | null | null,
+    createdAt?: string | null,
+    updatedBy?: string | null | null,
+    updatedAt?: string | null,
+    completedAt?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`tasks.delete`
+
+Move an existing task to the trash, where it can be recovered if needed. Nothing else about the task will be changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dart.api.tasks.delete({ id: 'drt00Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    parentId?: string | null | null,
+    dartboard?: string | null,
+    type?: string | null,
+    status?: string | null,
+    description?: string | null,
+    assignees?: string[] | null | null,
+    assignee?: string | null | null,
+    reviewers?: string[] | null | null,
+    reviewer?: string | null | null,
+    tags?: string[] | null,
+    priority?: string | null | null,
+    startAt?: string | null | null,
+    dueAt?: string | null | null,
+    size?: string | number | null | null,
+    timeTracking?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null,
+      kind?: string | null
+    }[] | null,
+    customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null,
+    taskRelationships?: {
+      subtaskIds?: string[] | null,
+      blockerIds?: string[] | null,
+      blockingIds?: string[] | null,
+      duplicateIds?: string[] | null,
+      relatedIds?: string[] | null
+    } | null | null | null,
+    createdBy?: string | null | null,
+    createdAt?: string | null,
+    updatedBy?: string | null | null,
+    updatedAt?: string | null,
+    completedAt?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`tasks.get`
+
+Retrieve an existing task. This will return the task's information, including the title, dartboard, status, description and others.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.tasks.get({ id: 'drt00Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    parentId?: string | null | null,
+    dartboard?: string | null,
+    type?: string | null,
+    status?: string | null,
+    description?: string | null,
+    assignees?: string[] | null | null,
+    assignee?: string | null | null,
+    reviewers?: string[] | null | null,
+    reviewer?: string | null | null,
+    tags?: string[] | null,
+    priority?: string | null | null,
+    startAt?: string | null | null,
+    dueAt?: string | null | null,
+    size?: string | number | null | null,
+    timeTracking?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null,
+      kind?: string | null
+    }[] | null,
+    customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null,
+    taskRelationships?: {
+      subtaskIds?: string[] | null,
+      blockerIds?: string[] | null,
+      blockingIds?: string[] | null,
+      duplicateIds?: string[] | null,
+      relatedIds?: string[] | null
+    } | null | null | null,
+    createdBy?: string | null | null,
+    createdAt?: string | null,
+    updatedBy?: string | null | null,
+    updatedAt?: string | null,
+    completedAt?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`tasks.list`
+
+List tasks with powerful filtering options. Filter by dartboard, status, assignee, tags, priority, dates, completion state, view, and more. Supports pagination with limit/offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.tasks.list({
+	limit: 10,
+	o: ['-created_at', 'title'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignee` | `string` | No | Case-insensitive substring of the assignee's name or email. An empty string matches items with no assignee. |
+| `assignee_id` | `string` | No | The Dart user ID of the assignee; accepts an ID, not a name or email. An empty string matches items with no assignee. |
+| `completed_at` | `string` | No | Exact completion time to match. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z. |
+| `completed_at_after` | `string` | No | Inclusive lower bound on completion time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z. |
+| `completed_at_before` | `string` | No | Inclusive upper bound on completion time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z. |
+| `created_at` | `string` | No | Exact creation time to match. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z. |
+| `created_at_after` | `string` | No | Inclusive lower bound on creation time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z. |
+| `created_at_before` | `string` | No | Inclusive upper bound on creation time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z. |
+| `created_by` | `string` | No | Case-insensitive substring of the creator's name or email. |
+| `created_by_id` | `string` | No | The Dart user ID of the creator; accepts an ID, not a name or email. An empty string matches items with no creator. |
+| `dartboard` | `string` | No | Dartboard title or full Space/Dartboard title, matched exactly ignoring case. Use the configuration response for available values. |
+| `dartboard_id` | `string` | No | The Dart ID of the dartboard to filter by; accepts an ID, not a title. |
+| `description` | `string` | No | Case-insensitive substring of the stored task description, including rich-text formatting metadata. |
+| `due_at` | `string` | No | Exact due calendar date to match. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ. |
+| `due_at_after` | `string` | No | Inclusive lower bound on due calendar date. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ. |
+| `due_at_before` | `string` | No | Inclusive upper bound on due calendar date. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ. |
+| `ids` | `string` | No | Comma-separated Dart IDs to include. Each ID is a 12-character alphanumeric string. |
+| `in_trash` | `boolean` | No | Whether to return trashed items instead of non-trashed items. Defaults to false, even with no_defaults=true. |
+| `is_completed` | `boolean` | No | Whether to return tasks with a completed status; false returns tasks without one. |
+| `limit` | `number` | No | Number of results to return per page. |
+| `no_defaults` | `boolean` | No | Whether to skip workspace-specific default filters. Defaults to true. Default ordering and the exclusion of trashed items still apply; use o and in_trash to override them. |
+| `o` | `(-completed_at \| -created_at \| -dartboard__order \| -order \| -title \| -updated_at \| completed_at \| created_at \| dartboard__order \| order \| title \| updated_at)[]` | No | Ordering * `dartboard__order` - Dartboard order * `-dartboard__order` - Dartboard order (desc) * `order` - Order * `-order` - Order (desc) * `created_at` - Created * `-created_at` - Created (desc) * `updated_at` - Updated * `-updated_at` - Updated (desc) * `completed_at` - Completed * `-completed_at` - Completed (desc) * `title` - Title * `-title` - Title (desc) |
+| `offset` | `number` | No | The initial index from which to return the results. |
+| `parent_id` | `string` | No | The Dart ID of the parent task whose direct subtasks to return. An empty string matches tasks with no parent. |
+| `priority` | `string` | No | Case-insensitive substring of a priority (Critical, High, Medium, or Low). An empty string matches tasks with no priority. |
+| `reviewer` | `string` | No | Case-insensitive substring of the reviewer's name or email. An empty string matches items with no reviewer. |
+| `reviewer_id` | `string` | No | The Dart user ID of the reviewer; accepts an ID, not a name or email. An empty string matches items with no reviewer. |
+| `size` | `number` | No | Exact numeric task size, including the stored numeric value for T-shirt sizes. |
+| `start_at` | `string` | No | Exact start calendar date to match. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ. |
+| `start_at_after` | `string` | No | Inclusive lower bound on start calendar date. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ. |
+| `start_at_before` | `string` | No | Inclusive upper bound on start calendar date. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ. |
+| `status` | `string` | No | Case-insensitive substring of the task status title. Use the configuration response for available statuses. |
+| `status_id` | `string` | No | The Dart ID of the task status to filter by; accepts an ID, not a title. |
+| `tag` | `string` | No | Case-insensitive substring of a tag title. An empty string matches tasks with no tags. |
+| `tag_id` | `string` | No | The Dart ID of a tag. An empty string matches tasks with no tags. |
+| `title` | `string` | No | Case-insensitive substring of the title. |
+| `type` | `string` | No | Case-insensitive substring of the task type title. Use the configuration response for available types. |
+| `type_id` | `string` | No | The Dart ID of the task type to filter by; accepts an ID, not a title. |
+| `updated_at` | `string` | No | Exact last update time to match. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z. |
+| `updated_at_after` | `string` | No | Inclusive lower bound on last update time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z. |
+| `updated_at_before` | `string` | No | Inclusive upper bound on last update time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z. |
+| `updated_by` | `string` | No | Case-insensitive substring of the last updater's name or email. |
+| `updated_by_id` | `string` | No | The Dart user ID of the last updater; accepts an ID, not a name or email. An empty string matches items with no last updater. |
+| `view` | `string` | No | Case-insensitive substring of a view title. Uses the first matching view; use the view ID filter for an unambiguous selection. |
+| `view_id` | `string` | No | The Dart ID of the view whose tasks to return; accepts an ID, not a title. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    parentId?: string | null | null,
+    dartboard?: string | null,
+    type?: string | null,
+    status?: string | null,
+    assignees?: string[] | null | null,
+    assignee?: string | null | null,
+    reviewers?: string[] | null | null,
+    reviewer?: string | null | null,
+    tags?: string[] | null,
+    priority?: string | null | null,
+    startAt?: string | null | null,
+    dueAt?: string | null | null,
+    size?: string | number | null | null,
+    timeTracking?: string | null,
+    customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null,
+    createdBy?: string | null | null,
+    createdAt?: string | null,
+    updatedBy?: string | null | null,
+    updatedAt?: string | null,
+    completedAt?: string | null | null
+  }[] | null,
+  meta?: {
+    defaultsApplied?: boolean | null,
+    appliedDefaultFilters?: Record<string, string> | null,
+    appliedDefaultSorts?: string[] | null,
+    instructions?: string | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### move
+
+`tasks.move`
+
+Move a task to a specific position within results sorted by the order field. Use afterTaskId to place the task after a specific task, or beforeTaskId to place it before one.
+
+**Risk:** `write`
+
+```ts
+await corsair.dart.api.tasks.move({ id: 'drt00Example', beforeTaskId: null });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+| `beforeTaskId` | `string \| null` | No | Move the task immediately before this task. For example: if tasks are [A, B, C], then beforeTaskId=B produces [A, moved_task, B, C]. Use null to move to the beginning (first position). |
+| `afterTaskId` | `string \| null` | No | Move the task immediately after this task. For example: if tasks are [A, B, C], then afterTaskId=B produces [A, B, moved_task, C]. Use null to move to the end (last position). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    parentId?: string | null | null,
+    dartboard?: string | null,
+    type?: string | null,
+    status?: string | null,
+    description?: string | null,
+    assignees?: string[] | null | null,
+    assignee?: string | null | null,
+    reviewers?: string[] | null | null,
+    reviewer?: string | null | null,
+    tags?: string[] | null,
+    priority?: string | null | null,
+    startAt?: string | null | null,
+    dueAt?: string | null | null,
+    size?: string | number | null | null,
+    timeTracking?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null,
+      kind?: string | null
+    }[] | null,
+    customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null,
+    taskRelationships?: {
+      subtaskIds?: string[] | null,
+      blockerIds?: string[] | null,
+      blockingIds?: string[] | null,
+      duplicateIds?: string[] | null,
+      relatedIds?: string[] | null
+    } | null | null | null,
+    createdBy?: string | null | null,
+    createdAt?: string | null,
+    updatedBy?: string | null | null,
+    updatedAt?: string | null,
+    completedAt?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`tasks.update`
+
+Update properties of an existing task. For customProperties, use property NAME (not ID) as key. Get property names from workspace config. Example: &#123;"customTextProperty": "Some text"&#125;. Fields not provided are unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.dart.api.tasks.update({
+	id: 'drt00Example',
+	item: { title: 'Review updated agenda' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+| `item` | `object` | Yes | The task ID and fields to change. Use the same ID as the path id; omitted fields keep their current values. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  title?: string,
+  parentId?: string | null,
+  dartboard?: string,
+  type?: string,
+  status?: string,
+  description?: string,
+  assignees?: string[] | null,
+  assignee?: string | null,
+  reviewers?: string[] | null,
+  reviewer?: string | null,
+  tags?: string[],
+  priority?: Critical | High | Medium | Low | null,
+  startAt?: string | null,
+  dueAt?: string | null,
+  size?: string | number | null,
+  customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string[] | string | null> | null,
+  taskRelationships?: {
+    subtaskIds?: string[],
+    blockerIds?: string[],
+    blockingIds?: string[],
+    duplicateIds?: string[],
+    relatedIds?: string[]
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    parentId?: string | null | null,
+    dartboard?: string | null,
+    type?: string | null,
+    status?: string | null,
+    description?: string | null,
+    assignees?: string[] | null | null,
+    assignee?: string | null | null,
+    reviewers?: string[] | null | null,
+    reviewer?: string | null | null,
+    tags?: string[] | null,
+    priority?: string | null | null,
+    startAt?: string | null | null,
+    dueAt?: string | null | null,
+    size?: string | number | null | null,
+    timeTracking?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null,
+      kind?: string | null
+    }[] | null,
+    customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null,
+    taskRelationships?: {
+      subtaskIds?: string[] | null,
+      blockerIds?: string[] | null,
+      blockingIds?: string[] | null,
+      duplicateIds?: string[] | null,
+      relatedIds?: string[] | null
+    } | null | null | null,
+    createdBy?: string | null | null,
+    createdAt?: string | null,
+    updatedBy?: string | null | null,
+    updatedAt?: string | null,
+    completedAt?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateDescription
+
+`tasks.updateDescription`
+
+Apply targeted text updates to a task's description; use instead of updateTask when only the description changes. Each update is one of: "replace" (swap oldText for newText), "insert_before" / "insert_after" (insert newText relative to anchorText), or "delete" (remove oldText), applied in order and atomically. When occurrence is omitted, the target text must be unique; otherwise specify occurrence (1-indexed). Preferred over a full update for long content: fewer tokens, and no risk of rewriting unrelated text.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dart.api.tasks.updateDescription({
+	id: 'drt00Example',
+	updates: [{ type: 'insert_after', anchorText: 'Agenda', newText: '\nReview the notes.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+| `updates` | `object[]` | Yes | An ordered list of text updates to apply. Each one operates on the result of the previous one. Applied atomically — if any update fails, none are persisted. |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  type: replace | insert_before | insert_after | delete,
+  oldText?: string,
+  anchorText?: string,
+  newText?: string,
+  occurrence?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    parentId?: string | null | null,
+    dartboard?: string | null,
+    type?: string | null,
+    status?: string | null,
+    description?: string | null,
+    assignees?: string[] | null | null,
+    assignee?: string | null | null,
+    reviewers?: string[] | null | null,
+    reviewer?: string | null | null,
+    tags?: string[] | null,
+    priority?: string | null | null,
+    startAt?: string | null | null,
+    dueAt?: string | null | null,
+    size?: string | number | null | null,
+    timeTracking?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null,
+      kind?: string | null
+    }[] | null,
+    customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null,
+    taskRelationships?: {
+      subtaskIds?: string[] | null,
+      blockerIds?: string[] | null,
+      blockingIds?: string[] | null,
+      duplicateIds?: string[] | null,
+      relatedIds?: string[] | null
+    } | null | null | null,
+    createdBy?: string | null | null,
+    createdAt?: string | null,
+    updatedBy?: string | null | null,
+    updatedAt?: string | null,
+    completedAt?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Views
+
+### get
+
+`views.get`
+
+Retrieve an existing view. This will return the view's information, including the title, description, and others.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.views.get({ id: 'drt00Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The view's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    htmlUrl?: string | null,
+    title?: string | null,
+    description?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Create a new webhook that sends selected workspace events to a URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dart.api.webhooks.create({
+	item: {
+		url: 'https://example.com/webhook',
+		eventKinds: ['task.created'],
+		title: 'Task updates',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  enabled?: boolean,
+  title?: string,
+  url: string,
+  eventKinds: (task.created | task.deleted | task.updated | task.status_updated | task.assignees_updated | doc.created | doc.deleted | doc.updated | comment.created)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    title?: string | null,
+    url?: string | null,
+    eventKinds?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a webhook by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dart.api.webhooks.delete({ id: 'drt00Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    title?: string | null,
+    url?: string | null,
+    eventKinds?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Retrieve an existing webhook by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.webhooks.get({ id: 'drt00Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    title?: string | null,
+    url?: string | null,
+    eventKinds?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List all webhooks in the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. |
+| `offset` | `number` | No | The initial index from which to return the results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    title?: string | null,
+    url?: string | null,
+    eventKinds?: string[] | null
+  }[] | null,
+  meta?: {
+    defaultsApplied?: boolean | null,
+    appliedDefaultFilters?: Record<string, string> | null,
+    appliedDefaultSorts?: string[] | null,
+    instructions?: string | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Update an existing webhook. Only the fields provided will be updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dart.api.webhooks.update({
+	id: 'drt00Example',
+	item: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  enabled?: boolean,
+  title?: string,
+  url?: string,
+  eventKinds?: (task.created | task.deleted | task.updated | task.status_updated | task.assignees_updated | doc.created | doc.deleted | doc.updated | comment.created)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  item?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    title?: string | null,
+    url?: string | null,
+    eventKinds?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Workspace
+
+### getConfig
+
+`workspace.getConfig`
+
+Get information about the user's space, including all of the possible values that can be provided to other endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.dart.api.workspace.getConfig({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  unrecognizedResponse?: true
+} | {
+  today?: string | null,
+  user?: {
+    name?: string | null,
+    email?: string | null
+  } | null,
+  dartboards?: string[] | null,
+  folders?: string[] | null,
+  types?: string[] | null,
+  statuses?: string[] | null,
+  assignees?: {
+    name?: string | null,
+    email?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  priorities?: string[] | null,
+  sizes?: string | (string | number)[] | null,
+  skills?: string[] | null,
+  customProperties?: (
+    {
+      name?: string | null,
+      type?: string | null
+    } | {
+      name?: string | null,
+      type?: string | null,
+      isRange?: boolean | null
+    } | {
+      name?: string | null,
+      type?: string | null,
+      options?: string[] | null
+    } | {
+      name?: string | null,
+      type?: string | null,
+      format?: string | null
+    } | {
+      name?: string | null,
+      type?: string | null,
+      options?: string[] | null
+    } | {
+      name?: string | null,
+      type?: string | null,
+      statuses?: string[] | null
+    } | {
+      name?: string | null,
+      type?: string | null
+    } | {
+      name?: string | null,
+      type?: string | null
+    } | {
+      name?: string | null,
+      type?: string | null,
+      isMultiple?: boolean | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
