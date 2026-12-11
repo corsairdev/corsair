@@ -140,21 +140,26 @@ export function pigment<const T extends PigmentPluginOptions>(
 		keyBuilder: async (ctx: PigmentKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			const scopedKeys = {
-				dataFlows: [options.dataFlowsKey, () => ctx.keys.get_data_flows_key()],
-				exports: [options.exportKey, () => ctx.keys.get_export_key()],
-				files: [options.filesKey, () => ctx.keys.get_files_key()],
-				imports: [options.importKey, () => ctx.keys.get_import_key()],
-				metadata: [options.key, () => ctx.keys.get_api_key()],
+				dataFlows: [
+					options.dataFlowsKey,
+					() => ctx.keys?.get_data_flows_key?.(),
+				],
+				exports: [options.exportKey, () => ctx.keys?.get_export_key?.()],
+				files: [options.filesKey, () => ctx.keys?.get_files_key?.()],
+				imports: [options.importKey, () => ctx.keys?.get_import_key?.()],
+				metadata: [options.key, () => ctx.keys?.get_api_key?.()],
 			} as const;
 			const group = ctx.meteredOperationId?.split('.')[0] ?? 'metadata';
 			if (!Object.hasOwn(scopedKeys, group))
 				throw new AuthMissingError('pigment', 'api_key');
 			const [configuredKey, getStoredKey] =
 				scopedKeys[group as keyof typeof scopedKeys];
-			if (ctx.tenantId === 'default' && configuredKey) return configuredKey;
 			const storedKey = await tryGetStoredKey(getStoredKey);
-			if (!storedKey) throw new AuthMissingError('pigment', 'api_key');
-			return storedKey;
+			const key =
+				storedKey ||
+				((ctx.tenantId ?? 'default') === 'default' ? configuredKey : undefined);
+			if (!key) throw new AuthMissingError('pigment', 'api_key');
+			return key;
 		},
 	} satisfies InternalPigmentPlugin;
 }
