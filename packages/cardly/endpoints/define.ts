@@ -83,5 +83,5 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			'Cardly returned a response that does not match its documented shape.',
 		);
 	};
-	return { endpoint, input, output: z.union([output, empty, fallback]) };
+	return { endpoint, input, output: z.union([fallback, empty, output]) };
 }

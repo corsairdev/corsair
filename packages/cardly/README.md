@@ -48,7 +48,7 @@ pnpm add @corsair-dev/cardly
 | `orders.place` | `cardly.api.orders.place` | `destructive` | Place a paid card order using the provided line items. Live keys charge the account and send physical mail. |
 | `orders.preview` | `cardly.api.orders.preview` | `write` | Validate a card design and recipient and preview an order before sending. |
 | `templates.list` | `cardly.api.templates.list` | `read` | Retrieve your currently available templates. |
-| `users.delete` | `cardly.api.users.delete` | `destructive` | Delete a user by unique ID address, immediately revoking their access to your organisation portal. |
+| `users.delete` | `cardly.api.users.delete` | `destructive` | Delete a user by unique ID. |
 | `users.deleteByEmail` | `cardly.api.users.deleteByEmail` | `destructive` | Delete a user by email address, immediately revoking their access to your organisation portal. |
 | `users.find` | `cardly.api.users.find` | `read` | Retrieve information on a specific user, searching by a provided email address. |
 | `users.get` | `cardly.api.users.get` | `read` | Retrieve information on a specific user, identified by Cardly's unique identifier for the record. |

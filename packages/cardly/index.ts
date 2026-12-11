@@ -70,7 +70,9 @@ export type {
 	CardlyOperationId,
 } from './endpoints/types';
 
-const secretMap = z.record(z.uuid(), z.string().min(1));
+const secretMap = z
+	.record(z.guid(), z.string().min(1))
+	.refine((map) => Object.keys(map).length <= 10);
 
 async function readStored(read: () => Promise<string | null | undefined>) {
 	try {
@@ -116,15 +118,36 @@ export function cardly<const T extends CardlyOptions>(
 				Object.values(group).some((event) => event.match(request)),
 			),
 		pluginTenantWebhookMatcher: matchCardlyTenant,
-		errorHandlers: {
-			...custom,
-			...Object.fromEntries(
-				Object.entries(specific).filter(
-					([name]) => !Object.hasOwn(custom, name),
+		errorHandlers: Object.fromEntries(
+			Object.entries({
+				...custom,
+				...Object.fromEntries(
+					Object.entries(specific).filter(
+						([name]) => !Object.hasOwn(custom, name),
+					),
 				),
+				DEFAULT: customDefault ?? DEFAULT,
+			} as CorsairErrorHandler).flatMap(([name, entry]) =>
+				entry
+					? [
+							[
+								name,
+								{
+									match: entry.match,
+									handler: (async (error, context) => {
+										const retry = await entry.handler(error, context);
+										const operation =
+											context.operation as keyof typeof endpointMeta;
+										return endpointMeta[operation]?.riskLevel === 'read'
+											? retry
+											: { ...retry, maxRetries: 0 };
+									}) as typeof entry.handler,
+								},
+							],
+						]
+					: [],
 			),
-			DEFAULT: customDefault ?? DEFAULT,
-		},
+		) as CorsairErrorHandler,
 		keyBuilder: async (ctx: KeyContext, source) => {
 			if (source === 'webhook') {
 				const [routingId, stored] = await Promise.all([
@@ -132,11 +155,13 @@ export function cardly<const T extends CardlyOptions>(
 					readStored(() => ctx.keys?.get_webhook_secrets()),
 				]);
 				const secrets = secretMap.safeParse(parseJson(stored));
+				if (stored && !secrets.success)
+					throw new Error(
+						'Set webhook_secrets to a JSON map of up to ten Cardly subscription IDs.',
+					);
 				return JSON.stringify({
 					routingId,
-					secrets: secrets.success
-						? Object.values(secrets.data).slice(0, 10)
-						: [],
+					secrets: secrets.success ? Object.values(secrets.data) : [],
 				});
 			}
 			const stored = await readStored(() => ctx.keys?.get_api_key());

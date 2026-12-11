@@ -145,6 +145,7 @@ const operations = {
 			ownOnly: z.boolean().optional(),
 			limit: z.int().positive().optional(),
 			page: z.int().positive().optional(),
+			offset: z.int().nonnegative().optional(),
 		},
 		z.object({
 			data: z
@@ -192,14 +193,14 @@ const operations = {
 				.nullish(),
 			testMode: z.boolean().optional(),
 		}),
-		{ query: ['ownOnly', 'limit', 'page'] },
+		{ query: ['ownOnly', 'limit', 'page', 'offset'] },
 	),
 	'artwork.create': define(
 		'POST',
 		'/art',
 		{
 			body: z.strictObject({
-				media: z.uuid(),
+				media: z.guid(),
 				name: z.string(),
 				description: z.string().optional(),
 				artwork: z
@@ -209,7 +210,7 @@ const operations = {
 			idempotencyKey: z
 				.string()
 				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
+				.max(64)
 				.optional(),
 		},
 		z.object({
@@ -274,7 +275,7 @@ const operations = {
 	'artwork.get': define(
 		'GET',
 		'/art/{id}',
-		{ id: z.uuid() },
+		{ id: z.guid() },
 		z.object({
 			data: z
 				.looseObject({
@@ -338,7 +339,7 @@ const operations = {
 		'POST',
 		'/art/{id}',
 		{
-			id: z.uuid(),
+			id: z.guid(),
 			body: z.strictObject({
 				name: z.string().optional(),
 				description: z.string().optional(),
@@ -350,7 +351,7 @@ const operations = {
 			idempotencyKey: z
 				.string()
 				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
+				.max(64)
 				.optional(),
 		},
 		z.object({
@@ -415,14 +416,7 @@ const operations = {
 	'artwork.delete': define(
 		'DELETE',
 		'/art/{id}',
-		{
-			id: z.uuid(),
-			idempotencyKey: z
-				.string()
-				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
-				.optional(),
-		},
+		{ id: z.guid() },
 		z.object({
 			data: z
 				.looseObject({
@@ -578,7 +572,7 @@ const operations = {
 			idempotencyKey: z
 				.string()
 				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
+				.max(64)
 				.optional(),
 		},
 		z.object({
@@ -655,7 +649,7 @@ const operations = {
 	'contactLists.get': define(
 		'GET',
 		'/contact-lists/{id}',
-		{ id: z.uuid() },
+		{ id: z.guid() },
 		z.object({
 			data: z
 				.looseObject({
@@ -730,14 +724,7 @@ const operations = {
 	'contactLists.delete': define(
 		'DELETE',
 		'/contact-lists/{id}',
-		{
-			id: z.uuid(),
-			idempotencyKey: z
-				.string()
-				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
-				.optional(),
-		},
+		{ id: z.guid() },
 		z.object({
 			data: z
 				.looseObject({
@@ -813,7 +800,7 @@ const operations = {
 		'GET',
 		'/contact-lists/{listId}/contacts',
 		{
-			listId: z.uuid(),
+			listId: z.guid(),
 			limit: z.int().positive().optional(),
 			page: z.int().positive().optional(),
 		},
@@ -849,7 +836,7 @@ const operations = {
 								locality: z.string().nullish(),
 								adminAreaLevel1: z.string().nullish(),
 								country: z.string().nullish(),
-								postcode: z.string().nullish(),
+								postcode: z.union([z.string(), z.number()]).nullish(),
 								latitude: z.number().nullish(),
 								longitude: z.number().nullish(),
 								rawAddress: z.string().nullish(),
@@ -868,7 +855,7 @@ const operations = {
 		'POST',
 		'/contact-lists/{listId}/contacts',
 		{
-			listId: z.uuid(),
+			listId: z.guid(),
 			body: z.strictObject({
 				externalId: z.string().optional(),
 				firstName: z.string(),
@@ -886,7 +873,7 @@ const operations = {
 			idempotencyKey: z
 				.string()
 				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
+				.max(64)
 				.optional(),
 		},
 		z.object({
@@ -906,7 +893,7 @@ const operations = {
 					locality: z.string().nullish(),
 					adminAreaLevel1: z.string().nullish(),
 					country: z.string().nullish(),
-					postcode: z.string().nullish(),
+					postcode: z.union([z.string(), z.number()]).nullish(),
 					latitude: z.number().nullish(),
 					longitude: z.number().nullish(),
 					rawAddress: z.string().nullish(),
@@ -922,7 +909,7 @@ const operations = {
 		'DELETE',
 		'/contact-lists/{listId}/contacts',
 		{
-			listId: z.uuid(),
+			listId: z.guid(),
 			body: z
 				.strictObject({
 					email: z.string().optional(),
@@ -931,11 +918,6 @@ const operations = {
 				.refine((body) => Boolean(body.email || body.externalId), {
 					message: 'Supply an email or external ID.',
 				}),
-			idempotencyKey: z
-				.string()
-				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
-				.optional(),
 		},
 		z.object({
 			data: z
@@ -954,7 +936,7 @@ const operations = {
 					locality: z.string().nullish(),
 					adminAreaLevel1: z.string().nullish(),
 					country: z.string().nullish(),
-					postcode: z.string().nullish(),
+					postcode: z.union([z.string(), z.number()]).nullish(),
 					latitude: z.number().nullish(),
 					longitude: z.number().nullish(),
 					rawAddress: z.string().nullish(),
@@ -969,7 +951,7 @@ const operations = {
 	'contacts.get': define(
 		'GET',
 		'/contact-lists/{listId}/contacts/{id}',
-		{ listId: z.uuid(), id: z.uuid() },
+		{ listId: z.guid(), id: z.guid() },
 		z.object({
 			data: z
 				.looseObject({
@@ -987,7 +969,7 @@ const operations = {
 					locality: z.string().nullish(),
 					adminAreaLevel1: z.string().nullish(),
 					country: z.string().nullish(),
-					postcode: z.string().nullish(),
+					postcode: z.union([z.string(), z.number()]).nullish(),
 					latitude: z.number().nullish(),
 					longitude: z.number().nullish(),
 					rawAddress: z.string().nullish(),
@@ -1003,8 +985,8 @@ const operations = {
 		'POST',
 		'/contact-lists/{listId}/contacts/{id}',
 		{
-			listId: z.uuid(),
-			id: z.uuid(),
+			listId: z.guid(),
+			id: z.guid(),
 			body: z.strictObject({
 				externalId: z.string().optional(),
 				firstName: z.string().optional(),
@@ -1022,7 +1004,7 @@ const operations = {
 			idempotencyKey: z
 				.string()
 				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
+				.max(64)
 				.optional(),
 		},
 		z.object({
@@ -1042,7 +1024,7 @@ const operations = {
 					locality: z.string().nullish(),
 					adminAreaLevel1: z.string().nullish(),
 					country: z.string().nullish(),
-					postcode: z.string().nullish(),
+					postcode: z.union([z.string(), z.number()]).nullish(),
 					latitude: z.number().nullish(),
 					longitude: z.number().nullish(),
 					rawAddress: z.string().nullish(),
@@ -1057,15 +1039,7 @@ const operations = {
 	'contacts.delete': define(
 		'DELETE',
 		'/contact-lists/{listId}/contacts/{id}',
-		{
-			listId: z.uuid(),
-			id: z.uuid(),
-			idempotencyKey: z
-				.string()
-				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
-				.optional(),
-		},
+		{ listId: z.guid(), id: z.guid() },
 		z.object({
 			data: z
 				.looseObject({
@@ -1083,7 +1057,7 @@ const operations = {
 					locality: z.string().nullish(),
 					adminAreaLevel1: z.string().nullish(),
 					country: z.string().nullish(),
-					postcode: z.string().nullish(),
+					postcode: z.union([z.string(), z.number()]).nullish(),
 					latitude: z.number().nullish(),
 					longitude: z.number().nullish(),
 					rawAddress: z.string().nullish(),
@@ -1098,7 +1072,7 @@ const operations = {
 	'contacts.search': define(
 		'GET',
 		'/contact-lists/{listId}/contacts/find',
-		{ listId: z.uuid(), query: z.string() },
+		{ listId: z.guid(), query: z.string() },
 		z.object({
 			data: z
 				.looseObject({
@@ -1116,7 +1090,7 @@ const operations = {
 					locality: z.string().nullish(),
 					adminAreaLevel1: z.string().nullish(),
 					country: z.string().nullish(),
-					postcode: z.string().nullish(),
+					postcode: z.union([z.string(), z.number()]).nullish(),
 					latitude: z.number().nullish(),
 					longitude: z.number().nullish(),
 					rawAddress: z.string().nullish(),
@@ -1132,25 +1106,29 @@ const operations = {
 		'POST',
 		'/contact-lists/{listId}/contacts/sync',
 		{
-			listId: z.uuid(),
-			body: z.strictObject({
-				externalId: z.string().optional(),
-				firstName: z.string(),
-				lastName: z.string().optional(),
-				email: z.string().optional(),
-				company: z.string().optional(),
-				address: z.string(),
-				address2: z.string().optional(),
-				locality: z.string(),
-				region: z.string(),
-				country: z.string(),
-				postcode: z.string(),
-				fields: z.record(z.string(), z.json()).optional(),
-			}),
+			listId: z.guid(),
+			body: z
+				.strictObject({
+					externalId: z.string().optional(),
+					firstName: z.string(),
+					lastName: z.string().optional(),
+					email: z.string().optional(),
+					company: z.string().optional(),
+					address: z.string(),
+					address2: z.string().optional(),
+					locality: z.string(),
+					region: z.string(),
+					country: z.string(),
+					postcode: z.string(),
+					fields: z.record(z.string(), z.json()).optional(),
+				})
+				.refine((body) => Boolean(body.email || body.externalId), {
+					message: 'Supply an email or external ID.',
+				}),
 			idempotencyKey: z
 				.string()
 				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
+				.max(64)
 				.optional(),
 		},
 		z.object({
@@ -1170,7 +1148,7 @@ const operations = {
 					locality: z.string().nullish(),
 					adminAreaLevel1: z.string().nullish(),
 					country: z.string().nullish(),
-					postcode: z.string().nullish(),
+					postcode: z.union([z.string(), z.number()]).nullish(),
 					latitude: z.number().nullish(),
 					longitude: z.number().nullish(),
 					rawAddress: z.string().nullish(),
@@ -1366,7 +1344,7 @@ const operations = {
 			idempotencyKey: z
 				.string()
 				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
+				.max(64)
 				.optional(),
 		},
 		z.object({
@@ -1398,14 +1376,7 @@ const operations = {
 	'invitations.deleteByEmail': define(
 		'DELETE',
 		'/invitations',
-		{
-			body: z.strictObject({ email: z.string() }),
-			idempotencyKey: z
-				.string()
-				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
-				.optional(),
-		},
+		{ body: z.strictObject({ email: z.string() }) },
 		z.object({
 			data: z
 				.looseObject({
@@ -1465,14 +1436,7 @@ const operations = {
 	'invitations.delete': define(
 		'DELETE',
 		'/invitations/{id}',
-		{
-			id: z.string().min(1),
-			idempotencyKey: z
-				.string()
-				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
-				.optional(),
-		},
+		{ id: z.string().min(1) },
 		z.object({
 			data: z
 				.looseObject({
@@ -1537,7 +1501,7 @@ const operations = {
 			idempotencyKey: z
 				.string()
 				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
+				.max(64)
 				.optional(),
 		},
 		z.object({
@@ -1574,7 +1538,7 @@ const operations = {
 			idempotencyKey: z
 				.string()
 				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
+				.max(64)
 				.optional(),
 		},
 		z.object({
@@ -1788,7 +1752,7 @@ const operations = {
 							address2: z.string().nullish(),
 							city: z.string().nullish(),
 							region: z.string().nullish(),
-							postcode: z.string().nullish(),
+							postcode: z.union([z.string(), z.number()]).nullish(),
 							country: z.string().nullish(),
 							email: z.string().nullish(),
 							purchaseOrderNo: z.string().nullish(),
@@ -1914,78 +1878,93 @@ const operations = {
 		'POST',
 		'/orders/preview',
 		{
-			body: z.strictObject({
-				artwork: z.string(),
-				template: z.string().optional(),
-				style: z
-					.strictObject({
-						align: z.enum(['left', 'center']).optional(),
-						color: z.string().optional(),
-						font: z.string().optional(),
-						size: z.int().optional(),
-						verticalAlign: z.enum(['top', 'center', 'bottom']).optional(),
-						writing: z.string().optional(),
-					})
-					.optional(),
-				messages: z
-					.strictObject({
-						pages: z
-							.array(
-								z.strictObject({
-									page: z.int(),
-									text: z.string(),
-									style: z
-										.strictObject({
-											align: z.enum(['left', 'center']).optional(),
-											color: z.string().optional(),
-											font: z.string().optional(),
-											size: z.int().optional(),
-											verticalAlign: z
-												.enum(['top', 'center', 'bottom'])
-												.optional(),
-											writing: z.string().optional(),
-										})
-										.optional(),
-								}),
-							)
-							.optional(),
-					})
-					.optional(),
-				variables: z.record(z.string(), z.json()).optional(),
-				recipient: z.strictObject({
-					firstName: z.string(),
-					lastName: z.string().optional(),
-					company: z.string().optional(),
-					address: z.string(),
-					address2: z.string().optional(),
-					city: z.string(),
-					region: z.string(),
-					postcode: z.string(),
-					country: z.string(),
-				}),
-				sender: z
-					.strictObject({
+			body: z
+				.strictObject({
+					artwork: z.string(),
+					template: z.string().optional(),
+					style: z
+						.strictObject({
+							align: z.enum(['left', 'center']).optional(),
+							color: z.string().optional(),
+							font: z.string().optional(),
+							size: z.int().optional(),
+							verticalAlign: z.enum(['top', 'center', 'bottom']).optional(),
+							writing: z.string().optional(),
+						})
+						.optional(),
+					messages: z
+						.strictObject({
+							pages: z
+								.array(
+									z.strictObject({
+										page: z.int(),
+										text: z.string(),
+										style: z
+											.strictObject({
+												align: z.enum(['left', 'center']).optional(),
+												color: z.string().optional(),
+												font: z.string().optional(),
+												size: z.int().optional(),
+												verticalAlign: z
+													.enum(['top', 'center', 'bottom'])
+													.optional(),
+												writing: z.string().optional(),
+											})
+											.optional(),
+									}),
+								)
+								.optional(),
+						})
+						.optional(),
+					variables: z.record(z.string(), z.json()).optional(),
+					recipient: z.strictObject({
 						firstName: z.string(),
 						lastName: z.string().optional(),
 						company: z.string().optional(),
 						address: z.string(),
 						address2: z.string().optional(),
 						city: z.string(),
-						region: z.string(),
-						postcode: z.string(),
+						region: z.string().optional(),
+						postcode: z.string().optional(),
 						country: z.string(),
-						omitAddress: z.boolean().optional(),
-					})
-					.optional(),
-				shippingMethod: z.enum(['standard', 'tracked', 'express']).optional(),
-				shipToMe: z.boolean().optional(),
-				requestedArrival: z.iso.date().optional(),
-				purchaseOrderNumber: z.string().optional(),
-			}),
+					}),
+					sender: z
+						.strictObject({
+							firstName: z.string(),
+							lastName: z.string().optional(),
+							company: z.string().optional(),
+							address: z.string(),
+							address2: z.string().optional(),
+							city: z.string(),
+							region: z.string().optional(),
+							postcode: z.string().optional(),
+							country: z.string(),
+							omitAddress: z.boolean().optional(),
+						})
+						.optional(),
+					shippingMethod: z.enum(['standard', 'tracked', 'express']).optional(),
+					shipToMe: z.boolean().optional(),
+					requestedArrival: z.iso.date().optional(),
+					purchaseOrderNumber: z.string().optional(),
+				})
+				.refine(
+					(value) =>
+						((value: { country: string; region?: string | undefined }) =>
+							!['AU', 'CA', 'US'].includes(value.country.toUpperCase()) ||
+							Boolean(value.region?.trim()))(value.recipient) &&
+						(!value.sender ||
+							((value: { country: string; region?: string | undefined }) =>
+								!['AU', 'CA', 'US'].includes(value.country.toUpperCase()) ||
+								Boolean(value.region?.trim()))(value.sender)),
+					{
+						message:
+							'Supply a region for Australian, Canadian, and US addresses.',
+					},
+				),
 			idempotencyKey: z
 				.string()
 				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
+				.max(64)
 				.optional(),
 		},
 		z.object({
@@ -2034,50 +2013,52 @@ const operations = {
 		'POST',
 		'/orders/place',
 		{
-			body: z.strictObject({
-				lines: z
-					.array(
-						z.strictObject({
-							artwork: z.string().optional(),
-							template: z.string().optional(),
-							quantity: z.int().min(1).optional(),
-							style: z
-								.strictObject({
-									align: z.enum(['left', 'center']).optional(),
-									color: z.string().optional(),
-									font: z.string().optional(),
-									size: z.int().optional(),
-									verticalAlign: z.enum(['top', 'center', 'bottom']).optional(),
-									writing: z.string().optional(),
-								})
-								.optional(),
-							messages: z
-								.strictObject({
-									pages: z
-										.array(
-											z.strictObject({
-												page: z.int(),
-												text: z.string(),
-												style: z
-													.strictObject({
-														align: z.enum(['left', 'center']).optional(),
-														color: z.string().optional(),
-														font: z.string().optional(),
-														size: z.int().optional(),
-														verticalAlign: z
-															.enum(['top', 'center', 'bottom'])
-															.optional(),
-														writing: z.string().optional(),
-													})
-													.optional(),
-											}),
-										)
-										.optional(),
-								})
-								.optional(),
-							variables: z.record(z.string(), z.json()).optional(),
-							recipient: z
-								.strictObject({
+			body: z
+				.strictObject({
+					lines: z
+						.array(
+							z.strictObject({
+								artwork: z.string(),
+								template: z.string().optional(),
+								quantity: z.int().min(1).optional(),
+								style: z
+									.strictObject({
+										align: z.enum(['left', 'center']).optional(),
+										color: z.string().optional(),
+										font: z.string().optional(),
+										size: z.int().optional(),
+										verticalAlign: z
+											.enum(['top', 'center', 'bottom'])
+											.optional(),
+										writing: z.string().optional(),
+									})
+									.optional(),
+								messages: z
+									.strictObject({
+										pages: z
+											.array(
+												z.strictObject({
+													page: z.int(),
+													text: z.string(),
+													style: z
+														.strictObject({
+															align: z.enum(['left', 'center']).optional(),
+															color: z.string().optional(),
+															font: z.string().optional(),
+															size: z.int().optional(),
+															verticalAlign: z
+																.enum(['top', 'center', 'bottom'])
+																.optional(),
+															writing: z.string().optional(),
+														})
+														.optional(),
+												}),
+											)
+											.optional(),
+									})
+									.optional(),
+								variables: z.record(z.string(), z.json()).optional(),
+								recipient: z.strictObject({
 									firstName: z.string(),
 									lastName: z.string().optional(),
 									company: z.string().optional(),
@@ -2087,36 +2068,52 @@ const operations = {
 									region: z.string().optional(),
 									postcode: z.string().optional(),
 									country: z.string(),
-								})
-								.optional(),
-							sender: z
-								.strictObject({
-									firstName: z.string(),
-									lastName: z.string().optional(),
-									company: z.string().optional(),
-									address: z.string(),
-									address2: z.string().optional(),
-									city: z.string(),
-									region: z.string().optional(),
-									postcode: z.string().optional(),
-									country: z.string(),
-									omitAddress: z.boolean().optional(),
-								})
-								.optional(),
-							shippingMethod: z
-								.enum(['standard', 'tracked', 'express'])
-								.optional(),
-							shipToMe: z.boolean().optional(),
-							requestedArrival: z.iso.date().optional(),
-						}),
-					)
-					.min(1),
-				purchaseOrderNumber: z.string().optional(),
-			}),
+								}),
+								sender: z
+									.strictObject({
+										firstName: z.string(),
+										lastName: z.string().optional(),
+										company: z.string().optional(),
+										address: z.string(),
+										address2: z.string().optional(),
+										city: z.string(),
+										region: z.string().optional(),
+										postcode: z.string().optional(),
+										country: z.string(),
+										omitAddress: z.boolean().optional(),
+									})
+									.optional(),
+								shippingMethod: z
+									.enum(['standard', 'tracked', 'express'])
+									.optional(),
+								shipToMe: z.boolean().optional(),
+								requestedArrival: z.iso.date().optional(),
+							}),
+						)
+						.min(1),
+					purchaseOrderNumber: z.string().optional(),
+				})
+				.refine(
+					(value) =>
+						value.lines.every(
+							(line) =>
+								((value: { country: string; region?: string | undefined }) =>
+									!['AU', 'CA', 'US'].includes(value.country.toUpperCase()) ||
+									Boolean(value.region?.trim()))(line.recipient) &&
+								(!line.sender ||
+									((value: { country: string; region?: string | undefined }) =>
+										!['AU', 'CA', 'US'].includes(value.country.toUpperCase()) ||
+										Boolean(value.region?.trim()))(line.sender)),
+						),
+					{
+						message:
+							'Supply a region for Australian, Canadian, and US addresses.',
+					},
+				),
 			idempotencyKey: z
 				.string()
 				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
+				.max(64)
 				.optional(),
 		},
 		z.object({
@@ -2339,14 +2336,7 @@ const operations = {
 	'users.deleteByEmail': define(
 		'DELETE',
 		'/users',
-		{
-			body: z.strictObject({ email: z.string() }),
-			idempotencyKey: z
-				.string()
-				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
-				.optional(),
-		},
+		{ body: z.strictObject({ email: z.string() }) },
 		z.object({
 			data: z
 				.looseObject({
@@ -2418,14 +2408,7 @@ const operations = {
 	'users.delete': define(
 		'DELETE',
 		'/users/{id}',
-		{
-			id: z.string().min(1),
-			idempotencyKey: z
-				.string()
-				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
-				.optional(),
-		},
+		{ id: z.string().min(1) },
 		z.object({
 			data: z
 				.looseObject({
@@ -2588,7 +2571,7 @@ const operations = {
 			idempotencyKey: z
 				.string()
 				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
+				.max(64)
 				.optional(),
 		},
 		z.object({
@@ -2612,14 +2595,7 @@ const operations = {
 	'webhooks.delete': define(
 		'DELETE',
 		'/webhooks/{id}',
-		{
-			id: z.string().min(1),
-			idempotencyKey: z
-				.string()
-				.regex(/^[\x21-\x7e]+$/)
-				.max(255)
-				.optional(),
-		},
+		{ id: z.string().min(1) },
 		z.object({
 			data: z
 				.looseObject({
@@ -3115,8 +3091,7 @@ export const meta = {
 	},
 	'users.delete': {
 		riskLevel: 'destructive',
-		description:
-			'Delete a user by unique ID address, immediately revoking their access to your organisation portal.',
+		description: 'Delete a user by unique ID.',
 	},
 	'users.find': {
 		riskLevel: 'read',

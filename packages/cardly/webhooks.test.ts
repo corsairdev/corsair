@@ -113,3 +113,20 @@ it('accepts a Hub-verified delivery with its Cardly topic and metadata', async (
 		),
 	).resolves.toMatchObject({ success: true });
 });
+
+it('loads a signing secret under a Cardly-issued subscription ID', async () => {
+	const keyBuilder = plugin.keyBuilder!;
+	const key = await keyBuilder(
+		{
+			keys: {
+				get_routing_id: async () => routingId,
+				get_webhook_secrets: async () =>
+					JSON.stringify({ 'd2e2f6e6-9802-bae0-bae0-fa980241db73': secret }),
+			},
+		} as Parameters<typeof keyBuilder>[0],
+		'webhook',
+	);
+	await expect(
+		plugin.webhooks!.orders.sent.handler({ ...ctx, key }, signed()),
+	).resolves.toMatchObject({ success: true });
+});

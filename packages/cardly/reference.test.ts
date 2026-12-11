@@ -34,9 +34,9 @@ it.each(fixtures)(
 		expect(init?.method).toBe(method);
 		expect(headers.get('API-Key')).toBe(key);
 		expect(init?.redirect).toBe('manual');
-		expect(init?.body).toBe(
-			'body' in input ? JSON.stringify(input.body) : undefined,
-		);
+		expect(
+			typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
+		).toEqual('body' in input ? input.body : undefined);
 		expect(headers.get('Content-Type')).toBe(
 			'body' in input ? 'text/json' : null,
 		);
@@ -143,4 +143,89 @@ it('returns success for an empty read and an empty write response', async () => 
 	await expect(
 		client().contactLists.create({ body: { name: 'Sample' } }),
 	).resolves.toEqual({ ok: true, status: 204 });
+});
+
+it('accepts Cardly IDs, offset pagination, null artwork pages, and numeric postcodes', async () => {
+	const id = '484ed6af-416e-1f76-7807-c88104734f09';
+	const listId = 'd2e2f6e6-9802-bae0-bae0-fa980241db73';
+	fetchMock.mockResolvedValueOnce(
+		Response.json({
+			state: { status: 'OK' },
+			data: { results: [{ id, pages: ['https://example.com/art.png', null] }] },
+		}),
+	);
+	fetchMock.mockResolvedValueOnce(
+		Response.json({
+			state: { status: 'OK' },
+			data: { id, postcode: 12345, email: 'sample@example.com' },
+		}),
+	);
+	const artwork = await client().artwork.list({ limit: 10, offset: 20 });
+	expect(artwork).toMatchObject({
+		data: { results: [{ id, pages: ['https://example.com/art.png', null] }] },
+	});
+	expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+		'https://api.card.ly/v2/art?limit=10&offset=20',
+	);
+	await expect(client().contacts.get({ listId, id })).resolves.toMatchObject({
+		data: { postcode: 12345, email: 'sample@example.com' },
+	});
+	expect(String(fetchMock.mock.calls[1]?.[0])).toBe(
+		`https://api.card.ly/v2/contact-lists/${listId}/contacts/${id}`,
+	);
+});
+
+it('lets UK addresses omit a region and rejects an incomplete order line', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json({ state: { status: 'OK' }, data: {} }),
+	);
+	const artwork = '484ed6af-416e-1f76-7807-c88104734f09';
+	await expect(
+		client().orders.preview({
+			body: {
+				artwork,
+				recipient: {
+					firstName: 'Sample',
+					address: 'Example Street',
+					city: 'London',
+					country: 'GB',
+					postcode: 'SW1A 1AA',
+				},
+			},
+		}),
+	).resolves.toMatchObject({ data: {} });
+	await expect(
+		client().orders.place({ body: { lines: [{ messages: {} }] } } as never),
+	).rejects.toThrow('Invalid Cardly input');
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('does not replay a paid order when the caller requests generic retries', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{ state: { status: 'ERROR', messages: ['Unconfirmed.'] }, data: null },
+			{ status: 500 },
+		),
+	);
+	const api = createCorsair({
+		plugins: [
+			cardly({
+				key,
+				errorHandlers: {
+					DEFAULT: {
+						match: () => true,
+						handler: async () => ({ maxRetries: 1 }),
+					},
+				},
+			}),
+		],
+	}).cardly.api;
+	const row = fixtures.find(({ op }) => op === 'orders.place');
+	const body = row?.input.body as Parameters<
+		typeof api.orders.place
+	>[0]['body'];
+	await expect(api.orders.place({ body })).rejects.toMatchObject({
+		status: 500,
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(1);
 });
