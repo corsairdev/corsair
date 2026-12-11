@@ -38,6 +38,7 @@ export const BaseProviders = [
 	'agilecrm',
 	'agiled',
 	'agilitycms',
+	'agiloft',
 	'aha',
 	'ahrefs',
 	'aimlapi',
@@ -1271,6 +1272,7 @@ export const ProviderDisplayNames = {
 	agilecrm: 'Agile CRM',
 	agiled: 'Agiled',
 	agilitycms: 'Agility CMS',
+	agiloft: 'Agiloft',
 	aha: 'Aha!',
 	ahrefs: 'Ahrefs',
 	aimlapi: 'AI/ML API',
@@ -2511,6 +2513,7 @@ export type AllProviders =
 	| 'agilecrm'
 	| 'agiled'
 	| 'agilitycms'
+	| 'agiloft'
 	| 'aha'
 	| 'ahrefs'
 	| 'aimlapi'
