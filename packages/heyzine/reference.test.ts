@@ -141,3 +141,26 @@ it('prefers encrypted credentials and preserves default option fallback for each
 		db.cleanup();
 	}
 });
+
+it.each(['!!!', 'heyzine.com'])(
+	'masks an explicit password even when it resembles punctuation or a vendor domain',
+	async (password) => {
+		fetchMock.mockResolvedValueOnce(
+			Response.json({
+				success: false,
+				code: 422,
+				msg: `Password ${password} rejected. Contact support@heyzine.com.`,
+			}),
+		);
+		const error = await api()
+			.access.configure({
+				body: { name: 'flipbook-id.pdf', mode: 'everyone', password },
+			})
+			.catch((value: unknown) => value);
+		expect(error).toMatchObject({
+			status: 422,
+			message: expect.stringContaining('Password [REDACTED] rejected.'),
+		});
+		expect((error as Error).message).not.toContain(password);
+	},
+);

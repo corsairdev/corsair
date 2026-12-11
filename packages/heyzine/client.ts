@@ -2,7 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
-import { errorRedactor, maskHeyzineOutput } from './privacy';
+import { errorRedactor, explicitSecrets, maskHeyzineOutput } from './privacy';
 
 export type Method = 'GET' | 'POST' | 'PATCH';
 export type Auth = 'key' | 'client_id' | 'none';
@@ -40,6 +40,9 @@ export async function requestHeyzine(
 	const parsed = settings.safeParse(decode(credentials));
 	if (!parsed.success) throw new Error('Invalid Heyzine credentials.');
 	const { key, clientId } = parsed.data;
+	const credentialsToMask = [
+		...new Set([key ?? '', ...explicitSecrets(values)]),
+	].sort((a, b) => b.length - a.length);
 	let body = input;
 	if (auth === 'key' && !key)
 		throw new AuthMissingError(
@@ -82,7 +85,7 @@ export async function requestHeyzine(
 				throw new Error('Could not read the Heyzine response.');
 			return {
 				status: response.status,
-				value: maskHeyzineOutput(data, key ? [key] : []),
+				value: maskHeyzineOutput(data, credentialsToMask),
 			};
 		}
 		const status =
@@ -110,7 +113,7 @@ export async function requestHeyzine(
 			waited += wait;
 			continue;
 		}
-		const scrub = errorRedactor([key ?? ''], values);
+		const scrub = errorRedactor(credentialsToMask, values);
 		const reason = [info.msg, info.message, info.error].find(
 			(value): value is string => typeof value === 'string',
 		);

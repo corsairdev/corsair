@@ -7,6 +7,18 @@ const phone =
 const vendor =
 	/(?<![\w@.-])(?:(?:support)@heyzine\.com|(?:[a-z0-9-]+\.)*heyzine\.com)(?![\w-]|\.[\w-])/gi;
 
+export function explicitSecrets(value: unknown): string[] {
+	if (Array.isArray(value)) return value.flatMap(explicitSecrets);
+	if (!value || typeof value !== 'object') return [];
+	return Object.entries(value).flatMap(([name, item]) =>
+		/^(?:password|secret|access_code|otp|api_key)$/i.test(name) &&
+		typeof item === 'string' &&
+		item
+			? [item]
+			: explicitSecrets(item),
+	);
+}
+
 export function errorRedactor(
 	credentials: readonly string[],
 	values: Record<string, unknown>,
@@ -38,7 +50,7 @@ export function errorRedactor(
 	return (source: string) => {
 		let result = source;
 		for (const credential of credentials) {
-			if (!alphanumeric.test(credential)) continue;
+			if (!credential) continue;
 			result = result
 				.replaceAll(credential, '[REDACTED]')
 				.replaceAll(
@@ -102,7 +114,11 @@ export function maskHeyzineOutput(
 		/([?&](?:access_token|client_id|api_key|share_key|token|secret|signature|sig|x-goog-[\w-]+|x-amz-[\w-]+)=)[^&\s"'<>]+/gi,
 		'$1[REDACTED]',
 	);
-	for (const credential of credentials)
-		if (credential) clean = clean.replaceAll(credential, '[REDACTED]');
+	for (const credential of credentials) {
+		if (!credential) continue;
+		clean = clean
+			.replaceAll(credential, '[REDACTED]')
+			.replaceAll(encodeURIComponent(credential.toWellFormed()), '[REDACTED]');
+	}
 	return clean;
 }
