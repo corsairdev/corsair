@@ -124,10 +124,12 @@ export const rows = z.array(
 		display: z.array(
 			z.strictObject({
 				blocks: z.array(pos).min(1),
-				mode: z.literal('weighted').optional(),
+				mode: z
+					.strictObject({ type: z.enum(['weighted', 'carousel']) })
+					.optional(),
 			}),
 		),
-		truncate_after: pos.optional(),
+		truncate_after: z.int().min(-1).optional(),
 	}),
 );
 export const obj = z.looseObject({});

@@ -54,7 +54,11 @@ export async function requestTumblr(
 		}
 		break;
 	}
-	const raw = await response.text().catch(() => undefined);
+	const raw = await response.text().catch(() => {
+		if (response.ok && method === 'GET')
+			throw new Error('Unable to read the Tumblr response.');
+		return undefined;
+	});
 	let data: unknown;
 	if (raw?.trim()) {
 		try {
@@ -69,7 +73,7 @@ export async function requestTumblr(
 	const meta = record(info.meta);
 	const scrub = errorRedactor([token], sent);
 	const safe = (value: unknown) =>
-		typeof value === 'string' ? scrub(value.slice(0, 4096)) : undefined;
+		typeof value === 'string' ? scrub(value).slice(0, 4096) : undefined;
 	const message = safe(meta.msg) ?? safe(info.message) ?? safe(data);
 	const errors = (Array.isArray(info.errors) ? info.errors : [])
 		.slice(0, 20)

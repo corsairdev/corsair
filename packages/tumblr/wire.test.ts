@@ -129,6 +129,43 @@ describe('Tumblr user OAuth requests', () => {
 		);
 	});
 
+	it('sends the documented NPF carousel object and a read-more before all rows', async () => {
+		const content = [
+			{
+				type: 'image' as const,
+				media: [{ url: 'https://example.com/photo.jpg' }],
+			},
+		];
+		const layout = [
+			{
+				type: 'rows' as const,
+				display: [{ blocks: [0], mode: { type: 'carousel' as const } }],
+				truncate_after: -1,
+			},
+		];
+		mocked(
+			{
+				meta: { status: 201, msg: 'Created' },
+				response: { id: '1234567891234567' },
+			},
+			201,
+		);
+		await expect(
+			getTenant().api.posts.create({
+				...blog,
+				content,
+				layout,
+				state: 'draft',
+			}),
+		).resolves.toHaveProperty('response.id', '1234567891234567');
+		const req = wire('POST', '/v2/blog/staff.tumblr.com/posts', 'mock-editor');
+		expect(JSON.parse(String(req?.body))).toEqual({
+			content,
+			layout,
+			state: 'draft',
+		});
+	});
+
 	it('deletes by a decimal ID without loss of precision', async () => {
 		jest
 			.mocked(fetch)
