@@ -196,13 +196,13 @@ export function justworks<const T extends JustworksPluginOptions>(
 			if (local?.trim()) {
 				const keys = ctx.authType === 'oauth_2' ? ctx.keys : undefined;
 				if (!keys) return local;
-				const [stored, refreshToken] = await Promise.all([
+				const [stored, refreshToken, expiresAt] = await Promise.all([
 					storedKey(() => keys.get_access_token()),
 					storedKey(() => keys.get_refresh_token()),
+					storedKey(() => keys.get_expires_at()),
 				]);
 				const canRefresh =
 					options.environment !== 'tour' &&
-					stored &&
 					refreshToken &&
 					(ctx.hub ||
 						(await storedKey(
@@ -211,7 +211,10 @@ export function justworks<const T extends JustworksPluginOptions>(
 									await keys.get_integration_credentials()
 								).client_secret,
 						)));
-				if (!canRefresh) return stored || local;
+				if (!canRefresh)
+					return stored && (!expiresAt || Number(expiresAt) > Date.now() / 1000)
+						? stored
+						: local;
 			}
 			if (!ctx.keys || ctx.authType !== 'oauth_2')
 				throw new AuthMissingError('justworks', 'oauth_2');
@@ -223,11 +226,12 @@ export function justworks<const T extends JustworksPluginOptions>(
 					);
 				return token;
 			}
-			return getOAuthAccessToken(ctx, {
+			const token = await getOAuthAccessToken(ctx, {
 				plugin: 'justworks',
 				tokenUrl: TOKEN_URL,
 				tokenAuthMethod: 'body',
 			});
+			return token.trim() || local || token;
 		},
 	} satisfies InternalJustworksPlugin;
 }

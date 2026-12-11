@@ -263,7 +263,7 @@ it('uses configured credentials with an empty database and prefers saved credent
 	try {
 		await createIntegrationAndAccount(db.db, 'justworks');
 		const account = createCorsair({
-			plugins: [justworks({ key: TOKEN })],
+			plugins: [justworks({ key: TOKEN, environment: 'tour' })],
 			database: db.db,
 			kek: '0123456789abcdef0123456789abcdef',
 		}).justworks;
@@ -279,6 +279,12 @@ it('uses configured credentials with an empty database and prefers saved credent
 		await account.keys.set_access_token('mock-stored-credential');
 		await account.api.company.get({});
 		expect(fetch).toHaveBeenCalledTimes(4);
+		const origins = fetch.mock.calls.map(
+			([url]) => new URL(String(url)).origin,
+		);
+		expect(origins).toEqual(
+			Array(4).fill('https://public-api.tour.justworks.com'),
+		);
 		const [uninitialized, fallback, blank, saved] = fetch.mock.calls.map(
 			([, init]) => new Headers(init?.headers),
 		);
