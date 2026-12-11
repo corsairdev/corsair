@@ -55,7 +55,7 @@ export type TeamViewerOpenApiSchema = z.infer<typeof OpenApiSchemaDocument>;
 type TeamViewerManifest = z.infer<typeof TeamViewerManifestSchema>;
 
 export const teamviewerManifest =
-	// `unknown` is necessary because a JSON import's inferred type is too wide to assign directly; schema.test.ts parses the file with TeamViewerManifestSchema.
+	// `unknown` is necessary because a JSON import's inferred type is too wide to assign directly; endpoints.test.ts parses the file with TeamViewerManifestSchema.
 	teamviewerManifestJson as unknown as TeamViewerManifest;
 
 export const teamviewerOperations: readonly TeamViewerOperationDefinition[] =

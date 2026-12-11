@@ -40,8 +40,16 @@ function scrub(value: string, sensitive: readonly string[]): string {
 	);
 	const ranges: [number, number][] = [];
 	const mark = (start: number, end: number) => {
-		if (vendorSpans.some(([left, right]) => left <= start && end <= right))
-			return;
+		let lo = 0;
+		let hi = vendorSpans.length;
+		while (lo < hi) {
+			const mid = Math.floor((lo + hi) / 2);
+			const span = vendorSpans[mid];
+			if (span && span[0] <= start) lo = mid + 1;
+			else hi = mid;
+		}
+		const span = vendorSpans[lo - 1];
+		if (span && end <= span[1]) return;
 		ranges.push([start, end]);
 	};
 	for (const match of value.matchAll(contact))
@@ -49,7 +57,7 @@ function scrub(value: string, sensitive: readonly string[]): string {
 	for (const item of new Set(sensitive)) {
 		// Empty or punctuation-only input can never enter the matching loop.
 		if (!/[\p{L}\p{N}]/u.test(item)) continue;
-		const encoded = encodeURIComponent(item);
+		const encoded = encodeURIComponent(item.toWellFormed());
 		for (const spelling of new Set([
 			item,
 			encoded,
@@ -123,7 +131,18 @@ export async function readTeamViewerBody(response: Response): Promise<unknown> {
 	const text = await response.text();
 	if (!text.trim()) return undefined;
 	try {
-		return JSON.parse(text);
+		return JSON.parse(text, (key, value, context?: { source?: string }) => {
+			// JSON.parse rounds large integer tokens before the reviver sees them.
+			// Preserve the provider's exact text for documented 64-bit identifiers.
+			if (
+				!['id', 'teamviewer_id', 'teamviewerId'].includes(key) ||
+				typeof value !== 'number' ||
+				Number.isSafeInteger(value)
+			)
+				return value;
+			const original = context?.source;
+			return original && /^-?[0-9]+$/.test(original) ? original : value;
+		});
 	} catch {
 		return text;
 	}

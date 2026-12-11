@@ -35,6 +35,27 @@ function compile(node: TeamViewerOpenApiSchema, input: boolean): z.ZodType {
 		definitions.set(name, schema);
 		return schema;
 	}
+	if (Array.isArray(node.oneOf) && node.oneOf.length) {
+		const integer = node.oneOf.some(
+			(member) => record(member).type === 'integer',
+		);
+		const decimal = node.oneOf.find(
+			(member) => record(member).pattern === '^[0-9]{1,19}$',
+		);
+		if (integer && decimal) {
+			const decimalId = z
+				.string()
+				.regex(/^[0-9]{1,19}$/)
+				.refine(
+					(value) =>
+						/^[0-9]{1,19}$/.test(value) &&
+						BigInt(value) <= 9223372036854775807n,
+					'Expected a signed 64-bit identifier',
+				);
+			return z.union([z.number().int().nonnegative(), decimalId]);
+		}
+		return z.union(node.oneOf.map((member) => compile(record(member), input)));
+	}
 	if (Array.isArray(node.allOf)) {
 		const merged = node.allOf.reduce<Record<string, unknown>>(
 			(fields, part) => {

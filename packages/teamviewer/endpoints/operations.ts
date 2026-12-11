@@ -1,4 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { makeTeamViewerRequest } from '../client';
 import type { TeamViewerContext } from '../index';
 import {
@@ -85,6 +86,20 @@ export function createTeamViewerOperation<Id extends TeamViewerOperationId>(
 			pathParameters,
 			query,
 			body: operation.request === 'json' ? body : undefined,
+		}).catch(async (error: unknown) => {
+			const { _refreshAuth } = ctx as TeamViewerContext & {
+				_refreshAuth?: () => Promise<string>;
+			};
+			if (
+				operation.method !== 'GET' &&
+				error instanceof ApiError &&
+				error.status === 401
+			) {
+				// Refresh the cached OAuth grant for the next call. The caller receives
+				// the original rejection and retains control over retrying this write.
+				await _refreshAuth?.().catch(() => undefined);
+			}
+			throw error;
 		});
 		if (result.body === undefined || operation.response === 'empty')
 			return { ok: true, status: result.status };

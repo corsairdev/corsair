@@ -5,9 +5,11 @@ import {
 	createTeamViewerOperation,
 	TEAMVIEWER_OPERATION_IDS,
 } from './endpoints';
+import { TeamViewerManifestSchema } from './endpoints/manifest';
 import type { TeamViewerOperationId } from './endpoints/operation-types';
 import type { TeamViewerContext } from './index';
 import { teamviewer } from './index';
+import manifest from './teamviewer-manifest.json';
 
 const token = 'mock-teamviewer-script-token';
 const ctx = { key: token, options: {}, db: {} } as TeamViewerContext;
@@ -445,4 +447,67 @@ it('bounds a rate-limited retry without losing the Retry-After value', async () 
 		createTeamViewerOperation('account.ping')(ctx, {}),
 	).rejects.toMatchObject({ status: 429, retryAfter: 61000 });
 	expect(send).toHaveBeenCalledTimes(1);
+});
+
+it('keeps exact TeamViewer identifiers across the response and next path request', async () => {
+	const exact = '9007199254740993';
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(
+				'{"resources":[{"id":9007199254740993,"name":"Managed user group"}]}',
+			),
+		)
+		.mockResolvedValueOnce(
+			new Response('{"id":9007199254740993,"name":"Managed user group"}'),
+		);
+	expect(await createTeamViewerOperation('userGroups.list')(ctx, {})).toEqual({
+		resources: [{ id: exact, name: 'Managed user group' }],
+	});
+	expect(
+		await createTeamViewerOperation('userGroups.get')(ctx, { groupId: exact }),
+	).toEqual({ id: exact, name: 'Managed user group' });
+	expect(String(fetcher.mock.calls[1]?.[0])).toContain('/' + exact);
+});
+
+it('preserves the vendor reason when the caller text contains an unpaired surrogate', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: 'invalid_request', error_description: 'Invalid description.' },
+				{ status: 400 },
+			),
+		);
+	await expect(
+		createTeamViewerOperation('managedDevices.updateDescription')(ctx, {
+			id,
+			deviceDescription: 'AB\ud800',
+		}),
+	).rejects.toThrow('Invalid description.');
+});
+
+it('refreshes a rejected OAuth write credential without resending the write', async () => {
+	const refresh = jest.fn().mockResolvedValue('replacement-token');
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: 'invalid_token', error_description: 'The token is invalid.' },
+				{ status: 401 },
+			),
+		);
+	const authContext = { ...ctx, _refreshAuth: refresh };
+	await expect(
+		createTeamViewerOperation('managedDevices.updateDescription')(authContext, {
+			id,
+			deviceDescription: 'TV_test',
+		}),
+	).rejects.toMatchObject({ status: 401 });
+	expect(refresh).toHaveBeenCalledTimes(1);
+	expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it('validates the manifest used by the endpoint registry', () => {
+	expect(TeamViewerManifestSchema.parse(manifest).operations).toHaveLength(25);
 });

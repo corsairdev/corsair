@@ -149,7 +149,7 @@ export type TeamViewerTeamViewerRoleWebApiModelsManagedDeviceV2ManagedDeviceDeta
 		/** Identifier of the device in the Managed Devices system. */
 		id?: string | null;
 		/** The TeamViewer identifier of the device. */
-		teamviewerId?: number | null;
+		teamviewerId?: (number | string) | null;
 		/** Display name of the device. */
 		name?: string | null;
 		/** Online status of the device. */
@@ -163,7 +163,7 @@ export type TeamViewerTeamViewerRoleWebApiModelsManagedDeviceV2ManagedDeviceMode
 		/** Identifier of the device in the Managed Devices system. */
 		id?: string | null;
 		/** The TeamViewer identifier of the device. */
-		teamviewerId?: number | null;
+		teamviewerId?: (number | string) | null;
 		/** Display name of the device. */
 		name?: string | null;
 		/** Online status of the device. */
@@ -187,7 +187,7 @@ export type TeamViewerTeamViewerRoleWebApiModelsManagedDeviceV2PendingManagedDev
 		/** Identifier of the device in the Managed Devices system. */
 		id?: string | null;
 		/** The TeamViewer identifier of the device. */
-		teamviewerId?: number | null;
+		teamviewerId?: (number | string) | null;
 		/** Display name of the device. */
 		name?: string | null;
 		/** Online status of the device. */
@@ -198,7 +198,8 @@ export type TeamViewerTeamViewerRoleWebApiModelsManagedDeviceV2PendingManagedDev
 
 export type TeamViewerTeamViewerRoleWebApiModelsMonitoringGetDeviceHardwareResponse =
 	{
-		teamviewer_id?: number | null;
+		/** A TeamViewer identifier. Use a decimal string for values beyond the safe JavaScript integer range. */
+		teamviewer_id?: (number | string) | null;
 		device_name?: string | null;
 		group_name?: string | null;
 		items?: Array<TeamViewerTeamViewerRoleWebApiModelsMonitoringHardwareItem> | null;
@@ -206,7 +207,8 @@ export type TeamViewerTeamViewerRoleWebApiModelsMonitoringGetDeviceHardwareRespo
 
 export type TeamViewerTeamViewerRoleWebApiModelsMonitoringGetDeviceSoftwareResponse =
 	{
-		teamviewer_id?: number | null;
+		/** A TeamViewer identifier. Use a decimal string for values beyond the safe JavaScript integer range. */
+		teamviewer_id?: (number | string) | null;
 		device_name?: string | null;
 		group_name?: string | null;
 		items?: Array<TeamViewerTeamViewerRoleWebApiModelsMonitoringSoftwareItem> | null;
@@ -234,7 +236,7 @@ export type TeamViewerTeamViewerRoleWebApiModelsPingResponse = {
 /** A user group. */
 export type TeamViewerTeamViewerRoleWebApiModelsUserGroupsUserGroupModel = {
 	/** Identifier of the user group. */
-	id?: number | null;
+	id?: (number | string) | null;
 	/** Display name of the user group. */
 	name?: string | null;
 	/** Creation source type of user group. (1 - API, 2 - UI, 3 - SCIM) */
@@ -278,10 +280,12 @@ export type TeamViewerOperationInputs = {
 		description?: string;
 	};
 	'inventory.getHardware': {
-		deviceId: number;
+		/** A TeamViewer identifier. Use a decimal string for values beyond the safe JavaScript integer range. */
+		deviceId: number | string;
 	};
 	'inventory.getSoftware': {
-		deviceId: number;
+		/** A TeamViewer identifier. Use a decimal string for values beyond the safe JavaScript integer range. */
+		deviceId: number | string;
 	};
 	'managedDevices.get': {
 		/** The management ID of the device. */
@@ -343,7 +347,7 @@ export type TeamViewerOperationInputs = {
 	};
 	'userGroups.get': {
 		/** The user group identifier */
-		groupId: number;
+		groupId: number | string;
 	};
 	'userGroups.list': {
 		/** Used for pagination. To fetch the next batch of result items, provide the value received as "nextPaginationToken" from the previous call. Will fetch the first page if not given. */
