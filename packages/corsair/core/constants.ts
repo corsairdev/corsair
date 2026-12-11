@@ -1139,6 +1139,7 @@ export const BaseProviders = [
 	'walmart',
 	'wati',
 	'wave',
+	'wealthbox',
 	'webex',
 	'webflow',
 	'webscraperio',
@@ -2341,6 +2342,7 @@ export const ProviderDisplayNames = {
 	walmart: 'Walmart Marketplace',
 	wati: 'Wati',
 	wave: 'Wave',
+	wealthbox: 'Wealthbox',
 	webex: 'Webex',
 	webflow: 'Webflow',
 	webscraperio: 'WebScraper.io',
@@ -3550,6 +3552,7 @@ export type AllProviders =
 	| 'walmart'
 	| 'wati'
 	| 'wave'
+	| 'wealthbox'
 	| 'webex'
 	| 'webflow'
 	| 'webscraperio'
