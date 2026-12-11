@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import manifest from './autodesk-manifest.json';
 import { autodeskApiError } from './client';
 import { AUTODESK_OPERATION_IDS, createAutodeskOperation } from './endpoints';
@@ -173,3 +174,36 @@ it('enforces APS folder name and pagination bounds before sending a request', as
 	expect(fetcher).not.toHaveBeenCalled();
 	expect(autodesk().oauthConfig?.scopes).toContain('data:search');
 });
+
+it.each([false, true])(
+	'uses the factory token with an empty database key store (initialized: %s)',
+	async (initialized) => {
+		const db = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db.db, 'autodesk', 'default');
+			const corsair = createCorsair({
+				plugins: [autodesk({ key: key })],
+				database: db.db,
+				kek: '0123456789abcdef0123456789abcdef',
+			});
+			const keys = corsair.autodesk.keys;
+			if (initialized) await keys.issue_new_dek();
+			const send = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(Response.json({ data: [] }));
+			await corsair.autodesk.api.hubs.list({});
+			expect(
+				new Headers(send.mock.calls[0]?.[1]?.headers).get('authorization'),
+			).toBe(`Bearer ${key}`);
+			if (!initialized) await keys.issue_new_dek();
+			await keys.set_api_key('stored-token');
+			send.mockResolvedValueOnce(Response.json({ data: [] }));
+			await corsair.autodesk.api.hubs.list({});
+			expect(
+				new Headers(send.mock.calls[1]?.[1]?.headers).get('authorization'),
+			).toBe('Bearer stored-token');
+		} finally {
+			db.cleanup();
+		}
+	},
+);

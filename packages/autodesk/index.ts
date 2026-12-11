@@ -170,13 +170,18 @@ export function autodesk<const T extends AutodeskPluginOptions>(
 					},
 				);
 			}
-			const stored = ctx.keys
-				? await ctx.keys.get_api_key()
-				: ctx.tenantId === 'default'
-					? options.key
-					: undefined;
-			if (!stored) throw new AuthMissingError('autodesk', 'api_key');
-			return stored;
+			let stored: string | null | undefined;
+			try {
+				stored = await ctx.keys?.get_api_key();
+			} catch (error) {
+				if (!(error instanceof Error && /no dek found/i.test(error.message)))
+					throw error;
+			}
+			const token =
+				stored ||
+				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+			if (!token) throw new AuthMissingError('autodesk', 'api_key');
+			return token;
 		},
 	} satisfies InternalAutodeskPlugin;
 }
