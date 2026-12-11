@@ -1,0 +1,1099 @@
+---
+title: "Flatfile API: Spaces"
+sidebarTitle: "Spaces"
+description: "Flatfile API reference for Spaces: 7 `flatfile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Flatfile API reference](/plugins/flatfile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`spaces.archive`
+
+Sets archivedAt timestamp on a space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flatfile.api.spaces.archive({ spaceId: 'us_sp_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | Space ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`spaces.create`
+
+Creates a new space based on an existing Space Config.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flatfile.api.spaces.create({ name: 'My Space', environmentId: 'us_env_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceConfigId` | `string` | No | Space Config ID |
+| `environmentId` | `string` | No | Environment ID |
+| `metadata` | `any` | No | Metadata for the space |
+| `settings` | `object` | No | Settings for a space |
+| `actions` | `object[]` | No | — |
+| `access` | `(* \| upload)[]` | No | — |
+| `autoConfigure` | `boolean` | No | Only used during creation - will be ignored on update |
+| `namespace` | `string` | No | — |
+| `labels` | `string[]` | No | — |
+| `translationsPath` | `string` | No | — |
+| `languageOverride` | `string` | No | — |
+| `archivedAt` | `string` | No | Date when space was archived |
+| `appId` | `string` | No | App ID |
+| `isAppTemplate` | `boolean` | No | Whether the space is an app template. Only one space per app can be an app template. |
+| `name` | `string` | No | The name of the space |
+| `displayOrder` | `number` | No | The display order |
+| `guestAuthentication` | `(shared_link \| magic_link)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  sidebarConfig?: {
+    workbookSidebarOrder?: string[]
+  },
+  filesMappedAfterJob?: string,
+  extractionOptions?: {
+    algorithm: aiDetection | default | explicitHeaders | specificRows | dataRowAndSubHeaderDetection,
+    rowsToSearch?: number,
+    skip?: number,
+    headers?: string[],
+    rowNumbers?: number[]
+  },
+  omitActions?: string[],
+  omitRowSelectionToolbar?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  slug?: string,
+  operation?: string,
+  mode?: foreground | background | toolbarBlocking,
+  tooltip?: string,
+  messages?: {
+    type: error | info,
+    content: string
+  }[],
+  type?: string,
+  description?: string,
+  schedule?: weekly | daily | hourly,
+  primary?: boolean,
+  confirm?: boolean,
+  icon?: string,
+  requireAllValid?: boolean,
+  requireSelection?: boolean,
+  inputForm?: {
+    type: simple,
+    fields: {
+      key: string,
+      label: string,
+      description?: string,
+      type: string,
+      defaultValue?: any,
+      config?: {
+        options: {
+          label?: string,
+          description?: string,
+          color?: string,
+          icon?: string,
+          meta?: Record<string, any>,
+          value: any
+        }[]
+      },
+      constraints?: {
+        type: required
+      }[]
+    }[]
+  },
+  constraints?: (
+    {
+      type: hasAllValid,
+      ignoreSelection?: boolean
+    } | {
+      type: hasSelection
+    } | {
+      type: hasData
+    } | {
+      type: hasColumnEnabled
+    }
+  )[],
+  mount?: {
+    type: sheet,
+    slugs?: string[]
+  } | {
+    type: workbook,
+    slugs?: string[]
+  } | {
+    type: field,
+    keys?: string[]
+  } | {
+    type: document
+  } | {
+    type: file
+  },
+  guide?: {
+    content: string
+  },
+  guardrail?: {
+    content: string
+  },
+  createdFrom?: string,
+  lastPropagatedAt?: string,
+  deletedAt?: string,
+  invalidConditionalMessaging?: boolean,
+  validRecordsMessage?: string,
+  invalidRecordsMessage?: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A place to store your workbooks |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  spaceConfigId?: string | null,
+  environmentId?: string | null,
+  primaryWorkbookId?: string | null,
+  metadata?: any | null,
+  settings?: {
+    sidebarConfig?: {
+      workbookSidebarOrder?: string[] | null
+    } | null,
+    filesMappedAfterJob?: string | null,
+    extractionOptions?: {
+      algorithm?: string | null,
+      rowsToSearch?: number | null,
+      skip?: number | null,
+      headers?: string[] | null,
+      rowNumbers?: number[] | null
+    } | null,
+    omitActions?: string[] | null,
+    omitRowSelectionToolbar?: boolean | null
+  } | null,
+  actions?: {
+    slug?: string | null,
+    operation?: string | null,
+    mode?: string | null,
+    tooltip?: string | null,
+    messages?: {
+      type?: string | null,
+      content?: string | null
+    }[] | null,
+    type?: string | null,
+    description?: string | null,
+    schedule?: string | null,
+    primary?: boolean | null,
+    confirm?: boolean | null,
+    icon?: string | null,
+    requireAllValid?: boolean | null,
+    requireSelection?: boolean | null,
+    inputForm?: {
+      type?: string | null,
+      fields?: {
+        key?: string | null,
+        label?: string | null,
+        description?: string | null,
+        type?: string | null,
+        defaultValue?: any | null,
+        config?: {
+          options?: {
+            label?: string | null,
+            description?: string | null,
+            color?: string | null,
+            icon?: string | null,
+            meta?: Record<string, any> | null,
+            value?: any | null
+          }[] | null
+        } | null,
+        constraints?: {
+          type?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    constraints?: (
+      {
+        type?: string | null,
+        ignoreSelection?: boolean | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      }
+    )[] | null,
+    mount?: {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      keys?: string[] | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    guide?: {
+      content?: string | null
+    } | null,
+    guardrail?: {
+      content?: string | null
+    } | null,
+    createdFrom?: string | null,
+    lastPropagatedAt?: string | null,
+    deletedAt?: string | null,
+    invalidConditionalMessaging?: boolean | null,
+    validRecordsMessage?: string | null,
+    invalidRecordsMessage?: string | null,
+    label?: string | null
+  }[] | null,
+  access?: string[] | null,
+  autoConfigure?: boolean | null,
+  namespace?: string | null,
+  labels?: string[] | null,
+  translationsPath?: string | null,
+  languageOverride?: string | null,
+  archivedAt?: string | null,
+  appId?: string | null,
+  isAppTemplate?: boolean | null,
+  id?: string | null,
+  workbooksCount?: number | null,
+  filesCount?: number | null,
+  createdByUserId?: string | null,
+  createdByUserName?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  expiredAt?: string | null,
+  lastActivityAt?: string | null,
+  guestLink?: string | null,
+  name?: string | null,
+  displayOrder?: number | null,
+  accessToken?: string | null,
+  isCollaborative?: boolean | null,
+  size?: {
+    name?: string | null,
+    id?: string | null,
+    numUsers?: number | null,
+    pdv?: number | null,
+    numFiles?: number | null
+  } | null,
+  upgradedAt?: string | null,
+  guestAuthentication?: string[] | null,
+  createdFrom?: string | null,
+  lastPropagatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`spaces.delete`
+
+Delete a space in the connected Flatfile environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flatfile.api.spaces.delete({ spaceId: 'us_sp_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | Space ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`spaces.get`
+
+Returns a single space.
+
+**Risk:** `read`
+
+```ts
+await corsair.flatfile.api.spaces.get({ spaceId: 'us_sp_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | Space ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A place to store your workbooks |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  spaceConfigId?: string | null,
+  environmentId?: string | null,
+  primaryWorkbookId?: string | null,
+  metadata?: any | null,
+  settings?: {
+    sidebarConfig?: {
+      workbookSidebarOrder?: string[] | null
+    } | null,
+    filesMappedAfterJob?: string | null,
+    extractionOptions?: {
+      algorithm?: string | null,
+      rowsToSearch?: number | null,
+      skip?: number | null,
+      headers?: string[] | null,
+      rowNumbers?: number[] | null
+    } | null,
+    omitActions?: string[] | null,
+    omitRowSelectionToolbar?: boolean | null
+  } | null,
+  actions?: {
+    slug?: string | null,
+    operation?: string | null,
+    mode?: string | null,
+    tooltip?: string | null,
+    messages?: {
+      type?: string | null,
+      content?: string | null
+    }[] | null,
+    type?: string | null,
+    description?: string | null,
+    schedule?: string | null,
+    primary?: boolean | null,
+    confirm?: boolean | null,
+    icon?: string | null,
+    requireAllValid?: boolean | null,
+    requireSelection?: boolean | null,
+    inputForm?: {
+      type?: string | null,
+      fields?: {
+        key?: string | null,
+        label?: string | null,
+        description?: string | null,
+        type?: string | null,
+        defaultValue?: any | null,
+        config?: {
+          options?: {
+            label?: string | null,
+            description?: string | null,
+            color?: string | null,
+            icon?: string | null,
+            meta?: Record<string, any> | null,
+            value?: any | null
+          }[] | null
+        } | null,
+        constraints?: {
+          type?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    constraints?: (
+      {
+        type?: string | null,
+        ignoreSelection?: boolean | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      }
+    )[] | null,
+    mount?: {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      keys?: string[] | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    guide?: {
+      content?: string | null
+    } | null,
+    guardrail?: {
+      content?: string | null
+    } | null,
+    createdFrom?: string | null,
+    lastPropagatedAt?: string | null,
+    deletedAt?: string | null,
+    invalidConditionalMessaging?: boolean | null,
+    validRecordsMessage?: string | null,
+    invalidRecordsMessage?: string | null,
+    label?: string | null
+  }[] | null,
+  access?: string[] | null,
+  autoConfigure?: boolean | null,
+  namespace?: string | null,
+  labels?: string[] | null,
+  translationsPath?: string | null,
+  languageOverride?: string | null,
+  archivedAt?: string | null,
+  appId?: string | null,
+  isAppTemplate?: boolean | null,
+  id?: string | null,
+  workbooksCount?: number | null,
+  filesCount?: number | null,
+  createdByUserId?: string | null,
+  createdByUserName?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  expiredAt?: string | null,
+  lastActivityAt?: string | null,
+  guestLink?: string | null,
+  name?: string | null,
+  displayOrder?: number | null,
+  accessToken?: string | null,
+  isCollaborative?: boolean | null,
+  size?: {
+    name?: string | null,
+    id?: string | null,
+    numUsers?: number | null,
+    pdv?: number | null,
+    numFiles?: number | null
+  } | null,
+  upgradedAt?: string | null,
+  guestAuthentication?: string[] | null,
+  createdFrom?: string | null,
+  lastPropagatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`spaces.list`
+
+Returns all spaces for an account or environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.flatfile.api.spaces.list({ pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | No | Environment ID |
+| `pageSize` | `number` | No | Number of spaces to return in a page (default 10) |
+| `pageNumber` | `number` | No | Based on pageSize, which page of records to return |
+| `app` | `string` | No | App ID |
+| `search` | `string` | No | Search query for spaces |
+| `namespace` | `string` | No | Search by namespace |
+| `archived` | `boolean` | No | Flag to include archived spaces |
+| `sortField` | `name \| workbooksCount \| filesCount \| environmentId \| createdByUserName \| createdAt \| lastActivityAt` | No | — |
+| `sortDirection` | `asc \| desc` | No | Sort direction - asc (ascending) or desc (descending) |
+| `isCollaborative` | `boolean` | No | Flag for collaborative (project) spaces |
+| `appId` | `string` | No | App ID |
+| `isAppTemplate` | `boolean` | No | Flag for app templates |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | pagination info |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  currentPage?: number | null,
+  pageCount?: number | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  spaceConfigId?: string | null,
+  environmentId?: string | null,
+  primaryWorkbookId?: string | null,
+  metadata?: any | null,
+  settings?: {
+    sidebarConfig?: {
+      workbookSidebarOrder?: string[] | null
+    } | null,
+    filesMappedAfterJob?: string | null,
+    extractionOptions?: {
+      algorithm?: string | null,
+      rowsToSearch?: number | null,
+      skip?: number | null,
+      headers?: string[] | null,
+      rowNumbers?: number[] | null
+    } | null,
+    omitActions?: string[] | null,
+    omitRowSelectionToolbar?: boolean | null
+  } | null,
+  actions?: {
+    slug?: string | null,
+    operation?: string | null,
+    mode?: string | null,
+    tooltip?: string | null,
+    messages?: {
+      type?: string | null,
+      content?: string | null
+    }[] | null,
+    type?: string | null,
+    description?: string | null,
+    schedule?: string | null,
+    primary?: boolean | null,
+    confirm?: boolean | null,
+    icon?: string | null,
+    requireAllValid?: boolean | null,
+    requireSelection?: boolean | null,
+    inputForm?: {
+      type?: string | null,
+      fields?: {
+        key?: string | null,
+        label?: string | null,
+        description?: string | null,
+        type?: string | null,
+        defaultValue?: any | null,
+        config?: {
+          options?: {
+            label?: string | null,
+            description?: string | null,
+            color?: string | null,
+            icon?: string | null,
+            meta?: Record<string, any> | null,
+            value?: any | null
+          }[] | null
+        } | null,
+        constraints?: {
+          type?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    constraints?: (
+      {
+        type?: string | null,
+        ignoreSelection?: boolean | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      }
+    )[] | null,
+    mount?: {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      keys?: string[] | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    guide?: {
+      content?: string | null
+    } | null,
+    guardrail?: {
+      content?: string | null
+    } | null,
+    createdFrom?: string | null,
+    lastPropagatedAt?: string | null,
+    deletedAt?: string | null,
+    invalidConditionalMessaging?: boolean | null,
+    validRecordsMessage?: string | null,
+    invalidRecordsMessage?: string | null,
+    label?: string | null
+  }[] | null,
+  access?: string[] | null,
+  autoConfigure?: boolean | null,
+  namespace?: string | null,
+  labels?: string[] | null,
+  translationsPath?: string | null,
+  languageOverride?: string | null,
+  archivedAt?: string | null,
+  appId?: string | null,
+  isAppTemplate?: boolean | null,
+  id?: string | null,
+  workbooksCount?: number | null,
+  filesCount?: number | null,
+  createdByUserId?: string | null,
+  createdByUserName?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  expiredAt?: string | null,
+  lastActivityAt?: string | null,
+  guestLink?: string | null,
+  name?: string | null,
+  displayOrder?: number | null,
+  accessToken?: string | null,
+  isCollaborative?: boolean | null,
+  size?: {
+    name?: string | null,
+    id?: string | null,
+    numUsers?: number | null,
+    pdv?: number | null,
+    numFiles?: number | null
+  } | null,
+  upgradedAt?: string | null,
+  guestAuthentication?: string[] | null,
+  createdFrom?: string | null,
+  lastPropagatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`spaces.unarchive`
+
+Sets archivedAt timestamp on a space to null.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flatfile.api.spaces.unarchive({ spaceId: 'us_sp_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | Space ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`spaces.update`
+
+Update a space, to change the name for example.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flatfile.api.spaces.update({ spaceId: 'us_sp_YOUR_ID', name: 'My Space' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | Space ID |
+| `spaceConfigId` | `string` | No | Space Config ID |
+| `environmentId` | `string` | No | Environment ID |
+| `primaryWorkbookId` | `string` | No | Workbook ID |
+| `metadata` | `any` | No | Metadata for the space |
+| `settings` | `object` | No | Settings for a space |
+| `actions` | `object[]` | No | — |
+| `access` | `(* \| upload)[]` | No | — |
+| `autoConfigure` | `boolean` | No | Only used during creation - will be ignored on update |
+| `namespace` | `string` | No | — |
+| `labels` | `string[]` | No | — |
+| `translationsPath` | `string` | No | — |
+| `languageOverride` | `string` | No | — |
+| `archivedAt` | `string` | No | Date when space was archived |
+| `appId` | `string` | No | App ID |
+| `isAppTemplate` | `boolean` | No | Whether the space is an app template. Only one space per app can be an app template. |
+| `name` | `string` | No | The name of the space |
+| `displayOrder` | `number` | No | The display order |
+| `guestAuthentication` | `(shared_link \| magic_link)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  sidebarConfig?: {
+    workbookSidebarOrder?: string[]
+  },
+  filesMappedAfterJob?: string,
+  extractionOptions?: {
+    algorithm: aiDetection | default | explicitHeaders | specificRows | dataRowAndSubHeaderDetection,
+    rowsToSearch?: number,
+    skip?: number,
+    headers?: string[],
+    rowNumbers?: number[]
+  },
+  omitActions?: string[],
+  omitRowSelectionToolbar?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  slug?: string,
+  operation?: string,
+  mode?: foreground | background | toolbarBlocking,
+  tooltip?: string,
+  messages?: {
+    type: error | info,
+    content: string
+  }[],
+  type?: string,
+  description?: string,
+  schedule?: weekly | daily | hourly,
+  primary?: boolean,
+  confirm?: boolean,
+  icon?: string,
+  requireAllValid?: boolean,
+  requireSelection?: boolean,
+  inputForm?: {
+    type: simple,
+    fields: {
+      key: string,
+      label: string,
+      description?: string,
+      type: string,
+      defaultValue?: any,
+      config?: {
+        options: {
+          label?: string,
+          description?: string,
+          color?: string,
+          icon?: string,
+          meta?: Record<string, any>,
+          value: any
+        }[]
+      },
+      constraints?: {
+        type: required
+      }[]
+    }[]
+  },
+  constraints?: (
+    {
+      type: hasAllValid,
+      ignoreSelection?: boolean
+    } | {
+      type: hasSelection
+    } | {
+      type: hasData
+    } | {
+      type: hasColumnEnabled
+    }
+  )[],
+  mount?: {
+    type: sheet,
+    slugs?: string[]
+  } | {
+    type: workbook,
+    slugs?: string[]
+  } | {
+    type: field,
+    keys?: string[]
+  } | {
+    type: document
+  } | {
+    type: file
+  },
+  guide?: {
+    content: string
+  },
+  guardrail?: {
+    content: string
+  },
+  createdFrom?: string,
+  lastPropagatedAt?: string,
+  deletedAt?: string,
+  invalidConditionalMessaging?: boolean,
+  validRecordsMessage?: string,
+  invalidRecordsMessage?: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A place to store your workbooks |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  spaceConfigId?: string | null,
+  environmentId?: string | null,
+  primaryWorkbookId?: string | null,
+  metadata?: any | null,
+  settings?: {
+    sidebarConfig?: {
+      workbookSidebarOrder?: string[] | null
+    } | null,
+    filesMappedAfterJob?: string | null,
+    extractionOptions?: {
+      algorithm?: string | null,
+      rowsToSearch?: number | null,
+      skip?: number | null,
+      headers?: string[] | null,
+      rowNumbers?: number[] | null
+    } | null,
+    omitActions?: string[] | null,
+    omitRowSelectionToolbar?: boolean | null
+  } | null,
+  actions?: {
+    slug?: string | null,
+    operation?: string | null,
+    mode?: string | null,
+    tooltip?: string | null,
+    messages?: {
+      type?: string | null,
+      content?: string | null
+    }[] | null,
+    type?: string | null,
+    description?: string | null,
+    schedule?: string | null,
+    primary?: boolean | null,
+    confirm?: boolean | null,
+    icon?: string | null,
+    requireAllValid?: boolean | null,
+    requireSelection?: boolean | null,
+    inputForm?: {
+      type?: string | null,
+      fields?: {
+        key?: string | null,
+        label?: string | null,
+        description?: string | null,
+        type?: string | null,
+        defaultValue?: any | null,
+        config?: {
+          options?: {
+            label?: string | null,
+            description?: string | null,
+            color?: string | null,
+            icon?: string | null,
+            meta?: Record<string, any> | null,
+            value?: any | null
+          }[] | null
+        } | null,
+        constraints?: {
+          type?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    constraints?: (
+      {
+        type?: string | null,
+        ignoreSelection?: boolean | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      }
+    )[] | null,
+    mount?: {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      keys?: string[] | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    guide?: {
+      content?: string | null
+    } | null,
+    guardrail?: {
+      content?: string | null
+    } | null,
+    createdFrom?: string | null,
+    lastPropagatedAt?: string | null,
+    deletedAt?: string | null,
+    invalidConditionalMessaging?: boolean | null,
+    validRecordsMessage?: string | null,
+    invalidRecordsMessage?: string | null,
+    label?: string | null
+  }[] | null,
+  access?: string[] | null,
+  autoConfigure?: boolean | null,
+  namespace?: string | null,
+  labels?: string[] | null,
+  translationsPath?: string | null,
+  languageOverride?: string | null,
+  archivedAt?: string | null,
+  appId?: string | null,
+  isAppTemplate?: boolean | null,
+  id?: string | null,
+  workbooksCount?: number | null,
+  filesCount?: number | null,
+  createdByUserId?: string | null,
+  createdByUserName?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  expiredAt?: string | null,
+  lastActivityAt?: string | null,
+  guestLink?: string | null,
+  name?: string | null,
+  displayOrder?: number | null,
+  accessToken?: string | null,
+  isCollaborative?: boolean | null,
+  size?: {
+    name?: string | null,
+    id?: string | null,
+    numUsers?: number | null,
+    pdv?: number | null,
+    numFiles?: number | null
+  } | null,
+  upgradedAt?: string | null,
+  guestAuthentication?: string[] | null,
+  createdFrom?: string | null,
+  lastPropagatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

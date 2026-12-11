@@ -1,0 +1,439 @@
+---
+title: "Flatfile API: Records"
+sidebarTitle: "Records"
+description: "Flatfile API reference for Records: 4 `flatfile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Flatfile API reference](/plugins/flatfile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteMany
+
+`records.deleteMany`
+
+Deletes records from a workbook sheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flatfile.api.records.deleteMany({ sheetId: 'us_sh_YOUR_ID', ids: 'us_rc_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `string` | Yes | Sheet ID |
+| `ids` | `string` | Yes | A list of record IDs to delete. Maximum of 100 allowed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insert
+
+`records.insert`
+
+Adds records to a workbook sheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flatfile.api.records.insert({
+	sheetId: 'us_sh_YOUR_ID',
+	body: [{
+		firstName: { value: 'John' },
+		lastName: { value: 'Doe' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `string` | Yes | Sheet ID |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+Record<string, {
+  valid?: boolean,
+  messages?: {
+    field?: string,
+    type?: error | warn | info,
+    source?: required-constraint | unique-constraint | custom-logic | unlinked | invalid-option | is-artifact,
+    message?: string,
+    path?: string
+  }[],
+  metadata?: Record<string, any>,
+  value?: string | number | number | number | boolean | string | string | string[],
+  layer?: string,
+  updatedAt?: string
+}>[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  records?: {
+    id?: string | null,
+    values?: Record<string, {
+      valid?: boolean | null,
+      messages?: {
+        field?: string | null,
+        type?: string | null,
+        source?: string | null,
+        message?: string | null,
+        path?: string | null
+      }[] | null,
+      metadata?: Record<string, any> | null,
+      value?: string | number | number | number | boolean | string | string | string[] | null,
+      layer?: string | null,
+      updatedAt?: string | null,
+      links?: {
+        id?: string | null,
+        versionId?: string | null,
+        commitId?: string | null,
+        valid?: boolean | null,
+        messages?: {
+          field?: string | null,
+          type?: string | null,
+          source?: string | null,
+          message?: string | null,
+          path?: string | null
+        }[] | null,
+        metadata?: Record<string, any> | null,
+        config?: {
+          readonly?: boolean | null,
+          fields?: Record<string, {
+            readonly?: boolean | null
+          }> | null,
+          markedForDeletion?: boolean | null
+        } | null,
+        values?: Record<string, {
+          valid?: boolean | null,
+          messages?: {
+            field?: string | null,
+            type?: string | null,
+            source?: string | null,
+            message?: string | null,
+            path?: string | null
+          }[] | null,
+          metadata?: Record<string, any> | null,
+          value?: string | number | number | number | boolean | string | string | string[] | null,
+          layer?: string | null,
+          updatedAt?: string | null
+        }> | null
+      }[] | null
+    }> | null,
+    valid?: boolean | null,
+    messages?: {
+      field?: string | null,
+      type?: string | null,
+      source?: string | null,
+      message?: string | null,
+      path?: string | null
+    }[] | null,
+    metadata?: Record<string, any> | null,
+    config?: {
+      readonly?: boolean | null,
+      fields?: Record<string, {
+        readonly?: boolean | null
+      }> | null,
+      markedForDeletion?: boolean | null
+    } | null
+  }[] | null,
+  counts?: {
+    total?: number | null,
+    valid?: number | null,
+    error?: number | null,
+    errorsByField?: Record<string, number> | null,
+    byField?: Record<string, {
+      total?: number | null,
+      valid?: number | null,
+      error?: number | null,
+      empty?: number | null
+    }> | null
+  } | null,
+  versionId?: string | null,
+  commitId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`records.list`
+
+Returns records from a sheet in a workbook.
+
+**Risk:** `read`
+
+```ts
+await corsair.flatfile.api.records.list({ sheetId: 'us_sh_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `string` | Yes | Sheet ID |
+| `versionId` | `string` | No | Version ID |
+| `commitId` | `string` | No | Commit ID |
+| `sinceVersionId` | `string` | No | Version ID |
+| `sinceCommitId` | `string` | No | Commit ID |
+| `sortField` | `string` | No | Name of field by which to sort records |
+| `sortDirection` | `asc \| desc` | No | Sort direction - asc (ascending) or desc (descending) |
+| `filter` | `valid \| error \| all \| none` | No | Options to filter records |
+| `filterField` | `string` | No | Use this to narrow the valid/error filter results to a specific field |
+| `searchValue` | `string` | No | Search for the given value, returning matching rows. For exact matches, wrap the value in double quotes ("Bob"). To search for null values, send empty double quotes ("") |
+| `searchField` | `string` | No | Use this to narrow the searchValue results to a specific field |
+| `ids` | `string` | No | Record ID |
+| `pageSize` | `number` | No | Number of records to return in a page (default 10,000) |
+| `pageNumber` | `number` | No | Based on pageSize, which page of records to return (Note - numbers start at 1) |
+| `includeCounts` | `boolean` | No | **DEPRECATED** Use GET /sheets/:sheetId/counts |
+| `includeLength` | `boolean` | No | The length of the record result set, returned as counts.total |
+| `includeLinks` | `boolean` | No | If true, linked records will be included in the results. Defaults to false. |
+| `includeMessages` | `boolean` | No | Include error messages, defaults to false. |
+| `fields` | `string` | No | A list of field keys to include in the response. If not provided, all fields will be included. |
+| `for` | `string` | No | Event ID |
+| `q` | `string` | No | An FFQL query used to filter the result set |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A list of records with optional record counts |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  records?: {
+    id?: string | null,
+    values?: Record<string, {
+      valid?: boolean | null,
+      messages?: {
+        field?: string | null,
+        type?: string | null,
+        source?: string | null,
+        message?: string | null,
+        path?: string | null
+      }[] | null,
+      metadata?: Record<string, any> | null,
+      value?: string | number | number | number | boolean | string | string | string[] | null,
+      layer?: string | null,
+      updatedAt?: string | null,
+      links?: {
+        id?: string | null,
+        versionId?: string | null,
+        commitId?: string | null,
+        valid?: boolean | null,
+        messages?: {
+          field?: string | null,
+          type?: string | null,
+          source?: string | null,
+          message?: string | null,
+          path?: string | null
+        }[] | null,
+        metadata?: Record<string, any> | null,
+        config?: {
+          readonly?: boolean | null,
+          fields?: Record<string, {
+            readonly?: boolean | null
+          }> | null,
+          markedForDeletion?: boolean | null
+        } | null,
+        values?: Record<string, {
+          valid?: boolean | null,
+          messages?: {
+            field?: string | null,
+            type?: string | null,
+            source?: string | null,
+            message?: string | null,
+            path?: string | null
+          }[] | null,
+          metadata?: Record<string, any> | null,
+          value?: string | number | number | number | boolean | string | string | string[] | null,
+          layer?: string | null,
+          updatedAt?: string | null
+        }> | null
+      }[] | null
+    }> | null,
+    valid?: boolean | null,
+    messages?: {
+      field?: string | null,
+      type?: string | null,
+      source?: string | null,
+      message?: string | null,
+      path?: string | null
+    }[] | null,
+    metadata?: Record<string, any> | null,
+    config?: {
+      readonly?: boolean | null,
+      fields?: Record<string, {
+        readonly?: boolean | null
+      }> | null,
+      markedForDeletion?: boolean | null
+    } | null
+  }[] | null,
+  counts?: {
+    total?: number | null,
+    valid?: number | null,
+    error?: number | null,
+    errorsByField?: Record<string, number> | null,
+    byField?: Record<string, {
+      total?: number | null,
+      valid?: number | null,
+      error?: number | null,
+      empty?: number | null
+    }> | null
+  } | null,
+  versionId?: string | null,
+  commitId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`records.update`
+
+Updates existing records in a workbook sheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flatfile.api.records.update({
+	sheetId: 'us_sh_YOUR_ID',
+	body: [{
+		id: 'us_rc_YOUR_ID',
+		values: {
+			firstName: { value: 'John' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `string` | Yes | Sheet ID |
+| `body` | `object[]` | Yes | List of Record objects |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  versionId?: string,
+  commitId?: string,
+  valid?: boolean,
+  messages?: {
+    field?: string,
+    type?: error | warn | info,
+    source?: required-constraint | unique-constraint | custom-logic | unlinked | invalid-option | is-artifact,
+    message?: string,
+    path?: string
+  }[],
+  metadata?: Record<string, any>,
+  config?: {
+    readonly?: boolean,
+    fields?: Record<string, {
+      readonly?: boolean
+    }>,
+    markedForDeletion?: boolean
+  },
+  values: Record<string, {
+    valid?: boolean,
+    messages?: {
+      field?: string,
+      type?: error | warn | info,
+      source?: required-constraint | unique-constraint | custom-logic | unlinked | invalid-option | is-artifact,
+      message?: string,
+      path?: string
+    }[],
+    metadata?: Record<string, any>,
+    value?: string | number | number | number | boolean | string | string | string[],
+    layer?: string,
+    updatedAt?: string
+  }>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  versionId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

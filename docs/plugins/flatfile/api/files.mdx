@@ -1,0 +1,628 @@
+---
+title: "Flatfile API: Files"
+sidebarTitle: "Files"
+description: "Flatfile API reference for Files: 5 `flatfile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Flatfile API reference](/plugins/flatfile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`files.delete`
+
+Delete a file in the connected Flatfile environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flatfile.api.files.delete({ fileId: 'us_fi_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## download
+
+`files.download`
+
+Download the original file bytes through Flatfile’s authenticated file endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.flatfile.api.files.download({ fileId: 'us_fi_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | File ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Get a file in the connected Flatfile environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.flatfile.api.files.get({ fileId: 'us_fi_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Any uploaded file of any type |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  ext?: string | null,
+  mimetype?: string | null,
+  encoding?: string | null,
+  status?: string | null,
+  mode?: string | null,
+  size?: number | null,
+  bytesReceived?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  expiredAt?: string | null,
+  spaceId?: string | null,
+  workbookId?: string | null,
+  sheetId?: string | null,
+  actions?: {
+    slug?: string | null,
+    operation?: string | null,
+    mode?: string | null,
+    tooltip?: string | null,
+    messages?: {
+      type?: string | null,
+      content?: string | null
+    }[] | null,
+    type?: string | null,
+    description?: string | null,
+    schedule?: string | null,
+    primary?: boolean | null,
+    confirm?: boolean | null,
+    icon?: string | null,
+    requireAllValid?: boolean | null,
+    requireSelection?: boolean | null,
+    inputForm?: {
+      type?: string | null,
+      fields?: {
+        key?: string | null,
+        label?: string | null,
+        description?: string | null,
+        type?: string | null,
+        defaultValue?: any | null,
+        config?: {
+          options?: {
+            label?: string | null,
+            description?: string | null,
+            color?: string | null,
+            icon?: string | null,
+            meta?: Record<string, any> | null,
+            value?: any | null
+          }[] | null
+        } | null,
+        constraints?: {
+          type?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    constraints?: (
+      {
+        type?: string | null,
+        ignoreSelection?: boolean | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      }
+    )[] | null,
+    mount?: {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      keys?: string[] | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    guide?: {
+      content?: string | null
+    } | null,
+    guardrail?: {
+      content?: string | null
+    } | null,
+    createdFrom?: string | null,
+    lastPropagatedAt?: string | null,
+    deletedAt?: string | null,
+    invalidConditionalMessaging?: boolean | null,
+    validRecordsMessage?: string | null,
+    invalidRecordsMessage?: string | null,
+    label?: string | null
+  }[] | null,
+  origin?: string | null,
+  treatments?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`files.list`
+
+List files in the connected Flatfile environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.flatfile.api.files.list({ pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | No | — |
+| `pageSize` | `number` | No | Number of files to return in a page (default 20) |
+| `pageNumber` | `number` | No | Based on pageSize, which page of files to return |
+| `mode` | `import \| export` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | pagination info |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  currentPage?: number | null,
+  pageCount?: number | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  ext?: string | null,
+  mimetype?: string | null,
+  encoding?: string | null,
+  status?: string | null,
+  mode?: string | null,
+  size?: number | null,
+  bytesReceived?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  expiredAt?: string | null,
+  spaceId?: string | null,
+  workbookId?: string | null,
+  sheetId?: string | null,
+  actions?: {
+    slug?: string | null,
+    operation?: string | null,
+    mode?: string | null,
+    tooltip?: string | null,
+    messages?: {
+      type?: string | null,
+      content?: string | null
+    }[] | null,
+    type?: string | null,
+    description?: string | null,
+    schedule?: string | null,
+    primary?: boolean | null,
+    confirm?: boolean | null,
+    icon?: string | null,
+    requireAllValid?: boolean | null,
+    requireSelection?: boolean | null,
+    inputForm?: {
+      type?: string | null,
+      fields?: {
+        key?: string | null,
+        label?: string | null,
+        description?: string | null,
+        type?: string | null,
+        defaultValue?: any | null,
+        config?: {
+          options?: {
+            label?: string | null,
+            description?: string | null,
+            color?: string | null,
+            icon?: string | null,
+            meta?: Record<string, any> | null,
+            value?: any | null
+          }[] | null
+        } | null,
+        constraints?: {
+          type?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    constraints?: (
+      {
+        type?: string | null,
+        ignoreSelection?: boolean | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      }
+    )[] | null,
+    mount?: {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      keys?: string[] | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    guide?: {
+      content?: string | null
+    } | null,
+    guardrail?: {
+      content?: string | null
+    } | null,
+    createdFrom?: string | null,
+    lastPropagatedAt?: string | null,
+    deletedAt?: string | null,
+    invalidConditionalMessaging?: boolean | null,
+    validRecordsMessage?: string | null,
+    invalidRecordsMessage?: string | null,
+    label?: string | null
+  }[] | null,
+  origin?: string | null,
+  treatments?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file to an environment and space. An import can transfer customer data and trigger processing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flatfile.api.files.upload({
+	spaceId: 'us_sp_YOUR_ID',
+	environmentId: 'us_env_YOUR_ID',
+	mode: 'import',
+	file: { base64: 'Zmlyc3ROYW1lLGxhc3ROYW1lCkpvaG4sRG9lCg==', filename: 'customers.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | Space ID |
+| `environmentId` | `string` | Yes | Environment ID |
+| `mode` | `import \| export` | No | — |
+| `file` | `string \| object \| custom` | Yes | A binary payload containing the file contents |
+| `actions` | `object[]` | No | The actions attached to the file |
+| `origin` | `filesystem \| googledrive \| box \| onedrive` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  slug?: string,
+  operation?: string,
+  mode?: foreground | background | toolbarBlocking,
+  tooltip?: string,
+  messages?: {
+    type: error | info,
+    content: string
+  }[],
+  type?: string,
+  description?: string,
+  schedule?: weekly | daily | hourly,
+  primary?: boolean,
+  confirm?: boolean,
+  icon?: string,
+  requireAllValid?: boolean,
+  requireSelection?: boolean,
+  inputForm?: {
+    type: simple,
+    fields: {
+      key: string,
+      label: string,
+      description?: string,
+      type: string,
+      defaultValue?: any,
+      config?: {
+        options: {
+          label?: string,
+          description?: string,
+          color?: string,
+          icon?: string,
+          meta?: Record<string, any>,
+          value: any
+        }[]
+      },
+      constraints?: {
+        type: required
+      }[]
+    }[]
+  },
+  constraints?: (
+    {
+      type: hasAllValid,
+      ignoreSelection?: boolean
+    } | {
+      type: hasSelection
+    } | {
+      type: hasData
+    } | {
+      type: hasColumnEnabled
+    }
+  )[],
+  mount?: {
+    type: sheet,
+    slugs?: string[]
+  } | {
+    type: workbook,
+    slugs?: string[]
+  } | {
+    type: field,
+    keys?: string[]
+  } | {
+    type: document
+  } | {
+    type: file
+  },
+  guide?: {
+    content: string
+  },
+  guardrail?: {
+    content: string
+  },
+  createdFrom?: string,
+  lastPropagatedAt?: string,
+  deletedAt?: string,
+  invalidConditionalMessaging?: boolean,
+  validRecordsMessage?: string,
+  invalidRecordsMessage?: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Any uploaded file of any type |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  ext?: string | null,
+  mimetype?: string | null,
+  encoding?: string | null,
+  status?: string | null,
+  mode?: string | null,
+  size?: number | null,
+  bytesReceived?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  expiredAt?: string | null,
+  spaceId?: string | null,
+  workbookId?: string | null,
+  sheetId?: string | null,
+  actions?: {
+    slug?: string | null,
+    operation?: string | null,
+    mode?: string | null,
+    tooltip?: string | null,
+    messages?: {
+      type?: string | null,
+      content?: string | null
+    }[] | null,
+    type?: string | null,
+    description?: string | null,
+    schedule?: string | null,
+    primary?: boolean | null,
+    confirm?: boolean | null,
+    icon?: string | null,
+    requireAllValid?: boolean | null,
+    requireSelection?: boolean | null,
+    inputForm?: {
+      type?: string | null,
+      fields?: {
+        key?: string | null,
+        label?: string | null,
+        description?: string | null,
+        type?: string | null,
+        defaultValue?: any | null,
+        config?: {
+          options?: {
+            label?: string | null,
+            description?: string | null,
+            color?: string | null,
+            icon?: string | null,
+            meta?: Record<string, any> | null,
+            value?: any | null
+          }[] | null
+        } | null,
+        constraints?: {
+          type?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    constraints?: (
+      {
+        type?: string | null,
+        ignoreSelection?: boolean | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      }
+    )[] | null,
+    mount?: {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      slugs?: string[] | null
+    } | {
+      type?: string | null,
+      keys?: string[] | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    guide?: {
+      content?: string | null
+    } | null,
+    guardrail?: {
+      content?: string | null
+    } | null,
+    createdFrom?: string | null,
+    lastPropagatedAt?: string | null,
+    deletedAt?: string | null,
+    invalidConditionalMessaging?: boolean | null,
+    validRecordsMessage?: string | null,
+    invalidRecordsMessage?: string | null,
+    label?: string | null
+  }[] | null,
+  origin?: string | null,
+  treatments?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
