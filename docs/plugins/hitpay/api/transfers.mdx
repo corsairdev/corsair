@@ -1,0 +1,357 @@
+---
+title: "HitPay API: Transfers"
+sidebarTitle: "Transfers"
+description: "HitPay API reference for Transfers: 4 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transfers.create`
+
+Create a new transfer. The operation is scoped to the business authenticated by the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.transfers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beneficiary` | `object` | No | The beneficiary information. Only required if 'beneficiary_id' is not set. The payload depends on the country and payment method. Please refer `Create Beneficiary` for addtional fields |
+| `beneficiary_id` | `string` | No | The Beneficiary id. Only required if 'beneficiary' is not set. |
+| `source_currency` | `string` | No | It is beneficiary bank account currency. |
+| `source_amount` | `number` | No | The amount to be transferred. Only required if 'payment_amount' is not set. |
+| `payment_amount` | `number` | No | The amount to be transferred. Only required if `source_amount` is not set. |
+| `remitter_id` | `string` | No | The remitter id. Only pass either `remitter` or `remitter_id`. |
+| `remitter` | `object` | No | The remitter information. Only pass either `remitter` or `remitter_id`. |
+| `remark` | `string` | No | Transfer note for internal use only |
+| `reference` | `string` | No | The reference for the transfer |
+
+<AccordionGroup>
+<Accordion title="beneficiary full type">
+
+```text
+{
+  country?: sg | bd | ph | vn | au,
+  currency?: sgd | bdt | php | vnd | aud,
+  transfer_method?: string,
+  transfer_type?: local,
+  holder_type?: individual,
+  holder_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="remitter full type">
+
+```text
+{
+  entity_type?: individual | company,
+  full_name?: string,
+  id_number?: string,
+  id_type?: passport | national_id | driving_license,
+  date_of_birth?: string,
+  place_of_birth?: string,
+  nationality?: string,
+  contact_number?: string,
+  email?: string,
+  address?: {
+    street_address?: string,
+    city: string,
+    state: string,
+    postal_code?: string,
+    country?: string
+  },
+  company_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  beneficiary?: {
+    id?: string | null,
+    status?: string | null,
+    country?: string | null,
+    currency?: string | null,
+    transfer_method?: string | null,
+    holder_name?: string | null,
+    holder_type?: string | null,
+    account_number?: string | null,
+    bank_name?: string | null,
+    bank_id?: string | null,
+    email?: string | null | null,
+    bank_routing_number?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  payment_currency?: string | null,
+  payment_amount?: number | null,
+  source_currency?: string | null,
+  source_amount?: number | null,
+  exchange_rate?: string | null,
+  fee?: {
+    amount?: number | null,
+    currency?: string | null,
+    paid_by?: string | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## estimate
+
+`transfers.estimate`
+
+Estimates transfer amounts and fees without initiating a transfer.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.transfers.estimate({ beneficiary_id: '9a12fab4-d112-48af-9d6b-050d650b0a25', source_currency: 'sgd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beneficiary_id` | `string` | Yes | The Beneficiary id |
+| `source_currency` | `string` | Yes | The supported currency. |
+| `source_amount` | `number` | No | The amount to be transferred. Only required if 'payment_amount' is not set. |
+| `payment_amount` | `number` | No | The amount to be transferred. Only required if 'source_amount' is not set. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  source_amount?: number | null,
+  source_amount_fees?: number | null,
+  source_currency?: string | null,
+  exchange_rate?: string | null,
+  fx_pair?: string | null,
+  payment_amount?: number | null,
+  payment_amount_fees?: number | null,
+  fee_payer?: string | null,
+  fee_currency?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`transfers.get`
+
+Get transfer by ID. The operation is scoped to the business authenticated by the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.transfers.get({ transfer_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_id` | `string` | Yes | The Beneficiary id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  beneficiary?: {
+    id?: string | null,
+    status?: string | null,
+    country?: string | null,
+    currency?: string | null,
+    transfer_method?: string | null,
+    transfer_type?: string | null,
+    nickname?: string | null,
+    remark?: string | null | null,
+    holder_name?: string | null,
+    holder_type?: string | null,
+    bank_branch_code?: string | null,
+    account_number?: string | null,
+    bank_name?: string | null,
+    bank_id?: string | null,
+    email?: string | null,
+    is_favourite?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null,
+  payment_currency?: string | null,
+  payment_amount?: number | null,
+  source_currency?: string | null,
+  source_amount?: number | null,
+  exchange_rate?: string | null,
+  fee?: {
+    amount?: number | null,
+    currency?: string | null,
+    paid_by?: string | null
+  } | null,
+  discount_fee_rate?: number | null,
+  fixed_fee?: number | null,
+  discount_fee?: number | null,
+  remark?: string | null | null,
+  status?: string | null,
+  attachment?: string | null | null,
+  created_by?: {
+  } | null | null,
+  approved_by?: {
+  } | null | null,
+  rejected_by?: {
+  } | null | null,
+  created_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`transfers.list`
+
+Get list of transfers. The operation is scoped to the business authenticated by the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.transfers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beneficiary_id` | `string` | No | The Beneficiary id |
+| `keywords` | `string` | No | The keywords to search by ID, beneficiary name and remark |
+| `status` | `scheduled \| processing \| paid \| failed \| canceled` | No | The status of the transfer |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    beneficiary?: {
+      id?: string | null,
+      status?: string | null,
+      country?: string | null,
+      currency?: string | null,
+      transfer_method?: string | null,
+      transfer_type?: string | null,
+      nickname?: string | null,
+      remark?: string | null,
+      holder_name?: string | null,
+      holder_type?: string | null,
+      bank_branch_code?: string | null,
+      bank_routing_number?: string | null,
+      account_number?: string | null,
+      bank_name?: string | null,
+      bank_id?: string | null,
+      email?: string | null,
+      is_favourite?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      deleted_at?: any | null
+    } | null,
+    payment_currency?: string | null,
+    payment_amount?: number | null,
+    source_currency?: string | null,
+    source_amount?: number | null,
+    exchange_rate?: string | null,
+    fee?: {
+      paid_by?: string | null,
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    discount_fee_rate?: number | null,
+    fixed_fee?: number | null,
+    discount_fee?: number | null,
+    remark?: string | null,
+    status?: string | null,
+    attachment?: string | null,
+    created_at?: string | null
+  }[] | null,
+  links?: {
+    first?: any | null,
+    last?: any | null,
+    prev?: any | null,
+    next?: string | null
+  } | null,
+  meta?: {
+    path?: string | null,
+    per_page?: number | null,
+    next_cursor?: string | null,
+    prev_cursor?: any | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
