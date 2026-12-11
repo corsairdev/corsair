@@ -1,0 +1,816 @@
+---
+title: "Fortnox API: Articles"
+sidebarTitle: "Articles"
+description: "Fortnox API reference for Articles: 6 `fortnox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fortnox API reference](/plugins/fortnox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calculateBundlePrices
+
+`articles.calculateBundlePrices`
+
+This is a helper method to calculate the prices for all sub items in a bundle. Several bundles can be included in the same request, as separate rows, and be calculated at the same time. Some properties are required for the price calculation to work: * The bundle row (the top row) must have a Price. This is the price of the bundle, which the prices of the sub items will be calculated from. The goal of the calculation is to make the sum of the prices of the sub items equal to this price. * Each sub item row must have an AmountInBundle and a SalesPriceInBundle. These values are necessary in order to determine how large part of the bundle's value the sub item represents, and what the price of the sub item must be. * If a sub item row has UserPrice set to true, the Price property must also be set. The Price property of the sub items is normally not used as input, but if the UserPrice flag is set, the provided Price will be used as the price of the sub item and not calculated. This works in the same way as if a sub item had a fixed price in the bundle. This method can also (optionally) calculate the price of the price adjustment row of a bundle. To have the price adjustment row price calculated, an additional sub row having the PriceAdjustment property set to true must be included in the request. If a price adjustment row is provided, in order for its price to be calculated, the following properties must be set (in addition to the properties specified above): * The Quantity on all rows, the bundle row and the sub rows. * The Discount on the bundle row (if the bundle should be sold with a discount). &lt;i&gt;This method will only calculate the prices of the sub rows and return these prices in the response. No modifications will be made to any entities in the database.&lt;/i&gt; &lt;b&gt;Example:&lt;/b&gt; To add a bundle to an invoice, first get the bundle article from the article registry. Here you will find the sub items included in the bundle, and how many of each there are in a bundle. &lt;code&gt;GET /3/articles-v2/toolbox&lt;/code&gt; Response (simplified): &lt;pre&gt;&lt;code&gt; &#123; "Article": &#123; . . "Bundle": &#123; "Comment": "", "PriceAdjustmentRow": &#123; . . &#125;, "SubItems": [ &#123; "ArticleNumber": "hammer", "Quantity": "2", "FixedPrice": false &#125;, &#123; "ArticleNumber": "wrench", "Quantity": "3", "FixedPrice": false &#125; ] &#125; &#125; &#125; &lt;/code&gt;&lt;/pre&gt; Then lookup the sales price for each of the included articles in the price list you intend to use on the invoice. &lt;i&gt;This should always be the base price for the article, i.e. the price where FromQuantity is 0&lt;/i&gt; &lt;code&gt;GET /3/prices/sublist/A/hammer&lt;/code&gt; Response (simplified): &lt;pre&gt;&lt;code&gt; &#123; "Prices": [ &#123; "ArticleNumber": "hammer", "FromQuantity": 0, "PriceList": "A", "Price": 200 &#125; ] &#125; &lt;/code&gt;&lt;/pre&gt; &lt;code&gt;GET /3/prices/sublist/A/wrench&lt;/code&gt; Response (simplified): &lt;pre&gt;&lt;code&gt; &#123; "Prices": [ &#123; "ArticleNumber": "wrench", "FromQuantity": 0, "PriceList": "A", "Price": 300 &#125; ] &#125; &lt;/code&gt;&lt;/pre&gt; Now we have all the information we need to calculate the prices for the bundle. Let's assume that we want to sell this bundle for 1100 SEK, and that the customer bought 2 bundles. We also want the price adjustment to be calculated. We create a bundle price calculation request with the following properties: &lt;pre&gt;&lt;code&gt; &#123; "BundlePriceCalculation": &#123; "Rows": [ &#123; "Price": 1100, // The price we want to set on the bundle "Quantity": 2, // The number of bundles sold (only required since we want to calculate the price adjustment row) "Bundle": &#123; "SubRows": [ &#123; "Quantity": 4, // The number of hammers on the invoice. The bundle contains 2, but we sold 2 bundles. "BundleSubItem": &#123; "AmountInBundle": 2, // The amount of hammers in a bundle "SalesPriceInBundle": 200 // The sales price of the hammer &#125; &#125;, &#123; "Quantity": 6, "BundleSubItem": &#123; "AmountInBundle": 3, "SalesPriceInBundle": 300 &#125; &#125;, &#123; "Quantity": 1, "BundleSubItem": &#123; "PriceAdjustment": true &#125; &#125; ] &#125; &#125; ] &#125; &#125; &lt;/code&gt;&lt;/pre&gt; We do the calculation by calling the endpoint with the request above: &lt;code&gt;POST /3/articles-v2/calculatebundleprices&lt;/code&gt; Response (simplified): &lt;pre&gt;&lt;code&gt; &#123; "BundlePriceCalculation": &#123; "Rows": [ &#123; "Price": 1100, "Quantity": 2, "Bundle": &#123; "SubRows": [ &#123; "Price": 169.23, // The price that the hammer should have on the invoice "Quantity": 4, "BundleSubItem": &#123; "AmountInBundle": 2, "SalesPriceInBundle": 200 &#125; &#125;, &#123; "Price": 253.85, // The price that the wrench should have on the invoice "Quantity": 6, "BundleSubItem": &#123; "AmountInBundle": 3, "SalesPriceInBundle": 300 &#125; &#125;, &#123; "Price": -0.02, // The price to set on the price adjustment row "Quantity": 1, // Quantity is always 1 on a price adjustment row "BundleSubItem": &#123; "AmountInBundle": 0, "PriceAdjustment": true, "SalesPriceInBundle": 0 &#125; &#125; ] &#125; &#125; ] &#125; &#125; &lt;/code&gt;&lt;/pre&gt; And there we have it. When we create our invoice, the price of the hammer should be set to 169.23 SEK, the price of the wrench must be set to 253.85 SEK, and the price adjustment row must be set to -0.02 SEK. The closest we could get to the desired price of 1100 SEK was 1100.01 SEK (2 * 169.23 + 3 * 253.85 = 1100.01 SEK), so the price for one bundle needed to be adjusted by -0.01 SEK. Since we calculated the price for 2 bundles, the total adjustment was -0.02 SEK. Worth noting is that the prices for the articles in a bundle is always calculated based on exactly 1.0 bundle, the prices of the articles is not effected by the number of bundles sold. However, as seen in this example, the price adjustment might be. The same goes for discount. If a bundle is sold with a discount, the discount will not affect the calculated prices of the individual sub articles in the bundle, but it might affect the price on the price adjustment row.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fortnox.api.articles.calculateBundlePrices({
+	Article: { ArticleNumber: '1001', Description: 'Consulting services' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Article` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="Article full type">
+
+```text
+{
+  Active?: boolean,
+  ArticleNumber?: string,
+  Bulky?: boolean,
+  Bundle?: {
+    Comment?: string,
+    PriceAdjustmentRow?: {
+      ConstructionAccount?: number,
+      Description?: string,
+      EUAccount?: number,
+      EUVATAccount?: number,
+      EuAccount?: number,
+      EuVatAccount?: number,
+      ExportAccount?: number,
+      SalesAccount?: number,
+      VAT?: number,
+      Vat?: number
+    },
+    SubItems?: {
+      ArticleNumber?: string,
+      FixedPrice?: boolean,
+      Quantity?: number
+    }[]
+  },
+  BundleArticle?: boolean,
+  ConstructionAccount?: number,
+  CostCalculationMethod?: string,
+  DefaultStockLocation?: string,
+  DefaultStockPoint?: string,
+  Depth?: number,
+  Description: string,
+  DirectCost?: number,
+  DisposableQuantity?: number,
+  EAN?: string,
+  EUAccount?: number,
+  EUVATAccount?: number,
+  Expired?: boolean,
+  ExportAccount?: number,
+  FreightCost?: number,
+  Height?: number,
+  Housework?: boolean,
+  HouseworkType?: CONSTRUCTION | ELECTRICITY | GLASSMETALWORK | GROUNDDRAINAGEWORK | MASONRY | PAINTINGWALLPAPERING | HVAC | CLEANING | TEXTILECLOTHING | COOKING | SNOWPLOWING | GARDENING | BABYSITTING | OTHERCARE | TUTORING | FURNISHING | HOMEMAINTENANCE | TRANSPORTATIONSERVICES | WASHINGANDCAREOFCLOTHING | SOLARCELLS | STORAGESELFPRODUCEDELECTRICITY | CHARGINGSTATIONELECTRICVEHICLE | EMPTYHOUSEWORK | OTHERCOSTS,
+  Manufacturer?: string,
+  ManufacturerArticleNumber?: string,
+  Note?: string,
+  OtherCost?: number,
+  PurchaseAccount?: number,
+  PurchasePrice?: number,
+  QuantityInStock?: number,
+  ReservedQuantity?: number,
+  SalesAccount?: number,
+  SalesPrice?: number,
+  StockAccount?: number,
+  StockChangeAccount?: number,
+  StockGoods?: boolean,
+  StockPlace?: string,
+  StockValue?: number,
+  StockWarning?: number,
+  SupplierName?: string,
+  SupplierNumber?: string,
+  Type?: STOCK | SERVICE,
+  Unit?: string,
+  VAT?: number,
+  WebshopArticle?: boolean,
+  Weight?: number,
+  Width?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Article` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Article full type">
+
+```text
+{
+  @url?: string | null,
+  Active?: boolean | null,
+  ArticleNumber?: string | null,
+  Bulky?: boolean | null,
+  Bundle?: {
+    Comment?: string | null,
+    PriceAdjustmentRow?: {
+      ConstructionAccount?: number | null,
+      Description?: string | null,
+      EUAccount?: number | null,
+      EUVATAccount?: number | null,
+      EuAccount?: number | null,
+      EuVatAccount?: number | null,
+      ExportAccount?: number | null,
+      SalesAccount?: number | null,
+      VAT?: number | null,
+      Vat?: number | null
+    } | null,
+    SubItems?: {
+      ArticleNumber?: string | null,
+      FixedPrice?: boolean | null,
+      Quantity?: number | null
+    }[] | null
+  } | null,
+  BundleArticle?: boolean | null,
+  CommodityCode?: string | null,
+  ConstructionAccount?: number | null,
+  CostCalculationMethod?: string | null,
+  DefaultStockLocation?: string | null,
+  DefaultStockPoint?: string | null,
+  Depth?: number | null,
+  Description?: string | null,
+  DirectCost?: number | null,
+  DisposableQuantity?: number | null,
+  EAN?: string | null,
+  EUAccount?: number | null,
+  EUVATAccount?: number | null,
+  Expired?: boolean | null,
+  ExportAccount?: number | null,
+  FreightCost?: number | null,
+  Height?: number | null,
+  Housework?: boolean | null,
+  HouseworkType?: string | null,
+  Manufacturer?: string | null,
+  ManufacturerArticleNumber?: string | null,
+  Note?: string | null,
+  OtherCost?: number | null,
+  PurchaseAccount?: number | null,
+  PurchasePrice?: number | null,
+  QuantityInStock?: number | null,
+  ReservedQuantity?: number | null,
+  SalesAccount?: number | null,
+  SalesPrice?: number | null,
+  StockAccount?: number | null,
+  StockChangeAccount?: number | null,
+  StockGoods?: boolean | null,
+  StockPlace?: string | null,
+  StockValue?: number | null,
+  StockWarning?: number | null,
+  SupplierName?: string | null,
+  SupplierNumber?: string | null,
+  Type?: string | null,
+  Unit?: string | null,
+  VAT?: number | null,
+  WebshopArticle?: boolean | null,
+  Weight?: number | null,
+  Width?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`articles.create`
+
+The created article will be returned if everything succeeded, if there were any problems an error will be returned.
+
+**Risk:** `write`
+
+```ts
+await corsair.fortnox.api.articles.create({
+	Article: { ArticleNumber: '1001', Description: 'Consulting services' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Article` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="Article full type">
+
+```text
+{
+  Active?: boolean,
+  ArticleNumber?: string,
+  Bulky?: boolean,
+  Bundle?: {
+    Comment?: string,
+    PriceAdjustmentRow?: {
+      ConstructionAccount?: number,
+      Description?: string,
+      EUAccount?: number,
+      EUVATAccount?: number,
+      EuAccount?: number,
+      EuVatAccount?: number,
+      ExportAccount?: number,
+      SalesAccount?: number,
+      VAT?: number,
+      Vat?: number
+    },
+    SubItems?: {
+      ArticleNumber?: string,
+      FixedPrice?: boolean,
+      Quantity?: number
+    }[]
+  },
+  BundleArticle?: boolean,
+  ConstructionAccount?: number,
+  CostCalculationMethod?: string,
+  DefaultStockLocation?: string,
+  DefaultStockPoint?: string,
+  Depth?: number,
+  Description: string,
+  DirectCost?: number,
+  DisposableQuantity?: number,
+  EAN?: string,
+  EUAccount?: number,
+  EUVATAccount?: number,
+  Expired?: boolean,
+  ExportAccount?: number,
+  FreightCost?: number,
+  Height?: number,
+  Housework?: boolean,
+  HouseworkType?: CONSTRUCTION | ELECTRICITY | GLASSMETALWORK | GROUNDDRAINAGEWORK | MASONRY | PAINTINGWALLPAPERING | HVAC | CLEANING | TEXTILECLOTHING | COOKING | SNOWPLOWING | GARDENING | BABYSITTING | OTHERCARE | TUTORING | FURNISHING | HOMEMAINTENANCE | TRANSPORTATIONSERVICES | WASHINGANDCAREOFCLOTHING | SOLARCELLS | STORAGESELFPRODUCEDELECTRICITY | CHARGINGSTATIONELECTRICVEHICLE | EMPTYHOUSEWORK | OTHERCOSTS,
+  Manufacturer?: string,
+  ManufacturerArticleNumber?: string,
+  Note?: string,
+  OtherCost?: number,
+  PurchaseAccount?: number,
+  PurchasePrice?: number,
+  QuantityInStock?: number,
+  ReservedQuantity?: number,
+  SalesAccount?: number,
+  SalesPrice?: number,
+  StockAccount?: number,
+  StockChangeAccount?: number,
+  StockGoods?: boolean,
+  StockPlace?: string,
+  StockValue?: number,
+  StockWarning?: number,
+  SupplierName?: string,
+  SupplierNumber?: string,
+  Type?: STOCK | SERVICE,
+  Unit?: string,
+  VAT?: number,
+  WebshopArticle?: boolean,
+  Weight?: number,
+  Width?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Article` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Article full type">
+
+```text
+{
+  @url?: string | null,
+  Active?: boolean | null,
+  ArticleNumber?: string | null,
+  Bulky?: boolean | null,
+  Bundle?: {
+    Comment?: string | null,
+    PriceAdjustmentRow?: {
+      ConstructionAccount?: number | null,
+      Description?: string | null,
+      EUAccount?: number | null,
+      EUVATAccount?: number | null,
+      EuAccount?: number | null,
+      EuVatAccount?: number | null,
+      ExportAccount?: number | null,
+      SalesAccount?: number | null,
+      VAT?: number | null,
+      Vat?: number | null
+    } | null,
+    SubItems?: {
+      ArticleNumber?: string | null,
+      FixedPrice?: boolean | null,
+      Quantity?: number | null
+    }[] | null
+  } | null,
+  BundleArticle?: boolean | null,
+  CommodityCode?: string | null,
+  ConstructionAccount?: number | null,
+  CostCalculationMethod?: string | null,
+  DefaultStockLocation?: string | null,
+  DefaultStockPoint?: string | null,
+  Depth?: number | null,
+  Description?: string | null,
+  DirectCost?: number | null,
+  DisposableQuantity?: number | null,
+  EAN?: string | null,
+  EUAccount?: number | null,
+  EUVATAccount?: number | null,
+  Expired?: boolean | null,
+  ExportAccount?: number | null,
+  FreightCost?: number | null,
+  Height?: number | null,
+  Housework?: boolean | null,
+  HouseworkType?: string | null,
+  Manufacturer?: string | null,
+  ManufacturerArticleNumber?: string | null,
+  Note?: string | null,
+  OtherCost?: number | null,
+  PurchaseAccount?: number | null,
+  PurchasePrice?: number | null,
+  QuantityInStock?: number | null,
+  ReservedQuantity?: number | null,
+  SalesAccount?: number | null,
+  SalesPrice?: number | null,
+  StockAccount?: number | null,
+  StockChangeAccount?: number | null,
+  StockGoods?: boolean | null,
+  StockPlace?: string | null,
+  StockValue?: number | null,
+  StockWarning?: number | null,
+  SupplierName?: string | null,
+  SupplierNumber?: string | null,
+  Type?: string | null,
+  Unit?: string | null,
+  VAT?: number | null,
+  WebshopArticle?: boolean | null,
+  Weight?: number | null,
+  Width?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`articles.delete`
+
+&lt;p&gt;Deletes the article permanently.&lt;/p&gt; &lt;p&gt;You need to supply the unique article number that was returned when the article was created or retrieved from the list of articles.&lt;/p&gt;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fortnox.api.articles.delete({ ArticleNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ArticleNumber` | `number` | Yes | identifies the article |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fortnox accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`articles.get`
+
+Retrieves the details of an article. You need to supply the unique article number that was returned when the article was created or retrieved from the list of articles.
+
+**Risk:** `read`
+
+```ts
+await corsair.fortnox.api.articles.get({ ArticleNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ArticleNumber` | `number` | Yes | identifies the article |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Article` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Article full type">
+
+```text
+{
+  @url?: string | null,
+  Active?: boolean | null,
+  ArticleNumber?: string | null,
+  Bulky?: boolean | null,
+  Bundle?: {
+    Comment?: string | null,
+    PriceAdjustmentRow?: {
+      ConstructionAccount?: number | null,
+      Description?: string | null,
+      EUAccount?: number | null,
+      EUVATAccount?: number | null,
+      EuAccount?: number | null,
+      EuVatAccount?: number | null,
+      ExportAccount?: number | null,
+      SalesAccount?: number | null,
+      VAT?: number | null,
+      Vat?: number | null
+    } | null,
+    SubItems?: {
+      ArticleNumber?: string | null,
+      FixedPrice?: boolean | null,
+      Quantity?: number | null
+    }[] | null
+  } | null,
+  BundleArticle?: boolean | null,
+  CommodityCode?: string | null,
+  ConstructionAccount?: number | null,
+  CostCalculationMethod?: string | null,
+  DefaultStockLocation?: string | null,
+  DefaultStockPoint?: string | null,
+  Depth?: number | null,
+  Description?: string | null,
+  DirectCost?: number | null,
+  DisposableQuantity?: number | null,
+  EAN?: string | null,
+  EUAccount?: number | null,
+  EUVATAccount?: number | null,
+  Expired?: boolean | null,
+  ExportAccount?: number | null,
+  FreightCost?: number | null,
+  Height?: number | null,
+  Housework?: boolean | null,
+  HouseworkType?: string | null,
+  Manufacturer?: string | null,
+  ManufacturerArticleNumber?: string | null,
+  Note?: string | null,
+  OtherCost?: number | null,
+  PurchaseAccount?: number | null,
+  PurchasePrice?: number | null,
+  QuantityInStock?: number | null,
+  ReservedQuantity?: number | null,
+  SalesAccount?: number | null,
+  SalesPrice?: number | null,
+  StockAccount?: number | null,
+  StockChangeAccount?: number | null,
+  StockGoods?: boolean | null,
+  StockPlace?: string | null,
+  StockValue?: number | null,
+  StockWarning?: number | null,
+  SupplierName?: string | null,
+  SupplierNumber?: string | null,
+  Type?: string | null,
+  Unit?: string | null,
+  VAT?: number | null,
+  WebshopArticle?: boolean | null,
+  Weight?: number | null,
+  Width?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`articles.list`
+
+Retrieves a list of articles. The articles are returned sorted by article number with the lowest number appearing first.
+
+**Risk:** `read`
+
+```ts
+await corsair.fortnox.api.articles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `active \| inactive` | No | possibility to filter supplier invoices |
+| `sortby` | `articlenumber \| quantityinstock \| reservedquantity \| stockvalue` | No | field to sort returned list |
+| `articlenumber` | `string` | No | filter by article number |
+| `description` | `string` | No | filter by description |
+| `ean` | `string` | No | filter by ean |
+| `suppliernumber` | `string` | No | filter by supplier number |
+| `manufacturer` | `string` | No | filter by manufacturer |
+| `manufacturerarticlenumber` | `string` | No | filter by manufacturerarticlenumber |
+| `webshop` | `string` | No | filter by web shop |
+| `lastmodified` | `string` | No | filter by lastmodified |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Articles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Articles full type">
+
+```text
+{
+  @url?: string | null,
+  Active?: boolean | null,
+  ArticleNumber?: string | null,
+  Bulky?: boolean | null,
+  Bundle?: {
+    Comment?: string | null,
+    PriceAdjustmentRow?: {
+      ConstructionAccount?: number | null,
+      Description?: string | null,
+      EUAccount?: number | null,
+      EUVATAccount?: number | null,
+      EuAccount?: number | null,
+      EuVatAccount?: number | null,
+      ExportAccount?: number | null,
+      SalesAccount?: number | null,
+      VAT?: number | null,
+      Vat?: number | null
+    } | null,
+    SubItems?: {
+      ArticleNumber?: string | null,
+      FixedPrice?: boolean | null,
+      Quantity?: number | null
+    }[] | null
+  } | null,
+  BundleArticle?: boolean | null,
+  CommodityCode?: string | null,
+  ConstructionAccount?: number | null,
+  CostCalculationMethod?: string | null,
+  DefaultStockLocation?: string | null,
+  DefaultStockPoint?: string | null,
+  Depth?: number | null,
+  Description?: string | null,
+  DirectCost?: number | null,
+  DisposableQuantity?: string | null,
+  EAN?: string | null,
+  EUAccount?: number | null,
+  EUVATAccount?: number | null,
+  Expired?: boolean | null,
+  ExportAccount?: number | null,
+  FreightCost?: number | null,
+  Height?: number | null,
+  Housework?: boolean | null,
+  HouseworkType?: string | null,
+  Manufacturer?: string | null,
+  ManufacturerArticleNumber?: string | null,
+  Note?: string | null,
+  OtherCost?: number | null,
+  PurchaseAccount?: number | null,
+  PurchasePrice?: string | null,
+  QuantityInStock?: number | null,
+  ReservedQuantity?: string | null,
+  SalesAccount?: number | null,
+  SalesPrice?: string | null,
+  StockAccount?: string | null,
+  StockChangeAccount?: string | null,
+  StockGoods?: boolean | null,
+  StockPlace?: string | null,
+  StockValue?: string | null,
+  StockWarning?: number | null,
+  SupplierName?: string | null,
+  SupplierNumber?: string | null,
+  Type?: string | null,
+  Unit?: string | null,
+  VAT?: string | null,
+  WebshopArticle?: boolean | null,
+  Weight?: number | null,
+  Width?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`articles.update`
+
+Updates the specified article with the values provided in the properties. Any property not provided will be left unchanged. You need to supply the unique article number that was returned when the article was created or retrieved from the list of articles. Note that even though the article number is writeable you can not change the number of an existing article.
+
+**Risk:** `write`
+
+```ts
+await corsair.fortnox.api.articles.update({
+	ArticleNumber: 1,
+	Article: { ArticleNumber: '1001', Description: 'Consulting services' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ArticleNumber` | `number` | Yes | identifies the article |
+| `Article` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="Article full type">
+
+```text
+{
+  Active?: boolean,
+  ArticleNumber?: string,
+  Bulky?: boolean,
+  Bundle?: {
+    Comment?: string,
+    PriceAdjustmentRow?: {
+      ConstructionAccount?: number,
+      Description?: string,
+      EUAccount?: number,
+      EUVATAccount?: number,
+      EuAccount?: number,
+      EuVatAccount?: number,
+      ExportAccount?: number,
+      SalesAccount?: number,
+      VAT?: number,
+      Vat?: number
+    },
+    SubItems?: {
+      ArticleNumber?: string,
+      FixedPrice?: boolean,
+      Quantity?: number
+    }[]
+  },
+  BundleArticle?: boolean,
+  ConstructionAccount?: number,
+  CostCalculationMethod?: string,
+  DefaultStockLocation?: string,
+  DefaultStockPoint?: string,
+  Depth?: number,
+  Description: string,
+  DirectCost?: number,
+  DisposableQuantity?: number,
+  EAN?: string,
+  EUAccount?: number,
+  EUVATAccount?: number,
+  Expired?: boolean,
+  ExportAccount?: number,
+  FreightCost?: number,
+  Height?: number,
+  Housework?: boolean,
+  HouseworkType?: CONSTRUCTION | ELECTRICITY | GLASSMETALWORK | GROUNDDRAINAGEWORK | MASONRY | PAINTINGWALLPAPERING | HVAC | CLEANING | TEXTILECLOTHING | COOKING | SNOWPLOWING | GARDENING | BABYSITTING | OTHERCARE | TUTORING | FURNISHING | HOMEMAINTENANCE | TRANSPORTATIONSERVICES | WASHINGANDCAREOFCLOTHING | SOLARCELLS | STORAGESELFPRODUCEDELECTRICITY | CHARGINGSTATIONELECTRICVEHICLE | EMPTYHOUSEWORK | OTHERCOSTS,
+  Manufacturer?: string,
+  ManufacturerArticleNumber?: string,
+  Note?: string,
+  OtherCost?: number,
+  PurchaseAccount?: number,
+  PurchasePrice?: number,
+  QuantityInStock?: number,
+  ReservedQuantity?: number,
+  SalesAccount?: number,
+  SalesPrice?: number,
+  StockAccount?: number,
+  StockChangeAccount?: number,
+  StockGoods?: boolean,
+  StockPlace?: string,
+  StockValue?: number,
+  StockWarning?: number,
+  SupplierName?: string,
+  SupplierNumber?: string,
+  Type?: STOCK | SERVICE,
+  Unit?: string,
+  VAT?: number,
+  WebshopArticle?: boolean,
+  Weight?: number,
+  Width?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Article` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Article full type">
+
+```text
+{
+  @url?: string | null,
+  Active?: boolean | null,
+  ArticleNumber?: string | null,
+  Bulky?: boolean | null,
+  Bundle?: {
+    Comment?: string | null,
+    PriceAdjustmentRow?: {
+      ConstructionAccount?: number | null,
+      Description?: string | null,
+      EUAccount?: number | null,
+      EUVATAccount?: number | null,
+      EuAccount?: number | null,
+      EuVatAccount?: number | null,
+      ExportAccount?: number | null,
+      SalesAccount?: number | null,
+      VAT?: number | null,
+      Vat?: number | null
+    } | null,
+    SubItems?: {
+      ArticleNumber?: string | null,
+      FixedPrice?: boolean | null,
+      Quantity?: number | null
+    }[] | null
+  } | null,
+  BundleArticle?: boolean | null,
+  CommodityCode?: string | null,
+  ConstructionAccount?: number | null,
+  CostCalculationMethod?: string | null,
+  DefaultStockLocation?: string | null,
+  DefaultStockPoint?: string | null,
+  Depth?: number | null,
+  Description?: string | null,
+  DirectCost?: number | null,
+  DisposableQuantity?: number | null,
+  EAN?: string | null,
+  EUAccount?: number | null,
+  EUVATAccount?: number | null,
+  Expired?: boolean | null,
+  ExportAccount?: number | null,
+  FreightCost?: number | null,
+  Height?: number | null,
+  Housework?: boolean | null,
+  HouseworkType?: string | null,
+  Manufacturer?: string | null,
+  ManufacturerArticleNumber?: string | null,
+  Note?: string | null,
+  OtherCost?: number | null,
+  PurchaseAccount?: number | null,
+  PurchasePrice?: number | null,
+  QuantityInStock?: number | null,
+  ReservedQuantity?: number | null,
+  SalesAccount?: number | null,
+  SalesPrice?: number | null,
+  StockAccount?: number | null,
+  StockChangeAccount?: number | null,
+  StockGoods?: boolean | null,
+  StockPlace?: string | null,
+  StockValue?: number | null,
+  StockWarning?: number | null,
+  SupplierName?: string | null,
+  SupplierNumber?: string | null,
+  Type?: string | null,
+  Unit?: string | null,
+  VAT?: number | null,
+  WebshopArticle?: boolean | null,
+  Weight?: number | null,
+  Width?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

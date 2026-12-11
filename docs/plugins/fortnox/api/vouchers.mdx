@@ -1,0 +1,277 @@
+---
+title: "Fortnox API: Vouchers"
+sidebarTitle: "Vouchers"
+description: "Fortnox API reference for Vouchers: 3 `fortnox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fortnox API reference](/plugins/fortnox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`vouchers.create`
+
+The created voucher will be returned if everything succeeded, if there were any problems an error will be returned. If no query param is used the voucher will be created in the preselected financial year. Go to the financialyears endpoint to read on how to retreive the Financial year id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fortnox.api.vouchers.create({
+	Voucher: {
+		VoucherSeries: 'A',
+		TransactionDate: '2020-06-30',
+		Description: 'Sales',
+		VoucherRows: [{ Account: 1930, Debit: 100, Credit: 0 }, { Account: 3001, Debit: 0, Credit: 100 }],
+		Year: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `financialyear` | `number` | No | Financial year id, used to determine which financial year the voucher is created in |
+| `Voucher` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="Voucher full type">
+
+```text
+{
+  ApprovalState?: number,
+  Comments?: string,
+  CostCenter?: string,
+  Description: string,
+  Project?: string,
+  ReferenceNumber?: string,
+  ReferenceType?: INVOICE | SUPPLIERINVOICE | INVOICEPAYMENT | SUPPLIERPAYMENT | MANUAL | CASHINVOICE | ACCRUAL,
+  TransactionDate: string,
+  VoucherNumber?: number,
+  VoucherRows?: {
+    Account: number,
+    CostCenter?: string | null,
+    Credit?: number,
+    Debit?: number,
+    Description?: string,
+    Project?: string,
+    Quantity?: number,
+    Removed?: boolean,
+    TransactionInformation?: string
+  }[],
+  VoucherSeries: string,
+  Year: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Voucher` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Voucher full type">
+
+```text
+{
+  @url?: string | null,
+  ApprovalState?: number | null,
+  Comments?: string | null,
+  CostCenter?: string | null,
+  Description?: string | null,
+  Project?: string | null,
+  ReferenceNumber?: string | null,
+  ReferenceType?: string | null,
+  TransactionDate?: string | null,
+  VoucherNumber?: number | null,
+  VoucherRows?: {
+    Account?: number | null,
+    CostCenter?: string | null | null,
+    Credit?: number | null,
+    Debit?: number | null,
+    Description?: string | null,
+    Project?: string | null,
+    Quantity?: number | null,
+    Removed?: boolean | null,
+    TransactionInformation?: string | null
+  }[] | null,
+  VoucherSeries?: string | null,
+  Year?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`vouchers.get`
+
+Retrieve a list of vouchers for a specific series. Use the Fortnox record identifier in the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.fortnox.api.vouchers.get({ VoucherSeries: 'A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VoucherSeries` | `string` | Yes | Voucher series of vouchers to list |
+| `costcenter` | `string` | No | filter on cost center |
+| `lastmodified` | `string` | No | filter on last modified date |
+| `fromdate` | `string` | No | filter on from date |
+| `todate` | `string` | No | filter on to date |
+| `financialyear` | `number` | No | filter on financial year |
+| `page` | `number` | No | Page number starting at one. |
+| `limit` | `number` | No | Maximum records per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MetaInformation` | `object \| null` | No | — |
+| `Vouchers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="MetaInformation full type">
+
+```text
+{
+  @CurrentPage?: number | null,
+  @TotalPages?: number | null,
+  @TotalResources?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Vouchers full type">
+
+```text
+{
+  @url?: string | null,
+  ApprovalState?: number | null,
+  Comments?: string | null,
+  CostCenter?: string | null,
+  Description?: string | null,
+  Project?: string | null,
+  ReferenceNumber?: string | null,
+  ReferenceType?: string | null,
+  TransactionDate?: string | null,
+  VoucherNumber?: number | null,
+  VoucherRows?: {
+    Account?: number | null,
+    CostCenter?: string | null | null,
+    Credit?: number | null,
+    Debit?: number | null,
+    Description?: string | null,
+    Project?: string | null,
+    Quantity?: number | null,
+    Removed?: boolean | null,
+    TransactionInformation?: string | null
+  }[] | null,
+  VoucherSeries?: string | null,
+  Year?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`vouchers.list`
+
+Note that vouchers have two keys, one for voucher series and one for voucher number. The financial year is also specified for each voucher, this is due to the same voucher series and number is used each year. To get a unique voucher you need the voucher series, the voucher number and the financial year. These properties will always be returned where ever vouchers is used.
+
+**Risk:** `read`
+
+```ts
+await corsair.fortnox.api.vouchers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `costcenter` | `string` | No | filter on cost center |
+| `lastmodified` | `string` | No | filter on last modified date |
+| `fromdate` | `string` | No | filter on from date |
+| `todate` | `string` | No | filter on to date |
+| `voucherseries` | `string` | No | filter on voucher series |
+| `financialyear` | `number` | No | filter on financial year |
+| `page` | `number` | No | Page number starting at one. |
+| `limit` | `number` | No | Maximum records per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MetaInformation` | `object \| null` | No | — |
+| `Vouchers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="MetaInformation full type">
+
+```text
+{
+  @CurrentPage?: number | null,
+  @TotalPages?: number | null,
+  @TotalResources?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Vouchers full type">
+
+```text
+{
+  @url?: string | null,
+  ApprovalState?: number | null,
+  Comments?: string | null,
+  CostCenter?: string | null,
+  Description?: string | null,
+  Project?: string | null,
+  ReferenceNumber?: string | null,
+  ReferenceType?: string | null,
+  TransactionDate?: string | null,
+  VoucherNumber?: number | null,
+  VoucherRows?: {
+    Account?: number | null,
+    CostCenter?: string | null | null,
+    Credit?: number | null,
+    Debit?: number | null,
+    Description?: string | null,
+    Project?: string | null,
+    Quantity?: number | null,
+    Removed?: boolean | null,
+    TransactionInformation?: string | null
+  }[] | null,
+  VoucherSeries?: string | null,
+  Year?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
