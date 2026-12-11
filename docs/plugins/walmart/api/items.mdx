@@ -1,0 +1,678 @@
+---
+title: "Walmart Marketplace API: Items"
+sidebarTitle: "Items"
+description: "Walmart Marketplace API reference for Items: 8 `walmart.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countByStatus
+
+`items.countByStatus`
+
+Count seller catalog records grouped or filtered by lifecycle and publishing status.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.items.countByStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `PUBLISHED \| UNPUBLISHED \| SYSTEM_PROBLEM \| IN_PROGRESS \| ALL` | No | Status of Item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `published` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`items.get`
+
+Get one Marketplace catalog item using a SKU or another supported product identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.items.get({ id: 'MUG-BLUE', productIdType: 'SKU' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A unique seller-specified identifier for the item. Defaults to the SKU code. |
+| `productIdType` | `GTIN \| UPC \| ISBN \| EAN \| SKU \| ITEM_ID` | No | Allows users to search by additional supported product identifiers (SKU, GTIN, EAN, ISBN, EAN, and Item ID). Use this parameter if you need to filter results based on a specific product ID type. If not specified, the call searches by SKU by default. |
+| `condition` | `New \| New without box \| New without tags \| Restored Premium \| Restored \| Remanufactured \| Open Box \| Pre-Owned: Like New \| Pre-Owned: Good \| Pre-Owned: Fair \| New with defects` | No | Indicates the condition of the product. Specify this parameter to filter items based on their condition. |
+| `availability` | `In_stock \| Out_of_stock \| Preorder` | No | Specifies the product's availability status. Use this parameter to filter items by their availability status. |
+| `showDuplicateItemDetails` | `true \| false` | No | Indicates whether to include details of duplicate items in the response. Set this parameter to true if you want to receive information on duplicate items. |
+| `includeCustomerFavoritesStatus` | `true \| false` | No | Set to `true` to include `isCustomerFavorite` item details in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseRecord` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responseRecord full type">
+
+```text
+{
+  mart?: string | null,
+  sku?: string | null,
+  condition?: string | null,
+  wpid?: string | null,
+  upc?: string | null,
+  gtin?: string | null,
+  productName?: string | null,
+  shelf?: string | null,
+  productType?: string | null,
+  price?: {
+    currency?: string | null,
+    amount?: number | null
+  } | null,
+  publishedStatus?: string | null,
+  additionalAttributes?: {
+    nameValueAttribute?: {
+      name?: string | null,
+      type?: string | null,
+      isVariant?: boolean | null,
+      variantResourceType?: string | null,
+      value?: {
+        value?: string | null,
+        group?: string | null,
+        source?: string | null,
+        rank?: number | null,
+        isVariant?: boolean | null
+      }[] | null
+    }[] | null
+  } | null,
+  unpublishedReasons?: {
+    reason?: string[] | null
+  } | null,
+  lifecycleStatus?: string | null,
+  variantGroupId?: string | null | null,
+  variantGroupInfo?: {
+    isPrimary?: boolean | null,
+    groupingAttributes?: {
+      name?: string | null,
+      value?: string | null
+    } | null,
+    primary?: boolean | null
+  } | null | null,
+  isDuplicate?: boolean | null,
+  isCustomerFavorite?: boolean | null,
+  duplicateItemdetails?: {
+    status?: string | null,
+    lastUpdatedDate?: string | null,
+    identifiedDate?: string | null,
+    destinationItem?: {
+      mart?: string | null,
+      wpid?: string | null,
+      gtin?: string | null,
+      upc?: string | null,
+      itemId?: string | null,
+      productName?: string | null,
+      productType?: string | null,
+      additionalAttributes?: string[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSpec
+
+`items.getSpec`
+
+Retrieve the item setup schema for a feed type, product types and schema version.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.items.getSpec({
+	feedType: 'MP_WFS_ITEM',
+	version: '5.0.20250121-19_24_23-api',
+	productTypes: ['Shirt'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedType` | `string` | Yes | The type of feed, which specifies the nature of the update. Examples: MP_WFS_ITEM, MP_VIRTUAL_PACK_BUNDLE. |
+| `version` | `string` | Yes | Enter the item specification version. Example: 5.0.20250121-19_24_23-api. |
+| `productTypes` | `string[]` | No | An item type with a specific set of attributes that define the product. Required for product-type-based feeds, such as `MP_WFS_ITEM`. Do not include this field for feeds such as `MP_VIRTUAL_PACK_BUNDLE`; it is not used and should be omitted from the request. Example: Shirts, Shoes. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  $schema?: string | null,
+  type?: string | null,
+  properties?: {
+  } | null,
+  title?: string | null,
+  required?: string[] | null,
+  additionalProperties?: boolean | null
+} | {
+  schema?: {
+    $schema?: string | null,
+    type?: string | null,
+    properties?: Record<string, {
+    }> | null,
+    title?: string | null,
+    required?: string[] | null,
+    additionalProperties?: boolean | null
+  } | null,
+  errors?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTaxonomy
+
+`items.getTaxonomy`
+
+Read the catalog taxonomy and available product types for the selected feed definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.items.getTaxonomy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | No | This is an enum value. If `ProductType` hierarchy data is needed, the `version` attribute should be included in the request. The currently supported value for this attribute is 5.0. |
+| `feedType` | `MP_ITEM \| MP_MAINTENANCE \| MP_WFS_ITEM \| OMNI_WFS` | No | The type of feed specifies the nature of the update. Select an option from the drop-down list based on the type of update you need to perform. Example: MP_WFS_ITEM indicates the new WFS Item set up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemTaxonomy` | `object \| null` | No | This contains the Item Taxonomy. |
+| `status` | `string \| null` | No | The value SUCCESS is returned when the hierarchy data is retrieved successfully. |
+| `payload` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="itemTaxonomy full type">
+
+```text
+{
+  category?: string | null,
+  description?: string | null,
+  productTypeGroup?: {
+    productTypeGroupName?: string | null,
+    description?: string | null,
+    productType?: {
+      productTypeName?: string | null,
+      description?: string | null
+    }[] | null,
+    department?: {
+      departmentName?: string | null,
+      departmentNumber?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  category?: string | null,
+  subcategory?: {
+    subCategoryName?: string | null,
+    subCategoryId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`items.list`
+
+List the seller catalog and filter items by SKU, GTIN, or listing status.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.items.list({ limit: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string` | No | When more than 200 items are retrieved, use nextCursor for pagination. The cursor remains the same across all page requests and is valid for 2 minutes. If the cursor expires, the API returns a 400 Invalid Cursor error. |
+| `sku` | `string` | No | Stock Keeping Unit is an arbitrary alphanumeric unique ID specified by the seller. This is used to identify an item. |
+| `gtin` | `string` | No | Global Trade Item Number is a unique identifier for a product that is recognized internationally. This must be 14 digits. |
+| `offset` | `string` | No | Zero-based index of the first entity to return (starting position of the page). Defaults to 0, must be ≤ 10,000. For large result sets, paginate using `nextCursor`. |
+| `limit` | `string` | No | The number of entities to be returned per request. Defaults to 20, cannot be more than 1000 entities per request. |
+| `lifecycleStatus` | `ACTIVE \| ARCHIVED \| RETIRED` | No | The status of an item in the overall lifecycle. |
+| `publishedStatus` | `PUBLISHED \| UNPUBLISHED` | No | The status of an item in the submission process. |
+| `variantGroupId` | `string` | No | Filter items by variant group ID. Returns all items that share this `variantGroupId`. |
+| `condition` | `New \| New without box \| New without tags \| Restored Premium \| Restored \| Remanufactured \| Open Box \| Pre-Owned: Like New \| Pre-Owned: Good \| Pre-Owned: Fair \| New with defects` | No | The condition of a product. |
+| `availability` | `In_stock \| Out_of_stock \| Preorder` | No | The availability of a product. |
+| `showDuplicateItemInfo` | `true \| false` | No | Indicates whether to include details of duplicate items in the response. Set this parameter to true if you want to receive information on duplicate items. |
+| `includeCustomerFavoritesStatus` | `true \| false` | No | Set to `true` to include `isCustomerFavorite` item details in the response. |
+| `bundleType` | `VIRTUALPACK` | No | Filter items by bundle type. Use `VIRTUALPACK` to retrieve virtual pack bundle details. Combine with `gtin` to retrieve virtual packs for a specific component item, or omit a specific item identifier to retrieve items with virtual packs. Allowed values: VIRTUALPACK. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ItemResponse` | `object[] \| null` | No | Items included in the response list |
+| `additionalAttributes` | `object \| null` | No | Bag of additional attributes |
+| `totalItems` | `number \| null` | No | Total items for the query |
+| `nextCursor` | `string \| null` | No | Used for pagination to fetch the next set of items |
+
+<AccordionGroup>
+<Accordion title="ItemResponse full type">
+
+```text
+{
+  mart?: string | null,
+  sku?: string | null,
+  condition?: string | null,
+  availability?: string | null,
+  wpid?: string | null,
+  upc?: string | null,
+  gtin?: string | null,
+  productName?: string | null,
+  shelf?: string | null,
+  productType?: string | null,
+  price?: {
+    currency?: string | null,
+    amount?: number | null
+  } | null,
+  publishedStatus?: string | null,
+  additionalAttributes?: {
+    nameValueAttribute?: {
+      name?: string | null,
+      type?: string | null,
+      isVariant?: boolean | null,
+      variantResourceType?: string | null,
+      value?: {
+        value?: string | null,
+        group?: string | null,
+        source?: string | null,
+        rank?: number | null,
+        isVariant?: boolean | null
+      }[] | null
+    }[] | null
+  } | null,
+  unpublishedReasons?: {
+    reason?: string[] | null
+  } | null,
+  lifecycleStatus?: string | null,
+  variantGroupId?: string | null | null,
+  variantGroupInfo?: {
+    isPrimary?: boolean | null,
+    groupingAttributes?: {
+      name?: string | null,
+      value?: string | null
+    } | null,
+    primary?: boolean | null
+  } | null | null,
+  isCustomerFavorite?: boolean | null,
+  isDuplicate?: boolean | null,
+  duplicateItemInfo?: {
+    status?: string | null,
+    lastUpdatedDate?: string | null,
+    identifiedDate?: string | null,
+    destinationItem?: {
+      mart?: string | null,
+      wpid?: string | null,
+      gtin?: string | null,
+      upc?: string | null,
+      itemId?: string | null,
+      productName?: string | null,
+      productType?: string | null
+    } | null
+  } | null,
+  bundles?: {
+    bundleType?: string | null,
+    productName?: string | null,
+    offerPublishStatus?: string | null,
+    itemId?: string | null,
+    sku?: string | null,
+    mainImageUrl?: string | null,
+    price?: {
+      currency?: string | null,
+      amount?: number | null
+    } | null,
+    quantity?: number | null,
+    siteStartDate?: string | null,
+    siteEndDate?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additionalAttributes full type">
+
+```text
+{
+  nameValueAttribute?: {
+    name?: string | null,
+    type?: string | null,
+    isVariant?: boolean | null,
+    variantResourceType?: string | null,
+    value?: {
+      value?: string | null,
+      group?: string | null,
+      source?: string | null,
+      rank?: number | null,
+      isVariant?: boolean | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retire
+
+`items.retire`
+
+Retire a Marketplace item by SKU, removing the offer from sale.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.items.retire({ sku: 'MUG-BLUE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item. Special characters in the sku needing encoding are: ':', '/', '?', '#', '[', ']', '@', '!', '$', '&', "'", '(', ')', '*', '+', ',', ';', '=', as well as '%' itself. Other characters don't need to be encoded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string \| null` | No | An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item. |
+| `message` | `string \| null` | No | Message confirming the deletion or retirement of an item from the Walmart Catalog |
+
+
+
+---
+
+## searchCatalog
+
+`items.searchCatalog`
+
+Search the merchant catalog by keyword or structured catalog filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.items.searchCatalog({
+	query: { field: 'sku', value: 'MUG-BLUE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Indicates which page of results to return when retrieving paginated data. Use this parameter to navigate through multiple pages of results. The value should be a positive integer (for example, 1 for the first page, 2 for the second, and so on). |
+| `limit` | `number` | No | Defines the maximum number of items to return per page when retrieving paginated data. Use this parameter to control the number of results included in a single page. The value should be a positive integer. |
+| `nextCursor` | `string` | No | Used for cursor-based pagination to fetch the next set of results. Pass the cursor value returned from the previous response to retrieve subsequent pages of data. |
+| `query` | `object` | No | — |
+| `filters` | `object[]` | No | — |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  field?: productName | sku | gtin | wpid | upc | isbn | ean | itemId | condition,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  field?: num_reviews | customerRating | lifecycleStatus | publishedStatus | unpublishedReasons | inventoryStatus | price | fulfillmentType,
+  op?: equals | between | greater_than | less_than,
+  values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field?: num_reviews | customerRating | lifecycleStatus | publishedStatus | unpublishedReasons | inventoryStatus,
+  order?: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Response Status |
+| `payload` | `object[] \| null` | No | Items included in the response list |
+| `totalItems` | `number \| null` | No | Total items for the query |
+| `limit` | `number \| null` | No | Number of items shown in this page |
+| `nextCursor` | `string \| null` | No | Used for pagination to fetch the next set of items |
+| `statuss` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  mart?: string | null,
+  sku?: string | null,
+  condition?: string | null,
+  wpid?: string | null,
+  upc?: string | null,
+  isbn?: string | null,
+  ean?: string | null,
+  gtin?: string | null,
+  itemId?: string | null,
+  productName?: string | null,
+  shelf?: string | null,
+  productType?: string | null,
+  price?: {
+    unit?: string | null,
+    amount?: number | null
+  } | null,
+  brand?: string | null,
+  num_reviews?: string | null,
+  customerRating?: string | null,
+  manufacturer?: string | null,
+  fulfillmentType?: string | null,
+  publishedStatus?: {
+    status?: string | null,
+    reasons?: string[] | null
+  } | null,
+  inventoryStatus?: string | null,
+  lifecycleStatus?: string | null,
+  shop_ref?: string | null,
+  shop_product_id?: string | null,
+  shop_variant_id?: string | null,
+  variantGroupId?: string | null,
+  variantGroupInfo?: {
+    isPrimary?: boolean | null,
+    groupingAttributes?: {
+      name?: string | null,
+      value?: string | null
+    } | null,
+    primary?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchWalmart
+
+`items.searchWalmart`
+
+Look up matching items in the public Walmart catalog using supported search terms.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.items.searchWalmart({ query: 'blue mug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Keyword search text to find items in the Walmart catalog by descriptive terms (e.g., "books", "fitbit"). Supported when `responseFormat=DEFAULT` or when `responseFormat` is omitted. |
+| `upc` | `string` | No | Specifies a search by the 12-digit Universal Product Code (UPC). |
+| `gtin` | `string` | No | Specifies a search by the 14-digit Global Trade Item Number (GTIN). |
+| `ean` | `string` | No | Specifies the European Article Number (EAN) associated with the item. |
+| `isbn` | `string` | No | Specifies the International Standard Book Number (ISBN) associated with the item. |
+| `asin` | `string` | No | Specifies a search by the Amazon Standard Identification Number (ASIN). Only supported when `responseFormat=SPEC`. |
+| `responseFormat` | `SPEC \| DEFAULT` | No | Specifies the response format. Accepted values: `DEFAULT` (standard search results) or `SPEC` (spec-compliant payload for item setup workflows). Defaults to `DEFAULT` when omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    itemId?: string | null,
+    condition?: string | null,
+    isMarketPlaceItem?: boolean | null,
+    images?: {
+      url?: string | null
+    }[] | null,
+    customerRating?: string | null,
+    price?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    description?: string | null,
+    title?: string | null,
+    brand?: string | null,
+    productType?: string | null,
+    properties?: {
+      variantItemsNum?: string | null,
+      numReviews?: string | null,
+      categories?: string[] | null,
+      variants?: {
+        variantMeta?: {
+          name?: string | null
+        }[] | null,
+        variantData?: {
+          productImageUrl?: string | null,
+          itemId?: string | null,
+          isAvailable?: string | null,
+          title?: string | null,
+          variantValues?: {
+            name?: string | null,
+            value?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      nextDayEligible?: boolean | null
+    } | null
+  }[] | null,
+  relatedQueries?: {
+    suggested?: string | null,
+    suggestedUrl?: string | null
+  }[] | null
+} | {
+  items?: {
+    feedType?: string | null,
+    version?: string | null,
+    productType?: string | null,
+    itemSpecPayload?: {
+      MPItemFeedHeader?: {
+        version?: string | null,
+        locale?: string | null,
+        businessUnit?: string | null,
+        sellingChannel?: string | null,
+        subset?: string | null
+      } | null,
+      MPItem?: {
+      }[] | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

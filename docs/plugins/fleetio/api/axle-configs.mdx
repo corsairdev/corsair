@@ -1,0 +1,331 @@
+---
+title: "Fleetio API: Axle Configs"
+sidebarTitle: "Axle Configs"
+description: "Fleetio API reference for Axle Configs: 3 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`axleConfigs.create`
+
+Creates a new Axle Configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.axleConfigs.create({ vehicle_id: 1, axle_config_template_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicle_id` | `number` | Yes | — |
+| `axle_config_template_id` | `number` | Yes | The id of a standard Axle Config Template. A custom template id returns a 422. |
+| `with_installed_tires` | `boolean` | No | If true, then the Axle Configuration will have a generic tire installed at each Tire Position |
+| `axles_count` | `number` | No | Only relevant for 'Multi-Axle' Trailer Axle Configurations where the number of Axles is not known. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`axleConfigs.get`
+
+Retrieve the details of an existing Axle Configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.axleConfigs.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fleetio ID of the relevant Axle Configuration |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  vehicle_id?: number | null,
+  active?: boolean | null,
+  axles?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    axle_config_id?: number | null,
+    is_powered?: boolean | null,
+    sequence?: number | null,
+    name?: string | null,
+    type_code?: string | null,
+    tire_positions?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      axle_id?: number | null,
+      left_right?: string | null,
+      inner_outer?: string | null | null,
+      name?: string | null,
+      abbreviated_name?: string | null,
+      tire?: {
+        id?: number | null,
+        created_at?: string | string | null,
+        updated_at?: string | string | null,
+        tire_position_id?: number | null | null,
+        part_id?: number | null | null,
+        axle_config_id?: number | null | null,
+        pressure?: number | null | null,
+        tread_depth?: number | null | null,
+        current_meter?: number | null,
+        tin?: string | null | null,
+        tread_depth_health?: string | null,
+        pressure_health?: string | null,
+        installed_at?: string | null,
+        tire_config?: {
+          id?: number | null,
+          aspect_ratio?: number | null,
+          rim_diameter?: number | null,
+          load_index?: number | null,
+          metric_type?: string | null,
+          width?: number | null,
+          construction?: string | null,
+          speed_rating?: string | null,
+          factory_tread_depth?: number | null,
+          minimum_tread_depth?: number | null,
+          life_expectancy?: number | null
+        } | null | null
+      } | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`axleConfigs.list`
+
+Returns a list of Axle Configurations. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.axleConfigs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  active?: {
+    eq: true | false
+  },
+  is_trailer?: {
+    eq: true | false
+  },
+  vehicle_id?: {
+    include: string | string[]
+  } | {
+    eq: string
+  },
+  axle_config_template_id?: {
+    include: string | string[]
+  } | {
+    eq: string
+  },
+  name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      active?: {
+        eq?: string | null
+      } | null
+    } | {
+      is_trailer?: {
+        eq?: string | null
+      } | null
+    } | {
+      vehicle_id?: {
+        include?: string | string[] | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      axle_config_template_id?: {
+        include?: string | string[] | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      name?: {
+        include?: string | string[] | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      updated_at?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null | null,
+    axle_config_template_id?: number | null | null,
+    vehicle_id?: number | null,
+    active?: boolean | null,
+    axles_count?: number | null,
+    is_trailer?: boolean | null,
+    tire_positions_count?: number | null,
+    tires_count?: number | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

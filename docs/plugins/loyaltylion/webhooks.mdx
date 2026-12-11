@@ -1,0 +1,776 @@
+---
+title: "LoyaltyLion webhooks"
+sidebarTitle: "Webhooks"
+description: "LoyaltyLion incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The LoyaltyLion plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/loyaltylion/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `customers`
+  - `updated` (`customers.updated`)
+- `emails`
+  - `unsubscribed` (`emails.unsubscribed`)
+- `program`
+  - `approachingPointsExpiration` (`program.approachingPointsExpiration`)
+  - `approachingRewardExpiration` (`program.approachingRewardExpiration`)
+  - `approachingTierUpgrade` (`program.approachingTierUpgrade`)
+  - `claimedReward` (`program.claimedReward`)
+  - `enrolled` (`program.enrolled`)
+  - `movedToAtRiskSegment` (`program.movedToAtRiskSegment`)
+  - `movedToDefectedSegment` (`program.movedToDefectedSegment`)
+  - `movedToLoyalSegment` (`program.movedToLoyalSegment`)
+  - `pointsEarned` (`program.pointsEarned`)
+  - `receiptApproved` (`program.receiptApproved`)
+  - `receiptDeclined` (`program.receiptDeclined`)
+  - `recurringRewardAvailableReminder` (`program.recurringRewardAvailableReminder`)
+  - `referralComplete` (`program.referralComplete`)
+  - `rewardAvailableNotification` (`program.rewardAvailableNotification`)
+  - `ruleCompleted` (`program.ruleCompleted`)
+  - `tierDowngraded` (`program.tierDowngraded`)
+  - `tierUpgraded` (`program.tierUpgraded`)
+- `receipts`
+  - `manualApprovalRequired` (`receipts.manualApprovalRequired`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Customers
+
+### Updated
+
+`customers.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `customers/update` | Yes | — |
+| `customer` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        customers: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Emails
+
+### Unsubscribed
+
+`emails.unsubscribed`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `loyalty_emails/unsubscribe` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        emails: {
+            unsubscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Program
+
+### Approaching Points Expiration
+
+`program.approachingPointsExpiration`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.approaching_points_expiration` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            approachingPointsExpiration: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approaching Reward Expiration
+
+`program.approachingRewardExpiration`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.approaching_reward_expiration` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            approachingRewardExpiration: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approaching Tier Upgrade
+
+`program.approachingTierUpgrade`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.approaching_tier_upgrade` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            approachingTierUpgrade: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Claimed Reward
+
+`program.claimedReward`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.claimed_reward` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            claimedReward: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Enrolled
+
+`program.enrolled`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.enrolled` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            enrolled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Moved To At Risk Segment
+
+`program.movedToAtRiskSegment`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.moved_to_at_risk_segment` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            movedToAtRiskSegment: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Moved To Defected Segment
+
+`program.movedToDefectedSegment`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.moved_to_defected_segment` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            movedToDefectedSegment: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Moved To Loyal Segment
+
+`program.movedToLoyalSegment`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.moved_to_loyal_segment` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            movedToLoyalSegment: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Points Earned
+
+`program.pointsEarned`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.points_earned` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            pointsEarned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Receipt Approved
+
+`program.receiptApproved`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.receipt_approved` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            receiptApproved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Receipt Declined
+
+`program.receiptDeclined`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.receipt_declined` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            receiptDeclined: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recurring Reward Available Reminder
+
+`program.recurringRewardAvailableReminder`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.recurring_reward_available_reminder` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            recurringRewardAvailableReminder: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Referral Complete
+
+`program.referralComplete`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.referral_complete` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            referralComplete: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reward Available Notification
+
+`program.rewardAvailableNotification`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.reward_available_notification` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            rewardAvailableNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rule Completed
+
+`program.ruleCompleted`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.rule_completed` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            ruleCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tier Downgraded
+
+`program.tierDowngraded`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.tier_downgraded` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            tierDowngraded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tier Upgraded
+
+`program.tierUpgraded`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `program_events/customer.tier_upgraded` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        program: {
+            tierUpgraded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Receipts
+
+### Manual Approval Required
+
+`receipts.manualApprovalRequired`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `topic` | `receipts/manual_approval_required` | Yes | — |
+| `payload` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        receipts: {
+            manualApprovalRequired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
