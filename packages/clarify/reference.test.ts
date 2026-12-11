@@ -26,7 +26,7 @@ it('uses the documented workspace route, auth scheme, version and nested paginat
 					{
 						type: 'person',
 						id: 'fixture-person',
-						attributes: { name: 'Casey' },
+						attributes: { name: 'Casey', secret: 'Workspace field' },
 					},
 				],
 				links: { next, prev: null },
@@ -41,7 +41,10 @@ it('uses the documented workspace route, auth scheme, version and nested paginat
 		page,
 		filter: { name: 'Casey & Kay' },
 	});
-	expect(first).toMatchObject({ data: [{ type: 'person' }], links: { next } });
+	expect(first).toMatchObject({
+		data: [{ type: 'person', attributes: { secret: 'Workspace field' } }],
+		links: { next },
+	});
 	await list({
 		object: 'person',
 		page: { ...page, offset: 1 },
@@ -106,6 +109,16 @@ it('disables autofill and workflow triggers unless selected and requires an auto
 		object: 'person',
 		data: { type: 'autofill', attributes: { record_ids: ['fixture-person'] } },
 	} as Parameters<typeof records.autofill>[0];
+	for (const option of [true, ['ai'], ['enrichment'], { job_title: false }]) {
+		// Deliberately bypass the public input type to exercise runtime validation.
+		await expect(
+			records.create({
+				object: 'person',
+				data,
+				meta: { autofill: option as never },
+			}),
+		).rejects.toThrow(/Invalid input/);
+	}
 	await expect(records.autofill(uncapped)).rejects.toThrow(/Invalid input/);
 	expect(mock).toHaveBeenCalledTimes(1);
 	await records.autofill({
@@ -122,6 +135,47 @@ it('disables autofill and workflow triggers unless selected and requires an auto
 		JSON.parse(String(mock.mock.calls[1]?.[1]?.body)).data.attributes
 			.max_credits,
 	).toBe(5);
+});
+
+it('allows formula-only autofill and preserves its field merge strategies', async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				data: { type: 'person', id: 'fixture-person', attributes: {} },
+			}),
+		);
+	await api().records.update({
+		object: 'person',
+		id: 'fixture-person',
+		data: {
+			type: 'person',
+			id: 'fixture-person',
+			attributes: { tags: ['sample'] },
+		},
+		meta: { autofill: ['computation'], tags: { array: 'append' } },
+	});
+	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body)).meta).toEqual({
+		autofill: ['computation'],
+		triggers: false,
+		tags: { array: 'append' },
+	});
+});
+
+it('preserves user-defined query columns and strips provider credential fields', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			data: [{ secret: 'Casey' }],
+			links: { next: null, prev: null },
+			meta: { total_records: 1, total_pages: 1, offset: 0, limit: 1 },
+			access_token: 'mock-provider-token',
+		}),
+	);
+	const result = await api().query.run({
+		sql: 'SELECT name AS secret FROM person',
+	});
+	expect(result).toMatchObject({ data: [{ secret: 'Casey' }] });
+	expect(result).not.toHaveProperty('access_token');
 });
 
 it('downloads list rows as a CSV file and sends the query body', async () => {

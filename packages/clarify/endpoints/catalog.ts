@@ -292,12 +292,12 @@ export const clarifyEndpointMeta = {
 	'records.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a record of the given object type. Pass `match_on` with the name of a unique field to upsert: when an incoming value matches exactly one existing record, that record is updated instead of a new one being created. Set `meta.autofill` to choose which enrichment, AI and formula fills this write starts: `false` for none, a list of the types to start, or a map of field names to hold back. Set `meta.triggers` to `false` to start no workflows or agents from this write. Any other `meta` key names a field and its write rule, such as `"domains": { "collection": "append" }` to add to a list the write would otherwise replace. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.',
+			'Creates a record of the given object type. Pass `match_on` with the name of a unique field to upsert: when an incoming value matches exactly one existing record, that record is updated instead of a new one being created. Autofill is disabled by default. Set `meta.autofill` to `["computation"]` to refresh formulas or call `records.autofill` with a credit cap for paid fills. Set `meta.triggers` to `false` to start no workflows or agents from this write. Any other `meta` key names a field and its write rule, such as `"domains": { "collection": "append" }` to add to a list the write would otherwise replace. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.',
 	},
 	'records.createMany': {
 		riskLevel: 'destructive',
 		description:
-			'Creates multiple records of the given object type in one request. The request is validated as a whole: if any record fails validation, none are created. Pass `match_on` with the name of a unique field to upsert matching records instead of creating duplicates. The response lists one record per input, in input order. Set `meta.autofill` to choose which enrichment, AI and formula fills this write starts: `false` for none, a list of the types to start, or a map of field names to hold back. Set `meta.triggers` to `false` to start no workflows or agents from this write. Any other `meta` key names a field and its write rule, such as `"domains": { "collection": "append" }` to add to a list the write would otherwise replace. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.',
+			'Creates multiple records of the given object type in one request. The request is validated as a whole: if any record fails validation, none are created. Pass `match_on` with the name of a unique field to upsert matching records instead of creating duplicates. The response lists one record per input, in input order. Autofill is disabled by default. Set `meta.autofill` to `["computation"]` to refresh formulas or call `records.autofill` with a credit cap for paid fills. Set `meta.triggers` to `false` to start no workflows or agents from this write. Any other `meta` key names a field and its write rule, such as `"domains": { "collection": "append" }` to add to a list the write would otherwise replace. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.',
 	},
 	'records.delete': {
 		riskLevel: 'destructive',
@@ -336,12 +336,12 @@ export const clarifyEndpointMeta = {
 	'records.update': {
 		riskLevel: 'destructive',
 		description:
-			'Applies a partial update to a record: only the fields present in `attributes` are changed, all other fields keep their current values. Set `meta.autofill` to choose which enrichment, AI and formula fills this write starts: `false` for none, a list of the types to start, or a map of field names to hold back. Set `meta.triggers` to `false` to start no workflows or agents from this write. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.',
+			'Applies a partial update to a record: only the fields present in `attributes` are changed, all other fields keep their current values. Autofill is disabled by default. Set `meta.autofill` to `["computation"]` to refresh formulas or call `records.autofill` with a credit cap for paid fills. Set `meta.triggers` to `false` to start no workflows or agents from this write. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.',
 	},
 	'records.updateMany': {
 		riskLevel: 'destructive',
 		description:
-			'Applies partial updates to multiple records in one request. Each entry names the record by `id` and lists only the fields to change. Set `meta.autofill` to choose which enrichment, AI and formula fills this write starts: `false` for none, a list of the types to start, or a map of field names to hold back. Set `meta.triggers` to `false` to start no workflows or agents from this write. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.',
+			'Applies partial updates to multiple records in one request. Each entry names the record by `id` and lists only the fields to change. Autofill is disabled by default. Set `meta.autofill` to `["computation"]` to refresh formulas or call `records.autofill` with a credit cap for paid fills. Set `meta.triggers` to `false` to start no workflows or agents from this write. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.',
 	},
 	'resources.create': {
 		riskLevel: 'destructive',

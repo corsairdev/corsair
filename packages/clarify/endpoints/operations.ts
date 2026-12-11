@@ -172,9 +172,25 @@ const recordWrites = new Set([
 ]);
 const readonlyPosts = new Set(['query.run', 'lists.exportRows']);
 
-function hideSecrets(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(hideSecrets);
+// Provider JSON is checked by the operation schema before preserving user data.
+function hideSecrets(
+	value: unknown,
+	preserveFields = false,
+	queryRoot = false,
+	depth = 0,
+): unknown {
+	if (depth > 64) return '[REDACTED]';
+	if (Array.isArray(value))
+		return value.map((item) =>
+			hideSecrets(item, preserveFields, false, depth + 1),
+		);
 	if (typeof value !== 'object' || value === null) return value;
+	const resource =
+		preserveFields &&
+		'type' in value &&
+		typeof value.type === 'string' &&
+		'id' in value &&
+		typeof value.id === 'string';
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(
@@ -183,7 +199,12 @@ function hideSecrets(value: unknown): unknown {
 						name,
 					),
 			)
-			.map(([name, child]) => [name, hideSecrets(child)]),
+			.map(([name, child]) => [
+				name,
+				(queryRoot && name === 'data') || (resource && name === 'attributes')
+					? child
+					: hideSecrets(child, preserveFields, false, depth + 1),
+			]),
 	);
 }
 
@@ -334,23 +355,22 @@ export function createClarifyOperation<Id extends ClarifyOperationId>(
 					response = { success: true };
 				}
 				if (response === undefined) {
-					const sanitized = hideSecrets(payload);
-					const parsed =
-						getClarifyDocumentOutputSchema(id).safeParse(sanitized);
+					const parsed = getClarifyDocumentOutputSchema(id).safeParse(payload);
 					if (
 						parsed.success &&
-						typeof sanitized === 'object' &&
-						sanitized !== null
+						typeof parsed.data === 'object' &&
+						parsed.data !== null
 					)
-						response = parsed.data;
-					else if (!isRead)
+						response = hideSecrets(parsed.data, true, id === 'query.run');
+					else if (!isRead) {
+						const sanitized = hideSecrets(payload);
 						response = {
 							success: true,
 							...(typeof sanitized === 'object' && sanitized !== null
 								? { rawResponse: sanitized }
 								: {}),
 						};
-					else
+					} else
 						throw new Error(
 							`Clarify ${id} response did not match its documented schema` +
 								(!parsed.success

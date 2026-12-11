@@ -1815,6 +1815,26 @@ export type ClarifyWorkspaceResponseDto = {
 	} | null;
 };
 
+/** Options and per-field merge strategies accepted by record writes. */
+export type ClarifyRecordWriteMeta = {
+	autofill?: false | 'computation'[];
+} & Record<
+	string,
+	| (
+			| boolean
+			| Array<'ai' | 'computation' | 'enrichment'>
+			| Record<string, boolean>
+	  )
+	| {
+			/** How to apply the update to a collection field: `append` adds items, `remove` deletes items, `replace` overwrites the collection (the default). */
+			collection?: 'append' | 'remove' | 'replace';
+			/** How to apply the update to an array field: `append` adds items rather than replacing the array. */
+			array?: 'append';
+			/** How to apply the update to an object field: `merge` combines keys rather than replacing the object. */
+			object?: 'merge';
+	  }
+>;
+
 export type ClarifyOperationInputs = {
 	'activities.list': {
 		/** The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). */
@@ -2481,23 +2501,8 @@ export type ClarifyOperationInputs = {
 		};
 		/** Enables upsert mode: the name of a unique field (marked unique in the schema, e.g. "domains" for companies, "email_addresses" for people) to match incoming records against existing ones. When a value matches exactly one existing record, the attributes are merged into it and its ID is returned… */
 		match_on?: string;
-		/** Options for this write. `autofill` chooses which enrichment, AI and formula fills this write starts: `false` for none, an array of the types to start, or an object keyed by field name holding back each field set to `false`. `triggers: false` starts no workflows or agents from this write.… */
-		meta?: Record<
-			string,
-			| (
-					| boolean
-					| Array<'ai' | 'computation' | 'enrichment'>
-					| Record<string, boolean>
-			  )
-			| {
-					/** How to apply the update to a collection field: `append` adds items, `remove` deletes items, `replace` overwrites the collection (the default). */
-					collection?: 'append' | 'remove' | 'replace';
-					/** How to apply the update to an array field: `append` adds items rather than replacing the array. */
-					array?: 'append';
-					/** How to apply the update to an object field: `merge` combines keys rather than replacing the object. */
-					object?: 'merge';
-			  }
-		>;
+		/** Autofill is disabled by default. Use records.autofill with a credit cap for paid fills. */
+		meta?: ClarifyRecordWriteMeta;
 	};
 	'records.createMany': {
 		/** The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). */
@@ -2513,23 +2518,8 @@ export type ClarifyOperationInputs = {
 		}>;
 		/** Enables upsert mode: the name of a unique field (marked unique in the schema, e.g. "domains" for companies, "email_addresses" for people) to match incoming records against existing ones. When a value matches exactly one existing record, the attributes are merged into it and its ID is returned… */
 		match_on?: string;
-		/** Options for this write. `autofill` chooses which enrichment, AI and formula fills this write starts: `false` for none, an array of the types to start, or an object keyed by field name holding back each field set to `false`. `triggers: false` starts no workflows or agents from this write.… */
-		meta?: Record<
-			string,
-			| (
-					| boolean
-					| Array<'ai' | 'computation' | 'enrichment'>
-					| Record<string, boolean>
-			  )
-			| {
-					/** How to apply the update to a collection field: `append` adds items, `remove` deletes items, `replace` overwrites the collection (the default). */
-					collection?: 'append' | 'remove' | 'replace';
-					/** How to apply the update to an array field: `append` adds items rather than replacing the array. */
-					array?: 'append';
-					/** How to apply the update to an object field: `merge` combines keys rather than replacing the object. */
-					object?: 'merge';
-			  }
-		>;
+		/** Autofill is disabled by default. Use records.autofill with a credit cap for paid fills. */
+		meta?: ClarifyRecordWriteMeta;
 	};
 	'records.delete': {
 		/** The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). */
@@ -2647,23 +2637,8 @@ export type ClarifyOperationInputs = {
 			/** The field values to change, keyed by field name; omitted fields keep their current values. System fields (prefixed with a single `_`) cannot be set. */
 			attributes: Record<string, ClarifyJsonValue>;
 		};
-		/** Options for this write. `autofill` chooses which enrichment, AI and formula fills this write starts: `false` for none, an array of the types to start, or an object keyed by field name holding back each field set to `false`. `triggers: false` starts no workflows or agents from this write.… */
-		meta?: Record<
-			string,
-			| (
-					| boolean
-					| Array<'ai' | 'computation' | 'enrichment'>
-					| Record<string, boolean>
-			  )
-			| {
-					/** How to apply the update to a collection field: `append` adds items, `remove` deletes items, `replace` overwrites the collection (the default). */
-					collection?: 'append' | 'remove' | 'replace';
-					/** How to apply the update to an array field: `append` adds items rather than replacing the array. */
-					array?: 'append';
-					/** How to apply the update to an object field: `merge` combines keys rather than replacing the object. */
-					object?: 'merge';
-			  }
-		>;
+		/** Autofill is disabled by default. Use records.autofill with a credit cap for paid fills. */
+		meta?: ClarifyRecordWriteMeta;
 	};
 	'records.updateMany': {
 		/** The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). */
@@ -2679,23 +2654,8 @@ export type ClarifyOperationInputs = {
 			/** The field values to change, keyed by field name; omitted fields keep their current values. System fields (prefixed with a single `_`) cannot be set. */
 			attributes: Record<string, ClarifyJsonValue>;
 		}>;
-		/** Options for this write. `autofill` chooses which enrichment, AI and formula fills this write starts: `false` for none, an array of the types to start, or an object keyed by field name holding back each field set to `false`. `triggers: false` starts no workflows or agents from this write.… */
-		meta?: Record<
-			string,
-			| (
-					| boolean
-					| Array<'ai' | 'computation' | 'enrichment'>
-					| Record<string, boolean>
-			  )
-			| {
-					/** How to apply the update to a collection field: `append` adds items, `remove` deletes items, `replace` overwrites the collection (the default). */
-					collection?: 'append' | 'remove' | 'replace';
-					/** How to apply the update to an array field: `append` adds items rather than replacing the array. */
-					array?: 'append';
-					/** How to apply the update to an object field: `merge` combines keys rather than replacing the object. */
-					object?: 'merge';
-			  }
-		>;
+		/** Autofill is disabled by default. Use records.autofill with a credit cap for paid fills. */
+		meta?: ClarifyRecordWriteMeta;
 	};
 	'resources.create': {
 		/** The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). */
