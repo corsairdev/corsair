@@ -610,8 +610,15 @@ export function bindEndpointsRecursively({
 						key = resolved.apiKey;
 						meteredCall = resolved.call;
 						// Charged now: Corsair Cloud's runtime keeps the key, so a call its
-						// script's time limit cuts off can be given back exactly.
-						noteManagedCharge(resolved.call);
+						// script's time limit cuts off can be given back exactly. A job's
+						// status read and a call scoped to a job take no charge of their own
+						// (the job's start holds it), so there is none to tell of.
+						if (
+							managedJob?.role !== 'status' &&
+							managedJob?.role !== 'scoped'
+						) {
+							noteManagedCharge(resolved.call);
+						}
 						usagePath = resolved.usagePath;
 						failedWhen = resolved.failedWhen;
 					} else if (keyBuilder) {

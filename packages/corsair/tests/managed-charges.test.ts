@@ -15,23 +15,55 @@ const hub: HubConfig = {
 	instanceKey: 'main',
 };
 
+// unknown: binding reads only a plugin's id and options.authType, so the rest
+// of a CorsairPlugin is left out of these fixtures and the cast goes through
+// unknown (the same fixture managed-pricing-refund.test.ts uses).
 const managed = {
 	id: 'firecrawl',
 	options: { authType: 'managed_pricing' as const },
 } as unknown as CorsairPlugin;
+// unknown: as above, for an app on the person's own key.
 const ownKey = {
 	id: 'firecrawl',
 	options: { authType: 'api_key' as const },
 } as unknown as CorsairPlugin;
+
 const META: Record<string, EndpointMetaEntry> = {
 	'scrape.run': { riskLevel: 'read' },
+	'crawl.get': { riskLevel: 'read' },
+	'crawl.cancel': { riskLevel: 'write' },
 };
-type Api = { scrape: { run: (args: unknown) => Promise<unknown> } };
+
+// What Hub's GET /managed-pricing/job-kinds answers: a crawl's status read and
+// its cancel touch a job already started, and take no charge of their own.
+const KINDS = [
+	{
+		plugin: 'firecrawl',
+		operation: 'crawl.get',
+		role: 'status',
+		id_arg: 'id',
+		status_path: 'status',
+	},
+	{
+		plugin: 'firecrawl',
+		operation: 'crawl.cancel',
+		role: 'scoped',
+		id_arg: 'id',
+	},
+];
+
+// unknown: the test endpoints take no real input and the tests read results
+// with matchers, so neither side needs a type.
+type Fn = (args: unknown) => Promise<unknown>;
+type Api = { scrape: { run: Fn }; crawl: { get: Fn; cancel: Fn } };
 
 function bind(plugin: CorsairPlugin, run: () => Promise<unknown>): Api {
 	const tree: Record<string, unknown> = {};
 	bindEndpointsRecursively({
-		endpoints: { scrape: { run: () => run() } },
+		endpoints: {
+			scrape: { run: () => run() },
+			crawl: { get: () => run(), cancel: () => run() },
+		},
 		hooks: undefined,
 		ctx: {},
 		tree,
@@ -49,20 +81,20 @@ function bind(plugin: CorsairPlugin, run: () => Promise<unknown>): Api {
 	return tree as Api;
 }
 
+/** Hub answering key requests, each under the idempotency key the SDK sent; returns those keys in order. */
 function mockHub() {
 	const keys: string[] = [];
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
 		const url = String(input);
+		const json = (body: Record<string, unknown>) =>
+			new Response(JSON.stringify(body), { status: 200 });
+		if (url.endsWith('/managed-pricing/job-kinds'))
+			return json({ kinds: KINDS });
 		if (url.endsWith('/managed-pricing/credentials')) {
 			keys.push(String(JSON.parse(String(init?.body ?? '{}')).idempotencyKey));
-			return new Response(
-				JSON.stringify({ api_key: 'fc-test', expires_in: 300 }),
-				{ status: 200 },
-			);
+			return json({ api_key: 'fc-test', expires_in: 300 });
 		}
-		return new Response(JSON.stringify({ status: 'released' }), {
-			status: 200,
-		});
+		return json({ status: 'released' });
 	});
 	return keys;
 }
@@ -82,7 +114,9 @@ describe('a charge on Corsair’s key', () => {
 		});
 
 		await withManagedChargeListener(
-			(c) => seen.push(c),
+			(c) => {
+				seen.push(c);
+			},
 			() => api.scrape.run({}),
 		);
 
@@ -97,7 +131,7 @@ describe('a charge on Corsair’s key', () => {
 		expect(seenBeforeProvider).toBe(1);
 	});
 
-	it('is told for each call, still running or not', async () => {
+	it('is told while the call is still running', async () => {
 		mockHub();
 		const seen: ManagedCharge[] = [];
 		let release: () => void = () => {};
@@ -107,7 +141,9 @@ describe('a charge on Corsair’s key', () => {
 		);
 
 		const running = withManagedChargeListener(
-			(c) => seen.push(c),
+			(c) => {
+				seen.push(c);
+			},
 			() => api.scrape.run({}),
 		);
 		await new Promise((r) => setTimeout(r, 20));
@@ -117,6 +153,69 @@ describe('a charge on Corsair’s key', () => {
 		await running;
 	});
 
+	it('goes to the listener around each call when calls overlap, and to the innermost when they nest', async () => {
+		const keys = mockHub();
+		const api = bind(managed, async () => {
+			await new Promise((r) => setTimeout(r, 10));
+			return { success: true };
+		});
+		const a: string[] = [];
+		const b: string[] = [];
+		await Promise.all([
+			withManagedChargeListener(
+				(c) => {
+					a.push(c.idempotencyKey);
+				},
+				() => api.scrape.run({}),
+			),
+			withManagedChargeListener(
+				(c) => {
+					b.push(c.idempotencyKey);
+				},
+				() => api.scrape.run({}),
+			),
+		]);
+		expect(a).toHaveLength(1);
+		expect(b).toHaveLength(1);
+		expect(new Set([...a, ...b])).toEqual(new Set(keys));
+
+		const outer: string[] = [];
+		const inner: string[] = [];
+		await withManagedChargeListener(
+			(c) => {
+				outer.push(c.idempotencyKey);
+			},
+			async () => {
+				await withManagedChargeListener(
+					(c) => {
+						inner.push(c.idempotencyKey);
+					},
+					() => api.scrape.run({}),
+				);
+				// The outer listener hears its own calls again once the inner scope ends.
+				await api.scrape.run({});
+			},
+		);
+		expect(inner).toEqual([keys[2]]);
+		expect(outer).toEqual([keys[3]]);
+	});
+
+	it('is not told for a job’s status read or a call scoped to a job: neither takes a charge', async () => {
+		mockHub();
+		const seen: ManagedCharge[] = [];
+		const api = bind(managed, async () => ({ status: 'scraping' }));
+		await withManagedChargeListener(
+			(c) => {
+				seen.push(c);
+			},
+			async () => {
+				await api.crawl.get({ id: 'job-1' });
+				await api.crawl.cancel({ id: 'job-1' });
+			},
+		);
+		expect(seen).toEqual([]);
+	});
+
 	it('changes nothing for a call nobody listens to, or one on the person’s own key', async () => {
 		mockHub();
 		await expect(
@@ -124,22 +223,44 @@ describe('a charge on Corsair’s key', () => {
 		).resolves.toEqual({ success: true });
 		const seen: ManagedCharge[] = [];
 		await withManagedChargeListener(
-			(c) => seen.push(c),
+			(c) => {
+				seen.push(c);
+			},
 			() => bind(ownKey, async () => ({ ok: 1 })).scrape.run({}),
 		);
 		expect(seen).toEqual([]);
 	});
 
-	it('a listener that throws does not fail the call', async () => {
+	it('a listener that throws, or rejects later, does not fail the call or the process', async () => {
 		mockHub();
 		const api = bind(managed, async () => ({ success: true }));
-		await expect(
-			withManagedChargeListener(
-				() => {
-					throw new Error('listener broke');
-				},
-				() => api.scrape.run({}),
-			),
-		).resolves.toEqual({ success: true });
+		const unhandled: unknown[] = [];
+		const onUnhandled = (reason: unknown) => {
+			unhandled.push(reason);
+		};
+		process.on('unhandledRejection', onUnhandled);
+		try {
+			await expect(
+				withManagedChargeListener(
+					() => {
+						throw new Error('listener broke');
+					},
+					() => api.scrape.run({}),
+				),
+			).resolves.toEqual({ success: true });
+			await expect(
+				withManagedChargeListener(
+					async () => {
+						await new Promise((r) => setTimeout(r, 5));
+						throw new Error('async listener broke');
+					},
+					() => api.scrape.run({}),
+				),
+			).resolves.toEqual({ success: true });
+			await new Promise((r) => setTimeout(r, 30));
+			expect(unhandled).toEqual([]);
+		} finally {
+			process.off('unhandledRejection', onUnhandled);
+		}
 	});
 });
