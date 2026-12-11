@@ -410,6 +410,7 @@ export const BaseProviders = [
 	'formbricks',
 	'formcarry',
 	'formdesk',
+	'formsite',
 	'foursquare',
 	'fraudlabspro',
 	'freeagent',
@@ -1575,6 +1576,7 @@ export const ProviderDisplayNames = {
 	formbricks: 'Formbricks',
 	formcarry: 'Formcarry',
 	formdesk: 'Formdesk',
+	formsite: 'Formsite',
 	foursquare: 'Foursquare',
 	fraudlabspro: 'FraudLabs Pro',
 	freeagent: 'FreeAgent',
@@ -2747,6 +2749,7 @@ export type AllProviders =
 	| 'formbricks'
 	| 'formcarry'
 	| 'formdesk'
+	| 'formsite'
 	| 'foursquare'
 	| 'fraudlabspro'
 	| 'freeagent'
