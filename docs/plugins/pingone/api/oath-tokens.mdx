@@ -1,0 +1,391 @@
+---
+title: "PingOne API: Oath Tokens"
+sidebarTitle: "Oath Tokens"
+description: "PingOne API reference for Oath Tokens: 5 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`oathTokens.create`
+
+Creates a single TOTP token in the environment. Needs the PingOne permission `mfa:create:oathToken`. The reference documents these request shapes: HOTP; TOTP.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.oathTokens.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	serialNumber: 'ab1999ggh98ty754',
+	secret: '12DE72',
+	type: 'TOTP',
+	totp: { timeStep: 30 },
+	otpLength: 8,
+	hashAlgorithm: 'HmacSHA512',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `serialNumber` | `string` | Yes | — |
+| `secret` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `totp` | `object` | No | — |
+| `otpLength` | `number` | Yes | — |
+| `hashAlgorithm` | `string` | No | — |
+| `hotp` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="totp full type">
+
+```text
+{
+  timeStep: number
+}
+```
+</Accordion>
+
+<Accordion title="hotp full type">
+
+```text
+{
+  counter?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `serialNumber` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `totp` | `object \| null` | No | — |
+| `otpLength` | `number \| null` | No | — |
+| `hashAlgorithm` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totp full type">
+
+```text
+{
+  timeStep?: number | null,
+  drift?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`oathTokens.delete`
+
+Revokes a single OATH token identified by the OATH token ID. The ID to include in the URL is the value that was returned in the `id` field of the response when the OATH token was created. Note that the token will be revoked even if it is currently paired with a user. In such cases, unpairing is carried out automatically. Needs the PingOne permission `mfa:delete:oathToken`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.oathTokens.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', oathTokenID: '053ab349-70bc-5d28-9df5-780db335332d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `oathTokenID` | `string` | Yes | The ID of the OATH token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`oathTokens.get`
+
+Retrieves the details of a single OATH token identified by the OATH token ID. The ID to include in the URL is the value that was returned in the `id` field of the response when the OATH token was created. The response includes the basic information for the OATH token such as serial number and OTP length as well as TOTP-specific and HOTP-specific information such as time step and counter. Needs the PingOne permission `mfa:read:oathToken`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.oathTokens.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', oathTokenID: '053ab349-70bc-5d28-9df5-780db335332d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `oathTokenID` | `string` | Yes | The ID of the OATH token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `serialNumber` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `totp` | `object \| null` | No | — |
+| `otpLength` | `number \| null` | No | — |
+| `hashAlgorithm` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totp full type">
+
+```text
+{
+  timeStep?: number | null,
+  drift?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`oathTokens.list`
+
+Retrieves the details of all the oath tokens added to the environment. Needs the PingOne permission `mfa:read:oathToken`. The reference documents these request shapes: Retrieve OATH token by serial number; Retrieve all OATH tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.oathTokens.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', expand: 'devices' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `expand` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  environment?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  oathTokens?: {
+    _links?: {
+      environment?: {
+        href?: string | null
+      } | null,
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    serialNumber?: string | null,
+    type?: string | null,
+    hotp?: {
+      counter?: number | null
+    } | null,
+    otpLength?: number | null,
+    hashAlgorithm?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    _embedded?: {
+      devices?: any[] | null
+    } | null,
+    totp?: {
+      timeStep?: number | null,
+      drift?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resync
+
+`oathTokens.resync`
+
+Resyncs an OATH token identified by the OATH token ID. The ID to include in the URL is the value that was returned in the `id` field of the response when the OATH token was created. You can resync a token by providing two OTPs in the body of the request, or by sending two requests, each containing a single OTP. In both cases, the OTPs you provide must be consecutive (in terms of counters for HOTP, and in terms of time steps for TOTP). The Content-Type header must be set to `application/vnd.pingidentity.device.resync+json`. Needs the PingOne permission `mfa:update:oathToken`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.oathTokens.resync({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	oathTokenID: '053ab349-70bc-5d28-9df5-780db335332d',
+	otps: ['71053192', '13173503'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `oathTokenID` | `string` | Yes | The ID of the OATH token. |
+| `otps` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `serialNumber` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `hotp` | `object \| null` | No | — |
+| `otpLength` | `number \| null` | No | — |
+| `hashAlgorithm` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hotp full type">
+
+```text
+{
+  counter?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

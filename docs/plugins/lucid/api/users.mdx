@@ -1,0 +1,269 @@
+---
+title: "Lucid API: Users"
+sidebarTitle: "Users"
+description: "Lucid API reference for Users: 6 `lucid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lucid API reference](/plugins/lucid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Get User (GET /users/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.users.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the user to be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number \| null` | No | The unique ID for the user's account. |
+| `enabled` | `boolean \| null` | No | Whether the user can authenticate to Lucid. Corresponds to the SCIM active attribute. |
+| `email` | `string \| null` | No | The user's email. |
+| `name` | `string \| null` | No | The user's full name. |
+| `userId` | `number \| null` | No | The unique ID for the user. |
+| `username` | `string \| null` | No | The user's username. |
+| `roles` | `string[] \| null` | No | A list of administrative roles assigned to the user. |
+| `avatar` | `object \| any \| null` | No | A reference to the user's avatar image, falling back to their Gravatar image. Null when the user has no avatar. |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+{
+  type?: string | null,
+  link?: string | null
+} | any | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfile
+
+`users.getProfile`
+
+Get Profile (GET /users/me/profile).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.users.getProfile({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number \| null` | No | The unique ID for the user's account. |
+| `username` | `string \| null` | No | Username of the user. |
+| `email` | `string \| null` | No | Email of the user. |
+| `fullName` | `string \| null` | No | Full name of the user. |
+| `id` | `number \| null` | No | ID of the user. |
+| `avatar` | `object \| any \| null` | No | A reference to the user's avatar image, falling back to their Gravatar image. Null when the user has no avatar. |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+{
+  type?: string | null,
+  link?: string | null
+} | any | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## licenses.create
+
+`users.licenses.create`
+
+Grant User License (POST /users/&#123;id&#125;/licenses).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.users.licenses.create({ id: 1, subscriptionId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | User ID |
+| `subscriptionId` | `string` | Yes | The subscription ID to grant the license from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| null` | No | User ID |
+| `subscriptionId` | `string \| null` | No | Subscription ID |
+| `created` | `string \| null` | No | Date and time when the license was granted |
+
+
+
+---
+
+## licenses.list
+
+`users.licenses.list`
+
+List User Licenses (GET /users/&#123;id&#125;/licenses).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.users.licenses.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | User ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId?: number | null,
+  subscriptionId?: string | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+List Users (GET /users).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  accountId?: number | null,
+  enabled?: boolean | null,
+  email?: string | null,
+  name?: string | null,
+  userId?: number | null,
+  username?: string | null,
+  roles?: string[] | null,
+  avatar?: {
+    type?: string | null,
+    link?: string | null
+  } | any | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchByEmail
+
+`users.searchByEmail`
+
+Search Users By Email.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.users.searchByEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountId?: number | null,
+  username?: string | null,
+  email?: string | null,
+  fullName?: string | null,
+  id?: number | null,
+  avatar?: {
+    type?: string | null,
+    link?: string | null
+  } | any | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

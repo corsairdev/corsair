@@ -1,0 +1,1412 @@
+---
+title: "Zoho Billing API: Quotes"
+sidebarTitle: "Quotes"
+description: "Zoho Billing API reference for Quotes: 19 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCommentTo
+
+`quotes.addCommentTo`
+
+Add Comments in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.quotes.addCommentTo({ estimate_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | Unique identifier of the estimate. |
+| `organization_id` | `string` | Yes | — |
+| `description` | `string` | No | A short note on the quote |
+| `show_comment_to_clients` | `boolean` | No | Boolean to show the comments to contacts in portal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`quotes.create`
+
+Create a Quote in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.quotes.create({
+	customer_id: '460000000026049',
+	line_items: [{ item_id: '460000000026049', rate: 1, quantity: 1 }],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `send` | `boolean` | No | Send the quote to the contact person(s) associated with the quote.Allowed Values: &lt;code&gt;true&lt;/code&gt; and &lt;code&gt;false&lt;/code&gt; |
+| `ignore_auto_number_generation` | `boolean` | No | Ignore auto quote number generation for this quote. This mandates the quote number to be entered manually. |
+| `customer_id` | `string` | Yes | Customer ID on the quote. |
+| `contact_persons_associated` | `object[]` | No | Contact persons associated with the transaction. |
+| `template_id` | `string` | No | ID of the template used for the quote |
+| `place_of_supply` | `string` | No | Place where the goods/services are supplied to. (If not given, &lt;code&gt;place of contact&lt;/code&gt; given for the contact will be taken) |
+| `gst_treatment` | `string` | No | Choose whether the contact is GST registered/unregistered/consumer/overseas. Allowed values are &lt;code&gt; business_gst &lt;/code&gt; , &lt;code&gt; business_none &lt;/code&gt; , &lt;code&gt; overseas &lt;/code&gt; , &lt;code&gt; consumer &lt;/code&gt;. |
+| `tax_treatment` | `string` | No | VAT treatment for the quote.Allowed Values:&lt;/br&gt;&lt;code&gt;home_country_mexico&lt;/code&gt;,&lt;code&gt;border_region_mexico&lt;/code&gt;,&lt;code&gt;non_mexico&lt;/code&gt; supported only for &lt;b&gt;MX&lt;/b&gt;. |
+| `gst_no` | `string` | No | 15 digit GST identification number of the customer. |
+| `estimate_number` | `string` | No | quote Serial number. |
+| `reference_number` | `string` | No | Transaction reference number. |
+| `date` | `string` | No | Date on the quote. |
+| `expiry_date` | `string` | No | The date of expiration of the quotes |
+| `exchange_rate` | `number` | No | Foreign Exchange rate of the currency. |
+| `discount` | `number` | No | Discount applied to the estimate, which can be either a percentage or a flat amount. For percentage discounts, the value should include the % symbol (e.g., 10%). For example, on Rs.1000, a 10% discount results in Rs.900, while a flat Rs.200 discount results in Rs.800. |
+| `is_discount_before_tax` | `boolean` | No | Used to specify how the discount has to applied. Either before or after the calculation of tax. |
+| `discount_type` | `string` | No | How the discount is specified. Allowed values are entity_level or item_level.Allowed Values: &lt;code&gt;entity_level&lt;/code&gt; and &lt;code&gt;item_level&lt;/code&gt; |
+| `is_inclusive_tax` | `boolean` | No | Used to specify whether the line item rates are inclusive or exclusive of tax. |
+| `custom_body` | `string` | No | Custom content of the email |
+| `custom_subject` | `string` | No | Subjet for the email to be sent |
+| `salesperson_name` | `string` | No | Name of the sales person. |
+| `custom_fields` | `object[]` | No | Custom fields for an quote. |
+| `line_items` | `object[]` | Yes | Line items of an quote. |
+| `notes` | `string` | No | The notes added below expressing gratitude or for conveying some information. |
+| `terms` | `string` | No | Enlist the terms & conditions for quote |
+| `shipping_charge` | `string` | No | Shipping charges applied to the invoice. |
+| `adjustment` | `number` | No | Adjustments made to the invoice. |
+| `adjustment_description` | `string` | No | Customize the adjustment description. E.g. Rounding off value. |
+| `tax_id` | `string` | No | ID of the tax or tax group applied to the quote |
+| `tax_exemption_id` | `string` | No | ID of the tax exemption. |
+| `tax_authority_id` | `string` | No | ID of the tax authority. Tax authority depends on the location of the customer. For example, if the customer is located in NY, then the tax authority is NY tax authority. |
+| `avatax_use_code` | `string` | No | Used to group like customers for exemption purposes. It is a custom value that links customers to a tax rule. Select from Avalara [standard codes][1] or enter a custom code. |
+| `avatax_tax_code` | `string` | No | A tax code is a unique label used to group Items (products, services, or charges) together. &lt;code&gt;Maximum length [25]&lt;/code&gt; |
+| `avatax_exempt_no` | `string` | No | Exemption certificate number of the customer. |
+| `vat_treatment` | `string` | No | (Optional) VAT treatment for the quotes. VAT treatment denotes the location of the customer, if the customer resides in UK then the VAT treatment is &lt;code&gt;uk&lt;/code&gt;. If the customer is in an EU country & VAT registered, you are resides in Northen Ireland and selling Goods then his VAT treatment is &lt;code&gt;eu_vat_registered&lt;/code&gt;, if he resides outside of the UK then his VAT treatment is &lt;code&gt;overseas&lt;/code&gt; (For Pre Brexit, this can be split as &lt;code&gt;eu_vat_registered&lt;/code&gt;, &lt;code&gt;eu_vat_not_registered&lt;/code&gt; and &lt;code&gt;non_eu&lt;/code&gt;). |
+| `project_id` | `string` | No | ID of the project |
+| `estimate_type` | `new_subscription \| update_subscription \| one_time_addon \| price_escalation` | No | Defines the purpose of the quote, whether it covers a new subscription or modifications to an existing one. For a new subscription quote, set this to new_subscription. For an update subscription quote, set this to update_subscription. Allowed Values: &lt;code&gt;new_subscription&lt;/code&gt;, &lt;code&gt;update_subscription&lt;/code&gt;, &lt;code&gt;one_time_addon&lt;/code&gt;, &lt;code&gt;price_escalation&lt;/code&gt;. |
+| `trial_days` | `string` | No | Number of free trial days provided to a customer subscribed to this plan. This value will override the trial period configured at the plan level. |
+| `can_charge_setup_fee_immediately` | `boolean` | No | Determines when the setup fee is invoiced. When true, the setup fee is invoiced separately as soon as the trial begins. When false or not mentioned, the setup fee is included in the first invoice after the trial ends. |
+| `coupon_code` | `string` | No | The code of the coupon which is to be applied to the subscription. |
+| `billing_cycles` | `number` | No | Number of billing cycles for which the subscription should run. The plan's billing cycle value is used by default. Pass a different value here to override it. Set to -1 for unlimited billing cycles. |
+| `auto_collect` | `boolean` | No | Indicates whether payments for the subscription should be collected automatically. When true, the customer's saved payment method is charged automatically at each renewal. When false, payment must be made manually through offline methods. |
+| `payment_options` | `object` | No | Payment methods and gateways configured for collecting payments against the associated subscription. Defines how and through which channels payments will be processed. |
+| `subscription_id` | `string` | No | Unique identifier of the existing subscription for which the quote is being generated. The quote will reflect the pricing changes based on the modifications applied to this subscription. |
+| `end_of_term` | `boolean` | No | Determines when the quoted subscription changes should take effect. When false, changes take effect as soon as the quote is accepted. When true, changes are queued and applied only at the next renewal. Default is false. |
+
+<AccordionGroup>
+<Accordion title="contact_persons_associated full type">
+
+```text
+{
+  contact_person_id?: string,
+  communication_preference?: {
+    is_email_enabled?: boolean,
+    is_sms_enabled?: boolean,
+    is_whatsapp_enabled?: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  item_id: string,
+  name?: string,
+  description?: string,
+  item_order?: number,
+  rate: number,
+  product_type?: goods | services,
+  hsn_or_sac?: string,
+  sat_item_key_code?: string,
+  unitkey_code?: string,
+  quantity: number,
+  unit?: string,
+  discount_amount?: number,
+  discount?: number,
+  tax_id?: string,
+  tds_tax_id?: string,
+  tax_exemption_id?: string,
+  avatax_tax_code?: string,
+  avatax_use_code?: string,
+  tax_name?: string,
+  tax_type?: string,
+  tax_percentage?: number,
+  item_total?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_gateways?: {
+    gateway_name?: string,
+    additional_field1?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `estimate` | `object \| null` | No | quote to be created |
+
+<AccordionGroup>
+<Accordion title="estimate full type">
+
+```text
+{
+  estimate_id?: string | null,
+  estimate_number?: string | null,
+  date?: string | null,
+  reference_number?: string | null,
+  is_pre_gst?: boolean | null,
+  place_of_supply?: string | null,
+  gst_no?: string | null,
+  gst_treatment?: string | null,
+  tax_treatment?: string | null,
+  status?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  expiry_date?: string | null,
+  discount?: number | null,
+  is_discount_before_tax?: boolean | null,
+  discount_type?: string | null,
+  is_inclusive_tax?: boolean | null,
+  line_items?: {
+    item_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    item_order?: number | null,
+    bcy_rate?: number | null,
+    rate?: number | null,
+    quantity?: number | null,
+    unit?: string | null,
+    discount_amount?: number | null,
+    discount?: number | null,
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_type?: string | null,
+    tax_percentage?: number | null,
+    item_total?: number | null
+  }[] | null,
+  shipping_charge?: string | null,
+  adjustment?: number | null,
+  adjustment_description?: string | null,
+  sub_total?: number | null,
+  total?: number | null,
+  tax_total?: number | null,
+  price_precision?: number | null,
+  taxes?: {
+    tax_name?: string | null,
+    tax_amount?: number | null
+  }[] | null,
+  billing_address?: {
+    address?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_address?: {
+    address?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  notes?: string | null,
+  terms?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    data_type?: string | null,
+    index?: number | null,
+    label?: string | null,
+    show_on_pdf?: boolean | null,
+    show_in_all_pdf?: any | null,
+    value?: string | null
+  }[] | null,
+  template_id?: string | null,
+  template_name?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  project?: {
+    project_id?: string | null,
+    project_name?: string | null
+  } | null,
+  estimate_type?: string | null,
+  subscription_ids?: string[] | null,
+  subscription_id?: string | null,
+  subscription_number?: string | null,
+  coupon?: {
+    coupon_code?: string | null,
+    coupon_name?: string | null,
+    discount_amount?: number | null,
+    coupon_amount?: number | null
+  } | null,
+  billing_cycles?: number | null,
+  trial_days?: string | null,
+  can_charge_setup_fee_immediately?: boolean | null,
+  auto_collect?: boolean | null,
+  end_of_term?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`quotes.delete`
+
+Delete a Quote in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.quotes.delete({ estimate_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | Unique identifier of the estimate. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteComment
+
+`quotes.deleteComment`
+
+Delete a comment in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.quotes.deleteComment({ estimate_id: '3888833000000114027', comment_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | Unique identifier of the estimate. |
+| `organization_id` | `string` | Yes | — |
+| `comment_id` | `string` | Yes | Unique identifier of the comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## email
+
+`quotes.email`
+
+Email a quote in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.quotes.email({
+	estimate_id: '3888833000000114027',
+	to_mail_ids: ['patricia@zylker.com'],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | Unique identifier of the estimate. |
+| `organization_id` | `string` | Yes | — |
+| `attachments` | `string \| object \| custom` | No | Files to be attached to the email |
+| `send_from_org_email_id` | `boolean` | No | Boolean to trigger the email from the organization's email address |
+| `to_mail_ids` | `string[]` | Yes | Array of email addresses of the recipients. |
+| `cc_mail_ids` | `string[]` | No | Array of email addresses of the recipients to be CC'd. |
+| `subject` | `string` | No | Subject of an email has to be sent. |
+| `body` | `string` | No | Body/content of an email has to be sent. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## emailMultiple
+
+`quotes.emailMultiple`
+
+Email multiple quotes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.quotes.emailMultiple({ estimate_ids: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `estimate_ids` | `string` | Yes | Comma separated quote ids which are to be emailed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## exportAndPrint
+
+`quotes.exportAndPrint`
+
+Bulk print Quotes in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.quotes.exportAndPrint({ estimate_ids: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `estimate_ids` | `string` | Yes | Comma separated quote ids which are to be emailed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## exportAsPdf
+
+`quotes.exportAsPdf`
+
+Bulk export quotes in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.quotes.exportAsPdf({ estimate_ids: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `estimate_ids` | `string` | Yes | Comma separated quote ids which are to be emailed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`quotes.get`
+
+Retrieve a Quote in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.quotes.get({ estimate_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | Unique identifier of the estimate. |
+| `organization_id` | `string` | Yes | — |
+| `print` | `boolean` | No | Print the exported pdf. Allowed Values: &lt;code&gt;true&lt;/code&gt; and &lt;code&gt;false&lt;/code&gt; |
+| `accept` | `string` | No | Get the details of a particular quote in formats such as json/ pdf/ html. Default format is json.Allowed Values: &lt;code&gt;json&lt;/code&gt;, &lt;code&gt;pdf&lt;/code&gt; and &lt;code&gt;html&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `estimate` | `object \| null` | No | Quote to be created |
+
+<AccordionGroup>
+<Accordion title="estimate full type">
+
+```text
+{
+  estimate_id?: string | null,
+  estimate_number?: string | null,
+  date?: string | null,
+  reference_number?: string | null,
+  is_pre_gst?: boolean | null,
+  place_of_supply?: string | null,
+  gst_no?: string | null,
+  gst_treatment?: string | null,
+  tax_treatment?: string | null,
+  status?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  expiry_date?: string | null,
+  discount?: number | null,
+  is_discount_before_tax?: boolean | null,
+  discount_type?: string | null,
+  is_inclusive_tax?: boolean | null,
+  is_viewed_by_client?: boolean | null,
+  client_viewed_time?: string | null,
+  line_items?: {
+    item_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    item_order?: number | null,
+    bcy_rate?: number | null,
+    rate?: number | null,
+    quantity?: number | null,
+    unit?: string | null,
+    discount_amount?: number | null,
+    discount?: number | null,
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_type?: string | null,
+    tax_percentage?: number | null,
+    item_total?: number | null
+  }[] | null,
+  shipping_charge?: string | null,
+  adjustment?: number | null,
+  adjustment_description?: string | null,
+  sub_total?: number | null,
+  total?: number | null,
+  tax_total?: number | null,
+  price_precision?: number | null,
+  taxes?: {
+    tax_name?: string | null,
+    tax_amount?: number | null
+  }[] | null,
+  billing_address?: {
+    address?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_address?: {
+    address?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    data_type?: string | null,
+    index?: number | null,
+    label?: string | null,
+    show_on_pdf?: boolean | null,
+    show_in_all_pdf?: any | null,
+    value?: string | null
+  }[] | null,
+  template_id?: string | null,
+  template_name?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  project?: {
+    project_id?: string | null,
+    project_name?: string | null
+  } | null,
+  estimate_type?: string | null,
+  subscription_ids?: string[] | null,
+  subscription_id?: string | null,
+  subscription_number?: string | null,
+  coupon?: {
+    coupon_code?: string | null,
+    coupon_name?: string | null,
+    discount_amount?: number | null,
+    coupon_amount?: number | null
+  } | null,
+  billing_cycles?: number | null,
+  trial_days?: string | null,
+  can_charge_setup_fee_immediately?: boolean | null,
+  auto_collect?: boolean | null,
+  end_of_term?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailContent
+
+`quotes.getEmailContent`
+
+Get quote email content.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.quotes.getEmailContent({ estimate_id: '3888833000000114027', email_template_id: 'ada@example.com', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | Unique identifier of the estimate. |
+| `organization_id` | `string` | Yes | — |
+| `email_template_id` | `string` | Yes | Get the email content based on a specific email template. If this param is not inputted, then the content will be based on the email template associated with the customer. If no template is associated with the customer, then default template will be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `body` | `string \| null` | No | Body/content of an email has to be sent. |
+| `error_list` | `string[] \| null` | No | Error list |
+| `subject` | `string \| null` | No | Subject of an email has to be sent. |
+| `emailtemplates` | `object[] \| null` | No | Email template used in the quote |
+| `to_contacts` | `object[] \| null` | No | Email recepients |
+| `file_name` | `string \| null` | No | The name of the file to be attached |
+| `from_emails` | `object[] \| null` | No | Emails received |
+| `customer_id` | `string \| null` | No | Customer ID on the quote. |
+
+<AccordionGroup>
+<Accordion title="emailtemplates full type">
+
+```text
+{
+  selected?: boolean | null,
+  name?: string | null,
+  email_template_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="to_contacts full type">
+
+```text
+{
+  first_name?: string | null,
+  selected?: boolean | null,
+  phone?: string | null,
+  email?: string | null,
+  last_name?: string | null,
+  salutation?: string | null,
+  contact_person_id?: string | null,
+  mobile?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="from_emails full type">
+
+```text
+{
+  user_name?: string | null,
+  selected?: boolean | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`quotes.list`
+
+List Quotes in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.quotes.list({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `zcrm_potential_id` | `string` | No | Potential ID of a Deal in CRM. |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+| `filter_by` | `Status.All \| Status.Sent \| Status.Draft \| Status.Pending \| Status.Approved \| Status.Invoiced \| Status.Accepted \| Status.Declined \| Status.Expired \| Status.Viewed \| Status.Signed \| Status.PendingSignature \| Type.Invoice \| Type.NewSubscription \| Type.UpdateSubscription \| Type.OneTimeAddon` | No | Filter quotes by status or type. Status allowed values: &lt;code&gt;Status.All&lt;/code&gt;, &lt;code&gt;Status.Sent&lt;/code&gt;, &lt;code&gt;Status.Draft&lt;/code&gt;, &lt;code&gt;Status.Invoiced&lt;/code&gt;, &lt;code&gt;Status.Accepted&lt;/code&gt;, &lt;code&gt;Status.Declined&lt;/code&gt;, &lt;code&gt;Status.Expired&lt;/code&gt;, &lt;code&gt;Status.Viewed&lt;/code&gt;, &lt;code&gt;Status.Pending&lt;/code&gt;, &lt;code&gt;Status.Approved&lt;/code&gt;, &lt;code&gt;Status.Signed&lt;/code&gt;, &lt;code&gt;Status.PendingSignature&lt;/code&gt;. Type allowed values: &lt;code&gt;Type.Invoice&lt;/code&gt;, &lt;code&gt;Type.NewSubscription&lt;/code&gt;, &lt;code&gt;Type.UpdateSubscription&lt;/code&gt; and &lt;code&gt;Type.OneTimeAddon&lt;/code&gt;. |
+| `estimate_number` | `string` | No | Filter or search quotes by their unique quote number. Supports variants: &lt;code&gt;estimate_number_startswith&lt;/code&gt;, &lt;code&gt;estimate_number_contains&lt;/code&gt;, &lt;code&gt;estimate_number_in&lt;/code&gt; and &lt;code&gt;estimate_number_not_in&lt;/code&gt;. |
+| `reference_number` | `string` | No | Search quotes by reference number. Supports variants: &lt;code&gt;reference_number_startswith&lt;/code&gt;, &lt;code&gt;reference_number_contains&lt;/code&gt;, &lt;code&gt;reference_number_in&lt;/code&gt; and &lt;code&gt;reference_number_not_in&lt;/code&gt;. |
+| `customer_name` | `string` | No | Search quotes by customer name. Maximum length is 100 characters. Supports variants: &lt;code&gt;customer_name_startswith&lt;/code&gt;, &lt;code&gt;customer_name_contains&lt;/code&gt;, &lt;code&gt;customer_name_in&lt;/code&gt; and &lt;code&gt;customer_name_not_in&lt;/code&gt;. |
+| `customer_id` | `string` | No | Filter quotes by customer ID. Note: This value is a set of numeric characters. |
+| `item_name` | `string` | No | Search quotes by item name. Maximum length is 100 characters. Supports variants: &lt;code&gt;item_name_startswith&lt;/code&gt;, &lt;code&gt;item_name_contains&lt;/code&gt;, &lt;code&gt;item_name_in&lt;/code&gt; and &lt;code&gt;item_name_not_in&lt;/code&gt;. |
+| `item_id` | `string` | No | Search quotes by item ID. Note: This value is a set of numeric characters. |
+| `item_description` | `string` | No | Search quotes by item description. Maximum length is 100 characters. Supports variants: &lt;code&gt;item_description_startswith&lt;/code&gt;, &lt;code&gt;item_description_contains&lt;/code&gt;, &lt;code&gt;item_description_in&lt;/code&gt; and &lt;code&gt;item_description_not_in&lt;/code&gt;. |
+| `total` | `string` | No | Search quotes by total amount. Supports variants: &lt;code&gt;total_start&lt;/code&gt;, &lt;code&gt;total_end&lt;/code&gt;, &lt;code&gt;total_less_than&lt;/code&gt;, &lt;code&gt;total_less_equals&lt;/code&gt;, &lt;code&gt;total_greater_than&lt;/code&gt; and &lt;code&gt;total_greater_equals&lt;/code&gt;. |
+| `date` | `string` | No | Filter quotes by quote date. Use yyyy-mm-dd format. Supports variants: &lt;code&gt;date_start&lt;/code&gt;, &lt;code&gt;date_end&lt;/code&gt;, &lt;code&gt;date_before&lt;/code&gt; and &lt;code&gt;date_after&lt;/code&gt;. |
+| `expiry_date` | `string` | No | Filter quotes by expiry date. Use yyyy-mm-dd format. Supports variants: &lt;code&gt;expiry_date_start&lt;/code&gt;, &lt;code&gt;expiry_date_end&lt;/code&gt;, &lt;code&gt;expiry_date_before&lt;/code&gt; and &lt;code&gt;expiry_date_after&lt;/code&gt;. |
+| `status` | `string` | No | Search quotes by status. Allowed values: &lt;code&gt;draft&lt;/code&gt;, &lt;code&gt;sent&lt;/code&gt;, &lt;code&gt;invoiced&lt;/code&gt;, &lt;code&gt;accepted&lt;/code&gt;, &lt;code&gt;declined&lt;/code&gt;, &lt;code&gt;expired&lt;/code&gt;, &lt;code&gt;viewed&lt;/code&gt;, &lt;code&gt;pending&lt;/code&gt;, &lt;code&gt;approved&lt;/code&gt;, &lt;code&gt;signed&lt;/code&gt;, &lt;code&gt;pending_signature&lt;/code&gt; and &lt;code&gt;rejected&lt;/code&gt;. |
+| `search_text` | `string` | No | Perform a keyword search across quote number, reference number, or customer name. Maximum length is 100 characters. |
+| `sort_column` | `string` | No | Sort quotes. Allowed values: &lt;code&gt;customer_name&lt;/code&gt;, &lt;code&gt;quote_number&lt;/code&gt;, &lt;code&gt;date&lt;/code&gt;, &lt;code&gt;total&lt;/code&gt;, &lt;code&gt;sub_total&lt;/code&gt;, &lt;code&gt;created_time&lt;/code&gt; and &lt;code&gt;last_modified_time&lt;/code&gt;. |
+| `sort_order` | `A \| D` | No | Sort order. Allowed values: &lt;code&gt;A&lt;/code&gt; for ascending and &lt;code&gt;D&lt;/code&gt; for descending. |
+| `salesperson_id` | `string` | No | Filter quotes by salesperson ID. Note: This value is a set of numeric characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `estimates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimates full type">
+
+```text
+{
+  estimate_id?: string | null,
+  customer_name?: string | null,
+  customer_id?: string | null,
+  status?: string | null,
+  estimate_number?: string | null,
+  reference_number?: string | null,
+  date?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  total?: number | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  accepted_date?: string | null,
+  declined_date?: string | null,
+  expiry_date?: string | null,
+  has_attachment?: boolean | null,
+  is_viewed_by_client?: boolean | null,
+  client_viewed_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`quotes.listComments`
+
+List quote comments & history.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.quotes.listComments({ estimate_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | Unique identifier of the estimate. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  comment_id?: string | null,
+  estimate_id?: string | null,
+  description?: string | null,
+  commented_by_id?: string | null,
+  commented_by?: string | null,
+  comment_type?: string | null,
+  date?: string | null,
+  date_description?: string | null,
+  time?: string | null,
+  operation_type?: string | null,
+  transaction_id?: string | null,
+  transaction_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`quotes.listTemplates`
+
+List quote templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.quotes.listTemplates({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `templates` | `object \| null` | No | Template used for the quote |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  template_name?: string | null,
+  template_id?: string | null,
+  template_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAsAccepted
+
+`quotes.markAsAccepted`
+
+Mark a Quote as accepted.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.quotes.markAsAccepted({ estimate_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | Unique identifier of the estimate. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markAsDeclined
+
+`quotes.markAsDeclined`
+
+Mark a Quote as declined.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.quotes.markAsDeclined({ estimate_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | Unique identifier of the estimate. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markAsSent
+
+`quotes.markAsSent`
+
+Mark a Quote as sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.quotes.markAsSent({ estimate_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | Unique identifier of the estimate. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`quotes.update`
+
+Update a Quote in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.quotes.update({
+	estimate_id: '3888833000000114027',
+	customer_id: '460000000026049',
+	custom_fields: [{}],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | Unique identifier of the estimate. |
+| `organization_id` | `string` | Yes | — |
+| `ignore_auto_number_generation` | `boolean` | No | Ignore auto quote number generation for this quote. This mandates the quote number to be entered manually. |
+| `customer_id` | `string` | Yes | Customer ID on the quote. |
+| `contact_persons_associated` | `object[]` | No | Contact persons associated with the transaction. |
+| `template_id` | `string` | No | ID of the template used for the quote |
+| `place_of_supply` | `string` | No | Place where the goods/services are supplied to. (If not given, &lt;code&gt;place of contact&lt;/code&gt; given for the contact will be taken) |
+| `gst_treatment` | `string` | No | Choose whether the contact is GST registered/unregistered/consumer/overseas. Allowed values are &lt;code&gt; business_gst &lt;/code&gt; , &lt;code&gt; business_none &lt;/code&gt; , &lt;code&gt; overseas &lt;/code&gt; , &lt;code&gt; consumer &lt;/code&gt;. |
+| `tax_treatment` | `string` | No | VAT treatment for the quote.Allowed Values:&lt;/br&gt;&lt;code&gt;home_country_mexico&lt;/code&gt;,&lt;code&gt;border_region_mexico&lt;/code&gt;,&lt;code&gt;non_mexico&lt;/code&gt; supported only for &lt;b&gt;MX&lt;/b&gt;. |
+| `gst_no` | `string` | No | 15 digit GST identification number of the customer. |
+| `estimate_number` | `string` | No | quote Serial number. |
+| `reference_number` | `string` | No | Transaction reference number. |
+| `date` | `string` | No | Date on the quote. |
+| `expiry_date` | `string` | No | The date of expiration of the quotes |
+| `exchange_rate` | `number` | No | Foreign Exchange rate of the currency. |
+| `discount` | `number` | No | Discount applied to the estimate, which can be either a percentage or a flat amount. For percentage discounts, the value should include the % symbol (e.g., 10%). For example, on Rs.1000, a 10% discount results in Rs.900, while a flat Rs.200 discount results in Rs.800. |
+| `is_discount_before_tax` | `boolean` | No | Used to specify how the discount has to applied. Either before or after the calculation of tax. |
+| `discount_type` | `string` | No | How the discount is specified. Allowed values are entity_level or item_level.Allowed Values: &lt;code&gt;entity_level&lt;/code&gt; and &lt;code&gt;item_level&lt;/code&gt; |
+| `is_inclusive_tax` | `boolean` | No | Used to specify whether the line item rates are inclusive or exclusive of tax. |
+| `custom_body` | `string` | No | Custom content of the email |
+| `custom_subject` | `string` | No | Subjet for the email to be sent |
+| `salesperson_name` | `string` | No | Name of the sales person. |
+| `custom_fields` | `object[]` | Yes | Custom fields for an estimate. |
+| `line_items` | `object[]` | No | Line items of a quote. |
+| `notes` | `string` | No | The notes added below expressing gratitude or for conveying some information. |
+| `terms` | `string` | No | Enlist the terms & conditions for quote |
+| `shipping_charge` | `string` | No | Shipping charges applied to the invoice. |
+| `adjustment` | `number` | No | Adjustments made to the invoice. |
+| `adjustment_description` | `string` | No | Customize the adjustment description. E.g. Rounding off value. |
+| `tax_id` | `string` | No | ID of the tax or tax group applied to the quote |
+| `tax_exemption_id` | `string` | No | ID of the tax exemption. |
+| `tax_authority_id` | `string` | No | ID of the tax authority. Tax authority depends on the location of the customer. For example, if the customer is located in NY, then the tax authority is NY tax authority. |
+| `avatax_use_code` | `string` | No | Used to group like customers for exemption purposes. It is a custom value that links customers to a tax rule. Select from Avalara [standard codes][1] or enter a custom code. |
+| `avatax_tax_code` | `string` | No | A tax code is a unique label used to group Items (products, services, or charges) together. &lt;code&gt;Maximum length [25]&lt;/code&gt; |
+| `avatax_exempt_no` | `string` | No | Exemption certificate number of the customer. |
+| `vat_treatment` | `string` | No | (Optional) VAT treatment for the quotes. VAT treatment denotes the location of the customer, if the customer resides in UK then the VAT treatment is &lt;code&gt;uk&lt;/code&gt;. If the customer is in an EU country & VAT registered, you are resides in Northen Ireland and selling Goods then his VAT treatment is &lt;code&gt;eu_vat_registered&lt;/code&gt;, if he resides outside of the UK then his VAT treatment is &lt;code&gt;overseas&lt;/code&gt; (For Pre Brexit, this can be split as &lt;code&gt;eu_vat_registered&lt;/code&gt;, &lt;code&gt;eu_vat_not_registered&lt;/code&gt; and &lt;code&gt;non_eu&lt;/code&gt;). |
+| `project_id` | `string` | No | ID of the project |
+| `trial_days` | `string` | No | Number of free trial days provided to a customer subscribed to this plan. This value will override the trial period configured at the plan level. |
+| `can_charge_setup_fee_immediately` | `boolean` | No | Determines when the setup fee is invoiced. When true, the setup fee is invoiced separately as soon as the trial begins. When false or not mentioned, the setup fee is included in the first invoice after the trial ends. |
+| `coupon_code` | `string` | No | The code of the coupon which is to be applied to the subscription. |
+| `billing_cycles` | `number` | No | Number of billing cycles for which the subscription should run. The plan's billing cycle value is used by default. Pass a different value here to override it. Set to -1 for unlimited billing cycles. |
+| `auto_collect` | `boolean` | No | Indicates whether payments for the subscription should be collected automatically. When true, the customer's saved payment method is charged automatically at each renewal. When false, payment must be made manually through offline methods. |
+| `payment_options` | `object` | No | Payment methods and gateways configured for collecting payments against the associated subscription. Defines how and through which channels payments will be processed. |
+| `end_of_term` | `boolean` | No | Determines when the quoted subscription changes should take effect. When false, changes take effect as soon as the quote is accepted. When true, changes are queued and applied only at the next renewal. Default is false. |
+
+<AccordionGroup>
+<Accordion title="contact_persons_associated full type">
+
+```text
+{
+  contact_person_id?: string,
+  communication_preference?: {
+    is_email_enabled?: boolean,
+    is_sms_enabled?: boolean,
+    is_whatsapp_enabled?: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  item_id: string,
+  name?: string,
+  description?: string,
+  item_order?: number,
+  rate: number,
+  quantity: number,
+  product_type?: goods | services,
+  hsn_or_sac?: string,
+  sat_item_key_code?: string,
+  unitkey_code?: string,
+  unit?: string,
+  discount_amount?: number,
+  discount?: number,
+  tax_id?: string,
+  tds_tax_id?: string,
+  tax_exemption_id?: string,
+  avatax_tax_code?: string,
+  avatax_use_code?: string,
+  tax_name?: string,
+  tax_type?: string,
+  tax_percentage?: number,
+  item_total?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_gateways?: {
+    gateway_name?: string,
+    additional_field1?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `estimate` | `object \| null` | No | Quote to be created |
+
+<AccordionGroup>
+<Accordion title="estimate full type">
+
+```text
+{
+  estimate_id?: string | null,
+  estimate_number?: string | null,
+  date?: string | null,
+  reference_number?: string | null,
+  is_pre_gst?: boolean | null,
+  place_of_supply?: string | null,
+  gst_no?: string | null,
+  gst_treatment?: string | null,
+  tax_treatment?: string | null,
+  status?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  expiry_date?: string | null,
+  discount?: number | null,
+  is_discount_before_tax?: boolean | null,
+  discount_type?: string | null,
+  is_inclusive_tax?: boolean | null,
+  line_items?: {
+    item_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    item_order?: number | null,
+    bcy_rate?: number | null,
+    rate?: number | null,
+    quantity?: number | null,
+    unit?: string | null,
+    discount_amount?: number | null,
+    discount?: number | null,
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_type?: string | null,
+    tax_percentage?: number | null,
+    item_total?: number | null
+  }[] | null,
+  shipping_charge?: string | null,
+  adjustment?: number | null,
+  adjustment_description?: string | null,
+  sub_total?: number | null,
+  total?: number | null,
+  tax_total?: number | null,
+  price_precision?: number | null,
+  taxes?: {
+    tax_name?: string | null,
+    tax_amount?: number | null
+  }[] | null,
+  billing_address?: {
+    address?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_address?: {
+    address?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  notes?: string | null,
+  terms?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    data_type?: string | null,
+    index?: number | null,
+    label?: string | null,
+    show_on_pdf?: boolean | null,
+    show_in_all_pdf?: any | null,
+    value?: string | null
+  }[] | null,
+  template_id?: string | null,
+  template_name?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  project?: {
+    project_id?: string | null,
+    project_name?: string | null
+  } | null,
+  estimate_type?: string | null,
+  subscription_ids?: string[] | null,
+  subscription_id?: string | null,
+  subscription_number?: string | null,
+  coupon?: {
+    coupon_code?: string | null,
+    coupon_name?: string | null,
+    discount_amount?: number | null,
+    coupon_amount?: number | null
+  } | null,
+  billing_cycles?: number | null,
+  trial_days?: string | null,
+  can_charge_setup_fee_immediately?: boolean | null,
+  auto_collect?: boolean | null,
+  end_of_term?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateComment
+
+`quotes.updateComment`
+
+Update comment in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.quotes.updateComment({ estimate_id: '3888833000000114027', comment_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | Unique identifier of the estimate. |
+| `organization_id` | `string` | Yes | — |
+| `comment_id` | `string` | Yes | Unique identifier of the comment. |
+| `description` | `string` | No | A short note on the quote |
+| `show_comment_to_clients` | `boolean` | No | Boolean to show the comments to contacts in portal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `comment` | `object \| null` | No | Comment on the quote |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  comment_id?: string | null,
+  estimate_id?: string | null,
+  description?: string | null,
+  commented_by_id?: string | null,
+  commented_by?: string | null,
+  date?: string | null,
+  date_description?: string | null,
+  time?: string | null,
+  comment_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTemplate
+
+`quotes.updateTemplate`
+
+Update quote template.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.quotes.updateTemplate({ estimate_id: '3888833000000114027', template_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | Unique identifier of the estimate. |
+| `organization_id` | `string` | Yes | — |
+| `template_id` | `string` | Yes | Unique identifier of the estimate template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

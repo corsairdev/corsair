@@ -1,0 +1,118 @@
+---
+title: "Zoho CRM API: Data Sharing"
+sidebarTitle: "Data Sharing"
+description: "Zoho CRM API reference for Data Sharing: 2 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`dataSharing.get`
+
+Data Sharing Settings. To retrieve your organization's default data-sharing permissions for modules.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.dataSharing.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data_sharing?: {
+    share_type?: string | null,
+    public_in_portals?: boolean | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    rule_computation_running?: boolean | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`dataSharing.update`
+
+Data Sharing Settings. To update your organization's default data-sharing permissions for modules. You can modify data-sharing access for both system-defined and custom modules.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.dataSharing.update({
+	data_sharing: [{
+		share_type: 'private',
+		module: { id: '4876876000000333001' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_sharing` | `object[]` | Yes | Contains the details of your organization's default data-sharing permissions for modules. |
+
+<AccordionGroup>
+<Accordion title="data_sharing full type">
+
+```text
+{
+  share_type: private | public_read_write | public | public_read_only,
+  module: {
+    api_name?: string,
+    id: string
+  },
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_sharing` | `object[] \| null` | No | Array containing the update status for each module's data sharing setting. |
+
+<AccordionGroup>
+<Accordion title="data_sharing full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    module?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

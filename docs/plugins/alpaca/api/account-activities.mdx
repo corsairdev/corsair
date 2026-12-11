@@ -1,0 +1,151 @@
+---
+title: "Alpaca API: Account Activities"
+sidebarTitle: "Account Activities"
+description: "Alpaca API reference for Account Activities: 2 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`accountActivities.list`
+
+Returns a list of activities Notes: Pagination is handled using the `page_token` and `page_size` parameters. `page_token` represents the ID of the last item on your current page of results. For example, if the ID of the last activity in your first response is `20220203000000000::045b3b8d-c566-4bef-b741-2bf598dd6ae7`, you would pass that value as `page_token` to retrieve the next page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.accountActivities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_types` | `(ACATC \| ACATS \| ALLOC \| CFEE \| CGD \| CIL \| CSD \| CSR \| CSW \| DIV \| DIVCGL \| DIVCGS \| DIVFEE \| DIVFT \| DIVNRA \| DIVROC \| DIVTW \| DIVTXEX \| DIVWH \| DVF \| ECEXP \| EXTRD \| FEE \| FIMAT \| FXCNV \| FXTRD \| INT \| INTNRA \| INTTW \| INVPNL \| JNL \| JNLC \| JNLS \| MA \| MEM \| NC \| OCT \| OPASN \| OPCA \| OPCSH \| OPEXC \| OPEXP \| OPTRD \| PTC \| PTR \| REO \| REORG \| SC \| SPIN \| SPLIT \| SUB \| SWP \| TRD \| VOF \| WH \| FOPT \| FILL \| MISC \| TRANS)[]` | No | A comma-separated list of activity types used to filter the results. |
+| `category` | `trade_activity \| non_trade_activity` | No | The activity category. Cannot be used with "activity_types" parameter. |
+| `order_id` | `string` | No | Filter activities associated with a specific order. Useful for retrieving the fills that make up a completely filled order. |
+| `date` | `string` | No | Filter activities by their creation date (created_at), not the activity's settlement date. For non-trade activities such as fees, the creation date is typically the day after the trade date (in UTC). Both formats YYYY-MM-DD and YYYY-MM-DDTHH:MM:SSZ are supported. |
+| `until` | `string` | No | Get activities created before this date. Both formats YYYY-MM-DD and YYYY-MM-DDTHH:MM:SSZ are supported. |
+| `after` | `string` | No | Get activities created after this date. Both formats YYYY-MM-DD and YYYY-MM-DDTHH:MM:SSZ are supported. |
+| `direction` | `asc \| desc` | No | The chronological order of response based on the activity datetime. |
+| `page_size` | `number` | No | The maximum number of entries to return in the response. |
+| `page_token` | `string` | No | Token used for pagination. Provide the ID of the last activity from the last page to retrieve the next set of results. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    activity_type?: string | null,
+    cum_qty?: string | null,
+    id?: string | null,
+    leaves_qty?: string | null,
+    order_id?: string | null,
+    order_status?: string | null,
+    price?: string | null,
+    qty?: string | null,
+    side?: string | null,
+    symbol?: string | null,
+    transaction_time?: string | null,
+    type?: string | null
+  } | {
+    activity_sub_type?: string | null,
+    activity_type?: string | null,
+    created_at?: string | null,
+    currency?: string | null,
+    cusip?: string | null,
+    date?: string | null,
+    group_id?: string | null,
+    id?: string | null,
+    net_amount?: string | null,
+    per_share_amount?: string | null,
+    qty?: string | null,
+    status?: string | null,
+    symbol?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByType
+
+`accountActivities.listByType`
+
+Returns account activity entries for a specific type of activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.accountActivities.listByType({ activity_type: 'ACATC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_type` | `ACATC \| ACATS \| ALLOC \| CFEE \| CGD \| CIL \| CSD \| CSR \| CSW \| DIV \| DIVCGL \| DIVCGS \| DIVFEE \| DIVFT \| DIVNRA \| DIVROC \| DIVTW \| DIVTXEX \| DIVWH \| DVF \| ECEXP \| EXTRD \| FEE \| FIMAT \| FXCNV \| FXTRD \| INT \| INTNRA \| INTTW \| INVPNL \| JNL \| JNLC \| JNLS \| MA \| MEM \| NC \| OCT \| OPASN \| OPCA \| OPCSH \| OPEXC \| OPEXP \| OPTRD \| PTC \| PTR \| REO \| REORG \| SC \| SPIN \| SPLIT \| SUB \| SWP \| TRD \| VOF \| WH \| FOPT \| FILL \| MISC \| TRANS` | Yes | Activity type used to filter results. These are the values the backend accepts. `TRANS` and `MISC` are aliases. A response uses the expanded entry type, not the alias. `SWP` is accepted and then omitted from public results. TRANS. Cash transactions (CSD, CSR, and CSW). Filter value only; not returned as an activity type. MISC. A fixed group of less common activity types, such as ACATC, INT, and JNLC. FEE, CFEE, DIV, SPLIT, SPIN, OPCA, VOF, WH, OCT, and a few others are not included, so filter by those types directly. Filter value only; not returned as an activity type. |
+| `order_id` | `string` | No | Filter activities associated with a specific order. Useful for retrieving the fills that make up a completely filled order. |
+| `date` | `string` | No | Filter activities by their creation date (created_at), not the activity's settlement date. For non-trade activities such as fees, the creation date is typically the day after the trade date (in UTC). Both formats YYYY-MM-DD and YYYY-MM-DDTHH:MM:SSZ are supported. |
+| `until` | `string` | No | Get activities created before this date. Both formats YYYY-MM-DD and YYYY-MM-DDTHH:MM:SSZ are supported. |
+| `after` | `string` | No | Get activities created after this date. Both formats YYYY-MM-DD and YYYY-MM-DDTHH:MM:SSZ are supported. |
+| `direction` | `asc \| desc` | No | The chronological order of response based on the activity datetime. |
+| `page_size` | `number` | No | The maximum number of entries to return in the response. |
+| `page_token` | `string` | No | Token used for pagination. Provide the ID of the last activity from the last page to retrieve the next set of results. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    activity_type?: string | null,
+    cum_qty?: string | null,
+    id?: string | null,
+    leaves_qty?: string | null,
+    order_id?: string | null,
+    order_status?: string | null,
+    price?: string | null,
+    qty?: string | null,
+    side?: string | null,
+    symbol?: string | null,
+    transaction_time?: string | null,
+    type?: string | null
+  } | {
+    activity_sub_type?: string | null,
+    activity_type?: string | null,
+    created_at?: string | null,
+    currency?: string | null,
+    cusip?: string | null,
+    date?: string | null,
+    group_id?: string | null,
+    id?: string | null,
+    net_amount?: string | null,
+    per_share_amount?: string | null,
+    qty?: string | null,
+    status?: string | null,
+    symbol?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,640 @@
+---
+title: "Langfuse API: Organizations"
+sidebarTitle: "Organizations"
+description: "Langfuse API reference for Organizations: 12 `langfuse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apiKeys.list
+
+`organizations.apiKeys.list`
+
+Get all API keys for the organization associated with the API key (requires organization-scoped API key).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.organizations.apiKeys.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKeys` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apiKeys full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  expiresAt?: string | null | null,
+  lastUsedAt?: string | null | null,
+  name?: string | null | null,
+  note?: string | null | null,
+  publicKey?: string | null,
+  displaySecretKey?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## llmConnections.delete
+
+`organizations.llmConnections.delete`
+
+Delete an organization-level LLM connection by id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.organizations.llmConnections.delete({ id: 'cm0n19yj80000cnr7rpgmzv9p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## llmConnections.list
+
+`organizations.llmConnections.list`
+
+Get all organization-level LLM connections.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.organizations.llmConnections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | page number, starts at 1 |
+| `limit` | `number \| null` | No | limit of items per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  adapter?: string | null,
+  displaySecretKey?: string | null,
+  baseURL?: string | null | null,
+  customModels?: string[] | null,
+  withDefaultModels?: boolean | null,
+  extraHeaderKeys?: string[] | null,
+  config?: {
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## llmConnections.replace
+
+`organizations.llmConnections.replace`
+
+Create or update an organization-level LLM connection.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.organizations.llmConnections.replace({ provider: 'openai', adapter: 'anthropic', secretKey: 'LANGFUSE_SECRET_KEY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | Provider name (e.g., 'openai', 'my-gateway'). Must be unique in project, used for upserting. |
+| `adapter` | `anthropic \| openai \| azure \| bedrock \| google-vertex-ai \| google-ai-studio` | Yes | — |
+| `secretKey` | `string` | Yes | Secret key for the LLM API. |
+| `baseURL` | `string \| null` | No | Custom base URL for the LLM API |
+| `customModels` | `string[] \| null` | No | List of custom model names |
+| `withDefaultModels` | `boolean \| null` | No | Whether to include default models. Default is true. |
+| `extraHeaders` | `Record<string, string> \| null` | No | Extra headers to send with requests |
+| `config` | `object \| null` | No | Adapter-specific configuration. Validation rules: - **Bedrock**: Required. Must be `{"region": "<aws-region>"}` (e.g., `{"region":"us-east-1"}`) Optionally add `"customModelConfig": {"<custom model>": {"modelFamily": "anthropic"}}` to mark custom models, such as application inference profile ARNs, whose id does not show that they run an Anthropic model. - **OpenAI**: Optional. If provided, must be `{"useResponsesApi": <boolean>}` to control whether Langfuse routes calls through OpenAI's Responses API. - **VertexAI**: Optional. If provided, must be `{"location": "<gcp-location>"}` (e.g., `{"location":"us-central1"}`) - **Other adapters**: Not supported. Omit this field or set to null. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | Provider name (e.g., 'openai', 'my-gateway'). Must be unique in project, used for upserting. |
+| `adapter` | `string \| null` | No | The adapter used to interface with the LLM |
+| `displaySecretKey` | `string \| null` | No | Masked version of the secret key for display purposes |
+| `baseURL` | `string \| null \| null` | No | Custom base URL for the LLM API |
+| `customModels` | `string[] \| null` | No | List of custom model names available for this connection |
+| `withDefaultModels` | `boolean \| null` | No | Whether to include default models for this adapter |
+| `extraHeaderKeys` | `string[] \| null` | No | Keys of extra headers sent with requests (values excluded for security) |
+| `config` | `object \| null` | No | Adapter-specific configuration. Required for Bedrock (`{"region":"us-east-1"}`, optionally with `"customModelConfig"`), optional for OpenAI (`{"useResponsesApi":true}`), optional for VertexAI (`{"location":"us-central1"}`), not used by other adapters. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## memberships.deleteMany
+
+`organizations.memberships.deleteMany`
+
+Delete a membership from the organization associated with the API key (requires organization-scoped API key).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.organizations.memberships.deleteMany({ userId: 'checkout-user-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+
+
+
+---
+
+## memberships.list
+
+`organizations.memberships.list`
+
+Get all memberships for the organization associated with the API key (requires organization-scoped API key).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.organizations.memberships.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberships` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memberships full type">
+
+```text
+{
+  userId?: string | null,
+  role?: string | null,
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## memberships.replace
+
+`organizations.memberships.replace`
+
+Create or update a membership for the organization associated with the API key (requires organization-scoped API key).
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.organizations.memberships.replace({ userId: 'checkout-user-42', role: 'OWNER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `role` | `OWNER \| ADMIN \| MEMBER \| VIEWER` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## models.delete
+
+`organizations.models.delete`
+
+Delete a model definition of the organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.organizations.models.delete({ id: 'cm0n19yj80000cnr7rpgmzv9p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## models.get
+
+`organizations.models.get`
+
+Get one model definition of the organization, or one maintained by Langfuse.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.organizations.models.get({ id: 'cm0n19yj80000cnr7rpgmzv9p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | Owner of a model definition. Project definitions take precedence over organization definitions, which take precedence over Langfuse definitions. |
+| `modelName` | `string \| null` | No | Name of the model. Unique within the organization. |
+| `matchPattern` | `string \| null` | No | Postgres regex matched against the `model` of an observation. |
+| `pricingTiers` | `object[] \| null` | No | Pricing tiers, ordered by priority. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pricingTiers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isDefault?: boolean | null,
+  priority?: number | null,
+  conditions?: (
+    {
+      usageDetailPattern?: string | null,
+      operator?: string | null,
+      value?: number | null,
+      caseSensitive?: boolean | null
+    } | {
+      source?: string | null,
+      key?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    }
+  )[] | null,
+  prices?: Record<string, number> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## models.list
+
+`organizations.models.list`
+
+List the model definitions of the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.organizations.models.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | Page number, starts at 1. |
+| `limit` | `number \| null` | No | Number of items per page. Maximum 100, default 50. |
+| `scope` | `ORGANIZATION \| LANGFUSE \| ALL \| null` | No | — |
+| `search` | `string \| null` | No | Case-insensitive substring match on `modelName`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  scope?: string | null,
+  modelName?: string | null,
+  matchPattern?: string | null,
+  pricingTiers?: {
+    id?: string | null,
+    name?: string | null,
+    isDefault?: boolean | null,
+    priority?: number | null,
+    conditions?: (
+      {
+        usageDetailPattern?: string | null,
+        operator?: string | null,
+        value?: number | null,
+        caseSensitive?: boolean | null
+      } | {
+        source?: string | null,
+        key?: string | null,
+        operator?: string | null,
+        values?: string[] | null
+      }
+    )[] | null,
+    prices?: Record<string, number> | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## models.replace
+
+`organizations.models.replace`
+
+Create the organization's model with this `modelName`, or fully replace it.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.organizations.models.replace({
+	modelName: 'checkout-assistant',
+	matchPattern: '^checkout-assistant$',
+	pricingTiers: [{
+		name: 'Standard',
+		isDefault: true,
+		priority: 0,
+		conditions: [],
+		prices: { input: 0.000003, output: 0.000015 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelName` | `string` | Yes | Name of the model, at most 255 characters and not blank. Identifies the model to create or replace, matched exactly, including case and surrounding whitespace. |
+| `matchPattern` | `string` | Yes | Postgres regex matched against the `model` of an observation, at most 1,000 characters. Anchor it, for example `(?i)^(openai/)?gpt-4o$`. |
+| `pricingTiers` | `object[]` | Yes | At most 50 tiers. Exactly one tier is the default, with `priority: 0` and no conditions; every other tier has at least one condition. Every tier prices the same usage keys as the default tier, at most 100 keys per tier. Prices are in USD per single unit of the usage key, for example `{"input": 0.0000027}` is $2.70 per million input tokens. Usage keys must match the usage-detail keys observations are ingested with; usage without a price for its key stays unpriced. |
+
+<AccordionGroup>
+<Accordion title="pricingTiers full type">
+
+```text
+{
+  name: string,
+  isDefault?: boolean | null,
+  priority: number,
+  conditions: (
+    {
+      usageDetailPattern: string,
+      operator: gt | gte | lt | lte | eq | neq,
+      value: number,
+      caseSensitive?: boolean | null
+    } | {
+      source: model_parameters | metadata,
+      key: string,
+      operator: in,
+      values: string[]
+    }
+  )[],
+  prices: Record<string, number>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | Owner of a model definition. Project definitions take precedence over organization definitions, which take precedence over Langfuse definitions. |
+| `modelName` | `string \| null` | No | Name of the model. Unique within the organization. |
+| `matchPattern` | `string \| null` | No | Postgres regex matched against the `model` of an observation. |
+| `pricingTiers` | `object[] \| null` | No | Pricing tiers, ordered by priority. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pricingTiers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isDefault?: boolean | null,
+  priority?: number | null,
+  conditions?: (
+    {
+      usageDetailPattern?: string | null,
+      operator?: string | null,
+      value?: number | null,
+      caseSensitive?: boolean | null
+    } | {
+      source?: string | null,
+      key?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    }
+  )[] | null,
+  prices?: Record<string, number> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.list
+
+`organizations.projects.list`
+
+Get all projects for the organization associated with the API key (requires organization-scoped API key).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.organizations.projects.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  metadata?: {
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

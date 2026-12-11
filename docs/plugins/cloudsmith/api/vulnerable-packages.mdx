@@ -1,0 +1,119 @@
+---
+title: "Cloudsmith API: Vulnerable Packages"
+sidebarTitle: "Vulnerable Packages"
+description: "Cloudsmith API reference for Vulnerable Packages: 2 `cloudsmith.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listForRepo
+
+`vulnerablePackages.listForRepo`
+
+Lists the packages in a repository with known vulnerabilities (OSV advisories) or malware, filterable by threat level, malware and vulnerability id. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.vulnerablePackages.listForRepo({ repo: 'packages', workspace: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_malware` | `boolean \| null` | No | Filter by malware classification (MAL- prefix or CWE-506). When true, only malware entries are returned; when false, malware entries are excluded. |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `repo` | `string` | Yes | — |
+| `threat_level` | `critical \| high \| low \| malware \| medium \| unknown` | No | Filter by the severity bucket. Accepted values: critical, high, medium, low, unknown, malware. * `critical` - critical * `high` - high * `low` - low * `malware` - malware * `medium` - medium * `unknown` - unknown |
+| `vulnerability_id` | `string` | No | Filter by OSV vulnerability identifier (e.g., CVE-2024-1234 or GHSA-xxxx). Matching is exact and case-sensitive, and also checks the aliases and upstream identifiers of each advisory. |
+| `workspace` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  slug_perm?: string | null,
+  repository?: string | null,
+  name?: string | null,
+  version?: string | null,
+  downloads?: number | null,
+  format?: string | null,
+  status?: string | null,
+  uploaded_at?: string | null,
+  vulnerability_counts?: Record<string, number> | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForWorkspace
+
+`vulnerablePackages.listForWorkspace`
+
+Lists the packages in the workspace with known vulnerabilities (OSV advisories) or malware, filterable by threat level, malware and vulnerability id. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.vulnerablePackages.listForWorkspace({ workspace: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_malware` | `boolean \| null` | No | Filter by malware classification (MAL- prefix or CWE-506). When true, only malware entries are returned; when false, malware entries are excluded. |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `threat_level` | `critical \| high \| low \| malware \| medium \| unknown` | No | Filter by the severity bucket. Accepted values: critical, high, medium, low, unknown, malware. * `critical` - critical * `high` - high * `low` - low * `malware` - malware * `medium` - medium * `unknown` - unknown |
+| `vulnerability_id` | `string` | No | Filter by OSV vulnerability identifier (e.g., CVE-2024-1234 or GHSA-xxxx). Matching is exact and case-sensitive, and also checks the aliases and upstream identifiers of each advisory. |
+| `workspace` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  slug_perm?: string | null,
+  repository?: string | null,
+  name?: string | null,
+  version?: string | null,
+  downloads?: number | null,
+  format?: string | null,
+  status?: string | null,
+  uploaded_at?: string | null,
+  vulnerability_counts?: Record<string, number> | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

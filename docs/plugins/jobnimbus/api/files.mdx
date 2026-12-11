@@ -1,0 +1,456 @@
+---
+title: "JobNimbus API: Files"
+sidebarTitle: "Files"
+description: "JobNimbus API reference for Files: 9 `jobnimbus.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [JobNimbus API reference](/plugins/jobnimbus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## abortMultipartUpload
+
+`files.abortMultipartUpload`
+
+Abort a multipart file upload in JobNimbus
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobnimbus.api.files.abortMultipartUpload({ key: 'key_example', uploadId: 'upload_id_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `uploadId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `message` | `string` | No | — |
+
+
+
+---
+
+## completeMultipartUpload
+
+`files.completeMultipartUpload`
+
+Complete a multipart file upload in JobNimbus
+
+**Risk:** `write`
+
+```ts
+await corsair.jobnimbus.api.files.completeMultipartUpload({
+	jnid: 'jnid_example',
+	uploadId: 'upload_id_example',
+	parts: [{ partNumber: 1, etag: 'etag_example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jnid` | `string` | Yes | — |
+| `uploadId` | `string` | Yes | — |
+| `parts` | `object[]` | Yes | — |
+| `generateThumbnail` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="parts full type">
+
+```text
+{
+  partNumber: number,
+  etag: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `jnid` | `string` | No | — |
+| `thumbnailUrl` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jnid?: string,
+  thumbnailUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## completeSinglePartUpload
+
+`files.completeSinglePartUpload`
+
+Complete a single part file upload in JobNimbus
+
+**Risk:** `write`
+
+```ts
+await corsair.jobnimbus.api.files.completeSinglePartUpload({ jnid: 'jnid_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jnid` | `string` | Yes | — |
+| `generateThumbnail` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `jnid` | `string` | No | — |
+| `thumbnailUrl` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jnid?: string,
+  thumbnailUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`files.create`
+
+Create a file attachment with base64 data in JobNimbus
+
+**Risk:** `write`
+
+```ts
+await corsair.jobnimbus.api.files.create({ data: 'VGhpcyBpcyBhIHRlc3QgZG9jdW1lbnQ=', filename: 'contract.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string` | Yes | — |
+| `filename` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `type` | `number` | No | — |
+| `subtype` | `string` | No | — |
+| `related` | `string[]` | No | — |
+| `is_private` | `boolean` | No | — |
+| `date` | `number` | No | — |
+| `persist` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `files` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  jnid?: string,
+  filename?: string,
+  content_type?: string | null,
+  size?: number,
+  type?: string | null,
+  record_type?: number,
+  record_type_name?: string | null,
+  description?: string | null,
+  is_private?: boolean,
+  is_active?: boolean,
+  date_created?: number,
+  date_updated?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromUrl
+
+`files.createFromUrl`
+
+Create a file attachment from a URL in JobNimbus
+
+**Risk:** `write`
+
+```ts
+await corsair.jobnimbus.api.files.createFromUrl({ url: 'https://example.com/inspection.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `description` | `string` | No | — |
+| `name` | `string` | No | — |
+| `related` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Retrieve a file attachment by ID in JobNimbus
+
+**Risk:** `read`
+
+```ts
+await corsair.jobnimbus.api.files.get({ jnid: 'jnid_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jnid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jnid` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `size` | `number` | No | — |
+| `type` | `string \| null` | No | — |
+| `record_type` | `number` | No | — |
+| `record_type_name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `is_private` | `boolean` | No | — |
+| `is_active` | `boolean` | No | — |
+| `date_created` | `number` | No | — |
+| `date_updated` | `number` | No | — |
+
+
+
+---
+
+## list
+
+`files.list`
+
+Retrieve list of file attachments in JobNimbus
+
+**Risk:** `read`
+
+```ts
+await corsair.jobnimbus.api.files.list({ size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number` | No | — |
+| `from` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `actor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `files` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  jnid?: string,
+  filename?: string,
+  content_type?: string | null,
+  size?: number,
+  type?: string | null,
+  record_type?: number,
+  record_type_name?: string | null,
+  description?: string | null,
+  is_private?: boolean,
+  is_active?: boolean,
+  date_created?: number,
+  date_updated?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestMultipartUpload
+
+`files.requestMultipartUpload`
+
+Request presigned URLs for multipart file upload in JobNimbus
+
+**Risk:** `write`
+
+```ts
+await corsair.jobnimbus.api.files.requestMultipartUpload({
+	filename: 'site_video.mp4',
+	partCount: 2,
+	fileSize: 20000000,
+	isPrivate: false,
+	related: ['jnid_example'],
+	type: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partCount` | `number` | Yes | — |
+| `fileSize` | `number` | Yes | — |
+| `isPrivate` | `boolean` | Yes | — |
+| `related` | `string[]` | Yes | — |
+| `type` | `number` | Yes | — |
+| `filename` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `presignedUrl` | `string` | No | — |
+| `jnid` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  presignedUrl?: string,
+  jnid?: string,
+  presignedUrls?: string[],
+  uploadId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestSinglePartUpload
+
+`files.requestSinglePartUpload`
+
+Request a presigned URL for single part file upload in JobNimbus
+
+**Risk:** `write`
+
+```ts
+await corsair.jobnimbus.api.files.requestSinglePartUpload({
+	filename: 'estimate.pdf',
+	type: 1,
+	related: ['jnid_example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `type` | `number` | Yes | — |
+| `related` | `string[]` | Yes | — |
+| `isPrivate` | `boolean` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `presignedUrl` | `string` | No | — |
+| `jnid` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  presignedUrl?: string,
+  jnid?: string,
+  presignedUrls?: string[],
+  uploadId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,367 @@
+---
+title: "Mailgun API: Messages"
+sidebarTitle: "Messages"
+description: "Mailgun API reference for Messages: 6 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## envelopes.delete
+
+`messages.envelopes.delete`
+
+Delete scheduled and undelivered mail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.messages.envelopes.delete({ domain_name: 'test.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | The name of the domain you want to delete envelope from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## get
+
+`messages.get`
+
+Retrieve a stored email.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.messages.get({ domain_name: 'test.com', storage_key: 'WyI5OTFkYzAwY2FmMzkiXQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain name that was used to send the email |
+| `storage_key` | `string` | Yes | Storage key from the email's associated events (Example: Accepted/Delivered events `storage.key` field). Note: Storage keys are available for the duration of your domain's message retention policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Content-Transfer-Encoding` | `string \| null` | No | The content transfer encoding if enabled |
+| `Content-Type` | `string \| null` | No | The content type sent with the message with a possible boundary |
+| `From` | `string \| null` | No | The full 'From' email address entry of the email |
+| `Message-Id` | `string \| null` | No | The unique identifier of the message as defined by [RFC-2392](https://datatracker.ietf.org/doc/html/rfc2392) |
+| `Mime-Version` | `string \| null` | No | The MIME version of the email |
+| `Subject` | `string \| null` | No | Subject of the email |
+| `To` | `string \| null` | No | The full 'To' email address entries |
+| `X-Mailgun-Tag` | `string \| null` | No | The raw tags of the message if provided |
+| `sender` | `string \| null` | No | Just the email address from the provided 'From'' field |
+| `recipients` | `string \| null` | No | A list of email addresses from the 'To'' field |
+| `body-html` | `string \| null` | No | The full HTML body of the full message |
+| `body-plain` | `string \| null` | No | The plain text body of the full message |
+| `stripped-html` | `string \| null` | No | Only the body of the email in HTML |
+| `stripped-text` | `string \| null` | No | Only the body of the email in plain text |
+| `stripped-signature` | `string \| null` | No | The signature stripped from the body |
+| `message-headers` | `string[][] \| null` | No | The full list of headers of the MIME upon send |
+| `X-Mailgun-Template-Name` | `string \| null` | No | The name of the template if one was used |
+| `X-Mailgun-Template-Variables` | `string \| null` | No | The variables used in the template if one was used |
+
+
+
+---
+
+## resend
+
+`messages.resend`
+
+Resend an email (POST /v3/domains/&#123;domain_name&#125;/messages/&#123;storage_key&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.messages.resend({ domain_name: 'test.com', storage_key: 'WyI5OTFkYzAwY2FmMzkiXQ', to: 'ada@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain name used to send the message |
+| `storage_key` | `string` | Yes | Storage key from the email's associated events (Example: Accepted/Delivered events `storage.key` field). Note: Storage keys are available for the duration of your domain's message retention policy. |
+| `to` | `string` | Yes | Email address of the recipient(s). Supports friendly name format. Example: `Bob <bob@host.com>`. If a friendly name contains a comma, we recommend submitting each recipient in a separate `to` field. Alternatively, use commas to separate multiple recipients. Duplicate addresses are automatically ignored. We recommend enclosing friendly names (display names) in double quotes when they contain special characters, such as commas. For example: `"Bob, Account Manager" <bob@example.com>`. This follows RFC 5322 formatting and helps avoid ambiguity when specifying multiple recipients. Simple names such as `Bob <bob@example.com>` do not require quotes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the message as defined by [RFC-2392](https://datatracker.ietf.org/doc/html/rfc2392). |
+| `message` | `string \| null` | No | A success message |
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Send an email (POST /v3/&#123;domain_name&#125;/messages).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.messages.send({
+	domain_name: 'mg.northwind.test',
+	from: 'Northwind Support <support@mg.northwind.test>',
+	to: ['ada@northwind.test'],
+	subject: 'Order 78214 shipped',
+	text: 'Your order is on its way.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain name used to send the message |
+| `from` | `string` | No | Email address of the `From` header. Can include a friendly name using the format `Friendly Name <email@domain.com>`. Note: not required if sending with a template that has a pre-set From header, but will override the template's From header if provided. Friendly names (display names) with special characters, such as commas, should be enclosed in double quotes. |
+| `to` | `string[]` | Yes | Email address of the recipient(s). Supports friendly name format. Example: `Bob <bob@host.com>`. If a friendly name contains a comma, we recommend submitting each recipient in a separate `to` field. Alternatively, use commas to separate multiple recipients. Duplicate addresses are automatically ignored. We recommend enclosing friendly names (display names) in double quotes when they contain special characters, such as commas. For example: `"Bob, Account Manager" <bob@example.com>`. This follows RFC 5322 formatting and helps avoid ambiguity when specifying multiple recipients. Simple names such as `Bob <bob@example.com>` do not require quotes. |
+| `cc` | `string[]` | No | Same as `to` but for carbon copy recipients. Supports friendly name format. See `to` for guidance on quoting friendly names. |
+| `bcc` | `string[]` | No | Same as `to` but for blind carbon copy recipients. Supports friendly name format. See `to` for guidance on quoting friendly names. |
+| `subject` | `string` | No | Message subject. Note: not required if sending with a template that has a pre-set Subject header, but it will override it if provided. |
+| `text` | `string` | No | Body of the message (text version) |
+| `html` | `string` | No | Body of the message (HTML version) |
+| `amp-html` | `string` | No | AMP part of the message. Please follow Google guidelines to compose and send AMP emails |
+| `attachment` | `object[]` | No | File attachment. You can post multiple `attachment` values. **Important:** You must use `multipart/form-data` encoding for sending attachments |
+| `inline` | `object[]` | No | Attachment with `inline` disposition. Can be used to send inline images (see example). You can post multiple `inline` values |
+| `template` | `string` | No | Name of a template stored via the Templates API to use to render the email body. See [Templates](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-templates) for more information |
+| `t:version` | `string` | No | Render a specific version of the given template instead of the latest version. `template` option must also be provided. |
+| `t:text` | `yes` | No | Generates a plain text version of the template alongside the HTML version when sending templated emails. When set to 'yes', instructs Mailgun to create a text/plain MIME part based on the template content, ensuring compatibility with email clients that don't support HTML or have HTML rendering disabled. This improves email deliverability and accessibility by providing a fallback text version in multipart emails. |
+| `t:variables` | `string` | No | A valid JSON-encoded dictionary used as the input for template variable expansion. See [Templates](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-templates) for more information |
+| `o:tag` | `string[]` | No | Tag string. See [Tagging](https://documentation.mailgun.com/docs/mailgun/user-manual/tracking-messages/track-tagging) for more information |
+| `o:dkim` | `yes \| no \| true \| false` | No | Enables or disables DKIM signatures on a per-message basis. Overrides the domain-level DKIM setting for this specific message. |
+| `o:secondary-dkim` | `string` | No | Specify a second domain key to sign the email with. The value is formatted as `signing_domain/selector`, e.g. `example.com/s1`. This tells Mailgun to sign the message with the signing domain `example.com` using the selector `s1`. Note: the domain key specified must have been previously created and activated. |
+| `o:secondary-dkim-public` | `string` | No | Specify an alias of the domain key specified in `o:secondary-dkim`. Also formatted as `public_signing_domain/selector`. `o:secondary-dkim` option must also be provided. Mailgun will sign the message with the provided key of the secondary DKIM, but use the public secondary DKIM name and selector. Note: We will perform a DNS check prior to signing the message to ensure the public keys matches the secondary DKIM. |
+| `o:deliverytime` | `string` | No | Specifies the scheduled delivery time in [RFC-2822 format](https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#date-format). Depending on your plan, you can schedule messages up to 3 or 7 days in advance. If your domain has a custom message_ttl (time-to-live) setting, this value determines the maximum scheduling duration. Example: 'Fri, 14 Oct 2011 12:00:00 +0000' |
+| `o:deliver-within` | `string` | No | Specifies the maximum time window for delivering the message. Accepts values in format `[0-9]+h[0-9]+m` (e.g., `1h30m`, `30m`, `24h`), with a minimum of `5m` and maximum of `24h`. For scheduled messages, the delivery window starts from the scheduled time. The standard retry schedule applies within this window, so shorter timeframes may result in fewer delivery attempts. |
+| `o:deliverytime-optimize-period` | `string` | No | Toggles Send Time Optimization (STO) on a per-message basis. String should be set to the number of hours in `[0-9]+h` format, with the minimum being `24h` and the maximum being `72h`. This value defines the time window in which Mailgun will run the optimization algorithm based on prior engagement data of a given recipient. See [Sending a Message with STO](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-sto) for details. *Please note that STO is only available on certain plans. See www.mailgun.com/pricing for more info* |
+| `o:time-zone-localize` | `string` | No | Toggles Timezone Optimization (TZO) on a per message basis. String should be set to preferred delivery time in `HH:mm` or `hh:mmaa` format, where `HH:mm` is used for 24 hour format without AM/PM and hh:mmaa is used for 12 hour format with AM/PM. See [Sending a Message with TZO](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-tzo) for details. *Please note that TZO is only available on certain plans. See www.mailgun.com/pricing for more info* |
+| `o:testmode` | `yes` | No | Enables sending in test mode. Messages are processed normally but not actually delivered to recipients. Useful for testing without sending real emails. See [Sending in Test Mode](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/test-mode) |
+| `o:tracking` | `yes \| no \| true \| false \| htmlonly` | No | Toggles both click and open tracking on a per-message basis |
+| `o:tracking-clicks` | `yes \| no \| true \| false \| htmlonly` | No | Toggles click tracking on a per-message basis, see [Tracking Clicks](https://documentation.mailgun.com/docs/mailgun/user-manual/tracking-messages/tracking-clicks). This overrides the domain-level click tracking setting. |
+| `o:tracking-opens` | `yes \| no \| true \| false` | No | Toggles opens tracking on a per-message basis, see [Tracking Opens](https://documentation.mailgun.com/docs/mailgun/user-manual/tracking-messages/tracking-opens). Has higher priority than domain-level setting. |
+| `o:require-tls` | `yes \| no \| true \| false` | No | When set to 'yes', requires the message to be sent only over a TLS connection to the Email Service Provider. If TLS cannot be established, the message will not be delivered. When set to 'no' (default), Mailgun attempts TLS but falls back to plaintext SMTP if needed. |
+| `o:skip-verification` | `yes \| no \| true \| false` | No | If `true`, the certificate and hostname of the resolved MX Host will not be verified when trying to establish a TLS connection. If `false`, Mailgun will verify the certificate and hostname. If either one can not be verified, a TLS connection will not be established. The default is `false` |
+| `o:sending-ip` | `string` | No | Used to specify an IP Address to send an email that is owned by your account |
+| `o:sending-ip-pool` | `string` | No | If an IP Pool ID is provided, the email will be delivered with an IP that belongs in that pool |
+| `o:tracking-pixel-location-top` | `yes \| no \| true \| false \| htmlonly` | No | Places the tracking pixel at the top of emails instead of the bottom. Useful for long emails that may be truncated or have rendering issues, ensuring open tracking works accurately. |
+| `o:archive-to` | `string` | No | Sends a copy of successfully delivered messages to the specified URL via HTTP POST. The request uses Content-Type: application/mime and contains the exact message the recipient's SMTP server received. NOTE: These are accounted for and billed as delivered messages |
+| `o:suppress-headers` | `string` | No | Removes specified X-Mailgun headers from the delivered message. Provide header names separated by commas (e.g., 'X-Mailgun-Variables,X-Mailgun-Tag') or use 'all' to remove all X-Mailgun headers.Note: X-Mailgun-Sid header is currently used to process complains received via feedback loops. |
+| `o:inbox-placement-test-key` | `string` | No | Triggers an Inbox Placement test for this message using the provided value as an idempotency key. Retried or duplicate send requests that use the same key will not create additional tests. Requires Inbox Placement to be enabled for your account. |
+| `h:X-My-Header` | `string` | No | Adds custom headers to the email. Use 'h:' prefix followed by header name and value. Example: 'h:X-Custom-Header=my-value' |
+| `v:my-var` | `string` | No | Attaches custom data to the message using the 'v:' prefix followed by a variable name. When sending with templates, provides values for template variable substitution (overridden by 't:variables' if both are provided). When not using templates, treated as metadata and included in events/webhooks. Variables are visible in the delivered email's X-Mailgun-Variables header. Example: 'v:user-id=123'. NOTE: Anything over 4KB will be truncated in the event/webhooks. |
+| `recipient-variables` | `string` | No | A JSON-encoded dictionary for batch sending with personalized variables per recipient. Each key is a recipient email address, each value is a dictionary of variables for that recipient. Variables can be referenced in the message using %recipient.variablename%. Example: '&#123;"alice@example.com": &#123;"name":"Alice", "id":1&#125;, "bob@example.com": &#123;"name":"Bob", "id":2&#125;&#125;'. Maximum 1,000 recipients per batch. See [Batch Sending](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/batch-sending) for more information |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="inline full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the message as defined by [RFC-2392](https://datatracker.ietf.org/doc/html/rfc2392). |
+| `message` | `string \| null` | No | A success message |
+
+
+
+---
+
+## sendingQueues.list
+
+`messages.sendingQueues.list`
+
+Get messages queue status.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.messages.sendingQueues.list({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the domain you want get sending queues from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regular` | `object \| null` | No | Message queue response |
+| `scheduled` | `object \| null` | No | Scheduled message queue response |
+
+<AccordionGroup>
+<Accordion title="regular full type">
+
+```text
+{
+  is_disabled?: boolean | null,
+  disabled?: {
+    until?: string | null,
+    reason?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scheduled full type">
+
+```text
+{
+  is_disabled?: boolean | null,
+  disabled?: {
+    until?: string | null,
+    reason?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMime
+
+`messages.sendMime`
+
+Send an email in MIME format.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.messages.sendMime({
+	domain_name: 'test.com',
+	to: ['ada@northwind.test'],
+	message: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain name used to send the message |
+| `to` | `string[]` | Yes | Email address of the recipient(s). Supports friendly name format. Example: `Bob <bob@host.com>`. If a friendly name contains a comma, we recommend submitting each recipient in a separate `to` field. Alternatively, use commas to separate multiple recipients. Duplicate addresses are automatically ignored. We recommend enclosing friendly names (display names) in double quotes when they contain special characters, such as commas. For example: `"Bob, Account Manager" <bob@example.com>`. This follows RFC 5322 formatting and helps avoid ambiguity when specifying multiple recipients. Simple names such as `Bob <bob@example.com>` do not require quotes. |
+| `message` | `string \| object \| custom` | Yes | MIME string of the message. Make sure to use `multipart/form-data` content type to send this as a file upload |
+| `template` | `string` | No | Name of a template stored via template API to use to render the email body. See [Templates](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-templates) for more information |
+| `t:version` | `string` | No | Render a specific version of the given template instead of the latest version. `template` option must also be provided. |
+| `t:text` | `yes` | No | Generates a plain text version of the template alongside the HTML version when sending templated emails. When set to 'yes', instructs Mailgun to create a text/plain MIME part based on the template content, ensuring compatibility with email clients that don't support HTML or have HTML rendering disabled. This improves email deliverability and accessibility by providing a fallback text version in multipart emails. |
+| `t:variables` | `string` | No | A valid JSON-encoded dictionary used as the input for template variable expansion. See [Templates](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-templates) for more information |
+| `o:tag` | `string[]` | No | Tag string. See [Tags](https://documentation.mailgun.com/docs/mailgun/user-manual/tracking-messages/track-tagging) for more information |
+| `o:dkim` | `yes \| no \| true \| false` | No | Enables or disables DKIM signatures on a per-message basis. Overrides the domain-level DKIM setting for this specific message. |
+| `o:secondary-dkim` | `string` | No | Specify a second domain key to sign the email with. The value is formatted as `signing_domain/selector`, e.g. `example.com/s1`. This tells Mailgun to sign the message with the signing domain `example.com` using the selector `s1`. Note: the domain key specified must have been previously created and activated. |
+| `o:secondary-dkim-public` | `string` | No | Specify an alias of the domain key specified in `o:secondary-dkim`. Also formatted as `public_signing_domain/selector`. `o:secondary-dkim` option must also be provided. Mailgun will sign the message with the provided key of the secondary DKIM, but use the public secondary DKIM name and selector. Note: We will perform a DNS check prior to signing the message to ensure the public keys matches the secondary DKIM. |
+| `o:deliverytime` | `string` | No | Specifies the scheduled delivery time in [RFC-2822 format](https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#date-format). Depending on your plan, you can schedule messages up to 3 or 7 days in advance. If your domain has a custom message_ttl (time-to-live) setting, this value determines the maximum scheduling duration. Example: 'Fri, 14 Oct 2011 12:00:00 +0000' |
+| `o:deliver-within` | `string` | No | Specifies the maximum time window for delivering the message. Accepts values in format `[0-9]+h[0-9]+m` (e.g., `1h30m`, `30m`, `24h`), with a minimum of `5m` and maximum of `24h`. For scheduled messages, the delivery window starts from the scheduled time. The standard retry schedule applies within this window, so shorter timeframes may result in fewer delivery attempts. |
+| `o:deliverytime-optimize-period` | `string` | No | Toggles Send Time Optimization (STO) on a per-message basis. String should be set to the number of hours in `[0-9]+h` format, with the minimum being `24h` and the maximum being `72h`. This value defines the time window in which Mailgun will run the optimization algorithm based on prior engagement data of a given recipient. See [Sending a Message with STO](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-sto) for details. *Please note that STO is only available on certain plans. See www.mailgun.com/pricing for more info* |
+| `o:time-zone-localize` | `string` | No | Toggles Timezone Optimization (TZO) on a per message basis. String should be set to preferred delivery time in `HH:mm` or `hh:mmaa` format, where `HH:mm` is used for 24 hour format without AM/PM and hh:mmaa is used for 12 hour format with AM/PM. See [Sending a Message with TZO](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-tzo) for details. *Please note that TZO is only available on certain plans. See www.mailgun.com/pricing for more info* |
+| `o:testmode` | `yes` | No | Enables sending in test mode. Messages are processed normally but not actually delivered to recipients. Useful for testing without sending real emails. See [Sending in Test Mode](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/test-mode) |
+| `o:tracking` | `yes \| no \| true \| false \| htmlonly` | No | Toggles both click and open tracking on a per-message basis, see [Tracking Messages](https://documentation.mailgun.com/docs/mailgun/user-manual/tracking-messages) for details. |
+| `o:tracking-clicks` | `yes \| no \| true \| false \| htmlonly` | No | Toggles click tracking on a per-message basis, see [Tracking Clicks](https://documentation.mailgun.com/docs/mailgun/user-manual/tracking-messages/tracking-clicks). This overrides the domain-level click tracking setting |
+| `o:tracking-opens` | `yes \| no \| true \| false` | No | Toggles opens tracking on a per-message basis, see [Tracking Opens](https://documentation.mailgun.com/docs/mailgun/user-manual/tracking-messages/tracking-opens). Has higher priority than domain-level setting. |
+| `o:require-tls` | `yes \| no \| true \| false` | No | When set to 'yes', requires the message to be sent only over a TLS connection. If TLS cannot be established, the message will not be delivered. When set to 'no' (default), Mailgun attempts TLS but falls back to plaintext SMTP if needed. |
+| `o:skip-verification` | `yes \| no \| true \| false` | No | When set to 'true', skips certificate and hostname verification for TLS connections. When 'false' (default), Mailgun verifies certificates and hostnames - if verification fails, TLS connection is not established. |
+| `o:sending-ip` | `string` | No | Used to specify an IP Address to send an email that is owned by your account |
+| `o:sending-ip-pool` | `string` | No | If an IP Pool ID is provided, the email will be delivered with an IP that belongs in that pool |
+| `o:tracking-pixel-location-top` | `yes \| no \| true \| false \| htmlonly` | No | Places the tracking pixel at the top of emails instead of the bottom. Useful for long emails that may be truncated or have rendering issues, ensuring open tracking works accurately. |
+| `o:archive-to` | `string` | No | Sends a copy of successfully delivered messages to the specified URL via HTTP POST. The request uses Content-Type: application/mime and contains the exact message the recipient's SMTP server received. NOTE: These are accounted for and billed as delivered messages |
+| `o:suppress-headers` | `string` | No | Removes specified X-Mailgun headers from the delivered message. Provide header names separated by commas (e.g., 'X-Mailgun-Variables,X-Mailgun-Tag') or use 'all' to remove all X-Mailgun headers.Note: X-Mailgun-Sid header is currently used to process complains received via feedback loops. |
+| `o:inbox-placement-test-key` | `string` | No | Triggers an Inbox Placement test for this message using the provided value as an idempotency key. Retried or duplicate send requests that use the same key will not create additional tests. Requires Inbox Placement to be enabled for your account. |
+| `h:X-My-Header` | `string` | No | Adds custom headers to the email. Use 'h:' prefix followed by header name and value. Example: 'h:X-Custom-Header=my-value' |
+| `v:my-var` | `string` | No | Attaches custom data to the message using the 'v:' prefix followed by a variable name. When sending with templates, provides values for template variable substitution (overridden by 't:variables' if both are provided). When not using templates, treated as metadata and included in events/webhooks. Variables are visible in the delivered email's X-Mailgun-Variables header. Example: 'v:user-id=123'.NOTE: Anything over 4KB will be truncated in the event/webhooks |
+| `recipient-variables` | `string` | No | A JSON-encoded dictionary for batch sending with personalized variables per recipient. Each key is a recipient email address, each value is a dictionary of variables for that recipient. Variables can be referenced in the message using %recipient.variablename%. Example: '&#123;"alice@example.com": &#123;"name":"Alice", "id":1&#125;, "bob@example.com": &#123;"name":"Bob", "id":2&#125;&#125;'. Maximum 1,000 recipients per batch. See [Batch Sending](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/batch-sending) for more information. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the message as defined by [RFC-2392](https://datatracker.ietf.org/doc/html/rfc2392). |
+| `message` | `string \| null` | No | A success message |
+
+
+
+---
+

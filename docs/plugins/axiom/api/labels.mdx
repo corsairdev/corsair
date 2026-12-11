@@ -1,0 +1,437 @@
+---
+title: "Axiom API: Labels"
+sidebarTitle: "Labels"
+description: "Axiom API reference for Labels: 7 `axiom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Axiom API reference](/plugins/axiom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignments.list
+
+`labels.assignments.list`
+
+Lists the labels assigned to the given resource targets.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.labels.assignments.list({
+	targets: [{ type: 'dashboard', id: 'n7Kp2Qx9Lm4Rt8Vw' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  dataset?: string,
+  id?: string,
+  templateId?: string,
+  type: dashboard | integration_dashboard | dataset | monitor | notifier
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  labelIds?: string[] | null,
+  target?: {
+    dataset?: string | null,
+    id?: string | null,
+    templateId?: string | null,
+    type?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## assignments.replace
+
+`labels.assignments.replace`
+
+Replaces the labels assigned to a resource target.
+
+**Risk:** `write`
+
+```ts
+await corsair.axiom.api.labels.assignments.replace({
+	target: { type: 'dashboard', id: 'n7Kp2Qx9Lm4Rt8Vw' },
+	labelIds: ['lbl_01JDQ8Y6E3V9KX2M'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labelIds` | `string[]` | Yes | — |
+| `target` | `object` | Yes | A resource that supports organization labels. Single-identifier targets use id; frontend-generated integration dashboards use templateId and dataset. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  dataset?: string,
+  id?: string,
+  templateId?: string,
+  type: dashboard | integration_dashboard | dataset | monitor | notifier
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labelIds` | `string[] \| null` | No | — |
+| `target` | `object \| null` | No | A resource that supports organization labels. Single-identifier targets use id; frontend-generated integration dashboards use templateId and dataset. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  dataset?: string | null,
+  id?: string | null,
+  templateId?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`labels.create`
+
+Creates an organization label (a name, a palette color and a description) to tag dashboards, monitors, notifiers, datasets and other resources.
+
+**Risk:** `write`
+
+```ts
+await corsair.axiom.api.labels.create({
+	name: 'production',
+	color: { type: 'palette', name: 'green' },
+	description: 'Resources that watch production',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `object` | No | — |
+| `description` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="color full type">
+
+```text
+{
+  name: red | coral | orange | amber | yellow | lime | green | teal | blue | iris | purple | pink,
+  type: palette
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `object \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `resources_count` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="color full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources_count full type">
+
+```text
+{
+  dashboards?: number | null,
+  datasets?: number | null,
+  monitors?: number | null,
+  notifiers?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`labels.delete`
+
+Permanently deletes a label and removes it from every resource it is assigned to.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.axiom.api.labels.delete({ id: 'lbl_01JDQ8Y6E3V9KX2M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Axiom accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`labels.get`
+
+Retrieves a label by ID with its color, description and how many resources carry it.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.labels.get({ id: 'lbl_01JDQ8Y6E3V9KX2M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigned_resources` | `object[] \| null` | No | — |
+| `color` | `object \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `resources_count` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assigned_resources full type">
+
+```text
+{
+  dataset?: string | null,
+  id?: string | null,
+  templateId?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="color full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources_count full type">
+
+```text
+{
+  dashboards?: number | null,
+  datasets?: number | null,
+  monitors?: number | null,
+  notifiers?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`labels.list`
+
+Lists the organization labels.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.labels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Filter labels by name. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  color?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  description?: string | null | null,
+  id?: string | null,
+  name?: string | null,
+  resources_count?: {
+    dashboards?: number | null,
+    datasets?: number | null,
+    monitors?: number | null,
+    notifiers?: number | null,
+    total?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`labels.update`
+
+Updates a label's name, color and description.
+
+**Risk:** `write`
+
+```ts
+await corsair.axiom.api.labels.update({
+	id: 'lbl_01JDQ8Y6E3V9KX2M',
+	name: 'production',
+	color: { name: 'green', type: 'palette' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `color` | `object` | No | — |
+| `description` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="color full type">
+
+```text
+{
+  name: red | coral | orange | amber | yellow | lime | green | teal | blue | iris | purple | pink,
+  type: palette
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `object \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `resources_count` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="color full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources_count full type">
+
+```text
+{
+  dashboards?: number | null,
+  datasets?: number | null,
+  monitors?: number | null,
+  notifiers?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

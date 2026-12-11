@@ -1,0 +1,615 @@
+---
+title: "Mailcoach API: Subscribers"
+sidebarTitle: "Subscribers"
+description: "Mailcoach API reference for Subscribers: 13 `mailcoach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailcoach API reference](/plugins/mailcoach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTags
+
+`subscribers.addTags`
+
+Add tags to a subscriber without replacing their existing tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailcoach.api.subscribers.addTags({
+	subscriberUuid: '2a0c72d9-f91a-4fd2-88a7-589dfd75f464',
+	body: {
+		tags: ['reader'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberUuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  email_list_uuid?: string,
+  email?: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  extra_attributes?: Record<string, JsonValue> | JsonValue[],
+  tags?: string[],
+  status?: string,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## confirm
+
+`subscribers.confirm`
+
+Confirm a subscriber by UUID, changing their subscription state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.subscribers.confirm({ subscriberUuid: '2a0c72d9-f91a-4fd2-88a7-589dfd75f464' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberUuid` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## confirmByEmail
+
+`subscribers.confirmByEmail`
+
+Confirm a subscriber using their email address and list UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.subscribers.confirmByEmail({ emailListUuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f', email: 'person@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUuid` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## delete
+
+`subscribers.delete`
+
+Permanently remove a subscriber record and its subscription history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.subscribers.delete({ subscriberUuid: '2a0c72d9-f91a-4fd2-88a7-589dfd75f464' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberUuid` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`subscribers.get`
+
+Get a subscriber by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.subscribers.get({ subscriberUuid: '2a0c72d9-f91a-4fd2-88a7-589dfd75f464' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberUuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  email_list_uuid?: string,
+  email?: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  extra_attributes?: Record<string, JsonValue> | JsonValue[],
+  tags?: string[],
+  status?: string,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscribers.list`
+
+List subscribers for an email list with documented filters and sorting.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.subscribers.list({
+	emailListUuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f',
+	query: {
+		filter: { status: 'subscribed' },
+		sort: '-created_at',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUuid` | `string` | Yes | — |
+| `query` | `object` | No | — |
+| `next` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter?: {
+    email?: string,
+    search?: string,
+    status?: unconfirmed | subscribed | unsubscribed
+  },
+  sort?: created_at | -created_at | updated_at | -updated_at | subscribed_at | -subscribed_at | unsubscribed_at | -unsubscribed_at | email | -email | first_name | -first_name | last_name | -last_name
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  email_list_uuid?: string,
+  email?: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  extra_attributes?: Record<string, JsonValue> | JsonValue[],
+  tags?: string[],
+  status?: string,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTags
+
+`subscribers.removeTags`
+
+Remove the specified tags from a subscriber.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailcoach.api.subscribers.removeTags({
+	subscriberUuid: '2a0c72d9-f91a-4fd2-88a7-589dfd75f464',
+	body: {
+		tags: ['reader'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberUuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  email_list_uuid?: string,
+  email?: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  extra_attributes?: Record<string, JsonValue> | JsonValue[],
+  tags?: string[],
+  status?: string,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendConfirmation
+
+`subscribers.resendConfirmation`
+
+Send a confirmation email to a subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.subscribers.resendConfirmation({ subscriberUuid: '2a0c72d9-f91a-4fd2-88a7-589dfd75f464' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberUuid` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## resendConfirmationByEmail
+
+`subscribers.resendConfirmationByEmail`
+
+Send a list confirmation email to the supplied address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.subscribers.resendConfirmationByEmail({ emailListUuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f', email: 'person@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUuid` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## subscribe
+
+`subscribers.subscribe`
+
+Subscribe or update an address; this can restart an unsubscribed contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.subscribers.subscribe({
+	emailListUuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f',
+	body: { email: 'person@example.com', first_name: 'Sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+This can restart an unsubscribed address. Supplied tags replace existing tags; only use skip_confirmation when consent is already established.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  extra_attributes?: Record<string, JsonValue>,
+  tags?: string[],
+  skip_confirmation?: boolean,
+  strict?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  email_list_uuid?: string,
+  email?: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  extra_attributes?: Record<string, JsonValue> | JsonValue[],
+  tags?: string[],
+  status?: string,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsubscribe
+
+`subscribers.unsubscribe`
+
+Unsubscribe a subscriber while retaining subscription history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.subscribers.unsubscribe({ subscriberUuid: '2a0c72d9-f91a-4fd2-88a7-589dfd75f464' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberUuid` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## unsubscribeByEmail
+
+`subscribers.unsubscribeByEmail`
+
+Unsubscribe an address from a list while retaining subscription history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.subscribers.unsubscribeByEmail({ emailListUuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f', email: 'person@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUuid` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## update
+
+`subscribers.update`
+
+Update subscriber profile data and replace or append tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailcoach.api.subscribers.update({
+	subscriberUuid: '2a0c72d9-f91a-4fd2-88a7-589dfd75f464',
+	body: { first_name: 'Sample', append_tags: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberUuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  first_name?: string,
+  last_name?: string,
+  extra_attributes?: Record<string, JsonValue>,
+  tags?: string[],
+  append_tags?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  email_list_uuid?: string,
+  email?: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  extra_attributes?: Record<string, JsonValue> | JsonValue[],
+  tags?: string[],
+  status?: string,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

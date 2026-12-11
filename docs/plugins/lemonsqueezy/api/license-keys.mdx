@@ -1,0 +1,317 @@
+---
+title: "Lemon Squeezy API: License Keys"
+sidebarTitle: "License Keys"
+description: "Lemon Squeezy API reference for License Keys: 3 `lemonsqueezy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lemon Squeezy API reference](/plugins/lemonsqueezy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`licenseKeys.get`
+
+Read one license key, including the full key string
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.licenseKeys.get({ licenseKeyId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `licenseKeyId` | `string` | Yes | The license key id. |
+
+Returns the full license key string. Prefer `licenseKeys.list` when only metadata is needed; it also returns the full key, so treat either as sensitive.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    customer_id?: number | null,
+    order_id?: number | null,
+    order_item_id?: number | null,
+    product_id?: number | null,
+    user_name?: string | null,
+    user_email?: string | null,
+    key?: string | null,
+    key_short?: string | null,
+    activation_limit?: number | null,
+    instances_count?: number | null,
+    disabled?: boolean | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    expires_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`licenseKeys.list`
+
+List license keys, filtered by store, order, product or status
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.licenseKeys.list({ storeId: 1, status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The page to read, starting at 1. |
+| `pageSize` | `number` | No | Items per page. Lemon Squeezy caps this at 100. |
+| `sort` | `string` | No | Field to sort by, prefixed with `-` for descending, such as `-createdAt`. The allowed fields differ per resource; an unsupported one answers 400. |
+| `include` | `string[]` | No | Related resources to embed, such as ["subscription-items"]. They arrive in the answer's `included` array. |
+| `storeId` | `number` | No | Only license keys in this store. |
+| `orderId` | `number` | No | Only license keys from this order. |
+| `orderItemId` | `number` | No | Only license keys from this order item. |
+| `productId` | `number` | No | Only license keys for this product. |
+| `status` | `inactive \| active \| expired \| disabled` | No | Only license keys in this status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | Yes | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    customer_id?: number | null,
+    order_id?: number | null,
+    order_item_id?: number | null,
+    product_id?: number | null,
+    user_name?: string | null,
+    user_email?: string | null,
+    key?: string | null,
+    key_short?: string | null,
+    activation_limit?: number | null,
+    instances_count?: number | null,
+    disabled?: boolean | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    expires_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page: {
+    currentPage: number,
+    from?: number | null,
+    lastPage: number,
+    perPage: number,
+    to?: number | null,
+    total?: number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`licenseKeys.update`
+
+Change a license key's activation limit, expiry or disabled state
+
+**Risk:** `write`
+
+```ts
+await corsair.lemonsqueezy.api.licenseKeys.update({ licenseKeyId: '1', disabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `licenseKeyId` | `string` | Yes | The license key to update. |
+| `activationLimit` | `number` | No | The number of instances that can use this key. |
+| `expiresAt` | `string` | No | When the key expires, as an ISO 8601 date. |
+| `disabled` | `boolean` | No | Disable or re-enable the key. |
+
+Give `activationLimit`, `expiresAt` or `disabled`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    customer_id?: number | null,
+    order_id?: number | null,
+    order_item_id?: number | null,
+    product_id?: number | null,
+    user_name?: string | null,
+    user_email?: string | null,
+    key?: string | null,
+    key_short?: string | null,
+    activation_limit?: number | null,
+    instances_count?: number | null,
+    disabled?: boolean | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    expires_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

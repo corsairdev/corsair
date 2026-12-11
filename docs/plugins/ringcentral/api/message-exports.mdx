@@ -1,0 +1,140 @@
+---
+title: "RingCentral API: Message Exports"
+sidebarTitle: "Message Exports"
+description: "RingCentral API reference for Message Exports: 3 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`messageExports.create`
+
+Create Message Store Report. Creates a task to collect all account messages within the specified time interval. Maximum number of simultaneous tasks per account is 2. App permission: ReadMessages. Rate limit group: Heavy.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.messageExports.create({
+	accountId: '~',
+	messageTypes: ['Fax', 'VoiceMail'],
+	dateFrom: '2026-11-01T00:00:00Z',
+	dateTo: '2026-11-30T23:59:59Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `dateTo` | `string` | No | The end of the time range to collect message records in ISO 8601 format including timezone. Default is the current time |
+| `dateFrom` | `string` | No | The beginning of the time range to collect call log records in ISO 8601 format including timezone. Default is the current time minus 24 hours |
+| `messageTypes` | `(Fax \| SMS \| VoiceMail \| Pager)[]` | No | Types of messages to be collected. If not specified, all messages without message type filtering will be returned. Multiple values are accepted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a message store report task |
+| `uri` | `string \| null` | No | Canonical URI of a task |
+| `status` | `string \| null` | No | Status of a message store report task |
+| `accountId` | `string \| null` | No | Internal identifier of an account |
+| `extensionId` | `string \| null` | No | Internal identifier of an extension |
+| `dateTo` | `string \| null` | No | The end of the time range to collect message records in ISO 8601 format including timezone |
+| `dateFrom` | `string \| null` | No | The beginning of the time range to collect call log records in ISO 8601 format including timezone |
+| `startTime` | `string \| null` | No | The time when this task was started |
+| `finishTime` | `string \| null` | No | The time when this task was finished |
+| `messageTypes` | `string[] \| null` | No | Type of messages to be collected. |
+
+
+
+---
+
+## get
+
+`messageExports.get`
+
+Get Message Store Report Task. Returns the current status of a task on report creation. App permission: ReadMessages. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.messageExports.get({ accountId: '~', taskId: '400142200026-400142200026-bd162f24028442489385eb3f44c18354' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `taskId` | `string` | Yes | Internal identifier of a task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a message store report task |
+| `uri` | `string \| null` | No | Canonical URI of a task |
+| `status` | `string \| null` | No | Status of a message store report task |
+| `accountId` | `string \| null` | No | Internal identifier of an account |
+| `extensionId` | `string \| null` | No | Internal identifier of an extension |
+| `dateTo` | `string \| null` | No | The end of the time range to collect message records in ISO 8601 format including timezone |
+| `dateFrom` | `string \| null` | No | The beginning of the time range to collect call log records in ISO 8601 format including timezone |
+| `startTime` | `string \| null` | No | The time when this task was started |
+| `finishTime` | `string \| null` | No | The time when this task was finished |
+| `messageTypes` | `string[] \| null` | No | Type of messages to be collected. |
+
+
+
+---
+
+## getArchive
+
+`messageExports.getArchive`
+
+Get Message Store Report Archive. Returns the created report with message data not including attachments. App permission: ReadMessages. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.messageExports.getArchive({ accountId: '~', taskId: '400142200026-400142200026-bd162f24028442489385eb3f44c18354' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `taskId` | `string` | Yes | Internal identifier of a task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  size?: number | null,
+  uri?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1108 @@
+---
+title: "Procore API: Environmentals"
+sidebarTitle: "Environmentals"
+description: "Procore API reference for Environmentals: 8 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`environmentals.create`
+
+Create Environmental. Creates a new environmental record and associates it with the specified incident.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.environmentals.create({
+	project_id: 6778,
+	environmental: { incident_id: 204388 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `environmental` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="environmental full type">
+
+```text
+{
+  incident_id: number,
+  environmental_type_id?: number,
+  description?: string,
+  estimated_cost_impact?: number,
+  quantity_value?: number,
+  quantity_unit_of_measure?: hours | days | weeks | months | years | ea | ls | lf | sf | sy | cy | lbs | ton | mm | m | m^2 | m^3 | kg | t,
+  affected_company_id?: number,
+  managed_equipment_id?: number,
+  work_activity_id?: number,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number \| null` | No | — |
+| `environmental_type` | `object \| null` | No | — |
+| `estimated_cost_impact` | `string \| number \| null` | No | — |
+| `quantity_value` | `string \| number \| null` | No | — |
+| `quantity_unit_of_measure` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `number` | `number \| string \| null` | No | — |
+| `full_number` | `string \| number \| null` | No | — |
+| `incident_id` | `number \| string \| null` | No | — |
+| `recordable` | `boolean \| null` | No | — |
+| `incident_title` | `string \| number \| null` | No | — |
+| `incident_private` | `boolean \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `description_plain_text` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `affected_company` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `managed_equipment` | `object \| null` | No | — |
+| `incident_created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `equipment_register` | `object \| null` | No | — |
+| `work_activity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environmental_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="affected_company full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="managed_equipment full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="incident_created_by full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="equipment_register full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="work_activity full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`environmentals.delete`
+
+Destroy Environmental. Soft-deletes the specified environmental record by sending it to the Recycle Bin. Use the restore endpoint to recover it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.environmentals.delete({ project_id: 6778, id: 401850 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Unique identifier of the environmental record. Returned as id in List and Show responses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`environmentals.get`
+
+Show Environmental. Returns the details of a single environmental record identified by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.environmentals.get({ project_id: 6778, id: 401850 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Unique identifier of the environmental record. Returned as id in List and Show responses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number \| null` | No | — |
+| `environmental_type` | `object \| null` | No | — |
+| `estimated_cost_impact` | `string \| number \| null` | No | — |
+| `quantity_value` | `string \| number \| null` | No | — |
+| `quantity_unit_of_measure` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `number` | `number \| string \| null` | No | — |
+| `full_number` | `string \| number \| null` | No | — |
+| `incident_id` | `number \| string \| null` | No | — |
+| `recordable` | `boolean \| null` | No | — |
+| `incident_title` | `string \| number \| null` | No | — |
+| `incident_private` | `boolean \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `description_plain_text` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `affected_company` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `managed_equipment` | `object \| null` | No | — |
+| `incident_created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `equipment_register` | `object \| null` | No | — |
+| `work_activity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environmental_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="affected_company full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="managed_equipment full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="incident_created_by full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="equipment_register full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="work_activity full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecycled
+
+`environmentals.getRecycled`
+
+Show Recycled Environmental. Returns the details of a single soft-deleted environmental record from the Recycle Bin.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.environmentals.getRecycled({ project_id: 6778, id: 401850 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Unique identifier of the recycled environmental record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number \| null` | No | — |
+| `environmental_type` | `object \| null` | No | — |
+| `estimated_cost_impact` | `string \| number \| null` | No | — |
+| `quantity_value` | `string \| number \| null` | No | — |
+| `quantity_unit_of_measure` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `number` | `number \| string \| null` | No | — |
+| `full_number` | `string \| number \| null` | No | — |
+| `incident_id` | `number \| string \| null` | No | — |
+| `recordable` | `boolean \| null` | No | — |
+| `incident_title` | `string \| number \| null` | No | — |
+| `incident_private` | `boolean \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `description_plain_text` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `affected_company` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `managed_equipment` | `object \| null` | No | — |
+| `incident_created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `equipment_register` | `object \| null` | No | — |
+| `work_activity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environmental_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="affected_company full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="managed_equipment full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="incident_created_by full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="equipment_register full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="work_activity full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environmentals.list`
+
+List Environmentals. Returns a paginated list of environmental records for the specified project. Optionally scope to a single incident by passing incident_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.environmentals.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID. When provided, the list will be scoped to only the Environmentals for a given Incident. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `affected_company \| created_at \| environmental_type \| managed_equipment \| full_number \| number \| work_activity` | No | Sort direction. Use the value to sort ascending, or prefix with a hyphen (e.g. -full_number) to sort descending. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  environmental_type_id?: number[],
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | number | null,
+  environmental_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  estimated_cost_impact?: string | number | null,
+  quantity_value?: string | number | null,
+  quantity_unit_of_measure?: string | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null,
+  id?: number | string | null,
+  number?: number | string | null,
+  full_number?: string | number | null,
+  incident_id?: number | string | null,
+  recordable?: boolean | null,
+  incident_title?: string | number | null,
+  incident_private?: boolean | null,
+  summary?: string | number | null,
+  description_plain_text?: string | number | null,
+  description?: string | number | null,
+  affected_company?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null | null,
+  managed_equipment?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  incident_created_by?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  updated_at?: string | number | null,
+  equipment_register?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null,
+  work_activity?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecycled
+
+`environmentals.listRecycled`
+
+List Recycled Environmentals. Returns a paginated list of soft-deleted environmental records in the Recycle Bin for the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.environmentals.listRecycled({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID. When provided, the list will be scoped to only the Environmentals for a given Incident. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `affected_company \| created_at \| managed_equipment \| full_number \| number \| work_activity` | No | Sort direction. Use the value to sort ascending, or prefix with a hyphen (e.g. -full_number) to sort descending. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  environmental_type_id?: number[],
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | number | null,
+  environmental_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  estimated_cost_impact?: string | number | null,
+  quantity_value?: string | number | null,
+  quantity_unit_of_measure?: string | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null,
+  id?: number | string | null,
+  number?: number | string | null,
+  full_number?: string | number | null,
+  incident_id?: number | string | null,
+  recordable?: boolean | null,
+  incident_title?: string | number | null,
+  incident_private?: boolean | null,
+  summary?: string | number | null,
+  description_plain_text?: string | number | null,
+  description?: string | number | null,
+  affected_company?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null | null,
+  managed_equipment?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  incident_created_by?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  updated_at?: string | number | null,
+  equipment_register?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null,
+  work_activity?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`environmentals.restore`
+
+Restore Environmental. Restores the specified environmental record from the Recycle Bin back to active status. Needs approval: its action (restore) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.environmentals.restore({ project_id: 6778, id: 401850 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Unique identifier of the recycled environmental record to restore. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`environmentals.update`
+
+Update Environmental. Updates the specified environmental record with the provided attributes.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.environmentals.update({
+	project_id: 6778,
+	id: 401850,
+	environmental: { description: '<p>Sprain to <b>Hand</b> by Ground</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Unique identifier of the environmental record. Returned as id in List and Show responses. |
+| `environmental` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="environmental full type">
+
+```text
+{
+  environmental_type_id?: number,
+  description?: string,
+  estimated_cost_impact?: number,
+  quantity_value?: number,
+  quantity_unit_of_measure?: hours | days | weeks | months | years | ea | ls | lf | sf | sy | cy | lbs | ton | mm | m | m^2 | m^3 | kg | t,
+  affected_company_id?: number,
+  managed_equipment_id?: number,
+  work_activity_id?: number,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number \| null` | No | — |
+| `environmental_type` | `object \| null` | No | — |
+| `estimated_cost_impact` | `string \| number \| null` | No | — |
+| `quantity_value` | `string \| number \| null` | No | — |
+| `quantity_unit_of_measure` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `number` | `number \| string \| null` | No | — |
+| `full_number` | `string \| number \| null` | No | — |
+| `incident_id` | `number \| string \| null` | No | — |
+| `recordable` | `boolean \| null` | No | — |
+| `incident_title` | `string \| number \| null` | No | — |
+| `incident_private` | `boolean \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `description_plain_text` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `affected_company` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `managed_equipment` | `object \| null` | No | — |
+| `incident_created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `equipment_register` | `object \| null` | No | — |
+| `work_activity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environmental_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="affected_company full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="managed_equipment full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="incident_created_by full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="equipment_register full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="work_activity full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1162 @@
+---
+title: "Clover API: Items"
+sidebarTitle: "Items"
+description: "Clover API reference for Items: 10 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`items.create`
+
+Create an inventory item. Clover POST /v3/merchants/&#123;mId&#125;/items.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.items.create({ mId: '3D19QN31ANYR5', name: 'Orange Juice', price: 600 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [tags, categories, taxRates, modifierGroups, itemStock, options, ageRestricted] |
+| `id` | `string` | No | Unique identifier of the inventory item. |
+| `hidden` | `boolean` | No | Indicates whether the inventory item is hidden on the Register app. |
+| `available` | `boolean` | No | Indicates whether the inventory item is available for sale across all channels, including point of sale (POS) devices, customer-facing kiosks, and online ordering websites. |
+| `autoManage` | `boolean` | No | Indicates whether the inventory item's availability is automatically or manually managed. Values: True - Item availability is automatically managed. False - Item availability is manually managed. |
+| `itemGroup` | `object` | No | Information regarding the item group. |
+| `options` | `object[]` | No | List of variants (options) available within an attribute. For example, an attribute of size can have small, medium, and large options. |
+| `name` | `string` | Yes | Item name. |
+| `alternateName` | `string` | No | Alternate name of the item. |
+| `code` | `string` | No | Item product code, such as Universal Product Code (UPC) or European Article Number (EAN). |
+| `sku` | `string` | No | Stock keeping unit (SKU). |
+| `price` | `number` | Yes | Price of the item based on the merchant's local currency and price type, such as fixed, variable, or per unit price. For non-VAT merchants who do not pay value-added tax, this field is exclusive of tax. For VAT merchants, this field is inclusive of tax. Format: Cents |
+| `priceType` | `FIXED \| VARIABLE \| PER_UNIT` | No | Price type, such as fixed, variable, or per unit price. |
+| `defaultTaxRates` | `boolean` | No | Indicates whether or not to use the default tax rate. |
+| `unitName` | `string` | No | Unit of measurement for the item, such as pound or meter. |
+| `cost` | `number` | No | Cost of the item to a merchant as compared to the price payable by the customer, for example: wholesale versus retail price. |
+| `isRevenue` | `boolean` | No | Indicates whether this item is counted as revenue, for example: gift cards and donations are not counted as revenue. |
+| `isAgeRestricted` | `boolean` | No | Set to true to create an age-restricted item. If true, `ageRestrictedObj` must also be provided. |
+| `ageRestrictedObj` | `object` | No | Contains the details for the age restriction. Required when `isAgeRestricted` is true. |
+| `stockCount` | `number` | No | Deprecated. Use itemStock. |
+| `taxRates` | `object[]` | No | — |
+| `modifierGroups` | `object[]` | No | — |
+| `categories` | `object[]` | No | Categories associated with the item. |
+| `tags` | `object[]` | No | Tags associated with the item. |
+| `canonical` | `object` | No | Reference to canonical category in an item inventory. |
+| `itemStock` | `object` | No | Item stock attribute that can contain the stock quantity. |
+| `modifiedTime` | `number` | No | Time when the item was modified. |
+| `deletedTime` | `number` | No | Time when the item was deleted. |
+| `priceWithoutVat` | `number` | No | Item price without value-added tax (VAT). For non-VAT merchants, this field is not used. For VAT merchants, this field is the base price of an item. |
+| `colorCode` | `string` | No | Hex code of the color assigned to the category and its items. Format: #fff, #ffffff, or #ffffffff. |
+
+<AccordionGroup>
+<Accordion title="itemGroup full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  attribute?: {
+    id?: string
+  },
+  items?: {
+    id?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="ageRestrictedObj full type">
+
+```text
+{
+  id: string,
+  name: string,
+  minimumAge: number
+}
+```
+</Accordion>
+
+<Accordion title="taxRates full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  taxType?: VAT_TAXABLE | VAT_NON_TAXABLE | VAT_EXEMPT | INTERNAL_TAX | PARTNER_TAX,
+  rate?: number,
+  isDefault?: boolean,
+  items?: {
+    id?: string
+  }[],
+  taxAmount?: number,
+  deletedTime?: number,
+  modifiedTime?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="modifierGroups full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  alternateName?: string,
+  minRequired?: number,
+  maxAllowed?: number,
+  showByDefault?: boolean,
+  modifiers?: {
+    id?: string,
+    name?: string,
+    alternateName?: string,
+    available?: boolean,
+    price?: number,
+    modifierGroup?: {
+      id?: string
+    }
+  }[],
+  modifierIds?: string,
+  items?: {
+    id?: string
+  }[],
+  sortOrder?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  sortOrder?: number,
+  items?: {
+    id?: string
+  }[],
+  colorCode?: string,
+  deleted?: boolean,
+  modifiedTime?: number,
+  canonical?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  showInReporting?: boolean,
+  items?: {
+    id?: string
+  }[],
+  printers?: {
+    id?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="canonical full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="itemStock full type">
+
+```text
+{
+  item?: {
+    id?: string
+  },
+  stockCount?: number,
+  quantity?: number,
+  modifiedTime?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the newly created item. |
+| `name` | `string \| null` | No | The name of the item. |
+| `price` | `number \| null` | No | The price of the item in cents. |
+| `priceType` | `string \| null` | No | — |
+| `hidden` | `boolean \| null` | No | — |
+| `available` | `boolean \| null` | No | — |
+| `modifiedTime` | `number \| null` | No | Timestamp indicating when the item was created. |
+| `isAgeRestricted` | `boolean \| null` | No | If true, the item requires age verification. The `ageRestrictedObj` can be retrieved by using `expand=ageRestricted`. |
+| `ageRestrictedObj` | `object \| null` | No | Contains details about the age restriction. This object is only returned if the `expand=ageRestricted` query parameter was used in the request. |
+
+<AccordionGroup>
+<Accordion title="ageRestrictedObj full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  minimumAge?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`items.delete`
+
+Delete an inventory item. Clover DELETE /v3/merchants/&#123;mId&#125;/items/&#123;itemId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.items.delete({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', itemId: '505c3d59-a2b8-51ed-a0ab-7ccd0ff3af6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `itemId` | `string` | Yes | Item Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`items.deleteMany`
+
+Delete multiple inventory items. Clover DELETE /v3/merchants/&#123;mId&#125;/items.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.items.deleteMany({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`items.get`
+
+View items in a subcategory. Clover GET /v3/merchants/&#123;mId&#125;/items/&#123;subcategoryitemId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.items.get({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', subcategoryitemId: 'f70edd8f-74ec-556b-8101-dc906f6ec9ec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `subcategoryitemId` | `string` | Yes | Unique identifier of an item in the inventory. |
+| `expand` | `categories.items` | No | Expandable fields to display additional nested information: [categories.items]. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the item. |
+| `hidden` | `boolean \| null` | No | Indicates whether the inventory item is hidden on the Register app. |
+| `available` | `boolean \| null` | No | Indicates whether the inventory item is available for sale across all channels, including point-of-sale (POS) devices and customer-facing platforms such as kiosks and merchant online ordering websites. |
+| `autoManage` | `boolean \| null` | No | Indicates whether the inventory item's availability is automatically or manually managed. Values: True - Item availability is automatically managed. False - Item availability is manually managed. |
+| `name` | `string \| null` | No | Item name. |
+| `alternateName` | `string \| null` | No | Item alternate name. |
+| `code` | `string \| null` | No | Item product code, such as universal product code (UPC) or European Article Number (EAN). |
+| `sku` | `string \| null` | No | Stock keeping unit (SKU). |
+| `price` | `number \| null` | No | Price of the item. Use price type and merchant currency to determine the actual item price. - For non-VAT merchants who do not pay value-added tax, this field is exclusive of tax. - For VAT merchants, this field is inclusive of tax. Format: Cents |
+| `priceType` | `string \| null` | No | Price type, such as fixed, variable, or per unit price. |
+| `defaultTaxRates` | `boolean \| null` | No | Indicates whether or not to use the default tax rate. |
+| `unitName` | `string \| null` | No | Unit of measurement for the item, such as pound or meter. |
+| `cost` | `number \| null` | No | Cost of the item to merchant, as opposed to customer price. Cost of the item to a merchant as compared to the price payable by the customer, for example: wholesale versus retail price. |
+| `isRevenue` | `boolean \| null` | No | Indicates whether this item is counted as revenue, for example: gift cards and donations are not counted as revenue. |
+| `stockCount` | `number \| null` | No | Deprecated. Use itemStock.quantity. |
+| `categories` | `object \| null` | No | Categories associated with the item. |
+| `modifiedTime` | `number \| null` | No | Time when the item was modified. |
+| `deleted` | `boolean \| null` | No | Whether the inventory item has been deleted. |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  elements?: {
+    id?: string | null,
+    name?: string | null,
+    sortOrder?: number | null,
+    parentCategory?: {
+      id?: string | null
+    } | null,
+    colorCode?: string | null,
+    deleted?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getItem
+
+`items.getItem`
+
+Get a single inventory item. Clover GET /v3/merchants/&#123;mId&#125;/items/&#123;itemId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.items.getItem({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', itemId: '505c3d59-a2b8-51ed-a0ab-7ccd0ff3af6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant idenitifier. |
+| `itemId` | `string` | Yes | Inventory item identifier. |
+| `expand` | `string` | No | Additional information provided as an expanded response: [tags, categories, taxRates, modifierGroups, itemStock, options] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the inventory item. |
+| `hidden` | `boolean \| null` | No | Indicates whether the inventory item is hidden on the Register app. Default: False |
+| `available` | `boolean \| null` | No | Indicates whether the inventory item is available for sale across all channels. Default: True |
+| `autoManage` | `boolean \| null` | No | Indicates whether the inventory item's availability is automatically or manually managed. Values: True - Item availability is automatically managed. False(default) - Item availability is manually managed. |
+| `itemGroup` | `object \| null` | No | Information regarding the item group. |
+| `options` | `object[] \| null` | No | List of variants (options) available within an attribute. For example, an attribute of size can have small, medium, and large options. |
+| `name` | `string \| null` | No | Item name. |
+| `alternateName` | `string \| null` | No | Alternate name of the item. |
+| `code` | `string \| null` | No | Item product code, such as Universal Product Code (UPC) or European Article Number (EAN). |
+| `sku` | `string \| null` | No | Stock keeping unit (SKU). |
+| `price` | `number \| null` | No | Price of the item based on the merchant's local currency and price type, such as fixed, variable, or per unit price. For non-VAT merchants who do not pay value-added tax, this field is exclusive of tax. For VAT merchants, this field is inclusive of tax. Format: Cents |
+| `priceType` | `string \| null` | No | Price type, such as fixed, variable, or per unit price. |
+| `defaultTaxRates` | `boolean \| null` | No | Indicates whether or not to use the default tax rate. Default: True |
+| `unitName` | `string \| null` | No | Unit of measurement for the item, such as pound or meter. |
+| `cost` | `number \| null` | No | Cost of the item to a merchant as compared to the price payable by the customer, for example: wholesale versus retail price. |
+| `isRevenue` | `boolean \| null` | No | Indicates whether this item is counted as revenue, for example: gift cards and donations are not counted as revenue. Default: False |
+| `stockCount` | `number \| null` | No | Deprecated. Use itemStock. |
+| `taxRates` | `object[] \| null` | No | — |
+| `modifierGroups` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | Categories associated with the item. |
+| `tags` | `object[] \| null` | No | Tags associated with the item. |
+| `canonical` | `object \| null` | No | Reference to the canonical category in an item inventory. |
+| `itemStock` | `object \| null` | No | Item stock attribute that can contain the stock quantity. |
+| `MenuItem` | `object \| null` | No | Details of menu items in an inventory. |
+| `modifiedTime` | `number \| null` | No | Time when the item was modified. |
+| `deletedTime` | `number \| null` | No | Time when the item was deleted. |
+| `priceWithoutVat` | `number \| null` | No | Item price without value-added tax (VAT). For non-VAT merchants, this field is not used. For VAT merchants, this field is the base price of an item. |
+| `colorCode` | `string \| null` | No | Hex code of the color assigned to the category and its items. Format: #fff, #ffffff, or #ffffffff. |
+
+<AccordionGroup>
+<Accordion title="itemGroup full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  attribute?: {
+    id?: string | null
+  } | null,
+  items?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxRates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  taxType?: string | null,
+  rate?: number | null,
+  isDefault?: boolean | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  taxAmount?: number | null,
+  deletedTime?: number | null,
+  modifiedTime?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="modifierGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alternateName?: string | null,
+  minRequired?: number | null,
+  maxAllowed?: number | null,
+  showByDefault?: boolean | null,
+  modifiers?: {
+    id?: string | null,
+    name?: string | null,
+    alternateName?: string | null,
+    available?: boolean | null,
+    price?: number | null,
+    modifierGroup?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  modifierIds?: string | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  sortOrder?: number | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  colorCode?: string | null,
+  deleted?: boolean | null,
+  modifiedTime?: number | null,
+  canonical?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  showInReporting?: boolean | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  printers?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="canonical full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="itemStock full type">
+
+```text
+{
+  item?: {
+    id?: string | null
+  } | null,
+  stockCount?: number | null,
+  quantity?: number | null,
+  modifiedTime?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="MenuItem full type">
+
+```text
+{
+  id?: string | null,
+  item?: string | null,
+  name?: string | null,
+  description?: string | null,
+  imageFilename?: string | null,
+  enabled?: boolean | null,
+  reasonCode?: string | null,
+  createdTime?: number | null,
+  modifiedTime?: number | null,
+  deletedTime?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTags
+
+`items.getTags`
+
+Get tags for a single item. Clover GET /v3/merchants/&#123;mId&#125;/items/&#123;itemId&#125;/tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.items.getTags({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', itemId: '505c3d59-a2b8-51ed-a0ab-7ccd0ff3af6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `itemId` | `string` | Yes | Item Id |
+| `filter` | `string` | No | Filter fields: [modifiedTime, deleted, name, showInReporting, id] |
+| `expand` | `string` | No | Expandable fields: [items, printers] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `name` | `string \| null` | No | Tag name |
+| `showInReporting` | `boolean \| null` | No | True if tag is a summary label in the reporting app |
+| `items` | `object[] \| null` | No | Items associated with this tag |
+| `printers` | `object[] \| null` | No | Printers associated with this tag |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="printers full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`items.list`
+
+Get all inventory items. Clover GET /v3/merchants/&#123;mId&#125;/items.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.items.list({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [lowStock, modifiedTime, hidden, itemCode, available, option.id, modifierGroup.id, autoManage, price, id, sku, defaultTaxRates, tags.id, alternateName, isRevenue, tags.name, deleted, item.id, name, itemStock.quantity, itemGroup.id, isAgeRestricted, ageRestrictedType, minimumAge] |
+| `expand` | `string` | No | Additional information provided as an expanded response: [tags, categories, taxRates, modifierGroups, itemStock, options, ageRestricted] |
+| `offset` | `number` | No | Position of the first line item returned in the search results. Indicates the number of line items that are excluded from the search results. |
+| `limit` | `number` | No | Maximum number of line items returned in the search result. Default: 100 Maximum limit: 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  isAgeRestricted?: boolean | null,
+  ageRestrictedType?: string | null,
+  minimumAge?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`items.listCategories`
+
+Get all categories of a single item. Clover GET /v3/merchants/&#123;mId&#125;/items/&#123;itemId&#125;/categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.items.listCategories({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', itemId: '505c3d59-a2b8-51ed-a0ab-7ccd0ff3af6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `itemId` | `string` | Yes | Item identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [modifiedTime, deleted, sortOrder, name, colorCode, id] |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [items] |
+| `offset` | `number` | No | Position of the first line item returned in the search results. Indicates the number of line items that are excluded from the search results. |
+| `limit` | `number` | No | Maximum number of line items returned in the search result. Default: 100 Maximum limit: 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the category. |
+| `name` | `string \| null` | No | Category name as it displays in the Register app. |
+| `sortOrder` | `number \| null` | No | Integer that determines the sort order of the category against other categories. |
+| `items` | `object[] \| null` | No | Ordered list of items associated with the category. |
+| `colorCode` | `string \| null` | No | Hex code of the color assigned to the category and its items. Format: #fff, #ffffff, or #ffffffff. |
+| `deleted` | `boolean \| null` | No | Indicates whether the category can be deleted. |
+| `modifiedTime` | `number \| null` | No | Time when the category was modified. |
+| `canonical` | `object \| null` | No | Reference to canonical category in an item inventory. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="canonical full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWithoutRevenueClass
+
+`items.listWithoutRevenueClass`
+
+Get all inventory without a revenue class. Clover GET /v3/merchants/&#123;mId&#125;/items_no_revenue_class.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.items.listWithoutRevenueClass({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [modifiedTime, hidden, itemCode, available, option.id, modifierGroup.id, autoManage, price, id, sku, defaultTaxRates, tags.id, alternateName, isRevenue, tags.name, deleted, item.id, name, itemStock.quantity, itemGroup.id] |
+| `expand` | `string` | No | Additional information provided as an expanded response: [tags, categories, taxRates, modifierGroups, itemStock, options] |
+| `offset` | `number` | No | Position of the first line item returned in the search results. Indicates the number of line items that are excluded from the search results. |
+| `limit` | `number` | No | Maximum number of line items returned in the search result. Default: 100 Maximum limit: 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`items.update`
+
+Update an existing inventory item. Clover POST /v3/merchants/&#123;mId&#125;/items/&#123;itemId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.items.update({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', itemId: '505c3d59-a2b8-51ed-a0ab-7ccd0ff3af6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `itemId` | `string` | Yes | Unique identifier of an item in the inventory. |
+| `expand` | `string` | No | Additional information provided as an expanded response: [tags, categories, taxRates, modifierGroups, itemStock, options, ageRestricted] |
+| `id` | `string` | No | Unique identifier of the inventory item. |
+| `hidden` | `boolean` | No | Indicates whether the inventory item is hidden on the Register app. |
+| `available` | `boolean` | No | Indicates whether the inventory item is available for sale across all channels. |
+| `autoManage` | `boolean` | No | Indicates whether the inventory item's availability is automatically or manually managed. Values: True - Item availability is automatically managed. False - Item availability is manually managed. |
+| `itemGroup` | `object` | No | Information regarding the item group. |
+| `options` | `object[]` | No | List of variants (options) available within an attribute. For example, an attribute of size can have small, medium, and large options. |
+| `name` | `string` | No | Item name. |
+| `alternateName` | `string` | No | Alternate name of the item. |
+| `code` | `string` | No | Item product code, such as Universal Product Code (UPC) or European Article Number (EAN). |
+| `sku` | `string` | No | Stock keeping unit (SKU). |
+| `price` | `number` | No | Price of the item. Use price type and merchant currency to determine the actual item price. For non-VAT merchants who do not pay value-added tax, this field is exclusive of tax. For VAT merchants, this field is inclusive of tax. Format: Cents |
+| `priceType` | `FIXED \| VARIABLE \| PER_UNIT` | No | Price type, such as fixed, variable, or per unit price. |
+| `defaultTaxRates` | `boolean` | No | Indicates whether or not to use the default tax rate. |
+| `unitName` | `string` | No | Unit of measurement for the item, such as pound or meter. |
+| `cost` | `number` | No | Cost of the item to a merchant as compared to the price payable by the customer, for example: wholesale versus retail price. |
+| `isRevenue` | `boolean` | No | Indicates whether this item is counted as revenue, for example: gift cards and donations are not counted as revenue. |
+| `isAgeRestricted` | `boolean` | No | Set to true to make the item age-restricted, or false to remove the restriction. If setting to true, `ageRestrictedObj` must also be provided. |
+| `ageRestrictedObj` | `object` | No | Contains the details for the age restriction. Required when `isAgeRestricted` is set to true. |
+| `modifierGroups` | `object[]` | No | — |
+| `categories` | `object[]` | No | Categories associated with the item. |
+| `tags` | `object[]` | No | Tags associated with the item. |
+| `canonical` | `object` | No | Reference to the canonical category in an item inventory. |
+| `MenuItem` | `object` | No | Details of menu items in an inventory. |
+| `modifiedTime` | `number` | No | Time when the item was modified. |
+| `deletedTime` | `number` | No | Time when the item was deleted. |
+| `priceWithoutVat` | `number` | No | Item price without value-added tax (VAT). For non-VAT merchants, this field is not used. For VAT merchants, this field is the base price of an item. |
+| `colorCode` | `string` | No | Hex code of the color assigned to the category and its items. Format: #fff, #ffffff, or #ffffffff. |
+
+<AccordionGroup>
+<Accordion title="itemGroup full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  attribute?: {
+    id?: string
+  },
+  items?: {
+    id?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="ageRestrictedObj full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  minimumAge?: number
+}
+```
+</Accordion>
+
+<Accordion title="modifierGroups full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  alternateName?: string,
+  minRequired?: number,
+  maxAllowed?: number,
+  showByDefault?: boolean,
+  modifiers?: {
+    id?: string,
+    name?: string,
+    alternateName?: string,
+    available?: boolean,
+    price?: number,
+    modifierGroup?: {
+      id?: string
+    }
+  }[],
+  modifierIds?: string,
+  items?: {
+    id?: string
+  }[],
+  sortOrder?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  sortOrder?: number,
+  items?: {
+    id?: string
+  }[],
+  colorCode?: string,
+  deleted?: boolean,
+  modifiedTime?: number,
+  canonical?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  showInReporting?: boolean,
+  items?: {
+    id?: string
+  }[],
+  printers?: {
+    id?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="canonical full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="MenuItem full type">
+
+```text
+{
+  id?: string,
+  item?: string,
+  name?: string,
+  description?: string,
+  imageFilename?: string,
+  enabled?: boolean,
+  reasonCode?: string,
+  createdTime?: number,
+  modifiedTime?: number,
+  deletedTime?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the inventory item. |
+| `hidden` | `boolean \| null` | No | Indicates whether the inventory item is hidden on the Register app. |
+| `available` | `boolean \| null` | No | Indicates whether the inventory item is available for sale across all channels. |
+| `autoManage` | `boolean \| null` | No | Indicates whether the inventory item's availability is automatically or manually managed. Values: True - Item availability is automatically managed. False - Item availability is manually managed. |
+| `itemGroup` | `object \| null` | No | Information regarding the item group. |
+| `options` | `object[] \| null` | No | List of variants (options) available within an attribute. For example, an attribute of size can have small, medium, and large options. |
+| `name` | `string \| null` | No | Item name. |
+| `alternateName` | `string \| null` | No | Alternate name of the item. |
+| `code` | `string \| null` | No | Item product code, such as Universal Product Code (UPC) or European Article Number (EAN). |
+| `sku` | `string \| null` | No | Stock keeping unit (SKU). |
+| `price` | `number \| null` | No | Price of the item. Use price type and merchant currency to determine the actual item price. For non-VAT merchants who do not pay value-added tax, this field is exclusive of tax. For VAT merchants, this field is inclusive of tax. Format: Cents |
+| `priceType` | `string \| null` | No | Price type, such as fixed, variable, or per unit price. |
+| `defaultTaxRates` | `boolean \| null` | No | Indicates whether or not to use the default tax rate. |
+| `unitName` | `string \| null` | No | Unit of measurement for the item, such as pound or meter. |
+| `cost` | `number \| null` | No | Cost of the item to a merchant as compared to the price payable by the customer, for example: wholesale versus retail price. |
+| `isRevenue` | `boolean \| null` | No | Indicates whether this item is counted as revenue, for example: gift cards and donations are not counted as revenue. |
+| `isAgeRestricted` | `boolean \| null` | No | If true, the item requires age verification. The `ageRestrictedObj` can be retrieved by using `expand=ageRestricted`. |
+| `ageRestrictedObj` | `object \| null` | No | Contains details about the age restriction. This object is only returned if the `expand=ageRestricted` query parameter was used in the request. |
+| `stockCount` | `number \| null` | No | Deprecated. Use itemStock. |
+| `taxRates` | `object[] \| null` | No | — |
+| `modifierGroups` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | Categories associated with the item. |
+| `tags` | `object[] \| null` | No | Tags associated with the item. |
+| `canonical` | `object \| null` | No | Reference to the canonical category in an item inventory. |
+| `itemStock` | `object \| null` | No | Item stock attribute that can contain the stock quantity. |
+| `MenuItem` | `object \| null` | No | Details of menu items in an inventory. |
+| `modifiedTime` | `number \| null` | No | Time when the item was modified. |
+| `deletedTime` | `number \| null` | No | Time when the item was deleted. |
+| `priceWithoutVat` | `number \| null` | No | Item price without value-added tax (VAT). For non-VAT merchants, this field is not used. For VAT merchants, this field is the base price of an item. |
+| `colorCode` | `string \| null` | No | Hex code of the color assigned to the category and its items. Format: #fff, #ffffff, or #ffffffff. |
+
+<AccordionGroup>
+<Accordion title="itemGroup full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  attribute?: {
+    id?: string | null
+  } | null,
+  items?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ageRestrictedObj full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  minimumAge?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxRates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  taxType?: string | null,
+  rate?: number | null,
+  isDefault?: boolean | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  taxAmount?: number | null,
+  deletedTime?: number | null,
+  modifiedTime?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="modifierGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alternateName?: string | null,
+  minRequired?: number | null,
+  maxAllowed?: number | null,
+  showByDefault?: boolean | null,
+  modifiers?: {
+    id?: string | null,
+    name?: string | null,
+    alternateName?: string | null,
+    available?: boolean | null,
+    price?: number | null,
+    modifierGroup?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  modifierIds?: string | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  sortOrder?: number | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  colorCode?: string | null,
+  deleted?: boolean | null,
+  modifiedTime?: number | null,
+  canonical?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  showInReporting?: boolean | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  printers?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="canonical full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="itemStock full type">
+
+```text
+{
+  item?: {
+    id?: string | null
+  } | null,
+  stockCount?: number | null,
+  quantity?: number | null,
+  modifiedTime?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="MenuItem full type">
+
+```text
+{
+  id?: string | null,
+  item?: string | null,
+  name?: string | null,
+  description?: string | null,
+  imageFilename?: string | null,
+  enabled?: boolean | null,
+  reasonCode?: string | null,
+  createdTime?: number | null,
+  modifiedTime?: number | null,
+  deletedTime?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

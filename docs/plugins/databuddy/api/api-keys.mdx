@@ -1,0 +1,140 @@
+---
+title: "Databuddy API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Databuddy API reference for Api Keys: 3 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## revokeSelf
+
+`apiKeys.revokeSelf`
+
+Permanently revokes the API key sending the request, so an agent can discard a key it no longer needs or suspects has leaked. Any valid key can call this, whatever its scopes. This cannot be undone. The key that sends the request stops working at once, for every caller.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.apiKeys.revokeSelf({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## self
+
+`apiKeys.self`
+
+Returns the API key sending the request: its name, organization, scopes, website access, expiry and rate limit. Never returns the secret. Any valid key can call this, whatever its scopes.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.apiKeys.self({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `name` | `string` | No | — |
+| `prefix` | `string` | No | — |
+| `start` | `string` | No | — |
+| `type` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+| `status` | `string` | No | — |
+| `scopes` | `string[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `revokedAt` | `string \| null` | No | — |
+| `lastUsedAt` | `string \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `resources` | `Record<string, string[]>` | No | — |
+| `ratelimit` | `object` | No | — |
+| `organizationId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="ratelimit full type">
+
+```text
+{
+  enabled?: boolean,
+  max?: number | null,
+  window?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`apiKeys.verify`
+
+Validates an API key (from header or body) and optionally checks scopes. Can be used without auth to test a key. Through this plugin the call still needs a configured key; pass the key to check as secret.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.apiKeys.verify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `string` | No | — |
+| `resource` | `string` | No | — |
+| `requiredScopes` | `(read:data \| read:logs \| track:events \| read:links \| write:links \| read:monitors \| write:monitors \| read:status_pages \| write:status_pages \| manage:websites \| delete:visitor_data \| read:flags \| manage:flags \| manage:config)[]` | No | — |
+| `mode` | `any \| all` | No | — |
+| `trackUsage` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  valid?: boolean,
+  keyId?: string,
+  ownerId?: string | null,
+  scopes?: string[]
+} | {
+  valid?: boolean,
+  error?: string,
+  errorCode?: string,
+  scopes?: string[],
+  matched?: string[],
+  missing?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

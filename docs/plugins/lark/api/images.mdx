@@ -1,0 +1,97 @@
+---
+title: "Lark API: Images"
+sidebarTitle: "Images"
+description: "Lark API reference for Images: 2 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`images.download`
+
+Download image resources. Only images of the message type uploaded by the current application can be downloaded. Needs an app (tenant) token: the `api_key` sign-in. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.images.download({ image_key: 'img_8d5181ca-0aed-40f0-b0d1-b1452132afbg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_key` | `string` | Yes | Image key, obtained by uploading a picture through the Upload images API. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## upload
+
+`images.upload`
+
+Upload image. This API can be used to upload an image. You can upload JPEG, PNG, WEBP, GIF, TIFF, BMP, and ICO images. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:resource`, `im:resource:upload`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.images.upload({
+	image_type: 'message',
+	image: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', filename: 'chart.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_type` | `message \| avatar` | Yes | Image type Values: `message`: Sends a message.; `avatar`: Sets the profile photo. |
+| `image` | `string \| object \| custom` | Yes | Image content Note: The image that you need to upload cannot be larger than 10 MB. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_key` | `string \| null` | No | Image key |
+
+
+
+---
+

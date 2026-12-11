@@ -1,0 +1,1393 @@
+---
+title: "GitHub API: Agents"
+sidebarTitle: "Agents"
+description: "GitHub API reference for Agents: 30 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSelectedRepoToOrgSecret
+
+`agents.addSelectedRepoToOrgSecret`
+
+Add selected repository to an organization secret. Adds a repository to an organization secret when the `visibility` for repository access is set to `selected`. For more information about setting the visibility, see [Create or update an organization secret](https://docs.github.com/rest/agents/secrets#create-or-update-an-organization-secret). GitHub App permission: organization_agent_secrets (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agents.addSelectedRepoToOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `repository_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## addSelectedRepoToOrgVariable
+
+`agents.addSelectedRepoToOrgVariable`
+
+Add selected repository to an organization variable. Adds a repository to an organization agent variable that is available to selected repositories. Organization variables that are available to selected repositories have their `visibility` field set to `selected`. GitHub App permission: organization_agent_variables (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agents.addSelectedRepoToOrgVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+| `repository_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## createOrgVariable
+
+`agents.createOrgVariable`
+
+Create an organization variable. Creates an organization agent variable that you can reference in a GitHub Actions workflow. GitHub App permission: organization_agent_variables (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agents.createOrgVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+| `value` | `string` | Yes | The value of the variable. |
+| `visibility` | `all \| private \| selected` | Yes | The type of repositories in the organization that can access the variable. `selected` means only the repositories specified by `selected_repository_ids` can access the variable. |
+| `selected_repository_ids` | `number[]` | No | An array of repository ids that can access the organization variable. You can only provide a list of repository ids when the `visibility` is set to `selected`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createOrUpdateOrgSecret
+
+`agents.createOrUpdateOrgSecret`
+
+Create or update an organization secret. Creates or updates an organization secret with an encrypted value. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)." GitHub App permission: organization_agent_secrets (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agents.createOrUpdateOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `encrypted_value` | `string` | Yes | Value for your secret, encrypted with [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages) using the public key retrieved from the [Get an organization public key](https://docs.github.com/rest/agents/secrets#get-an-organization-public-key) endpoint. |
+| `key_id` | `string` | Yes | ID of the key you used to encrypt the secret. |
+| `visibility` | `all \| private \| selected` | Yes | Which type of organization repositories have access to the organization secret. `selected` means only the repositories specified by `selected_repository_ids` can access the secret. |
+| `selected_repository_ids` | `number[]` | No | An array of repository ids that can access the organization secret. You can only provide a list of repository ids when the `visibility` is set to `selected`. You can manage the list of selected repositories using the [List selected repositories for an organization secret](https://docs.github.com/rest/agents/secrets#list-selected-repositories-for-an-organization-secret), [Set selected repositories for an organization secret](https://docs.github.com/rest/agents/secrets#set-selected-repositories-for-an-organization-secret), and [Remove selected repository from an organization... |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createOrUpdateRepoSecret
+
+`agents.createOrUpdateRepoSecret`
+
+Create or update a repository secret. Creates or updates a repository secret with an encrypted value. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)." GitHub App permission: agent_secrets (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agents.createOrUpdateRepoSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `encrypted_value` | `string` | Yes | Value for your secret, encrypted with [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages) using the public key retrieved from the [Get a repository public key](https://docs.github.com/rest/agents/secrets#get-a-repository-public-key) endpoint. |
+| `key_id` | `string` | Yes | ID of the key you used to encrypt the secret. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createRepoVariable
+
+`agents.createRepoVariable`
+
+Create a repository variable. Creates a repository variable that you can reference in a GitHub Actions workflow. GitHub App permission: agent_variables (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agents.createRepoVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+| `value` | `string` | Yes | The value of the variable. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteOrgSecret
+
+`agents.deleteOrgSecret`
+
+Delete an organization secret. Deletes a secret in an organization using the secret name. GitHub App permission: organization_agent_secrets (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.agents.deleteOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteOrgVariable
+
+`agents.deleteOrgVariable`
+
+Delete an organization variable. Deletes an organization agent variable using the variable name. GitHub App permission: organization_agent_variables (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.agents.deleteOrgVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteRepoSecret
+
+`agents.deleteRepoSecret`
+
+Delete a repository secret. Deletes a secret in a repository using the secret name. GitHub App permission: agent_secrets (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.agents.deleteRepoSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteRepoVariable
+
+`agents.deleteRepoVariable`
+
+Delete a repository variable. Deletes a repository variable using the variable name. GitHub App permission: agent_variables (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.agents.deleteRepoVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getOrgPublicKey
+
+`agents.getOrgPublicKey`
+
+Get an organization public key. Gets your public key, which you need to encrypt secrets. You need to encrypt a secret before you can create or update secrets. GitHub App permission: organization_agent_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.getOrgPublicKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string \| null` | No | The identifier for the key. |
+| `key` | `string \| null` | No | The Base64 encoded public key. |
+| `id` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getOrgSecret
+
+`agents.getOrgSecret`
+
+Get an organization secret. Gets a single organization secret without revealing its encrypted value. GitHub App permission: organization_agent_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.getOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the secret. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `visibility` | `all \| private \| selected \| string \| null` | No | Visibility of a secret |
+| `selected_repositories_url` | `string \| null` | No | — |
+
+
+
+---
+
+## getOrgVariable
+
+`agents.getOrgVariable`
+
+Get an organization variable. Gets a specific agent variable in an organization. GitHub App permission: organization_agent_variables (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.getOrgVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the variable. |
+| `value` | `string \| null` | No | The value of the variable. |
+| `created_at` | `string \| null` | No | The date and time at which the variable was created, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. |
+| `updated_at` | `string \| null` | No | The date and time at which the variable was last updated, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. |
+| `visibility` | `all \| private \| selected \| string \| null` | No | Visibility of a variable |
+| `selected_repositories_url` | `string \| null` | No | — |
+
+
+
+---
+
+## getRepoPublicKey
+
+`agents.getRepoPublicKey`
+
+Get a repository public key. Gets your public key, which you need to encrypt secrets. You need to encrypt a secret before you can create or update secrets. GitHub App permission: agent_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.getRepoPublicKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string \| null` | No | The identifier for the key. |
+| `key` | `string \| null` | No | The Base64 encoded public key. |
+| `id` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getRepoSecret
+
+`agents.getRepoSecret`
+
+Get a repository secret. Gets a single repository secret without revealing its encrypted value. GitHub App permission: agent_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.getRepoSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the secret. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getRepoVariable
+
+`agents.getRepoVariable`
+
+Get a repository variable. Gets a specific variable in a repository. GitHub App permission: agent_variables (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.getRepoVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the variable. |
+| `value` | `string \| null` | No | The value of the variable. |
+| `created_at` | `string \| null` | No | The date and time at which the variable was created, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. |
+| `updated_at` | `string \| null` | No | The date and time at which the variable was last updated, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. |
+
+
+
+---
+
+## listOrgSecrets
+
+`agents.listOrgSecrets`
+
+List organization secrets. Lists all secrets available in an organization without revealing their encrypted values. GitHub App permission: organization_agent_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.listOrgSecrets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `secrets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+(
+  {
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    visibility?: all | private | selected | string | null,
+    selected_repositories_url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgVariables
+
+`agents.listOrgVariables`
+
+List organization variables. Lists all agent variables available in an organization. Returned variables include their values. GitHub App permission: organization_agent_variables (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.listOrgVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 30). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+(
+  {
+    name?: string | null,
+    value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    visibility?: all | private | selected | string | null,
+    selected_repositories_url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepoOrganizationSecrets
+
+`agents.listRepoOrganizationSecrets`
+
+List repository organization secrets. Lists all organization secrets shared with a repository without revealing their encrypted values. GitHub App permission: agent_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.listRepoOrganizationSecrets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `secrets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+(
+  {
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepoOrganizationVariables
+
+`agents.listRepoOrganizationVariables`
+
+List repository organization variables. Lists all organization variables shared with a repository. GitHub App permission: agent_variables (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.listRepoOrganizationVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 30). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+(
+  {
+    name?: string | null,
+    value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepoSecrets
+
+`agents.listRepoSecrets`
+
+List repository secrets. Lists all secrets available in a repository without revealing their encrypted values. GitHub App permission: agent_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.listRepoSecrets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `secrets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+(
+  {
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepoVariables
+
+`agents.listRepoVariables`
+
+List repository variables. Lists all repository variables. GitHub App permission: agent_variables (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.listRepoVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 30). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+(
+  {
+    name?: string | null,
+    value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSelectedReposForOrgSecret
+
+`agents.listSelectedReposForOrgSecret`
+
+List selected repositories for an organization secret. Lists all repositories that have been selected when the `visibility` for repository access to a secret is set to `selected`. GitHub App permission: organization_agent_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.listSelectedReposForOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `repositories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repositories full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    permissions?: {
+      admin?: boolean | null,
+      maintain?: boolean | null,
+      push?: boolean | null,
+      triage?: boolean | null,
+      pull?: boolean | null
+    } | null,
+    role_name?: string | null,
+    temp_clone_token?: string | null,
+    delete_branch_on_merge?: boolean | null,
+    subscribers_count?: number | null,
+    network_count?: number | null,
+    code_of_conduct?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null,
+      body?: string | null,
+      html_url?: string | null | null
+    } | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      spdx_id?: string | null,
+      url?: string | null | null,
+      node_id?: string | null
+    } | null | null,
+    forks?: number | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    security_and_analysis?: {
+      advanced_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      code_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      dependabot_security_updates?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_push_protection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_non_provider_patterns?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_ai_detection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_alert_dismissal?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass_options?: {
+        reviewers?: (
+          {
+            reviewer_id?: number | null,
+            reviewer_type?: TEAM | ROLE | string | null,
+            mode?: ALWAYS | EXEMPT | string | null
+          } | null
+        )[] | null
+      } | null
+    } | null | null,
+    custom_properties?: {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSelectedReposForOrgVariable
+
+`agents.listSelectedReposForOrgVariable`
+
+List selected repositories for an organization variable. Lists all repositories that can access an organization agent variable that is available to selected repositories. GitHub App permission: organization_agent_variables (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agents.listSelectedReposForOrgVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `repositories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repositories full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    permissions?: {
+      admin?: boolean | null,
+      maintain?: boolean | null,
+      push?: boolean | null,
+      triage?: boolean | null,
+      pull?: boolean | null
+    } | null,
+    role_name?: string | null,
+    temp_clone_token?: string | null,
+    delete_branch_on_merge?: boolean | null,
+    subscribers_count?: number | null,
+    network_count?: number | null,
+    code_of_conduct?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null,
+      body?: string | null,
+      html_url?: string | null | null
+    } | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      spdx_id?: string | null,
+      url?: string | null | null,
+      node_id?: string | null
+    } | null | null,
+    forks?: number | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    security_and_analysis?: {
+      advanced_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      code_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      dependabot_security_updates?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_push_protection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_non_provider_patterns?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_ai_detection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_alert_dismissal?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass_options?: {
+        reviewers?: (
+          {
+            reviewer_id?: number | null,
+            reviewer_type?: TEAM | ROLE | string | null,
+            mode?: ALWAYS | EXEMPT | string | null
+          } | null
+        )[] | null
+      } | null
+    } | null | null,
+    custom_properties?: {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSelectedRepoFromOrgSecret
+
+`agents.removeSelectedRepoFromOrgSecret`
+
+Remove selected repository from an organization secret. Removes a repository from an organization secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/agents/secrets#create-or-update-an-organization-secret). GitHub App permission: organization_agent_secrets (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.agents.removeSelectedRepoFromOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `repository_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## removeSelectedRepoFromOrgVariable
+
+`agents.removeSelectedRepoFromOrgVariable`
+
+Remove selected repository from an organization variable. Removes a repository from an organization agent variable that is available to selected repositories. Organization variables that are available to selected repositories have their `visibility` field set to `selected`. GitHub App permission: organization_agent_variables (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.agents.removeSelectedRepoFromOrgVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+| `repository_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setSelectedReposForOrgSecret
+
+`agents.setSelectedReposForOrgSecret`
+
+Set selected repositories for an organization secret. Replaces all repositories for an organization secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/agents/secrets#create-or-update-an-organization-secret). GitHub App permission: organization_agent_secrets (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agents.setSelectedReposForOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `selected_repository_ids` | `number[]` | Yes | An array of repository ids that can access the organization secret. You can only provide a list of repository ids when the `visibility` is set to `selected`. You can add and remove individual repositories using the [Add selected repository to an organization secret](https://docs.github.com/rest/agents/secrets#add-selected-repository-to-an-organization-secret) and [Remove selected repository from an organization secret](https://docs.github.com/rest/agents/secrets#remove-selected-repository-from-an-organization-secret) endpoints. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setSelectedReposForOrgVariable
+
+`agents.setSelectedReposForOrgVariable`
+
+Set selected repositories for an organization variable. Replaces all repositories for an organization agent variable that is available to selected repositories. Organization variables that are available to selected repositories have their `visibility` field set to `selected`. GitHub App permission: organization_agent_variables (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agents.setSelectedReposForOrgVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+| `selected_repository_ids` | `number[]` | Yes | The IDs of the repositories that can access the organization variable. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## updateOrgVariable
+
+`agents.updateOrgVariable`
+
+Update an organization variable. Updates an organization agent variable that you can reference in a GitHub Actions workflow. GitHub App permission: organization_agent_variables (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agents.updateOrgVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+| `new_name` | `string` | No | The name of the variable. |
+| `value` | `string` | No | The value of the variable. |
+| `visibility` | `all \| private \| selected` | No | The type of repositories in the organization that can access the variable. `selected` means only the repositories specified by `selected_repository_ids` can access the variable. |
+| `selected_repository_ids` | `number[]` | No | An array of repository ids that can access the organization variable. You can only provide a list of repository ids when the `visibility` is set to `selected`. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## updateRepoVariable
+
+`agents.updateRepoVariable`
+
+Update a repository variable. Updates a repository variable that you can reference in a GitHub Actions workflow. GitHub App permission: agent_variables (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agents.updateRepoVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+| `new_name` | `string` | No | The name of the variable. |
+| `value` | `string` | No | The value of the variable. |
+
+
+
+**Output:** `undefined`
+
+
+---
+

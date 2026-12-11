@@ -1,0 +1,180 @@
+---
+title: "Shippo API: Manifests"
+sidebarTitle: "Manifests"
+description: "Shippo API reference for Manifests: 3 `shippo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Shippo API reference](/plugins/shippo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`manifests.create`
+
+Close out a carrier’s day with a manifest covering transactions not yet manifested
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.manifests.create({ carrier_account: '078870331023437cb917f5187429b093', shipment_date: '2026-07-21T12:00:00Z', transactions: ['915d94940ea54c3a80cbfa328722f5a1'], address_from: 'd799c2679e644279b59fe661ac8fa488' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier_account` | `string` | Yes | The carrier account the manifest is for. |
+| `shipment_date` | `string` | Yes | Date the carrier collects, ISO 8601. |
+| `transactions` | `string[]` | Yes | Transactions covered; none may have been manifested already. |
+| `address_from` | `string` | Yes | The address `object_id` the carrier collects from. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `QUEUED`, `SUCCESS` or `ERROR`. |
+| `carrier_account` | `string \| null` | No | — |
+| `shipment_date` | `string \| null` | No | — |
+| `transactions` | `string[] \| null` | No | — |
+| `address_from` | `string \| null` | No | — |
+| `documents` | `string[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+(string | {
+  source?: string | null,
+  code?: string | null,
+  text?: string | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`manifests.get`
+
+Read one manifest and its document URLs
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.manifests.get({ manifest_id: 'c4e5f60718293a4b5c6d7e8f90a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manifest_id` | `string` | Yes | The manifest `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `QUEUED`, `SUCCESS` or `ERROR`. |
+| `carrier_account` | `string \| null` | No | — |
+| `shipment_date` | `string \| null` | No | — |
+| `transactions` | `string[] \| null` | No | — |
+| `address_from` | `string \| null` | No | — |
+| `documents` | `string[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+(string | {
+  source?: string | null,
+  code?: string | null,
+  text?: string | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`manifests.list`
+
+List manifests, the end-of-day paperwork a carrier requires
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.manifests.list({ results: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. Defaults to 1. |
+| `results` | `number` | No | Results per page. Defaults to 25, except addresses which default to 5. Maximum 100. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | URL of the next page, or null. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  status?: string | null,
+  carrier_account?: string | null,
+  shipment_date?: string | null,
+  transactions?: string[] | null,
+  address_from?: string | null,
+  documents?: string[] | null,
+  errors?: (string | {
+    source?: string | null,
+    code?: string | null,
+    text?: string | null
+  })[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

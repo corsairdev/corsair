@@ -1,0 +1,623 @@
+---
+title: "beehiiv API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "beehiiv API reference for Subscriptions: 7 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subscriptions.create`
+
+Create subscription &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:write&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.subscriptions.create({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `email` | `string` | Yes | The email address of the subscription. |
+| `reactivate_existing` | `boolean \| null` | No | Whether or not to reactivate the subscription if they have already unsubscribed. This option should be used only if the subscriber is knowingly resubscribing. |
+| `send_welcome_email` | `boolean \| null` | No | — |
+| `utm_source` | `string \| null` | No | The source of the subscription. |
+| `utm_medium` | `string \| null` | No | The medium of the subscription |
+| `utm_campaign` | `string \| null` | No | The acquisition campaign of the subscription |
+| `utm_term` | `string \| null` | No | The acquisition term; typically the keyword or search term |
+| `utm_content` | `string \| null` | No | The acquisition content; typically used for A/B testing or ad variations |
+| `referring_site` | `string \| null` | No | The website that the subscriber was referred from |
+| `referral_code` | `string \| null` | No | This should be a subscribers referral_code. This gives referral credit for the new subscription. |
+| `custom_fields` | `object[] \| null` | No | The custom fields must already exist for the publication. Any new custom fields here will be discarded. |
+| `double_opt_override` | `string \| null` | No | Override publication double-opt settings for this subscription. |
+| `tier` | `free \| premium \| null` | No | The tier for this subscription. |
+| `premium_tiers` | `string[] \| null` | No | An array of premium tier names to assign to this subscription. When provided, the subscription will be assigned to premium tiers matching these names. Can be combined with `premium_tier_ids` to include tiers from both (duplicates are removed). Takes precedence over the `tier` parameter. |
+| `premium_tier_ids` | `string[] \| null` | No | An array of premium tier IDs to assign to this subscription. When provided, the subscription will be assigned to these specific premium tiers. Can be combined with `premium_tiers` to include tiers from both (duplicates are removed). Takes precedence over the `tier` parameter. |
+| `stripe_customer_id` | `string \| null \| null` | No | The prefixed ID of the Stripe customer. |
+| `automation_ids` | `string[] \| null` | No | Enroll the subscriber into automations after their subscription has been created. Requires the automations to have an active *Add by API* trigger. |
+| `newsletter_list_ids` | `string[] \| null` | No | An array of newsletter list prefixed IDs to subscribe the new subscription to. The newsletter lists must belong to the same publication. |
+| `skip_newsletter_list_auto_subscribe` | `boolean \| null` | No | When true, the subscriber will not be auto-subscribed to newsletter lists configured with auto-subscribe. Defaults to false. |
+| `complimentary_gift_id` | `string \| null` | No | The prefixed ID of the complimentary access object. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | number | boolean | string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The subscription object |
+| `warnings` | `object[] \| null` | No | Present when custom field data in the request could not be applied (an unknown or missing field name). The subscription is still created or updated; any unresolvable custom field values are dropped rather than the whole request failing. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  status?: string | null,
+  created?: number | null,
+  subscription_tier?: string | null,
+  subscription_premium_tier_names?: string[] | null,
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_channel?: string | null,
+  utm_campaign?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  referring_site?: string | null,
+  referral_code?: string | null,
+  subscription_premium_tiers?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null
+  }[] | null | null,
+  custom_fields?: {
+    name?: string | null | null,
+    kind?: string | null | null,
+    value?: string | number | boolean | string[] | null | null
+  }[] | null | null,
+  tags?: string[] | null | null,
+  stats?: {
+    emails_received?: number | null | null,
+    open_rate?: number | null | null,
+    click_through_rate?: number | null | null
+  } | null | null,
+  newsletter_list_ids?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Delete subscription &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:write&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.subscriptions.delete({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', subscriptionId: 'sub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `subscriptionId` | `string` | Yes | The prefixed ID of the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Beehiiv accepted the call; it answered with no body. |
+
+
+
+---
+
+## getByEmail
+
+`subscriptions.getByEmail`
+
+Get subscription by email &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.subscriptions.getByEmail({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `email` | `string` | Yes | The ID of the subscriber object |
+| `expand[]` | `(stats \| custom_fields \| referrals \| tags \| newsletter_lists \| null)[]` | No | Optional list of expandable objects.&lt;br&gt;`subscription_premium_tiers ` - Returns an array of tiers the subscription is associated with.&lt;br&gt;`referrals` - Returns an array of subscriptions with limited data - `id`, `email`, and `status`. These are the subscriptions that were referred by this subscription.&lt;br&gt;`stats` - Returns statistics about the subscription(s).&lt;br&gt;`custom_fields` - Returns an array of custom field values that have been set on the subscription. &lt;br&gt;`tags` - Returns an array of tags that have been set on the subscription.&lt;br&gt;`newsletter_lists` - Returns an array of newsletter list prefixed IDs the subscription is actively subscribed to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The subscription object |
+| `warnings` | `object[] \| null` | No | Present when custom field data in the request could not be applied (an unknown or missing field name). The subscription is still created or updated; any unresolvable custom field values are dropped rather than the whole request failing. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  status?: string | null,
+  created?: number | null,
+  subscription_tier?: string | null,
+  subscription_premium_tier_names?: string[] | null,
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_channel?: string | null,
+  utm_campaign?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  referring_site?: string | null,
+  referral_code?: string | null,
+  subscription_premium_tiers?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null
+  }[] | null | null,
+  custom_fields?: {
+    name?: string | null | null,
+    kind?: string | null | null,
+    value?: string | number | boolean | string[] | null | null
+  }[] | null | null,
+  tags?: string[] | null | null,
+  stats?: {
+    emails_received?: number | null | null,
+    open_rate?: number | null | null,
+    click_through_rate?: number | null | null
+  } | null | null,
+  newsletter_list_ids?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getById
+
+`subscriptions.getById`
+
+Get subscription by ID &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.subscriptions.getById({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', subscriptionId: 'sub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `subscriptionId` | `string` | Yes | The prefixed ID of the subscription. |
+| `expand[]` | `(stats \| custom_fields \| referrals \| tags \| newsletter_lists \| null)[]` | No | Optional list of expandable objects.&lt;br&gt;`subscription_premium_tiers` - Returns an array of tiers the subscription is associated with.&lt;br&gt;`referrals` - Returns an array of subscriptions with limited data - `id`, `email`, and `status`. These are the subscriptions that were referred by this subscription.&lt;br&gt;`stats` - Returns statistics about the subscription(s).&lt;br&gt;`custom_fields` - Returns an array of custom field values that have been set on the subscription. &lt;br&gt;`tags` - Returns an array of tags that have been set on the subscription.&lt;br&gt;`newsletter_lists` - Returns an array of newsletter list prefixed IDs the subscription is actively subscribed to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The subscription object |
+| `warnings` | `object[] \| null` | No | Present when custom field data in the request could not be applied (an unknown or missing field name). The subscription is still created or updated; any unresolvable custom field values are dropped rather than the whole request failing. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  status?: string | null,
+  created?: number | null,
+  subscription_tier?: string | null,
+  subscription_premium_tier_names?: string[] | null,
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_channel?: string | null,
+  utm_campaign?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  referring_site?: string | null,
+  referral_code?: string | null,
+  subscription_premium_tiers?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null
+  }[] | null | null,
+  custom_fields?: {
+    name?: string | null | null,
+    kind?: string | null | null,
+    value?: string | number | boolean | string[] | null | null
+  }[] | null | null,
+  tags?: string[] | null | null,
+  stats?: {
+    emails_received?: number | null | null,
+    open_rate?: number | null | null,
+    click_through_rate?: number | null | null
+  } | null | null,
+  newsletter_list_ids?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List subscriptions &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.subscriptions.list({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `expand[]` | `(stats \| custom_fields \| referrals \| newsletter_lists \| null)[]` | No | Optional list of expandable objects.&lt;br&gt;`subscription_premium_tiers ` - Returns an array of tiers the subscription is associated with.&lt;br&gt;`referrals` - Returns an array of subscriptions with limited data - `id`, `email`, and `status`. These are the subscriptions that were referred by this subscription.&lt;br&gt;`stats` - Returns statistics about the subscription(s).&lt;br&gt;`custom_fields` - Returns an array of custom field values that have been set on the subscription. &lt;br&gt;`newsletter_lists` - Returns an array of newsletter list prefixed IDs the subscription is actively subscribed to. |
+| `status` | `validating \| invalid \| pending \| active \| inactive \| needs_attention \| paused \| unset \| all \| null` | No | — |
+| `tier` | `free \| premium \| all \| null` | No | — |
+| `premium_tiers[]` | `(string \| null)[]` | No | Optionally filter the results by one or multiple premium tiers |
+| `premium_tier_ids[]` | `(string \| null)[]` | No | Optionally filter the results by one or multiple premium tier ids |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `cursor` | `string \| null` | No | **Cursor-based pagination (recommended)**: Use this opaque cursor token to fetch the next page of results. When provided, pagination will use cursor-based method which is more efficient and consistent than offset-based pagination. See the [Pagination Guide](/welcome/pagination) for more details. |
+| `page` | `number \| null` | No | **Offset-based pagination (deprecated)**: Page number for offset-based pagination. This method is deprecated and limited to 100 pages maximum. Please migrate to cursor-based pagination using the `cursor` parameter. If not specified, results 1-10 from page 1 will be returned. See the [Pagination Guide](/welcome/pagination) for migration guidance. |
+| `email` | `string \| null` | No | Optional email address to find a subscription.&lt;br&gt;This param must be an exact match and is case insensitive. |
+| `order_by` | `created \| null` | No | — |
+| `direction` | `asc \| desc \| null` | No | The direction of the request. Defaults to `asc`. |
+| `creation_date` | `string \| null` | No | Optional date entry (in the format YYYY/MM/DD) that filters returned subscriptions by their creation date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null \| null` | No | The limit placed on the results. If no limit was specified in the request, this defaults to 10. |
+| `page` | `number \| null \| null` | No | **Offset pagination only**: The page number the results are from. Only present when using deprecated offset-based pagination. |
+| `total_pages` | `number \| null \| null` | No | **Offset pagination only**: The total number of pages. Only present when using deprecated offset-based pagination. |
+| `has_more` | `boolean \| null \| null` | No | **Cursor pagination only**: Indicates whether there are more results available after the current page. Only present when using cursor-based pagination. |
+| `next_cursor` | `string \| null \| null` | No | **Cursor pagination only**: The cursor token to use for fetching the next page of results. This will be null if has_more is false. Only present when using cursor-based pagination. |
+| `total_results` | `number \| null \| null` | No | **Mixed pagination**: The total number of results from all pages. For offset-based pagination, this is always included. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  status?: string | null,
+  created?: number | null,
+  subscription_tier?: string | null,
+  subscription_premium_tier_names?: string[] | null,
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_channel?: string | null,
+  utm_campaign?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  referring_site?: string | null,
+  referral_code?: string | null,
+  subscription_premium_tiers?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null
+  }[] | null | null,
+  custom_fields?: {
+    name?: string | null | null,
+    kind?: string | null | null,
+    value?: string | number | boolean | string[] | null | null
+  }[] | null | null,
+  tags?: string[] | null | null,
+  stats?: {
+    emails_received?: number | null | null,
+    open_rate?: number | null | null,
+    click_through_rate?: number | null | null
+  } | null | null,
+  newsletter_list_ids?: string[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Update subscription by ID &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:write&lt;/Badge&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.beehiiv.api.subscriptions.update({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', subscriptionId: 'sub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `subscriptionId` | `string` | Yes | The prefixed ID of the subscription. |
+| `tier` | `free \| premium \| null` | No | The Tier of the Subscription (not required) |
+| `premium_tier_ids` | `string[] \| null` | No | An array of premium tier IDs to assign to this subscription. When provided, the subscription will be assigned to these specific premium tiers. Can be combined with `premium_tiers` to include tiers from both (duplicates are removed). Takes precedence over the `tier` parameter. |
+| `premium_tiers` | `string[] \| null` | No | An array of premium tier names to assign to this subscription. When provided, the subscription will be assigned to premium tiers matching these names. Can be combined with `premium_tier_ids` to include tiers from both (duplicates are removed). Takes precedence over the `tier` parameter. |
+| `email` | `string \| null` | No | The new email address for the subscription |
+| `stripe_customer_id` | `string \| null \| null` | No | The prefixed ID of the Stripe customer. |
+| `unsubscribe` | `boolean \| null` | No | A boolean value specifying whether to unsubscribe this subscription from the publication (not required) |
+| `custom_fields` | `object[] \| null` | No | An array of custom field objects to update |
+| `newsletter_list_ids` | `string[] \| null` | No | An array of newsletter list prefixed IDs to subscribe this subscription to. Adds to the subscription's existing list memberships; it does not replace them. The newsletter lists must belong to the same publication. Cannot be combined with `unsubscribe`. |
+| `unsubscribe_newsletter_list_ids` | `string[] \| null` | No | An array of newsletter list prefixed IDs to unsubscribe this subscription from. Unsubscribing from a list the subscription is not on is a no-op. The newsletter lists must belong to the same publication, and the same list cannot appear in `newsletter_list_ids`. |
+| `complimentary_gift_id` | `string \| null` | No | The prefixed ID of the complimentary access object. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | number | boolean | string[] | null,
+  delete?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The subscription object |
+| `warnings` | `object[] \| null` | No | Present when custom field data in the request could not be applied (an unknown or missing field name). The subscription is still created or updated; any unresolvable custom field values are dropped rather than the whole request failing. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  status?: string | null,
+  created?: number | null,
+  subscription_tier?: string | null,
+  subscription_premium_tier_names?: string[] | null,
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_channel?: string | null,
+  utm_campaign?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  referring_site?: string | null,
+  referral_code?: string | null,
+  subscription_premium_tiers?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null
+  }[] | null | null,
+  custom_fields?: {
+    name?: string | null | null,
+    kind?: string | null | null,
+    value?: string | number | boolean | string[] | null | null
+  }[] | null | null,
+  tags?: string[] | null | null,
+  stats?: {
+    emails_received?: number | null | null,
+    open_rate?: number | null | null,
+    click_through_rate?: number | null | null
+  } | null | null,
+  newsletter_list_ids?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateByEmail
+
+`subscriptions.updateByEmail`
+
+Update subscription by email &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:write&lt;/Badge&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.beehiiv.api.subscriptions.updateByEmail({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `email` | `string` | Yes | The email of the subscription object |
+| `tier` | `free \| premium \| null` | No | The Tier of the Subscription (not required) |
+| `premium_tier_ids` | `string[] \| null` | No | An array of premium tier IDs to assign to this subscription. When provided, the subscription will be assigned to these specific premium tiers. Can be combined with `premium_tiers` to include tiers from both (duplicates are removed). Takes precedence over the `tier` parameter. |
+| `premium_tiers` | `string[] \| null` | No | An array of premium tier names to assign to this subscription. When provided, the subscription will be assigned to premium tiers matching these names. Can be combined with `premium_tier_ids` to include tiers from both (duplicates are removed). Takes precedence over the `tier` parameter. |
+| `stripe_customer_id` | `string \| null \| null` | No | The prefixed ID of the Stripe customer. |
+| `unsubscribe` | `boolean \| null` | No | A boolean value specifying whether to unsubscribe this subscription from the publication (not required) |
+| `custom_fields` | `object[] \| null` | No | An array of custom field objects to update |
+| `newsletter_list_ids` | `string[] \| null` | No | An array of newsletter list prefixed IDs to subscribe this subscription to. Adds to the subscription's existing list memberships; it does not replace them. The newsletter lists must belong to the same publication. Cannot be combined with `unsubscribe`. |
+| `unsubscribe_newsletter_list_ids` | `string[] \| null` | No | An array of newsletter list prefixed IDs to unsubscribe this subscription from. Unsubscribing from a list the subscription is not on is a no-op. The newsletter lists must belong to the same publication, and the same list cannot appear in `newsletter_list_ids`. |
+| `complimentary_gift_id` | `string \| null` | No | The prefixed ID of the complimentary access object. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | number | boolean | string[] | null,
+  delete?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The subscription object |
+| `warnings` | `object[] \| null` | No | Present when custom field data in the request could not be applied (an unknown or missing field name). The subscription is still created or updated; any unresolvable custom field values are dropped rather than the whole request failing. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  status?: string | null,
+  created?: number | null,
+  subscription_tier?: string | null,
+  subscription_premium_tier_names?: string[] | null,
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_channel?: string | null,
+  utm_campaign?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  referring_site?: string | null,
+  referral_code?: string | null,
+  subscription_premium_tiers?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null
+  }[] | null | null,
+  custom_fields?: {
+    name?: string | null | null,
+    kind?: string | null | null,
+    value?: string | number | boolean | string[] | null | null
+  }[] | null | null,
+  tags?: string[] | null | null,
+  stats?: {
+    emails_received?: number | null | null,
+    open_rate?: number | null | null,
+    click_through_rate?: number | null | null
+  } | null | null,
+  newsletter_list_ids?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

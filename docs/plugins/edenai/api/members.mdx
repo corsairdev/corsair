@@ -1,0 +1,398 @@
+---
+title: "Eden AI API: Members"
+sidebarTitle: "Members"
+description: "Eden AI API reference for Members: 7 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`members.get`
+
+Returns one member of the organization by email, in the same shape as the list. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.members.get({ email: 'maria.lopez@acme-support.dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The member's email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `fullname` | `string \| null` | No | — |
+| `is_confirmed` | `boolean \| null` | No | — |
+| `role` | `any \| null \| null` | No | The member's role, or null when none is set. |
+| `guardrail` | `any \| null \| null` | No | The member's guardrail, or null when none is set. |
+| `own_limits` | `any \| null \| null` | No | The member's own limits, or null when none is set. |
+| `effective_rate_limit` | `string \| null` | No | — |
+| `tokens` | `object[] \| null` | No | The member's API keys (names and budgets; never the secret). |
+| `is_org_owner` | `boolean \| null` | No | — |
+| `directory_groups` | `any[] \| null` | No | The directory (SCIM) groups the member belongs to. |
+
+<AccordionGroup>
+<Accordion title="tokens full type">
+
+```text
+{
+  name?: string | null,
+  token_type?: string | null,
+  balance?: string | null | null,
+  active_balance?: boolean | null,
+  expire_time?: string | null | null,
+  balance_reset_amount?: string | null | null,
+  balance_reset_period?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`members.invite`
+
+Invites a person to the organization by email, in the organization owner's name, exactly as the dashboard does. Someone without an Eden AI account gets one and an invitation email (201, `invited`); in an SSO organization they sign in through your identity provider. Inviting a member who has not signed in yet sends the invitation again (200, `resent`). Someone who already has an account joins once they accept (201, `pending_acceptance`, `member` null). Returns 409 when the person is already a member, belongs to another organization, or cannot be invited, and 403 when the plan's member limit is reached. A pending invitation holds a seat while its link works (48 hours), and sending one again takes no new seat. Requires the `manage:write` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.members.invite({ email: 'maria.lopez@acme-support.dev', first_name: 'Maria', last_name: 'Lopez' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `invited`: a new account was created and the invitation sent. `resent`: the person was already invited and had not signed in yet; the invitation was sent again. `pending_acceptance`: the person already has an Eden AI account and joins once they accept the invitation. * `invited` - invited * `resent` - resent * `pending_acceptance` - pending_acceptance |
+| `member` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  fullname?: string | null,
+  is_confirmed?: boolean | null,
+  role?: any | null | null,
+  guardrail?: any | null | null,
+  own_limits?: any | null | null,
+  effective_rate_limit?: string | null,
+  tokens?: {
+    name?: string | null,
+    token_type?: string | null,
+    balance?: string | null | null,
+    active_balance?: boolean | null,
+    expire_time?: string | null | null,
+    balance_reset_amount?: string | null | null,
+    balance_reset_period?: string | null
+  }[] | null,
+  is_org_owner?: boolean | null,
+  directory_groups?: any[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+Lists the organization's active members, including the owner, ordered by email. Each member includes their role, guardrail, own limits, rate limit, directory groups and active API keys; revoked keys are listed by `GET /v3/manage/keys` only. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.members.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. |
+| `offset` | `number` | No | The initial index from which to return the results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | Page size applied to this response (max 100). |
+| `offset` | `number \| null` | No | Index of the first item in this page. |
+| `total_count` | `number \| null` | No | Total number of items across all pages. |
+| `next` | `string \| null \| null` | No | Absolute URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | Absolute URL of the previous page, or null on the first page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  fullname?: string | null,
+  is_confirmed?: boolean | null,
+  role?: any | null | null,
+  guardrail?: any | null | null,
+  own_limits?: any | null | null,
+  effective_rate_limit?: string | null,
+  tokens?: {
+    name?: string | null,
+    token_type?: string | null,
+    balance?: string | null | null,
+    active_balance?: boolean | null,
+    expire_time?: string | null | null,
+    balance_reset_amount?: string | null | null,
+    balance_reset_period?: string | null
+  }[] | null,
+  is_org_owner?: boolean | null,
+  directory_groups?: any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`members.remove`
+
+Removes a member from the organization, as the dashboard does: their account is closed and its personal data erased, while their past usage stays in your reports. The organization owner cannot be removed (403), nor can a member provisioned by your identity provider (403): remove them there instead. Requires the `manage:write` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.members.remove({ email: 'maria.lopez@acme-support.dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The member's email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Eden AI accepted the call; it answered with no body. |
+
+
+
+---
+
+## removeRole
+
+`members.removeRole`
+
+Removes a member's role. With role-based access control on, a member without a role holds no organization permissions. Same rules as setting a role: RBAC must be enabled (409) and the owner's role cannot be changed (403). Returns the updated member. Requires the `manage:write` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.members.removeRole({ email: 'maria.lopez@acme-support.dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The member's email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `fullname` | `string \| null` | No | — |
+| `is_confirmed` | `boolean \| null` | No | — |
+| `role` | `any \| null \| null` | No | The member's role, or null when none is set. |
+| `guardrail` | `any \| null \| null` | No | The member's guardrail, or null when none is set. |
+| `own_limits` | `any \| null \| null` | No | The member's own limits, or null when none is set. |
+| `effective_rate_limit` | `string \| null` | No | — |
+| `tokens` | `object[] \| null` | No | The member's API keys (names and budgets; never the secret). |
+| `is_org_owner` | `boolean \| null` | No | — |
+| `directory_groups` | `any[] \| null` | No | The directory (SCIM) groups the member belongs to. |
+
+<AccordionGroup>
+<Accordion title="tokens full type">
+
+```text
+{
+  name?: string | null,
+  token_type?: string | null,
+  balance?: string | null | null,
+  active_balance?: boolean | null,
+  expire_time?: string | null | null,
+  balance_reset_amount?: string | null | null,
+  balance_reset_period?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRole
+
+`members.setRole`
+
+Assigns a role to a member of the organization, identified by email, and returns the updated member. Role-based access control must be enabled for the organization (otherwise 409). The organization owner's role cannot be changed (403), and a management key can only assign roles limited to member management: roles granting organization or billing administration are refused (403). Requires the `manage:write` scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.edenai.api.members.setRole({ email: 'maria.lopez@acme-support.dev', role_id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The member's email address. |
+| `role_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `fullname` | `string \| null` | No | — |
+| `is_confirmed` | `boolean \| null` | No | — |
+| `role` | `any \| null \| null` | No | The member's role, or null when none is set. |
+| `guardrail` | `any \| null \| null` | No | The member's guardrail, or null when none is set. |
+| `own_limits` | `any \| null \| null` | No | The member's own limits, or null when none is set. |
+| `effective_rate_limit` | `string \| null` | No | — |
+| `tokens` | `object[] \| null` | No | The member's API keys (names and budgets; never the secret). |
+| `is_org_owner` | `boolean \| null` | No | — |
+| `directory_groups` | `any[] \| null` | No | The directory (SCIM) groups the member belongs to. |
+
+<AccordionGroup>
+<Accordion title="tokens full type">
+
+```text
+{
+  name?: string | null,
+  token_type?: string | null,
+  balance?: string | null | null,
+  active_balance?: boolean | null,
+  expire_time?: string | null | null,
+  balance_reset_amount?: string | null | null,
+  balance_reset_period?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`members.update`
+
+Sets or clears the guardrail that applies to a member: their budget, rate limit and model access. Only the fields you send are changed. A `guardrail_id` from another organization is refused (400), and so is a change to an owner who is also a member of another organization (409): that organization sets their guardrail. Returns the updated member. Requires the `manage:write` scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.edenai.api.members.update({ email: 'maria.lopez@acme-support.dev', guardrail_id: 4182 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The member's email address. |
+| `guardrail_id` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `fullname` | `string \| null` | No | — |
+| `is_confirmed` | `boolean \| null` | No | — |
+| `role` | `any \| null \| null` | No | The member's role, or null when none is set. |
+| `guardrail` | `any \| null \| null` | No | The member's guardrail, or null when none is set. |
+| `own_limits` | `any \| null \| null` | No | The member's own limits, or null when none is set. |
+| `effective_rate_limit` | `string \| null` | No | — |
+| `tokens` | `object[] \| null` | No | The member's API keys (names and budgets; never the secret). |
+| `is_org_owner` | `boolean \| null` | No | — |
+| `directory_groups` | `any[] \| null` | No | The directory (SCIM) groups the member belongs to. |
+
+<AccordionGroup>
+<Accordion title="tokens full type">
+
+```text
+{
+  name?: string | null,
+  token_type?: string | null,
+  balance?: string | null | null,
+  active_balance?: boolean | null,
+  expire_time?: string | null | null,
+  balance_reset_amount?: string | null | null,
+  balance_reset_period?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

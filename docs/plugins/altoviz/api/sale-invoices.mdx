@@ -1,0 +1,1107 @@
+---
+title: "Altoviz API: Sale Invoices"
+sidebarTitle: "Sale Invoices"
+description: "Altoviz API reference for Sale Invoices: 6 `altoviz.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Altoviz API reference](/plugins/altoviz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`saleInvoices.create`
+
+Create a draft sale invoice. Lines use taxExcludedPrice, never unitPrice - unitPrice is silently ignored and prices the line at zero.
+
+**Risk:** `write`
+
+```ts
+await corsair.altoviz.api.saleInvoices.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `number` | Yes | — |
+| `date` | `string` | Yes | — |
+| `subject` | `string` | No | — |
+| `headerNotes` | `string` | No | — |
+| `footerNotes` | `string` | No | — |
+| `lines` | `object[]` | Yes | — |
+| `globalDiscount` | `object` | No | — |
+| `shippingAmount` | `number` | No | — |
+| `vatMode` | `Auto \| Debit \| Collection` | No | — |
+| `region` | `FR \| EU \| IE \| DOM \| Corse \| Monaco` | No | — |
+| `liableToVat` | `boolean` | No | — |
+| `vatReverseCharge` | `boolean` | No | — |
+| `useTaxIncludedPrices` | `boolean` | No | — |
+| `isDraft` | `boolean` | No | — |
+| `internalId` | `string` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  type: Empty | Product | Service | Subtotal | Text | NewPage,
+  productId?: number,
+  description?: string,
+  quantity?: number,
+  taxExcludedPrice?: number,
+  unitId?: number,
+  vatId?: number,
+  classificationId?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="globalDiscount full type">
+
+```text
+{
+  type: Percent | Fixed,
+  value: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `number` | `string \| null` | No | — |
+| `internalId` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `customerId` | `number \| null` | No | — |
+| `customerName` | `string \| null` | No | — |
+| `customerNumber` | `string \| null` | No | — |
+| `customerType` | `string \| null` | No | — |
+| `customerElectronicAddress` | `string \| null` | No | — |
+| `customerOrderReference` | `string \| null` | No | — |
+| `customerSiret` | `string \| null` | No | — |
+| `customerVatNumber` | `string \| null` | No | — |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `billingContact` | `object \| null` | No | — |
+| `shippingContact` | `object \| null` | No | — |
+| `headerNotes` | `string \| null` | No | — |
+| `footerNotes` | `string \| null` | No | — |
+| `internalNotes` | `string \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+| `globalDiscount` | `object \| null` | No | — |
+| `shippingAmount` | `number \| null` | No | — |
+| `shippingVat` | `any \| null` | No | — |
+| `balance` | `number \| null` | No | — |
+| `grossTaxExcludedAmount` | `number \| null` | No | — |
+| `taxAmount` | `number \| null` | No | — |
+| `taxExcludedAmount` | `number \| null` | No | — |
+| `taxIncludedAmount` | `number \| null` | No | — |
+| `useTaxIncludedPrices` | `boolean \| null` | No | — |
+| `liableToVat` | `boolean \| null` | No | — |
+| `vatMode` | `string \| null` | No | — |
+| `vatNote` | `string \| null` | No | — |
+| `vatReverseCharge` | `boolean \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `vats` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `pdfUrl` | `string \| null` | No | — |
+| `publicLink` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `commitments` | `object[] \| null` | No | — |
+| `overdue` | `number \| null` | No | — |
+| `vendorReference` | `string \| null` | No | — |
+| `isDraft` | `boolean \| null` | No | — |
+| `isPaid` | `boolean \| null` | No | — |
+| `isCancelled` | `boolean \| null` | No | — |
+| `isProforma` | `boolean \| null` | No | — |
+| `cancellationCreditId` | `number \| null` | No | — |
+| `cancellationCreditNumber` | `string \| null` | No | — |
+| `cancelledCreditId` | `any \| null` | No | — |
+| `cancelledCreditNumber` | `any \| null` | No | — |
+| `eInvoicingInvoiceId` | `any \| null` | No | — |
+| `eInvoicingProviderId` | `any \| null` | No | — |
+| `eInvoicingStatus` | `any \| null` | No | — |
+| `replacedBy` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```text
+{
+  city?: string | null,
+  countryIso?: string | null,
+  countryName?: string | null,
+  formattedAddress?: string | null,
+  inlineAddress?: string | null,
+  street?: string | null,
+  zipcode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  city?: string | null,
+  countryIso?: string | null,
+  countryName?: string | null,
+  formattedAddress?: string | null,
+  inlineAddress?: string | null,
+  street?: string | null,
+  zipcode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingContact full type">
+
+```text
+{
+  cellPhone?: string | null,
+  companyName?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  function?: string | null,
+  invertedDisplayName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  service?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingContact full type">
+
+```text
+{
+  cellPhone?: string | null,
+  companyName?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  function?: string | null,
+  invertedDisplayName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  service?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  classificationId?: number | null,
+  date?: string | null,
+  description?: string | null,
+  discount?: {
+    type?: string | null,
+    value?: number | null
+  } | null,
+  id?: number | null,
+  marginAmount?: number | null,
+  marginRate?: number | null,
+  product?: {
+    active?: boolean | null,
+    defaultQuantity?: number | null,
+    description?: string | null,
+    family?: {
+      id?: number | null,
+      label?: string | null,
+      number?: string | null
+    } | null,
+    id?: number | null,
+    imageUrl?: string | null,
+    internalId?: string | null,
+    internalNotes?: string | null,
+    isUnitPriceTaxIncluded?: boolean | null,
+    name?: string | null,
+    number?: string | null,
+    purchasePrice?: number | null,
+    type?: string | null,
+    unit?: {
+      code?: string | null,
+      conversion?: number | null,
+      decimals?: number | null,
+      id?: number | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    unitPrice?: number | null,
+    vat?: {
+      default?: boolean | null,
+      id?: number | null,
+      label?: string | null,
+      rate?: number | null,
+      region?: string | null
+    } | null
+  } | null,
+  productId?: number | null,
+  productInternalId?: string | null,
+  productNumber?: string | null,
+  purchasePrice?: number | null,
+  quantity?: number | null,
+  taxExcludedAmount?: number | null,
+  taxExcludedPrice?: number | null,
+  taxIncludedAmount?: number | null,
+  taxIncludedPrice?: number | null,
+  type?: string | null,
+  unit?: {
+    code?: string | null,
+    conversion?: number | null,
+    decimals?: number | null,
+    id?: number | null,
+    name?: string | null,
+    type?: string | null
+  } | null,
+  vat?: {
+    default?: boolean | null,
+    id?: number | null,
+    label?: string | null,
+    rate?: number | null,
+    region?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="globalDiscount full type">
+
+```text
+{
+  type?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vats full type">
+
+```text
+{
+  taxExcludedAmount?: number | null,
+  vat?: {
+    default?: boolean | null,
+    id?: number | null,
+    label?: string | null,
+    rate?: number | null,
+    region?: string | null
+  } | null,
+  vatAmount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="commitments full type">
+
+```text
+{
+  amount?: number | null,
+  date?: string | null,
+  dueAmount?: number | null,
+  id?: number | null,
+  thirdId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`saleInvoices.delete`
+
+Delete a draft sale invoice. Drafts only.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.altoviz.api.saleInvoices.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+---
+
+## download
+
+`saleInvoices.download`
+
+Download a sale invoice as PDF. May not be byte-exact - see the core text-decoding note.
+
+**Risk:** `read`
+
+```ts
+await corsair.altoviz.api.saleInvoices.download({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | Yes | — |
+| `body` | `string` | Yes | PDF bytes decoded through response.text() by the shared transport - may not be byte-exact. See the core-limitation note in client.ts. |
+
+
+
+---
+
+## find
+
+`saleInvoices.find`
+
+Find sale invoices by internalId - returns an array
+
+**Risk:** `read`
+
+```ts
+await corsair.altoviz.api.saleInvoices.find({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `internalId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  internalId?: string | null,
+  date?: string | null,
+  subject?: string | null,
+  customerId?: number | null,
+  customerName?: string | null,
+  customerNumber?: string | null,
+  customerType?: string | null,
+  customerElectronicAddress?: string | null,
+  customerOrderReference?: string | null,
+  customerSiret?: string | null,
+  customerVatNumber?: string | null,
+  billingAddress?: {
+    city?: string | null,
+    countryIso?: string | null,
+    countryName?: string | null,
+    formattedAddress?: string | null,
+    inlineAddress?: string | null,
+    street?: string | null,
+    zipcode?: string | null
+  } | null,
+  shippingAddress?: {
+    city?: string | null,
+    countryIso?: string | null,
+    countryName?: string | null,
+    formattedAddress?: string | null,
+    inlineAddress?: string | null,
+    street?: string | null,
+    zipcode?: string | null
+  } | null,
+  billingContact?: {
+    cellPhone?: string | null,
+    companyName?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    function?: string | null,
+    invertedDisplayName?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    service?: string | null,
+    title?: string | null
+  } | null,
+  shippingContact?: {
+    cellPhone?: string | null,
+    companyName?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    function?: string | null,
+    invertedDisplayName?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    service?: string | null,
+    title?: string | null
+  } | null,
+  headerNotes?: string | null,
+  footerNotes?: string | null,
+  internalNotes?: string | null,
+  lines?: {
+    classificationId?: number | null,
+    date?: string | null,
+    description?: string | null,
+    discount?: {
+      type?: string | null,
+      value?: number | null
+    } | null,
+    id?: number | null,
+    marginAmount?: number | null,
+    marginRate?: number | null,
+    product?: {
+      active?: boolean | null,
+      defaultQuantity?: number | null,
+      description?: string | null,
+      family?: {
+        id?: number | null,
+        label?: string | null,
+        number?: string | null
+      } | null,
+      id?: number | null,
+      imageUrl?: string | null,
+      internalId?: string | null,
+      internalNotes?: string | null,
+      isUnitPriceTaxIncluded?: boolean | null,
+      name?: string | null,
+      number?: string | null,
+      purchasePrice?: number | null,
+      type?: string | null,
+      unit?: {
+        code?: string | null,
+        conversion?: number | null,
+        decimals?: number | null,
+        id?: number | null,
+        name?: string | null,
+        type?: string | null
+      } | null,
+      unitPrice?: number | null,
+      vat?: {
+        default?: boolean | null,
+        id?: number | null,
+        label?: string | null,
+        rate?: number | null,
+        region?: string | null
+      } | null
+    } | null,
+    productId?: number | null,
+    productInternalId?: string | null,
+    productNumber?: string | null,
+    purchasePrice?: number | null,
+    quantity?: number | null,
+    taxExcludedAmount?: number | null,
+    taxExcludedPrice?: number | null,
+    taxIncludedAmount?: number | null,
+    taxIncludedPrice?: number | null,
+    type?: string | null,
+    unit?: {
+      code?: string | null,
+      conversion?: number | null,
+      decimals?: number | null,
+      id?: number | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    vat?: {
+      default?: boolean | null,
+      id?: number | null,
+      label?: string | null,
+      rate?: number | null,
+      region?: string | null
+    } | null
+  }[] | null,
+  globalDiscount?: {
+    type?: string | null,
+    value?: number | null
+  } | null,
+  shippingAmount?: number | null,
+  shippingVat?: any | null,
+  balance?: number | null,
+  grossTaxExcludedAmount?: number | null,
+  taxAmount?: number | null,
+  taxExcludedAmount?: number | null,
+  taxIncludedAmount?: number | null,
+  useTaxIncludedPrices?: boolean | null,
+  liableToVat?: boolean | null,
+  vatMode?: string | null,
+  vatNote?: string | null,
+  vatReverseCharge?: boolean | null,
+  region?: string | null,
+  vats?: {
+    taxExcludedAmount?: number | null,
+    vat?: {
+      default?: boolean | null,
+      id?: number | null,
+      label?: string | null,
+      rate?: number | null,
+      region?: string | null
+    } | null,
+    vatAmount?: number | null
+  }[] | null,
+  metadata?: Record<string, any> | null,
+  pdfUrl?: string | null,
+  publicLink?: string | null,
+  sentAt?: string | null,
+  commitments?: {
+    amount?: number | null,
+    date?: string | null,
+    dueAmount?: number | null,
+    id?: number | null,
+    thirdId?: number | null
+  }[] | null,
+  overdue?: number | null,
+  vendorReference?: string | null,
+  isDraft?: boolean | null,
+  isPaid?: boolean | null,
+  isCancelled?: boolean | null,
+  isProforma?: boolean | null,
+  cancellationCreditId?: number | null,
+  cancellationCreditNumber?: string | null,
+  cancelledCreditId?: any | null,
+  cancelledCreditNumber?: any | null,
+  eInvoicingInvoiceId?: any | null,
+  eInvoicingProviderId?: any | null,
+  eInvoicingStatus?: any | null,
+  replacedBy?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`saleInvoices.get`
+
+Get a sale invoice by id
+
+**Risk:** `read`
+
+```ts
+await corsair.altoviz.api.saleInvoices.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `number` | `string \| null` | No | — |
+| `internalId` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `customerId` | `number \| null` | No | — |
+| `customerName` | `string \| null` | No | — |
+| `customerNumber` | `string \| null` | No | — |
+| `customerType` | `string \| null` | No | — |
+| `customerElectronicAddress` | `string \| null` | No | — |
+| `customerOrderReference` | `string \| null` | No | — |
+| `customerSiret` | `string \| null` | No | — |
+| `customerVatNumber` | `string \| null` | No | — |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `billingContact` | `object \| null` | No | — |
+| `shippingContact` | `object \| null` | No | — |
+| `headerNotes` | `string \| null` | No | — |
+| `footerNotes` | `string \| null` | No | — |
+| `internalNotes` | `string \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+| `globalDiscount` | `object \| null` | No | — |
+| `shippingAmount` | `number \| null` | No | — |
+| `shippingVat` | `any \| null` | No | — |
+| `balance` | `number \| null` | No | — |
+| `grossTaxExcludedAmount` | `number \| null` | No | — |
+| `taxAmount` | `number \| null` | No | — |
+| `taxExcludedAmount` | `number \| null` | No | — |
+| `taxIncludedAmount` | `number \| null` | No | — |
+| `useTaxIncludedPrices` | `boolean \| null` | No | — |
+| `liableToVat` | `boolean \| null` | No | — |
+| `vatMode` | `string \| null` | No | — |
+| `vatNote` | `string \| null` | No | — |
+| `vatReverseCharge` | `boolean \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `vats` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `pdfUrl` | `string \| null` | No | — |
+| `publicLink` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `commitments` | `object[] \| null` | No | — |
+| `overdue` | `number \| null` | No | — |
+| `vendorReference` | `string \| null` | No | — |
+| `isDraft` | `boolean \| null` | No | — |
+| `isPaid` | `boolean \| null` | No | — |
+| `isCancelled` | `boolean \| null` | No | — |
+| `isProforma` | `boolean \| null` | No | — |
+| `cancellationCreditId` | `number \| null` | No | — |
+| `cancellationCreditNumber` | `string \| null` | No | — |
+| `cancelledCreditId` | `any \| null` | No | — |
+| `cancelledCreditNumber` | `any \| null` | No | — |
+| `eInvoicingInvoiceId` | `any \| null` | No | — |
+| `eInvoicingProviderId` | `any \| null` | No | — |
+| `eInvoicingStatus` | `any \| null` | No | — |
+| `replacedBy` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```text
+{
+  city?: string | null,
+  countryIso?: string | null,
+  countryName?: string | null,
+  formattedAddress?: string | null,
+  inlineAddress?: string | null,
+  street?: string | null,
+  zipcode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  city?: string | null,
+  countryIso?: string | null,
+  countryName?: string | null,
+  formattedAddress?: string | null,
+  inlineAddress?: string | null,
+  street?: string | null,
+  zipcode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingContact full type">
+
+```text
+{
+  cellPhone?: string | null,
+  companyName?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  function?: string | null,
+  invertedDisplayName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  service?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingContact full type">
+
+```text
+{
+  cellPhone?: string | null,
+  companyName?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  function?: string | null,
+  invertedDisplayName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  service?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  classificationId?: number | null,
+  date?: string | null,
+  description?: string | null,
+  discount?: {
+    type?: string | null,
+    value?: number | null
+  } | null,
+  id?: number | null,
+  marginAmount?: number | null,
+  marginRate?: number | null,
+  product?: {
+    active?: boolean | null,
+    defaultQuantity?: number | null,
+    description?: string | null,
+    family?: {
+      id?: number | null,
+      label?: string | null,
+      number?: string | null
+    } | null,
+    id?: number | null,
+    imageUrl?: string | null,
+    internalId?: string | null,
+    internalNotes?: string | null,
+    isUnitPriceTaxIncluded?: boolean | null,
+    name?: string | null,
+    number?: string | null,
+    purchasePrice?: number | null,
+    type?: string | null,
+    unit?: {
+      code?: string | null,
+      conversion?: number | null,
+      decimals?: number | null,
+      id?: number | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    unitPrice?: number | null,
+    vat?: {
+      default?: boolean | null,
+      id?: number | null,
+      label?: string | null,
+      rate?: number | null,
+      region?: string | null
+    } | null
+  } | null,
+  productId?: number | null,
+  productInternalId?: string | null,
+  productNumber?: string | null,
+  purchasePrice?: number | null,
+  quantity?: number | null,
+  taxExcludedAmount?: number | null,
+  taxExcludedPrice?: number | null,
+  taxIncludedAmount?: number | null,
+  taxIncludedPrice?: number | null,
+  type?: string | null,
+  unit?: {
+    code?: string | null,
+    conversion?: number | null,
+    decimals?: number | null,
+    id?: number | null,
+    name?: string | null,
+    type?: string | null
+  } | null,
+  vat?: {
+    default?: boolean | null,
+    id?: number | null,
+    label?: string | null,
+    rate?: number | null,
+    region?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="globalDiscount full type">
+
+```text
+{
+  type?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vats full type">
+
+```text
+{
+  taxExcludedAmount?: number | null,
+  vat?: {
+    default?: boolean | null,
+    id?: number | null,
+    label?: string | null,
+    rate?: number | null,
+    region?: string | null
+  } | null,
+  vatAmount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="commitments full type">
+
+```text
+{
+  amount?: number | null,
+  date?: string | null,
+  dueAmount?: number | null,
+  id?: number | null,
+  thirdId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`saleInvoices.list`
+
+List sale invoices, paged, filterable by date range, customer and status
+
+**Risk:** `read`
+
+```ts
+await corsair.altoviz.api.saleInvoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageIndex` | `number` | No | Defaults to 1. |
+| `pageSize` | `number` | No | — |
+| `orderBy` | `string` | No | — |
+| `query` | `string` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `status` | `Draft \| Incoming \| Expired \| Paid \| ToSend` | No | — |
+| `includeCancelled` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  internalId?: string | null,
+  date?: string | null,
+  subject?: string | null,
+  customerId?: number | null,
+  customerName?: string | null,
+  customerNumber?: string | null,
+  customerType?: string | null,
+  customerElectronicAddress?: string | null,
+  customerOrderReference?: string | null,
+  customerSiret?: string | null,
+  customerVatNumber?: string | null,
+  billingAddress?: {
+    city?: string | null,
+    countryIso?: string | null,
+    countryName?: string | null,
+    formattedAddress?: string | null,
+    inlineAddress?: string | null,
+    street?: string | null,
+    zipcode?: string | null
+  } | null,
+  shippingAddress?: {
+    city?: string | null,
+    countryIso?: string | null,
+    countryName?: string | null,
+    formattedAddress?: string | null,
+    inlineAddress?: string | null,
+    street?: string | null,
+    zipcode?: string | null
+  } | null,
+  billingContact?: {
+    cellPhone?: string | null,
+    companyName?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    function?: string | null,
+    invertedDisplayName?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    service?: string | null,
+    title?: string | null
+  } | null,
+  shippingContact?: {
+    cellPhone?: string | null,
+    companyName?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    function?: string | null,
+    invertedDisplayName?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    service?: string | null,
+    title?: string | null
+  } | null,
+  headerNotes?: string | null,
+  footerNotes?: string | null,
+  internalNotes?: string | null,
+  lines?: {
+    classificationId?: number | null,
+    date?: string | null,
+    description?: string | null,
+    discount?: {
+      type?: string | null,
+      value?: number | null
+    } | null,
+    id?: number | null,
+    marginAmount?: number | null,
+    marginRate?: number | null,
+    product?: {
+      active?: boolean | null,
+      defaultQuantity?: number | null,
+      description?: string | null,
+      family?: {
+        id?: number | null,
+        label?: string | null,
+        number?: string | null
+      } | null,
+      id?: number | null,
+      imageUrl?: string | null,
+      internalId?: string | null,
+      internalNotes?: string | null,
+      isUnitPriceTaxIncluded?: boolean | null,
+      name?: string | null,
+      number?: string | null,
+      purchasePrice?: number | null,
+      type?: string | null,
+      unit?: {
+        code?: string | null,
+        conversion?: number | null,
+        decimals?: number | null,
+        id?: number | null,
+        name?: string | null,
+        type?: string | null
+      } | null,
+      unitPrice?: number | null,
+      vat?: {
+        default?: boolean | null,
+        id?: number | null,
+        label?: string | null,
+        rate?: number | null,
+        region?: string | null
+      } | null
+    } | null,
+    productId?: number | null,
+    productInternalId?: string | null,
+    productNumber?: string | null,
+    purchasePrice?: number | null,
+    quantity?: number | null,
+    taxExcludedAmount?: number | null,
+    taxExcludedPrice?: number | null,
+    taxIncludedAmount?: number | null,
+    taxIncludedPrice?: number | null,
+    type?: string | null,
+    unit?: {
+      code?: string | null,
+      conversion?: number | null,
+      decimals?: number | null,
+      id?: number | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    vat?: {
+      default?: boolean | null,
+      id?: number | null,
+      label?: string | null,
+      rate?: number | null,
+      region?: string | null
+    } | null
+  }[] | null,
+  globalDiscount?: {
+    type?: string | null,
+    value?: number | null
+  } | null,
+  shippingAmount?: number | null,
+  shippingVat?: any | null,
+  balance?: number | null,
+  grossTaxExcludedAmount?: number | null,
+  taxAmount?: number | null,
+  taxExcludedAmount?: number | null,
+  taxIncludedAmount?: number | null,
+  useTaxIncludedPrices?: boolean | null,
+  liableToVat?: boolean | null,
+  vatMode?: string | null,
+  vatNote?: string | null,
+  vatReverseCharge?: boolean | null,
+  region?: string | null,
+  vats?: {
+    taxExcludedAmount?: number | null,
+    vat?: {
+      default?: boolean | null,
+      id?: number | null,
+      label?: string | null,
+      rate?: number | null,
+      region?: string | null
+    } | null,
+    vatAmount?: number | null
+  }[] | null,
+  metadata?: Record<string, any> | null,
+  pdfUrl?: string | null,
+  publicLink?: string | null,
+  sentAt?: string | null,
+  commitments?: {
+    amount?: number | null,
+    date?: string | null,
+    dueAmount?: number | null,
+    id?: number | null,
+    thirdId?: number | null
+  }[] | null,
+  overdue?: number | null,
+  vendorReference?: string | null,
+  isDraft?: boolean | null,
+  isPaid?: boolean | null,
+  isCancelled?: boolean | null,
+  isProforma?: boolean | null,
+  cancellationCreditId?: number | null,
+  cancellationCreditNumber?: string | null,
+  cancelledCreditId?: any | null,
+  cancelledCreditNumber?: any | null,
+  eInvoicingInvoiceId?: any | null,
+  eInvoicingProviderId?: any | null,
+  eInvoicingStatus?: any | null,
+  replacedBy?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

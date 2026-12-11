@@ -1,0 +1,188 @@
+---
+title: "CometAPI API: Chat"
+sidebarTitle: "Chat"
+description: "CometAPI API reference for Chat: 1 `cometapi.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`chat.create`
+
+Generate a chat completion for a list of messages. Input and output tokens are billed at the selected model rate. Cap the generated tokens with max_completion_tokens. The n parameter multiplies generation. A timed-out request may still be charged. Check usage.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.chat.create({
+	model: 'gpt-6-astra',
+	messages: [{ role: 'user', content: 'Summarize how rain forms in one sentence.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Model ID to use for this request. See the [Models page](/overview/models) for current options. |
+| `messages` | `object[]` | Yes | Conversation messages, including instructions, user input, assistant replies, and tool results. |
+| `stream` | `false` | No | Use the default JSON response. |
+| `temperature` | `number` | No | Sampling temperature. Omit this field for GPT-6 Astra. |
+| `top_p` | `number` | No | Nucleus sampling threshold. Omit this field for GPT-6 Astra. For sampling overrides, adjust either top_p or temperature. |
+| `n` | `number` | No | Number of completion choices to generate for each input message. Defaults to 1. |
+| `stop` | `string \| string[]` | No | Stop string or list of up to four strings, for models that support stop sequences. |
+| `max_tokens` | `number` | No | Legacy output-token limit. Use max_completion_tokens for the GPT-6 Astra examples. |
+| `presence_penalty` | `number` | No | Number between -2.0 and 2.0. Positive values penalize tokens based on whether they have already appeared, encouraging the model to explore new topics. |
+| `frequency_penalty` | `number` | No | Number between -2.0 and 2.0. Positive values penalize tokens proportionally to how often they have appeared, reducing verbatim repetition. |
+| `logit_bias` | `object` | No | A JSON object mapping token IDs to bias values from -100 to 100. The bias is added to the model's logits before sampling. Values between -1 and 1 subtly adjust likelihood; -100 or 100 effectively ban or force selection of a token. |
+| `user` | `string` | No | A unique identifier for your end-user. Helps with abuse detection and monitoring. |
+| `max_completion_tokens` | `number` | No | Maximum generated tokens, including visible output and reasoning. Leave enough room for both, as in the image-input example. |
+| `response_format` | `object` | No | Specifies the output format. Use `{"type": "json_object"}` for JSON mode, or `{"type": "json_schema", "json_schema": {...}}` for strict structured output. |
+| `tools` | `object[]` | No | Function definitions for a model that supports tool calling on Chat Completions. The function example uses GPT-5.6 Sol; use Responses for GPT-6 Astra tool calls. |
+| `tool_choice` | `string \| object` | No | Controls how the model selects tools. `auto` (default): model decides. `none`: no tools. `required`: must call a tool. |
+| `logprobs` | `boolean` | No | Return token log probabilities. Use gpt-4.1 as shown in the Logprobs example. |
+| `top_logprobs` | `number` | No | Number of most likely tokens to return at each position (0-20). Requires `logprobs` to be `true`. |
+| `reasoning_effort` | `string` | No | Reasoning effort supported by the selected model. The GPT-6 Astra examples use low; the GPT-5.6 Sol function example uses none. See the model reference for other supported levels. |
+| `stream_options` | `object` | No | Options for streaming. Only valid when `stream` is `true`. |
+| `service_tier` | `auto \| default \| flex \| priority` | No | Specifies the processing tier. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role?: system | user | assistant | tool | developer,
+  content?: string | {
+  }[] | null,
+  tool_call_id?: string,
+  tool_calls?: {
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="logit_bias full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="response_format full type">
+
+```text
+{
+  type?: text | json_object | json_schema,
+  json_schema?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  type?: function,
+  function?: {
+    name?: string,
+    description?: string,
+    parameters?: {
+    },
+    strict?: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+string | {
+}
+```
+</Accordion>
+
+<Accordion title="stream_options full type">
+
+```text
+{
+  include_usage?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique completion identifier. |
+| `object` | `string \| null` | No | Object type. Non-streaming responses use `chat.completion`. |
+| `created` | `number \| null` | No | Unix timestamp of creation. |
+| `model` | `string \| null` | No | The model used (may include version suffix). |
+| `choices` | `object[] \| null` | No | Array of completion choices. |
+| `usage` | `object \| null` | No | Token accounting for this request. Billing uses these counts. |
+| `service_tier` | `string \| null` | No | Service tier that processed the request, when returned. |
+| `system_fingerprint` | `string \| null \| null` | No | Model configuration fingerprint, when returned. |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  index?: number | null,
+  message?: {
+    role?: string | null,
+    content?: string | null | null,
+    refusal?: string | null | null,
+    tool_calls?: {
+      id?: string | null,
+      type?: string | null,
+      function?: {
+        name?: string | null,
+        arguments?: string | null
+      } | null
+    }[] | null,
+    annotations?: {
+    }[] | null
+  } | null,
+  logprobs?: {
+  } | null | null,
+  finish_reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  completion_tokens?: number | null,
+  total_tokens?: number | null,
+  prompt_tokens_details?: {
+    cached_tokens?: number | null,
+    audio_tokens?: number | null
+  } | null,
+  completion_tokens_details?: {
+    reasoning_tokens?: number | null,
+    audio_tokens?: number | null,
+    accepted_prediction_tokens?: number | null,
+    rejected_prediction_tokens?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

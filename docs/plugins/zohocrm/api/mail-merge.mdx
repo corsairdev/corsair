@@ -1,0 +1,242 @@
+---
+title: "Zoho CRM API: Mail Merge"
+sidebarTitle: "Mail Merge"
+description: "Zoho CRM API reference for Mail Merge: 3 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`mailMerge.download`
+
+Download mail merge document. To download the merged document created from a mail merge template for a specific record in your Zoho CRM organization. You can choose the output format as pdf, html, or docx, and optionally set a password for PDF documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.mailMerge.download({
+	moduleApiName: 'Leads',
+	recordId: 1,
+	download_mail_merge: [{
+		mail_merge_template: { name: 'example' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `string` | Yes | Specify the API name of the CRM module for which you want to perform the mail merge action. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `recordId` | `number \| string` | Yes | Specify the unique ID of the record for which you want to perform the mail merge action. |
+| `download_mail_merge` | `object[]` | Yes | Represents the list of download mail merge request objects. Contains one object per request. |
+
+<AccordionGroup>
+<Accordion title="download_mail_merge full type">
+
+```text
+{
+  mail_merge_template: {
+    name: string
+  },
+  output_format?: pdf | html | docx,
+  file_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_mail_merge` | `object[] \| null` | No | Represents the list of download mail merge response objects. |
+
+<AccordionGroup>
+<Accordion title="download_mail_merge full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`mailMerge.send`
+
+Send mail merge email. To send a personalized email to one or more recipients using a mail merge template associated with a specific record in your Zoho CRM organization. You can include recipients in the To, CC, and BCC fields, and optionally attach the merged document either as an inline image or a separate file. Sends the merged document by email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocrm.api.mailMerge.send({
+	moduleApiName: 'Leads',
+	recordId: 1,
+	send_mail_merge: [{
+		mail_merge_template: { name: 'example' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `string` | Yes | Specify the API name of the CRM module for which you want to perform the mail merge action. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `recordId` | `number \| string` | Yes | Specify the unique ID of the record for which you want to perform the mail merge action. |
+| `send_mail_merge` | `object[]` | Yes | Represents the list of send mail merge request objects. Contains one object per request. |
+
+<AccordionGroup>
+<Accordion title="send_mail_merge full type">
+
+```text
+{
+  bcc_email?: {
+    type: string,
+    value: string
+  }[],
+  mail_merge_template: {
+    name: string
+  },
+  subject?: string,
+  cc_email?: {
+    type: string,
+    value: string
+  }[],
+  attachment_name?: string,
+  to_address?: {
+    type: string,
+    value: string
+  }[],
+  type?: inline | attachment,
+  message?: string,
+  from_address?: {
+    type: string,
+    value: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `send_mail_merge` | `object[] \| null` | No | Represents the list of send mail merge response objects. |
+
+<AccordionGroup>
+<Accordion title="send_mail_merge full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    report_link?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sign
+
+`mailMerge.sign`
+
+Send mail merge document for signing. To send a merged document to one or more recipients for signing or approval using a mail merge template associated with a specific record in your Zoho CRM organization. Before using this operation for the first time, you must access the Merge and Sign dialog in the Zoho Writer UI once. Sends the merged document for signature with Zoho Sign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocrm.api.mailMerge.sign({
+	moduleApiName: 'Leads',
+	recordId: 1,
+	sign_mail_merge: [{
+		file_name: 'example',
+		mail_merge_template: { name: 'example' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `string` | Yes | Specify the API name of the CRM module for which you want to perform the mail merge action. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `recordId` | `number \| string` | Yes | Specify the unique ID of the record for which you want to perform the mail merge action. |
+| `sign_mail_merge` | `object[]` | Yes | Represents the list of sign mail merge request objects. Contains one object per request. |
+
+<AccordionGroup>
+<Accordion title="sign_mail_merge full type">
+
+```text
+{
+  sign_in_order?: boolean,
+  signers?: {
+    recipient: {
+      type: email | merge_field,
+      value: string
+    },
+    recipient_name: string,
+    action_type: sign | approve
+  }[],
+  mail_merge_template: {
+    name: string
+  },
+  file_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sign_mail_merge` | `object[] \| null` | No | Represents the list of sign mail merge response objects. |
+
+<AccordionGroup>
+<Accordion title="sign_mail_merge full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    sign_resource_id?: string | null,
+    report_link?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

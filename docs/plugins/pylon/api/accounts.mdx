@@ -1,0 +1,879 @@
+---
+title: "Pylon API: Accounts"
+sidebarTitle: "Accounts"
+description: "Pylon API reference for Accounts: 8 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accounts.create`
+
+Create a new account. Creates a new account with the specified name and optional metadata. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.accounts.create({
+	name: 'Acme Corp',
+	domains: ['acme.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_type` | `customer \| internal \| community \| partner` | No | The type of the account. Must be one of "customer", "internal", "community", or "partner". Defaults to "customer" if not specified. |
+| `channels` | `object[]` | No | An array of channels to be linked to this account. |
+| `custom_fields` | `object[]` | No | An array of custom fields to be used on this account. |
+| `domain` | `string` | No | Deprecated. Please use Domains and PrimaryDomain instead. |
+| `domains` | `string[]` | No | The domains of the account, without any leading scheme, for example stripe.com. Must specify one domain as primary. |
+| `external_ids` | `object[]` | No | An array of external IDs to be used on this account. If provided, the account's external IDs will be updated to the given external IDs. |
+| `logo_url` | `string` | No | The logo URL of the account. Must be a square .png, .jpg or .jpeg. |
+| `name` | `string` | Yes | The name of the account. |
+| `owner_id` | `string` | No | The ID of the owner of the account. |
+| `primary_domain` | `string` | No | Must be in the list of domains. If there are any domains, there must be exactly one primary domain. |
+| `subaccount_ids` | `string[]` | No | An array of account IDs to be added as subaccounts to this account. For normal accounts, these represent subaccounts. For partner accounts, these represent associated accounts. |
+| `tags` | `string[]` | No | An array of strings to use as tags on this account. If provided, the accounts tags will be updated to the given tags. |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  channel_id?: string,
+  channel_name?: string,
+  channel_url?: string,
+  is_internal?: boolean,
+  is_primary?: boolean,
+  mirror_to?: {
+    channel_id?: string,
+    source?: string
+  },
+  source?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  slug?: string,
+  value?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+  external_id?: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  associated_account_ids?: string[] | null,
+  channels?: {
+    channel_id?: string | null,
+    channel_name?: string | null,
+    channel_url?: string | null,
+    is_internal?: boolean | null,
+    is_primary?: boolean | null,
+    mirror_to?: {
+      channel_id?: string | null,
+      source?: string | null
+    } | null,
+    source?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  crm_settings?: {
+    details?: {
+      id?: string | null,
+      source?: string | null
+    }[] | null
+  } | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  domain?: string | null | null,
+  domains?: string[] | null | null,
+  external_ids?: {
+    external_id?: string | null,
+    label?: string | null
+  }[] | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  latest_customer_activity_time?: string | null,
+  latest_vendor_activity_time?: string | null,
+  logo_url?: string | null,
+  name?: string | null,
+  owner?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  parent_account_id?: string | null | null,
+  primary_domain?: string | null | null,
+  subaccount_ids?: string[] | null | null,
+  tags?: string[] | null | null,
+  type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`accounts.delete`
+
+Delete an existing account. Permanently deletes an account by ID or external ID. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.accounts.delete({ id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or external ID of the account to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## get
+
+`accounts.get`
+
+Get an account by its ID or external ID. Returns a single account by ID or external ID. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.accounts.get({ id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or external ID of the account to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  associated_account_ids?: string[] | null,
+  channels?: {
+    channel_id?: string | null,
+    channel_name?: string | null,
+    channel_url?: string | null,
+    is_internal?: boolean | null,
+    is_primary?: boolean | null,
+    mirror_to?: {
+      channel_id?: string | null,
+      source?: string | null
+    } | null,
+    source?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  crm_settings?: {
+    details?: {
+      id?: string | null,
+      source?: string | null
+    }[] | null
+  } | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  domain?: string | null | null,
+  domains?: string[] | null | null,
+  external_ids?: {
+    external_id?: string | null,
+    label?: string | null
+  }[] | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  latest_customer_activity_time?: string | null,
+  latest_vendor_activity_time?: string | null,
+  logo_url?: string | null,
+  name?: string | null,
+  owner?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  parent_account_id?: string | null | null,
+  primary_domain?: string | null | null,
+  subaccount_ids?: string[] | null | null,
+  tags?: string[] | null | null,
+  type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+Get a list of accounts. Returns a paginated list of accounts for the organization. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `limit` | `number` | No | The number of accounts to fetch. Defaults to 100. Must be greater than 0 and less than 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  associated_account_ids?: string[] | null,
+  channels?: {
+    channel_id?: string | null,
+    channel_name?: string | null,
+    channel_url?: string | null,
+    is_internal?: boolean | null,
+    is_primary?: boolean | null,
+    mirror_to?: {
+      channel_id?: string | null,
+      source?: string | null
+    } | null,
+    source?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  crm_settings?: {
+    details?: {
+      id?: string | null,
+      source?: string | null
+    }[] | null
+  } | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  domain?: string | null | null,
+  domains?: string[] | null | null,
+  external_ids?: {
+    external_id?: string | null,
+    label?: string | null
+  }[] | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  latest_customer_activity_time?: string | null,
+  latest_vendor_activity_time?: string | null,
+  logo_url?: string | null,
+  name?: string | null,
+  owner?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  parent_account_id?: string | null | null,
+  primary_domain?: string | null | null,
+  subaccount_ids?: string[] | null | null,
+  tags?: string[] | null | null,
+  type?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`accounts.merge`
+
+Merge accounts. Merges one or more accounts into a surviving account. Issues, contacts, opportunities, domains, channels, external IDs, and other associated data are transferred to the surviving account. Tags and custom field values of the merged accounts are not transferred. The merged accounts are permanently deleted. This cannot be undone. Accounts are merged sequentially, each in its own transaction; if a merge fails partway through, accounts already merged are not restored. The merged accounts are folded into the target account; Pylon has no unmerge. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.accounts.merge({
+	merge_into_account_id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13',
+	merge_account_ids: ['b8e0c2d4-6f5a-4c7e-9a9b-3f5b7d9f1b3d'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merge_account_ids` | `string[]` | Yes | The IDs of the accounts to merge into the surviving account. These accounts are permanently deleted after their data is transferred. The number of accounts to merge must be between 1 and 100. |
+| `merge_into_account_id` | `string` | Yes | The ID of the account that will survive the merge and receive the merged data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  associated_account_ids?: string[] | null,
+  channels?: {
+    channel_id?: string | null,
+    channel_name?: string | null,
+    channel_url?: string | null,
+    is_internal?: boolean | null,
+    is_primary?: boolean | null,
+    mirror_to?: {
+      channel_id?: string | null,
+      source?: string | null
+    } | null,
+    source?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  crm_settings?: {
+    details?: {
+      id?: string | null,
+      source?: string | null
+    }[] | null
+  } | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  domain?: string | null | null,
+  domains?: string[] | null | null,
+  external_ids?: {
+    external_id?: string | null,
+    label?: string | null
+  }[] | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  latest_customer_activity_time?: string | null,
+  latest_vendor_activity_time?: string | null,
+  logo_url?: string | null,
+  name?: string | null,
+  owner?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  parent_account_id?: string | null | null,
+  primary_domain?: string | null | null,
+  subaccount_ids?: string[] | null | null,
+  tags?: string[] | null | null,
+  type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`accounts.search`
+
+Search for accounts by a given filter. Optionally pass `search_text` for fuzzy matching. Results are intersected with any provided filter. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.accounts.search({
+	filter: { field: 'domains', operator: 'contains', value: 'acme.com' },
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `filter` | `object` | No | The filter to apply. Fields and their operators: `account_id`: `equals`, `in`, `not_in`, `does_not_contain`, `is_set`, `is_unset`; `created_at`: `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`; `domains`: `equals`, `contains`, `does_not_contain`, `in`, `not_in`, `string_contains`, `string_does_not_contain`; `external_channel_ids`: `equals`, `contains`, `does_not_contain`, `in`, `not_in`; `external_channel_type`: `equals`, `in`, `not_in`, `does_not_contain`, `is_set`, `is_unset`; `external_ids`: `equals`, `in`, `not_in`, `does_not_contain`, `is_set`, `is_unset`; `internal_channel_ids`: `equals`, `contains`, `does_not_contain`, `in`, `not_in`; `internal_slack_channel_id`: `equals`, `in`, `not_in`, `does_not_contain`, `string_contains`, `string_does_not_contain`; `internal_slack_channel_name`: `equals`, `in`, `not_in`, `does_not_contain`, `string_contains`, `string_does_not_contain`; `issue_count_last_90_days`: `equals`; `last_broadcast_sent_at`: `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`; `last_customer_activity_at`: `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`; `last_vendor_activity_at`: `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`; `name`: `equals`, `in`, `not_in`, `string_contains`, `contains`, `does_not_contain`; `number_of_users_in_channel`: `equals`; `owner_id`: `equals`, `in`, `not_in`, `is_set`, `is_unset`, `belongs_to`, `not_belongs_to`, `does_not_contain`; `parent_account_id`: `equals`, `in`, `not_in`, `does_not_contain`, `is_set`, `is_unset`; `partner_account_id`: `equals`, `in`, `not_in`, `does_not_contain`, `is_set`, `is_unset`; `primary_channel_id`: `equals`, `in`, `not_in`, `does_not_contain`; `primary_domain`: `equals`, `contains`, `does_not_contain`, `in`, `not_in`, `string_contains`, `string_does_not_contain`, `is_set`, `is_unset`; `slack_channel_id`: `equals`, `in`, `not_in`, `does_not_contain`, `string_contains`, `string_does_not_contain`; `slack_channel_name`: `equals`, `in`, `not_in`, `does_not_contain`, `string_contains`, `string_does_not_contain`; `source`: `equals`, `in`, `not_in`, `does_not_contain`; `state`: `equals`, `in`, `not_in`, `does_not_contain`; `tags`: `equals`, `contains`, `does_not_contain`, `in`, `not_in`; `type`: `equals`, `in`, `not_in`, `does_not_contain`; `updated_at`: `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`. Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`. `state`: `enabled` or `disabled`.; `name`: `contains` is an alias for `string_contains`.; `account_id`: `id` is also accepted as a field name.; `tags`: A tag name or ID.; `updated_at`: The account record's stored update timestamp.. Custom fields: Set `field` to the custom field's slug. If a custom field has the same slug as a built-in field, the custom field is matched instead, except for these fields: `account_id` `domains` `tags` `name` `external_ids` `owner_id` |
+| `limit` | `number` | No | The number of accounts to fetch. Defaults to 100. Must be between 1 and 1000. |
+| `search_text` | `string` | No | Fuzzy text search. Results are intersected with any provided filter. |
+| `sort` | `object[]` | No | The order of results, as a list of sort keys. Only one sort key is supported right now. Omit for the default order. Send the same sort with every page of a cursor. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field?: string,
+  operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+  related_object?: {
+    custom_field?: string,
+    filter: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          }[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          },
+          relationship?: string
+        },
+        subfilters?: (recursive)[],
+        value?: string,
+        values?: string[]
+      }[],
+      value?: string,
+      values?: string[]
+    },
+    relationship?: string
+  },
+  subfilters?: {
+    field?: string,
+    operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+    related_object?: {
+      custom_field?: string,
+      filter: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: (recursive),
+        subfilters?: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        }[],
+        value?: string,
+        values?: string[]
+      },
+      relationship?: string
+    },
+    subfilters?: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: (recursive)[],
+      value?: string,
+      values?: string[]
+    }[],
+    value?: string,
+    values?: string[]
+  }[],
+  value?: string,
+  values?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: name | created_at | last_customer_activity_at | last_vendor_activity_at | issue_count_last_90_days,
+  order?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  associated_account_ids?: string[] | null,
+  channels?: {
+    channel_id?: string | null,
+    channel_name?: string | null,
+    channel_url?: string | null,
+    is_internal?: boolean | null,
+    is_primary?: boolean | null,
+    mirror_to?: {
+      channel_id?: string | null,
+      source?: string | null
+    } | null,
+    source?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  crm_settings?: {
+    details?: {
+      id?: string | null,
+      source?: string | null
+    }[] | null
+  } | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  domain?: string | null | null,
+  domains?: string[] | null | null,
+  external_ids?: {
+    external_id?: string | null,
+    label?: string | null
+  }[] | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  latest_customer_activity_time?: string | null,
+  latest_vendor_activity_time?: string | null,
+  logo_url?: string | null,
+  name?: string | null,
+  owner?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  parent_account_id?: string | null | null,
+  primary_domain?: string | null | null,
+  subaccount_ids?: string[] | null | null,
+  tags?: string[] | null | null,
+  type?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accounts.update`
+
+Update an existing account. Updates an existing account by ID or external ID. Only provided fields are modified. `channels` and `subaccount_ids` replace the lists: channels left out are unlinked from the account (their messages stop going to it) and subaccounts left out are detached. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.accounts.update({ id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or external ID of the account to update. |
+| `account_type` | `customer \| partner` | No | The type of the account. Can only be changed to "customer" or "partner". |
+| `channels` | `object[]` | No | An array of channels to be linked to this account. If provided, replaces the account's linked channels; channels you leave out are unlinked. |
+| `custom_fields` | `object[]` | No | An array of custom fields to be used on this account. |
+| `domains` | `string[]` | No | Domains of the account. Replaces the account's domains. Must specify one domain as primary. |
+| `external_ids` | `object[]` | No | An array of external IDs to be used on this account. If provided, the account's external IDs will be updated to the given external IDs. |
+| `is_disabled` | `boolean` | No | Whether the account is disabled. |
+| `logo_url` | `string` | No | Logo URL of the account. |
+| `name` | `string` | No | The name of the account. |
+| `owner_id` | `string` | No | The ID of the owner of the account. If empty string is passed in, the owner will be removed. |
+| `primary_domain` | `string` | No | Must be in the list of domains. If there are any domains, there must be exactly one primary domain. |
+| `subaccount_ids` | `string[]` | No | An array of account IDs to set as this account's subaccounts. If provided, the account's subaccounts become exactly this list; accounts you leave out are detached. |
+| `tags` | `string[]` | No | An array of strings to use as tags on this account, applied according to tags_apply_mode. By default the account's tags will be updated to the given tags. |
+| `tags_apply_mode` | `append_only \| remove_only \| replace` | No | The mode for applying tags. Valid values: "append_only", "remove_only", "replace". Defaults to "replace". |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  channel_id?: string,
+  channel_name?: string,
+  channel_url?: string,
+  is_internal?: boolean,
+  is_primary?: boolean,
+  mirror_to?: {
+    channel_id?: string,
+    source?: string
+  },
+  source?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  slug?: string,
+  value?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+  external_id?: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  associated_account_ids?: string[] | null,
+  channels?: {
+    channel_id?: string | null,
+    channel_name?: string | null,
+    channel_url?: string | null,
+    is_internal?: boolean | null,
+    is_primary?: boolean | null,
+    mirror_to?: {
+      channel_id?: string | null,
+      source?: string | null
+    } | null,
+    source?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  crm_settings?: {
+    details?: {
+      id?: string | null,
+      source?: string | null
+    }[] | null
+  } | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  domain?: string | null | null,
+  domains?: string[] | null | null,
+  external_ids?: {
+    external_id?: string | null,
+    label?: string | null
+  }[] | null | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  latest_customer_activity_time?: string | null,
+  latest_vendor_activity_time?: string | null,
+  logo_url?: string | null,
+  name?: string | null,
+  owner?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  parent_account_id?: string | null | null,
+  primary_domain?: string | null | null,
+  subaccount_ids?: string[] | null | null,
+  tags?: string[] | null | null,
+  type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`accounts.updateMany`
+
+Update multiple accounts. Updates multiple accounts in a single request. Only provided fields are modified. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.accounts.updateMany({
+	account_ids: ['5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_ids` | `string[]` | Yes | The account IDs to update. The number of accounts to update must be between 1 and 100. |
+| `account_type` | `customer \| partner` | No | The type of the account. Can only be changed to "customer" or "partner". |
+| `custom_fields` | `object[]` | No | An array of custom fields to be updated on the accounts. |
+| `is_disabled` | `boolean` | No | Whether the accounts are disabled. |
+| `owner_id` | `string` | No | The ID of the new owner. If empty string is passed in, the owner will be removed. |
+| `tags` | `string[]` | No | An array of tags to be updated on the accounts. |
+| `tags_apply_mode` | `append_only \| remove_only \| replace` | No | The mode for applying tags. Valid values: "append_only", "remove_only", "replace". Defaults to "replace". |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  slug?: string,
+  value?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+| `success` | `boolean \| null` | No | Whether the update was successfully initiated. |
+
+
+
+---
+

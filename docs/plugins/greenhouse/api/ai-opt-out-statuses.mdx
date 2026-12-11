@@ -1,0 +1,93 @@
+---
+title: "Greenhouse API: Ai Opt Out Statuses"
+sidebarTitle: "Ai Opt Out Statuses"
+description: "Greenhouse API reference for Ai Opt Out Statuses: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`aiOptOutStatuses.list`
+
+Lists each candidate's latest confirmed decision to opt out of AI-assisted review, per job. A decision appears only once the candidate has an application on that job. A candidate who opts back in gets a new record with `opted_out: false`, so an `updated_at` sync sees the change. A candidate with no record has no confirmed decision, which is not the same as opting in. It is available only to organizations with Talent Matching. Callers must be Site Admins, service accounts, or Job Admins who can view AI opt-out status. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:ai_opt_out_statuses:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.aiOptOutStatuses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `job_ids` | `number[]` | No | Comma separated list |
+| `candidate_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(candidate_ids \| confirmed_at \| created_at \| feature \| id \| job_id \| opted_out \| updated_at)[]` | No | Comma separated list of fields to return |
+| `opted_out` | `boolean` | No | Filter to candidates currently opted out (`true`) or to those who have confirmed opting back in (`false`). Omit to return both. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  job_id?: number | null,
+  candidate_ids?: number[] | null,
+  opted_out?: boolean | null,
+  feature?: string | null,
+  confirmed_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

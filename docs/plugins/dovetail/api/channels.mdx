@@ -1,0 +1,378 @@
+---
+title: "Dovetail API: Channels"
+sidebarTitle: "Channels"
+description: "Dovetail API reference for Channels: 7 `dovetail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dovetail API reference](/plugins/dovetail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`channels.create`
+
+Creates a new channel in Dovetail to organize and collect feedback data. Channels are containers for specific types of customer feedback such as app reviews, NPS responses, churn reasons, product reviews, or support tickets. Use this to set up a new data collection source before importing feedback data.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.channels.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `content_type` | `APP_REVIEW \| CHURN_REASONS \| NPS_FEEDBACK \| PRODUCT_REVIEW \| SUPPORT_TICKETS` | Yes | — |
+| `project_category_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title: string,
+  content_type?: string,
+  project_category_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  url?: string,
+  topics?: {
+    id: string,
+    channel_id?: string,
+    title: string,
+    description?: string,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[],
+  project_category?: {
+    id: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDataPoint
+
+`channels.createDataPoint`
+
+Tool to create a data point within a channel. Use after capturing new content to record and classify it in Dovetail.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.channels.createDataPoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `source_title` | `string` | No | — |
+| `source_url` | `string` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  channel_id?: string,
+  text?: string,
+  timestamp?: string | null,
+  source_title?: string | null,
+  source_url?: string | null,
+  created_at?: string | null,
+  topics?: {
+    id: string,
+    title?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTopic
+
+`channels.createTopic`
+
+Tool to create a new topic in a Dovetail channel. Requires channel_id, title, and description. Use to organize feedback within channels by creating themed discussion topics.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.channels.createTopic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  channel_id?: string,
+  title: string,
+  description?: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  channel?: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`channels.delete`
+
+Tool to delete an existing channel. Use when you need to remove a channel and move it to the project's trash (restorable for 30 days). Confirm the channel ID before calling.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dovetail.api.channels.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title: string,
+  deleted_at: string,
+  deleted: boolean,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTopic
+
+`channels.deleteTopic`
+
+Tool to delete an existing topic. Use when you have confirmed the topic ID and want to move it to trash (restorable for 30 days). Example: "Delete topic with ID 123e4567-e89b-12d3-a456-426614174000."
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dovetail.api.channels.deleteTopic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title: string,
+  description?: string,
+  deleted_at: string,
+  deleted: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`channels.update`
+
+Tool to update an existing channel's title or context. Use after confirming the channel ID and fields to change.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.channels.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `context` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title: string,
+  content_type?: string,
+  project_category_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  url?: string,
+  topics?: {
+    id: string,
+    channel_id?: string,
+    title: string,
+    description?: string,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[],
+  project_category?: {
+    id: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTopic
+
+`channels.updateTopic`
+
+Tool to update an existing topic. Use after confirming the topic ID and fields to change. Example: "Update topic with id 123... to have title 'New'".
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.channels.updateTopic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  channel_id?: string,
+  title: string,
+  description?: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  channel?: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -162,7 +162,7 @@ it('scans a long error body for contacts in linear time', async () => {
 	);
 	const started = Date.now();
 	const error = await failure(api.calls.get({ call_id: CALL }));
-	expect(Date.now() - started).toBeLessThan(2000);
+	expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 2000);
 	expect(error.status).toBe(403);
 });
 

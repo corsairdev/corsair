@@ -1,0 +1,488 @@
+---
+title: "Modal API: Functions"
+sidebarTitle: "Functions"
+description: "Modal API reference for Functions: 11 `modal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Modal API reference](/plugins/modal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## call
+
+`functions.call`
+
+Run a deployed function with arguments and wait for its result (billed for the compute it uses). The function must accept CBOR input (Modal 1.2+ deployments).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modal.api.functions.call({
+	appName: 'my-app',
+	name: 'square',
+	args: [4],
+	kwargs: { verbose: true },
+	options: {
+		gpu: 'T4',
+		secrets: ['hf'],
+	},
+	waitMs: 1000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `functionId` | `string` | No | Function id (fu-...). Give this, or appName and name. |
+| `appName` | `string` | No | Name of a Modal App (as deployed or as created by apps.create). |
+| `name` | `string` | No | Function name inside the App. |
+| `version` | `number` | No | A specific deployed version of the App. |
+| `args` | `any[]` | No | Positional arguments (JSON values, sent CBOR-encoded). Defaults to []. |
+| `kwargs` | `Record<string, any>` | No | Keyword arguments. Defaults to &#123;&#125;. |
+| `options` | `object` | No | Override the deployed resources and settings for these calls (creates a variant of the function). |
+| `waitMs` | `number` | No | How long to wait for the result. If the call is still running then, the result has status "pending" and functionCalls.get fetches it later. Defaults to 120000. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  cpu?: number,
+  cpuLimit?: number,
+  memoryMiB?: number,
+  memoryLimitMiB?: number,
+  gpu?: string,
+  env?: Record<string, string>,
+  secrets?: string[],
+  retries?: number,
+  maxContainers?: number,
+  bufferContainers?: number,
+  scaledownWindowMs?: number,
+  timeoutMs?: number,
+  routingRegion?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionCallId` | `string` | Yes | — |
+| `status` | `completed \| pending` | Yes | — |
+| `result` | `any` | No | Return value (bytes as &#123; $bytes: base64 &#125;). |
+
+
+
+---
+
+## currentStats
+
+`functions.currentStats`
+
+Current backlog (queued inputs) and number of running containers.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.functions.currentStats({ functionId: 'fu-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `functionId` | `string` | No | Function id (fu-...). Give this, or appName and name. |
+| `appName` | `string` | No | Name of a Modal App (as deployed or as created by apps.create). |
+| `name` | `string` | No | Function name inside the App. |
+| `version` | `number` | No | A specific deployed version of the App. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backlog` | `number` | Yes | — |
+| `numTotalRunners` | `number` | Yes | — |
+
+
+
+---
+
+## fetchLogs
+
+`functions.fetchLogs`
+
+A function's logs over a time range, with optional text search.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.functions.fetchLogs({ functionId: 'fu-1', since: '2026-11-27T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `functionId` | `string` | No | Function id (fu-...). Give this, or appName and name. |
+| `appName` | `string` | No | Name of a Modal App (as deployed or as created by apps.create). |
+| `name` | `string` | No | Function name inside the App. |
+| `version` | `number` | No | A specific deployed version of the App. |
+| `since` | `string` | Yes | — |
+| `until` | `string` | No | — |
+| `source` | `system \| stdout \| stderr` | No | Only entries from this stream. |
+| `searchText` | `string` | No | — |
+| `limit` | `number` | No | Most items to return (1-5000, default 500). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  message: string,
+  source: string,
+  timestamp: string,
+  objectId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`functions.get`
+
+Look up a deployed function by App and name (or by id) and return its id and web URL, if it has one.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.functions.get({ appName: 'my-app', name: 'square' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `functionId` | `string` | No | Function id (fu-...). Give this, or appName and name. |
+| `appName` | `string` | No | Name of a Modal App (as deployed or as created by apps.create). |
+| `name` | `string` | No | Function name inside the App. |
+| `version` | `number` | No | A specific deployed version of the App. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionId` | `string` | Yes | — |
+| `webUrl` | `string` | No | — |
+
+
+
+---
+
+## info
+
+`functions.info`
+
+A deployed function's configuration: CPU, memory, GPUs, image, timeouts, retries, regions, schedule, volumes, secrets, web endpoint and class methods.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.functions.info({ functionId: 'fu-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `functionId` | `string` | No | Function id (fu-...). Give this, or appName and name. |
+| `appName` | `string` | No | Name of a Modal App (as deployed or as created by apps.create). |
+| `name` | `string` | No | Function name inside the App. |
+| `version` | `number` | No | A specific deployed version of the App. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## logs
+
+`functions.logs`
+
+The most recent log lines of a function.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.functions.logs({ functionId: 'fu-1', entries: 5, source: 'stderr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `functionId` | `string` | No | Function id (fu-...). Give this, or appName and name. |
+| `appName` | `string` | No | Name of a Modal App (as deployed or as created by apps.create). |
+| `name` | `string` | No | Function name inside the App. |
+| `version` | `number` | No | A specific deployed version of the App. |
+| `entries` | `number` | No | Defaults to 100. |
+| `source` | `system \| stdout \| stderr` | No | Only entries from this stream. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  message: string,
+  source: string,
+  timestamp: string,
+  objectId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics
+
+`functions.metrics`
+
+Time series metrics for a function (see functions.metricsSchema for the available groups and names).
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.functions.metrics({
+	functionId: 'fu-1',
+	groups: ['container'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `functionId` | `string` | No | Function id (fu-...). Give this, or appName and name. |
+| `appName` | `string` | No | Name of a Modal App (as deployed or as created by apps.create). |
+| `name` | `string` | No | Function name inside the App. |
+| `version` | `number` | No | A specific deployed version of the App. |
+| `groups` | `string[]` | No | — |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `bucketSizeSecs` | `number` | No | — |
+| `allVariants` | `boolean` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## metricsSchema
+
+`functions.metricsSchema`
+
+The metric groups and definitions functions.metrics can export.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.functions.metricsSchema({ functionId: 'fu-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `functionId` | `string` | No | Function id (fu-...). Give this, or appName and name. |
+| `appName` | `string` | No | Name of a Modal App (as deployed or as created by apps.create). |
+| `name` | `string` | No | Function name inside the App. |
+| `version` | `number` | No | A specific deployed version of the App. |
+| `groups` | `string[]` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## spawn
+
+`functions.spawn`
+
+Start a deployed function without waiting; returns a function call id for functionCalls.get or functionCalls.cancel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modal.api.functions.spawn({
+	functionId: 'fu-1',
+	args: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `functionId` | `string` | No | Function id (fu-...). Give this, or appName and name. |
+| `appName` | `string` | No | Name of a Modal App (as deployed or as created by apps.create). |
+| `name` | `string` | No | Function name inside the App. |
+| `version` | `number` | No | A specific deployed version of the App. |
+| `args` | `any[]` | No | Positional arguments (JSON values, sent CBOR-encoded). Defaults to []. |
+| `kwargs` | `Record<string, any>` | No | Keyword arguments. Defaults to &#123;&#125;. |
+| `options` | `object` | No | Override the deployed resources and settings for these calls (creates a variant of the function). |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  cpu?: number,
+  cpuLimit?: number,
+  memoryMiB?: number,
+  memoryLimitMiB?: number,
+  gpu?: string,
+  env?: Record<string, string>,
+  secrets?: string[],
+  retries?: number,
+  maxContainers?: number,
+  bufferContainers?: number,
+  scaledownWindowMs?: number,
+  timeoutMs?: number,
+  routingRegion?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionCallId` | `string` | Yes | — |
+
+
+
+---
+
+## stats
+
+`functions.stats`
+
+Input and container counts and latency percentiles for a function over a time window.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.functions.stats({ functionId: 'fu-1', allVariants: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `functionId` | `string` | No | Function id (fu-...). Give this, or appName and name. |
+| `appName` | `string` | No | Name of a Modal App (as deployed or as created by apps.create). |
+| `name` | `string` | No | Function name inside the App. |
+| `version` | `number` | No | A specific deployed version of the App. |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `allVariants` | `boolean` | No | Include variants made with options overrides. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## updateAutoscaler
+
+`functions.updateAutoscaler`
+
+Change min/max/buffer containers and the scale-down window of a deployed function. Warm containers (minContainers, bufferContainers) are billed while idle.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modal.api.functions.updateAutoscaler({ functionId: 'fu-1', minContainers: 0, maxContainers: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `functionId` | `string` | No | Function id (fu-...). Give this, or appName and name. |
+| `appName` | `string` | No | Name of a Modal App (as deployed or as created by apps.create). |
+| `name` | `string` | No | Function name inside the App. |
+| `version` | `number` | No | A specific deployed version of the App. |
+| `minContainers` | `number` | No | — |
+| `maxContainers` | `number` | No | — |
+| `bufferContainers` | `number` | No | — |
+| `scaledownWindowMs` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `minContainers` | `number` | No | — |
+| `maxContainers` | `number` | No | — |
+| `bufferContainers` | `number` | No | — |
+| `scaledownWindowMs` | `number` | No | — |
+
+
+
+---
+

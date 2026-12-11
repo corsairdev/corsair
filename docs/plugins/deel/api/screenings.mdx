@@ -1,0 +1,155 @@
+---
+title: "Deel API: Screenings"
+sidebarTitle: "Screenings"
+description: "Deel API reference for Screenings: 3 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAml
+
+`screenings.getAml`
+
+Returns the most recent AML screening result for the specified entity. The `entity_type` must be one of `profile`, `hris_profile`, or `legal_entity`. Deel scope: screenings:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.screenings.getAml({ entity_type: 'profile', entity_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_type` | `profile \| hris_profile \| legal_entity` | Yes | — |
+| `entity_id` | `string` | Yes | UUID v4 of the entity |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | The result of the screening. ACCEPT means the screening passed, REJECT means it failed, and REFERRED means it is pending further review. |
+| `entity_id` | `string \| null` | No | UUID of the entity. |
+| `entity_type` | `string \| null` | No | The type of entity being screened. |
+| `detailed_results` | `object \| null` | No | Details of checks performed for this screening. |
+
+<AccordionGroup>
+<Accordion title="detailed_results full type">
+
+```text
+{
+  pep?: string | null,
+  sanctions?: string | null,
+  adverse_media?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getKyc
+
+`screenings.getKyc`
+
+Retrieves the KYC verification details of a worker identified by `worker_profile_id` or `profile_id`, which are mutually exclusive, so a client can see whether the worker passed identity verification and, for organizations with KYC via API enabled, why a check failed and what to do next. `contract_id` is required when multiple profiles are associated with the worker. Deel scope: screenings:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.screenings.getKyc({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_profile_id` | `string` | No | Worker's HRIS profile public ID client requests to fetch KYC details for. This parameter is mutually exclusive with profile_id |
+| `contract_id` | `string` | No | Worker's contract ID. This parameter is required in case there are multiple profiles associated to the target worker. For example, when worker used to work for the former company he had another profile ID. So we need contract ID to properly resolve profile's KYC details. In case this parameter is not provided and multiple associated profiles are found, exception with 409 status code will be thrown |
+| `profile_id` | `string` | No | Worker's profile public ID client requests to fetch KYC details for, This parameter is mutually exclusive with worker_profile_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null | null,
+  created_at?: string | null | null,
+  kyc_status?: string | null,
+  updated_at?: string | null | null,
+  next_action?: string | null | null,
+  approval_date?: string | null | null,
+  rejection_date?: string | null | null,
+  expiration_date?: string | null | null,
+  submission_date?: string | null | null,
+  identity_document_name?: string | null | null,
+  identity_document_type?: string | null | null,
+  document_extracted_last_name?: string | null | null,
+  document_extracted_first_name?: string | null | null,
+  document_extracted_middle_name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVerificationMethod
+
+`screenings.getVerificationMethod`
+
+Tells you whether an identity document can go through the automated Veriff flow or needs the manual verification flow. Deel scopes: screenings:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.screenings.getVerificationMethod({ country: 'CO', document_type: 'passport' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | The document's issuing country code (ISO 3166-1 alpha-2) |
+| `document_type` | `passport \| government_id \| driving_license \| other` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  verification_method?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,75 @@
+---
+title: "Procore API: Field Production Report"
+sidebarTitle: "Field Production Report"
+description: "Procore API reference for Field Production Report: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listSummary
+
+`fieldProductionReport.listSummary`
+
+List Field Production Report Summary. Returns an array calculated production rates across cost codes with an associated Budgeted Production Quantity.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.fieldProductionReport.listSummary({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cost_code_id?: number | string | null,
+  cost_code?: string | number | null,
+  budgeted_hours?: number | string | null,
+  actual_hours?: number | string | null,
+  remaining_hours?: number | string | null,
+  hours_utilization?: string | number | null,
+  projected_hours_at_completion?: number | string | null,
+  earned_hours?: number | string | null,
+  budgeted_quantity?: number | string | null,
+  actual_quantity?: number | string | null,
+  remaining_quantities?: number | string | null,
+  unit_of_measure?: string | number | null,
+  percent_complete?: string | number | null,
+  budgeted_production_rate?: number | string | null,
+  actual_production_rate?: number | string | null,
+  production_rate_variance?: number | string | null,
+  is_budgeted?: string | number | null,
+  sub_job_name?: string | number | null,
+  sub_job_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

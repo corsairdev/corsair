@@ -1,0 +1,427 @@
+---
+title: "SurveyMonkey API: Contacts"
+sidebarTitle: "Contacts"
+description: "SurveyMonkey API reference for Contacts: 8 `surveymonkey.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SurveyMonkey API reference](/plugins/surveymonkey/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`contacts.bulkCreate`
+
+Create up to a few hundred contacts in one call, optionally updating existing ones
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.contacts.bulkCreate({ contacts: [{ first_name: 'Bob', last_name: 'Tester', email: 'bob@example.com' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+| `update_existing` | `boolean` | No | — |
+
+Wraps the list in `contacts` and answers `{ succeeded, invalids, existing }`. `update_existing: true` beside `contacts` (or on an entry) updates the contact when its email is already known instead of adding it to `existing`.
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  email?: string,
+  first_name: string,
+  last_name: string,
+  phone_number?: string,
+  custom_fields?: Record<string, string>,
+  update_existing?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `object[] \| null` | No | — |
+| `invalids` | `any[] \| null` | No | — |
+| `existing` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="succeeded full type">
+
+```text
+{
+  id: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  status?: string | null,
+  href?: string | null,
+  custom_fields?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="existing full type">
+
+```text
+{
+  id: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  status?: string | null,
+  href?: string | null,
+  custom_fields?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Create a contact with a name and an email or a phone number
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.contacts.create({ first_name: 'Bob', last_name: 'Tester', email: 'bob@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `first_name` | `string` | Yes | — |
+| `last_name` | `string` | Yes | — |
+| `phone_number` | `string` | No | — |
+| `custom_fields` | `Record<string, string>` | No | — |
+
+Answers the created contact. **Both names are required**, and so is an email or a phone number. This creates the contact on the account; a contact list is a separate resource.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `custom_fields` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact. It stops receiving invites and leaves every contact list
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.surveymonkey.api.contacts.delete({ contact_id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+
+Answers 200 with an empty body and reports `{ contact_id, deleted: true }`. The contact leaves every list and stops receiving invites.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Read one contact with its custom fields and status
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.contacts.get({ contact_id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+
+Answers one contact with its `custom_fields` and status.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `custom_fields` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts on the account, filtered by status or a search field
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.contacts.list({ status: 'active', search_by: 'email', search: 'bob@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `status` | `active \| optout \| bounced` | No | — |
+| `sort_by` | `string` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `search_by` | `string` | No | — |
+| `search` | `string` | No | — |
+
+Answers `{ data }`. `status` takes `active`, `optout` or `bounced`. `sort_by` and `search_by` take a field name, or a custom field number as `1` through `6`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  status?: string | null,
+  href?: string | null,
+  custom_fields?: Record<string, string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFields
+
+`contacts.listFields`
+
+List the custom contact fields and their labels
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.contacts.listFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+Answers `{ data }` of the custom contact fields, with the label to show and the id to use as a key in `custom_fields`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  label?: string | null,
+  type?: string | null,
+  href?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change a contact name, email, phone number or custom fields
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.contacts.update({ contact_id: '1234', last_name: 'Smith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `email` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `phone_number` | `string` | No | — |
+| `custom_fields` | `Record<string, string>` | No | — |
+
+Sends PATCH, so only the fields you pass change. `custom_fields` replaces the whole map.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `custom_fields` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## updateField
+
+`contacts.updateField`
+
+Rename a custom contact field
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.contacts.updateField({ contact_field_id: '1', label: 'Order id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_field_id` | `string` | Yes | — |
+| `label` | `string` | Yes | — |
+
+Sends PATCH with `label`, which renames the field. The id never changes, so a rename does not break a stored `custom_fields` key.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+

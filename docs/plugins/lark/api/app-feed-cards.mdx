@@ -1,0 +1,299 @@
+---
+title: "Lark API: App Feed Cards"
+sidebarTitle: "App Feed Cards"
+description: "Lark API reference for App Feed Cards: 3 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appFeedCards.create`
+
+Create app feed card. The feed card appears in the users' Lark message list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:app_feed_card:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.appFeedCards.create({
+	app_feed_card: {
+		biz_id: '096e2927-40a6-41a3-9562-314d641d09ae',
+		title: 'main title',
+		avatar_key: 'v3_0041_007bca9f-67ba-4199-bf00-4031b12cf226',
+		preview: 'this is preview text',
+		status_label: { text: 'label text', type: 'primary' },
+		buttons: {
+			buttons: [{
+				multi_url: {
+					url: 'https://www.larksuite.com/',
+					android_url: 'https://www.larksuite.com/',
+					ios_url: 'https://www.larksuite.com/',
+					pc_url: 'https://www.larksuite.com/',
+				},
+				action_type: 'url_page',
+				text: { text: 'text demo' },
+				button_type: 'default',
+				action_map: { foo: 'bar' },
+			}],
+		},
+		link: { link: 'https://www.larksuite.com/' },
+		time_sensitive: false,
+		notify: { close_notify: true },
+	},
+	user_ids: ['ou_88553eda9014c201e6969b478895c223'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `app_feed_card` | `object` | No | app feed card |
+| `user_ids` | `string[]` | No | user ids |
+
+<AccordionGroup>
+<Accordion title="app_feed_card full type">
+
+```text
+{
+  biz_id?: string,
+  title?: string,
+  avatar_key?: string,
+  preview?: string,
+  status_label?: {
+    text: string,
+    type: primary | secondary | success | danger
+  },
+  buttons?: {
+    buttons: {
+      multi_url?: {
+        url?: string,
+        android_url?: string,
+        ios_url?: string,
+        pc_url?: string
+      },
+      action_type: url_page | webhook,
+      text: {
+        text: string
+      },
+      button_type?: default | primary | success,
+      action_map?: Record<string, string>
+    }[]
+  },
+  link?: {
+    link?: string
+  },
+  time_sensitive?: boolean,
+  notify?: {
+    close_notify?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failed_cards` | `object[] \| null` | No | failed cards |
+| `biz_id` | `string \| null` | No | business id |
+
+<AccordionGroup>
+<Accordion title="failed_cards full type">
+
+```text
+{
+  biz_id?: string | null,
+  user_id?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`appFeedCards.deleteMany`
+
+Delete app feed card. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:app_feed_card:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.appFeedCards.deleteMany({
+	feed_cards: [{ biz_id: 'ed381d34-49ac-4876-8d9e-23447acb587e', user_id: 'ou_88553eda9014c201e6969b478895c223' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `feed_cards` | `object[]` | No | feed cards |
+
+<AccordionGroup>
+<Accordion title="feed_cards full type">
+
+```text
+{
+  biz_id: string,
+  user_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failed_cards` | `object[] \| null` | No | failed cards |
+
+<AccordionGroup>
+<Accordion title="failed_cards full type">
+
+```text
+{
+  biz_id?: string | null,
+  user_id?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`appFeedCards.updateMany`
+
+Update app feed card. The change is shown in the users' Lark message list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:app_feed_card:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.appFeedCards.updateMany({
+	feed_cards: [{
+		app_feed_card: {
+			biz_id: '096e2927-40a6-41a3-9562-314d641d09ae',
+			title: 'main title',
+			avatar_key: 'v3_0041_007bca9f-67ba-4199-bf00-4031b12cf226',
+			preview: 'preview text',
+			status_label: { text: 'label text', type: 'primary' },
+			buttons: {
+				buttons: [{
+					multi_url: {
+						url: 'https://www.larksuite.com/',
+						android_url: 'https://www.larksuite.com/',
+						ios_url: 'https://www.larksuite.com/',
+						pc_url: 'https://www.larksuite.com/',
+					},
+					action_type: 'url_page',
+					text: { text: 'text' },
+					button_type: 'default',
+					action_map: { foo: 'bar' },
+				}],
+			},
+			link: { link: 'https://www.larksuite.com/' },
+			time_sensitive: false,
+			notify: { close_notify: true },
+		},
+		user_id: 'ou_88553eda9014c201e6969b478895c223',
+		update_fields: ['1'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `feed_cards` | `object[]` | No | feed cards |
+
+<AccordionGroup>
+<Accordion title="feed_cards full type">
+
+```text
+{
+  app_feed_card: {
+    biz_id?: string,
+    title?: string,
+    avatar_key?: string,
+    preview?: string,
+    status_label?: {
+      text: string,
+      type: primary | secondary | success | danger
+    },
+    buttons?: {
+      buttons: {
+        multi_url?: {
+          url?: string,
+          android_url?: string,
+          ios_url?: string,
+          pc_url?: string
+        },
+        action_type: url_page | webhook,
+        text: {
+          text: string
+        },
+        button_type?: default | primary | success,
+        action_map?: Record<string, string>
+      }[]
+    },
+    link?: {
+      link?: string
+    },
+    time_sensitive?: boolean,
+    notify?: {
+      close_notify?: boolean
+    }
+  },
+  user_id: string,
+  update_fields: (1 | 2 | 3 | 10 | 11 | 12 | 13 | 101 | 102 | 103)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failed_cards` | `object[] \| null` | No | failed cards |
+
+<AccordionGroup>
+<Accordion title="failed_cards full type">
+
+```text
+{
+  biz_id?: string | null,
+  user_id?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

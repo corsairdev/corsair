@@ -1,0 +1,148 @@
+---
+title: "HiBob API: Employee Fields"
+sidebarTitle: "Employee Fields"
+description: "HiBob API reference for Employee Fields: 4 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employeeFields.create`
+
+Create a custom employee field in Bob.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.employeeFields.create({ category: 'Onboarding', name: 'Engineering', type: 'course' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the field. |
+| `category` | `string` | Yes | The category of the field. |
+| `type` | `string` | Yes | The type of field. Supported field types: text, text-area, number, date, list, multi-list, hierarchy-list, currency, employee-reference, document. |
+| `description` | `string` | No | The description of the field. |
+| `historical` | `boolean` | No | When true, this field keeps the history of its values, each being active starting from a certain date. The default value is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the field. |
+
+
+
+---
+
+## delete
+
+`employeeFields.delete`
+
+Delete an existing field
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.employeeFields.delete({ fieldId: 'root.firstName' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | The ID of the field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`employeeFields.list`
+
+This endpoint retrieves only metadata about the employee fields and includes all employee fields. Calling this endpoint does not require any permissions for the service user performing this action. &lt;br/&gt;&lt;br/&gt;However, fetching the actual data requires setting the relevant permissions for the service user, including permissions to access employee data and relevant categories. &lt;br /&gt;To learn more, see &lt;a href="https://apidocs.hibob.com/reference/post_people-search"&gt;Search for employees&lt;/a&gt; .
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.employeeFields.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  categoryId?: string | null,
+  categoryDisplayName?: string | null,
+  category?: string | null,
+  name?: string | null,
+  description?: string | null,
+  jsonPath?: string | null,
+  type?: string | null,
+  typeData?: {
+    listId?: string | null
+  } | null,
+  historical?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`employeeFields.update`
+
+Update an existing field
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.employeeFields.update({ fieldId: 'root.firstName' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | The ID of the field. |
+| `name` | `string` | No | The name of the field. |
+| `description` | `string` | No | The description of the field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

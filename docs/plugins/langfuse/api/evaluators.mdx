@@ -1,0 +1,1394 @@
+---
+title: "Langfuse API: Evaluators"
+sidebarTitle: "Evaluators"
+description: "Langfuse API reference for Evaluators: 6 `langfuse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`evaluators.create`
+
+Create an evaluator in the authenticated project.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.evaluators.create({ type: 'llm_as_judge', name: 'movie-critic' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `llm_as_judge \| code \| decision_model` | Yes | Evaluator type. |
+| `name` | `string` | Yes | Human-readable evaluator name. Names are not identifiers and do not need to be unique. |
+| `description` | `string \| null` | No | Optional human-readable evaluator description. |
+| `prompt` | `string \| object[]` | No | A user prompt string shortcut, or an ordered list of chat messages. |
+| `modelConfig` | `object \| null` | No | — |
+| `variableMapping` | `object[] \| null` | No | — |
+| `outputDefinition` | `object` | No | Flat structured output definition used when creating or updating an evaluator. - `dataType` is required. - `scoreReasoningInstructions` and `scoreValueInstructions` are optional instructions. - `minValue` and `maxValue` apply only to `NUMERIC` outputs. If both are set, `minValue` must not exceed `maxValue`. - `categories` and `shouldAllowMultipleMatches` apply only to `CATEGORICAL` outputs. - Do not send `version`; that is an internal storage detail. |
+| `sourceCode` | `string` | No | Source code executed for each matched observation. |
+| `sourceCodeLanguage` | `PYTHON \| TYPESCRIPT` | No | Code evaluator runtime language. |
+| `questions` | `object[]` | No | Between 1 and 50 typed questions. Question ids and score names must be unique. |
+
+<AccordionGroup>
+<Accordion title="prompt full type">
+
+```text
+string | {
+  role: system | user | assistant,
+  content: string
+}[]
+```
+</Accordion>
+
+<Accordion title="modelConfig full type">
+
+```text
+{
+  provider: string,
+  model: string
+} | null | {
+  provider: string,
+  model: string
+}
+```
+</Accordion>
+
+<Accordion title="variableMapping full type">
+
+```text
+{
+  variable: string,
+  source: input | output | metadata | tool_calls | expected_output | experiment_item_metadata,
+  jsonPath?: string | null
+}[] | null | {
+  variable: string,
+  source: input | output | metadata | tool_calls | expected_output | experiment_item_metadata,
+  jsonPath?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="outputDefinition full type">
+
+```text
+{
+  dataType: NUMERIC & NUMERIC,
+  scoreReasoningInstructions?: string | null,
+  scoreValueInstructions?: string | null,
+  minValue?: number | null,
+  maxValue?: number | null
+} | {
+  dataType: BOOLEAN & BOOLEAN,
+  scoreReasoningInstructions?: string | null,
+  scoreValueInstructions?: string | null
+} | {
+  dataType: CATEGORICAL & CATEGORICAL,
+  scoreReasoningInstructions?: string | null,
+  scoreValueInstructions?: string | null,
+  categories: string[],
+  shouldAllowMultipleMatches: boolean
+}
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+(
+  {
+    type?: choice,
+    id: string,
+    scoreName: string,
+    instructions: string | {
+    } | any[] | number | boolean,
+    criteria: {
+      value: string,
+      description?: string | {
+      } | any[] | number | boolean | null
+    }[]
+  } | {
+    type?: score,
+    id: string,
+    scoreName: string,
+    instructions: string | {
+    } | any[] | number | boolean,
+    criteria: {
+      description: string | {
+      } | any[] | number | boolean
+    }[]
+  } | {
+    type?: boolean,
+    id: string,
+    scoreName: string,
+    instructions: string | {
+    } | any[] | number | boolean,
+    criteria?: {
+      true?: {
+        description: string | {
+        } | any[] | number | boolean
+      } | null,
+      false?: {
+        description: string | {
+        } | any[] | number | boolean
+      } | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string & string | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  createdBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  status?: string | null,
+  pausedAt?: string | null | null,
+  pausedReason?: string | null | null,
+  pausedMessage?: string | null | null,
+  evaluationRuleAssignments?: {
+    evaluationRuleId?: string | null,
+    variableMappingOverride?: (
+      {
+        variable?: string | null,
+        source?: string | null | null,
+        jsonPath?: string | null | null
+      } | {
+        mappingType?: string | null,
+        variable?: string | null,
+        langfuseObject?: string | null,
+        objectName?: string | null | null,
+        source?: string | null,
+        jsonPath?: string | null | null
+      }
+    )[] | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  versionId?: string | null,
+  version?: number | null,
+  versionCreatedAt?: string | null,
+  versionCreatedBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  prompt?: {
+    role?: string | null,
+    content?: string | null
+  }[] | null,
+  variables?: string[] | null,
+  variableMapping?: {
+    variable?: string | null,
+    source?: string | null | null,
+    jsonPath?: string | null | null
+  }[] | null | null,
+  modelConfig?: {
+    provider?: string | null,
+    model?: string | null
+  } | null | null,
+  outputDefinition?: {
+    dataType?: string & string | null,
+    scoreReasoningInstructions?: string | null | null,
+    scoreValueInstructions?: string | null | null,
+    minValue?: number | null | null,
+    maxValue?: number | null | null
+  } | {
+    dataType?: string & string | null,
+    scoreReasoningInstructions?: string | null | null,
+    scoreValueInstructions?: string | null | null
+  } | {
+    dataType?: string & string | null,
+    scoreReasoningInstructions?: string | null | null,
+    scoreValueInstructions?: string | null | null,
+    categories?: string[] | null,
+    shouldAllowMultipleMatches?: boolean | null
+  } | null
+} | {
+  type?: string & string | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  createdBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  status?: string | null,
+  pausedAt?: string | null | null,
+  pausedReason?: string | null | null,
+  pausedMessage?: string | null | null,
+  evaluationRuleAssignments?: {
+    evaluationRuleId?: string | null,
+    variableMappingOverride?: (
+      {
+        variable?: string | null,
+        source?: string | null | null,
+        jsonPath?: string | null | null
+      } | {
+        mappingType?: string | null,
+        variable?: string | null,
+        langfuseObject?: string | null,
+        objectName?: string | null | null,
+        source?: string | null,
+        jsonPath?: string | null | null
+      }
+    )[] | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  versionId?: string | null,
+  version?: number | null,
+  versionCreatedAt?: string | null,
+  versionCreatedBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  sourceCode?: string | null,
+  sourceCodeLanguage?: string | null
+} | {
+  type?: string & string | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  createdBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  status?: string | null,
+  pausedAt?: string | null | null,
+  pausedReason?: string | null | null,
+  pausedMessage?: string | null | null,
+  evaluationRuleAssignments?: {
+    evaluationRuleId?: string | null,
+    variableMappingOverride?: (
+      {
+        variable?: string | null,
+        source?: string | null | null,
+        jsonPath?: string | null | null
+      } | {
+        mappingType?: string | null,
+        variable?: string | null,
+        langfuseObject?: string | null,
+        objectName?: string | null | null,
+        source?: string | null,
+        jsonPath?: string | null | null
+      }
+    )[] | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  versionId?: string | null,
+  version?: number | null,
+  versionCreatedAt?: string | null,
+  versionCreatedBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  questions?: (
+    {
+      type?: string | null,
+      id?: string | null,
+      scoreName?: string | null,
+      instructions?: string | {
+      } | any[] | number | boolean | null,
+      criteria?: {
+        value?: string | null,
+        description?: string | {
+        } | any[] | number | boolean | null | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: string | null,
+      scoreName?: string | null,
+      instructions?: string | {
+      } | any[] | number | boolean | null,
+      criteria?: {
+        description?: string | {
+        } | any[] | number | boolean | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: string | null,
+      scoreName?: string | null,
+      instructions?: string | {
+      } | any[] | number | boolean | null,
+      criteria?: {
+        true?: {
+          description?: string | {
+          } | any[] | number | boolean | null
+        } | null | null,
+        false?: {
+          description?: string | {
+          } | any[] | number | boolean | null
+        } | null | null
+      } | null | null
+    }
+  )[] | null,
+  variables?: string[] | null,
+  variableMapping?: {
+    variable?: string | null,
+    source?: string | null | null,
+    jsonPath?: string | null | null
+  }[] | null,
+  modelConfig?: {
+    provider?: string | null,
+    model?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`evaluators.delete`
+
+Delete an evaluator and all of its stored versions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.evaluators.delete({ evaluatorId: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluatorId` | `string` | Yes | Stable evaluator identifier returned by the evaluator endpoints. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier of the deleted evaluator. |
+
+
+
+---
+
+## get
+
+`evaluators.get`
+
+Get one evaluator by its stable identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.evaluators.get({ evaluatorId: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluatorId` | `string` | Yes | Stable evaluator identifier returned by the evaluator endpoints. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string & string | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  createdBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  status?: string | null,
+  pausedAt?: string | null | null,
+  pausedReason?: string | null | null,
+  pausedMessage?: string | null | null,
+  evaluationRuleAssignments?: {
+    evaluationRuleId?: string | null,
+    variableMappingOverride?: (
+      {
+        variable?: string | null,
+        source?: string | null | null,
+        jsonPath?: string | null | null
+      } | {
+        mappingType?: string | null,
+        variable?: string | null,
+        langfuseObject?: string | null,
+        objectName?: string | null | null,
+        source?: string | null,
+        jsonPath?: string | null | null
+      }
+    )[] | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  versionId?: string | null,
+  version?: number | null,
+  versionCreatedAt?: string | null,
+  versionCreatedBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  prompt?: {
+    role?: string | null,
+    content?: string | null
+  }[] | null,
+  variables?: string[] | null,
+  variableMapping?: {
+    variable?: string | null,
+    source?: string | null | null,
+    jsonPath?: string | null | null
+  }[] | null | null,
+  modelConfig?: {
+    provider?: string | null,
+    model?: string | null
+  } | null | null,
+  outputDefinition?: {
+    dataType?: string & string | null,
+    scoreReasoningInstructions?: string | null | null,
+    scoreValueInstructions?: string | null | null,
+    minValue?: number | null | null,
+    maxValue?: number | null | null
+  } | {
+    dataType?: string & string | null,
+    scoreReasoningInstructions?: string | null | null,
+    scoreValueInstructions?: string | null | null
+  } | {
+    dataType?: string & string | null,
+    scoreReasoningInstructions?: string | null | null,
+    scoreValueInstructions?: string | null | null,
+    categories?: string[] | null,
+    shouldAllowMultipleMatches?: boolean | null
+  } | null
+} | {
+  type?: string & string | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  createdBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  status?: string | null,
+  pausedAt?: string | null | null,
+  pausedReason?: string | null | null,
+  pausedMessage?: string | null | null,
+  evaluationRuleAssignments?: {
+    evaluationRuleId?: string | null,
+    variableMappingOverride?: (
+      {
+        variable?: string | null,
+        source?: string | null | null,
+        jsonPath?: string | null | null
+      } | {
+        mappingType?: string | null,
+        variable?: string | null,
+        langfuseObject?: string | null,
+        objectName?: string | null | null,
+        source?: string | null,
+        jsonPath?: string | null | null
+      }
+    )[] | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  versionId?: string | null,
+  version?: number | null,
+  versionCreatedAt?: string | null,
+  versionCreatedBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  sourceCode?: string | null,
+  sourceCodeLanguage?: string | null
+} | {
+  type?: string & string | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  createdBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  status?: string | null,
+  pausedAt?: string | null | null,
+  pausedReason?: string | null | null,
+  pausedMessage?: string | null | null,
+  evaluationRuleAssignments?: {
+    evaluationRuleId?: string | null,
+    variableMappingOverride?: (
+      {
+        variable?: string | null,
+        source?: string | null | null,
+        jsonPath?: string | null | null
+      } | {
+        mappingType?: string | null,
+        variable?: string | null,
+        langfuseObject?: string | null,
+        objectName?: string | null | null,
+        source?: string | null,
+        jsonPath?: string | null | null
+      }
+    )[] | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  versionId?: string | null,
+  version?: number | null,
+  versionCreatedAt?: string | null,
+  versionCreatedBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  questions?: (
+    {
+      type?: string | null,
+      id?: string | null,
+      scoreName?: string | null,
+      instructions?: string | {
+      } | any[] | number | boolean | null,
+      criteria?: {
+        value?: string | null,
+        description?: string | {
+        } | any[] | number | boolean | null | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: string | null,
+      scoreName?: string | null,
+      instructions?: string | {
+      } | any[] | number | boolean | null,
+      criteria?: {
+        description?: string | {
+        } | any[] | number | boolean | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: string | null,
+      scoreName?: string | null,
+      instructions?: string | {
+      } | any[] | number | boolean | null,
+      criteria?: {
+        true?: {
+          description?: string | {
+          } | any[] | number | boolean | null
+        } | null | null,
+        false?: {
+          description?: string | {
+          } | any[] | number | boolean | null
+        } | null | null
+      } | null | null
+    }
+  )[] | null,
+  variables?: string[] | null,
+  variableMapping?: {
+    variable?: string | null,
+    source?: string | null | null,
+    jsonPath?: string | null | null
+  }[] | null,
+  modelConfig?: {
+    provider?: string | null,
+    model?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`evaluators.list`
+
+List evaluators in newest-first creation order.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.evaluators.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | Maximum number of items to return. Defaults to `50` and cannot exceed `100`. |
+| `cursor` | `string \| null` | No | Opaque cursor returned by the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Evaluators for this page. |
+| `meta` | `object \| null` | No | Cursor pagination metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    type?: string & string | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    createdBy?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    status?: string | null,
+    pausedAt?: string | null | null,
+    pausedReason?: string | null | null,
+    pausedMessage?: string | null | null,
+    evaluationRuleAssignments?: {
+      evaluationRuleId?: string | null,
+      variableMappingOverride?: (
+        {
+          variable?: string | null,
+          source?: string | null | null,
+          jsonPath?: string | null | null
+        } | {
+          mappingType?: string | null,
+          variable?: string | null,
+          langfuseObject?: string | null,
+          objectName?: string | null | null,
+          source?: string | null,
+          jsonPath?: string | null | null
+        }
+      )[] | null | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    versionId?: string | null,
+    version?: number | null,
+    versionCreatedAt?: string | null,
+    versionCreatedBy?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    prompt?: {
+      role?: string | null,
+      content?: string | null
+    }[] | null,
+    variables?: string[] | null,
+    variableMapping?: {
+      variable?: string | null,
+      source?: string | null | null,
+      jsonPath?: string | null | null
+    }[] | null | null,
+    modelConfig?: {
+      provider?: string | null,
+      model?: string | null
+    } | null | null,
+    outputDefinition?: {
+      dataType?: string & string | null,
+      scoreReasoningInstructions?: string | null | null,
+      scoreValueInstructions?: string | null | null,
+      minValue?: number | null | null,
+      maxValue?: number | null | null
+    } | {
+      dataType?: string & string | null,
+      scoreReasoningInstructions?: string | null | null,
+      scoreValueInstructions?: string | null | null
+    } | {
+      dataType?: string & string | null,
+      scoreReasoningInstructions?: string | null | null,
+      scoreValueInstructions?: string | null | null,
+      categories?: string[] | null,
+      shouldAllowMultipleMatches?: boolean | null
+    } | null
+  } | {
+    type?: string & string | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    createdBy?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    status?: string | null,
+    pausedAt?: string | null | null,
+    pausedReason?: string | null | null,
+    pausedMessage?: string | null | null,
+    evaluationRuleAssignments?: {
+      evaluationRuleId?: string | null,
+      variableMappingOverride?: (
+        {
+          variable?: string | null,
+          source?: string | null | null,
+          jsonPath?: string | null | null
+        } | {
+          mappingType?: string | null,
+          variable?: string | null,
+          langfuseObject?: string | null,
+          objectName?: string | null | null,
+          source?: string | null,
+          jsonPath?: string | null | null
+        }
+      )[] | null | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    versionId?: string | null,
+    version?: number | null,
+    versionCreatedAt?: string | null,
+    versionCreatedBy?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    sourceCode?: string | null,
+    sourceCodeLanguage?: string | null
+  } | {
+    type?: string & string | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    createdBy?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    status?: string | null,
+    pausedAt?: string | null | null,
+    pausedReason?: string | null | null,
+    pausedMessage?: string | null | null,
+    evaluationRuleAssignments?: {
+      evaluationRuleId?: string | null,
+      variableMappingOverride?: (
+        {
+          variable?: string | null,
+          source?: string | null | null,
+          jsonPath?: string | null | null
+        } | {
+          mappingType?: string | null,
+          variable?: string | null,
+          langfuseObject?: string | null,
+          objectName?: string | null | null,
+          source?: string | null,
+          jsonPath?: string | null | null
+        }
+      )[] | null | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    versionId?: string | null,
+    version?: number | null,
+    versionCreatedAt?: string | null,
+    versionCreatedBy?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    questions?: (
+      {
+        type?: string | null,
+        id?: string | null,
+        scoreName?: string | null,
+        instructions?: string | {
+        } | any[] | number | boolean | null,
+        criteria?: {
+          value?: string | null,
+          description?: string | {
+          } | any[] | number | boolean | null | null
+        }[] | null
+      } | {
+        type?: string | null,
+        id?: string | null,
+        scoreName?: string | null,
+        instructions?: string | {
+        } | any[] | number | boolean | null,
+        criteria?: {
+          description?: string | {
+          } | any[] | number | boolean | null
+        }[] | null
+      } | {
+        type?: string | null,
+        id?: string | null,
+        scoreName?: string | null,
+        instructions?: string | {
+        } | any[] | number | boolean | null,
+        criteria?: {
+          true?: {
+            description?: string | {
+            } | any[] | number | boolean | null
+          } | null | null,
+          false?: {
+            description?: string | {
+            } | any[] | number | boolean | null
+          } | null | null
+        } | null | null
+      }
+    )[] | null,
+    variables?: string[] | null,
+    variableMapping?: {
+      variable?: string | null,
+      source?: string | null | null,
+      jsonPath?: string | null | null
+    }[] | null,
+    modelConfig?: {
+      provider?: string | null,
+      model?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`evaluators.update`
+
+Update an evaluator by its stable identifier.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.evaluators.update({ evaluatorId: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluatorId` | `string` | Yes | Stable evaluator identifier returned by the evaluator endpoints. |
+| `name` | `string \| null` | No | New human-readable evaluator name. |
+| `description` | `string \| null` | No | New description. Set to `null` to clear it. |
+| `type` | `llm_as_judge \| code \| decision_model` | No | Evaluator type. The type of an existing evaluator cannot change. |
+| `prompt` | `string \| object[]` | No | A user prompt string shortcut, or an ordered list of chat messages. |
+| `modelConfig` | `object \| null` | No | — |
+| `variableMapping` | `object[] \| null` | No | — |
+| `outputDefinition` | `object` | No | Flat structured output definition used when creating or updating an evaluator. - `dataType` is required. - `scoreReasoningInstructions` and `scoreValueInstructions` are optional instructions. - `minValue` and `maxValue` apply only to `NUMERIC` outputs. If both are set, `minValue` must not exceed `maxValue`. - `categories` and `shouldAllowMultipleMatches` apply only to `CATEGORICAL` outputs. - Do not send `version`; that is an internal storage detail. |
+| `sourceCode` | `string` | No | Complete replacement source code. |
+| `sourceCodeLanguage` | `PYTHON \| TYPESCRIPT` | No | Code evaluator runtime language. |
+| `questions` | `object[]` | No | Complete replacement list of typed questions. |
+
+<AccordionGroup>
+<Accordion title="prompt full type">
+
+```text
+string | {
+  role: system | user | assistant,
+  content: string
+}[]
+```
+</Accordion>
+
+<Accordion title="modelConfig full type">
+
+```text
+{
+  provider: string,
+  model: string
+} | null | {
+  provider: string,
+  model: string
+}
+```
+</Accordion>
+
+<Accordion title="variableMapping full type">
+
+```text
+{
+  variable: string,
+  source: input | output | metadata | tool_calls | expected_output | experiment_item_metadata,
+  jsonPath?: string | null
+}[] | null | {
+  variable: string,
+  source: input | output | metadata | tool_calls | expected_output | experiment_item_metadata,
+  jsonPath?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="outputDefinition full type">
+
+```text
+{
+  dataType: NUMERIC & NUMERIC,
+  scoreReasoningInstructions?: string | null,
+  scoreValueInstructions?: string | null,
+  minValue?: number | null,
+  maxValue?: number | null
+} | {
+  dataType: BOOLEAN & BOOLEAN,
+  scoreReasoningInstructions?: string | null,
+  scoreValueInstructions?: string | null
+} | {
+  dataType: CATEGORICAL & CATEGORICAL,
+  scoreReasoningInstructions?: string | null,
+  scoreValueInstructions?: string | null,
+  categories: string[],
+  shouldAllowMultipleMatches: boolean
+}
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+(
+  {
+    type?: choice,
+    id: string,
+    scoreName: string,
+    instructions: string | {
+    } | any[] | number | boolean,
+    criteria: {
+      value: string,
+      description?: string | {
+      } | any[] | number | boolean | null
+    }[]
+  } | {
+    type?: score,
+    id: string,
+    scoreName: string,
+    instructions: string | {
+    } | any[] | number | boolean,
+    criteria: {
+      description: string | {
+      } | any[] | number | boolean
+    }[]
+  } | {
+    type?: boolean,
+    id: string,
+    scoreName: string,
+    instructions: string | {
+    } | any[] | number | boolean,
+    criteria?: {
+      true?: {
+        description: string | {
+        } | any[] | number | boolean
+      } | null,
+      false?: {
+        description: string | {
+        } | any[] | number | boolean
+      } | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string & string | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  createdBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  status?: string | null,
+  pausedAt?: string | null | null,
+  pausedReason?: string | null | null,
+  pausedMessage?: string | null | null,
+  evaluationRuleAssignments?: {
+    evaluationRuleId?: string | null,
+    variableMappingOverride?: (
+      {
+        variable?: string | null,
+        source?: string | null | null,
+        jsonPath?: string | null | null
+      } | {
+        mappingType?: string | null,
+        variable?: string | null,
+        langfuseObject?: string | null,
+        objectName?: string | null | null,
+        source?: string | null,
+        jsonPath?: string | null | null
+      }
+    )[] | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  versionId?: string | null,
+  version?: number | null,
+  versionCreatedAt?: string | null,
+  versionCreatedBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  prompt?: {
+    role?: string | null,
+    content?: string | null
+  }[] | null,
+  variables?: string[] | null,
+  variableMapping?: {
+    variable?: string | null,
+    source?: string | null | null,
+    jsonPath?: string | null | null
+  }[] | null | null,
+  modelConfig?: {
+    provider?: string | null,
+    model?: string | null
+  } | null | null,
+  outputDefinition?: {
+    dataType?: string & string | null,
+    scoreReasoningInstructions?: string | null | null,
+    scoreValueInstructions?: string | null | null,
+    minValue?: number | null | null,
+    maxValue?: number | null | null
+  } | {
+    dataType?: string & string | null,
+    scoreReasoningInstructions?: string | null | null,
+    scoreValueInstructions?: string | null | null
+  } | {
+    dataType?: string & string | null,
+    scoreReasoningInstructions?: string | null | null,
+    scoreValueInstructions?: string | null | null,
+    categories?: string[] | null,
+    shouldAllowMultipleMatches?: boolean | null
+  } | null
+} | {
+  type?: string & string | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  createdBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  status?: string | null,
+  pausedAt?: string | null | null,
+  pausedReason?: string | null | null,
+  pausedMessage?: string | null | null,
+  evaluationRuleAssignments?: {
+    evaluationRuleId?: string | null,
+    variableMappingOverride?: (
+      {
+        variable?: string | null,
+        source?: string | null | null,
+        jsonPath?: string | null | null
+      } | {
+        mappingType?: string | null,
+        variable?: string | null,
+        langfuseObject?: string | null,
+        objectName?: string | null | null,
+        source?: string | null,
+        jsonPath?: string | null | null
+      }
+    )[] | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  versionId?: string | null,
+  version?: number | null,
+  versionCreatedAt?: string | null,
+  versionCreatedBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  sourceCode?: string | null,
+  sourceCodeLanguage?: string | null
+} | {
+  type?: string & string | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  createdBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  status?: string | null,
+  pausedAt?: string | null | null,
+  pausedReason?: string | null | null,
+  pausedMessage?: string | null | null,
+  evaluationRuleAssignments?: {
+    evaluationRuleId?: string | null,
+    variableMappingOverride?: (
+      {
+        variable?: string | null,
+        source?: string | null | null,
+        jsonPath?: string | null | null
+      } | {
+        mappingType?: string | null,
+        variable?: string | null,
+        langfuseObject?: string | null,
+        objectName?: string | null | null,
+        source?: string | null,
+        jsonPath?: string | null | null
+      }
+    )[] | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  versionId?: string | null,
+  version?: number | null,
+  versionCreatedAt?: string | null,
+  versionCreatedBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  questions?: (
+    {
+      type?: string | null,
+      id?: string | null,
+      scoreName?: string | null,
+      instructions?: string | {
+      } | any[] | number | boolean | null,
+      criteria?: {
+        value?: string | null,
+        description?: string | {
+        } | any[] | number | boolean | null | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: string | null,
+      scoreName?: string | null,
+      instructions?: string | {
+      } | any[] | number | boolean | null,
+      criteria?: {
+        description?: string | {
+        } | any[] | number | boolean | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: string | null,
+      scoreName?: string | null,
+      instructions?: string | {
+      } | any[] | number | boolean | null,
+      criteria?: {
+        true?: {
+          description?: string | {
+          } | any[] | number | boolean | null
+        } | null | null,
+        false?: {
+          description?: string | {
+          } | any[] | number | boolean | null
+        } | null | null
+      } | null | null
+    }
+  )[] | null,
+  variables?: string[] | null,
+  variableMapping?: {
+    variable?: string | null,
+    source?: string | null | null,
+    jsonPath?: string | null | null
+  }[] | null,
+  modelConfig?: {
+    provider?: string | null,
+    model?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## versions.list
+
+`evaluators.versions.list`
+
+List an evaluator's version history in newest-first order.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.evaluators.versions.list({ evaluatorId: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluatorId` | `string` | Yes | Stable evaluator identifier returned by the evaluator endpoints. |
+| `limit` | `number \| null` | No | Maximum number of versions to return. Defaults to `50` and cannot exceed `100`. |
+| `cursor` | `string \| null` | No | Opaque cursor returned by the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Evaluator versions for this page in newest-first order. |
+| `meta` | `object \| null` | No | Cursor pagination metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    type?: string & string | null,
+    id?: string | null,
+    version?: number | null,
+    createdAt?: string | null,
+    createdBy?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    prompt?: {
+      role?: string | null,
+      content?: string | null
+    }[] | null,
+    variables?: string[] | null,
+    variableMapping?: {
+      variable?: string | null,
+      source?: string | null | null,
+      jsonPath?: string | null | null
+    }[] | null | null,
+    modelConfig?: {
+      provider?: string | null,
+      model?: string | null
+    } | null | null,
+    outputDefinition?: {
+      dataType?: string & string | null,
+      scoreReasoningInstructions?: string | null | null,
+      scoreValueInstructions?: string | null | null,
+      minValue?: number | null | null,
+      maxValue?: number | null | null
+    } | {
+      dataType?: string & string | null,
+      scoreReasoningInstructions?: string | null | null,
+      scoreValueInstructions?: string | null | null
+    } | {
+      dataType?: string & string | null,
+      scoreReasoningInstructions?: string | null | null,
+      scoreValueInstructions?: string | null | null,
+      categories?: string[] | null,
+      shouldAllowMultipleMatches?: boolean | null
+    } | null
+  } | {
+    type?: string & string | null,
+    id?: string | null,
+    version?: number | null,
+    createdAt?: string | null,
+    createdBy?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    sourceCode?: string | null,
+    sourceCodeLanguage?: string | null
+  } | {
+    type?: string & string | null,
+    id?: string | null,
+    version?: number | null,
+    createdAt?: string | null,
+    createdBy?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    questions?: (
+      {
+        type?: string | null,
+        id?: string | null,
+        scoreName?: string | null,
+        instructions?: string | {
+        } | any[] | number | boolean | null,
+        criteria?: {
+          value?: string | null,
+          description?: string | {
+          } | any[] | number | boolean | null | null
+        }[] | null
+      } | {
+        type?: string | null,
+        id?: string | null,
+        scoreName?: string | null,
+        instructions?: string | {
+        } | any[] | number | boolean | null,
+        criteria?: {
+          description?: string | {
+          } | any[] | number | boolean | null
+        }[] | null
+      } | {
+        type?: string | null,
+        id?: string | null,
+        scoreName?: string | null,
+        instructions?: string | {
+        } | any[] | number | boolean | null,
+        criteria?: {
+          true?: {
+            description?: string | {
+            } | any[] | number | boolean | null
+          } | null | null,
+          false?: {
+            description?: string | {
+            } | any[] | number | boolean | null
+          } | null | null
+        } | null | null
+      }
+    )[] | null,
+    variables?: string[] | null,
+    variableMapping?: {
+      variable?: string | null,
+      source?: string | null | null,
+      jsonPath?: string | null | null
+    }[] | null,
+    modelConfig?: {
+      provider?: string | null,
+      model?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

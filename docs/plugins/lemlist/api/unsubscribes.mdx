@@ -1,0 +1,349 @@
+---
+title: "Lemlist API: Unsubscribes"
+sidebarTitle: "Unsubscribes"
+description: "Lemlist API reference for Unsubscribes: 10 `lemlist.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lemlist API reference](/plugins/lemlist/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUnsubscribeVariables
+
+`unsubscribes.bulkUnsubscribeVariables`
+
+Bulk unsubscribe variables up to 10,000 items
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lemlist.api.unsubscribes.bulkUnsubscribeVariables({ values: ['lead@example.com'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `string[]` | Yes | — |
+
+The API accepts up to 10,000 values. It answered a summary object (message, count, values, skippedValues) in our tests, but its reference shows a plain text confirmation, so check for an object before reading the counts; text carries no per-value result.
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string,
+  count?: number,
+  values?: string[],
+  skippedValues?: string[]
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportContacts
+
+`unsubscribes.exportContacts`
+
+Export all contacts with their subscription status in CSV or JSON; filter for doNotContact true to get only opted-out contacts
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.unsubscribes.exportContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | No | — |
+
+Returns every contact with its subscription status, not only opted-out ones; filter on doNotContact true for a suppression list. CSV text by default or a JSON array with format=json.
+
+
+
+**Output:** `object[] \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  doNotContact: boolean
+}[] | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportVariables
+
+`unsubscribes.exportVariables`
+
+Export unsubscribed variables in CSV or JSON format
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.unsubscribes.exportVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | No | — |
+
+Returns CSV text by default or a JSON array with format=json.
+
+
+
+**Output:** `object[] \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  value: string,
+  variable?: string,
+  source?: api | bounced | lead | user | abuse,
+  createdAt?: string
+}[] | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContactStatus
+
+`unsubscribes.getContactStatus`
+
+Get subscription status of a contact
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.unsubscribes.getContactStatus({ contactId: 'ctc_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `doNotContact` | `boolean` | Yes | — |
+
+
+
+---
+
+## getVariable
+
+`unsubscribes.getVariable`
+
+Get unsubscribed status of a variable
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.unsubscribes.getVariable({ value: 'lead@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `value` | `string` | Yes | — |
+| `variable` | `string` | No | — |
+| `source` | `api \| bounced \| lead \| user \| abuse` | No | — |
+| `createdAt` | `string` | No | — |
+
+
+
+---
+
+## listVariables
+
+`unsubscribes.listVariables`
+
+List unsubscribed variables (emails, domains, phones)
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.unsubscribes.listVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  value: string,
+  variable?: string,
+  source?: api | bounced | lead | user | abuse,
+  createdAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resubscribeContact
+
+`unsubscribes.resubscribeContact`
+
+Re-subscribe a contact by ID
+
+**Risk:** `write`
+
+```ts
+await corsair.lemlist.api.unsubscribes.resubscribeContact({ contactId: 'ctc_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## resubscribeVariable
+
+`unsubscribes.resubscribeVariable`
+
+Re-subscribe a variable to allow future outreach
+
+**Risk:** `write`
+
+```ts
+await corsair.lemlist.api.unsubscribes.resubscribeVariable({ value: 'lead@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string` | Yes | — |
+
+Lemlist protects unsubscribe records whose source is LEAD or ABUSE from re-subscription.
+
+
+
+**Output:** `string`
+
+
+---
+
+## unsubscribeContact
+
+`unsubscribes.unsubscribeContact`
+
+Unsubscribe a contact by ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lemlist.api.unsubscribes.unsubscribeContact({ contactId: 'ctc_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## unsubscribeVariable
+
+`unsubscribes.unsubscribeVariable`
+
+Unsubscribe a single variable (email, domain, or phone)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lemlist.api.unsubscribes.unsubscribeVariable({ value: 'lead@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `value` | `string` | Yes | — |
+| `variable` | `string` | No | — |
+| `source` | `api \| bounced \| lead \| user \| abuse` | No | — |
+| `createdAt` | `string` | No | — |
+
+
+
+---
+

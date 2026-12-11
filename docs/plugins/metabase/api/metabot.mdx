@@ -1,0 +1,738 @@
+---
+title: "Metabase API: Metabot"
+sidebarTitle: "Metabot"
+description: "Metabase API reference for Metabot: 11 `metabase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Metabase API reference](/plugins/metabase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getConversations
+
+`metabot.getConversations`
+
+List conversations visible in the current user's history, most-recent first.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.metabot.getConversations({  });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conversation_id?: string | null,
+  created_at?: string | null,
+  forked_from_conversation_id?: string | null | null,
+  last_message_at?: string | null | null,
+  message_count?: number | null,
+  profile_id?: string | null | null,
+  title?: string | null | null,
+  user_id?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConversationsById
+
+`metabot.getConversationsById`
+
+Return a single conversation with its flattened chat messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.metabot.getConversationsById({ "path": { "id": "00000000-0000-4000-8000-000000000001" } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| null \| null` | No | — |
+| `context_window_tokens` | `number \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `state` | `JsonValue \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `saved_entities` | `object[] \| null` | No | — |
+| `forked_from_conversation_id` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  contextTokens?: number | null,
+  externalId?: string | null,
+  id?: string | null,
+  parts?: (
+    {
+      id?: string | null,
+      message?: string | null,
+      role?: user | agent | null,
+      type?: text | null
+    } | {
+      args?: string | null | null,
+      id?: string | null,
+      is_error?: boolean | null,
+      name?: string | null,
+      result?: string | null | null,
+      role?: agent | null,
+      status?: started | ended | null,
+      type?: tool_call | null
+    } | {
+      id?: string | null,
+      part?: {
+        data?: JsonValue | null,
+        type?: string | null
+      } | null,
+      role?: agent | null,
+      type?: data_part | null
+    }
+  )[] | null,
+  role?: user | agent | null,
+  status?: {
+    type?: done | null
+  } | {
+    type?: aborted | null
+  } | {
+    type?: in_progress | null
+  } | {
+    contextWindowFull?: boolean | null,
+    finishReason?: length | content-filter | tool-calls | null,
+    type?: incomplete | null
+  } | {
+    error?: string | {
+      data?: JsonValue | null,
+      message?: string | null | null,
+      type?: string | null
+    } | null,
+    type?: errored | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="saved_entities full type">
+
+```text
+{
+  card_id?: number | null,
+  chart_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConversationsByIdTitle
+
+`metabot.getConversationsByIdTitle`
+
+Return the title generation status for a conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.metabot.getConversationsByIdTitle({ "path": { "id": "00000000-0000-4000-8000-000000000001" } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ready \| pending \| missing \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## getPermissionsUserPermissions
+
+`metabot.getPermissionsUserPermissions`
+
+Return the current user's resolved metabot permissions, taking the most permissive value across all their groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.metabot.getPermissionsUserPermissions({  });
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  metabot?: yes | no | null,
+  metabot-nlq?: yes | no | null,
+  metabot-other-tools?: yes | no | null,
+  metabot-sql-generation?: yes | no | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postConversationsByIdFork
+
+`metabot.postConversationsByIdFork`
+
+Fork a conversation at an assistant message, returning a brand-new conversation that copies the thread from the start up to and including that message.
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.metabot.postConversationsByIdFork({ "path": { "id": "00000000-0000-4000-8000-000000000001" }, "body": { "message_id": "00000000-0000-4000-8000-000000000001" } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  message_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| null \| null` | No | — |
+| `context_window_tokens` | `number \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `state` | `JsonValue \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `saved_entities` | `object[] \| null` | No | — |
+| `forked_from_conversation_id` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  contextTokens?: number | null,
+  externalId?: string | null,
+  id?: string | null,
+  parts?: (
+    {
+      id?: string | null,
+      message?: string | null,
+      role?: user | agent | null,
+      type?: text | null
+    } | {
+      args?: string | null | null,
+      id?: string | null,
+      is_error?: boolean | null,
+      name?: string | null,
+      result?: string | null | null,
+      role?: agent | null,
+      status?: started | ended | null,
+      type?: tool_call | null
+    } | {
+      id?: string | null,
+      part?: {
+        data?: JsonValue | null,
+        type?: string | null
+      } | null,
+      role?: agent | null,
+      type?: data_part | null
+    }
+  )[] | null,
+  role?: user | agent | null,
+  status?: {
+    type?: done | null
+  } | {
+    type?: aborted | null
+  } | {
+    type?: in_progress | null
+  } | {
+    contextWindowFull?: boolean | null,
+    finishReason?: length | content-filter | tool-calls | null,
+    type?: incomplete | null
+  } | {
+    error?: string | {
+      data?: JsonValue | null,
+      message?: string | null | null,
+      type?: string | null
+    } | null,
+    type?: errored | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="saved_entities full type">
+
+```text
+{
+  card_id?: number | null,
+  chart_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postConversationsByIdSavedEntity
+
+`metabot.postConversationsByIdSavedEntity`
+
+Save a Metabot-generated chart from this conversation as a card, stamping the card's origin columns in the same request — used by the inline chart's manual Save button, which runs outside any agent turn.
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.metabot.postConversationsByIdSavedEntity({ "path": { "id": "00000000-0000-4000-8000-000000000001" }, "body": { "chart_id": "a", "card": { "name": "a", "dataset_query": { "stages": [{ "lib/type": "mbql.stage/native" }] }, "display": "a" } } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  card: {
+    collection_id?: number | null,
+    dashboard_id?: number | null,
+    dashboard_tab_id?: number | null,
+    dataset_query: JsonValue | {
+      database: number,
+      type: native,
+      native: JsonValue
+    } | {
+      database: number,
+      type: query,
+      query: JsonValue
+    },
+    description?: string | null,
+    display: string,
+    name: string,
+    visualization_settings?: Record<string, JsonValue> | null
+  },
+  chart_id: string & string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visualization_settings` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `dashboard_tab_id` | `number \| null \| null` | No | — |
+| `dataset_query` | `JsonValue \| object \| null` | No | — |
+| `metabot_chart_id` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `collection_id` | `number \| null \| null` | No | — |
+| `display` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `metabot_conversation_id` | `string \| null` | No | — |
+| `dashboard_id` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataset_query full type">
+
+```text
+JsonValue | {
+  database: number,
+  type: native,
+  native: JsonValue
+} | {
+  database: number,
+  type: query,
+  query: JsonValue
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postDocumentGenerateContent
+
+`metabot.postDocumentGenerateContent`
+
+Create a new piece of content to insert into the document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metabase.api.metabot.postDocumentGenerateContent({ "body": { "instructions": "a" } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  instructions: string,
+  references?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null \| null` | No | — |
+| `draft_card` | `object \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="draft_card full type">
+
+```text
+{
+  database_id?: number | null,
+  dataset_query?: JsonValue | {
+    database: number,
+    type: native,
+    native: JsonValue
+  } | {
+    database: number,
+    type: query,
+    query: JsonValue
+  } | null,
+  name?: string | null,
+  parameters?: JsonValue[] | null | null,
+  visualization_settings?: Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postFeedback
+
+`metabot.postFeedback`
+
+Persist Metabot feedback.
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.metabot.postFeedback({ "body": { "metabot_id": 1, "message_id": "a", "positive": false } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+The OpenAPI models a JSON response wrapper with status 204, but HTTP 204 responses have no body. The adapter returns and validates null for the successful empty response.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  freeform_feedback?: string | null,
+  issue_type?: string | null,
+  message_id: string,
+  metabot_id: number,
+  positive: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## postMetabotByIdPromptSuggestionsRegenerate
+
+`metabot.postMetabotByIdPromptSuggestionsRegenerate`
+
+Remove any existing prompt suggestions for the Metabot with `id` and generate new ones.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metabase.api.metabot.postMetabotByIdPromptSuggestionsRegenerate({ "path": { "id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  prompt_count?: number | null,
+  status?: generated | null
+} | {
+  status?: no-library-content | null
+} | {
+  status?: ai-produced-no-prompts | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## postSourceFeedback
+
+`metabot.postSourceFeedback`
+
+Persist Metabot source feedback.
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.metabot.postSourceFeedback({ "body": { "metabot_id": 1, "message_id": "a", "source_id": 1, "source_type": "table", "positive": false } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+The OpenAPI models a JSON response wrapper with status 204, but HTTP 204 responses have no body. The adapter returns and validates null for the successful empty response.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message_id: string,
+  metabot_id: number,
+  positive: boolean,
+  source_id: number,
+  source_type: table | card | model
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## putSlackSettings
+
+`metabot.putSlackSettings`
+
+Update Metabot Slack settings atomically.
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.metabot.putSlackSettings({ "body": { "slack-connect-client-id": "a", "slack-connect-client-secret": "a", "metabot-slack-signing-secret": "a" } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metabot-slack-signing-secret: string | null,
+  slack-connect-client-id: string | null,
+  slack-connect-client-secret: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+

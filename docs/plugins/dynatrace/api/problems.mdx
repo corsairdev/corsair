@@ -1,0 +1,588 @@
+---
+title: "Dynatrace API: Problems"
+sidebarTitle: "Problems"
+description: "Dynatrace API reference for Problems: 8 `dynatrace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dynatrace API reference](/plugins/dynatrace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## close
+
+`problems.close`
+
+Close a problem (POST /api/v2/problems/&#123;problemId&#125;/close).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynatrace.api.problems.close({ problemId: '8300055566410775116_1693057854000V2', message: 'Investigating elevated response times.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `problemId` | `string` | Yes | The ID of the required problem. |
+| `message` | `string` | Yes | The text of the closing comment. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  closeTimestamp?: number | null,
+  closing?: boolean | null,
+  comment?: {
+    authorName?: string | null,
+    content?: string | null,
+    context?: string | null,
+    createdAtTimestamp?: number | null,
+    id?: string | null
+  } | null,
+  problemId?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## comments.create
+
+`problems.comments.create`
+
+A comment (POST /api/v2/problems/&#123;problemId&#125;/comments).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynatrace.api.problems.comments.create({ problemId: '8300055566410775116_1693057854000V2', message: 'Investigating elevated response times.', context: 'Incident triage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `problemId` | `string` | Yes | The ID of the required problem. |
+| `context` | `string` | No | The context of the comment. |
+| `message` | `string` | Yes | The text of the comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dynatrace accepted the call; it answered with no body. |
+
+
+
+---
+
+## comments.delete
+
+`problems.comments.delete`
+
+A comment (DELETE /api/v2/problems/&#123;problemId&#125;/comments/&#123;commentId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dynatrace.api.problems.comments.delete({ problemId: '8300055566410775116_1693057854000V2', commentId: 'c-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `problemId` | `string` | Yes | The ID of the required problem. |
+| `commentId` | `string` | Yes | The ID of the required comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dynatrace accepted the call; it answered with no body. |
+
+
+
+---
+
+## comments.get
+
+`problems.comments.get`
+
+A comment (GET /api/v2/problems/&#123;problemId&#125;/comments/&#123;commentId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.problems.comments.get({ problemId: '8300055566410775116_1693057854000V2', commentId: 'c-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `problemId` | `string` | Yes | The ID of the required problem. |
+| `commentId` | `string` | Yes | The ID of the required comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorName` | `string \| null` | No | The user who wrote the comment. |
+| `content` | `string \| null` | No | The text of the comment. |
+| `context` | `string \| null` | No | The context of the comment. |
+| `createdAtTimestamp` | `number \| null` | No | The timestamp of comment creation, in UTC milliseconds. |
+| `id` | `string \| null` | No | The ID of the comment. |
+
+
+
+---
+
+## comments.list
+
+`problems.comments.list`
+
+All comments (GET /api/v2/problems/&#123;problemId&#125;/comments).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.problems.comments.list({ problemId: '8300055566410775116_1693057854000V2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `problemId` | `string` | Yes | The ID of the required problem. |
+| `nextPageKey` | `string` | No | Cursor returned in nextPageKey from the preceding response. Pass it without first-page filters. |
+| `pageSize` | `number` | No | The amount of comments in a single response payload. The maximal allowed page size is 500. If not set, 10 is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object[] \| null` | No | The result entries. |
+| `nextPageKey` | `string \| null` | No | The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result. |
+| `pageSize` | `number \| null` | No | The number of entries per page. |
+| `totalCount` | `number \| null` | No | The total number of entries in the result. |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  authorName?: string | null,
+  content?: string | null,
+  context?: string | null,
+  createdAtTimestamp?: number | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## comments.replace
+
+`problems.comments.replace`
+
+A comment (PUT /api/v2/problems/&#123;problemId&#125;/comments/&#123;commentId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.dynatrace.api.problems.comments.replace({ problemId: '8300055566410775116_1693057854000V2', commentId: 'c-123', message: 'Investigating elevated response times.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `problemId` | `string` | Yes | The ID of the required problem. |
+| `commentId` | `string` | Yes | The ID of the required comment. |
+| `context` | `string` | No | The context of the comment. |
+| `message` | `string` | Yes | The text of the comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dynatrace accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`problems.get`
+
+Problems details (GET /api/v2/problems/&#123;problemId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.problems.get({ problemId: '8300055566410775116_1693057854000V2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `problemId` | `string` | Yes | The ID of the required problem. |
+| `fields` | `string` | No | A list of additional problem properties you can add to the response. The following properties are available (all other properties are always included and you can't remove them from the response): evidenceDetails: The details of the root cause.impactAnalysis: The impact analysis of the problem on other entities/users.recentComments: A list of the most recent comments to the problem. To add properties, specify them as a comma-separated list (for example, evidenceDetails,impactAnalysis). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affectedEntities` | `object[] \| null` | No | A list of all entities that are affected by the problem. |
+| `displayId` | `string \| null` | No | The display ID of the problem. |
+| `endTime` | `number \| null` | No | The end timestamp of the problem, in UTC milliseconds. Has -1 value, if the problem is still open. |
+| `entityTags` | `object[] \| null` | No | A list of all entity tags of the problem. |
+| `evidenceDetails` | `object \| null` | No | — |
+| `impactAnalysis` | `object \| null` | No | — |
+| `impactLevel` | `string \| null` | No | The impact level of the problem. It shows what is affected by the problem.The element can hold these valuesAPPLICATIONENVIRONMENTINFRASTRUCTURESERVICES |
+| `impactedEntities` | `object[] \| null` | No | A list of all entities that are impacted by the problem. |
+| `k8s.cluster.name` | `string[] \| null` | No | The related Kubernetes cluster names. |
+| `k8s.cluster.uid` | `string[] \| null` | No | The related Kubernetes cluster UIDs. |
+| `k8s.namespace.name` | `string[] \| null` | No | The related Kubernetes namespace names. |
+| `linkedProblemInfo` | `object \| null` | No | — |
+| `managementZones` | `object[] \| null` | No | A list of all management zones that the problem belongs to. |
+| `problemFilters` | `object[] \| null` | No | A list of alerting profiles that match the problem. |
+| `problemId` | `string \| null` | No | The ID of the problem. |
+| `recentComments` | `object \| null` | No | — |
+| `rootCauseEntity` | `object \| null` | No | — |
+| `severityLevel` | `string \| null` | No | The severity of the problem.The element can hold these valuesAVAILABILITYCUSTOM_ALERTERRORINFOMONITORING_UNAVAILABLEPERFORMANCERESOURCE_CONTENTION |
+| `startTime` | `number \| null` | No | The start timestamp of the problem, in UTC milliseconds. |
+| `status` | `string \| null` | No | The status of the problem.The element can hold these valuesCLOSEDOPEN |
+| `title` | `string \| null` | No | The name of the problem, displayed in the UI. |
+
+<AccordionGroup>
+<Accordion title="affectedEntities full type">
+
+```text
+{
+  entityId?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="entityTags full type">
+
+```text
+{
+  context?: string | null,
+  key?: string | null,
+  stringRepresentation?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evidenceDetails full type">
+
+```text
+{
+  details?: {
+    displayName?: string | null,
+    entity?: {
+      entityId?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      name?: string | null
+    } | null,
+    evidenceType?: string | null,
+    groupingEntity?: {
+      entityId?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      name?: string | null
+    } | null,
+    rootCauseRelevant?: boolean | null,
+    startTime?: number | null
+  }[] | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="impactAnalysis full type">
+
+```text
+{
+  impacts?: {
+    estimatedAffectedUsers?: number | null,
+    impactType?: string | null,
+    impactedEntity?: {
+      entityId?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      name?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="impactedEntities full type">
+
+```text
+{
+  entityId?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linkedProblemInfo full type">
+
+```text
+{
+  displayId?: string | null,
+  problemId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="managementZones full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="problemFilters full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recentComments full type">
+
+```text
+{
+  comments?: {
+    authorName?: string | null,
+    content?: string | null,
+    context?: string | null,
+    createdAtTimestamp?: number | null,
+    id?: string | null
+  }[] | null,
+  nextPageKey?: string | null,
+  pageSize?: number | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rootCauseEntity full type">
+
+```text
+{
+  entityId?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`problems.list`
+
+Problems list (GET /api/v2/problems).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.problems.list({ from: 'now-2h', pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | A list of additional problem properties you can add to the response. The following properties are available (all other properties are always included and you can't remove them from the response): evidenceDetails: The details of the root cause.impactAnalysis: The impact analysis of the problem on other entities/users.recentComments: A list of the most recent comments to the problem. To add properties, specify them as a comma-separated list (for example, evidenceDetails,impactAnalysis). The field is valid only for the current page of results. You must set it for each page you're requesting. |
+| `nextPageKey` | `string` | No | The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters except the optional fields parameter. |
+| `pageSize` | `number` | No | The amount of problems in a single response payload. The maximal allowed page size is 500. If not set, 50 is used. |
+| `from` | `string` | No | The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of two hours is used (now-2h). |
+| `to` | `string` | No | The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used. |
+| `problemSelector` | `string` | No | Defines the scope of the query. Only problems matching the specified criteria are included into response. You can add one or several of the criteria listed below. For each criterion you can specify multiple comma-separated values, unless stated otherwise. If several values are specified, the OR logic applies. All values must be quoted. Status: status("open") or status("closed"). You can specify only one status.Severity level: severityLevel("level-1","level-2"). Find the possible values in the description of the severityLevel field of the response.Impact level: impactLevel("level-11","level-2") Find the possible values in the description of the impactLevel field of the response.Root cause entity: rootCauseEntity("id-1", "id-2").Management zone ID: managementZoneIds("mZId-1", "mzId-2").Management zone name (contains, case-insensitive): managementZones("value-1","value-2").Impacted entities: impactedEntities("id-1", "id-2").Affected entities: affectedEntities("id-1", "id-2").Type of affected entities: affectedEntityTypes("value-1","value-2").Problem ID: problemId("id-1", "id-2").Alerting profile ID: problemFilterIds("id-1", "id-2").Alerting profile name (contains, case-insensitive): problemFilterNames("value-1","value-2").Alerting profile name (exact match, case-insensitive): problemFilterNames.equals("value-1","value-2").Entity tags: entityTags("[context]key:value","key:value"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. If a value-only tag has a colon (:) in it, you must escape the colon with a backslash(\\). Otherwise, the tag will be parsed as a key:value tag. All tag values are case-sensitive.Display ID of the problem: displayId("id-1", "id-2").Under maintenance: underMaintenance(true\|false). Shows (true) or hides (false) all problems created during maintenance mode.Text search: text("value"). Text search on the following fields: problem title, event titles, displayId and the id of affected and impacted entities. The text search is case insensitive, partial matching and based on a relevance score. Therefore the relevance sort option should be used to get the most relevant problems first. The special characters ~ and " need to be escaped using a ~ (e.g. double quote search text("~"")). The search value is limited to 30 characters. To set several criteria, separate them with a comma (,). Only results matching all criteria are included in the response. |
+| `entitySelector` | `string` | No | The entity scope of the query. You must set one of these criteria: Entity type: type("TYPE")Dynatrace entity ID: entityId("id"). You can specify several IDs, separated by a comma (entityId("id-1","id-2")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag("value"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName("value")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals("value")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState("HEALTHY")First seen timestamp: firstSeenTms.&lt;operator&gt;(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: &lt;attribute&gt;("value1","value2") and &lt;attribute&gt;.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.&lt;relationshipName&gt;() and toRelationships.&lt;relationshipName&gt;(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(&lt;criterion&gt;). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type("HOST"),healthState("HEALTHY"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters. The maximum number of entities that may be selected is limited to 10000. |
+| `sort` | `string` | No | Specifies a set of comma-separated (,) fields for sorting in the problem list. You can sort by the following properties with a sign prefix for the sorting order. status: problem status (+ open problems first or - closed problems first)startTime: problem start time (+ old problems first or - new problems first)relevance: problem relevance (+ least relevant problems first or - most relevant problems first) - can be used only in combination with text search If no prefix is set, + is used. You can specify several levels of sorting. For example, +status,-startTime sorts problems by status, open problems first. Within the status, problems are sorted by start time, oldest first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageKey` | `string \| null` | No | The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result. |
+| `pageSize` | `number \| null` | No | The number of entries per page. |
+| `problems` | `object[] \| null` | No | The result entries. |
+| `totalCount` | `number \| null` | No | The total number of entries in the result. |
+| `warnings` | `string[] \| null` | No | A list of warnings |
+
+<AccordionGroup>
+<Accordion title="problems full type">
+
+```text
+{
+  affectedEntities?: {
+    entityId?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    name?: string | null
+  }[] | null,
+  displayId?: string | null,
+  endTime?: number | null,
+  entityTags?: {
+    context?: string | null,
+    key?: string | null,
+    stringRepresentation?: string | null,
+    value?: string | null
+  }[] | null,
+  evidenceDetails?: {
+    details?: {
+      displayName?: string | null,
+      entity?: {
+        entityId?: {
+          id?: string | null,
+          type?: string | null
+        } | null,
+        name?: string | null
+      } | null,
+      evidenceType?: string | null,
+      groupingEntity?: {
+        entityId?: {
+          id?: string | null,
+          type?: string | null
+        } | null,
+        name?: string | null
+      } | null,
+      rootCauseRelevant?: boolean | null,
+      startTime?: number | null
+    }[] | null,
+    totalCount?: number | null
+  } | null,
+  impactAnalysis?: {
+    impacts?: {
+      estimatedAffectedUsers?: number | null,
+      impactType?: string | null,
+      impactedEntity?: {
+        entityId?: {
+          id?: string | null,
+          type?: string | null
+        } | null,
+        name?: string | null
+      } | null
+    }[] | null
+  } | null,
+  impactLevel?: string | null,
+  impactedEntities?: {
+    entityId?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    name?: string | null
+  }[] | null,
+  k8s.cluster.name?: string[] | null,
+  k8s.cluster.uid?: string[] | null,
+  k8s.namespace.name?: string[] | null,
+  linkedProblemInfo?: {
+    displayId?: string | null,
+    problemId?: string | null
+  } | null,
+  managementZones?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  problemFilters?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  problemId?: string | null,
+  recentComments?: {
+    comments?: {
+      authorName?: string | null,
+      content?: string | null,
+      context?: string | null,
+      createdAtTimestamp?: number | null,
+      id?: string | null
+    }[] | null,
+    nextPageKey?: string | null,
+    pageSize?: number | null,
+    totalCount?: number | null
+  } | null,
+  rootCauseEntity?: {
+    entityId?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    name?: string | null
+  } | null,
+  severityLevel?: string | null,
+  startTime?: number | null,
+  status?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

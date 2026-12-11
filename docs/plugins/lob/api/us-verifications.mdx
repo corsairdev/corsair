@@ -1,0 +1,157 @@
+---
+title: "Lob API: Us Verifications"
+sidebarTitle: "Us Verifications"
+description: "Lob API reference for Us Verifications: 2 `lob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lob API reference](/plugins/lob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulk
+
+`usVerifications.bulk`
+
+Verify up to 20 US addresses in one synchronous call; each row comes back as a verification or a per-row error
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.usVerifications.bulk({ addresses: [{ primary_line: '210 King Street', zip_code: '94107' }, { primary_line: 'Ave Wilson Churchill 123', city: 'Rio Piedras', state: 'PR', zip_code: '00926' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[]` | Yes | Up to 20 US addresses, verified synchronously in one call. |
+| `case` | `upper \| proper` | No | Casing of the returned address lines: 'upper' (default) or 'proper'. |
+
+Requires a live API key; a test key answers a dummy response. Each input row returns a verification or a row error, and the top-level `errors` flag says whether any row failed.
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  recipient?: string,
+  primary_line?: string,
+  secondary_line?: string,
+  urbanization?: string,
+  city?: string,
+  state?: string,
+  zip_code?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[]` | Yes | One result per input, in order: a verification, or a row error whose 'error' object carries message and code. |
+| `errors` | `boolean \| null` | No | True when at least one row failed. |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+(
+  {
+    id?: string | null,
+    recipient?: string | null,
+    primary_line?: string | null,
+    secondary_line?: string | null,
+    urbanization?: string | null,
+    last_line?: string | null,
+    deliverability?: string | null,
+    valid_address?: boolean | null,
+    components?: Record<string, any> | null,
+    deliverability_analysis?: Record<string, any> | null,
+    lob_confidence_score?: {
+      score?: number | null,
+      level?: string | null
+    } | null,
+    object?: string | null
+  } | {
+    error: {
+      message?: string | null,
+      status_code?: number | null,
+      code?: string | null
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`usVerifications.verify`
+
+Verify one US address with USPS data and get its deliverability, standardized components and confidence score
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.usVerifications.verify({ primary_line: '210 King Street', city: 'San Francisco', state: 'CA', zip_code: '94107', case: 'proper' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient` | `string` | No | — |
+| `primary_line` | `string` | No | Delivery line, such as '210 King Street'. |
+| `secondary_line` | `string` | No | — |
+| `urbanization` | `string` | No | Puerto Rico urbanization name, when the address has one. |
+| `city` | `string` | No | — |
+| `state` | `string` | No | — |
+| `zip_code` | `string` | No | — |
+| `address` | `string` | No | Full address on one line. When set, it replaces the component fields. |
+| `case` | `upper \| proper` | No | Casing of the returned address lines: 'upper' (default) or 'proper'. |
+
+Verify with either the single-line `address` field, or the component fields (`primary_line` plus `zip_code`, or `primary_line` plus `city` and `state`). Test keys simulate outcomes: a primary line containing `undeliverable` comes back undeliverable.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `recipient` | `string \| null` | No | — |
+| `primary_line` | `string \| null` | No | — |
+| `secondary_line` | `string \| null` | No | — |
+| `urbanization` | `string \| null` | No | — |
+| `last_line` | `string \| null` | No | — |
+| `deliverability` | `string \| null` | No | — |
+| `valid_address` | `boolean \| null` | No | — |
+| `components` | `Record<string, any> \| null` | No | — |
+| `deliverability_analysis` | `Record<string, any> \| null` | No | — |
+| `lob_confidence_score` | `object \| null` | No | — |
+| `object` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lob_confidence_score full type">
+
+```text
+{
+  score?: number | null,
+  level?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

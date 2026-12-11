@@ -1,0 +1,929 @@
+---
+title: "eBay API: Fulfillment Policy"
+sidebarTitle: "Fulfillment Policy"
+description: "eBay API reference for Fulfillment Policy: 6 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fulfillmentPolicy.create`
+
+fulfillmentPolicy.create. eBay POST /sell/account/v1/fulfillment_policy/.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.fulfillmentPolicy.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[]` | No | This container is used to specify whether the fulfillment business policy applies to motor vehicle listings, or if it applies to non-motor vehicle listings. |
+| `description` | `string` | No | A seller-defined description of the fulfillment policy. This description is only for the seller's use, and is not exposed on any eBay pages. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `freightShipping` | `boolean` | No | This field is included and set to &lt;code&gt;true&lt;/code&gt; if freight shipping is available for the item. Freight shipping can be used for large items over 150 lbs.&lt;br&gt;&lt;br&gt;&lt;b&gt;Default&lt;/b&gt;: false |
+| `globalShipping` | `boolean` | No | &lt;span class="tablenote"&gt;&lt;b&gt;Note&lt;/b&gt;: This field is only applicable for the eBay United Kingdom marketplace (&lt;code&gt;EBAY_GB&lt;/code&gt;).&lt;/span&gt;&lt;br&gt;This field is included and set to &lt;code&gt;true&lt;/code&gt; if the seller wants to use the Global Shipping Program for international shipments. See the &lt;a href="https://pages.ebay.com/help/sell/shipping-globally.html "&gt;Global Shipping Program&lt;/a&gt; help topic for more details and requirements on the Global Shipping Program.&lt;br&gt;&lt;br&gt;A seller can use a combination of the Global Shipping Program and other international shipping services. &lt;br&gt;&lt;br&gt;If set to &lt;code&gt;false&lt;/code&gt; or if the field is omitted, the seller has to manually specifying individual international shipping services (if the seller ships internationally), as described in &lt;a href="https://developer.ebay.com/api-docs/sell/static/seller-accounts/ht_shipping-worldwide.html "&gt;Setting up worldwide shipping&lt;/a&gt;. &lt;br&gt;&lt;br&gt;Sellers opt in or out of the Global Shipping Program through the Shipping preferences in My eBay.&lt;br&gt;&lt;br&gt;eBay International Shipping is an account level setting; no field needs to be set in a Fulfillment business policy to enable eBay International Shipping. If a US seller's account is opted in to eBay International Shipping, this shipping option will be enabled automatically for all listings where international shipping is available. A US seller who is opted in to eBay International Shipping can also specify individual international shipping service options for a Fulfillment business policy.&lt;p&gt;&lt;b&gt;Default&lt;/b&gt;: false&lt;/p&gt; |
+| `handlingTime` | `object` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `localPickup` | `boolean` | No | This field should be included and set to &lt;code&gt;true&lt;/code&gt; if local pickup is one of the fulfillment options available to the buyer. It is possible for the seller to make local pickup and some shipping service options available to the buyer.&lt;br&gt;&lt;br&gt;With local pickup, the buyer and seller make arrangements for pickup time and location.&lt;br&gt;&lt;br&gt;&lt;b&gt;Default&lt;/b&gt;: &lt;code&gt;false&lt;/code&gt; |
+| `marketplaceId` | `string` | No | The ID of the eBay marketplace to which this fulfillment policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string` | No | A seller-defined name for this fulfillment policy. Names must be unique for policies assigned to the same marketplace. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 64 |
+| `pickupDropOff` | `boolean` | No | This field should be included and set to &lt;code&gt;true&lt;/code&gt; if the seller offers the "Click and Collect" feature for an item. &lt;p&gt;To enable "Click and Collect" on a listing, a seller must be eligible for Click and Collect. Currently, Click and Collect is available to only large retail merchants selling in the eBay AU, UK, DE, FR, and IT marketplaces.&lt;/p&gt; &lt;p&gt;In addition to setting this field to &lt;code&gt;true&lt;/code&gt;, the merchant must also do the following to enable the "Click and Collect" option on a listing: &lt;ul&gt;&lt;li&gt;Have inventory for the product at one or more physical stores tied to the merchant's account. &lt;p&gt;Sellers can use the &lt;b&gt;createInventoryLocation&lt;/b&gt; method in the Inventory API to associate physical stores to their account and they can then add inventory to specific store locations.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;Set an immediate payment requirement on the item. The immediate payment feature requires the seller to: &lt;ul&gt;&lt;li&gt;Set the &lt;b&gt;immediatePay&lt;/b&gt; flag in the payment policy to 'true'.&lt;/li&gt;&lt;li&gt;Have a valid store location with a complete street address.&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;When a merchant successfully lists an item with Click and Collect, prospective buyers within a reasonable distance from one of the merchant's stores (that has stock available) will see the "Available for Click and Collect" option on the listing, along with information on the closest store that has the item.&lt;/p&gt;&lt;b&gt;Default&lt;/b&gt;: false |
+| `shippingOptions` | `object[]` | No | This array is used to provide detailed information on the domestic and international shipping options available for the policy. &lt;br&gt;&lt;br&gt;A separate &lt;b&gt;ShippingOption&lt;/b&gt; object is required for domestic shipping service options and for international shipping service options (if the seller ships to international locations). &lt;ul&gt;&lt;li&gt;The &lt;b&gt;optionType&lt;/b&gt; field is used to indicate whether the &lt;b&gt;ShippingOption&lt;/b&gt; object applies to domestic or international shipping, and the &lt;b&gt;costType&lt;/b&gt; field is used to indicate whether flat-rate shipping or calculated shipping will be used.&lt;/li&gt; &lt;li&gt;The &lt;b&gt;rateTableId&lt;/b&gt; field can be used to associate a defined shipping rate table to the policy, and the &lt;b&gt;packageHandlingCost&lt;/b&gt; container can be used to set a handling charge for the policy.&lt;/li&gt;&lt;/ul&gt; &lt;p&gt;A separate &lt;b&gt;ShippingServices&lt;/b&gt; object will be used to specify cost and other details for every available domestic and international shipping service option. &lt;/p&gt; |
+| `shipToLocations` | `object` | No | This type consists of the &lt;b&gt;regionIncluded&lt;/b&gt; and &lt;b&gt;regionExcluded&lt;/b&gt; arrays, which indicate the areas to where the seller does and doesn't ship. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="handlingTime full type">
+
+```text
+{
+  unit?: string,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="shippingOptions full type">
+
+```text
+{
+  costType?: string,
+  insuranceFee?: {
+    currency?: string,
+    value?: string
+  },
+  insuranceOffered?: boolean,
+  optionType?: string,
+  packageHandlingCost?: {
+    currency?: string,
+    value?: string
+  },
+  rateTableId?: string,
+  shippingDiscountProfileId?: string,
+  shippingPromotionOffered?: boolean,
+  shippingServices?: {
+    additionalShippingCost?: {
+      currency?: string,
+      value?: string
+    },
+    buyerResponsibleForPickup?: boolean,
+    buyerResponsibleForShipping?: boolean,
+    freeShipping?: boolean,
+    shippingCarrierCode?: string,
+    shippingCost?: {
+      currency?: string,
+      value?: string
+    },
+    shippingServiceCode?: string,
+    shipToLocations?: {
+      regionExcluded?: {
+        regionName?: string,
+        regionType?: string
+      }[],
+      regionIncluded?: {
+        regionName?: string,
+        regionType?: string
+      }[]
+    },
+    sortOrder?: number,
+    surcharge?: {
+      currency?: string,
+      value?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="shipToLocations full type">
+
+```text
+{
+  regionExcluded?: {
+    regionName?: string,
+    regionType?: string
+  }[],
+  regionIncluded?: {
+    regionName?: string,
+    regionType?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[] \| null` | No | This container indicates whether the fulfillment business policy applies to motor vehicle listings, or if it applies to non-motor vehicle listings. |
+| `description` | `string \| null` | No | A seller-defined description of the fulfillment policy. This description is only for the seller's use, and is not exposed on any eBay pages. This field is returned if set for the policy. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `freightShipping` | `boolean \| null` | No | If returned as &lt;code&gt;true&lt;/code&gt;, the seller offers freight shipping. Freight shipping can be used for large items over 150 lbs. |
+| `fulfillmentPolicyId` | `string \| null` | No | A unique eBay-assigned ID for a fulfillment business policy. This ID is generated when the policy is created. |
+| `globalShipping` | `boolean \| null` | No | &lt;span class="tablenote"&gt;&lt;b&gt;Note&lt;/b&gt;: This field is only applicable for the eBay United Kingdom marketplace (&lt;code&gt;EBAY_GB&lt;/code&gt;).&lt;/span&gt;&lt;br&gt;This field is included and set to &lt;code&gt;true&lt;/code&gt; if the seller wants to use the Global Shipping Program for international shipments. See the &lt;a href="https://pages.ebay.com/help/sell/shipping-globally.html "&gt;Global Shipping Program&lt;/a&gt; help topic for more details and requirements on the Global Shipping Program.&lt;br&gt;&lt;br&gt;A seller can use a combination of the Global Shipping Program and other international shipping services. &lt;br&gt;&lt;br&gt;If set to &lt;code&gt;false&lt;/code&gt; or if the field is omitted, the seller has to manually specifying individual international shipping services (if the seller ships internationally), as described in &lt;a href="https://developer.ebay.com/api-docs/sell/static/seller-accounts/ht_shipping-worldwide.html "&gt;Setting up worldwide shipping&lt;/a&gt;. &lt;br&gt;&lt;br&gt;Sellers opt in or out of the Global Shipping Program through the Shipping preferences in My eBay.&lt;br&gt;&lt;br&gt;eBay International Shipping is an account level setting; no field needs to be set in a Fulfillment business policy to enable eBay International Shipping. If a US seller's account is opted in to eBay International Shipping, this shipping option will be enabled automatically for all listings where international shipping is available. A US seller who is opted in to eBay International Shipping can also specify individual international shipping service options for a Fulfillment business policy.&lt;/span&gt; |
+| `handlingTime` | `object \| null` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `localPickup` | `boolean \| null` | No | If returned as &lt;code&gt;true&lt;/code&gt;, local pickup is available for items using this policy. |
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace to which this fulfillment business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string \| null` | No | A seller-defined name for this fulfillment business policy. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 64 |
+| `pickupDropOff` | `boolean \| null` | No | If returned as &lt;code&gt;true&lt;/code&gt;, the seller offers the "Click and Collect" option. &lt;br&gt;&lt;br&gt;Currently, "Click and Collect" is available only to large retail merchants the eBay AU, UK, DE, FR, and IT marketplaces. |
+| `shippingOptions` | `object[] \| null` | No | This array is used to provide detailed information on the domestic and international shipping options available for the policy. A separate &lt;b&gt;ShippingOption&lt;/b&gt; object covers domestic shipping service options and international shipping service options (if the seller ships to international locations). &lt;br&gt;&lt;br&gt;The &lt;b&gt;optionType&lt;/b&gt; field indicates whether the &lt;b&gt;ShippingOption&lt;/b&gt; object applies to domestic or international shipping, and the &lt;b&gt;costType&lt;/b&gt; field indicates whether flat-rate shipping or calculated shipping will be used. &lt;p&gt;A separate &lt;b&gt;ShippingServices&lt;/b&gt; object is used to specify cost and other details for every available domestic and international shipping service option. &lt;/p&gt; |
+| `shipToLocations` | `object \| null` | No | This type consists of the &lt;b&gt;regionIncluded&lt;/b&gt; and &lt;b&gt;regionExcluded&lt;/b&gt; arrays, which indicate the areas to where the seller does and doesn't ship. |
+| `warnings` | `object[] \| null` | No | An array of one or more errors or warnings that were generated during the processing of the request. If there were no issues with the request, this array will return empty. |
+| `location` | `string \| null \| null` | No | URL of the created eBay resource. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="handlingTime full type">
+
+```text
+{
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingOptions full type">
+
+```text
+{
+  costType?: string | null,
+  insuranceFee?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  insuranceOffered?: boolean | null,
+  optionType?: string | null,
+  packageHandlingCost?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  rateTableId?: string | null,
+  shippingDiscountProfileId?: string | null,
+  shippingPromotionOffered?: boolean | null,
+  shippingServices?: {
+    additionalShippingCost?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    buyerResponsibleForPickup?: boolean | null,
+    buyerResponsibleForShipping?: boolean | null,
+    freeShipping?: boolean | null,
+    shippingCarrierCode?: string | null,
+    shippingCost?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    shippingServiceCode?: string | null,
+    shipToLocations?: {
+      regionExcluded?: {
+        regionName?: string | null,
+        regionType?: string | null
+      }[] | null,
+      regionIncluded?: {
+        regionName?: string | null,
+        regionType?: string | null
+      }[] | null
+    } | null,
+    sortOrder?: number | null,
+    surcharge?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipToLocations full type">
+
+```text
+{
+  regionExcluded?: {
+    regionName?: string | null,
+    regionType?: string | null
+  }[] | null,
+  regionIncluded?: {
+    regionName?: string | null,
+    regionType?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`fulfillmentPolicy.delete`
+
+fulfillmentPolicy.delete. eBay DELETE /sell/account/v1/fulfillment_policy/&#123;fulfillmentPolicyId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.fulfillmentPolicy.delete({ fulfillmentPolicyId: 'e8cf838b-6093-5554-afb8-d330615aeef6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentPolicyId` | `string` | Yes | This path parameter specifies the ID of the fulfillment policy to delete.&lt;br&gt;&lt;br&gt; This ID can be retrieved for a fulfillment policy by using the &lt;a href="/api-docs/sell/account/resources/fulfillment_policy/methods/getFulfillmentPolicies" target="_blank "&gt;getFulfillmentPolicies&lt;/a&gt; method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | eBay accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`fulfillmentPolicy.get`
+
+fulfillmentPolicy.get. eBay GET /sell/account/v1/fulfillment_policy/&#123;fulfillmentPolicyId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.fulfillmentPolicy.get({ fulfillmentPolicyId: 'e8cf838b-6093-5554-afb8-d330615aeef6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentPolicyId` | `string` | Yes | This path parameter specifies the ID of the fulfillment policy you want to retrieve.&lt;br&gt;&lt;br&gt; This ID can be retrieved for a fulfillment policy by using the &lt;a href="/api-docs/sell/account/resources/fulfillment_policy/methods/getFulfillmentPolicies" target="_blank "&gt;getFulfillmentPolicies&lt;/a&gt; method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[] \| null` | No | This container indicates whether the fulfillment policy applies to motor vehicle listings, or if it applies to non-motor vehicle listings. |
+| `description` | `string \| null` | No | A seller-defined description of the fulfillment policy. This description is only for the seller's use, and is not exposed on any eBay pages. This field is returned if set for the policy. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `freightShipping` | `boolean \| null` | No | If returned as &lt;code&gt;true&lt;/code&gt;, the seller offers freight shipping. Freight shipping can be used for large items over 150 lbs. |
+| `fulfillmentPolicyId` | `string \| null` | No | A unique eBay-assigned ID for the fulfillment policy. This ID is generated when the policy is created. |
+| `globalShipping` | `boolean \| null` | No | &lt;span class="tablenote"&gt;&lt;b&gt;Note&lt;/b&gt;: This field is only applicable for the eBay United Kingdom marketplace (&lt;code&gt;EBAY_GB&lt;/code&gt;).&lt;/span&gt;&lt;br&gt;If returned as &lt;code&gt;true&lt;/code&gt;, eBay's Global Shipping Program will be used by the seller to ship items to international locations.&lt;br&gt;&lt;br&gt;eBay International Shipping is an account level setting; no field needs to be set in a Fulfillment business policy to enable eBay International Shipping. If a US seller's account is opted in to eBay International Shipping, this shipping option will be enabled automatically for all listings where international shipping is available. A US seller who is opted in to eBay International Shipping can also specify individual international shipping service options for a Fulfillment business policy. |
+| `handlingTime` | `object \| null` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `localPickup` | `boolean \| null` | No | If returned as &lt;code&gt;true&lt;/code&gt;, local pickup is available for this policy. |
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace to which this fulfillment policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string \| null` | No | A seller-defined name for this fulfillment policy. Names must be unique for policies assigned to the same marketplace. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 64 |
+| `pickupDropOff` | `boolean \| null` | No | If returned as &lt;code&gt;true&lt;/code&gt;, the seller offers the "Click and Collect" option. &lt;br&gt;&lt;br&gt;Currently, "Click and Collect" is available only to large retail merchants the eBay AU, UK, DE, FR, and IT marketplaces. |
+| `shippingOptions` | `object[] \| null` | No | This array is used to provide detailed information on the domestic and international shipping options available for the policy. A separate &lt;b&gt;ShippingOption&lt;/b&gt; object covers domestic shipping service options and international shipping service options (if the seller ships to international locations). &lt;br&gt;&lt;br&gt;The &lt;b&gt;optionType&lt;/b&gt; field indicates whether the &lt;b&gt;ShippingOption&lt;/b&gt; object applies to domestic or international shipping, and the &lt;b&gt;costType&lt;/b&gt; field indicates whether flat-rate shipping or calculated shipping will be used. &lt;p&gt;A separate &lt;b&gt;ShippingServices&lt;/b&gt; object is used to specify cost and other details for every available domestic and international shipping service option. &lt;/p&gt; |
+| `shipToLocations` | `object \| null` | No | This type consists of the &lt;b&gt;regionIncluded&lt;/b&gt; and &lt;b&gt;regionExcluded&lt;/b&gt; arrays, which indicate the areas to where the seller does and doesn't ship. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="handlingTime full type">
+
+```text
+{
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingOptions full type">
+
+```text
+{
+  costType?: string | null,
+  insuranceFee?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  insuranceOffered?: boolean | null,
+  optionType?: string | null,
+  packageHandlingCost?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  rateTableId?: string | null,
+  shippingDiscountProfileId?: string | null,
+  shippingPromotionOffered?: boolean | null,
+  shippingServices?: {
+    additionalShippingCost?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    buyerResponsibleForPickup?: boolean | null,
+    buyerResponsibleForShipping?: boolean | null,
+    freeShipping?: boolean | null,
+    shippingCarrierCode?: string | null,
+    shippingCost?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    shippingServiceCode?: string | null,
+    shipToLocations?: {
+      regionExcluded?: {
+        regionName?: string | null,
+        regionType?: string | null
+      }[] | null,
+      regionIncluded?: {
+        regionName?: string | null,
+        regionType?: string | null
+      }[] | null
+    } | null,
+    sortOrder?: number | null,
+    surcharge?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipToLocations full type">
+
+```text
+{
+  regionExcluded?: {
+    regionName?: string | null,
+    regionType?: string | null
+  }[] | null,
+  regionIncluded?: {
+    regionName?: string | null,
+    regionType?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFulfillmentPolicyByName
+
+`fulfillmentPolicy.getFulfillmentPolicyByName`
+
+fulfillmentPolicy.getFulfillmentPolicyByName. eBay GET /sell/account/v1/fulfillment_policy/get_by_policy_name.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.fulfillmentPolicy.getFulfillmentPolicyByName({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329', name: 'Spring collection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content-language` | `string` | No | Get the correct policies for a marketplace that supports multiple locales using the &lt;code&gt;Content-Language&lt;/code&gt; request header. For example, get the policies for the French locale of the Canadian marketplace by specifying &lt;code&gt;fr-CA&lt;/code&gt; for the &lt;code&gt;Content-Language&lt;/code&gt; header. Likewise, target the Dutch locale of the Belgium marketplace by setting &lt;code&gt;Content-Language: nl-BE&lt;/code&gt;. For details on header values, see &lt;a href="/api-docs/static/rest-request-components.html#HTTP" target="_blank"&gt;HTTP request headers&lt;/a&gt;. |
+| `marketplace_id` | `string` | Yes | This query parameter specifies the eBay marketplace of the policy you want to retrieve. For implementation help, refer to eBay API documentation at https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum |
+| `name` | `string` | Yes | This query parameter specifies the seller-defined name of the fulfillment policy you want to retrieve.&lt;br&gt;&lt;br&gt;This value can be retrieved for a fulfillment policy by using the &lt;a href="/api-docs/sell/account/resources/fulfillment_policy/methods/getFulfillmentPolicies" target="_blank "&gt;getFulfillmentPolicies&lt;/a&gt; method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[] \| null` | No | This container indicates whether the fulfillment policy applies to motor vehicle listings, or if it applies to non-motor vehicle listings. |
+| `description` | `string \| null` | No | A seller-defined description of the fulfillment policy. This description is only for the seller's use, and is not exposed on any eBay pages. This field is returned if set for the policy. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `freightShipping` | `boolean \| null` | No | If returned as &lt;code&gt;true&lt;/code&gt;, the seller offers freight shipping. Freight shipping can be used for large items over 150 lbs. |
+| `fulfillmentPolicyId` | `string \| null` | No | A unique eBay-assigned ID for the fulfillment policy. This ID is generated when the policy is created. |
+| `globalShipping` | `boolean \| null` | No | &lt;span class="tablenote"&gt;&lt;b&gt;Note&lt;/b&gt;: This field is only applicable for the eBay United Kingdom marketplace (&lt;code&gt;EBAY_GB&lt;/code&gt;).&lt;/span&gt;&lt;br&gt;If returned as &lt;code&gt;true&lt;/code&gt;, eBay's Global Shipping Program will be used by the seller to ship items to international locations.&lt;br&gt;&lt;br&gt;eBay International Shipping is an account level setting; no field needs to be set in a Fulfillment business policy to enable eBay International Shipping. If a US seller's account is opted in to eBay International Shipping, this shipping option will be enabled automatically for all listings where international shipping is available. A US seller who is opted in to eBay International Shipping can also specify individual international shipping service options for a Fulfillment business policy. |
+| `handlingTime` | `object \| null` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `localPickup` | `boolean \| null` | No | If returned as &lt;code&gt;true&lt;/code&gt;, local pickup is available for this policy. |
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace to which this fulfillment policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string \| null` | No | A seller-defined name for this fulfillment policy. Names must be unique for policies assigned to the same marketplace. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 64 |
+| `pickupDropOff` | `boolean \| null` | No | If returned as &lt;code&gt;true&lt;/code&gt;, the seller offers the "Click and Collect" option. &lt;br&gt;&lt;br&gt;Currently, "Click and Collect" is available only to large retail merchants the eBay AU, UK, DE, FR, and IT marketplaces. |
+| `shippingOptions` | `object[] \| null` | No | This array is used to provide detailed information on the domestic and international shipping options available for the policy. A separate &lt;b&gt;ShippingOption&lt;/b&gt; object covers domestic shipping service options and international shipping service options (if the seller ships to international locations). &lt;br&gt;&lt;br&gt;The &lt;b&gt;optionType&lt;/b&gt; field indicates whether the &lt;b&gt;ShippingOption&lt;/b&gt; object applies to domestic or international shipping, and the &lt;b&gt;costType&lt;/b&gt; field indicates whether flat-rate shipping or calculated shipping will be used. &lt;p&gt;A separate &lt;b&gt;ShippingServices&lt;/b&gt; object is used to specify cost and other details for every available domestic and international shipping service option. &lt;/p&gt; |
+| `shipToLocations` | `object \| null` | No | This type consists of the &lt;b&gt;regionIncluded&lt;/b&gt; and &lt;b&gt;regionExcluded&lt;/b&gt; arrays, which indicate the areas to where the seller does and doesn't ship. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="handlingTime full type">
+
+```text
+{
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingOptions full type">
+
+```text
+{
+  costType?: string | null,
+  insuranceFee?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  insuranceOffered?: boolean | null,
+  optionType?: string | null,
+  packageHandlingCost?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  rateTableId?: string | null,
+  shippingDiscountProfileId?: string | null,
+  shippingPromotionOffered?: boolean | null,
+  shippingServices?: {
+    additionalShippingCost?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    buyerResponsibleForPickup?: boolean | null,
+    buyerResponsibleForShipping?: boolean | null,
+    freeShipping?: boolean | null,
+    shippingCarrierCode?: string | null,
+    shippingCost?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    shippingServiceCode?: string | null,
+    shipToLocations?: {
+      regionExcluded?: {
+        regionName?: string | null,
+        regionType?: string | null
+      }[] | null,
+      regionIncluded?: {
+        regionName?: string | null,
+        regionType?: string | null
+      }[] | null
+    } | null,
+    sortOrder?: number | null,
+    surcharge?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipToLocations full type">
+
+```text
+{
+  regionExcluded?: {
+    regionName?: string | null,
+    regionType?: string | null
+  }[] | null,
+  regionIncluded?: {
+    regionName?: string | null,
+    regionType?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fulfillmentPolicy.list`
+
+fulfillmentPolicy.list. eBay GET /sell/account/v1/fulfillment_policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.fulfillmentPolicy.list({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content-language` | `string` | No | Get the correct policies for a marketplace that supports multiple locales using the &lt;code&gt;Content-Language&lt;/code&gt; request header. For example, get the policies for the French locale of the Canadian marketplace by specifying &lt;code&gt;fr-CA&lt;/code&gt; for the &lt;code&gt;Content-Language&lt;/code&gt; header. Likewise, target the Dutch locale of the Belgium marketplace by setting &lt;code&gt;Content-Language: nl-BE&lt;/code&gt;. For details on header values, see &lt;a href="/api-docs/static/rest-request-components.html#HTTP" target="_blank"&gt;HTTP request headers&lt;/a&gt;. |
+| `marketplace_id` | `string` | Yes | This query parameter specifies the eBay marketplace of the policies you want to retrieve. For implementation help, refer to eBay API documentation at https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentPolicies` | `object[] \| null` | No | A list of all of the seller's fulfillment policies defined for the specified marketplace. This array will be returned as empty if no fulfillment policies are defined for the specified marketplace. |
+| `href` | `string \| null` | No | This field is for future use. |
+| `limit` | `number \| null` | No | This field is for future use. |
+| `next` | `string \| null` | No | This field is for future use. |
+| `offset` | `number \| null` | No | This field is for future use. |
+| `prev` | `string \| null` | No | This field is for future use. |
+| `total` | `number \| null` | No | The total number of fulfillment policies retrieved in the result set. &lt;br&gt;&lt;br&gt;If no fulfillment policies are defined for the specified marketplace, this field is returned with a value of &lt;code&gt;0&lt;/code&gt;. |
+
+<AccordionGroup>
+<Accordion title="fulfillmentPolicies full type">
+
+```text
+{
+  categoryTypes?: {
+    default?: boolean | null,
+    name?: string | null
+  }[] | null,
+  description?: string | null,
+  freightShipping?: boolean | null,
+  fulfillmentPolicyId?: string | null,
+  globalShipping?: boolean | null,
+  handlingTime?: {
+    unit?: string | null,
+    value?: number | null
+  } | null,
+  localPickup?: boolean | null,
+  marketplaceId?: string | null,
+  name?: string | null,
+  pickupDropOff?: boolean | null,
+  shippingOptions?: {
+    costType?: string | null,
+    insuranceFee?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    insuranceOffered?: boolean | null,
+    optionType?: string | null,
+    packageHandlingCost?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    rateTableId?: string | null,
+    shippingDiscountProfileId?: string | null,
+    shippingPromotionOffered?: boolean | null,
+    shippingServices?: {
+      additionalShippingCost?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      buyerResponsibleForPickup?: boolean | null,
+      buyerResponsibleForShipping?: boolean | null,
+      freeShipping?: boolean | null,
+      shippingCarrierCode?: string | null,
+      shippingCost?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      shippingServiceCode?: string | null,
+      shipToLocations?: {
+        regionExcluded?: {
+          regionName?: string | null,
+          regionType?: string | null
+        }[] | null,
+        regionIncluded?: {
+          regionName?: string | null,
+          regionType?: string | null
+        }[] | null
+      } | null,
+      sortOrder?: number | null,
+      surcharge?: {
+        currency?: string | null,
+        value?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  shipToLocations?: {
+    regionExcluded?: {
+      regionName?: string | null,
+      regionType?: string | null
+    }[] | null,
+    regionIncluded?: {
+      regionName?: string | null,
+      regionType?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fulfillmentPolicy.update`
+
+fulfillmentPolicy.update. eBay PUT /sell/account/v1/fulfillment_policy/&#123;fulfillmentPolicyId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.fulfillmentPolicy.update({ fulfillmentPolicyId: 'e8cf838b-6093-5554-afb8-d330615aeef6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentPolicyId` | `string` | Yes | This path parameter specifies the ID of the fulfillment policy you want to update.&lt;br&gt;&lt;br&gt;This ID can be retrieved for a specific fulfillment policy by using the &lt;a href="/api-docs/sell/account/resources/fulfillment_policy/methods/getFulfillmentPolicies" target="_blank "&gt;getFulfillmentPolicies&lt;/a&gt; method. |
+| `categoryTypes` | `object[]` | No | This container is used to specify whether the fulfillment business policy applies to motor vehicle listings, or if it applies to non-motor vehicle listings. |
+| `description` | `string` | No | A seller-defined description of the fulfillment policy. This description is only for the seller's use, and is not exposed on any eBay pages. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `freightShipping` | `boolean` | No | This field is included and set to &lt;code&gt;true&lt;/code&gt; if freight shipping is available for the item. Freight shipping can be used for large items over 150 lbs.&lt;br&gt;&lt;br&gt;&lt;b&gt;Default&lt;/b&gt;: false |
+| `globalShipping` | `boolean` | No | &lt;span class="tablenote"&gt;&lt;b&gt;Note&lt;/b&gt;: This field is only applicable for the eBay United Kingdom marketplace (&lt;code&gt;EBAY_GB&lt;/code&gt;).&lt;/span&gt;&lt;br&gt;This field is included and set to &lt;code&gt;true&lt;/code&gt; if the seller wants to use the Global Shipping Program for international shipments. See the &lt;a href="https://pages.ebay.com/help/sell/shipping-globally.html "&gt;Global Shipping Program&lt;/a&gt; help topic for more details and requirements on the Global Shipping Program.&lt;br&gt;&lt;br&gt;A seller can use a combination of the Global Shipping Program and other international shipping services. &lt;br&gt;&lt;br&gt;If set to &lt;code&gt;false&lt;/code&gt; or if the field is omitted, the seller has to manually specifying individual international shipping services (if the seller ships internationally), as described in &lt;a href="https://developer.ebay.com/api-docs/sell/static/seller-accounts/ht_shipping-worldwide.html "&gt;Setting up worldwide shipping&lt;/a&gt;. &lt;br&gt;&lt;br&gt;Sellers opt in or out of the Global Shipping Program through the Shipping preferences in My eBay.&lt;br&gt;&lt;br&gt;eBay International Shipping is an account level setting; no field needs to be set in a Fulfillment business policy to enable eBay International Shipping. If a US seller's account is opted in to eBay International Shipping, this shipping option will be enabled automatically for all listings where international shipping is available. A US seller who is opted in to eBay International Shipping can also specify individual international shipping service options for a Fulfillment business policy.&lt;p&gt;&lt;b&gt;Default&lt;/b&gt;: false&lt;/p&gt; |
+| `handlingTime` | `object` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `localPickup` | `boolean` | No | This field should be included and set to &lt;code&gt;true&lt;/code&gt; if local pickup is one of the fulfillment options available to the buyer. It is possible for the seller to make local pickup and some shipping service options available to the buyer.&lt;br&gt;&lt;br&gt;With local pickup, the buyer and seller make arrangements for pickup time and location.&lt;br&gt;&lt;br&gt;&lt;b&gt;Default&lt;/b&gt;: &lt;code&gt;false&lt;/code&gt; |
+| `marketplaceId` | `string` | No | The ID of the eBay marketplace to which this fulfillment policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string` | No | A seller-defined name for this fulfillment policy. Names must be unique for policies assigned to the same marketplace. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 64 |
+| `pickupDropOff` | `boolean` | No | This field should be included and set to &lt;code&gt;true&lt;/code&gt; if the seller offers the "Click and Collect" feature for an item. &lt;p&gt;To enable "Click and Collect" on a listing, a seller must be eligible for Click and Collect. Currently, Click and Collect is available to only large retail merchants selling in the eBay AU, UK, DE, FR, and IT marketplaces.&lt;/p&gt; &lt;p&gt;In addition to setting this field to &lt;code&gt;true&lt;/code&gt;, the merchant must also do the following to enable the "Click and Collect" option on a listing: &lt;ul&gt;&lt;li&gt;Have inventory for the product at one or more physical stores tied to the merchant's account. &lt;p&gt;Sellers can use the &lt;b&gt;createInventoryLocation&lt;/b&gt; method in the Inventory API to associate physical stores to their account and they can then add inventory to specific store locations.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;Set an immediate payment requirement on the item. The immediate payment feature requires the seller to: &lt;ul&gt;&lt;li&gt;Set the &lt;b&gt;immediatePay&lt;/b&gt; flag in the payment policy to 'true'.&lt;/li&gt;&lt;li&gt;Have a valid store location with a complete street address.&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;When a merchant successfully lists an item with Click and Collect, prospective buyers within a reasonable distance from one of the merchant's stores (that has stock available) will see the "Available for Click and Collect" option on the listing, along with information on the closest store that has the item.&lt;/p&gt;&lt;b&gt;Default&lt;/b&gt;: false |
+| `shippingOptions` | `object[]` | No | This array is used to provide detailed information on the domestic and international shipping options available for the policy. &lt;br&gt;&lt;br&gt;A separate &lt;b&gt;ShippingOption&lt;/b&gt; object is required for domestic shipping service options and for international shipping service options (if the seller ships to international locations). &lt;ul&gt;&lt;li&gt;The &lt;b&gt;optionType&lt;/b&gt; field is used to indicate whether the &lt;b&gt;ShippingOption&lt;/b&gt; object applies to domestic or international shipping, and the &lt;b&gt;costType&lt;/b&gt; field is used to indicate whether flat-rate shipping or calculated shipping will be used.&lt;/li&gt; &lt;li&gt;The &lt;b&gt;rateTableId&lt;/b&gt; field can be used to associate a defined shipping rate table to the policy, and the &lt;b&gt;packageHandlingCost&lt;/b&gt; container can be used to set a handling charge for the policy.&lt;/li&gt;&lt;/ul&gt; &lt;p&gt;A separate &lt;b&gt;ShippingServices&lt;/b&gt; object will be used to specify cost and other details for every available domestic and international shipping service option. &lt;/p&gt; |
+| `shipToLocations` | `object` | No | This type consists of the &lt;b&gt;regionIncluded&lt;/b&gt; and &lt;b&gt;regionExcluded&lt;/b&gt; arrays, which indicate the areas to where the seller does and doesn't ship. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="handlingTime full type">
+
+```text
+{
+  unit?: string,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="shippingOptions full type">
+
+```text
+{
+  costType?: string,
+  insuranceFee?: {
+    currency?: string,
+    value?: string
+  },
+  insuranceOffered?: boolean,
+  optionType?: string,
+  packageHandlingCost?: {
+    currency?: string,
+    value?: string
+  },
+  rateTableId?: string,
+  shippingDiscountProfileId?: string,
+  shippingPromotionOffered?: boolean,
+  shippingServices?: {
+    additionalShippingCost?: {
+      currency?: string,
+      value?: string
+    },
+    buyerResponsibleForPickup?: boolean,
+    buyerResponsibleForShipping?: boolean,
+    freeShipping?: boolean,
+    shippingCarrierCode?: string,
+    shippingCost?: {
+      currency?: string,
+      value?: string
+    },
+    shippingServiceCode?: string,
+    shipToLocations?: {
+      regionExcluded?: {
+        regionName?: string,
+        regionType?: string
+      }[],
+      regionIncluded?: {
+        regionName?: string,
+        regionType?: string
+      }[]
+    },
+    sortOrder?: number,
+    surcharge?: {
+      currency?: string,
+      value?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="shipToLocations full type">
+
+```text
+{
+  regionExcluded?: {
+    regionName?: string,
+    regionType?: string
+  }[],
+  regionIncluded?: {
+    regionName?: string,
+    regionType?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[] \| null` | No | This container indicates whether the fulfillment business policy applies to motor vehicle listings, or if it applies to non-motor vehicle listings. |
+| `description` | `string \| null` | No | A seller-defined description of the fulfillment policy. This description is only for the seller's use, and is not exposed on any eBay pages. This field is returned if set for the policy. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `freightShipping` | `boolean \| null` | No | If returned as &lt;code&gt;true&lt;/code&gt;, the seller offers freight shipping. Freight shipping can be used for large items over 150 lbs. |
+| `fulfillmentPolicyId` | `string \| null` | No | A unique eBay-assigned ID for a fulfillment business policy. This ID is generated when the policy is created. |
+| `globalShipping` | `boolean \| null` | No | &lt;span class="tablenote"&gt;&lt;b&gt;Note&lt;/b&gt;: This field is only applicable for the eBay United Kingdom marketplace (&lt;code&gt;EBAY_GB&lt;/code&gt;).&lt;/span&gt;&lt;br&gt;This field is included and set to &lt;code&gt;true&lt;/code&gt; if the seller wants to use the Global Shipping Program for international shipments. See the &lt;a href="https://pages.ebay.com/help/sell/shipping-globally.html "&gt;Global Shipping Program&lt;/a&gt; help topic for more details and requirements on the Global Shipping Program.&lt;br&gt;&lt;br&gt;A seller can use a combination of the Global Shipping Program and other international shipping services. &lt;br&gt;&lt;br&gt;If set to &lt;code&gt;false&lt;/code&gt; or if the field is omitted, the seller has to manually specifying individual international shipping services (if the seller ships internationally), as described in &lt;a href="https://developer.ebay.com/api-docs/sell/static/seller-accounts/ht_shipping-worldwide.html "&gt;Setting up worldwide shipping&lt;/a&gt;. &lt;br&gt;&lt;br&gt;Sellers opt in or out of the Global Shipping Program through the Shipping preferences in My eBay.&lt;br&gt;&lt;br&gt;eBay International Shipping is an account level setting; no field needs to be set in a Fulfillment business policy to enable eBay International Shipping. If a US seller's account is opted in to eBay International Shipping, this shipping option will be enabled automatically for all listings where international shipping is available. A US seller who is opted in to eBay International Shipping can also specify individual international shipping service options for a Fulfillment business policy.&lt;/span&gt; |
+| `handlingTime` | `object \| null` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `localPickup` | `boolean \| null` | No | If returned as &lt;code&gt;true&lt;/code&gt;, local pickup is available for items using this policy. |
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace to which this fulfillment business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string \| null` | No | A seller-defined name for this fulfillment business policy. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 64 |
+| `pickupDropOff` | `boolean \| null` | No | If returned as &lt;code&gt;true&lt;/code&gt;, the seller offers the "Click and Collect" option. &lt;br&gt;&lt;br&gt;Currently, "Click and Collect" is available only to large retail merchants the eBay AU, UK, DE, FR, and IT marketplaces. |
+| `shippingOptions` | `object[] \| null` | No | This array is used to provide detailed information on the domestic and international shipping options available for the policy. A separate &lt;b&gt;ShippingOption&lt;/b&gt; object covers domestic shipping service options and international shipping service options (if the seller ships to international locations). &lt;br&gt;&lt;br&gt;The &lt;b&gt;optionType&lt;/b&gt; field indicates whether the &lt;b&gt;ShippingOption&lt;/b&gt; object applies to domestic or international shipping, and the &lt;b&gt;costType&lt;/b&gt; field indicates whether flat-rate shipping or calculated shipping will be used. &lt;p&gt;A separate &lt;b&gt;ShippingServices&lt;/b&gt; object is used to specify cost and other details for every available domestic and international shipping service option. &lt;/p&gt; |
+| `shipToLocations` | `object \| null` | No | This type consists of the &lt;b&gt;regionIncluded&lt;/b&gt; and &lt;b&gt;regionExcluded&lt;/b&gt; arrays, which indicate the areas to where the seller does and doesn't ship. |
+| `warnings` | `object[] \| null` | No | An array of one or more errors or warnings that were generated during the processing of the request. If there were no issues with the request, this array will return empty. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="handlingTime full type">
+
+```text
+{
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingOptions full type">
+
+```text
+{
+  costType?: string | null,
+  insuranceFee?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  insuranceOffered?: boolean | null,
+  optionType?: string | null,
+  packageHandlingCost?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  rateTableId?: string | null,
+  shippingDiscountProfileId?: string | null,
+  shippingPromotionOffered?: boolean | null,
+  shippingServices?: {
+    additionalShippingCost?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    buyerResponsibleForPickup?: boolean | null,
+    buyerResponsibleForShipping?: boolean | null,
+    freeShipping?: boolean | null,
+    shippingCarrierCode?: string | null,
+    shippingCost?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    shippingServiceCode?: string | null,
+    shipToLocations?: {
+      regionExcluded?: {
+        regionName?: string | null,
+        regionType?: string | null
+      }[] | null,
+      regionIncluded?: {
+        regionName?: string | null,
+        regionType?: string | null
+      }[] | null
+    } | null,
+    sortOrder?: number | null,
+    surcharge?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipToLocations full type">
+
+```text
+{
+  regionExcluded?: {
+    regionName?: string | null,
+    regionType?: string | null
+  }[] | null,
+  regionIncluded?: {
+    regionName?: string | null,
+    regionType?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

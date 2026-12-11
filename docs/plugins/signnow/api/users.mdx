@@ -1,0 +1,721 @@
+---
+title: "SignNow API: Users"
+sidebarTitle: "Users"
+description: "SignNow API reference for Users: 8 `signnow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SignNow API reference](/plugins/signnow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## documentgroups.get
+
+`users.documentgroups.get`
+
+Get document groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.users.documentgroups.get({ limit: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `any` | Yes | Number of document groups to return. Min: `1`, Max: `50`. |
+| `offset` | `any` | No | Number of document groups to skip. Min: `0`. Default: `0`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_groups` | `object[] \| null` | No | List of document groups. |
+| `document_group_total_count` | `number \| null` | No | Total number of document groups owned by the user. |
+| `originator_organization_settings` | `object[] \| null` | No | Settings of the user's organization that apply to signing sessions. |
+
+<AccordionGroup>
+<Accordion title="document_groups full type">
+
+```text
+{
+  state?: string | null,
+  group_id?: string | null,
+  documents?: {
+    id?: string | null,
+    name?: string | null,
+    roles?: string[] | null,
+    settings?: {
+      advanced_signing_flow?: boolean | null
+    } | null,
+    thumbnail?: {
+      large?: string | null,
+      small?: string | null,
+      medium?: string | null
+    } | null,
+    page_count?: number | null,
+    has_credit_card_number?: boolean | null
+  }[] | null,
+  folder_id?: string | null,
+  invite_id?: string | null,
+  group_name?: string | null,
+  is_embedded?: boolean | null,
+  last_updated?: string | null,
+  invite_status?: string | null,
+  freeform_invite?: {
+    id?: string | null
+  } | null,
+  has_guest_signer?: boolean | null,
+  is_full_declined?: boolean | null,
+  has_signing_group?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="originator_organization_settings full type">
+
+```text
+{
+  value?: string | null,
+  setting?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documentgroupTemplates.get
+
+`users.documentgroupTemplates.get`
+
+Get doc group templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.users.documentgroupTemplates.get({ limit: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `any` | Yes | The number of templates to get. |
+| `offset` | `any` | No | The number of templates to skip from the first one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_group_templates` | `object[] \| null` | No | Document group templates of the user. |
+| `document_group_template_total_count` | `number \| null` | No | Total number of document group templates of the user. |
+
+<AccordionGroup>
+<Accordion title="document_group_templates full type">
+
+```text
+{
+  folder_id?: null | null,
+  templates?: {
+    id?: string | null,
+    name?: string | null,
+    roles?: string[] | null,
+    thumbnail?: {
+      large?: string | null,
+      small?: string | null,
+      medium?: string | null
+    } | null
+  }[] | null,
+  is_prepared?: boolean | null,
+  owner_email?: string | null,
+  last_updated?: string | null,
+  own_as_merged?: boolean | null,
+  routing_details?: {
+    invite_steps?: {
+      order?: number | null,
+      invite_emails?: {
+        email?: string | null,
+        message?: string | null,
+        subject?: string | null,
+        reminder?: {
+          remind_after?: number | null,
+          remind_before?: number | null,
+          remind_repeat?: number | null
+        } | null,
+        expiration_days?: number | null,
+        has_sign_actions?: boolean | null
+      }[] | null,
+      invite_actions?: {
+        uuid?: string | null,
+        email?: string | null,
+        action?: string | null,
+        role_name?: string | null,
+        document_id?: string | null,
+        document_name?: string | null,
+        allow_reassign?: number | null,
+        authentication?: {
+          type?: null | null
+        } | null,
+        decline_by_signature?: number | null
+      }[] | null
+    }[] | null,
+    sign_as_merged?: boolean | null,
+    include_email_attachments?: null | null
+  } | null,
+  template_group_id?: string | null,
+  template_group_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## folder.create
+
+`users.folder.create`
+
+Create folder (POST /user/folder).
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.users.folder.create({ name: 'Sales Agreement', parent_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the new folder. |
+| `parent_id` | `string` | Yes | ID of the folder to create the new folder in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the created folder. |
+
+
+
+---
+
+## folder.delete
+
+`users.folder.delete`
+
+Delete folder (DELETE /user/folder/&#123;folder_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.users.folder.delete({ folder_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `any` | Yes | ID of the folder to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | `true` if the folder was deleted. |
+
+
+
+---
+
+## folder.list
+
+`users.folder.list`
+
+Get all folders (GET /user/folder).
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.users.folder.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `any` | No | Filter to apply to the document list. Possible values: `signing-status`, `documents-created`, `documents-updated`. Set the filter value in `filter-values`. |
+| `filter-values` | `any` | No | Value for the filter set in `filters`. For `signing-status`: `signed`, `pending`, `waiting-for-me`, `waiting-for-others`, `unsent`. For `documents-created` and `documents-updated`: a Unix timestamp; documents created or updated from that time are returned. Date filters do not apply to templates. |
+| `sortby` | `any` | No | Field to sort documents by. Possible values: `created`, `updated`, `recently_used`. `recently_used` sorts templates by the date the last invite was sent and applies to `Templates` folders. |
+| `order` | `any` | No | Sort order. Can be used only with `sortby`. Possible values: `desc`, `asc`. Default: `desc`. |
+| `limit` | `any` | No | Maximum number of documents to return. Max: `100`. Larger values are reduced to `100`. |
+| `offset` | `any` | No | Number of documents to skip before the returned page starts. |
+| `subfolder-data` | `any` | No | Whether to include subfolders in the response. Possible values: `1`, `0`. Must be used with `include_documents_subfolders`. |
+| `include_documents_subfolders` | `any` | No | Whether to include subfolders in the response. Possible values: `1`, `0`. Must be used with `subfolder-data`. |
+| `with_team_documents` | `any` | No | Whether to include `Team Documents` folders. Possible values: `true`, `false`. |
+| `only_favorites` | `any` | No | Whether to return only favorite documents and document groups. Possible values: `true`, `false`. Default: `false`. |
+| `entity_type` | `any` | No | Entities counted in `document_count` and `template_count`. Possible values: `document-all` (default): only documents or only templates, depending on the folder type. `all`: all entity types in the folder. `document`: documents that are not in a document group; `Documents`, `Archive`, and `Trash Bin` folders only. `document-group`: documents in document groups; `Documents`, `Archive`, and `Trash Bin` folders only. `template`: templates; `Templates` and `Trash Bin` folders only. `dgt`: document group templates; `Templates` and `Trash Bin` folders only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the root folder. |
+| `name` | `string \| null` | No | Name of the root folder. Always `Root`. |
+| `shared` | `boolean \| null` | No | Whether the folder is shared. |
+| `created` | `string \| null` | No | Unix timestamp of when the root folder was created, as a string. |
+| `folders` | `object[] \| null` | No | Top-level folders of the user, including system folders and team folders. |
+| `user_id` | `string \| null` | No | ID of the user. |
+| `documents` | `object[] \| null` | No | Documents directly in the root folder. Usually empty. |
+| `parent_id` | `string \| null` | No | ID of the parent folder. Always `null` for the root folder. |
+| `system_folder` | `boolean \| null` | No | Whether the folder is a system folder. Always `true` for the root folder. |
+| `total_documents` | `number \| null` | No | Number of documents directly in the root folder. |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  shared?: boolean | null,
+  created?: string | null,
+  team_id?: string | null,
+  user_id?: string | null,
+  team_name?: string | null,
+  team_type?: string | null,
+  folder_count?: string | null,
+  document_count?: string | null,
+  template_count?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## folder.update
+
+`users.folder.update`
+
+Rename folder (PUT /user/folder/&#123;folder_id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.users.folder.update({ folder_id: '3cd9758f093545089954894be9da90af210741b0', name: 'Sales Agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `any` | Yes | ID of the folder to rename. |
+| `name` | `string` | Yes | New name of the folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the renamed folder. |
+
+
+
+---
+
+## getCurrent
+
+`users.getCurrent`
+
+Get user info (GET /user).
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.users.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the user. |
+| `pro` | `number \| null` | No | Legacy flag of a paid account: `1` or `0`. |
+| `type` | `number \| null` | No | Account type. |
+| `teams` | `object[] \| null` | No | Teams the user belongs to. |
+| `active` | `string \| null` | No | Whether the account is active: `1` for active, `0` for inactive. |
+| `emails` | `string[] \| null` | No | Email addresses of the user. |
+| `locale` | `string \| null` | No | Language of the account, for example `en`. |
+| `status` | `object \| null` | No | Status of connected external accounts. |
+| `created` | `string \| null` | No | Unix timestamp of when the account was created, as a string. |
+| `credits` | `number \| null` | No | Number of document credits. |
+| `settings` | `Record<string, boolean> \| null` | No | Account settings as boolean flags, keyed by setting name. The set of settings depends on the account and plan. |
+| `verified` | `boolean \| null` | No | Whether the email address of the user is verified. |
+| `appleapps` | `boolean \| null` | No | Whether the account is connected to Apple. |
+| `companies` | `object[] \| null` | No | Companies the user belongs to. |
+| `last_name` | `string \| null` | No | Last name of the user. |
+| `avatar_url` | `string \| null` | No | URL of the user avatar. `null` if none is set. |
+| `first_name` | `string \| null` | No | First name of the user. |
+| `googleapps` | `boolean \| null` | No | Whether the account is connected to Google. |
+| `facebookapps` | `boolean \| null` | No | Whether the account is connected to Facebook. |
+| `is_logged_in` | `boolean \| null` | No | Whether the user is logged in. |
+| `organization` | `object \| null` | No | Organization the user belongs to. |
+| `microsoftapps` | `boolean \| null` | No | Whether the account is connected to Microsoft. |
+| `primary_email` | `string \| null` | No | Primary email address of the user. |
+| `subscriptions` | `object[] \| null` | No | The user's subscriptions. |
+| `billing_period` | `object \| null` | No | Current billing period. |
+| `document_count` | `number \| null` | No | Number of documents the user has. |
+| `premium_access` | `object \| null` | No | Access the user has through their subscription. |
+| `is_scim_managed` | `boolean \| null` | No | Whether the account is managed through SCIM. |
+| `password_changed` | `number \| null` | No | Unix timestamp of the last password change. |
+| `merchant_accounts` | `object[] \| null` | No | Payment merchant accounts connected to the user. |
+| `has_atticus_access` | `boolean \| null` | No | Whether the user has access to Atticus. |
+| `issue_notifications` | `object[] \| null` | No | Account notifications that need attention. |
+| `registration_source` | `string \| null` | No | Source the account was registered from. `null` if unknown. |
+| `signer_phone_invite` | `object \| null` | No | Phone invite details of the user. `null` if none. |
+| `application_settings` | `object \| null` | No | Settings of the application the request was made with. Each value is `null` if not set. |
+| `organization_settings` | `object[] \| null` | No | Settings of the organization the user belongs to. |
+| `modified_primary_email` | `string \| null` | No | Primary email address after the last change. The same as `primary_email` if it was not changed. |
+| `monthly_document_count` | `string \| null` | No | Number of documents the user has created this month, as a string. |
+| `lifetime_document_count` | `number \| null` | No | Number of documents the user has created since the account was opened. |
+| `cloud_export_account_details` | `object \| null` | No | Details of the connected cloud export account. `null` if none is connected. |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  team?: string | null,
+  type?: string | null,
+  admins?: {
+    id?: string | null,
+    email?: string | null,
+    billing?: number | null,
+    primary?: boolean | null,
+    is_secondary?: string | null,
+    document_access?: number | null
+  }[] | null,
+  team_options?: {
+    support_template_sl?: boolean | null,
+    hide_doc_copy_options?: boolean | null,
+    team_default_document_folder?: string | null
+  } | null,
+  workspace_id?: string | null,
+  created_since?: string | null,
+  document_count?: number | null,
+  team_owner_full_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  bad_copy_token?: boolean | null,
+  has_copy_token?: boolean | null,
+  has_salesforce_token?: boolean | null,
+  bad_cloud_export_token?: boolean | null,
+  has_cloud_export_token?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+  name?: string | null,
+  full_access?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  logos?: {
+  }[] | null,
+  teams?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  active?: boolean | null,
+  created?: string | null,
+  deleted?: string | null,
+  domains?: string[] | null,
+  updated?: string | null,
+  is_admin?: boolean | null,
+  has_admin?: boolean | null,
+  active_logo?: {
+  }[] | null,
+  is_workspace?: boolean | null,
+  is_superadmin?: boolean | null,
+  has_active_sso_configuration?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plan?: string | null,
+  term?: number | null,
+  seats?: number | null,
+  trial?: boolean | null,
+  addons?: {
+  }[] | null,
+  created?: number | null,
+  expired?: number | null,
+  updated?: number | null,
+  seat_role?: string | null,
+  used_seats?: number | null,
+  credit_card?: boolean | null,
+  is_freemium?: boolean | null,
+  plan_version?: number | null,
+  billing_cycle?: number | null,
+  is_usage_based?: boolean | null,
+  subscription_id?: string | null,
+  mobile_plan_type?: string | null,
+  seat_admin_email?: string | null,
+  gateway_subscription?: {
+    gateway?: string | null,
+    auto_renew?: boolean | null
+  } | null,
+  is_usage_based_seat_free?: boolean | null,
+  is_seat_free_subscription?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billing_period full type">
+
+```text
+{
+  end_date?: string | null,
+  start_date?: string | null,
+  end_timestamp?: number | null,
+  start_timestamp?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="premium_access full type">
+
+```text
+{
+  api?: {
+    key?: string | null,
+    level?: string | null,
+    is_trial?: boolean | null,
+    plan_name?: string | null,
+    created_at?: number | null,
+    expired_at?: number | null
+  } | null,
+  plan?: string | null,
+  seat?: {
+    role?: string | null
+  } | null,
+  user?: {
+    admin?: string | null,
+    email?: string | null,
+    status?: string | null,
+    username?: string | null,
+    last_name?: string | null,
+    added_date?: number | null,
+    first_name?: string | null
+  } | null,
+  error?: boolean | null,
+  trial?: boolean | null,
+  active?: boolean | null,
+  business?: boolean | null,
+  credit_card?: boolean | null,
+  subscription?: {
+    key?: string | null,
+    name?: string | null,
+    plan?: {
+      id?: number | null,
+      name?: string | null,
+      type?: string | null,
+      level?: string | null,
+      price?: number | null,
+      groups?: string[] | null,
+      plan_id?: string | null,
+      is_trial?: boolean | null,
+      billing_cycle?: number | null,
+      is_marketplace?: boolean | null,
+      mobile_plan_type?: string | null
+    } | null,
+    term?: number | null,
+    seats?: number | null,
+    addons?: {
+    }[] | null,
+    status?: string | null,
+    version?: number | null,
+    corporate?: boolean | null,
+    created_at?: number | null,
+    expired_at?: number | null,
+    updated_at?: number | null,
+    used_seats?: number | null,
+    admin_email?: string | null,
+    marketplace?: {
+      name?: string | null
+    } | null,
+    cancelled_at?: number | null,
+    trial_period?: {
+    } | null,
+    serial_number?: string | null,
+    in_grace_period?: boolean | null,
+    gateway_subscription?: {
+      gateway?: string | null,
+      auto_renew?: boolean | null
+    } | null,
+    grace_period_expires_at?: number | null
+  } | null,
+  has_delayed_subscription?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchant_accounts full type">
+
+```text
+{
+  id?: string | null,
+  scope?: string | null,
+  currency?: string | null,
+  currencies?: string[] | null,
+  currency_name?: string | null,
+  merchant_type?: string | null,
+  merchant_account_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="issue_notifications full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signer_phone_invite full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="application_settings full type">
+
+```text
+{
+  embedded_sending_close_button_text?: string | null,
+  embedded_sending_close_button_visible?: boolean | null,
+  embedded_sending_continue_button_text?: string | null,
+  embedded_sending_continue_button_visible?: boolean | null,
+  embedded_editor_session_close_button_text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization_settings full type">
+
+```text
+{
+  value?: string | null,
+  setting?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cloud_export_account_details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Change user details.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.users.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `password` | `string` | No | New password of the user. |
+| `last_name` | `string` | No | New last name of the user. |
+| `first_name` | `string` | No | New first name of the user. |
+| `logout_all` | `string` | No | Defines which user tokens expire. Must be a string. * `"true"`: all user tokens with `scope=*` expire. * `"false"`: all user tokens except the current one expire. Default: `"true"`. |
+| `old_password` | `string` | No | Current password of the user. Required if `password` is in the request body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the user. |
+| `last_name` | `string \| null` | No | Last name of the user. |
+| `first_name` | `string \| null` | No | First name of the user. |
+
+
+
+---
+

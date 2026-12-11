@@ -1,0 +1,960 @@
+---
+title: "Etsy API: Shipping Profiles"
+sidebarTitle: "Shipping Profiles"
+description: "Etsy API reference for Shipping Profiles: 13 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shippingProfiles.create`
+
+Creates a new ShippingProfile. You can pass a country iso code or a region when creating a ShippingProfile, but not both. Only one is required. You must pass either a shipping_carrier_id AND mail_class, or both min and max_delivery_days.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.shippingProfiles.create({
+	shop_id: 12345678,
+	title: 'Standard shipping',
+	origin_country_iso: 'US',
+	destination_country_iso: 'US',
+	primary_cost: 4.5,
+	secondary_cost: 1,
+	min_processing_time: 1,
+	max_processing_time: 3,
+	min_delivery_days: 3,
+	max_delivery_days: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `title` | `string` | Yes | The name string of this shipping profile. |
+| `origin_country_iso` | `string` | Yes | The ISO code of the country from which the listing ships. |
+| `primary_cost` | `number` | Yes | The cost of shipping to this country/region alone, measured in the store's default currency. |
+| `secondary_cost` | `number` | Yes | The cost of shipping to this country/region with another item, measured in the store's default currency. |
+| `min_processing_time` | `number` | No | The minimum time required to process to ship listings with this shipping profile. |
+| `max_processing_time` | `number` | No | The maximum processing time the listing needs to ship. |
+| `processing_time_unit` | `business_days \| weeks` | No | The unit used to represent how long a processing time is. A week is equivalent to the set processing schedule (default to 5 business days). If none is provided, the unit is set to "business_days". |
+| `destination_country_iso` | `string` | No | The ISO code of the country to which the listing ships. If null, request sets destination to destination_region. Required if destination_region is null or not provided. |
+| `destination_region` | `eu \| non_eu \| none` | No | The code of the region to which the listing ships. A region represents a set of countries. Supported regions are Europe Union and Non-Europe Union (countries in Europe not in EU). If `none`, request sets destination to destination_country_iso. Required if destination_country_iso is null or not provided. |
+| `origin_postal_code` | `string` | No | The postal code string (not necessarily a number) for the location from which the listing ships. Required if the `origin_country_iso` supports postal codes. See the [Fulfillment Tutorial docs](https://developer.etsy.com/documentation/tutorials/fulfillment/#countries-requiring-postal-codes) for more info |
+| `shipping_carrier_id` | `number` | No | The unique ID of a supported shipping carrier, which is used to calculate an Estimated Delivery Date. **Required with `mail_class`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `mail_class` | `string` | No | The unique ID string of a shipping carrier's mail class, which is used to calculate an estimated delivery date. **Required with `shipping_carrier_id`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `min_delivery_days` | `number` | No | The minimum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `max_delivery_days`** if `mail_class` is null. |
+| `max_delivery_days` | `number` | No | The maximum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `min_delivery_days`** if `mail_class` is null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipping_profile_id` | `number \| null` | No | The numeric ID of the shipping profile. |
+| `title` | `string \| null \| null` | No | The name string of this shipping profile. |
+| `user_id` | `number \| null` | No | The numeric ID for the [user](/documentation/reference#tag/User) who owns the shipping profile. |
+| `origin_country_iso` | `string \| null` | No | The ISO code of the country from which the listing ships. |
+| `is_deleted` | `boolean \| null` | No | When true, someone deleted this shipping profile. |
+| `shipping_profile_destinations` | `object[] \| null` | No | A list of [shipping profile destinations](/documentation/reference/#operation/createShopShippingProfileDestination) available for this shipping profile. |
+| `shipping_profile_upgrades` | `object[] \| null` | No | A list of [shipping profile upgrades](/documentation/reference/#operation/createShopShippingProfileUpgrade) available for this shipping profile. |
+| `origin_postal_code` | `string \| null \| null` | No | The postal code string (not necessarily a number) for the location from which the listing ships. Required if the `origin_country_iso` supports postal codes. See the [Fulfillment Tutorial docs](https://developer.etsy.com/documentation/tutorials/fulfillment/#countries-requiring-postal-codes) for more info |
+| `profile_type` | `string \| null` | No | — |
+| `domestic_handling_fee` | `number \| null` | No | The domestic handling fee added to buyer's shipping total - only available for calculated shipping profiles. |
+| `international_handling_fee` | `number \| null` | No | The international handling fee added to buyer's shipping total - only available for calculated shipping profiles. |
+
+<AccordionGroup>
+<Accordion title="shipping_profile_destinations full type">
+
+```text
+{
+  shipping_profile_destination_id?: number | null,
+  shipping_profile_id?: number | null,
+  origin_country_iso?: string | null,
+  destination_country_iso?: string | null,
+  destination_region?: string | null,
+  primary_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  secondary_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_carrier_id?: number | null | null,
+  mail_class?: string | null | null,
+  min_delivery_days?: number | null | null,
+  max_delivery_days?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipping_profile_upgrades full type">
+
+```text
+{
+  shipping_profile_id?: number | null,
+  upgrade_id?: number | null,
+  upgrade_name?: string | null,
+  type?: number | null,
+  rank?: number | null,
+  language?: string | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  secondary_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_carrier_id?: number | null | null,
+  mail_class?: string | null | null,
+  min_delivery_days?: number | null | null,
+  max_delivery_days?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDestination
+
+`shippingProfiles.createDestination`
+
+Creates a new shipping destination, which sets the shipping cost, carrier, and class for a destination in a shipping profile. createShopShippingProfileDestination assigns costs using the currency of the associated shop. Set the destination using either `destination_country_iso` or `destination_region`; `destination_country_iso` and `destination_region` are mutually exclusive — set one or the other. Setting both triggers error 400.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.shippingProfiles.createDestination({
+	shop_id: 12345678,
+	shipping_profile_id: 6722757781,
+	destination_country_iso: 'CA',
+	primary_cost: 12,
+	secondary_cost: 3,
+	min_delivery_days: 5,
+	max_delivery_days: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `shipping_profile_id` | `number` | Yes | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+| `primary_cost` | `number` | Yes | The cost of shipping to this country/region alone, measured in the store's default currency. |
+| `secondary_cost` | `number` | Yes | The cost of shipping to this country/region with another item, measured in the store's default currency. |
+| `destination_country_iso` | `string` | No | The ISO code of the country to which the listing ships. If null, request sets destination to destination_region. Required if destination_region is null or not provided. |
+| `destination_region` | `eu \| non_eu \| none` | No | The code of the region to which the listing ships. A region represents a set of countries. Supported regions are Europe Union and Non-Europe Union (countries in Europe not in EU). If `none`, request sets destination to destination_country_iso. Required if destination_country_iso is null or not provided. |
+| `shipping_carrier_id` | `number` | No | The unique ID of a supported shipping carrier, which is used to calculate an Estimated Delivery Date. **Required with `mail_class`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `mail_class` | `string` | No | The unique ID string of a shipping carrier's mail class, which is used to calculate an estimated delivery date. **Required with `shipping_carrier_id`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `min_delivery_days` | `number` | No | The minimum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `max_delivery_days`** if `mail_class` is null. |
+| `max_delivery_days` | `number` | No | The maximum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `min_delivery_days`** if `mail_class` is null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipping_profile_destination_id` | `number \| null` | No | The numeric ID of the shipping profile destination in the [shipping profile](/documentation/reference#tag/Shop-ShippingProfile) associated with the listing. |
+| `shipping_profile_id` | `number \| null` | No | The numeric ID of the shipping profile. |
+| `origin_country_iso` | `string \| null` | No | The ISO code of the country from which the listing ships. |
+| `destination_country_iso` | `string \| null` | No | The ISO code of the country to which the listing ships. If null, request sets destination to destination_region. Required if destination_region is null or not provided. |
+| `destination_region` | `string \| null` | No | The code of the region to which the listing ships. A region represents a set of countries. Supported regions are Europe Union and Non-Europe Union (countries in Europe not in EU). If `none`, request sets destination to destination_country_iso. Required if destination_country_iso is null or not provided. |
+| `primary_cost` | `object \| null` | No | The cost of shipping to this country/region alone, measured in the store's default currency. |
+| `secondary_cost` | `object \| null` | No | The cost of shipping to this country/region with another item, measured in the store's default currency. |
+| `shipping_carrier_id` | `number \| null \| null` | No | The unique ID of a supported shipping carrier, which is used to calculate an Estimated Delivery Date. **Required with `mail_class`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `mail_class` | `string \| null \| null` | No | The unique ID string of a shipping carrier's mail class, which is used to calculate an estimated delivery date. **Required with `shipping_carrier_id`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `min_delivery_days` | `number \| null \| null` | No | The minimum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `max_delivery_days`** if `mail_class` is null. |
+| `max_delivery_days` | `number \| null \| null` | No | The maximum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `min_delivery_days`** if `mail_class` is null. |
+
+<AccordionGroup>
+<Accordion title="primary_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secondary_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUpgrade
+
+`shippingProfiles.createUpgrade`
+
+Creates a new shipping profile upgrade, which can establish a price for a shipping option, such as an alternate carrier or faster delivery.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.shippingProfiles.createUpgrade({
+	shop_id: 12345678,
+	shipping_profile_id: 6722757781,
+	type: 0,
+	upgrade_name: 'Priority shipping',
+	price: 5,
+	secondary_price: 2,
+	min_delivery_days: 1,
+	max_delivery_days: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `shipping_profile_id` | `number` | Yes | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+| `type` | `0 \| 1` | Yes | The type of the shipping upgrade. Domestic (0) or international (1). |
+| `upgrade_name` | `string` | Yes | Name for the shipping upgrade shown to shoppers at checkout, e.g. USPS Priority. |
+| `price` | `number` | Yes | Additional cost of adding the shipping upgrade. |
+| `secondary_price` | `number` | Yes | Additional cost of adding the shipping upgrade for each additional item. |
+| `shipping_carrier_id` | `number` | No | The unique ID of a supported shipping carrier, which is used to calculate an Estimated Delivery Date. **Required with `mail_class`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `mail_class` | `string` | No | The unique ID string of a shipping carrier's mail class, which is used to calculate an estimated delivery date. **Required with `shipping_carrier_id`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `min_delivery_days` | `number` | No | The minimum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `max_delivery_days`** if `mail_class` is null. |
+| `max_delivery_days` | `number` | No | The maximum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `min_delivery_days`** if `mail_class` is null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipping_profile_id` | `number \| null` | No | The numeric ID of the base shipping profile. |
+| `upgrade_id` | `number \| null` | No | The numeric ID that is associated with a shipping upgrade |
+| `upgrade_name` | `string \| null` | No | Name for the shipping upgrade shown to shoppers at checkout, e.g. USPS Priority. |
+| `type` | `number \| null` | No | The type of the shipping upgrade. Domestic (0) or international (1). |
+| `rank` | `number \| null` | No | The positive non-zero numeric position in the images displayed in a listing, with rank 1 images appearing in the left-most position in a listing. |
+| `language` | `string \| null` | No | The IETF language tag for the language of the shipping profile. Ex: `de`, `en`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt` |
+| `price` | `object \| null` | No | Additional cost of adding the shipping upgrade. |
+| `secondary_price` | `object \| null` | No | Additional cost of adding the shipping upgrade for each additional item. |
+| `shipping_carrier_id` | `number \| null \| null` | No | The unique ID of a supported shipping carrier, which is used to calculate an Estimated Delivery Date. **Required with `mail_class`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `mail_class` | `string \| null \| null` | No | The unique ID string of a shipping carrier's mail class, which is used to calculate an estimated delivery date. **Required with `shipping_carrier_id`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `min_delivery_days` | `number \| null \| null` | No | The minimum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `max_delivery_days`** if `mail_class` is null. |
+| `max_delivery_days` | `number \| null \| null` | No | The maximum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `min_delivery_days`** if `mail_class` is null. |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secondary_price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shippingProfiles.delete`
+
+Deletes a ShippingProfile by given id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.shippingProfiles.delete({ shop_id: 12345678, shipping_profile_id: 6722757781 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `shipping_profile_id` | `number` | Yes | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Etsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteDestination
+
+`shippingProfiles.deleteDestination`
+
+Deletes a shipping destination and removes the destination option from every listing that uses the associated shipping profile. A shipping profile requires at least one shipping destination, so this endpoint cannot delete the final shipping destination for any shipping profile. To delete the final shipping destination from a shipping profile, you must delete the entire shipping profile.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.shippingProfiles.deleteDestination({ shop_id: 12345678, shipping_profile_id: 6722757781, shipping_profile_destination_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `shipping_profile_id` | `number` | Yes | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+| `shipping_profile_destination_id` | `number` | Yes | The numeric ID of the shipping profile destination in the [shipping profile](/documentation/reference#tag/Shop-ShippingProfile) associated with the listing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Etsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteUpgrade
+
+`shippingProfiles.deleteUpgrade`
+
+Deletes a shipping profile upgrade and removes the upgrade option from every listing that uses the associated shipping profile.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.shippingProfiles.deleteUpgrade({ shop_id: 12345678, shipping_profile_id: 6722757781, upgrade_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `shipping_profile_id` | `number` | Yes | The numeric ID of the shipping profile. |
+| `upgrade_id` | `number` | Yes | The numeric ID that is associated with a shipping upgrade |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Etsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`shippingProfiles.get`
+
+Retrieves a Shipping Profile referenced by shipping profile ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.shippingProfiles.get({ shop_id: 12345678, shipping_profile_id: 6722757781 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `shipping_profile_id` | `number` | Yes | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipping_profile_id` | `number \| null` | No | The numeric ID of the shipping profile. |
+| `title` | `string \| null \| null` | No | The name string of this shipping profile. |
+| `user_id` | `number \| null` | No | The numeric ID for the [user](/documentation/reference#tag/User) who owns the shipping profile. |
+| `origin_country_iso` | `string \| null` | No | The ISO code of the country from which the listing ships. |
+| `is_deleted` | `boolean \| null` | No | When true, someone deleted this shipping profile. |
+| `shipping_profile_destinations` | `object[] \| null` | No | A list of [shipping profile destinations](/documentation/reference/#operation/createShopShippingProfileDestination) available for this shipping profile. |
+| `shipping_profile_upgrades` | `object[] \| null` | No | A list of [shipping profile upgrades](/documentation/reference/#operation/createShopShippingProfileUpgrade) available for this shipping profile. |
+| `origin_postal_code` | `string \| null \| null` | No | The postal code string (not necessarily a number) for the location from which the listing ships. Required if the `origin_country_iso` supports postal codes. See the [Fulfillment Tutorial docs](https://developer.etsy.com/documentation/tutorials/fulfillment/#countries-requiring-postal-codes) for more info |
+| `profile_type` | `string \| null` | No | — |
+| `domestic_handling_fee` | `number \| null` | No | The domestic handling fee added to buyer's shipping total - only available for calculated shipping profiles. |
+| `international_handling_fee` | `number \| null` | No | The international handling fee added to buyer's shipping total - only available for calculated shipping profiles. |
+
+<AccordionGroup>
+<Accordion title="shipping_profile_destinations full type">
+
+```text
+{
+  shipping_profile_destination_id?: number | null,
+  shipping_profile_id?: number | null,
+  origin_country_iso?: string | null,
+  destination_country_iso?: string | null,
+  destination_region?: string | null,
+  primary_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  secondary_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_carrier_id?: number | null | null,
+  mail_class?: string | null | null,
+  min_delivery_days?: number | null | null,
+  max_delivery_days?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipping_profile_upgrades full type">
+
+```text
+{
+  shipping_profile_id?: number | null,
+  upgrade_id?: number | null,
+  upgrade_name?: string | null,
+  type?: number | null,
+  rank?: number | null,
+  language?: string | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  secondary_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_carrier_id?: number | null | null,
+  mail_class?: string | null | null,
+  min_delivery_days?: number | null | null,
+  max_delivery_days?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shippingProfiles.list`
+
+Retrieves a list of shipping profiles available in the specific Etsy shop identified by its shop ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.shippingProfiles.list({ shop_id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  shipping_profile_id?: number | null,
+  title?: string | null | null,
+  user_id?: number | null,
+  origin_country_iso?: string | null,
+  is_deleted?: boolean | null,
+  shipping_profile_destinations?: {
+    shipping_profile_destination_id?: number | null,
+    shipping_profile_id?: number | null,
+    origin_country_iso?: string | null,
+    destination_country_iso?: string | null,
+    destination_region?: string | null,
+    primary_cost?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    secondary_cost?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    shipping_carrier_id?: number | null | null,
+    mail_class?: string | null | null,
+    min_delivery_days?: number | null | null,
+    max_delivery_days?: number | null | null
+  }[] | null,
+  shipping_profile_upgrades?: {
+    shipping_profile_id?: number | null,
+    upgrade_id?: number | null,
+    upgrade_name?: string | null,
+    type?: number | null,
+    rank?: number | null,
+    language?: string | null,
+    price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    secondary_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    shipping_carrier_id?: number | null | null,
+    mail_class?: string | null | null,
+    min_delivery_days?: number | null | null,
+    max_delivery_days?: number | null | null
+  }[] | null,
+  origin_postal_code?: string | null | null,
+  profile_type?: string | null,
+  domestic_handling_fee?: number | null,
+  international_handling_fee?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDestinations
+
+`shippingProfiles.listDestinations`
+
+Retrieves a list of shipping destination objects associated with a shipping profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.shippingProfiles.listDestinations({ shop_id: 12345678, shipping_profile_id: 6722757781 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `shipping_profile_id` | `number` | Yes | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+| `limit` | `number` | No | The maximum number of results to return. |
+| `offset` | `number` | No | The number of records to skip before selecting the first result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of results. |
+| `results` | `object[] \| null` | No | The list of requested resources. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  shipping_profile_destination_id?: number | null,
+  shipping_profile_id?: number | null,
+  origin_country_iso?: string | null,
+  destination_country_iso?: string | null,
+  destination_region?: string | null,
+  primary_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  secondary_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_carrier_id?: number | null | null,
+  mail_class?: string | null | null,
+  min_delivery_days?: number | null | null,
+  max_delivery_days?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUpgrades
+
+`shippingProfiles.listUpgrades`
+
+Retrieves the list of shipping profile upgrades assigned to a specific shipping profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.shippingProfiles.listUpgrades({ shop_id: 12345678, shipping_profile_id: 6722757781 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `shipping_profile_id` | `number` | Yes | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of results. |
+| `results` | `object[] \| null` | No | The list of requested resources. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  shipping_profile_id?: number | null,
+  upgrade_id?: number | null,
+  upgrade_name?: string | null,
+  type?: number | null,
+  rank?: number | null,
+  language?: string | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  secondary_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_carrier_id?: number | null | null,
+  mail_class?: string | null | null,
+  min_delivery_days?: number | null | null,
+  max_delivery_days?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shippingProfiles.update`
+
+Changes the settings in a shipping profile. You can pass a country iso code or a region when updating a ShippingProfile, but not both. Only one is required. You must pass either a shipping_carrier_id AND mail_class, or both min and max_delivery_days.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.shippingProfiles.update({ shop_id: 12345678, shipping_profile_id: 6722757781 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `shipping_profile_id` | `number` | Yes | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+| `title` | `string` | No | The name string of this shipping profile. |
+| `origin_country_iso` | `string` | No | The ISO code of the country from which the listing ships. |
+| `min_processing_time` | `number` | No | The minimum time required to process to ship listings with this shipping profile. |
+| `max_processing_time` | `number` | No | The maximum processing time the listing needs to ship. |
+| `processing_time_unit` | `business_days \| weeks` | No | The unit used to represent how long a processing time is. A week is equivalent to the set processing schedule (default to 5 business days). If none is provided, the unit is set to "business_days". |
+| `origin_postal_code` | `string` | No | The postal code string (not necessarily a number) for the location from which the listing ships. Required if the `origin_country_iso` supports postal codes. See the [Fulfillment Tutorial docs](https://developer.etsy.com/documentation/tutorials/fulfillment/#countries-requiring-postal-codes) for more info |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipping_profile_id` | `number \| null` | No | The numeric ID of the shipping profile. |
+| `title` | `string \| null \| null` | No | The name string of this shipping profile. |
+| `user_id` | `number \| null` | No | The numeric ID for the [user](/documentation/reference#tag/User) who owns the shipping profile. |
+| `origin_country_iso` | `string \| null` | No | The ISO code of the country from which the listing ships. |
+| `is_deleted` | `boolean \| null` | No | When true, someone deleted this shipping profile. |
+| `shipping_profile_destinations` | `object[] \| null` | No | A list of [shipping profile destinations](/documentation/reference/#operation/createShopShippingProfileDestination) available for this shipping profile. |
+| `shipping_profile_upgrades` | `object[] \| null` | No | A list of [shipping profile upgrades](/documentation/reference/#operation/createShopShippingProfileUpgrade) available for this shipping profile. |
+| `origin_postal_code` | `string \| null \| null` | No | The postal code string (not necessarily a number) for the location from which the listing ships. Required if the `origin_country_iso` supports postal codes. See the [Fulfillment Tutorial docs](https://developer.etsy.com/documentation/tutorials/fulfillment/#countries-requiring-postal-codes) for more info |
+| `profile_type` | `string \| null` | No | — |
+| `domestic_handling_fee` | `number \| null` | No | The domestic handling fee added to buyer's shipping total - only available for calculated shipping profiles. |
+| `international_handling_fee` | `number \| null` | No | The international handling fee added to buyer's shipping total - only available for calculated shipping profiles. |
+
+<AccordionGroup>
+<Accordion title="shipping_profile_destinations full type">
+
+```text
+{
+  shipping_profile_destination_id?: number | null,
+  shipping_profile_id?: number | null,
+  origin_country_iso?: string | null,
+  destination_country_iso?: string | null,
+  destination_region?: string | null,
+  primary_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  secondary_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_carrier_id?: number | null | null,
+  mail_class?: string | null | null,
+  min_delivery_days?: number | null | null,
+  max_delivery_days?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipping_profile_upgrades full type">
+
+```text
+{
+  shipping_profile_id?: number | null,
+  upgrade_id?: number | null,
+  upgrade_name?: string | null,
+  type?: number | null,
+  rank?: number | null,
+  language?: string | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  secondary_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_carrier_id?: number | null | null,
+  mail_class?: string | null | null,
+  min_delivery_days?: number | null | null,
+  max_delivery_days?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDestination
+
+`shippingProfiles.updateDestination`
+
+Updates an existing shipping destination, which can set or reassign the shipping cost, carrier, and class for a destination.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.shippingProfiles.updateDestination({ shop_id: 12345678, shipping_profile_id: 6722757781, shipping_profile_destination_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `shipping_profile_id` | `number` | Yes | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+| `shipping_profile_destination_id` | `number` | Yes | The numeric ID of the shipping profile destination in the [shipping profile](/documentation/reference#tag/Shop-ShippingProfile) associated with the listing. |
+| `primary_cost` | `number` | No | The cost of shipping to this country/region alone, measured in the store's default currency. |
+| `secondary_cost` | `number` | No | The cost of shipping to this country/region with another item, measured in the store's default currency. |
+| `destination_country_iso` | `string` | No | The ISO code of the country to which the listing ships. If null, request sets destination to destination_region. Required if destination_region is null or not provided. |
+| `destination_region` | `eu \| non_eu \| none` | No | The code of the region to which the listing ships. A region represents a set of countries. Supported regions are Europe Union and Non-Europe Union (countries in Europe not in EU). If `none`, request sets destination to destination_country_iso. Required if destination_country_iso is null or not provided. |
+| `shipping_carrier_id` | `number` | No | The unique ID of a supported shipping carrier, which is used to calculate an Estimated Delivery Date. **Required with `mail_class`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `mail_class` | `string` | No | The unique ID string of a shipping carrier's mail class, which is used to calculate an estimated delivery date. **Required with `shipping_carrier_id`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `min_delivery_days` | `number` | No | The minimum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `max_delivery_days`** if `mail_class` is null. |
+| `max_delivery_days` | `number` | No | The maximum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `min_delivery_days`** if `mail_class` is null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipping_profile_destination_id` | `number \| null` | No | The numeric ID of the shipping profile destination in the [shipping profile](/documentation/reference#tag/Shop-ShippingProfile) associated with the listing. |
+| `shipping_profile_id` | `number \| null` | No | The numeric ID of the shipping profile. |
+| `origin_country_iso` | `string \| null` | No | The ISO code of the country from which the listing ships. |
+| `destination_country_iso` | `string \| null` | No | The ISO code of the country to which the listing ships. If null, request sets destination to destination_region. Required if destination_region is null or not provided. |
+| `destination_region` | `string \| null` | No | The code of the region to which the listing ships. A region represents a set of countries. Supported regions are Europe Union and Non-Europe Union (countries in Europe not in EU). If `none`, request sets destination to destination_country_iso. Required if destination_country_iso is null or not provided. |
+| `primary_cost` | `object \| null` | No | The cost of shipping to this country/region alone, measured in the store's default currency. |
+| `secondary_cost` | `object \| null` | No | The cost of shipping to this country/region with another item, measured in the store's default currency. |
+| `shipping_carrier_id` | `number \| null \| null` | No | The unique ID of a supported shipping carrier, which is used to calculate an Estimated Delivery Date. **Required with `mail_class`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `mail_class` | `string \| null \| null` | No | The unique ID string of a shipping carrier's mail class, which is used to calculate an estimated delivery date. **Required with `shipping_carrier_id`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `min_delivery_days` | `number \| null \| null` | No | The minimum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `max_delivery_days`** if `mail_class` is null. |
+| `max_delivery_days` | `number \| null \| null` | No | The maximum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `min_delivery_days`** if `mail_class` is null. |
+
+<AccordionGroup>
+<Accordion title="primary_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secondary_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateUpgrade
+
+`shippingProfiles.updateUpgrade`
+
+Updates a shipping profile upgrade and updates any listings that use the shipping profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.shippingProfiles.updateUpgrade({ shop_id: 12345678, shipping_profile_id: 6722757781, upgrade_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `shipping_profile_id` | `number` | Yes | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+| `upgrade_id` | `number` | Yes | The numeric ID that is associated with a shipping upgrade |
+| `upgrade_name` | `string` | No | Name for the shipping upgrade shown to shoppers at checkout, e.g. USPS Priority. |
+| `type` | `0 \| 1` | No | The type of the shipping upgrade. Domestic (0) or international (1). |
+| `price` | `number` | No | Additional cost of adding the shipping upgrade. |
+| `secondary_price` | `number` | No | Additional cost of adding the shipping upgrade for each additional item. |
+| `shipping_carrier_id` | `number` | No | The unique ID of a supported shipping carrier, which is used to calculate an Estimated Delivery Date. **Required with `mail_class`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `mail_class` | `string` | No | The unique ID string of a shipping carrier's mail class, which is used to calculate an estimated delivery date. **Required with `shipping_carrier_id`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `min_delivery_days` | `number` | No | The minimum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `max_delivery_days`** if `mail_class` is null. |
+| `max_delivery_days` | `number` | No | The maximum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `min_delivery_days`** if `mail_class` is null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipping_profile_id` | `number \| null` | No | The numeric ID of the base shipping profile. |
+| `upgrade_id` | `number \| null` | No | The numeric ID that is associated with a shipping upgrade |
+| `upgrade_name` | `string \| null` | No | Name for the shipping upgrade shown to shoppers at checkout, e.g. USPS Priority. |
+| `type` | `number \| null` | No | The type of the shipping upgrade. Domestic (0) or international (1). |
+| `rank` | `number \| null` | No | The positive non-zero numeric position in the images displayed in a listing, with rank 1 images appearing in the left-most position in a listing. |
+| `language` | `string \| null` | No | The IETF language tag for the language of the shipping profile. Ex: `de`, `en`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt` |
+| `price` | `object \| null` | No | Additional cost of adding the shipping upgrade. |
+| `secondary_price` | `object \| null` | No | Additional cost of adding the shipping upgrade for each additional item. |
+| `shipping_carrier_id` | `number \| null \| null` | No | The unique ID of a supported shipping carrier, which is used to calculate an Estimated Delivery Date. **Required with `mail_class`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `mail_class` | `string \| null \| null` | No | The unique ID string of a shipping carrier's mail class, which is used to calculate an estimated delivery date. **Required with `shipping_carrier_id`** if `min_delivery_days` and `max_delivery_days` are null. |
+| `min_delivery_days` | `number \| null \| null` | No | The minimum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `max_delivery_days`** if `mail_class` is null. |
+| `max_delivery_days` | `number \| null \| null` | No | The maximum number of business days a buyer can expect to wait to receive their purchased item once it has shipped. **Required with `min_delivery_days`** if `mail_class` is null. |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secondary_price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,92 @@
+---
+title: "Greenhouse API: Scorecard Candidate Attributes"
+sidebarTitle: "Scorecard Candidate Attributes"
+description: "Greenhouse API reference for Scorecard Candidate Attributes: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`scorecardCandidateAttributes.list`
+
+Lists the ratings interviewers gave scorecard attributes on each scorecard, with their optional notes. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:scorecard_candidate_attributes:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.scorecardCandidateAttributes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `scorecard_ids` | `number[]` | No | Comma separated list |
+| `job_candidate_attribute_ids` | `number[]` | No | Return only scorecard candidate attributes that rated these job candidate attribute ids. Job candidate attributes are the scoring rubric items registered on a job (the set of attributes scorecards can score against). |
+| `fields` | `(candidate_attribute_rating \| created_at \| id \| job_candidate_attribute_id \| note \| scorecard_id \| updated_at \| value)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  scorecard_id?: number | null,
+  candidate_attribute_rating?: string | null,
+  job_candidate_attribute_id?: number | null,
+  note?: string | null | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -2,6 +2,10 @@ import type { NextConfig } from 'next';
 import { REDIRECTED_INTEGRATIONS } from './src/lib/redirected-integrations';
 
 const nextConfig: NextConfig = {
+	// app/global-not-found.tsx: the 404 for URLs outside both root layouts.
+	experimental: {
+		globalNotFound: true,
+	},
 	// The icon route reads these by a computed path, which the build can't trace.
 	outputFileTracingIncludes: {
 		'/plugin-icons/[id]': [
@@ -100,10 +104,16 @@ const nextConfig: NextConfig = {
 				permanent: true,
 			},
 			// Lug, the MCP gateway, is one of Corsair's products (Products menu).
-			// /mcp-gateway stays its page, so search keeps one address for it.
+			// The MCP gateway page moved onto the home page, so the home page is
+			// the one address search ranks for "MCP gateway".
 			{
 				source: '/lug',
-				destination: '/mcp-gateway',
+				destination: '/',
+				permanent: true,
+			},
+			{
+				source: '/mcp-gateway',
+				destination: '/',
 				permanent: true,
 			},
 			// Agents look for auth.md on the company's domain too; hub serves it.
@@ -126,6 +136,11 @@ const nextConfig: NextConfig = {
 	// catch-all — first match wins.
 	async rewrites() {
 		return [
+			// Each blog post as markdown, next to its page (app/blog-md).
+			{
+				source: '/blog/:slug.md',
+				destination: '/blog-md/:slug',
+			},
 			// Agents are told to read SKILL.md as often as skill.md.
 			{
 				source: '/SKILL.md',

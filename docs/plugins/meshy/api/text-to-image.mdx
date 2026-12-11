@@ -1,0 +1,94 @@
+---
+title: "Meshy API: Text To Image"
+sidebarTitle: "Text To Image"
+description: "Meshy API reference for Text To Image: 1 `meshy.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Meshy API reference](/plugins/meshy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`textToImage.create`
+
+Generates an image from a text prompt. By default a single image comes back as a PNG with a transparent background; send `background: opaque` to keep the generated background. Sending v1's `remove_background` returns `400`. Returns `202` with the task object (`type` `text-to-image`, also for multi-view tasks). Read the result with tasks.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meshy.api.textToImage.create({ ai_model: 'nano-banana', prompt: 'a small brass robot, full body' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string` | No | Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records. |
+| `ai_model` | `nano-banana \| nano-banana-2 \| nano-banana-2-lite \| nano-banana-2-1 \| nano-banana-pro \| gpt-image-2 \| gpt-image-2-5-flare \| gpt-image-2-5-sunburst \| gpt-image-2-6-flare \| gpt-image-2-6-sunburst` | Yes | The image model. `nano-banana-2-1` costs 4 credits per request. `nano-banana-pro` needs a Pro plan or higher (`402` otherwise). `gpt-image-2` is OpenAI GPT Image 2; `gpt-image-2-5-flare` and `gpt-image-2-5-sunburst` are OpenAI GPT Image 2.5; `gpt-image-2-6-flare` and `gpt-image-2-6-sunburst` are OpenAI GPT Image 2.6. Names are case-sensitive; any other value returns `400`. |
+| `prompt` | `string` | Yes | A description of the image to generate. A prompt of only whitespace returns `400`. |
+| `aspect_ratio` | `1:1 \| 16:9 \| 9:16 \| 4:3 \| 3:4 \| 3:2 \| 2:3` | No | The image's shape. The `nano-banana` models take `1:1`, `16:9`, `9:16`, `4:3` and `3:4`; `3:2` and `2:3` return `400` for them. The GPT Image models take all seven. Can't be sent with `generate_multi_view: true` (`400`). With `pose_mode`, a `nano-banana` model always makes a `3:4` image, whatever this says. |
+| `background` | `transparent \| opaque` | No | `transparent` removes the background and returns a transparent PNG; `opaque` returns the image with the background it was generated with. Multi-view images always have a transparent background: `opaque` with `generate_multi_view: true` returns `400` (`background cannot be opaque when generate_multi_view is true`). |
+| `generate_multi_view` | `boolean \| null` | No | Generate the subject from the front, the side and the back, returned as separate images with a transparent background in `output.image_urls`: usually three, fewer if the views can't all be separated (the task still succeeds). Leave `aspect_ratio` out when this is `true`, and don't send `background: opaque` with it. |
+| `pose_mode` | `a-pose \| t-pose` | No | Generate a character standing in an A pose or a T pose. Leave it out for no pose. With any `nano-banana` model the image is always `3:4`, whatever `aspect_ratio` says; the GPT Image models keep your `aspect_ratio`. `nano-banana` then runs on `nano-banana-pro`, so a pose with `nano-banana` or `nano-banana-pro` needs a Pro plan or higher (`402` otherwise). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The task ID. |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | Where the task is. `SUCCEEDED`, `FAILED` and `CANCELED` are final and never change. No v2 task type uses `CANCELED` today, but treat it as final. |
+| `progress` | `number \| null` | No | How much of the work is done, from 0 to 100. `100` once the task succeeds. |
+| `created_at` | `number \| null` | No | When the task was created, in Unix milliseconds. |
+| `started_at` | `number \| null \| null` | No | When a worker started the task, in Unix milliseconds. `null` until then. |
+| `finished_at` | `number \| null \| null` | No | When the task reached a final status, in Unix milliseconds. `null` until then. |
+| `expires_at` | `number \| null \| null` | No | When the links in `output` stop working, in Unix milliseconds: 3 days after `finished_at`. `null` until the task succeeds. Always `null` for the three Text to 3D types, and for Enterprise plans, which keep files indefinitely. |
+| `preceding_tasks` | `number \| null` | No | While the task is `PENDING`, its position in the queue: `1` means it starts next. `0` once it has left the queue, and always `0` in list results. |
+| `consumed_credits` | `number \| null \| null` | No | Credits charged for the task, after any refund. `0` for a failed task. `null` if the charge couldn't be read; get the task again. |
+| `task_error` | `object \| null` | No | Why the task failed. `null` unless `status` is `FAILED`. |
+| `input` | `object \| null` | No | The echo of the create request: the parameters you sent, as you sent them. Defaults you left out aren't filled in, and keys the endpoint doesn't accept are left out. An image or model sent as a data URI comes back as a short-lived link to Meshy's stored copy, or shortened to `data:...;base64,[omitted ~N]` when there is no copy; credentials are removed from presigned URLs. A task created on v1 keeps its v1 parameter names. `null` when Meshy has no saved copy of the request: for a moment right after the task is created (the create response always has it), and for some older tasks. |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null | null,
+  message?: string | null,
+  doc_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+  } | null
+)& (
+  {
+    image_urls?: string[] | null
+  } | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

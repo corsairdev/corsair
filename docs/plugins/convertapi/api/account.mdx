@@ -1,0 +1,87 @@
+---
+title: "ConvertAPI API: Account"
+sidebarTitle: "Account"
+description: "ConvertAPI API reference for Account: 2 `convertapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConvertAPI API reference](/plugins/convertapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`account.get`
+
+Returns the account: whether it can convert, its email and name, and its conversion allowance (`ConversionsTotal`) and use (`ConversionsConsumed`). ConvertAPI documents the master token for this route; an API token works too (live, 2026-12-08). The `Secret` and `ApiKey` fields its spec lists are credentials and are dropped from the answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.convertapi.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Active` | `boolean \| null` | No | User can perform conversions |
+| `Email` | `string \| null` | No | User email |
+| `ConversionsTotal` | `number \| null` | No | Plan conversion count |
+| `ConversionsConsumed` | `number \| null` | No | Conversions consumed |
+| `SecondsLeft` | `number \| null` | No | — |
+| `FullName` | `string \| null` | No | User full name |
+
+
+
+---
+
+## listStatistics
+
+`account.listStatistics`
+
+Lists the account's conversions between `startDate` and `endDate` (YYYY-MM-DD): result, time, duration, converter, formats, source file name, request IP, the token that ran it and any error. ConvertAPI documents the master token for this route; an API token works too (live, 2026-12-08).
+
+**Risk:** `read`
+
+```ts
+await corsair.convertapi.api.account.listStatistics({ startDate: '2026-12-01', endDate: '2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | Conversions from date |
+| `endDate` | `string` | Yes | Conversions to date |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Result?: boolean | null,
+  CreatedAt?: string | null,
+  ExecutionTime?: number | null,
+  Converter?: string | null,
+  SourceFormat?: string | null,
+  DestinationFormat?: string | null,
+  Ip?: string | null,
+  Source?: string | null,
+  Error?: string | null,
+  CreateAt?: string | null,
+  TokenId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

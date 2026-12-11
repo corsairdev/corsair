@@ -1,0 +1,1446 @@
+---
+title: "Inkbox API: Billing"
+sidebarTitle: "Billing"
+description: "Inkbox API reference for Billing: 25 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## callingCountries.buy
+
+`billing.callingCountries.buy`
+
+Buys outbound calling access to countries (`country_code` or `country_codes`) with an accepted `quote` and a new `request_key`, charging the organization. Reuse the key on retry; admin key only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.billing.callingCountries.buy({ quote: 'example', request_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string \| null` | No | — |
+| `country_codes` | `string[] \| null` | No | — |
+| `quote` | `string` | Yes | — |
+| `request_key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countries` | `object[] \| null` | No | — |
+| `agreements` | `object[] \| null` | No | — |
+| `included_country_codes` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  country_code?: string | null,
+  name?: string | null,
+  monthly_amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  agreement_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agreements full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  country_codes?: string[] | null,
+  monthly_amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  covered_through?: string | null | null,
+  cancel_at_period_end?: boolean | null,
+  change_pending?: boolean | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## callingCountries.cancel
+
+`billing.callingCountries.cancel`
+
+Cancels renewal of a calling-country agreement (`agreement_id`). Access lasts through the paid period; no prorated refund.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.billing.callingCountries.cancel({ agreement_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreement_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countries` | `object[] \| null` | No | — |
+| `agreements` | `object[] \| null` | No | — |
+| `included_country_codes` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  country_code?: string | null,
+  name?: string | null,
+  monthly_amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  agreement_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agreements full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  country_codes?: string[] | null,
+  monthly_amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  covered_through?: string | null | null,
+  cancel_at_period_end?: boolean | null,
+  change_pending?: boolean | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## callingCountries.list
+
+`billing.callingCountries.list`
+
+Lists calling destinations with monthly prices, the organization's calling-country agreements, and the countries already included.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.billing.callingCountries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countries` | `object[] \| null` | No | — |
+| `agreements` | `object[] \| null` | No | — |
+| `included_country_codes` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  country_code?: string | null,
+  name?: string | null,
+  monthly_amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  agreement_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agreements full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  country_codes?: string[] | null,
+  monthly_amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  covered_through?: string | null | null,
+  cancel_at_period_end?: boolean | null,
+  change_pending?: boolean | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## callingCountries.quote
+
+`billing.callingCountries.quote`
+
+Quotes the prorated charge for adding calling countries (`country_code` or `country_codes`) and returns a `quote` token to confirm the purchase. Does not charge.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.billing.callingCountries.quote({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string \| null` | No | — |
+| `country_codes` | `string[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote` | `string \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `monthly_amount` | `string \| null` | No | — |
+| `country_amount_cents` | `number \| null` | No | — |
+| `invoice_total_cents` | `number \| null` | No | — |
+| `amount_due_cents` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `renewal_at` | `number \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  country_code?: string | null,
+  name?: string | null,
+  monthly_amount?: string | null,
+  amount_cents?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## callingCountries.resume
+
+`billing.callingCountries.resume`
+
+Resumes renewal of a canceled calling-country agreement (`agreement_id`) before its coverage ends, at the existing price.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.billing.callingCountries.resume({ agreement_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreement_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countries` | `object[] \| null` | No | — |
+| `agreements` | `object[] \| null` | No | — |
+| `included_country_codes` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  country_code?: string | null,
+  name?: string | null,
+  monthly_amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  agreement_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agreements full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  country_codes?: string[] | null,
+  monthly_amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  covered_through?: string | null | null,
+  cancel_at_period_end?: boolean | null,
+  change_pending?: boolean | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changePlan
+
+`billing.changePlan`
+
+Changes the organization's subscription `plan` (`free` cancels) and optionally its billing `interval`; requires an admin key. Upgrades and moves to yearly are charged and prorated immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.billing.changePlan({ plan: 'free' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `free \| hobbyist \| developer \| startup \| enterprise` | Yes | — |
+| `startup_variant` | `outbound \| null` | No | Startup only: pass the fixed value 'outbound' when selecting the supported $200 plan. Omit or pass null while keeping the current Startup subscription to clear a pending change without changing its legacy price. |
+| `interval` | `month \| year \| null` | No | Plan fee renewal cadence to switch to: 'month' or 'year'. Omit to keep the current cadence. Moving to yearly takes effect immediately (prorated); moving from yearly to monthly takes effect at the yearly renewal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_account_available` | `boolean \| null` | No | Whether payment-method and invoice management is available. |
+| `plan` | `string \| null` | No | — |
+| `status` | `string \| null \| null` | No | Stripe subscription status (active, past_due, ...) or None on Free. |
+| `cancel_at_period_end` | `boolean \| null` | No | Whether the subscription is set to cancel at the period boundary. |
+| `current_period_end` | `number \| null \| null` | No | Unix seconds when the current monthly usage cycle ends, if subscribed. Allowances reset and usage is billed at this boundary. |
+| `billing_interval` | `string \| null \| null` | No | How often the plan fee renews ('month' or 'year'); None on Free. |
+| `plan_period_end` | `number \| null \| null` | No | Unix seconds when the plan fee next renews. Equals current_period_end on monthly plans; up to a year out on yearly plans. |
+| `pending_plan` | `string \| null \| null` | No | Plan the subscription will switch to at period end (FREE = scheduled cancel), if any. |
+| `pending_change_date` | `number \| null \| null` | No | Unix seconds when the pending plan change / cancellation takes effect. |
+| `pending_startup_variant` | `string \| null \| null` | No | When the pending plan is Startup: which flat-price variant the scheduled switch lands on. None otherwise. |
+| `pending_billing_interval` | `string \| null \| null` | No | Renewal cadence of the pending paid plan, if a switch is scheduled. |
+| `legacy_developer_price` | `boolean \| null` | No | True when the subscription's flat price is the retired $25 Developer price (sunset migration pending); the console surfaces the phase-out banner from this. |
+| `stripe_configured` | `boolean \| null` | No | False when Stripe isn't configured server-side; the UI hides upgrade actions. |
+| `annual_billing_available` | `boolean \| null` | No | Whether yearly plan billing can be selected. |
+| `balance` | `number \| null \| null` | No | Stripe customer account balance in cents (negative = credit available, positive = amount owed). None on Free with no customer yet, or if the read failed. |
+| `estimated_next_bill` | `number \| null \| null` | No | Amount due in cents on the upcoming invoice (plan fee + metered overage accrued so far this cycle), net of any account credit. None when there's no subscription (Free) or the preview read failed. |
+| `mail_custom_signatures_enabled` | `boolean \| null` | No | Whether custom email signatures are available to this organization, including account-specific overrides, regardless of subscription status. |
+| `entitlements` | `object \| null` | No | Resolved organization entitlements, including additional grants on Free. May be absent from plan-change responses. |
+| `lapsed_subscription` | `object \| null` | No | On Free only: a plan subscription that is unpaid, incomplete or paused and still needs the customer to act. Informational; it grants no plan, and `plan` and `status` keep describing the organization's effective billing state. |
+
+<AccordionGroup>
+<Accordion title="entitlements full type">
+
+```text
+{
+  is_custom?: boolean | null,
+  display_name?: string | null,
+  plan_amount_cents?: number | null | null,
+  plan_amount_interval?: string | null | null,
+  phone_numbers?: number | null,
+  sending_domains?: number | null,
+  identities?: number | null | null,
+  mail_custom_signatures_enabled?: boolean | null,
+  mail_storage_bytes_per_identity?: number | null,
+  imessage_messages_per_org_per_cycle?: number | null,
+  imessage_dedicated_messages_per_org_per_cycle?: number | null | null,
+  startup_variant?: string | null | null,
+  imessage_unique_recipients_per_agent_identity?: number | null,
+  sms_allowance_per_identity?: number | null,
+  voice_sec_allowance_per_identity?: number | null,
+  allowance_scope?: string | null,
+  sms_allowance_per_org_per_cycle?: number | null,
+  voice_sec_allowance_per_org_per_cycle?: number | null,
+  imessage_lines?: number | null,
+  imessage_lines_used?: number | null,
+  imessage_personal_lines?: number | null,
+  imessage_shared_lines?: number | null,
+  imessage_router_lines?: number | null,
+  imessage_enabled?: boolean | null,
+  dedicated_imessage_inbound_lines?: number | null | null,
+  dedicated_imessage_outbound_lines?: number | null | null,
+  imessage_included_messages_per_cycle?: number | null | null,
+  imessage_overage_cents_per_million?: number | null | null,
+  campaign_fee_cents?: number | null | null,
+  campaign_fee_active?: boolean | null,
+  voice_packs?: {
+    pack?: string | null,
+    minutes?: number | null,
+    price_cents?: number | null,
+    quantity?: number | null,
+    ending_quantity?: number | null | null,
+    ending_at?: number | null | null
+  }[] | null | null,
+  other_recurring_items?: {
+    name?: string | null,
+    quantity?: number | null,
+    amount_cents?: number | null | null,
+    interval?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="lapsed_subscription full type">
+
+```text
+{
+  plan?: string | null,
+  display_name?: string | null,
+  status?: string | null,
+  plan_amount_cents?: number | null | null,
+  plan_amount_interval?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCheckoutSession
+
+`billing.createCheckoutSession`
+
+Creates a Stripe Checkout URL for subscribing to a `plan`, returning to `success_url` or `cancel_url`. The user pays in the browser.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.billing.createCheckoutSession({ plan: 'free', success_url: 'https://example.com/inkbox', cancel_url: 'https://example.com/inkbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `free \| hobbyist \| developer \| startup \| enterprise` | Yes | — |
+| `startup_variant` | `outbound` | No | Startup only: the supported $200 dedicated-line option. The fixed value is 'outbound'; ignored for other plans. |
+| `interval` | `month \| year` | No | — |
+| `success_url` | `string` | Yes | Absolute URL Stripe returns to after a completed checkout. Must be https on an inkbox.ai host (localhost allowed in dev). |
+| `cancel_url` | `string` | Yes | Absolute URL Stripe returns to if the user cancels checkout. Same host restrictions as success_url. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Stripe Checkout session URL. |
+
+
+
+---
+
+## createPortalSession
+
+`billing.createPortalSession`
+
+Creates a Stripe billing portal URL where a person manages the organization's billing, returning to `return_url` afterwards.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.billing.createPortalSession({ return_url: 'https://example.com/inkbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_url` | `string` | Yes | Absolute URL Stripe returns to when the user leaves the billing portal. Must be https on an inkbox.ai host (localhost allowed in dev). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Stripe billing portal session URL. |
+
+
+
+---
+
+## getPricing
+
+`billing.getPricing`
+
+Returns usage rates and recurring add-on prices, with the organization's contracted price where one applies.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.billing.getPricing({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prices full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  kind?: string | null,
+  unit?: string | null,
+  currency?: string | null,
+  published_amount?: string | null,
+  amount?: string | null | null,
+  pricing_state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscription
+
+`billing.getSubscription`
+
+Returns the organization's plan, status, billing interval, pending changes and entitlements, including whether custom email signatures are available.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.billing.getSubscription({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_account_available` | `boolean \| null` | No | Whether payment-method and invoice management is available. |
+| `plan` | `string \| null` | No | — |
+| `status` | `string \| null \| null` | No | Stripe subscription status (active, past_due, ...) or None on Free. |
+| `cancel_at_period_end` | `boolean \| null` | No | Whether the subscription is set to cancel at the period boundary. |
+| `current_period_end` | `number \| null \| null` | No | Unix seconds when the current monthly usage cycle ends, if subscribed. Allowances reset and usage is billed at this boundary. |
+| `billing_interval` | `string \| null \| null` | No | How often the plan fee renews ('month' or 'year'); None on Free. |
+| `plan_period_end` | `number \| null \| null` | No | Unix seconds when the plan fee next renews. Equals current_period_end on monthly plans; up to a year out on yearly plans. |
+| `pending_plan` | `string \| null \| null` | No | Plan the subscription will switch to at period end (FREE = scheduled cancel), if any. |
+| `pending_change_date` | `number \| null \| null` | No | Unix seconds when the pending plan change / cancellation takes effect. |
+| `pending_startup_variant` | `string \| null \| null` | No | When the pending plan is Startup: which flat-price variant the scheduled switch lands on. None otherwise. |
+| `pending_billing_interval` | `string \| null \| null` | No | Renewal cadence of the pending paid plan, if a switch is scheduled. |
+| `legacy_developer_price` | `boolean \| null` | No | True when the subscription's flat price is the retired $25 Developer price (sunset migration pending); the console surfaces the phase-out banner from this. |
+| `stripe_configured` | `boolean \| null` | No | False when Stripe isn't configured server-side; the UI hides upgrade actions. |
+| `annual_billing_available` | `boolean \| null` | No | Whether yearly plan billing can be selected. |
+| `balance` | `number \| null \| null` | No | Stripe customer account balance in cents (negative = credit available, positive = amount owed). None on Free with no customer yet, or if the read failed. |
+| `estimated_next_bill` | `number \| null \| null` | No | Amount due in cents on the upcoming invoice (plan fee + metered overage accrued so far this cycle), net of any account credit. None when there's no subscription (Free) or the preview read failed. |
+| `mail_custom_signatures_enabled` | `boolean \| null` | No | Whether custom email signatures are available to this organization, including account-specific overrides, regardless of subscription status. |
+| `entitlements` | `object \| null` | No | Resolved organization entitlements, including additional grants on Free. May be absent from plan-change responses. |
+| `lapsed_subscription` | `object \| null` | No | On Free only: a plan subscription that is unpaid, incomplete or paused and still needs the customer to act. Informational; it grants no plan, and `plan` and `status` keep describing the organization's effective billing state. |
+
+<AccordionGroup>
+<Accordion title="entitlements full type">
+
+```text
+{
+  is_custom?: boolean | null,
+  display_name?: string | null,
+  plan_amount_cents?: number | null | null,
+  plan_amount_interval?: string | null | null,
+  phone_numbers?: number | null,
+  sending_domains?: number | null,
+  identities?: number | null | null,
+  mail_custom_signatures_enabled?: boolean | null,
+  mail_storage_bytes_per_identity?: number | null,
+  imessage_messages_per_org_per_cycle?: number | null,
+  imessage_dedicated_messages_per_org_per_cycle?: number | null | null,
+  startup_variant?: string | null | null,
+  imessage_unique_recipients_per_agent_identity?: number | null,
+  sms_allowance_per_identity?: number | null,
+  voice_sec_allowance_per_identity?: number | null,
+  allowance_scope?: string | null,
+  sms_allowance_per_org_per_cycle?: number | null,
+  voice_sec_allowance_per_org_per_cycle?: number | null,
+  imessage_lines?: number | null,
+  imessage_lines_used?: number | null,
+  imessage_personal_lines?: number | null,
+  imessage_shared_lines?: number | null,
+  imessage_router_lines?: number | null,
+  imessage_enabled?: boolean | null,
+  dedicated_imessage_inbound_lines?: number | null | null,
+  dedicated_imessage_outbound_lines?: number | null | null,
+  imessage_included_messages_per_cycle?: number | null | null,
+  imessage_overage_cents_per_million?: number | null | null,
+  campaign_fee_cents?: number | null | null,
+  campaign_fee_active?: boolean | null,
+  voice_packs?: {
+    pack?: string | null,
+    minutes?: number | null,
+    price_cents?: number | null,
+    quantity?: number | null,
+    ending_quantity?: number | null | null,
+    ending_at?: number | null | null
+  }[] | null | null,
+  other_recurring_items?: {
+    name?: string | null,
+    quantity?: number | null,
+    amount_cents?: number | null | null,
+    interval?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="lapsed_subscription full type">
+
+```text
+{
+  plan?: string | null,
+  display_name?: string | null,
+  status?: string | null,
+  plan_amount_cents?: number | null | null,
+  plan_amount_interval?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`billing.getUsage`
+
+Returns organization usage for the current billing cycle (SMS/MMS, call seconds, iMessage, storage, identities) by channel and identity, with remaining allowances and overage.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.billing.getUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storage` | `object \| null` | No | — |
+| `cycle_start` | `number \| null` | No | Unix seconds for the start of the current usage cycle. |
+| `cycle_end` | `number \| null \| null` | No | Unix seconds for the end of the current usage cycle (Stripe period end, or the calendar-month boundary for orgs with no subscription). |
+| `plan` | `string \| null` | No | Org's current plan (free/hobbyist/developer/startup/enterprise). |
+| `channels` | `object[] \| null` | No | Org-wide totals, one per channel with usage this cycle. |
+| `identities` | `object[] \| null` | No | Per-identity usage breakdown. |
+| `sms_allowance_per_identity` | `number \| null` | No | Deprecated compatibility field; zero because allowances are shared by the organization. |
+| `voice_sec_allowance_per_identity` | `number \| null` | No | Deprecated compatibility field; zero because allowances are shared by the organization. |
+| `allowance_scope` | `string \| null` | No | — |
+| `sms_allowance_per_org_per_cycle` | `number \| null` | No | SMS/MMS included across the organization per billing cycle. |
+| `voice_sec_allowance_per_org_per_cycle` | `number \| null` | No | Voice seconds included across the organization per billing cycle. |
+| `sms_allowance_used` | `number \| null` | No | Debits against the shared SMS/MMS allowance. |
+| `voice_sec_allowance_used` | `number \| null` | No | Debits against the shared voice allowance, in seconds. |
+| `sms_allowance_remaining` | `number \| null` | No | Shared included SMS/MMS remaining. |
+| `voice_sec_allowance_remaining` | `number \| null` | No | Shared included voice seconds remaining, before minute packs. |
+| `sms_allowance_credit` | `number \| null` | No | Additional included SMS/MMS preserved for this cycle. |
+| `voice_sec_allowance_credit` | `number \| null` | No | Additional included voice seconds preserved for this cycle. |
+| `overage_cap_cents` | `number \| null \| null` | No | Org's monthly SMS+voice overage spend limit in cents; None when unset. |
+| `overage_spend_cents` | `number \| null \| null` | No | Contract-priced SMS and voice overage in cents; null when historical pricing is unavailable. |
+| `imessage_shared_messages` | `number \| null` | No | Shared-pool iMessage messages this cycle (both directions) — the count the plan's shared iMessage cap is enforced against. |
+| `imessage_dedicated_messages` | `number \| null` | No | Dedicated-line iMessage messages this cycle (both directions) — the count the dedicated-line cap is enforced against. |
+| `imessage_messages_per_org_per_cycle` | `number \| null` | No | Resolved shared-service iMessage message limit per billing cycle; zero means no allowance. |
+| `imessage_dedicated_messages_per_org_per_cycle` | `number \| null` | No | Resolved dedicated-line iMessage message limit per billing cycle; zero means no allowance. |
+| `imessage_unique_recipients` | `number \| null` | No | Unique shared-pool iMessage recipients this cycle. Reported only; recipients are capped per agent when they connect. |
+| `identities_used` | `number \| null` | No | Non-deleted agent identities in the org — the count the plan's identity cap is enforced against on create. |
+| `identities_included` | `number \| null` | No | Effective identity capacity, including grants and covered identity packs. |
+| `identities_baseline` | `number \| null` | No | Resolved identity capacity before identity packs. |
+| `identity_pack_slots` | `number \| null` | No | Additional identity slots with paid or renewal-processing coverage. |
+| `voice_pack_sec_granted` | `number \| null` | No | Voice seconds available this cycle from minute packs, shared across the org. Drawn after each identity's included allowance and before overage. |
+| `voice_pack_sec_used` | `number \| null` | No | Minute-pack voice seconds used so far this cycle. |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    agent_identity_id?: string | null | null,
+    email_address?: string | null,
+    storage_used_bytes?: number | null,
+    storage_limit_bytes?: number | null | null
+  }[] | null,
+  next_cursor?: string | null | null,
+  used_bytes?: number | null,
+  capacity_bytes?: number | null | null,
+  mailbox_count?: number | null,
+  full_mailbox_count?: number | null,
+  max_usage_percent?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```text
+{
+  event_type?: string | null,
+  count?: number | null,
+  overage?: number | null,
+  est_overage_cents?: number | null | null,
+  own_campaign_count?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="identities full type">
+
+```text
+{
+  identity_id?: string | null | null,
+  handle?: string | null | null,
+  display_name?: string | null | null,
+  channels?: {
+    event_type?: string | null,
+    count?: number | null,
+    own_campaign_count?: number | null | null
+  }[] | null,
+  sms_used?: number | null | null,
+  sms_limit?: number | null | null,
+  voice_sec_used?: number | null | null,
+  voice_sec_limit?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## identityPacks.buy
+
+`billing.identityPacks.buy`
+
+Buys an identity pack (extra agent identity slots) with an accepted `quote` and a new `request_key`, charging the organization; may return a `payment_url`. Requires an admin API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.billing.identityPacks.buy({ quote: 'example', request_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote` | `string` | Yes | — |
+| `request_key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreement_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `payment_url` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## identityPacks.change
+
+`billing.identityPacks.change`
+
+Cancels or resumes renewal of an identity-pack agreement (`action`: cancel or resume), with a unique `request_key`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.billing.identityPacks.change({ agreement_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', action: 'cancel', request_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreement_id` | `string` | Yes | — |
+| `action` | `cancel \| resume` | Yes | — |
+| `request_key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreement_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `payment_url` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## identityPacks.list
+
+`billing.identityPacks.list`
+
+Lists the identity-pack offer, the organization's identity-pack agreements, identity capacity and whether it is eligible to buy.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.billing.identityPacks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offer` | `object \| null` | No | — |
+| `agreements` | `object[] \| null` | No | — |
+| `capacity` | `object \| null` | No | — |
+| `mail_storage_bytes_per_identity` | `number \| null` | No | — |
+| `billing_account_available` | `boolean \| null` | No | — |
+| `payment_method_available` | `boolean \| null` | No | — |
+| `eligible` | `boolean \| null` | No | — |
+| `eligibility_reason` | `string \| null \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offer full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  monthly_amount?: string | null,
+  currency?: string | null,
+  identity_slots?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="agreements full type">
+
+```text
+{
+  id?: string | null,
+  code?: string | null,
+  name?: string | null,
+  monthly_amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  paid_through?: string | null | null,
+  cancel_at_period_end?: boolean | null,
+  change_pending?: boolean | null,
+  renewal_processing?: boolean | null,
+  payment_url?: string | null | null,
+  can_cancel?: boolean | null,
+  can_resume?: boolean | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="capacity full type">
+
+```text
+{
+  used?: number | null,
+  baseline?: number | null,
+  paid_slots?: number | null,
+  processing_slots?: number | null,
+  total?: number | null,
+  renewing_packs?: number | null,
+  paid_packs?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## identityPacks.quote
+
+`billing.identityPacks.quote`
+
+Quotes the price of an identity pack (extra identity slots) and returns a `quote` token for buying it. Does not charge.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.billing.identityPacks.quote({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `monthly_amount` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `identity_slots` | `number \| null` | No | — |
+| `quote` | `string \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `amount_due_cents` | `number \| null` | No | — |
+| `invoice_total_cents` | `number \| null` | No | — |
+| `pack_amount_cents` | `number \| null` | No | — |
+| `renewal_at` | `number \| null \| null` | No | — |
+| `payment_mode` | `string \| null` | No | — |
+| `payment_method_available` | `boolean \| null` | No | — |
+
+
+
+---
+
+## lineBundles.buy
+
+`billing.lineBundles.buy`
+
+Buys a line bundle (`code`: a VoIP or personal iMessage line slot plus voice and SMS credits) with an accepted `quote` and `request_key`, charging the organization. Assigns no number; admin key only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.billing.lineBundles.buy({ code: 'voip_line_bundle', quote: 'example', request_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `voip_line_bundle \| personal_imessage_line_bundle` | Yes | — |
+| `quote` | `string` | Yes | — |
+| `request_key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[] \| null` | No | — |
+| `agreements` | `object[] \| null` | No | — |
+| `voice_seconds_remaining` | `number \| null` | No | — |
+| `messages_remaining` | `number \| null` | No | — |
+| `capacity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  line_kind?: string | null,
+  monthly_amount?: string | null,
+  voice_seconds?: number | null,
+  messages?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agreements full type">
+
+```text
+{
+  id?: string | null,
+  code?: string | null,
+  name?: string | null,
+  line_kind?: string | null,
+  monthly_amount?: string | null,
+  status?: string | null,
+  paid_through?: string | null | null,
+  cancel_at_period_end?: boolean | null,
+  change_pending?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="capacity full type">
+
+```text
+{
+  voip?: number | null,
+  imessage?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lineBundles.change
+
+`billing.lineBundles.change`
+
+Cancels or resumes a line-bundle agreement (`action`). Canceling removes an unused line slot immediately with no refund.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.billing.lineBundles.change({ agreement_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', action: 'cancel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreement_id` | `string` | Yes | — |
+| `action` | `cancel \| resume` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[] \| null` | No | — |
+| `agreements` | `object[] \| null` | No | — |
+| `voice_seconds_remaining` | `number \| null` | No | — |
+| `messages_remaining` | `number \| null` | No | — |
+| `capacity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  line_kind?: string | null,
+  monthly_amount?: string | null,
+  voice_seconds?: number | null,
+  messages?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agreements full type">
+
+```text
+{
+  id?: string | null,
+  code?: string | null,
+  name?: string | null,
+  line_kind?: string | null,
+  monthly_amount?: string | null,
+  status?: string | null,
+  paid_through?: string | null | null,
+  cancel_at_period_end?: boolean | null,
+  change_pending?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="capacity full type">
+
+```text
+{
+  voip?: number | null,
+  imessage?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lineBundles.list
+
+`billing.lineBundles.list`
+
+Lists line-bundle offers, the organization's bundle agreements, and remaining bundle voice seconds and messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.billing.lineBundles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[] \| null` | No | — |
+| `agreements` | `object[] \| null` | No | — |
+| `voice_seconds_remaining` | `number \| null` | No | — |
+| `messages_remaining` | `number \| null` | No | — |
+| `capacity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  line_kind?: string | null,
+  monthly_amount?: string | null,
+  voice_seconds?: number | null,
+  messages?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agreements full type">
+
+```text
+{
+  id?: string | null,
+  code?: string | null,
+  name?: string | null,
+  line_kind?: string | null,
+  monthly_amount?: string | null,
+  status?: string | null,
+  paid_through?: string | null | null,
+  cancel_at_period_end?: boolean | null,
+  change_pending?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="capacity full type">
+
+```text
+{
+  voip?: number | null,
+  imessage?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lineBundles.quote
+
+`billing.lineBundles.quote`
+
+Quotes the prorated price and credits of a line bundle (`code`) and returns a `quote` token for buying it. Does not charge.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.billing.lineBundles.quote({ code: 'voip_line_bundle' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `voip_line_bundle \| personal_imessage_line_bundle` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote` | `string \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `monthly_amount` | `string \| null` | No | — |
+| `bundle_amount_cents` | `number \| null` | No | — |
+| `amount_due_cents` | `number \| null` | No | — |
+| `invoice_total_cents` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `voice_seconds` | `number \| null` | No | — |
+| `messages` | `number \| null` | No | — |
+| `period_end` | `string \| null` | No | — |
+
+
+
+---
+
+## settings.get
+
+`billing.settings.get`
+
+Returns the organization's monthly SMS and voice overage spending cap and whether the 'Sent via Inkbox' email footer is removed.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.billing.settings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overage_cap_cents` | `number \| null \| null` | No | Monthly SMS+voice overage spend limit in cents; None = no limit. Once cycle-to-date overage spend reaches it, overage-incurring sends and calls are refused (402) until the cycle resets or the limit is raised. Usage within included allowances is never blocked; inbound and in-flight usage can exceed the limit slightly. |
+| `remove_branding_footer` | `boolean \| null` | No | When true and the organization is on a paid plan, outbound emails omit the 'Sent via Inkbox' footer. Automatically set to true when upgrading from Free to any paid plan. On the Free plan the footer always applies. |
+
+
+
+---
+
+## settings.update
+
+`billing.settings.update`
+
+Sets the monthly SMS/voice overage cap (`overage_cap_cents`; null clears it, 0 blocks overage) and/or `remove_branding_footer` (paid plans only).
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.billing.settings.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overage_cap_cents` | `number \| null` | No | Monthly SMS+voice overage spend limit in cents. Omit to leave unchanged; null clears the limit; 0 blocks all overage-incurring sends and calls. |
+| `remove_branding_footer` | `boolean \| null` | No | Set true to remove the 'Sent via Inkbox' footer from outbound emails (paid plans only; 403 on Free). Omit or null to leave unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overage_cap_cents` | `number \| null \| null` | No | Monthly SMS+voice overage spend limit in cents; None = no limit. Once cycle-to-date overage spend reaches it, overage-incurring sends and calls are refused (402) until the cycle resets or the limit is raised. Usage within included allowances is never blocked; inbound and in-flight usage can exceed the limit slightly. |
+| `remove_branding_footer` | `boolean \| null` | No | When true and the organization is on a paid plan, outbound emails omit the 'Sent via Inkbox' footer. Automatically set to true when upgrading from Free to any paid plan. On the Free plan the footer always applies. |
+
+
+
+---
+
+## setVoicePacks
+
+`billing.setVoicePacks`
+
+Sets how many call-minute packs of one size the organization holds (`pack`, `quantity`; 0 removes them); increases are invoiced immediately. Paid plans and admin key only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.billing.setVoicePacks({ pack: 'minutes_250', quantity: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pack` | `minutes_250 \| minutes_2000` | Yes | — |
+| `quantity` | `number` | Yes | Desired number of this pack; 0 removes it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packs` | `object[] \| null` | No | Every pack size with the org's quantity. |
+| `voice_pack_sec_granted` | `number \| null` | No | Voice seconds available this cycle from minute packs. |
+| `voice_pack_sec_used` | `number \| null` | No | Minute-pack voice seconds used so far this cycle. |
+
+<AccordionGroup>
+<Accordion title="packs full type">
+
+```text
+{
+  pack?: string | null,
+  minutes?: number | null,
+  price_cents?: number | null,
+  quantity?: number | null,
+  ending_quantity?: number | null | null,
+  ending_at?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## usageAlerts.delete
+
+`billing.usageAlerts.delete`
+
+Deletes a usage alert override (`rule_id`), restoring the default 90% alert for that quota when no other overrides remain.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.billing.usageAlerts.delete({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## usageAlerts.list
+
+`billing.usageAlerts.list`
+
+Lists the organization's usage email alerts (identities, storage, SMS, voice, overage) with thresholds and whether each is a default.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.billing.usageAlerts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  metric?: string | null,
+  threshold?: number | null,
+  mailbox_id?: string | null | null,
+  enabled?: boolean | null,
+  is_default?: boolean | null,
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## usageAlerts.save
+
+`billing.usageAlerts.save`
+
+Creates or updates a usage email alert (`rule_id`; a new UUID adds one) for a `metric` at a percentage `threshold`, optionally for one `mailbox_id` (storage).
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.billing.usageAlerts.save({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', metric: 'identities', threshold: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `metric` | `identities \| storage \| sms \| voice \| overage` | Yes | — |
+| `threshold` | `number` | Yes | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `enabled` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric` | `string \| null` | No | — |
+| `threshold` | `number \| null` | No | — |
+| `mailbox_id` | `string \| null \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+
+
+
+---
+

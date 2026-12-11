@@ -1,0 +1,5793 @@
+---
+title: "Clover API: Orders, part 3 of 3"
+sidebarTitle: "Orders (3/3)"
+description: "Clover API reference for Orders, part 3 of 3: 5 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `orders.listPayments` to `orders.updateLineItem`. Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listPayments
+
+`orders.listPayments`
+
+Get all payments for an order. Clover GET /v3/merchants/&#123;mId&#125;/orders/&#123;orderId&#125;/payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.orders.listPayments({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', orderId: 'f4d0e5ce-3fa8-5f68-82d0-fefe4cfe9db3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `orderId` | `string` | Yes | Order identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [modifiedTime, device.id, externalReferenceId, result, offline, createdTime, externalPaymentId, voided, id, tender.id, employee.id, order.modifiedTime, amount, cardType, clientCreatedTime] |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [tender, germanInfo, lineItemPayments, cardTransaction, dccInfo, employee, refunds, transactionInfo, externalReferenceId, oceanGatewayInfo, taxRates, additionalCharges, appTracking, paymentAttributes, order] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | 13-digits unique identifier of the Merchant. |
+| `order` | `object \| null` | No | Order with which the payment is associated. |
+| `device` | `object \| null` | No | Device that processed the transaction for this payment, a 128-bit Universal unique identifier. Note: its not the 13-digits Clover identifier. |
+| `tender` | `object \| null` | No | Tender type associated with this payment. For example: credit card, cash, and so on. |
+| `amount` | `number \| null` | No | Total amount paid. |
+| `tipAmount` | `number \| null` | No | Tip amount paid. |
+| `taxAmount` | `number \| null` | No | Tax amount paid. |
+| `cashbackAmount` | `number \| null` | No | Cash amount given by the customer to the merchant. |
+| `cashTendered` | `number \| null` | No | Payment amount given by the customer. |
+| `externalPaymentId` | `string \| null` | No | External payment identifier. |
+| `employee` | `object \| null` | No | Employee who processed the payment. |
+| `createdTime` | `number \| null` | No | Time when payment was recorded on the server. |
+| `clientCreatedTime` | `number \| null` | No | Time when payment was recorded on the client server. |
+| `gatewayProcessingTime` | `number \| null` | No | Time when the transaction was processed by the payment gateway. |
+| `modifiedTime` | `number \| null` | No | Last modified time of the payment. |
+| `offline` | `boolean \| null` | No | Indicates if the tender option is offline. |
+| `result` | `string \| null` | No | Indicates the result of the tender. Values: Success, fail, initiated, voided, voiding, void_failed, auth, auth_completed, discount, offline_retrying, and pending. |
+| `cardTransaction` | `object \| null` | No | Card details for credit or debit card payments. |
+| `serviceCharge` | `object \| null` | No | Amount of the service charge. |
+| `attributes` | `object \| null` | No | — |
+| `additionalCharges` | `object[] \| null` | No | — |
+| `taxRates` | `object[] \| null` | No | — |
+| `refunds` | `object[] \| null` | No | Indicates the amount to be refunded. |
+| `note` | `string \| null` | No | Note for the refund. |
+| `lineItemPayments` | `object[] \| null` | No | Payment line items. |
+| `authorization` | `object \| null` | No | Authorization to which the payment is associated, for example, (opening or closing payment) if it exists. |
+| `voidPaymentRef` | `object \| null` | No | If voided, the corresponding successful payment, and vice versa. |
+| `voidReason` | `string \| null` | No | If voided, the reason for the payment void, if available. |
+| `voidReasonDetails` | `object \| null` | No | Detailed explanation on why the transaction is void. |
+| `dccInfo` | `object \| null` | No | Dynamic currency conversion information. |
+| `transactionSettings` | `object \| null` | No | Per transaction settings for the payment. |
+| `germanInfo` | `object \| null` | No | German region-specific information. |
+| `appTracking` | `object \| null` | No | Tracking information for the app that created this payment. |
+| `cashAdvanceExtra` | `object \| null` | No | Information specific to cash advance transactions. |
+| `transactionInfo` | `object \| null` | No | Transaction information |
+| `signatureDisclaimer` | `object \| null` | No | Information displayed to customers for storing electronic signatures. |
+| `externalReferenceId` | `string \| null` | No | External reference identifier (ID) if associated with the payment. |
+| `merchant` | `object \| null` | No | — |
+| `increments` | `object[] \| null` | No | Indicates if there is any increment in the refund amount. |
+| `purchaseCardL2` | `object \| null` | No | Purchase card level-2 data. |
+| `purchaseCardL3` | `object \| null` | No | Purchase card level-3 data. |
+| `oceanGatewayInfo` | `object \| null` | No | India-region specific Ocean Gateway information. |
+| `terminalManagementComponents` | `object[] \| null` | No | Terminal management components as defined by nexo standards that contain general information on the terminal, the installed payment app, and so on. |
+| `emiInfo` | `object \| null` | No | Associated equated monthly installment (EMI) information. |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tender full type">
+
+```text
+{
+  id?: string | null,
+  editable?: boolean | null,
+  labelKey?: string | null,
+  label?: string | null,
+  opensCashDrawer?: boolean | null,
+  supportsTipping?: boolean | null,
+  enabled?: boolean | null,
+  visible?: boolean | null,
+  instructions?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employee full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cardTransaction full type">
+
+```text
+{
+  cardType?: string | null,
+  entryType?: string | null,
+  first6?: string | null,
+  last4?: string | null,
+  type?: string | null,
+  authCode?: string | null,
+  referenceId?: string | null,
+  transactionNo?: string | null,
+  state?: string | null,
+  extra?: {
+    default?: string | null
+  } | null,
+  begBalance?: number | null,
+  endBalance?: number | null,
+  avsResult?: string | null,
+  cardholderName?: string | null,
+  token?: string | null,
+  vaultedCard?: {
+    first6?: string | null,
+    last4?: string | null,
+    cardholderName?: string | null,
+    expirationDate?: string | null,
+    token?: string | null
+  } | null,
+  gatewayTxState?: string | null,
+  currency?: string | null,
+  captured?: boolean | null,
+  debitRefund?: {
+    debitTransactionRouteInd?: string | null,
+    isDebitTransactionRefundable?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serviceCharge full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  amount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  default?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalCharges full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  rate?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxRates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  rate?: number | null,
+  isDefault?: boolean | null,
+  taxableAmount?: number | null,
+  isVat?: boolean | null,
+  taxAmount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  id?: string | null,
+  orderRef?: {
+    id?: string | null
+  } | null,
+  device?: {
+    id?: string | null
+  } | null,
+  amount?: number | null,
+  taxAmount?: number | null,
+  tipAmount?: number | null,
+  createdTime?: number | null,
+  clientCreatedTime?: number | null,
+  gatewayProcessingTime?: number | null,
+  payment?: {
+    id?: string | null
+  } | null,
+  employee?: {
+    id?: string | null
+  } | null,
+  lineItems?: {
+    id?: string | null
+  }[] | null,
+  overrideMerchantTender?: {
+    id?: string | null,
+    editable?: boolean | null,
+    labelKey?: string | null,
+    label?: string | null,
+    opensCashDrawer?: boolean | null,
+    supportsTipping?: boolean | null,
+    enabled?: boolean | null,
+    visible?: boolean | null,
+    instructions?: string | null
+  } | null,
+  taxableAmountRates?: {
+    id?: string | null,
+    name?: string | null,
+    taxableAmount?: number | null,
+    rate?: number | null,
+    isVat?: boolean | null,
+    taxAmount?: number | null,
+    transactionRef?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  serviceChargeAmount?: {
+    id?: string | null,
+    name?: string | null,
+    amount?: number | null
+  } | null,
+  additionalCharges?: {
+    id?: string | null,
+    amount?: number | null,
+    rate?: number | null,
+    type?: string | null
+  }[] | null,
+  attributes?: {
+    default?: string | null
+  } | null,
+  germanInfo?: {
+    cardTrack2?: string | null,
+    cardSequenceNumber?: string | null,
+    transactionCaseGermany?: string | null,
+    transactionTypeGermany?: string | null,
+    terminalID?: string | null,
+    traceNumber?: string | null,
+    oldTraceNumber?: string | null,
+    receiptNumber?: string | null,
+    transactionAID?: string | null,
+    transactionMSApp?: string | null,
+    transactionScriptResults?: string | null,
+    receiptType?: string | null,
+    customerTransactionDOLValues?: string | null,
+    merchantTransactionDOLValues?: string | null,
+    merchantJournalDOL?: string | null,
+    merchantJournalDOLValues?: string | null,
+    configMerchantId?: string | null,
+    configProductLabel?: string | null,
+    hostResponseAidParBMP53?: string | null,
+    hostResponsePrintDataBM60?: string | null,
+    sepaElvReceiptFormat?: string | null,
+    sepaElvExtAppLabel?: string | null,
+    sepaElvPreNotification?: string | null,
+    sepaElvMandate?: string | null,
+    sepaElvCreditorId?: string | null,
+    sepaElvMandateId?: string | null,
+    sepaElvIban?: string | null
+  } | null,
+  appTracking?: {
+    developerAppId?: string | null,
+    applicationName?: string | null,
+    applicationID?: string | null,
+    applicationVersion?: string | null,
+    sourceSDK?: string | null,
+    sourceSDKVersion?: string | null
+  } | null,
+  voided?: boolean | null,
+  voidReason?: string | null,
+  cardTransaction?: {
+    cardType?: string | null,
+    entryType?: string | null,
+    first6?: string | null,
+    last4?: string | null,
+    type?: string | null,
+    authCode?: string | null,
+    referenceId?: string | null,
+    transactionNo?: string | null,
+    state?: string | null,
+    extra?: {
+      default?: string | null
+    } | null,
+    begBalance?: number | null,
+    endBalance?: number | null,
+    avsResult?: string | null,
+    cardholderName?: string | null,
+    token?: string | null,
+    vaultedCard?: {
+      first6?: string | null,
+      last4?: string | null,
+      cardholderName?: string | null,
+      expirationDate?: string | null,
+      token?: string | null
+    } | null,
+    gatewayTxState?: string | null,
+    currency?: string | null,
+    captured?: boolean | null,
+    debitRefund?: {
+      debitTransactionRouteInd?: string | null,
+      isDebitTransactionRefundable?: boolean | null
+    } | null
+  } | null,
+  transactionInfo?: {
+    languageIndicator?: string | null,
+    transactionLocale?: string | null,
+    accountSelection?: string | null,
+    fiscalInvoiceNumber?: string | null,
+    installmentsQuantity?: number | null,
+    installmentsPlanCode?: string | null,
+    installmentsPlanId?: string | null,
+    installmentsPlanDesc?: string | null,
+    cardTypeLabel?: string | null,
+    cardSymbol?: string | null,
+    stan?: number | null,
+    identityDocument?: {
+      id?: string | null,
+      type?: string | null,
+      number?: string | null,
+      createdTime?: number | null,
+      modifiedTime?: number | null,
+      deletedTime?: number | null,
+      payment?: {
+        id?: string | null
+      } | null
+    } | null,
+    batchNumber?: string | null,
+    receiptNumber?: string | null,
+    reversalStanRefNum?: string | null,
+    reversalStan?: number | null,
+    reversalMac?: string | null,
+    reversalMacKsn?: string | null,
+    terminalIdentification?: string | null,
+    externalTerminalId?: string | null,
+    merchantIdentifier?: string | null,
+    merchantNameLocation?: string | null,
+    maskedTrack2?: string | null,
+    receiptExtraData?: string | null,
+    selectedService?: string | null,
+    transactionResult?: string | null,
+    transactionTags?: string | null,
+    txFormat?: string | null,
+    panMask?: string | null,
+    transactionSequenceCounter?: string | null,
+    applicationPanSequenceNumber?: string | null,
+    reversalReason?: string | null,
+    isTokenBasedTx?: boolean | null,
+    origTransactionSequenceCounter?: string | null,
+    transactionSequenceCounterUpdate?: string | null,
+    emergencyFlag?: boolean | null,
+    entryType?: string | null,
+    promotionalMessage?: {
+      message?: string | null,
+      showOnMerchantReceipt?: boolean | null,
+      showOnCustomerReceipt?: boolean | null,
+      showOnDisplay?: boolean | null
+    } | null,
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string | null,
+      extAppLabel?: string | null,
+      preNotification?: string | null,
+      mandate?: string | null,
+      creditorId?: string | null,
+      mandateId?: string | null,
+      iban?: string | null,
+      isMerchantForced?: boolean | null
+    } | null,
+    clientCardType?: string | null,
+    explicitlySelectedApp?: string | null,
+    isSepaElv?: boolean | null,
+    cardEntryType?: string | null,
+    printMessages?: {
+      destination?: string | null,
+      content?: string | null
+    }[] | null
+  } | null,
+  merchant?: {
+    id?: string | null
+  } | null,
+  externalReferenceId?: string | null,
+  authCode?: string | null,
+  status?: string | null,
+  oceanGatewayInfo?: {
+    tranSource?: string | null,
+    tranChannel?: string | null,
+    transactionType?: string | null,
+    merchantId?: string | null,
+    terminalId?: string | null,
+    tenderType?: string | null,
+    entryMethod?: string | null,
+    transactionAmount?: string | null,
+    transactionCurrency?: string | null,
+    fpTransactionId?: string | null,
+    merchantTxnId?: string | null,
+    fpRefundTransactionId?: string | null,
+    transactionStatus?: string | null,
+    transactionStatusDescription?: string | null,
+    rrn?: string | null,
+    batchNo?: string | null,
+    invoiceNo?: string | null,
+    cardScheme?: string | null,
+    qrType?: string | null,
+    transactionDateTime?: string | null,
+    authCode?: string | null,
+    pan?: string | null,
+    customerMobile?: string | null,
+    customerName?: string | null,
+    customerRemarks?: string | null,
+    bankName?: string | null,
+    bankCode?: string | null,
+    emiDetails?: {
+      lenderName?: string | null,
+      tenure?: string | null,
+      interestRate?: string | null,
+      interest?: string | null,
+      emiAmount?: string | null,
+      lenderLoanId?: string | null,
+      fees?: string | null,
+      discountAmount?: string | null,
+      offerCashback?: string | null,
+      tranAmount?: string | null,
+      totalPayable?: string | null
+    } | null
+  } | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lineItemPayments full type">
+
+```text
+{
+  id?: string | null,
+  percentage?: number | null,
+  binName?: string | null,
+  refunded?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="authorization full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voidPaymentRef full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voidReasonDetails full type">
+
+```text
+{
+  txError?: string | null,
+  voidReasonCode?: string | null,
+  description?: string | null,
+  descriptionEnum?: string | null,
+  payFailureMessage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dccInfo full type">
+
+```text
+{
+  inquiryRateId?: number | null,
+  dccApplied?: boolean | null,
+  foreignCurrencyCode?: string | null,
+  foreignAmount?: number | null,
+  exchangeRate?: number | null,
+  marginRatePercentage?: string | null,
+  exchangeRateSourceName?: string | null,
+  exchangeRateSourceTimeStamp?: string | null,
+  dccEligible?: boolean | null,
+  exchangeRateId?: string | null,
+  rateRequestId?: string | null,
+  baseAmount?: number | null,
+  baseCurrencyCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transactionSettings full type">
+
+```text
+{
+  cardEntryMethods?: number | null,
+  disableCashBack?: boolean | null,
+  cloverShouldHandleReceipts?: boolean | null,
+  forcePinEntryOnSwipe?: boolean | null,
+  disableRestartTransactionOnFailure?: boolean | null,
+  allowOfflinePayment?: boolean | null,
+  approveOfflinePaymentWithoutPrompt?: boolean | null,
+  forceOfflinePayment?: boolean | null,
+  signatureThreshold?: number | null,
+  signatureEntryLocation?: string | null,
+  tipMode?: string | null,
+  tippableAmount?: number | null,
+  disableReceiptSelection?: boolean | null,
+  disableDuplicateCheck?: boolean | null,
+  autoAcceptPaymentConfirmations?: boolean | null,
+  autoAcceptSignature?: boolean | null,
+  returnResultOnTransactionComplete?: boolean | null,
+  tipSuggestions?: {
+    id?: string | null,
+    name?: string | null,
+    percentage?: number | null,
+    amount?: number | null,
+    isEnabled?: boolean | null,
+    flatTip?: number | null
+  }[] | null,
+  cashbackSuggestions?: {
+    amount?: number | null
+  }[] | null,
+  regionalExtras?: {
+    default?: string | null
+  } | null,
+  disableCreditSurcharge?: boolean | null,
+  receiptOptions?: {
+    default?: string | null
+  } | null,
+  remoteReceipts?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="germanInfo full type">
+
+```text
+{
+  cardTrack2?: string | null,
+  cardSequenceNumber?: string | null,
+  transactionCaseGermany?: string | null,
+  transactionTypeGermany?: string | null,
+  terminalID?: string | null,
+  traceNumber?: string | null,
+  oldTraceNumber?: string | null,
+  receiptNumber?: string | null,
+  transactionAID?: string | null,
+  transactionMSApp?: string | null,
+  transactionScriptResults?: string | null,
+  receiptType?: string | null,
+  customerTransactionDOLValues?: string | null,
+  merchantTransactionDOLValues?: string | null,
+  merchantJournalDOL?: string | null,
+  merchantJournalDOLValues?: string | null,
+  configMerchantId?: string | null,
+  configProductLabel?: string | null,
+  hostResponseAidParBMP53?: string | null,
+  hostResponsePrintDataBM60?: string | null,
+  sepaElvReceiptFormat?: string | null,
+  sepaElvExtAppLabel?: string | null,
+  sepaElvPreNotification?: string | null,
+  sepaElvMandate?: string | null,
+  sepaElvCreditorId?: string | null,
+  sepaElvMandateId?: string | null,
+  sepaElvIban?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appTracking full type">
+
+```text
+{
+  developerAppId?: string | null,
+  applicationName?: string | null,
+  applicationID?: string | null,
+  applicationVersion?: string | null,
+  sourceSDK?: string | null,
+  sourceSDKVersion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cashAdvanceExtra full type">
+
+```text
+{
+  cashAdvanceSerialNum?: string | null,
+  cashAdvanceCustomerIdentification?: {
+    idType?: string | null,
+    serialNumber?: string | null,
+    maskedSerialNumber?: string | null,
+    encryptedSerialNumber?: string | null,
+    expirationDate?: string | null,
+    issuingState?: string | null,
+    issuingCountry?: string | null,
+    customerName?: string | null,
+    addressStreet1?: string | null,
+    addressStreet2?: string | null,
+    addressCity?: string | null,
+    addressState?: string | null,
+    addressZipCode?: string | null,
+    addressCountry?: string | null,
+    tellerID?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transactionInfo full type">
+
+```text
+{
+  languageIndicator?: string | null,
+  transactionLocale?: string | null,
+  accountSelection?: string | null,
+  fiscalInvoiceNumber?: string | null,
+  installmentsQuantity?: number | null,
+  installmentsPlanCode?: string | null,
+  installmentsPlanId?: string | null,
+  installmentsPlanDesc?: string | null,
+  cardTypeLabel?: string | null,
+  cardSymbol?: string | null,
+  stan?: number | null,
+  identityDocument?: {
+    id?: string | null,
+    type?: string | null,
+    number?: string | null,
+    createdTime?: number | null,
+    modifiedTime?: number | null,
+    deletedTime?: number | null,
+    payment?: {
+      id?: string | null
+    } | null
+  } | null,
+  batchNumber?: string | null,
+  receiptNumber?: string | null,
+  reversalStanRefNum?: string | null,
+  reversalStan?: number | null,
+  reversalMac?: string | null,
+  reversalMacKsn?: string | null,
+  terminalIdentification?: string | null,
+  externalTerminalId?: string | null,
+  merchantIdentifier?: string | null,
+  merchantNameLocation?: string | null,
+  maskedTrack2?: string | null,
+  receiptExtraData?: string | null,
+  selectedService?: string | null,
+  transactionResult?: string | null,
+  transactionTags?: string | null,
+  txFormat?: string | null,
+  panMask?: string | null,
+  transactionSequenceCounter?: string | null,
+  applicationPanSequenceNumber?: string | null,
+  reversalReason?: string | null,
+  isTokenBasedTx?: boolean | null,
+  origTransactionSequenceCounter?: string | null,
+  transactionSequenceCounterUpdate?: string | null,
+  emergencyFlag?: boolean | null,
+  entryType?: string | null,
+  promotionalMessage?: {
+    message?: string | null,
+    showOnMerchantReceipt?: boolean | null,
+    showOnCustomerReceipt?: boolean | null,
+    showOnDisplay?: boolean | null
+  } | null,
+  sepaElvTransactionInfo?: {
+    receiptFormat?: string | null,
+    extAppLabel?: string | null,
+    preNotification?: string | null,
+    mandate?: string | null,
+    creditorId?: string | null,
+    mandateId?: string | null,
+    iban?: string | null,
+    isMerchantForced?: boolean | null
+  } | null,
+  clientCardType?: string | null,
+  explicitlySelectedApp?: string | null,
+  isSepaElv?: boolean | null,
+  cardEntryType?: string | null,
+  printMessages?: {
+    destination?: string | null,
+    content?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signatureDisclaimer full type">
+
+```text
+{
+  disclaimerText?: string | null,
+  disclaimerValues?: {
+    default?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="increments full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  cardTransaction?: {
+    cardType?: string | null,
+    entryType?: string | null,
+    first6?: string | null,
+    last4?: string | null,
+    type?: string | null,
+    authCode?: string | null,
+    referenceId?: string | null,
+    transactionNo?: string | null,
+    state?: string | null,
+    extra?: {
+      default?: string | null
+    } | null,
+    begBalance?: number | null,
+    endBalance?: number | null,
+    avsResult?: string | null,
+    cardholderName?: string | null,
+    token?: string | null,
+    vaultedCard?: {
+      first6?: string | null,
+      last4?: string | null,
+      cardholderName?: string | null,
+      expirationDate?: string | null,
+      token?: string | null
+    } | null,
+    gatewayTxState?: string | null,
+    currency?: string | null,
+    captured?: boolean | null,
+    debitRefund?: {
+      debitTransactionRouteInd?: string | null,
+      isDebitTransactionRefundable?: boolean | null
+    } | null
+  } | null,
+  result?: string | null,
+  createdTime?: number | null,
+  employee?: {
+    id?: string | null
+  } | null,
+  incrementAmount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="purchaseCardL2 full type">
+
+```text
+{
+  taxAmount?: number | null,
+  taxIndicator?: string | null,
+  vatTaxAmount?: number | null,
+  vatTaxRate?: number | null,
+  purchaseIdentifier?: string | null,
+  pcOrderNumber?: string | null,
+  discountAmount?: number | null,
+  freightAmount?: number | null,
+  dutyAmount?: number | null,
+  destinationPostalCode?: string | null,
+  shipFromPostalCode?: string | null,
+  destinationCountryCode?: string | null,
+  merchantTaxId?: string | null,
+  productDescription?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchaseCardL3 full type">
+
+```text
+{
+  serviceCode?: string | null,
+  magneticStripeInd?: boolean | null,
+  level3LineItems?: {
+    itemDescription?: string | null,
+    productCode?: string | null,
+    unitCost?: number | null,
+    quantity?: number | null,
+    discountAmount?: number | null,
+    unitOfMeasure?: string | null,
+    commodityCode?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oceanGatewayInfo full type">
+
+```text
+{
+  tranSource?: string | null,
+  tranChannel?: string | null,
+  transactionType?: string | null,
+  merchantId?: string | null,
+  terminalId?: string | null,
+  tenderType?: string | null,
+  entryMethod?: string | null,
+  transactionAmount?: string | null,
+  transactionCurrency?: string | null,
+  fpTransactionId?: string | null,
+  merchantTxnId?: string | null,
+  fpRefundTransactionId?: string | null,
+  transactionStatus?: string | null,
+  transactionStatusDescription?: string | null,
+  rrn?: string | null,
+  batchNo?: string | null,
+  invoiceNo?: string | null,
+  cardScheme?: string | null,
+  qrType?: string | null,
+  transactionDateTime?: string | null,
+  authCode?: string | null,
+  pan?: string | null,
+  customerMobile?: string | null,
+  customerName?: string | null,
+  customerRemarks?: string | null,
+  bankName?: string | null,
+  bankCode?: string | null,
+  emiDetails?: {
+    lenderName?: string | null,
+    tenure?: string | null,
+    interestRate?: string | null,
+    interest?: string | null,
+    emiAmount?: string | null,
+    lenderLoanId?: string | null,
+    fees?: string | null,
+    discountAmount?: string | null,
+    offerCashback?: string | null,
+    tranAmount?: string | null,
+    totalPayable?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terminalManagementComponents full type">
+
+```text
+{
+  type?: string | null,
+  itemNumber?: string | null,
+  provider?: string | null,
+  serial?: string | null,
+  version?: string | null,
+  identification?: string | null,
+  standard?: {
+    component?: string | null,
+    identification?: string | null,
+    version?: string | null,
+    issuer?: string | null,
+    type?: string | null,
+    assigner?: string | null,
+    assessmentIdentifier?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emiInfo full type">
+
+```text
+{
+  mobileNumber?: string | null,
+  indicator?: string | null,
+  transactionAmount?: number | null,
+  productAmount?: number | null,
+  discountAmount?: number | null,
+  tenure?: number | null,
+  interestRate?: number | null,
+  interestAmount?: number | null,
+  processingFee?: number | null,
+  totalAmount?: number | null,
+  amountPerMonth?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeOrderDiscount
+
+`orders.removeOrderDiscount`
+
+Delete an order discount. Clover DELETE /v3/merchants/&#123;mId&#125;/orders/&#123;orderId&#125;/discounts/&#123;discountId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.orders.removeOrderDiscount({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', orderId: 'f4d0e5ce-3fa8-5f68-82d0-fefe4cfe9db3', discountId: 'd4749ec3-fca5-5919-9455-eca2924dcf3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `orderId` | `string` | Yes | Order Id |
+| `discountId` | `string` | Yes | Discount Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`orders.update`
+
+Update an order. Clover POST /v3/merchants/&#123;mId&#125;/orders/&#123;orderId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.orders.update({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', orderId: 'f4d0e5ce-3fa8-5f68-82d0-fefe4cfe9db3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `orderId` | `string` | Yes | Order identifier. |
+| `expand` | `string` | No | Additional information provided as an expanded response: [lineItems, serviceCharge, discounts, credits, payments, customers, orderFulfillmentEvent, refunds] |
+| `id` | `string` | No | Universally Unique Identifier (UUID) of the order. |
+| `currency` | `string` | No | Three-letter [ISO 4217 currency code](https://www.iso.org/iso-4217-currency-codes.html). Format: Lower case Length: Maximum 3 |
+| `customers` | `object[]` | No | List of customers associated with this order. |
+| `employee` | `object` | No | The employee who took this order |
+| `total` | `number` | No | Total price of the order in cents |
+| `externalReferenceId` | `string` | No | External reference id if present in the order |
+| `unpaidBalance` | `number` | No | The net of orders with payment minus the amount collected. Includes refunds, manual refunds, tax, tip, service charge, non-revenue items, paid gift card activations and loads and discounts |
+| `paymentState` | `OPEN \| PAID \| REFUNDED \| CREDITED \| PARTIALLY_PAID \| PARTIALLY_REFUNDED` | No | Is this order paid or not? |
+| `title` | `string` | No | — |
+| `note` | `string` | No | An arbitrary string with information about this order, may be printed on the order receipt and displayed in apps |
+| `orderType` | `object` | No | — |
+| `taxRemoved` | `boolean` | No | If true then this order should not have taxes applied to it |
+| `isVat` | `boolean` | No | This order was created by merchant with VAT enabled. |
+| `state` | `string` | No | Order state. Values: . **open or OPEN and locked** - Automatically set by Clover, for example: when a line item is added to the order or a payment is taken. . When an order is created using REST API, Clover recommends manually setting the order state value to `Open`. . When an order is created using Android SDK, do not manually set the order state. The value must be left empty, and Clover automatically updates the value to `open` and `locked`. . **Null** - Default value when no value is manually set. This indicates a hidden order. Hidden orders do not display on the screen but can be retrieved using order ID. |
+| `manualTransaction` | `boolean` | No | Whether this order represents a manual transaction. A manual transaction is a transaction that has an arbitrary amount defined and is not associated with any inventory items. For example, the Clover Sale App and Clover Manual Transaction App create manual transactions. A manual transactions will have a single associated line item to hold the sale amount, but the generated receipt will display this differently to indicate that it is not considered a typical order with inventory items. |
+| `groupLineItems` | `boolean` | No | Whether similar line items should be grouped together on the receipt that this order generates. Item "similarity" is based on items having matching values for a set of properties including price, modifiers, and discounts. |
+| `testMode` | `boolean` | No | Whether this order was created in test mode. Payments made against test orders are not processed. Test mode orders can be deleted from the Orders App on the merchant's device or web dashboard (https://www.clover.com/orders/m/&#123;mId&#125;/orders). They will also be deleted when the device sends a POST to the /v2/merchant/&#123;mId&#125;/orders/delete_all_tests endpoint. |
+| `payType` | `SPLIT_GUEST \| SPLIT_ITEM \| SPLIT_CUSTOM \| FULL` | No | Possible values: SPLIT_GUEST, SPLIT_ITEM, SPLIT_CUSTOM, FULL. During the payment flow, if the user chooses to split the payment for this order, this field will be set to one of the SPLIT_* values to indicate how the full amount should be split. If the user chooses to pay for the order in full with one payment, then this field will be FULL. |
+| `createdTime` | `number` | No | Creation timestamp |
+| `clientCreatedTime` | `number` | No | Time at which the client created this order. |
+| `modifiedTime` | `number` | No | Last modified time of the order. |
+| `deletedTimestamp` | `number` | No | — |
+| `serviceCharge` | `object` | No | Optional service charge (gratuity) applied to this order. |
+| `additionalCharges` | `object[]` | No | — |
+| `discounts` | `object[]` | No | Amount or percentage discounts applied to the order subtotal. To retrieve discounts applied to individual items, use the Get all line items for an order endpoint with the discounts field expanded (v3/merchants/&#123;mId&#125;/orders/&#123;orderId&#125;/line_items?expand=discounts). |
+| `lineItems` | `object[]` | No | Line items associated with this order |
+| `payments` | `object[]` | No | Payments that were made for this order. If multiple payments were made, then the payType field should reflect the method used to split the total amount. |
+| `refunds` | `object[]` | No | Refunds that were made for this order. |
+| `credits` | `object[]` | No | Credits associated with this order. |
+| `voids` | `object[]` | No | Voided payments associated with this order |
+| `preAuths` | `object[]` | No | Pre-authorizations associated with this order |
+| `device` | `object` | No | Device which created the order, a 128-bit UUID, not a normal base-13 Clover ID. |
+| `authorizations` | `object[]` | No | Card authorizations associated with this order |
+| `merchant` | `object` | No | — |
+| `printGroups` | `object[]` | No | Print groups for line items of this order. |
+| `orderFulfillmentEvent` | `object` | No | Latest order fulfillment event of this order. |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  id?: string,
+  merchant?: {
+    id?: string
+  },
+  firstName?: string,
+  lastName?: string,
+  marketingAllowed?: boolean,
+  customerSince?: number,
+  orders?: {
+    id?: string
+  }[],
+  addresses?: {
+    address1?: string,
+    address2?: string,
+    address3?: string,
+    city?: string,
+    country?: string,
+    state?: string,
+    zip?: string
+  }[],
+  emailAddresses?: {
+    id?: string,
+    emailAddress: string,
+    verifiedTime?: number,
+    primaryEmail?: boolean,
+    customer?: {
+      id?: string
+    }
+  }[],
+  phoneNumbers?: {
+    id?: string,
+    phoneNumber: string,
+    customer?: {
+      id?: string
+    }
+  }[],
+  cards?: {
+    id?: string,
+    first6: string,
+    last4: string,
+    firstName?: string,
+    lastName?: string,
+    expirationDate?: string,
+    additionalInfo?: {
+      default?: string
+    },
+    cardType?: string,
+    token?: string,
+    tokenType?: MULTIPAY | FINANCIAL | CTOKEN,
+    modifiedTime?: number,
+    customer?: {
+      id?: string
+    }
+  }[],
+  metadata?: {
+    businessName?: string,
+    note?: string,
+    dobYear?: number,
+    dobMonth?: number,
+    dobDay?: number,
+    modifiedTime?: number,
+    customer?: {
+      id?: string
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="employee full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="orderType full type">
+
+```text
+{
+  id?: string,
+  labelKey?: string,
+  label?: string,
+  taxable?: boolean,
+  isDefault?: boolean,
+  filterCategories?: boolean,
+  isHidden?: boolean,
+  fee?: number,
+  minOrderAmount?: number,
+  maxOrderAmount?: number,
+  maxRadius?: number,
+  avgOrderTime?: number,
+  hoursAvailable?: ALL | BUSINESS | CUSTOM,
+  customerIdMethod?: NAME | TABLE | NAME_TABLE,
+  isDeleted?: boolean,
+  systemOrderTypeId?: string,
+  hours?: {
+    id?: string,
+    name?: string,
+    reference?: {
+      id?: string
+    },
+    sunday?: {
+      start: number,
+      end: number
+    }[],
+    monday?: {
+      start: number,
+      end: number
+    }[],
+    tuesday?: {
+      start: number,
+      end: number
+    }[],
+    wednesday?: {
+      start: number,
+      end: number
+    }[],
+    thursday?: {
+      start: number,
+      end: number
+    }[],
+    friday?: {
+      start: number,
+      end: number
+    }[],
+    saturday?: {
+      start: number,
+      end: number
+    }[]
+  },
+  categories?: {
+    id?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="serviceCharge full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  enabled?: boolean,
+  percentage?: number,
+  percentageDecimal?: number,
+  isAutoApplied?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="additionalCharges full type">
+
+```text
+{
+  id?: string,
+  merchantAdditionalChargeRef?: {
+    id?: string
+  },
+  type?: DELIVERY_FEE,
+  amount?: number,
+  percentageDecimal?: number,
+  createdTime?: number,
+  modifiedTime?: number,
+  deletedTime?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string,
+  discount?: {
+    id?: string
+  },
+  approver?: {
+    id?: string
+  },
+  name: string,
+  amount?: number,
+  percentage?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: string,
+  item?: {
+    id?: string
+  },
+  colorCode?: string,
+  name?: string,
+  alternateName?: string,
+  price?: number,
+  priceWithModifiers?: number,
+  priceWithModifiersAndItemAndOrderDiscounts?: number,
+  unitQty?: number,
+  unitName?: string,
+  itemCode?: string,
+  note?: string,
+  printed?: boolean,
+  exchangedLineItem?: {
+    id?: string
+  },
+  binName?: string,
+  userData?: string,
+  createdTime?: number,
+  orderClientCreatedTime?: number,
+  discounts?: {
+    id?: string,
+    discount?: {
+      id?: string
+    },
+    approver?: {
+      id?: string
+    },
+    name: string,
+    amount?: number,
+    percentage?: number
+  }[],
+  orderLevelDiscounts?: {
+    id?: string,
+    discount?: {
+      id?: string
+    },
+    approver?: {
+      id?: string
+    },
+    name: string,
+    amount?: number,
+    percentage?: number
+  }[],
+  discountAmount?: number,
+  orderLevelDiscountAmount?: number,
+  exchanged?: boolean,
+  modifications?: {
+    id?: string,
+    name?: string,
+    alternateName?: string,
+    amount?: number,
+    modifier?: {
+      id?: string,
+      name?: string,
+      alternateName?: string,
+      available?: boolean,
+      price?: number,
+      modifierGroup?: {
+        id?: string
+      }
+    },
+    quantitySold?: number
+  }[],
+  tags?: {
+    id?: string,
+    name: string,
+    showInReporting?: boolean,
+    items?: {
+      id?: string
+    }[],
+    printers?: {
+      id?: string
+    }[]
+  }[],
+  refunded?: boolean,
+  refund?: {
+    id?: string,
+    orderRef?: {
+      id?: string
+    },
+    device?: {
+      id?: string
+    },
+    amount?: number,
+    taxAmount?: number,
+    tipAmount?: number,
+    createdTime?: number,
+    clientCreatedTime?: number,
+    gatewayProcessingTime?: number,
+    payment?: {
+      id?: string
+    },
+    employee?: {
+      id?: string
+    },
+    lineItems?: {
+      id?: string
+    }[],
+    overrideMerchantTender?: {
+      id?: string,
+      editable?: boolean,
+      labelKey?: string,
+      label?: string,
+      opensCashDrawer?: boolean,
+      supportsTipping?: boolean,
+      enabled?: boolean,
+      visible?: boolean,
+      instructions?: string
+    },
+    taxableAmountRates?: {
+      id?: string,
+      name?: string,
+      taxableAmount?: number,
+      rate?: number,
+      isVat?: boolean,
+      taxAmount?: number,
+      transactionRef?: {
+        id?: string
+      }
+    }[],
+    serviceChargeAmount?: {
+      id?: string,
+      name?: string,
+      amount?: number
+    },
+    additionalCharges?: {
+      id?: string,
+      amount?: number,
+      rate?: number,
+      type?: INTERAC | CREDIT_SURCHARGE | CONVENIENCE_FEE | INTERAC_V2 | DELIVERY_FEE
+    }[],
+    attributes?: {
+      default?: string
+    },
+    germanInfo?: {
+      cardTrack2?: string,
+      cardSequenceNumber?: string,
+      transactionCaseGermany?: string,
+      transactionTypeGermany?: string,
+      terminalID?: string,
+      traceNumber?: string,
+      oldTraceNumber?: string,
+      receiptNumber?: string,
+      transactionAID?: string,
+      transactionMSApp?: string,
+      transactionScriptResults?: string,
+      receiptType?: string,
+      customerTransactionDOLValues?: string,
+      merchantTransactionDOLValues?: string,
+      merchantJournalDOL?: string,
+      merchantJournalDOLValues?: string,
+      configMerchantId?: string,
+      configProductLabel?: string,
+      hostResponseAidParBMP53?: string,
+      hostResponsePrintDataBM60?: string,
+      sepaElvReceiptFormat?: string,
+      sepaElvExtAppLabel?: string,
+      sepaElvPreNotification?: string,
+      sepaElvMandate?: string,
+      sepaElvCreditorId?: string,
+      sepaElvMandateId?: string,
+      sepaElvIban?: string
+    },
+    appTracking?: {
+      developerAppId?: string,
+      applicationName?: string,
+      applicationID?: string,
+      applicationVersion?: string,
+      sourceSDK?: string,
+      sourceSDKVersion?: string
+    },
+    voided?: boolean,
+    voidReason?: string,
+    cardTransaction?: {
+      cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      first6?: string,
+      last4?: string,
+      type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+      authCode?: string,
+      referenceId?: string,
+      transactionNo?: string,
+      state?: PENDING | CLOSED,
+      extra?: {
+        default?: string
+      },
+      begBalance?: number,
+      endBalance?: number,
+      avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+      cardholderName?: string,
+      token?: string,
+      vaultedCard?: {
+        first6: string,
+        last4: string,
+        cardholderName?: string,
+        expirationDate?: string,
+        token?: string
+      },
+      gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+      currency?: string,
+      captured?: boolean,
+      debitRefund?: {
+        debitTransactionRouteInd?: string,
+        isDebitTransactionRefundable?: boolean
+      }
+    },
+    transactionInfo?: {
+      languageIndicator?: string,
+      transactionLocale?: string,
+      accountSelection?: CREDIT | DEBIT | CHECKING | SAVINGS,
+      fiscalInvoiceNumber?: string,
+      installmentsQuantity?: number,
+      installmentsPlanCode?: string,
+      installmentsPlanId?: string,
+      installmentsPlanDesc?: string,
+      cardTypeLabel?: string,
+      cardSymbol?: string,
+      stan?: number,
+      identityDocument?: {
+        id?: string,
+        type?: string,
+        number?: string,
+        createdTime?: number,
+        modifiedTime?: number,
+        deletedTime?: number,
+        payment?: {
+          id?: string
+        }
+      },
+      batchNumber?: string,
+      receiptNumber?: string,
+      reversalStanRefNum?: string,
+      reversalStan?: number,
+      reversalMac?: string,
+      reversalMacKsn?: string,
+      terminalIdentification?: string,
+      externalTerminalId?: string,
+      merchantIdentifier?: string,
+      merchantNameLocation?: string,
+      maskedTrack2?: string,
+      receiptExtraData?: string,
+      selectedService?: NONE | PAYMENT | REFUND | CANCELLATION | PRE_AUTH | UPDATE_PRE_AUTH | PAYMENT_COMPLETION | CASH_ADVANCE | DEFERRED_PAYMENT | DEFERRED_PAYMENT_COMPLETION | VOICE_AUTHORISATION | CARDHOLDER_DETECTION | TOKEN_REQUEST | VERIFICATION,
+      transactionResult?: APPROVED | DECLINED | ABORTED | VOICE_AUTHORISATION | PAYMENT_PART_ONLY | PARTIALLY_APPROVED | NONE,
+      transactionTags?: string,
+      txFormat?: DEFAULT | NEXO,
+      panMask?: string,
+      transactionSequenceCounter?: string,
+      applicationPanSequenceNumber?: string,
+      reversalReason?: CHIP_DECLINE | CARDHOLDER_CANCELLATION | COMMUNICATION_ERROR | OTHER_REASON,
+      isTokenBasedTx?: boolean,
+      origTransactionSequenceCounter?: string,
+      transactionSequenceCounterUpdate?: string,
+      emergencyFlag?: boolean,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      promotionalMessage?: {
+        message?: string,
+        showOnMerchantReceipt?: boolean,
+        showOnCustomerReceipt?: boolean,
+        showOnDisplay?: boolean
+      },
+      sepaElvTransactionInfo?: {
+        receiptFormat?: string,
+        extAppLabel?: string,
+        preNotification?: string,
+        mandate?: string,
+        creditorId?: string,
+        mandateId?: string,
+        iban?: string,
+        isMerchantForced?: boolean
+      },
+      clientCardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      explicitlySelectedApp?: string,
+      isSepaElv?: boolean,
+      cardEntryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      printMessages?: {
+        destination?: CUSTOMER_DISPLAY | CUSTOMER_RECEIPT | CUSTOMER_RECEIPT_AID_PARAM | MERCHANT_DISPLAY | MERCHANT_RECEIPT | MERCHANT_RECEIPT_AID_PARAM,
+        content?: string
+      }[]
+    },
+    merchant?: {
+      id?: string
+    },
+    externalReferenceId?: string,
+    authCode?: string,
+    status?: FAIL | SUCCESS | PENDING,
+    oceanGatewayInfo?: {
+      tranSource?: string,
+      tranChannel?: string,
+      transactionType?: string,
+      merchantId?: string,
+      terminalId?: string,
+      tenderType?: string,
+      entryMethod?: string,
+      transactionAmount?: string,
+      transactionCurrency?: string,
+      fpTransactionId?: string,
+      merchantTxnId?: string,
+      fpRefundTransactionId?: string,
+      transactionStatus?: string,
+      transactionStatusDescription?: string,
+      rrn?: string,
+      batchNo?: string,
+      invoiceNo?: string,
+      cardScheme?: string,
+      qrType?: string,
+      transactionDateTime?: string,
+      authCode?: string,
+      pan?: string,
+      customerMobile?: string,
+      customerName?: string,
+      customerRemarks?: string,
+      bankName?: string,
+      bankCode?: string,
+      emiDetails?: {
+        lenderName?: string,
+        tenure?: string,
+        interestRate?: string,
+        interest?: string,
+        emiAmount?: string,
+        lenderLoanId?: string,
+        fees?: string,
+        discountAmount?: string,
+        offerCashback?: string,
+        tranAmount?: string,
+        totalPayable?: string
+      }
+    },
+    reason?: string
+  },
+  isRevenue?: boolean,
+  taxRates?: {
+    id?: string,
+    name: string,
+    taxType?: VAT_TAXABLE | VAT_NON_TAXABLE | VAT_EXEMPT | INTERNAL_TAX | PARTNER_TAX,
+    rate?: number,
+    isDefault?: boolean,
+    items?: {
+      id?: string
+    }[],
+    taxAmount?: number,
+    deletedTime?: number,
+    modifiedTime?: number
+  }[],
+  payments?: {
+    id?: string,
+    percentage?: number,
+    binName?: string,
+    refunded?: boolean
+  }[],
+  revenueAmount?: number,
+  quantitySold?: number,
+  printGroup?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string,
+  order?: {
+    id?: string
+  },
+  device?: {
+    id?: string
+  },
+  tender?: {
+    id?: string,
+    editable?: boolean,
+    labelKey?: string,
+    label?: string,
+    opensCashDrawer?: boolean,
+    supportsTipping?: boolean,
+    enabled?: boolean,
+    visible?: boolean,
+    instructions?: string
+  },
+  amount?: number,
+  tipAmount?: number,
+  taxAmount?: number,
+  cashbackAmount?: number,
+  cashTendered?: number,
+  externalPaymentId?: string,
+  employee?: {
+    id?: string
+  },
+  createdTime?: number,
+  clientCreatedTime?: number,
+  gatewayProcessingTime?: number,
+  modifiedTime?: number,
+  offline?: boolean,
+  result?: SUCCESS | FAIL | INITIATED | VOIDED | VOIDING | VOID_FAILED | AUTH | AUTH_COMPLETED | DISCOUNT | OFFLINE_RETRYING | PENDING,
+  cardTransaction?: {
+    cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+    entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    first6?: string,
+    last4?: string,
+    type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+    authCode?: string,
+    referenceId?: string,
+    transactionNo?: string,
+    state?: PENDING | CLOSED,
+    extra?: {
+      default?: string
+    },
+    begBalance?: number,
+    endBalance?: number,
+    avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+    cardholderName?: string,
+    token?: string,
+    vaultedCard?: {
+      first6: string,
+      last4: string,
+      cardholderName?: string,
+      expirationDate?: string,
+      token?: string
+    },
+    gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+    currency?: string,
+    captured?: boolean,
+    debitRefund?: {
+      debitTransactionRouteInd?: string,
+      isDebitTransactionRefundable?: boolean
+    }
+  },
+  serviceCharge?: {
+    id?: string,
+    name?: string,
+    amount?: number
+  },
+  attributes?: {
+    default?: string
+  },
+  additionalCharges?: {
+    id?: string,
+    amount?: number,
+    rate?: number,
+    type?: INTERAC | CREDIT_SURCHARGE | CONVENIENCE_FEE | INTERAC_V2 | DELIVERY_FEE
+  }[],
+  taxRates?: {
+    id?: string,
+    name: string,
+    rate: number,
+    isDefault?: boolean,
+    taxableAmount: number,
+    isVat?: boolean,
+    taxAmount?: number
+  }[],
+  refunds?: {
+    id?: string,
+    orderRef?: {
+      id?: string
+    },
+    device?: {
+      id?: string
+    },
+    amount?: number,
+    taxAmount?: number,
+    tipAmount?: number,
+    createdTime?: number,
+    clientCreatedTime?: number,
+    gatewayProcessingTime?: number,
+    payment?: {
+      id?: string
+    },
+    employee?: {
+      id?: string
+    },
+    lineItems?: {
+      id?: string
+    }[],
+    overrideMerchantTender?: {
+      id?: string,
+      editable?: boolean,
+      labelKey?: string,
+      label?: string,
+      opensCashDrawer?: boolean,
+      supportsTipping?: boolean,
+      enabled?: boolean,
+      visible?: boolean,
+      instructions?: string
+    },
+    taxableAmountRates?: {
+      id?: string,
+      name?: string,
+      taxableAmount?: number,
+      rate?: number,
+      isVat?: boolean,
+      taxAmount?: number,
+      transactionRef?: {
+        id?: string
+      }
+    }[],
+    serviceChargeAmount?: {
+      id?: string,
+      name?: string,
+      amount?: number
+    },
+    additionalCharges?: {
+      id?: string,
+      amount?: number,
+      rate?: number,
+      type?: INTERAC | CREDIT_SURCHARGE | CONVENIENCE_FEE | INTERAC_V2 | DELIVERY_FEE
+    }[],
+    attributes?: {
+      default?: string
+    },
+    germanInfo?: {
+      cardTrack2?: string,
+      cardSequenceNumber?: string,
+      transactionCaseGermany?: string,
+      transactionTypeGermany?: string,
+      terminalID?: string,
+      traceNumber?: string,
+      oldTraceNumber?: string,
+      receiptNumber?: string,
+      transactionAID?: string,
+      transactionMSApp?: string,
+      transactionScriptResults?: string,
+      receiptType?: string,
+      customerTransactionDOLValues?: string,
+      merchantTransactionDOLValues?: string,
+      merchantJournalDOL?: string,
+      merchantJournalDOLValues?: string,
+      configMerchantId?: string,
+      configProductLabel?: string,
+      hostResponseAidParBMP53?: string,
+      hostResponsePrintDataBM60?: string,
+      sepaElvReceiptFormat?: string,
+      sepaElvExtAppLabel?: string,
+      sepaElvPreNotification?: string,
+      sepaElvMandate?: string,
+      sepaElvCreditorId?: string,
+      sepaElvMandateId?: string,
+      sepaElvIban?: string
+    },
+    appTracking?: {
+      developerAppId?: string,
+      applicationName?: string,
+      applicationID?: string,
+      applicationVersion?: string,
+      sourceSDK?: string,
+      sourceSDKVersion?: string
+    },
+    voided?: boolean,
+    voidReason?: string,
+    cardTransaction?: {
+      cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      first6?: string,
+      last4?: string,
+      type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+      authCode?: string,
+      referenceId?: string,
+      transactionNo?: string,
+      state?: PENDING | CLOSED,
+      extra?: {
+        default?: string
+      },
+      begBalance?: number,
+      endBalance?: number,
+      avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+      cardholderName?: string,
+      token?: string,
+      vaultedCard?: {
+        first6: string,
+        last4: string,
+        cardholderName?: string,
+        expirationDate?: string,
+        token?: string
+      },
+      gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+      currency?: string,
+      captured?: boolean,
+      debitRefund?: {
+        debitTransactionRouteInd?: string,
+        isDebitTransactionRefundable?: boolean
+      }
+    },
+    transactionInfo?: {
+      languageIndicator?: string,
+      transactionLocale?: string,
+      accountSelection?: CREDIT | DEBIT | CHECKING | SAVINGS,
+      fiscalInvoiceNumber?: string,
+      installmentsQuantity?: number,
+      installmentsPlanCode?: string,
+      installmentsPlanId?: string,
+      installmentsPlanDesc?: string,
+      cardTypeLabel?: string,
+      cardSymbol?: string,
+      stan?: number,
+      identityDocument?: {
+        id?: string,
+        type?: string,
+        number?: string,
+        createdTime?: number,
+        modifiedTime?: number,
+        deletedTime?: number,
+        payment?: {
+          id?: string
+        }
+      },
+      batchNumber?: string,
+      receiptNumber?: string,
+      reversalStanRefNum?: string,
+      reversalStan?: number,
+      reversalMac?: string,
+      reversalMacKsn?: string,
+      terminalIdentification?: string,
+      externalTerminalId?: string,
+      merchantIdentifier?: string,
+      merchantNameLocation?: string,
+      maskedTrack2?: string,
+      receiptExtraData?: string,
+      selectedService?: NONE | PAYMENT | REFUND | CANCELLATION | PRE_AUTH | UPDATE_PRE_AUTH | PAYMENT_COMPLETION | CASH_ADVANCE | DEFERRED_PAYMENT | DEFERRED_PAYMENT_COMPLETION | VOICE_AUTHORISATION | CARDHOLDER_DETECTION | TOKEN_REQUEST | VERIFICATION,
+      transactionResult?: APPROVED | DECLINED | ABORTED | VOICE_AUTHORISATION | PAYMENT_PART_ONLY | PARTIALLY_APPROVED | NONE,
+      transactionTags?: string,
+      txFormat?: DEFAULT | NEXO,
+      panMask?: string,
+      transactionSequenceCounter?: string,
+      applicationPanSequenceNumber?: string,
+      reversalReason?: CHIP_DECLINE | CARDHOLDER_CANCELLATION | COMMUNICATION_ERROR | OTHER_REASON,
+      isTokenBasedTx?: boolean,
+      origTransactionSequenceCounter?: string,
+      transactionSequenceCounterUpdate?: string,
+      emergencyFlag?: boolean,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      promotionalMessage?: {
+        message?: string,
+        showOnMerchantReceipt?: boolean,
+        showOnCustomerReceipt?: boolean,
+        showOnDisplay?: boolean
+      },
+      sepaElvTransactionInfo?: {
+        receiptFormat?: string,
+        extAppLabel?: string,
+        preNotification?: string,
+        mandate?: string,
+        creditorId?: string,
+        mandateId?: string,
+        iban?: string,
+        isMerchantForced?: boolean
+      },
+      clientCardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      explicitlySelectedApp?: string,
+      isSepaElv?: boolean,
+      cardEntryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      printMessages?: {
+        destination?: CUSTOMER_DISPLAY | CUSTOMER_RECEIPT | CUSTOMER_RECEIPT_AID_PARAM | MERCHANT_DISPLAY | MERCHANT_RECEIPT | MERCHANT_RECEIPT_AID_PARAM,
+        content?: string
+      }[]
+    },
+    merchant?: {
+      id?: string
+    },
+    externalReferenceId?: string,
+    authCode?: string,
+    status?: FAIL | SUCCESS | PENDING,
+    oceanGatewayInfo?: {
+      tranSource?: string,
+      tranChannel?: string,
+      transactionType?: string,
+      merchantId?: string,
+      terminalId?: string,
+      tenderType?: string,
+      entryMethod?: string,
+      transactionAmount?: string,
+      transactionCurrency?: string,
+      fpTransactionId?: string,
+      merchantTxnId?: string,
+      fpRefundTransactionId?: string,
+      transactionStatus?: string,
+      transactionStatusDescription?: string,
+      rrn?: string,
+      batchNo?: string,
+      invoiceNo?: string,
+      cardScheme?: string,
+      qrType?: string,
+      transactionDateTime?: string,
+      authCode?: string,
+      pan?: string,
+      customerMobile?: string,
+      customerName?: string,
+      customerRemarks?: string,
+      bankName?: string,
+      bankCode?: string,
+      emiDetails?: {
+        lenderName?: string,
+        tenure?: string,
+        interestRate?: string,
+        interest?: string,
+        emiAmount?: string,
+        lenderLoanId?: string,
+        fees?: string,
+        discountAmount?: string,
+        offerCashback?: string,
+        tranAmount?: string,
+        totalPayable?: string
+      }
+    },
+    reason?: string
+  }[],
+  note?: string,
+  lineItemPayments?: {
+    id?: string,
+    percentage?: number,
+    binName?: string,
+    refunded?: boolean
+  }[],
+  authorization?: {
+    id?: string
+  },
+  voidPaymentRef?: {
+    id?: string
+  },
+  voidReason?: USER_CANCEL | TRANSPORT_ERROR | REJECT_SIGNATURE | REJECT_PARTIAL_AUTH | NOT_APPROVED | FAILED | AUTH_CLOSED_NEW_CARD | DEVELOPER_PAY_PARTIAL_AUTH | REJECT_DUPLICATE | REJECT_OFFLINE | GIFTCARD_LOAD_FAILED | USER_GIFTCARD_LOAD_CANCEL | DEVELOPER_PAY_TIP_ADJUST_FAILED | USER_CUSTOMER_CANCEL | FRAUD | REJECT_GREATER_APPROVED_AMOUNT | TIMEOUT,
+  voidReasonDetails?: {
+    txError?: string,
+    voidReasonCode?: CANCEL_PAYMENT_ADJUST | BREAK_RESET | CANCEL | AUTH_FAILED | NETWORK_FAILED | NON_OK_RESULT_CODE_RETURNED_FROM_VERIFY_CVM | PARTIAL_AUTH_NOT_ALLOWED | PARTIAL_AUTH_CANCELLED | QUICK_CHIP_DECLINE | KERNEL_DECLINE | NON_OK_RESULT_CODE_FROM_FORCE_ACCEPT | MERCHANT_CANCELLED_THE_FORCE_ACCEPTANCE | CARD_READER_ERROR | UNKNOWN_EXCEPTION | ERROR_EVENT | KERNEL_EXCEPTION | FATAL_EXCEPTION | CARD_CHECK_FAILED_FOR_REVERSAL | MANUAL_ENTRY_NOT_ALLOWED | MANUAL_ENTRY_NOT_ALLOWED_FOR_CARD | SWIPE_CARD_CHECK_FAILED_FOR_REVERSAL | OFFLINE_AUTH_FAILED | TXN_STATUS_DECLINED | COMPLETION_DEVICE | NON_OK_RESULT_CODE_FROM_DUPLICATE_CHECK | MERCHANT_CANCELLED_THE_DUPLICATE_CHECK | NON_OK_RESULT_CODE_RETURNED_FROM_OFFLINE_SCREEN | MERCHANT_CANCELLED_OFFLINE_PAYMENT | OFFLINE_AUTH_FAILED_ON_CARD_PRESENT_REVERSAL | QUICK_CHIP_TIME_OUT | HANDLE_PAY_STATE | HANDLE_CONTACT_REQUIRED | FINALIZE | HANDLE_CARD_DECLINED_TXN_STATUS | MERCHANT_REASON,
+    description?: string,
+    descriptionEnum?: string,
+    payFailureMessage?: string
+  },
+  dccInfo?: {
+    inquiryRateId?: number,
+    dccApplied?: boolean,
+    foreignCurrencyCode?: string,
+    foreignAmount?: number,
+    exchangeRate?: number,
+    marginRatePercentage?: string,
+    exchangeRateSourceName?: string,
+    exchangeRateSourceTimeStamp?: string,
+    dccEligible?: boolean,
+    exchangeRateId?: string,
+    rateRequestId?: string,
+    baseAmount?: number,
+    baseCurrencyCode?: string
+  },
+  transactionSettings?: {
+    cardEntryMethods?: number,
+    disableCashBack?: boolean,
+    cloverShouldHandleReceipts?: boolean,
+    forcePinEntryOnSwipe?: boolean,
+    disableRestartTransactionOnFailure?: boolean,
+    allowOfflinePayment?: boolean,
+    approveOfflinePaymentWithoutPrompt?: boolean,
+    forceOfflinePayment?: boolean,
+    signatureThreshold?: number,
+    signatureEntryLocation?: ON_SCREEN | ON_PAPER | NONE,
+    tipMode?: TIP_PROVIDED | ON_SCREEN_BEFORE_PAYMENT | ON_SCREEN_AFTER_PAYMENT | ON_PAPER | NO_TIP,
+    tippableAmount?: number,
+    disableReceiptSelection?: boolean,
+    disableDuplicateCheck?: boolean,
+    autoAcceptPaymentConfirmations?: boolean,
+    autoAcceptSignature?: boolean,
+    returnResultOnTransactionComplete?: boolean,
+    tipSuggestions?: {
+      id?: string,
+      name?: string,
+      percentage?: number,
+      amount?: number,
+      isEnabled?: boolean,
+      flatTip?: number
+    }[],
+    cashbackSuggestions?: {
+      amount?: number
+    }[],
+    regionalExtras?: {
+      default?: string
+    },
+    disableCreditSurcharge?: boolean,
+    receiptOptions?: {
+      default?: string
+    },
+    remoteReceipts?: boolean
+  },
+  germanInfo?: {
+    cardTrack2?: string,
+    cardSequenceNumber?: string,
+    transactionCaseGermany?: string,
+    transactionTypeGermany?: string,
+    terminalID?: string,
+    traceNumber?: string,
+    oldTraceNumber?: string,
+    receiptNumber?: string,
+    transactionAID?: string,
+    transactionMSApp?: string,
+    transactionScriptResults?: string,
+    receiptType?: string,
+    customerTransactionDOLValues?: string,
+    merchantTransactionDOLValues?: string,
+    merchantJournalDOL?: string,
+    merchantJournalDOLValues?: string,
+    configMerchantId?: string,
+    configProductLabel?: string,
+    hostResponseAidParBMP53?: string,
+    hostResponsePrintDataBM60?: string,
+    sepaElvReceiptFormat?: string,
+    sepaElvExtAppLabel?: string,
+    sepaElvPreNotification?: string,
+    sepaElvMandate?: string,
+    sepaElvCreditorId?: string,
+    sepaElvMandateId?: string,
+    sepaElvIban?: string
+  },
+  appTracking?: {
+    developerAppId?: string,
+    applicationName?: string,
+    applicationID?: string,
+    applicationVersion?: string,
+    sourceSDK?: string,
+    sourceSDKVersion?: string
+  },
+  cashAdvanceExtra?: {
+    cashAdvanceSerialNum?: string,
+    cashAdvanceCustomerIdentification?: {
+      idType?: DRIVERS_LICENSE | PASSPORT | US_MILITARY_ID | US_RESIDENT | CONSULAR_ID | CANADIAN_CITIZEN | US_STATE_GOVT_ID | OTHER_ID,
+      serialNumber?: string,
+      maskedSerialNumber?: string,
+      encryptedSerialNumber?: string,
+      expirationDate?: string,
+      issuingState?: string,
+      issuingCountry?: string,
+      customerName?: string,
+      addressStreet1?: string,
+      addressStreet2?: string,
+      addressCity?: string,
+      addressState?: string,
+      addressZipCode?: string,
+      addressCountry?: string,
+      tellerID?: number
+    }
+  },
+  transactionInfo?: {
+    languageIndicator?: string,
+    transactionLocale?: string,
+    accountSelection?: CREDIT | DEBIT | CHECKING | SAVINGS,
+    fiscalInvoiceNumber?: string,
+    installmentsQuantity?: number,
+    installmentsPlanCode?: string,
+    installmentsPlanId?: string,
+    installmentsPlanDesc?: string,
+    cardTypeLabel?: string,
+    cardSymbol?: string,
+    stan?: number,
+    identityDocument?: {
+      id?: string,
+      type?: string,
+      number?: string,
+      createdTime?: number,
+      modifiedTime?: number,
+      deletedTime?: number,
+      payment?: {
+        id?: string
+      }
+    },
+    batchNumber?: string,
+    receiptNumber?: string,
+    reversalStanRefNum?: string,
+    reversalStan?: number,
+    reversalMac?: string,
+    reversalMacKsn?: string,
+    terminalIdentification?: string,
+    externalTerminalId?: string,
+    merchantIdentifier?: string,
+    merchantNameLocation?: string,
+    maskedTrack2?: string,
+    receiptExtraData?: string,
+    selectedService?: NONE | PAYMENT | REFUND | CANCELLATION | PRE_AUTH | UPDATE_PRE_AUTH | PAYMENT_COMPLETION | CASH_ADVANCE | DEFERRED_PAYMENT | DEFERRED_PAYMENT_COMPLETION | VOICE_AUTHORISATION | CARDHOLDER_DETECTION | TOKEN_REQUEST | VERIFICATION,
+    transactionResult?: APPROVED | DECLINED | ABORTED | VOICE_AUTHORISATION | PAYMENT_PART_ONLY | PARTIALLY_APPROVED | NONE,
+    transactionTags?: string,
+    txFormat?: DEFAULT | NEXO,
+    panMask?: string,
+    transactionSequenceCounter?: string,
+    applicationPanSequenceNumber?: string,
+    reversalReason?: CHIP_DECLINE | CARDHOLDER_CANCELLATION | COMMUNICATION_ERROR | OTHER_REASON,
+    isTokenBasedTx?: boolean,
+    origTransactionSequenceCounter?: string,
+    transactionSequenceCounterUpdate?: string,
+    emergencyFlag?: boolean,
+    entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    promotionalMessage?: {
+      message?: string,
+      showOnMerchantReceipt?: boolean,
+      showOnCustomerReceipt?: boolean,
+      showOnDisplay?: boolean
+    },
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string,
+      extAppLabel?: string,
+      preNotification?: string,
+      mandate?: string,
+      creditorId?: string,
+      mandateId?: string,
+      iban?: string,
+      isMerchantForced?: boolean
+    },
+    clientCardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+    explicitlySelectedApp?: string,
+    isSepaElv?: boolean,
+    cardEntryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    printMessages?: {
+      destination?: CUSTOMER_DISPLAY | CUSTOMER_RECEIPT | CUSTOMER_RECEIPT_AID_PARAM | MERCHANT_DISPLAY | MERCHANT_RECEIPT | MERCHANT_RECEIPT_AID_PARAM,
+      content?: string
+    }[]
+  },
+  signatureDisclaimer?: {
+    disclaimerText?: string,
+    disclaimerValues?: {
+      default?: string
+    }
+  },
+  externalReferenceId?: string,
+  merchant?: {
+    id?: string
+  },
+  increments?: {
+    id?: string,
+    amount?: number,
+    cardTransaction?: {
+      cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      first6?: string,
+      last4?: string,
+      type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+      authCode?: string,
+      referenceId?: string,
+      transactionNo?: string,
+      state?: PENDING | CLOSED,
+      extra?: {
+        default?: string
+      },
+      begBalance?: number,
+      endBalance?: number,
+      avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+      cardholderName?: string,
+      token?: string,
+      vaultedCard?: {
+        first6: string,
+        last4: string,
+        cardholderName?: string,
+        expirationDate?: string,
+        token?: string
+      },
+      gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+      currency?: string,
+      captured?: boolean,
+      debitRefund?: {
+        debitTransactionRouteInd?: string,
+        isDebitTransactionRefundable?: boolean
+      }
+    },
+    result?: SUCCESS | FAIL | INITIATED | VOIDED | VOIDING | VOID_FAILED | AUTH | AUTH_COMPLETED | DISCOUNT | OFFLINE_RETRYING | PENDING,
+    createdTime?: number,
+    employee?: {
+      id?: string
+    },
+    incrementAmount?: number
+  }[],
+  purchaseCardL2?: {
+    taxAmount?: number,
+    taxIndicator?: UNKNOWN | TAXABLE | NON_TAXABLE,
+    vatTaxAmount?: number,
+    vatTaxRate?: number,
+    purchaseIdentifier?: string,
+    pcOrderNumber?: string,
+    discountAmount?: number,
+    freightAmount?: number,
+    dutyAmount?: number,
+    destinationPostalCode?: string,
+    shipFromPostalCode?: string,
+    destinationCountryCode?: string,
+    merchantTaxId?: string,
+    productDescription?: string
+  },
+  purchaseCardL3?: {
+    serviceCode?: string,
+    magneticStripeInd?: boolean,
+    level3LineItems?: {
+      itemDescription?: string,
+      productCode?: string,
+      unitCost?: number,
+      quantity?: number,
+      discountAmount?: number,
+      unitOfMeasure?: string,
+      commodityCode?: string
+    }[]
+  },
+  oceanGatewayInfo?: {
+    tranSource?: string,
+    tranChannel?: string,
+    transactionType?: string,
+    merchantId?: string,
+    terminalId?: string,
+    tenderType?: string,
+    entryMethod?: string,
+    transactionAmount?: string,
+    transactionCurrency?: string,
+    fpTransactionId?: string,
+    merchantTxnId?: string,
+    fpRefundTransactionId?: string,
+    transactionStatus?: string,
+    transactionStatusDescription?: string,
+    rrn?: string,
+    batchNo?: string,
+    invoiceNo?: string,
+    cardScheme?: string,
+    qrType?: string,
+    transactionDateTime?: string,
+    authCode?: string,
+    pan?: string,
+    customerMobile?: string,
+    customerName?: string,
+    customerRemarks?: string,
+    bankName?: string,
+    bankCode?: string,
+    emiDetails?: {
+      lenderName?: string,
+      tenure?: string,
+      interestRate?: string,
+      interest?: string,
+      emiAmount?: string,
+      lenderLoanId?: string,
+      fees?: string,
+      discountAmount?: string,
+      offerCashback?: string,
+      tranAmount?: string,
+      totalPayable?: string
+    }
+  },
+  terminalManagementComponents?: {
+    type?: ACQUIRER_PROTOCOL_PARAMS | APPLICATION_PARAMS | TERMINAL_PARAMS | SECURITY_PARAMS | SERVER | TERMINAL | DEVICE | SECURE_MODULE | PAYMENT_APPLICATION | EMV_KERNEL | EMV_LEVEL1 | MIDDLEWARE | DRIVER | OPERATING_SYSTEM | MERCHANT_PARAMS | CERTIFICATE_PARAMS | TMS_PROTOCOL_PARAMS,
+    itemNumber?: string,
+    provider?: string,
+    serial?: string,
+    version?: string,
+    identification?: string,
+    standard?: {
+      component?: string,
+      identification?: string,
+      version?: string,
+      issuer?: string,
+      type?: string,
+      assigner?: string,
+      assessmentIdentifier?: string
+    }
+  }[],
+  emiInfo?: {
+    mobileNumber?: string,
+    indicator?: string,
+    transactionAmount?: number,
+    productAmount?: number,
+    discountAmount?: number,
+    tenure?: number,
+    interestRate?: number,
+    interestAmount?: number,
+    processingFee?: number,
+    totalAmount?: number,
+    amountPerMonth?: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  id?: string,
+  orderRef?: {
+    id?: string
+  },
+  device?: {
+    id?: string
+  },
+  amount?: number,
+  taxAmount?: number,
+  tipAmount?: number,
+  createdTime?: number,
+  clientCreatedTime?: number,
+  gatewayProcessingTime?: number,
+  payment?: {
+    id?: string
+  },
+  employee?: {
+    id?: string
+  },
+  lineItems?: {
+    id?: string
+  }[],
+  overrideMerchantTender?: {
+    id?: string,
+    editable?: boolean,
+    labelKey?: string,
+    label?: string,
+    opensCashDrawer?: boolean,
+    supportsTipping?: boolean,
+    enabled?: boolean,
+    visible?: boolean,
+    instructions?: string
+  },
+  taxableAmountRates?: {
+    id?: string,
+    name?: string,
+    taxableAmount?: number,
+    rate?: number,
+    isVat?: boolean,
+    taxAmount?: number,
+    transactionRef?: {
+      id?: string
+    }
+  }[],
+  serviceChargeAmount?: {
+    id?: string,
+    name?: string,
+    amount?: number
+  },
+  additionalCharges?: {
+    id?: string,
+    amount?: number,
+    rate?: number,
+    type?: INTERAC | CREDIT_SURCHARGE | CONVENIENCE_FEE | INTERAC_V2 | DELIVERY_FEE
+  }[],
+  attributes?: {
+    default?: string
+  },
+  germanInfo?: {
+    cardTrack2?: string,
+    cardSequenceNumber?: string,
+    transactionCaseGermany?: string,
+    transactionTypeGermany?: string,
+    terminalID?: string,
+    traceNumber?: string,
+    oldTraceNumber?: string,
+    receiptNumber?: string,
+    transactionAID?: string,
+    transactionMSApp?: string,
+    transactionScriptResults?: string,
+    receiptType?: string,
+    customerTransactionDOLValues?: string,
+    merchantTransactionDOLValues?: string,
+    merchantJournalDOL?: string,
+    merchantJournalDOLValues?: string,
+    configMerchantId?: string,
+    configProductLabel?: string,
+    hostResponseAidParBMP53?: string,
+    hostResponsePrintDataBM60?: string,
+    sepaElvReceiptFormat?: string,
+    sepaElvExtAppLabel?: string,
+    sepaElvPreNotification?: string,
+    sepaElvMandate?: string,
+    sepaElvCreditorId?: string,
+    sepaElvMandateId?: string,
+    sepaElvIban?: string
+  },
+  appTracking?: {
+    developerAppId?: string,
+    applicationName?: string,
+    applicationID?: string,
+    applicationVersion?: string,
+    sourceSDK?: string,
+    sourceSDKVersion?: string
+  },
+  voided?: boolean,
+  voidReason?: string,
+  cardTransaction?: {
+    cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+    entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    first6?: string,
+    last4?: string,
+    type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+    authCode?: string,
+    referenceId?: string,
+    transactionNo?: string,
+    state?: PENDING | CLOSED,
+    extra?: {
+      default?: string
+    },
+    begBalance?: number,
+    endBalance?: number,
+    avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+    cardholderName?: string,
+    token?: string,
+    vaultedCard?: {
+      first6: string,
+      last4: string,
+      cardholderName?: string,
+      expirationDate?: string,
+      token?: string
+    },
+    gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+    currency?: string,
+    captured?: boolean,
+    debitRefund?: {
+      debitTransactionRouteInd?: string,
+      isDebitTransactionRefundable?: boolean
+    }
+  },
+  transactionInfo?: {
+    languageIndicator?: string,
+    transactionLocale?: string,
+    accountSelection?: CREDIT | DEBIT | CHECKING | SAVINGS,
+    fiscalInvoiceNumber?: string,
+    installmentsQuantity?: number,
+    installmentsPlanCode?: string,
+    installmentsPlanId?: string,
+    installmentsPlanDesc?: string,
+    cardTypeLabel?: string,
+    cardSymbol?: string,
+    stan?: number,
+    identityDocument?: {
+      id?: string,
+      type?: string,
+      number?: string,
+      createdTime?: number,
+      modifiedTime?: number,
+      deletedTime?: number,
+      payment?: {
+        id?: string
+      }
+    },
+    batchNumber?: string,
+    receiptNumber?: string,
+    reversalStanRefNum?: string,
+    reversalStan?: number,
+    reversalMac?: string,
+    reversalMacKsn?: string,
+    terminalIdentification?: string,
+    externalTerminalId?: string,
+    merchantIdentifier?: string,
+    merchantNameLocation?: string,
+    maskedTrack2?: string,
+    receiptExtraData?: string,
+    selectedService?: NONE | PAYMENT | REFUND | CANCELLATION | PRE_AUTH | UPDATE_PRE_AUTH | PAYMENT_COMPLETION | CASH_ADVANCE | DEFERRED_PAYMENT | DEFERRED_PAYMENT_COMPLETION | VOICE_AUTHORISATION | CARDHOLDER_DETECTION | TOKEN_REQUEST | VERIFICATION,
+    transactionResult?: APPROVED | DECLINED | ABORTED | VOICE_AUTHORISATION | PAYMENT_PART_ONLY | PARTIALLY_APPROVED | NONE,
+    transactionTags?: string,
+    txFormat?: DEFAULT | NEXO,
+    panMask?: string,
+    transactionSequenceCounter?: string,
+    applicationPanSequenceNumber?: string,
+    reversalReason?: CHIP_DECLINE | CARDHOLDER_CANCELLATION | COMMUNICATION_ERROR | OTHER_REASON,
+    isTokenBasedTx?: boolean,
+    origTransactionSequenceCounter?: string,
+    transactionSequenceCounterUpdate?: string,
+    emergencyFlag?: boolean,
+    entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    promotionalMessage?: {
+      message?: string,
+      showOnMerchantReceipt?: boolean,
+      showOnCustomerReceipt?: boolean,
+      showOnDisplay?: boolean
+    },
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string,
+      extAppLabel?: string,
+      preNotification?: string,
+      mandate?: string,
+      creditorId?: string,
+      mandateId?: string,
+      iban?: string,
+      isMerchantForced?: boolean
+    },
+    clientCardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+    explicitlySelectedApp?: string,
+    isSepaElv?: boolean,
+    cardEntryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    printMessages?: {
+      destination?: CUSTOMER_DISPLAY | CUSTOMER_RECEIPT | CUSTOMER_RECEIPT_AID_PARAM | MERCHANT_DISPLAY | MERCHANT_RECEIPT | MERCHANT_RECEIPT_AID_PARAM,
+      content?: string
+    }[]
+  },
+  merchant?: {
+    id?: string
+  },
+  externalReferenceId?: string,
+  authCode?: string,
+  status?: FAIL | SUCCESS | PENDING,
+  oceanGatewayInfo?: {
+    tranSource?: string,
+    tranChannel?: string,
+    transactionType?: string,
+    merchantId?: string,
+    terminalId?: string,
+    tenderType?: string,
+    entryMethod?: string,
+    transactionAmount?: string,
+    transactionCurrency?: string,
+    fpTransactionId?: string,
+    merchantTxnId?: string,
+    fpRefundTransactionId?: string,
+    transactionStatus?: string,
+    transactionStatusDescription?: string,
+    rrn?: string,
+    batchNo?: string,
+    invoiceNo?: string,
+    cardScheme?: string,
+    qrType?: string,
+    transactionDateTime?: string,
+    authCode?: string,
+    pan?: string,
+    customerMobile?: string,
+    customerName?: string,
+    customerRemarks?: string,
+    bankName?: string,
+    bankCode?: string,
+    emiDetails?: {
+      lenderName?: string,
+      tenure?: string,
+      interestRate?: string,
+      interest?: string,
+      emiAmount?: string,
+      lenderLoanId?: string,
+      fees?: string,
+      discountAmount?: string,
+      offerCashback?: string,
+      tranAmount?: string,
+      totalPayable?: string
+    }
+  },
+  reason?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  id?: string,
+  orderRef?: {
+    id?: string
+  },
+  device?: {
+    id?: string
+  },
+  tender?: {
+    id?: string,
+    editable?: boolean,
+    labelKey?: string,
+    label?: string,
+    opensCashDrawer?: boolean,
+    supportsTipping?: boolean,
+    enabled?: boolean,
+    visible?: boolean,
+    instructions?: string
+  },
+  employee?: {
+    id?: string
+  },
+  customers?: {
+    id?: string,
+    merchant?: {
+      id?: string
+    },
+    firstName?: string,
+    lastName?: string,
+    marketingAllowed?: boolean,
+    customerSince?: number,
+    orders?: {
+      id?: string
+    }[],
+    addresses?: {
+      address1?: string,
+      address2?: string,
+      address3?: string,
+      city?: string,
+      country?: string,
+      state?: string,
+      zip?: string
+    }[],
+    emailAddresses?: {
+      id?: string,
+      emailAddress: string,
+      verifiedTime?: number,
+      primaryEmail?: boolean,
+      customer?: {
+        id?: string
+      }
+    }[],
+    phoneNumbers?: {
+      id?: string,
+      phoneNumber: string,
+      customer?: {
+        id?: string
+      }
+    }[],
+    cards?: {
+      id?: string,
+      first6: string,
+      last4: string,
+      firstName?: string,
+      lastName?: string,
+      expirationDate?: string,
+      additionalInfo?: {
+        default?: string
+      },
+      cardType?: string,
+      token?: string,
+      tokenType?: MULTIPAY | FINANCIAL | CTOKEN,
+      modifiedTime?: number,
+      customer?: {
+        id?: string
+      }
+    }[],
+    metadata?: {
+      businessName?: string,
+      note?: string,
+      dobYear?: number,
+      dobMonth?: number,
+      dobDay?: number,
+      modifiedTime?: number,
+      customer?: {
+        id?: string
+      }
+    }
+  },
+  amount?: number,
+  taxAmount?: number,
+  taxRates?: {
+    id?: string,
+    name?: string,
+    taxableAmount?: number,
+    rate?: number,
+    isVat?: boolean,
+    taxAmount?: number,
+    transactionRef?: {
+      id?: string
+    }
+  }[],
+  createdTime?: number,
+  clientCreatedTime?: number,
+  cardTransaction?: {
+    cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+    entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    first6?: string,
+    last4?: string,
+    type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+    authCode?: string,
+    referenceId?: string,
+    transactionNo?: string,
+    state?: PENDING | CLOSED,
+    extra?: {
+      default?: string
+    },
+    begBalance?: number,
+    endBalance?: number,
+    avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+    cardholderName?: string,
+    token?: string,
+    vaultedCard?: {
+      first6: string,
+      last4: string,
+      cardholderName?: string,
+      expirationDate?: string,
+      token?: string
+    },
+    gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+    currency?: string,
+    captured?: boolean,
+    debitRefund?: {
+      debitTransactionRouteInd?: string,
+      isDebitTransactionRefundable?: boolean
+    }
+  },
+  voided?: boolean,
+  voidReason?: string,
+  dccInfo?: {
+    inquiryRateId?: number,
+    dccApplied?: boolean,
+    foreignCurrencyCode?: string,
+    foreignAmount?: number,
+    exchangeRate?: number,
+    marginRatePercentage?: string,
+    exchangeRateSourceName?: string,
+    exchangeRateSourceTimeStamp?: string,
+    dccEligible?: boolean,
+    exchangeRateId?: string,
+    rateRequestId?: string,
+    baseAmount?: number,
+    baseCurrencyCode?: string
+  },
+  transactionSettings?: {
+    cardEntryMethods?: number,
+    disableCashBack?: boolean,
+    cloverShouldHandleReceipts?: boolean,
+    forcePinEntryOnSwipe?: boolean,
+    disableRestartTransactionOnFailure?: boolean,
+    allowOfflinePayment?: boolean,
+    approveOfflinePaymentWithoutPrompt?: boolean,
+    forceOfflinePayment?: boolean,
+    signatureThreshold?: number,
+    signatureEntryLocation?: ON_SCREEN | ON_PAPER | NONE,
+    tipMode?: TIP_PROVIDED | ON_SCREEN_BEFORE_PAYMENT | ON_SCREEN_AFTER_PAYMENT | ON_PAPER | NO_TIP,
+    tippableAmount?: number,
+    disableReceiptSelection?: boolean,
+    disableDuplicateCheck?: boolean,
+    autoAcceptPaymentConfirmations?: boolean,
+    autoAcceptSignature?: boolean,
+    returnResultOnTransactionComplete?: boolean,
+    tipSuggestions?: {
+      id?: string,
+      name?: string,
+      percentage?: number,
+      amount?: number,
+      isEnabled?: boolean,
+      flatTip?: number
+    }[],
+    cashbackSuggestions?: {
+      amount?: number
+    }[],
+    regionalExtras?: {
+      default?: string
+    },
+    disableCreditSurcharge?: boolean,
+    receiptOptions?: {
+      default?: string
+    },
+    remoteReceipts?: boolean
+  },
+  creditRefunds?: {
+    id?: string,
+    orderRef?: {
+      id?: string
+    },
+    device?: {
+      id?: string
+    },
+    createdTime?: number,
+    clientCreatedTime?: number,
+    credit?: {
+      id?: string
+    },
+    employee?: {
+      id?: string
+    },
+    germanInfo?: {
+      cardTrack2?: string,
+      cardSequenceNumber?: string,
+      transactionCaseGermany?: string,
+      transactionTypeGermany?: string,
+      terminalID?: string,
+      traceNumber?: string,
+      oldTraceNumber?: string,
+      receiptNumber?: string,
+      transactionAID?: string,
+      transactionMSApp?: string,
+      transactionScriptResults?: string,
+      receiptType?: string,
+      customerTransactionDOLValues?: string,
+      merchantTransactionDOLValues?: string,
+      merchantJournalDOL?: string,
+      merchantJournalDOLValues?: string,
+      configMerchantId?: string,
+      configProductLabel?: string,
+      hostResponseAidParBMP53?: string,
+      hostResponsePrintDataBM60?: string,
+      sepaElvReceiptFormat?: string,
+      sepaElvExtAppLabel?: string,
+      sepaElvPreNotification?: string,
+      sepaElvMandate?: string,
+      sepaElvCreditorId?: string,
+      sepaElvMandateId?: string,
+      sepaElvIban?: string
+    },
+    appTracking?: {
+      developerAppId?: string,
+      applicationName?: string,
+      applicationID?: string,
+      applicationVersion?: string,
+      sourceSDK?: string,
+      sourceSDKVersion?: string
+    },
+    transactionInfo?: {
+      languageIndicator?: string,
+      transactionLocale?: string,
+      accountSelection?: CREDIT | DEBIT | CHECKING | SAVINGS,
+      fiscalInvoiceNumber?: string,
+      installmentsQuantity?: number,
+      installmentsPlanCode?: string,
+      installmentsPlanId?: string,
+      installmentsPlanDesc?: string,
+      cardTypeLabel?: string,
+      cardSymbol?: string,
+      stan?: number,
+      identityDocument?: {
+        id?: string,
+        type?: string,
+        number?: string,
+        createdTime?: number,
+        modifiedTime?: number,
+        deletedTime?: number,
+        payment?: {
+          id?: string
+        }
+      },
+      batchNumber?: string,
+      receiptNumber?: string,
+      reversalStanRefNum?: string,
+      reversalStan?: number,
+      reversalMac?: string,
+      reversalMacKsn?: string,
+      terminalIdentification?: string,
+      externalTerminalId?: string,
+      merchantIdentifier?: string,
+      merchantNameLocation?: string,
+      maskedTrack2?: string,
+      receiptExtraData?: string,
+      selectedService?: NONE | PAYMENT | REFUND | CANCELLATION | PRE_AUTH | UPDATE_PRE_AUTH | PAYMENT_COMPLETION | CASH_ADVANCE | DEFERRED_PAYMENT | DEFERRED_PAYMENT_COMPLETION | VOICE_AUTHORISATION | CARDHOLDER_DETECTION | TOKEN_REQUEST | VERIFICATION,
+      transactionResult?: APPROVED | DECLINED | ABORTED | VOICE_AUTHORISATION | PAYMENT_PART_ONLY | PARTIALLY_APPROVED | NONE,
+      transactionTags?: string,
+      txFormat?: DEFAULT | NEXO,
+      panMask?: string,
+      transactionSequenceCounter?: string,
+      applicationPanSequenceNumber?: string,
+      reversalReason?: CHIP_DECLINE | CARDHOLDER_CANCELLATION | COMMUNICATION_ERROR | OTHER_REASON,
+      isTokenBasedTx?: boolean,
+      origTransactionSequenceCounter?: string,
+      transactionSequenceCounterUpdate?: string,
+      emergencyFlag?: boolean,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      promotionalMessage?: {
+        message?: string,
+        showOnMerchantReceipt?: boolean,
+        showOnCustomerReceipt?: boolean,
+        showOnDisplay?: boolean
+      },
+      sepaElvTransactionInfo?: {
+        receiptFormat?: string,
+        extAppLabel?: string,
+        preNotification?: string,
+        mandate?: string,
+        creditorId?: string,
+        mandateId?: string,
+        iban?: string,
+        isMerchantForced?: boolean
+      },
+      clientCardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      explicitlySelectedApp?: string,
+      isSepaElv?: boolean,
+      cardEntryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      printMessages?: {
+        destination?: CUSTOMER_DISPLAY | CUSTOMER_RECEIPT | CUSTOMER_RECEIPT_AID_PARAM | MERCHANT_DISPLAY | MERCHANT_RECEIPT | MERCHANT_RECEIPT_AID_PARAM,
+        content?: string
+      }[]
+    }
+  }[],
+  germanInfo?: {
+    cardTrack2?: string,
+    cardSequenceNumber?: string,
+    transactionCaseGermany?: string,
+    transactionTypeGermany?: string,
+    terminalID?: string,
+    traceNumber?: string,
+    oldTraceNumber?: string,
+    receiptNumber?: string,
+    transactionAID?: string,
+    transactionMSApp?: string,
+    transactionScriptResults?: string,
+    receiptType?: string,
+    customerTransactionDOLValues?: string,
+    merchantTransactionDOLValues?: string,
+    merchantJournalDOL?: string,
+    merchantJournalDOLValues?: string,
+    configMerchantId?: string,
+    configProductLabel?: string,
+    hostResponseAidParBMP53?: string,
+    hostResponsePrintDataBM60?: string,
+    sepaElvReceiptFormat?: string,
+    sepaElvExtAppLabel?: string,
+    sepaElvPreNotification?: string,
+    sepaElvMandate?: string,
+    sepaElvCreditorId?: string,
+    sepaElvMandateId?: string,
+    sepaElvIban?: string
+  },
+  appTracking?: {
+    developerAppId?: string,
+    applicationName?: string,
+    applicationID?: string,
+    applicationVersion?: string,
+    sourceSDK?: string,
+    sourceSDKVersion?: string
+  },
+  result?: SUCCESS | FAIL | INITIATED | VOIDED | VOIDING | VOID_FAILED | AUTH | AUTH_COMPLETED | DISCOUNT | OFFLINE_RETRYING | PENDING,
+  reason?: string,
+  transactionInfo?: {
+    languageIndicator?: string,
+    transactionLocale?: string,
+    accountSelection?: CREDIT | DEBIT | CHECKING | SAVINGS,
+    fiscalInvoiceNumber?: string,
+    installmentsQuantity?: number,
+    installmentsPlanCode?: string,
+    installmentsPlanId?: string,
+    installmentsPlanDesc?: string,
+    cardTypeLabel?: string,
+    cardSymbol?: string,
+    stan?: number,
+    identityDocument?: {
+      id?: string,
+      type?: string,
+      number?: string,
+      createdTime?: number,
+      modifiedTime?: number,
+      deletedTime?: number,
+      payment?: {
+        id?: string
+      }
+    },
+    batchNumber?: string,
+    receiptNumber?: string,
+    reversalStanRefNum?: string,
+    reversalStan?: number,
+    reversalMac?: string,
+    reversalMacKsn?: string,
+    terminalIdentification?: string,
+    externalTerminalId?: string,
+    merchantIdentifier?: string,
+    merchantNameLocation?: string,
+    maskedTrack2?: string,
+    receiptExtraData?: string,
+    selectedService?: NONE | PAYMENT | REFUND | CANCELLATION | PRE_AUTH | UPDATE_PRE_AUTH | PAYMENT_COMPLETION | CASH_ADVANCE | DEFERRED_PAYMENT | DEFERRED_PAYMENT_COMPLETION | VOICE_AUTHORISATION | CARDHOLDER_DETECTION | TOKEN_REQUEST | VERIFICATION,
+    transactionResult?: APPROVED | DECLINED | ABORTED | VOICE_AUTHORISATION | PAYMENT_PART_ONLY | PARTIALLY_APPROVED | NONE,
+    transactionTags?: string,
+    txFormat?: DEFAULT | NEXO,
+    panMask?: string,
+    transactionSequenceCounter?: string,
+    applicationPanSequenceNumber?: string,
+    reversalReason?: CHIP_DECLINE | CARDHOLDER_CANCELLATION | COMMUNICATION_ERROR | OTHER_REASON,
+    isTokenBasedTx?: boolean,
+    origTransactionSequenceCounter?: string,
+    transactionSequenceCounterUpdate?: string,
+    emergencyFlag?: boolean,
+    entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    promotionalMessage?: {
+      message?: string,
+      showOnMerchantReceipt?: boolean,
+      showOnCustomerReceipt?: boolean,
+      showOnDisplay?: boolean
+    },
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string,
+      extAppLabel?: string,
+      preNotification?: string,
+      mandate?: string,
+      creditorId?: string,
+      mandateId?: string,
+      iban?: string,
+      isMerchantForced?: boolean
+    },
+    clientCardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+    explicitlySelectedApp?: string,
+    isSepaElv?: boolean,
+    cardEntryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    printMessages?: {
+      destination?: CUSTOMER_DISPLAY | CUSTOMER_RECEIPT | CUSTOMER_RECEIPT_AID_PARAM | MERCHANT_DISPLAY | MERCHANT_RECEIPT | MERCHANT_RECEIPT_AID_PARAM,
+      content?: string
+    }[]
+  },
+  merchant?: {
+    id?: string
+  },
+  externalReferenceId?: string,
+  CreditAttributes?: {
+    default?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="voids full type">
+
+```text
+{
+  id?: string,
+  order?: {
+    id?: string
+  },
+  device?: {
+    id?: string
+  },
+  tender?: {
+    id?: string,
+    editable?: boolean,
+    labelKey?: string,
+    label?: string,
+    opensCashDrawer?: boolean,
+    supportsTipping?: boolean,
+    enabled?: boolean,
+    visible?: boolean,
+    instructions?: string
+  },
+  amount?: number,
+  tipAmount?: number,
+  taxAmount?: number,
+  cashbackAmount?: number,
+  cashTendered?: number,
+  externalPaymentId?: string,
+  employee?: {
+    id?: string
+  },
+  createdTime?: number,
+  clientCreatedTime?: number,
+  gatewayProcessingTime?: number,
+  modifiedTime?: number,
+  offline?: boolean,
+  result?: SUCCESS | FAIL | INITIATED | VOIDED | VOIDING | VOID_FAILED | AUTH | AUTH_COMPLETED | DISCOUNT | OFFLINE_RETRYING | PENDING,
+  cardTransaction?: {
+    cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+    entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    first6?: string,
+    last4?: string,
+    type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+    authCode?: string,
+    referenceId?: string,
+    transactionNo?: string,
+    state?: PENDING | CLOSED,
+    extra?: {
+      default?: string
+    },
+    begBalance?: number,
+    endBalance?: number,
+    avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+    cardholderName?: string,
+    token?: string,
+    vaultedCard?: {
+      first6: string,
+      last4: string,
+      cardholderName?: string,
+      expirationDate?: string,
+      token?: string
+    },
+    gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+    currency?: string,
+    captured?: boolean,
+    debitRefund?: {
+      debitTransactionRouteInd?: string,
+      isDebitTransactionRefundable?: boolean
+    }
+  },
+  serviceCharge?: {
+    id?: string,
+    name?: string,
+    amount?: number
+  },
+  attributes?: {
+    default?: string
+  },
+  additionalCharges?: {
+    id?: string,
+    amount?: number,
+    rate?: number,
+    type?: INTERAC | CREDIT_SURCHARGE | CONVENIENCE_FEE | INTERAC_V2 | DELIVERY_FEE
+  }[],
+  taxRates?: {
+    id?: string,
+    name: string,
+    rate: number,
+    isDefault?: boolean,
+    taxableAmount: number,
+    isVat?: boolean,
+    taxAmount?: number
+  }[],
+  refunds?: {
+    id?: string,
+    orderRef?: {
+      id?: string
+    },
+    device?: {
+      id?: string
+    },
+    amount?: number,
+    taxAmount?: number,
+    tipAmount?: number,
+    createdTime?: number,
+    clientCreatedTime?: number,
+    gatewayProcessingTime?: number,
+    payment?: {
+      id?: string
+    },
+    employee?: {
+      id?: string
+    },
+    lineItems?: {
+      id?: string
+    }[],
+    overrideMerchantTender?: {
+      id?: string,
+      editable?: boolean,
+      labelKey?: string,
+      label?: string,
+      opensCashDrawer?: boolean,
+      supportsTipping?: boolean,
+      enabled?: boolean,
+      visible?: boolean,
+      instructions?: string
+    },
+    taxableAmountRates?: {
+      id?: string,
+      name?: string,
+      taxableAmount?: number,
+      rate?: number,
+      isVat?: boolean,
+      taxAmount?: number,
+      transactionRef?: {
+        id?: string
+      }
+    }[],
+    serviceChargeAmount?: {
+      id?: string,
+      name?: string,
+      amount?: number
+    },
+    additionalCharges?: {
+      id?: string,
+      amount?: number,
+      rate?: number,
+      type?: INTERAC | CREDIT_SURCHARGE | CONVENIENCE_FEE | INTERAC_V2 | DELIVERY_FEE
+    }[],
+    attributes?: {
+      default?: string
+    },
+    germanInfo?: {
+      cardTrack2?: string,
+      cardSequenceNumber?: string,
+      transactionCaseGermany?: string,
+      transactionTypeGermany?: string,
+      terminalID?: string,
+      traceNumber?: string,
+      oldTraceNumber?: string,
+      receiptNumber?: string,
+      transactionAID?: string,
+      transactionMSApp?: string,
+      transactionScriptResults?: string,
+      receiptType?: string,
+      customerTransactionDOLValues?: string,
+      merchantTransactionDOLValues?: string,
+      merchantJournalDOL?: string,
+      merchantJournalDOLValues?: string,
+      configMerchantId?: string,
+      configProductLabel?: string,
+      hostResponseAidParBMP53?: string,
+      hostResponsePrintDataBM60?: string,
+      sepaElvReceiptFormat?: string,
+      sepaElvExtAppLabel?: string,
+      sepaElvPreNotification?: string,
+      sepaElvMandate?: string,
+      sepaElvCreditorId?: string,
+      sepaElvMandateId?: string,
+      sepaElvIban?: string
+    },
+    appTracking?: {
+      developerAppId?: string,
+      applicationName?: string,
+      applicationID?: string,
+      applicationVersion?: string,
+      sourceSDK?: string,
+      sourceSDKVersion?: string
+    },
+    voided?: boolean,
+    voidReason?: string,
+    cardTransaction?: {
+      cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      first6?: string,
+      last4?: string,
+      type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+      authCode?: string,
+      referenceId?: string,
+      transactionNo?: string,
+      state?: PENDING | CLOSED,
+      extra?: {
+        default?: string
+      },
+      begBalance?: number,
+      endBalance?: number,
+      avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+      cardholderName?: string,
+      token?: string,
+      vaultedCard?: {
+        first6: string,
+        last4: string,
+        cardholderName?: string,
+        expirationDate?: string,
+        token?: string
+      },
+      gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+      currency?: string,
+      captured?: boolean,
+      debitRefund?: {
+        debitTransactionRouteInd?: string,
+        isDebitTransactionRefundable?: boolean
+      }
+    },
+    transactionInfo?: {
+      languageIndicator?: string,
+      transactionLocale?: string,
+      accountSelection?: CREDIT | DEBIT | CHECKING | SAVINGS,
+      fiscalInvoiceNumber?: string,
+      installmentsQuantity?: number,
+      installmentsPlanCode?: string,
+      installmentsPlanId?: string,
+      installmentsPlanDesc?: string,
+      cardTypeLabel?: string,
+      cardSymbol?: string,
+      stan?: number,
+      identityDocument?: {
+        id?: string,
+        type?: string,
+        number?: string,
+        createdTime?: number,
+        modifiedTime?: number,
+        deletedTime?: number,
+        payment?: {
+          id?: string
+        }
+      },
+      batchNumber?: string,
+      receiptNumber?: string,
+      reversalStanRefNum?: string,
+      reversalStan?: number,
+      reversalMac?: string,
+      reversalMacKsn?: string,
+      terminalIdentification?: string,
+      externalTerminalId?: string,
+      merchantIdentifier?: string,
+      merchantNameLocation?: string,
+      maskedTrack2?: string,
+      receiptExtraData?: string,
+      selectedService?: NONE | PAYMENT | REFUND | CANCELLATION | PRE_AUTH | UPDATE_PRE_AUTH | PAYMENT_COMPLETION | CASH_ADVANCE | DEFERRED_PAYMENT | DEFERRED_PAYMENT_COMPLETION | VOICE_AUTHORISATION | CARDHOLDER_DETECTION | TOKEN_REQUEST | VERIFICATION,
+      transactionResult?: APPROVED | DECLINED | ABORTED | VOICE_AUTHORISATION | PAYMENT_PART_ONLY | PARTIALLY_APPROVED | NONE,
+      transactionTags?: string,
+      txFormat?: DEFAULT | NEXO,
+      panMask?: string,
+      transactionSequenceCounter?: string,
+      applicationPanSequenceNumber?: string,
+      reversalReason?: CHIP_DECLINE | CARDHOLDER_CANCELLATION | COMMUNICATION_ERROR | OTHER_REASON,
+      isTokenBasedTx?: boolean,
+      origTransactionSequenceCounter?: string,
+      transactionSequenceCounterUpdate?: string,
+      emergencyFlag?: boolean,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      promotionalMessage?: {
+        message?: string,
+        showOnMerchantReceipt?: boolean,
+        showOnCustomerReceipt?: boolean,
+        showOnDisplay?: boolean
+      },
+      sepaElvTransactionInfo?: {
+        receiptFormat?: string,
+        extAppLabel?: string,
+        preNotification?: string,
+        mandate?: string,
+        creditorId?: string,
+        mandateId?: string,
+        iban?: string,
+        isMerchantForced?: boolean
+      },
+      clientCardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      explicitlySelectedApp?: string,
+      isSepaElv?: boolean,
+      cardEntryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      printMessages?: {
+        destination?: CUSTOMER_DISPLAY | CUSTOMER_RECEIPT | CUSTOMER_RECEIPT_AID_PARAM | MERCHANT_DISPLAY | MERCHANT_RECEIPT | MERCHANT_RECEIPT_AID_PARAM,
+        content?: string
+      }[]
+    },
+    merchant?: {
+      id?: string
+    },
+    externalReferenceId?: string,
+    authCode?: string,
+    status?: FAIL | SUCCESS | PENDING,
+    oceanGatewayInfo?: {
+      tranSource?: string,
+      tranChannel?: string,
+      transactionType?: string,
+      merchantId?: string,
+      terminalId?: string,
+      tenderType?: string,
+      entryMethod?: string,
+      transactionAmount?: string,
+      transactionCurrency?: string,
+      fpTransactionId?: string,
+      merchantTxnId?: string,
+      fpRefundTransactionId?: string,
+      transactionStatus?: string,
+      transactionStatusDescription?: string,
+      rrn?: string,
+      batchNo?: string,
+      invoiceNo?: string,
+      cardScheme?: string,
+      qrType?: string,
+      transactionDateTime?: string,
+      authCode?: string,
+      pan?: string,
+      customerMobile?: string,
+      customerName?: string,
+      customerRemarks?: string,
+      bankName?: string,
+      bankCode?: string,
+      emiDetails?: {
+        lenderName?: string,
+        tenure?: string,
+        interestRate?: string,
+        interest?: string,
+        emiAmount?: string,
+        lenderLoanId?: string,
+        fees?: string,
+        discountAmount?: string,
+        offerCashback?: string,
+        tranAmount?: string,
+        totalPayable?: string
+      }
+    },
+    reason?: string
+  }[],
+  note?: string,
+  lineItemPayments?: {
+    id?: string,
+    percentage?: number,
+    binName?: string,
+    refunded?: boolean
+  }[],
+  authorization?: {
+    id?: string
+  },
+  voidPaymentRef?: {
+    id?: string
+  },
+  voidReason?: USER_CANCEL | TRANSPORT_ERROR | REJECT_SIGNATURE | REJECT_PARTIAL_AUTH | NOT_APPROVED | FAILED | AUTH_CLOSED_NEW_CARD | DEVELOPER_PAY_PARTIAL_AUTH | REJECT_DUPLICATE | REJECT_OFFLINE | GIFTCARD_LOAD_FAILED | USER_GIFTCARD_LOAD_CANCEL | DEVELOPER_PAY_TIP_ADJUST_FAILED | USER_CUSTOMER_CANCEL | FRAUD | REJECT_GREATER_APPROVED_AMOUNT | TIMEOUT,
+  voidReasonDetails?: {
+    txError?: string,
+    voidReasonCode?: CANCEL_PAYMENT_ADJUST | BREAK_RESET | CANCEL | AUTH_FAILED | NETWORK_FAILED | NON_OK_RESULT_CODE_RETURNED_FROM_VERIFY_CVM | PARTIAL_AUTH_NOT_ALLOWED | PARTIAL_AUTH_CANCELLED | QUICK_CHIP_DECLINE | KERNEL_DECLINE | NON_OK_RESULT_CODE_FROM_FORCE_ACCEPT | MERCHANT_CANCELLED_THE_FORCE_ACCEPTANCE | CARD_READER_ERROR | UNKNOWN_EXCEPTION | ERROR_EVENT | KERNEL_EXCEPTION | FATAL_EXCEPTION | CARD_CHECK_FAILED_FOR_REVERSAL | MANUAL_ENTRY_NOT_ALLOWED | MANUAL_ENTRY_NOT_ALLOWED_FOR_CARD | SWIPE_CARD_CHECK_FAILED_FOR_REVERSAL | OFFLINE_AUTH_FAILED | TXN_STATUS_DECLINED | COMPLETION_DEVICE | NON_OK_RESULT_CODE_FROM_DUPLICATE_CHECK | MERCHANT_CANCELLED_THE_DUPLICATE_CHECK | NON_OK_RESULT_CODE_RETURNED_FROM_OFFLINE_SCREEN | MERCHANT_CANCELLED_OFFLINE_PAYMENT | OFFLINE_AUTH_FAILED_ON_CARD_PRESENT_REVERSAL | QUICK_CHIP_TIME_OUT | HANDLE_PAY_STATE | HANDLE_CONTACT_REQUIRED | FINALIZE | HANDLE_CARD_DECLINED_TXN_STATUS | MERCHANT_REASON,
+    description?: string,
+    descriptionEnum?: string,
+    payFailureMessage?: string
+  },
+  dccInfo?: {
+    inquiryRateId?: number,
+    dccApplied?: boolean,
+    foreignCurrencyCode?: string,
+    foreignAmount?: number,
+    exchangeRate?: number,
+    marginRatePercentage?: string,
+    exchangeRateSourceName?: string,
+    exchangeRateSourceTimeStamp?: string,
+    dccEligible?: boolean,
+    exchangeRateId?: string,
+    rateRequestId?: string,
+    baseAmount?: number,
+    baseCurrencyCode?: string
+  },
+  transactionSettings?: {
+    cardEntryMethods?: number,
+    disableCashBack?: boolean,
+    cloverShouldHandleReceipts?: boolean,
+    forcePinEntryOnSwipe?: boolean,
+    disableRestartTransactionOnFailure?: boolean,
+    allowOfflinePayment?: boolean,
+    approveOfflinePaymentWithoutPrompt?: boolean,
+    forceOfflinePayment?: boolean,
+    signatureThreshold?: number,
+    signatureEntryLocation?: ON_SCREEN | ON_PAPER | NONE,
+    tipMode?: TIP_PROVIDED | ON_SCREEN_BEFORE_PAYMENT | ON_SCREEN_AFTER_PAYMENT | ON_PAPER | NO_TIP,
+    tippableAmount?: number,
+    disableReceiptSelection?: boolean,
+    disableDuplicateCheck?: boolean,
+    autoAcceptPaymentConfirmations?: boolean,
+    autoAcceptSignature?: boolean,
+    returnResultOnTransactionComplete?: boolean,
+    tipSuggestions?: {
+      id?: string,
+      name?: string,
+      percentage?: number,
+      amount?: number,
+      isEnabled?: boolean,
+      flatTip?: number
+    }[],
+    cashbackSuggestions?: {
+      amount?: number
+    }[],
+    regionalExtras?: {
+      default?: string
+    },
+    disableCreditSurcharge?: boolean,
+    receiptOptions?: {
+      default?: string
+    },
+    remoteReceipts?: boolean
+  },
+  germanInfo?: {
+    cardTrack2?: string,
+    cardSequenceNumber?: string,
+    transactionCaseGermany?: string,
+    transactionTypeGermany?: string,
+    terminalID?: string,
+    traceNumber?: string,
+    oldTraceNumber?: string,
+    receiptNumber?: string,
+    transactionAID?: string,
+    transactionMSApp?: string,
+    transactionScriptResults?: string,
+    receiptType?: string,
+    customerTransactionDOLValues?: string,
+    merchantTransactionDOLValues?: string,
+    merchantJournalDOL?: string,
+    merchantJournalDOLValues?: string,
+    configMerchantId?: string,
+    configProductLabel?: string,
+    hostResponseAidParBMP53?: string,
+    hostResponsePrintDataBM60?: string,
+    sepaElvReceiptFormat?: string,
+    sepaElvExtAppLabel?: string,
+    sepaElvPreNotification?: string,
+    sepaElvMandate?: string,
+    sepaElvCreditorId?: string,
+    sepaElvMandateId?: string,
+    sepaElvIban?: string
+  },
+  appTracking?: {
+    developerAppId?: string,
+    applicationName?: string,
+    applicationID?: string,
+    applicationVersion?: string,
+    sourceSDK?: string,
+    sourceSDKVersion?: string
+  },
+  cashAdvanceExtra?: {
+    cashAdvanceSerialNum?: string,
+    cashAdvanceCustomerIdentification?: {
+      idType?: DRIVERS_LICENSE | PASSPORT | US_MILITARY_ID | US_RESIDENT | CONSULAR_ID | CANADIAN_CITIZEN | US_STATE_GOVT_ID | OTHER_ID,
+      serialNumber?: string,
+      maskedSerialNumber?: string,
+      encryptedSerialNumber?: string,
+      expirationDate?: string,
+      issuingState?: string,
+      issuingCountry?: string,
+      customerName?: string,
+      addressStreet1?: string,
+      addressStreet2?: string,
+      addressCity?: string,
+      addressState?: string,
+      addressZipCode?: string,
+      addressCountry?: string,
+      tellerID?: number
+    }
+  },
+  transactionInfo?: {
+    languageIndicator?: string,
+    transactionLocale?: string,
+    accountSelection?: CREDIT | DEBIT | CHECKING | SAVINGS,
+    fiscalInvoiceNumber?: string,
+    installmentsQuantity?: number,
+    installmentsPlanCode?: string,
+    installmentsPlanId?: string,
+    installmentsPlanDesc?: string,
+    cardTypeLabel?: string,
+    cardSymbol?: string,
+    stan?: number,
+    identityDocument?: {
+      id?: string,
+      type?: string,
+      number?: string,
+      createdTime?: number,
+      modifiedTime?: number,
+      deletedTime?: number,
+      payment?: {
+        id?: string
+      }
+    },
+    batchNumber?: string,
+    receiptNumber?: string,
+    reversalStanRefNum?: string,
+    reversalStan?: number,
+    reversalMac?: string,
+    reversalMacKsn?: string,
+    terminalIdentification?: string,
+    externalTerminalId?: string,
+    merchantIdentifier?: string,
+    merchantNameLocation?: string,
+    maskedTrack2?: string,
+    receiptExtraData?: string,
+    selectedService?: NONE | PAYMENT | REFUND | CANCELLATION | PRE_AUTH | UPDATE_PRE_AUTH | PAYMENT_COMPLETION | CASH_ADVANCE | DEFERRED_PAYMENT | DEFERRED_PAYMENT_COMPLETION | VOICE_AUTHORISATION | CARDHOLDER_DETECTION | TOKEN_REQUEST | VERIFICATION,
+    transactionResult?: APPROVED | DECLINED | ABORTED | VOICE_AUTHORISATION | PAYMENT_PART_ONLY | PARTIALLY_APPROVED | NONE,
+    transactionTags?: string,
+    txFormat?: DEFAULT | NEXO,
+    panMask?: string,
+    transactionSequenceCounter?: string,
+    applicationPanSequenceNumber?: string,
+    reversalReason?: CHIP_DECLINE | CARDHOLDER_CANCELLATION | COMMUNICATION_ERROR | OTHER_REASON,
+    isTokenBasedTx?: boolean,
+    origTransactionSequenceCounter?: string,
+    transactionSequenceCounterUpdate?: string,
+    emergencyFlag?: boolean,
+    entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    promotionalMessage?: {
+      message?: string,
+      showOnMerchantReceipt?: boolean,
+      showOnCustomerReceipt?: boolean,
+      showOnDisplay?: boolean
+    },
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string,
+      extAppLabel?: string,
+      preNotification?: string,
+      mandate?: string,
+      creditorId?: string,
+      mandateId?: string,
+      iban?: string,
+      isMerchantForced?: boolean
+    },
+    clientCardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+    explicitlySelectedApp?: string,
+    isSepaElv?: boolean,
+    cardEntryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    printMessages?: {
+      destination?: CUSTOMER_DISPLAY | CUSTOMER_RECEIPT | CUSTOMER_RECEIPT_AID_PARAM | MERCHANT_DISPLAY | MERCHANT_RECEIPT | MERCHANT_RECEIPT_AID_PARAM,
+      content?: string
+    }[]
+  },
+  signatureDisclaimer?: {
+    disclaimerText?: string,
+    disclaimerValues?: {
+      default?: string
+    }
+  },
+  externalReferenceId?: string,
+  merchant?: {
+    id?: string
+  },
+  increments?: {
+    id?: string,
+    amount?: number,
+    cardTransaction?: {
+      cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      first6?: string,
+      last4?: string,
+      type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+      authCode?: string,
+      referenceId?: string,
+      transactionNo?: string,
+      state?: PENDING | CLOSED,
+      extra?: {
+        default?: string
+      },
+      begBalance?: number,
+      endBalance?: number,
+      avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+      cardholderName?: string,
+      token?: string,
+      vaultedCard?: {
+        first6: string,
+        last4: string,
+        cardholderName?: string,
+        expirationDate?: string,
+        token?: string
+      },
+      gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+      currency?: string,
+      captured?: boolean,
+      debitRefund?: {
+        debitTransactionRouteInd?: string,
+        isDebitTransactionRefundable?: boolean
+      }
+    },
+    result?: SUCCESS | FAIL | INITIATED | VOIDED | VOIDING | VOID_FAILED | AUTH | AUTH_COMPLETED | DISCOUNT | OFFLINE_RETRYING | PENDING,
+    createdTime?: number,
+    employee?: {
+      id?: string
+    },
+    incrementAmount?: number
+  }[],
+  purchaseCardL2?: {
+    taxAmount?: number,
+    taxIndicator?: UNKNOWN | TAXABLE | NON_TAXABLE,
+    vatTaxAmount?: number,
+    vatTaxRate?: number,
+    purchaseIdentifier?: string,
+    pcOrderNumber?: string,
+    discountAmount?: number,
+    freightAmount?: number,
+    dutyAmount?: number,
+    destinationPostalCode?: string,
+    shipFromPostalCode?: string,
+    destinationCountryCode?: string,
+    merchantTaxId?: string,
+    productDescription?: string
+  },
+  purchaseCardL3?: {
+    serviceCode?: string,
+    magneticStripeInd?: boolean,
+    level3LineItems?: {
+      itemDescription?: string,
+      productCode?: string,
+      unitCost?: number,
+      quantity?: number,
+      discountAmount?: number,
+      unitOfMeasure?: string,
+      commodityCode?: string
+    }[]
+  },
+  oceanGatewayInfo?: {
+    tranSource?: string,
+    tranChannel?: string,
+    transactionType?: string,
+    merchantId?: string,
+    terminalId?: string,
+    tenderType?: string,
+    entryMethod?: string,
+    transactionAmount?: string,
+    transactionCurrency?: string,
+    fpTransactionId?: string,
+    merchantTxnId?: string,
+    fpRefundTransactionId?: string,
+    transactionStatus?: string,
+    transactionStatusDescription?: string,
+    rrn?: string,
+    batchNo?: string,
+    invoiceNo?: string,
+    cardScheme?: string,
+    qrType?: string,
+    transactionDateTime?: string,
+    authCode?: string,
+    pan?: string,
+    customerMobile?: string,
+    customerName?: string,
+    customerRemarks?: string,
+    bankName?: string,
+    bankCode?: string,
+    emiDetails?: {
+      lenderName?: string,
+      tenure?: string,
+      interestRate?: string,
+      interest?: string,
+      emiAmount?: string,
+      lenderLoanId?: string,
+      fees?: string,
+      discountAmount?: string,
+      offerCashback?: string,
+      tranAmount?: string,
+      totalPayable?: string
+    }
+  },
+  terminalManagementComponents?: {
+    type?: ACQUIRER_PROTOCOL_PARAMS | APPLICATION_PARAMS | TERMINAL_PARAMS | SECURITY_PARAMS | SERVER | TERMINAL | DEVICE | SECURE_MODULE | PAYMENT_APPLICATION | EMV_KERNEL | EMV_LEVEL1 | MIDDLEWARE | DRIVER | OPERATING_SYSTEM | MERCHANT_PARAMS | CERTIFICATE_PARAMS | TMS_PROTOCOL_PARAMS,
+    itemNumber?: string,
+    provider?: string,
+    serial?: string,
+    version?: string,
+    identification?: string,
+    standard?: {
+      component?: string,
+      identification?: string,
+      version?: string,
+      issuer?: string,
+      type?: string,
+      assigner?: string,
+      assessmentIdentifier?: string
+    }
+  }[],
+  emiInfo?: {
+    mobileNumber?: string,
+    indicator?: string,
+    transactionAmount?: number,
+    productAmount?: number,
+    discountAmount?: number,
+    tenure?: number,
+    interestRate?: number,
+    interestAmount?: number,
+    processingFee?: number,
+    totalAmount?: number,
+    amountPerMonth?: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="preAuths full type">
+
+```text
+{
+  id?: string,
+  order?: {
+    id?: string
+  },
+  device?: {
+    id?: string
+  },
+  tender?: {
+    id?: string,
+    editable?: boolean,
+    labelKey?: string,
+    label?: string,
+    opensCashDrawer?: boolean,
+    supportsTipping?: boolean,
+    enabled?: boolean,
+    visible?: boolean,
+    instructions?: string
+  },
+  amount?: number,
+  tipAmount?: number,
+  taxAmount?: number,
+  cashbackAmount?: number,
+  cashTendered?: number,
+  externalPaymentId?: string,
+  employee?: {
+    id?: string
+  },
+  createdTime?: number,
+  clientCreatedTime?: number,
+  gatewayProcessingTime?: number,
+  modifiedTime?: number,
+  offline?: boolean,
+  result?: SUCCESS | FAIL | INITIATED | VOIDED | VOIDING | VOID_FAILED | AUTH | AUTH_COMPLETED | DISCOUNT | OFFLINE_RETRYING | PENDING,
+  cardTransaction?: {
+    cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+    entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    first6?: string,
+    last4?: string,
+    type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+    authCode?: string,
+    referenceId?: string,
+    transactionNo?: string,
+    state?: PENDING | CLOSED,
+    extra?: {
+      default?: string
+    },
+    begBalance?: number,
+    endBalance?: number,
+    avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+    cardholderName?: string,
+    token?: string,
+    vaultedCard?: {
+      first6: string,
+      last4: string,
+      cardholderName?: string,
+      expirationDate?: string,
+      token?: string
+    },
+    gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+    currency?: string,
+    captured?: boolean,
+    debitRefund?: {
+      debitTransactionRouteInd?: string,
+      isDebitTransactionRefundable?: boolean
+    }
+  },
+  serviceCharge?: {
+    id?: string,
+    name?: string,
+    amount?: number
+  },
+  attributes?: {
+    default?: string
+  },
+  additionalCharges?: {
+    id?: string,
+    amount?: number,
+    rate?: number,
+    type?: INTERAC | CREDIT_SURCHARGE | CONVENIENCE_FEE | INTERAC_V2 | DELIVERY_FEE
+  }[],
+  taxRates?: {
+    id?: string,
+    name: string,
+    rate: number,
+    isDefault?: boolean,
+    taxableAmount: number,
+    isVat?: boolean,
+    taxAmount?: number
+  }[],
+  refunds?: {
+    id?: string,
+    orderRef?: {
+      id?: string
+    },
+    device?: {
+      id?: string
+    },
+    amount?: number,
+    taxAmount?: number,
+    tipAmount?: number,
+    createdTime?: number,
+    clientCreatedTime?: number,
+    gatewayProcessingTime?: number,
+    payment?: {
+      id?: string
+    },
+    employee?: {
+      id?: string
+    },
+    lineItems?: {
+      id?: string
+    }[],
+    overrideMerchantTender?: {
+      id?: string,
+      editable?: boolean,
+      labelKey?: string,
+      label?: string,
+      opensCashDrawer?: boolean,
+      supportsTipping?: boolean,
+      enabled?: boolean,
+      visible?: boolean,
+      instructions?: string
+    },
+    taxableAmountRates?: {
+      id?: string,
+      name?: string,
+      taxableAmount?: number,
+      rate?: number,
+      isVat?: boolean,
+      taxAmount?: number,
+      transactionRef?: {
+        id?: string
+      }
+    }[],
+    serviceChargeAmount?: {
+      id?: string,
+      name?: string,
+      amount?: number
+    },
+    additionalCharges?: {
+      id?: string,
+      amount?: number,
+      rate?: number,
+      type?: INTERAC | CREDIT_SURCHARGE | CONVENIENCE_FEE | INTERAC_V2 | DELIVERY_FEE
+    }[],
+    attributes?: {
+      default?: string
+    },
+    germanInfo?: {
+      cardTrack2?: string,
+      cardSequenceNumber?: string,
+      transactionCaseGermany?: string,
+      transactionTypeGermany?: string,
+      terminalID?: string,
+      traceNumber?: string,
+      oldTraceNumber?: string,
+      receiptNumber?: string,
+      transactionAID?: string,
+      transactionMSApp?: string,
+      transactionScriptResults?: string,
+      receiptType?: string,
+      customerTransactionDOLValues?: string,
+      merchantTransactionDOLValues?: string,
+      merchantJournalDOL?: string,
+      merchantJournalDOLValues?: string,
+      configMerchantId?: string,
+      configProductLabel?: string,
+      hostResponseAidParBMP53?: string,
+      hostResponsePrintDataBM60?: string,
+      sepaElvReceiptFormat?: string,
+      sepaElvExtAppLabel?: string,
+      sepaElvPreNotification?: string,
+      sepaElvMandate?: string,
+      sepaElvCreditorId?: string,
+      sepaElvMandateId?: string,
+      sepaElvIban?: string
+    },
+    appTracking?: {
+      developerAppId?: string,
+      applicationName?: string,
+      applicationID?: string,
+      applicationVersion?: string,
+      sourceSDK?: string,
+      sourceSDKVersion?: string
+    },
+    voided?: boolean,
+    voidReason?: string,
+    cardTransaction?: {
+      cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      first6?: string,
+      last4?: string,
+      type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+      authCode?: string,
+      referenceId?: string,
+      transactionNo?: string,
+      state?: PENDING | CLOSED,
+      extra?: {
+        default?: string
+      },
+      begBalance?: number,
+      endBalance?: number,
+      avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+      cardholderName?: string,
+      token?: string,
+      vaultedCard?: {
+        first6: string,
+        last4: string,
+        cardholderName?: string,
+        expirationDate?: string,
+        token?: string
+      },
+      gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+      currency?: string,
+      captured?: boolean,
+      debitRefund?: {
+        debitTransactionRouteInd?: string,
+        isDebitTransactionRefundable?: boolean
+      }
+    },
+    transactionInfo?: {
+      languageIndicator?: string,
+      transactionLocale?: string,
+      accountSelection?: CREDIT | DEBIT | CHECKING | SAVINGS,
+      fiscalInvoiceNumber?: string,
+      installmentsQuantity?: number,
+      installmentsPlanCode?: string,
+      installmentsPlanId?: string,
+      installmentsPlanDesc?: string,
+      cardTypeLabel?: string,
+      cardSymbol?: string,
+      stan?: number,
+      identityDocument?: {
+        id?: string,
+        type?: string,
+        number?: string,
+        createdTime?: number,
+        modifiedTime?: number,
+        deletedTime?: number,
+        payment?: {
+          id?: string
+        }
+      },
+      batchNumber?: string,
+      receiptNumber?: string,
+      reversalStanRefNum?: string,
+      reversalStan?: number,
+      reversalMac?: string,
+      reversalMacKsn?: string,
+      terminalIdentification?: string,
+      externalTerminalId?: string,
+      merchantIdentifier?: string,
+      merchantNameLocation?: string,
+      maskedTrack2?: string,
+      receiptExtraData?: string,
+      selectedService?: NONE | PAYMENT | REFUND | CANCELLATION | PRE_AUTH | UPDATE_PRE_AUTH | PAYMENT_COMPLETION | CASH_ADVANCE | DEFERRED_PAYMENT | DEFERRED_PAYMENT_COMPLETION | VOICE_AUTHORISATION | CARDHOLDER_DETECTION | TOKEN_REQUEST | VERIFICATION,
+      transactionResult?: APPROVED | DECLINED | ABORTED | VOICE_AUTHORISATION | PAYMENT_PART_ONLY | PARTIALLY_APPROVED | NONE,
+      transactionTags?: string,
+      txFormat?: DEFAULT | NEXO,
+      panMask?: string,
+      transactionSequenceCounter?: string,
+      applicationPanSequenceNumber?: string,
+      reversalReason?: CHIP_DECLINE | CARDHOLDER_CANCELLATION | COMMUNICATION_ERROR | OTHER_REASON,
+      isTokenBasedTx?: boolean,
+      origTransactionSequenceCounter?: string,
+      transactionSequenceCounterUpdate?: string,
+      emergencyFlag?: boolean,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      promotionalMessage?: {
+        message?: string,
+        showOnMerchantReceipt?: boolean,
+        showOnCustomerReceipt?: boolean,
+        showOnDisplay?: boolean
+      },
+      sepaElvTransactionInfo?: {
+        receiptFormat?: string,
+        extAppLabel?: string,
+        preNotification?: string,
+        mandate?: string,
+        creditorId?: string,
+        mandateId?: string,
+        iban?: string,
+        isMerchantForced?: boolean
+      },
+      clientCardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      explicitlySelectedApp?: string,
+      isSepaElv?: boolean,
+      cardEntryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      printMessages?: {
+        destination?: CUSTOMER_DISPLAY | CUSTOMER_RECEIPT | CUSTOMER_RECEIPT_AID_PARAM | MERCHANT_DISPLAY | MERCHANT_RECEIPT | MERCHANT_RECEIPT_AID_PARAM,
+        content?: string
+      }[]
+    },
+    merchant?: {
+      id?: string
+    },
+    externalReferenceId?: string,
+    authCode?: string,
+    status?: FAIL | SUCCESS | PENDING,
+    oceanGatewayInfo?: {
+      tranSource?: string,
+      tranChannel?: string,
+      transactionType?: string,
+      merchantId?: string,
+      terminalId?: string,
+      tenderType?: string,
+      entryMethod?: string,
+      transactionAmount?: string,
+      transactionCurrency?: string,
+      fpTransactionId?: string,
+      merchantTxnId?: string,
+      fpRefundTransactionId?: string,
+      transactionStatus?: string,
+      transactionStatusDescription?: string,
+      rrn?: string,
+      batchNo?: string,
+      invoiceNo?: string,
+      cardScheme?: string,
+      qrType?: string,
+      transactionDateTime?: string,
+      authCode?: string,
+      pan?: string,
+      customerMobile?: string,
+      customerName?: string,
+      customerRemarks?: string,
+      bankName?: string,
+      bankCode?: string,
+      emiDetails?: {
+        lenderName?: string,
+        tenure?: string,
+        interestRate?: string,
+        interest?: string,
+        emiAmount?: string,
+        lenderLoanId?: string,
+        fees?: string,
+        discountAmount?: string,
+        offerCashback?: string,
+        tranAmount?: string,
+        totalPayable?: string
+      }
+    },
+    reason?: string
+  }[],
+  note?: string,
+  lineItemPayments?: {
+    id?: string,
+    percentage?: number,
+    binName?: string,
+    refunded?: boolean
+  }[],
+  authorization?: {
+    id?: string
+  },
+  voidPaymentRef?: {
+    id?: string
+  },
+  voidReason?: USER_CANCEL | TRANSPORT_ERROR | REJECT_SIGNATURE | REJECT_PARTIAL_AUTH | NOT_APPROVED | FAILED | AUTH_CLOSED_NEW_CARD | DEVELOPER_PAY_PARTIAL_AUTH | REJECT_DUPLICATE | REJECT_OFFLINE | GIFTCARD_LOAD_FAILED | USER_GIFTCARD_LOAD_CANCEL | DEVELOPER_PAY_TIP_ADJUST_FAILED | USER_CUSTOMER_CANCEL | FRAUD | REJECT_GREATER_APPROVED_AMOUNT | TIMEOUT,
+  voidReasonDetails?: {
+    txError?: string,
+    voidReasonCode?: CANCEL_PAYMENT_ADJUST | BREAK_RESET | CANCEL | AUTH_FAILED | NETWORK_FAILED | NON_OK_RESULT_CODE_RETURNED_FROM_VERIFY_CVM | PARTIAL_AUTH_NOT_ALLOWED | PARTIAL_AUTH_CANCELLED | QUICK_CHIP_DECLINE | KERNEL_DECLINE | NON_OK_RESULT_CODE_FROM_FORCE_ACCEPT | MERCHANT_CANCELLED_THE_FORCE_ACCEPTANCE | CARD_READER_ERROR | UNKNOWN_EXCEPTION | ERROR_EVENT | KERNEL_EXCEPTION | FATAL_EXCEPTION | CARD_CHECK_FAILED_FOR_REVERSAL | MANUAL_ENTRY_NOT_ALLOWED | MANUAL_ENTRY_NOT_ALLOWED_FOR_CARD | SWIPE_CARD_CHECK_FAILED_FOR_REVERSAL | OFFLINE_AUTH_FAILED | TXN_STATUS_DECLINED | COMPLETION_DEVICE | NON_OK_RESULT_CODE_FROM_DUPLICATE_CHECK | MERCHANT_CANCELLED_THE_DUPLICATE_CHECK | NON_OK_RESULT_CODE_RETURNED_FROM_OFFLINE_SCREEN | MERCHANT_CANCELLED_OFFLINE_PAYMENT | OFFLINE_AUTH_FAILED_ON_CARD_PRESENT_REVERSAL | QUICK_CHIP_TIME_OUT | HANDLE_PAY_STATE | HANDLE_CONTACT_REQUIRED | FINALIZE | HANDLE_CARD_DECLINED_TXN_STATUS | MERCHANT_REASON,
+    description?: string,
+    descriptionEnum?: string,
+    payFailureMessage?: string
+  },
+  dccInfo?: {
+    inquiryRateId?: number,
+    dccApplied?: boolean,
+    foreignCurrencyCode?: string,
+    foreignAmount?: number,
+    exchangeRate?: number,
+    marginRatePercentage?: string,
+    exchangeRateSourceName?: string,
+    exchangeRateSourceTimeStamp?: string,
+    dccEligible?: boolean,
+    exchangeRateId?: string,
+    rateRequestId?: string,
+    baseAmount?: number,
+    baseCurrencyCode?: string
+  },
+  transactionSettings?: {
+    cardEntryMethods?: number,
+    disableCashBack?: boolean,
+    cloverShouldHandleReceipts?: boolean,
+    forcePinEntryOnSwipe?: boolean,
+    disableRestartTransactionOnFailure?: boolean,
+    allowOfflinePayment?: boolean,
+    approveOfflinePaymentWithoutPrompt?: boolean,
+    forceOfflinePayment?: boolean,
+    signatureThreshold?: number,
+    signatureEntryLocation?: ON_SCREEN | ON_PAPER | NONE,
+    tipMode?: TIP_PROVIDED | ON_SCREEN_BEFORE_PAYMENT | ON_SCREEN_AFTER_PAYMENT | ON_PAPER | NO_TIP,
+    tippableAmount?: number,
+    disableReceiptSelection?: boolean,
+    disableDuplicateCheck?: boolean,
+    autoAcceptPaymentConfirmations?: boolean,
+    autoAcceptSignature?: boolean,
+    returnResultOnTransactionComplete?: boolean,
+    tipSuggestions?: {
+      id?: string,
+      name?: string,
+      percentage?: number,
+      amount?: number,
+      isEnabled?: boolean,
+      flatTip?: number
+    }[],
+    cashbackSuggestions?: {
+      amount?: number
+    }[],
+    regionalExtras?: {
+      default?: string
+    },
+    disableCreditSurcharge?: boolean,
+    receiptOptions?: {
+      default?: string
+    },
+    remoteReceipts?: boolean
+  },
+  germanInfo?: {
+    cardTrack2?: string,
+    cardSequenceNumber?: string,
+    transactionCaseGermany?: string,
+    transactionTypeGermany?: string,
+    terminalID?: string,
+    traceNumber?: string,
+    oldTraceNumber?: string,
+    receiptNumber?: string,
+    transactionAID?: string,
+    transactionMSApp?: string,
+    transactionScriptResults?: string,
+    receiptType?: string,
+    customerTransactionDOLValues?: string,
+    merchantTransactionDOLValues?: string,
+    merchantJournalDOL?: string,
+    merchantJournalDOLValues?: string,
+    configMerchantId?: string,
+    configProductLabel?: string,
+    hostResponseAidParBMP53?: string,
+    hostResponsePrintDataBM60?: string,
+    sepaElvReceiptFormat?: string,
+    sepaElvExtAppLabel?: string,
+    sepaElvPreNotification?: string,
+    sepaElvMandate?: string,
+    sepaElvCreditorId?: string,
+    sepaElvMandateId?: string,
+    sepaElvIban?: string
+  },
+  appTracking?: {
+    developerAppId?: string,
+    applicationName?: string,
+    applicationID?: string,
+    applicationVersion?: string,
+    sourceSDK?: string,
+    sourceSDKVersion?: string
+  },
+  cashAdvanceExtra?: {
+    cashAdvanceSerialNum?: string,
+    cashAdvanceCustomerIdentification?: {
+      idType?: DRIVERS_LICENSE | PASSPORT | US_MILITARY_ID | US_RESIDENT | CONSULAR_ID | CANADIAN_CITIZEN | US_STATE_GOVT_ID | OTHER_ID,
+      serialNumber?: string,
+      maskedSerialNumber?: string,
+      encryptedSerialNumber?: string,
+      expirationDate?: string,
+      issuingState?: string,
+      issuingCountry?: string,
+      customerName?: string,
+      addressStreet1?: string,
+      addressStreet2?: string,
+      addressCity?: string,
+      addressState?: string,
+      addressZipCode?: string,
+      addressCountry?: string,
+      tellerID?: number
+    }
+  },
+  transactionInfo?: {
+    languageIndicator?: string,
+    transactionLocale?: string,
+    accountSelection?: CREDIT | DEBIT | CHECKING | SAVINGS,
+    fiscalInvoiceNumber?: string,
+    installmentsQuantity?: number,
+    installmentsPlanCode?: string,
+    installmentsPlanId?: string,
+    installmentsPlanDesc?: string,
+    cardTypeLabel?: string,
+    cardSymbol?: string,
+    stan?: number,
+    identityDocument?: {
+      id?: string,
+      type?: string,
+      number?: string,
+      createdTime?: number,
+      modifiedTime?: number,
+      deletedTime?: number,
+      payment?: {
+        id?: string
+      }
+    },
+    batchNumber?: string,
+    receiptNumber?: string,
+    reversalStanRefNum?: string,
+    reversalStan?: number,
+    reversalMac?: string,
+    reversalMacKsn?: string,
+    terminalIdentification?: string,
+    externalTerminalId?: string,
+    merchantIdentifier?: string,
+    merchantNameLocation?: string,
+    maskedTrack2?: string,
+    receiptExtraData?: string,
+    selectedService?: NONE | PAYMENT | REFUND | CANCELLATION | PRE_AUTH | UPDATE_PRE_AUTH | PAYMENT_COMPLETION | CASH_ADVANCE | DEFERRED_PAYMENT | DEFERRED_PAYMENT_COMPLETION | VOICE_AUTHORISATION | CARDHOLDER_DETECTION | TOKEN_REQUEST | VERIFICATION,
+    transactionResult?: APPROVED | DECLINED | ABORTED | VOICE_AUTHORISATION | PAYMENT_PART_ONLY | PARTIALLY_APPROVED | NONE,
+    transactionTags?: string,
+    txFormat?: DEFAULT | NEXO,
+    panMask?: string,
+    transactionSequenceCounter?: string,
+    applicationPanSequenceNumber?: string,
+    reversalReason?: CHIP_DECLINE | CARDHOLDER_CANCELLATION | COMMUNICATION_ERROR | OTHER_REASON,
+    isTokenBasedTx?: boolean,
+    origTransactionSequenceCounter?: string,
+    transactionSequenceCounterUpdate?: string,
+    emergencyFlag?: boolean,
+    entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    promotionalMessage?: {
+      message?: string,
+      showOnMerchantReceipt?: boolean,
+      showOnCustomerReceipt?: boolean,
+      showOnDisplay?: boolean
+    },
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string,
+      extAppLabel?: string,
+      preNotification?: string,
+      mandate?: string,
+      creditorId?: string,
+      mandateId?: string,
+      iban?: string,
+      isMerchantForced?: boolean
+    },
+    clientCardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+    explicitlySelectedApp?: string,
+    isSepaElv?: boolean,
+    cardEntryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    printMessages?: {
+      destination?: CUSTOMER_DISPLAY | CUSTOMER_RECEIPT | CUSTOMER_RECEIPT_AID_PARAM | MERCHANT_DISPLAY | MERCHANT_RECEIPT | MERCHANT_RECEIPT_AID_PARAM,
+      content?: string
+    }[]
+  },
+  signatureDisclaimer?: {
+    disclaimerText?: string,
+    disclaimerValues?: {
+      default?: string
+    }
+  },
+  externalReferenceId?: string,
+  merchant?: {
+    id?: string
+  },
+  increments?: {
+    id?: string,
+    amount?: number,
+    cardTransaction?: {
+      cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      first6?: string,
+      last4?: string,
+      type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+      authCode?: string,
+      referenceId?: string,
+      transactionNo?: string,
+      state?: PENDING | CLOSED,
+      extra?: {
+        default?: string
+      },
+      begBalance?: number,
+      endBalance?: number,
+      avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+      cardholderName?: string,
+      token?: string,
+      vaultedCard?: {
+        first6: string,
+        last4: string,
+        cardholderName?: string,
+        expirationDate?: string,
+        token?: string
+      },
+      gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+      currency?: string,
+      captured?: boolean,
+      debitRefund?: {
+        debitTransactionRouteInd?: string,
+        isDebitTransactionRefundable?: boolean
+      }
+    },
+    result?: SUCCESS | FAIL | INITIATED | VOIDED | VOIDING | VOID_FAILED | AUTH | AUTH_COMPLETED | DISCOUNT | OFFLINE_RETRYING | PENDING,
+    createdTime?: number,
+    employee?: {
+      id?: string
+    },
+    incrementAmount?: number
+  }[],
+  purchaseCardL2?: {
+    taxAmount?: number,
+    taxIndicator?: UNKNOWN | TAXABLE | NON_TAXABLE,
+    vatTaxAmount?: number,
+    vatTaxRate?: number,
+    purchaseIdentifier?: string,
+    pcOrderNumber?: string,
+    discountAmount?: number,
+    freightAmount?: number,
+    dutyAmount?: number,
+    destinationPostalCode?: string,
+    shipFromPostalCode?: string,
+    destinationCountryCode?: string,
+    merchantTaxId?: string,
+    productDescription?: string
+  },
+  purchaseCardL3?: {
+    serviceCode?: string,
+    magneticStripeInd?: boolean,
+    level3LineItems?: {
+      itemDescription?: string,
+      productCode?: string,
+      unitCost?: number,
+      quantity?: number,
+      discountAmount?: number,
+      unitOfMeasure?: string,
+      commodityCode?: string
+    }[]
+  },
+  oceanGatewayInfo?: {
+    tranSource?: string,
+    tranChannel?: string,
+    transactionType?: string,
+    merchantId?: string,
+    terminalId?: string,
+    tenderType?: string,
+    entryMethod?: string,
+    transactionAmount?: string,
+    transactionCurrency?: string,
+    fpTransactionId?: string,
+    merchantTxnId?: string,
+    fpRefundTransactionId?: string,
+    transactionStatus?: string,
+    transactionStatusDescription?: string,
+    rrn?: string,
+    batchNo?: string,
+    invoiceNo?: string,
+    cardScheme?: string,
+    qrType?: string,
+    transactionDateTime?: string,
+    authCode?: string,
+    pan?: string,
+    customerMobile?: string,
+    customerName?: string,
+    customerRemarks?: string,
+    bankName?: string,
+    bankCode?: string,
+    emiDetails?: {
+      lenderName?: string,
+      tenure?: string,
+      interestRate?: string,
+      interest?: string,
+      emiAmount?: string,
+      lenderLoanId?: string,
+      fees?: string,
+      discountAmount?: string,
+      offerCashback?: string,
+      tranAmount?: string,
+      totalPayable?: string
+    }
+  },
+  terminalManagementComponents?: {
+    type?: ACQUIRER_PROTOCOL_PARAMS | APPLICATION_PARAMS | TERMINAL_PARAMS | SECURITY_PARAMS | SERVER | TERMINAL | DEVICE | SECURE_MODULE | PAYMENT_APPLICATION | EMV_KERNEL | EMV_LEVEL1 | MIDDLEWARE | DRIVER | OPERATING_SYSTEM | MERCHANT_PARAMS | CERTIFICATE_PARAMS | TMS_PROTOCOL_PARAMS,
+    itemNumber?: string,
+    provider?: string,
+    serial?: string,
+    version?: string,
+    identification?: string,
+    standard?: {
+      component?: string,
+      identification?: string,
+      version?: string,
+      issuer?: string,
+      type?: string,
+      assigner?: string,
+      assessmentIdentifier?: string
+    }
+  }[],
+  emiInfo?: {
+    mobileNumber?: string,
+    indicator?: string,
+    transactionAmount?: number,
+    productAmount?: number,
+    discountAmount?: number,
+    tenure?: number,
+    interestRate?: number,
+    interestAmount?: number,
+    processingFee?: number,
+    totalAmount?: number,
+    amountPerMonth?: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="authorizations full type">
+
+```text
+{
+  id?: string,
+  payment?: {
+    id?: string,
+    order?: {
+      id?: string
+    },
+    device?: {
+      id?: string
+    },
+    tender?: {
+      id?: string,
+      editable?: boolean,
+      labelKey?: string,
+      label?: string,
+      opensCashDrawer?: boolean,
+      supportsTipping?: boolean,
+      enabled?: boolean,
+      visible?: boolean,
+      instructions?: string
+    },
+    amount?: number,
+    tipAmount?: number,
+    taxAmount?: number,
+    cashbackAmount?: number,
+    cashTendered?: number,
+    externalPaymentId?: string,
+    employee?: {
+      id?: string
+    },
+    createdTime?: number,
+    clientCreatedTime?: number,
+    gatewayProcessingTime?: number,
+    modifiedTime?: number,
+    offline?: boolean,
+    result?: SUCCESS | FAIL | INITIATED | VOIDED | VOIDING | VOID_FAILED | AUTH | AUTH_COMPLETED | DISCOUNT | OFFLINE_RETRYING | PENDING,
+    cardTransaction?: {
+      cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      first6?: string,
+      last4?: string,
+      type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+      authCode?: string,
+      referenceId?: string,
+      transactionNo?: string,
+      state?: PENDING | CLOSED,
+      extra?: {
+        default?: string
+      },
+      begBalance?: number,
+      endBalance?: number,
+      avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+      cardholderName?: string,
+      token?: string,
+      vaultedCard?: {
+        first6: string,
+        last4: string,
+        cardholderName?: string,
+        expirationDate?: string,
+        token?: string
+      },
+      gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+      currency?: string,
+      captured?: boolean,
+      debitRefund?: {
+        debitTransactionRouteInd?: string,
+        isDebitTransactionRefundable?: boolean
+      }
+    },
+    serviceCharge?: {
+      id?: string,
+      name?: string,
+      amount?: number
+    },
+    attributes?: {
+      default?: string
+    },
+    additionalCharges?: {
+      id?: string,
+      amount?: number,
+      rate?: number,
+      type?: INTERAC | CREDIT_SURCHARGE | CONVENIENCE_FEE | INTERAC_V2 | DELIVERY_FEE
+    }[],
+    taxRates?: {
+      id?: string,
+      name: string,
+      rate: number,
+      isDefault?: boolean,
+      taxableAmount: number,
+      isVat?: boolean,
+      taxAmount?: number
+    }[],
+    refunds?: {
+      id?: string,
+      orderRef?: {
+        id?: string
+      },
+      device?: {
+        id?: string
+      },
+      amount?: number,
+      taxAmount?: number,
+      tipAmount?: number,
+      createdTime?: number,
+      clientCreatedTime?: number,
+      gatewayProcessingTime?: number,
+      payment?: {
+        id?: string
+      },
+      employee?: {
+        id?: string
+      },
+      lineItems?: {
+        id?: string
+      }[],
+      overrideMerchantTender?: {
+        id?: string,
+        editable?: boolean,
+        labelKey?: string,
+        label?: string,
+        opensCashDrawer?: boolean,
+        supportsTipping?: boolean,
+        enabled?: boolean,
+        visible?: boolean,
+        instructions?: string
+      },
+      taxableAmountRates?: {
+        id?: string,
+        name?: string,
+        taxableAmount?: number,
+        rate?: number,
+        isVat?: boolean,
+        taxAmount?: number,
+        transactionRef?: {
+          id?: string
+        }
+      }[],
+      serviceChargeAmount?: {
+        id?: string,
+        name?: string,
+        amount?: number
+      },
+      additionalCharges?: {
+        id?: string,
+        amount?: number,
+        rate?: number,
+        type?: INTERAC | CREDIT_SURCHARGE | CONVENIENCE_FEE | INTERAC_V2 | DELIVERY_FEE
+      }[],
+      attributes?: {
+        default?: string
+      },
+      germanInfo?: {
+        cardTrack2?: string,
+        cardSequenceNumber?: string,
+        transactionCaseGermany?: string,
+        transactionTypeGermany?: string,
+        terminalID?: string,
+        traceNumber?: string,
+        oldTraceNumber?: string,
+        receiptNumber?: string,
+        transactionAID?: string,
+        transactionMSApp?: string,
+        transactionScriptResults?: string,
+        receiptType?: string,
+        customerTransactionDOLValues?: string,
+        merchantTransactionDOLValues?: string,
+        merchantJournalDOL?: string,
+        merchantJournalDOLValues?: string,
+        configMerchantId?: string,
+        configProductLabel?: string,
+        hostResponseAidParBMP53?: string,
+        hostResponsePrintDataBM60?: string,
+        sepaElvReceiptFormat?: string,
+        sepaElvExtAppLabel?: string,
+        sepaElvPreNotification?: string,
+        sepaElvMandate?: string,
+        sepaElvCreditorId?: string,
+        sepaElvMandateId?: string,
+        sepaElvIban?: string
+      },
+      appTracking?: {
+        developerAppId?: string,
+        applicationName?: string,
+        applicationID?: string,
+        applicationVersion?: string,
+        sourceSDK?: string,
+        sourceSDKVersion?: string
+      },
+      voided?: boolean,
+      voidReason?: string,
+      cardTransaction?: {
+        cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+        entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+        first6?: string,
+        last4?: string,
+        type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+        authCode?: string,
+        referenceId?: string,
+        transactionNo?: string,
+        state?: PENDING | CLOSED,
+        extra?: {
+          default?: string
+        },
+        begBalance?: number,
+        endBalance?: number,
+        avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+        cardholderName?: string,
+        token?: string,
+        vaultedCard?: {
+          first6: string,
+          last4: string,
+          cardholderName?: string,
+          expirationDate?: string,
+          token?: string
+        },
+        gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+        currency?: string,
+        captured?: boolean,
+        debitRefund?: {
+          debitTransactionRouteInd?: string,
+          isDebitTransactionRefundable?: boolean
+        }
+      },
+      transactionInfo?: {
+        languageIndicator?: string,
+        transactionLocale?: string,
+        accountSelection?: CREDIT | DEBIT | CHECKING | SAVINGS,
+        fiscalInvoiceNumber?: string,
+        installmentsQuantity?: number,
+        installmentsPlanCode?: string,
+        installmentsPlanId?: string,
+        installmentsPlanDesc?: string,
+        cardTypeLabel?: string,
+        cardSymbol?: string,
+        stan?: number,
+        identityDocument?: {
+          id?: string,
+          type?: string,
+          number?: string,
+          createdTime?: number,
+          modifiedTime?: number,
+          deletedTime?: number,
+          payment?: {
+            id?: string
+          }
+        },
+        batchNumber?: string,
+        receiptNumber?: string,
+        reversalStanRefNum?: string,
+        reversalStan?: number,
+        reversalMac?: string,
+        reversalMacKsn?: string,
+        terminalIdentification?: string,
+        externalTerminalId?: string,
+        merchantIdentifier?: string,
+        merchantNameLocation?: string,
+        maskedTrack2?: string,
+        receiptExtraData?: string,
+        selectedService?: NONE | PAYMENT | REFUND | CANCELLATION | PRE_AUTH | UPDATE_PRE_AUTH | PAYMENT_COMPLETION | CASH_ADVANCE | DEFERRED_PAYMENT | DEFERRED_PAYMENT_COMPLETION | VOICE_AUTHORISATION | CARDHOLDER_DETECTION | TOKEN_REQUEST | VERIFICATION,
+        transactionResult?: APPROVED | DECLINED | ABORTED | VOICE_AUTHORISATION | PAYMENT_PART_ONLY | PARTIALLY_APPROVED | NONE,
+        transactionTags?: string,
+        txFormat?: DEFAULT | NEXO,
+        panMask?: string,
+        transactionSequenceCounter?: string,
+        applicationPanSequenceNumber?: string,
+        reversalReason?: CHIP_DECLINE | CARDHOLDER_CANCELLATION | COMMUNICATION_ERROR | OTHER_REASON,
+        isTokenBasedTx?: boolean,
+        origTransactionSequenceCounter?: string,
+        transactionSequenceCounterUpdate?: string,
+        emergencyFlag?: boolean,
+        entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+        promotionalMessage?: {
+          message?: string,
+          showOnMerchantReceipt?: boolean,
+          showOnCustomerReceipt?: boolean,
+          showOnDisplay?: boolean
+        },
+        sepaElvTransactionInfo?: {
+          receiptFormat?: string,
+          extAppLabel?: string,
+          preNotification?: string,
+          mandate?: string,
+          creditorId?: string,
+          mandateId?: string,
+          iban?: string,
+          isMerchantForced?: boolean
+        },
+        clientCardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+        explicitlySelectedApp?: string,
+        isSepaElv?: boolean,
+        cardEntryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+        printMessages?: {
+          destination?: CUSTOMER_DISPLAY | CUSTOMER_RECEIPT | CUSTOMER_RECEIPT_AID_PARAM | MERCHANT_DISPLAY | MERCHANT_RECEIPT | MERCHANT_RECEIPT_AID_PARAM,
+          content?: string
+        }[]
+      },
+      merchant?: {
+        id?: string
+      },
+      externalReferenceId?: string,
+      authCode?: string,
+      status?: FAIL | SUCCESS | PENDING,
+      oceanGatewayInfo?: {
+        tranSource?: string,
+        tranChannel?: string,
+        transactionType?: string,
+        merchantId?: string,
+        terminalId?: string,
+        tenderType?: string,
+        entryMethod?: string,
+        transactionAmount?: string,
+        transactionCurrency?: string,
+        fpTransactionId?: string,
+        merchantTxnId?: string,
+        fpRefundTransactionId?: string,
+        transactionStatus?: string,
+        transactionStatusDescription?: string,
+        rrn?: string,
+        batchNo?: string,
+        invoiceNo?: string,
+        cardScheme?: string,
+        qrType?: string,
+        transactionDateTime?: string,
+        authCode?: string,
+        pan?: string,
+        customerMobile?: string,
+        customerName?: string,
+        customerRemarks?: string,
+        bankName?: string,
+        bankCode?: string,
+        emiDetails?: {
+          lenderName?: string,
+          tenure?: string,
+          interestRate?: string,
+          interest?: string,
+          emiAmount?: string,
+          lenderLoanId?: string,
+          fees?: string,
+          discountAmount?: string,
+          offerCashback?: string,
+          tranAmount?: string,
+          totalPayable?: string
+        }
+      },
+      reason?: string
+    }[],
+    note?: string,
+    lineItemPayments?: {
+      id?: string,
+      percentage?: number,
+      binName?: string,
+      refunded?: boolean
+    }[],
+    authorization?: {
+      id?: string
+    },
+    voidPaymentRef?: {
+      id?: string
+    },
+    voidReason?: USER_CANCEL | TRANSPORT_ERROR | REJECT_SIGNATURE | REJECT_PARTIAL_AUTH | NOT_APPROVED | FAILED | AUTH_CLOSED_NEW_CARD | DEVELOPER_PAY_PARTIAL_AUTH | REJECT_DUPLICATE | REJECT_OFFLINE | GIFTCARD_LOAD_FAILED | USER_GIFTCARD_LOAD_CANCEL | DEVELOPER_PAY_TIP_ADJUST_FAILED | USER_CUSTOMER_CANCEL | FRAUD | REJECT_GREATER_APPROVED_AMOUNT | TIMEOUT,
+    voidReasonDetails?: {
+      txError?: string,
+      voidReasonCode?: CANCEL_PAYMENT_ADJUST | BREAK_RESET | CANCEL | AUTH_FAILED | NETWORK_FAILED | NON_OK_RESULT_CODE_RETURNED_FROM_VERIFY_CVM | PARTIAL_AUTH_NOT_ALLOWED | PARTIAL_AUTH_CANCELLED | QUICK_CHIP_DECLINE | KERNEL_DECLINE | NON_OK_RESULT_CODE_FROM_FORCE_ACCEPT | MERCHANT_CANCELLED_THE_FORCE_ACCEPTANCE | CARD_READER_ERROR | UNKNOWN_EXCEPTION | ERROR_EVENT | KERNEL_EXCEPTION | FATAL_EXCEPTION | CARD_CHECK_FAILED_FOR_REVERSAL | MANUAL_ENTRY_NOT_ALLOWED | MANUAL_ENTRY_NOT_ALLOWED_FOR_CARD | SWIPE_CARD_CHECK_FAILED_FOR_REVERSAL | OFFLINE_AUTH_FAILED | TXN_STATUS_DECLINED | COMPLETION_DEVICE | NON_OK_RESULT_CODE_FROM_DUPLICATE_CHECK | MERCHANT_CANCELLED_THE_DUPLICATE_CHECK | NON_OK_RESULT_CODE_RETURNED_FROM_OFFLINE_SCREEN | MERCHANT_CANCELLED_OFFLINE_PAYMENT | OFFLINE_AUTH_FAILED_ON_CARD_PRESENT_REVERSAL | QUICK_CHIP_TIME_OUT | HANDLE_PAY_STATE | HANDLE_CONTACT_REQUIRED | FINALIZE | HANDLE_CARD_DECLINED_TXN_STATUS | MERCHANT_REASON,
+      description?: string,
+      descriptionEnum?: string,
+      payFailureMessage?: string
+    },
+    dccInfo?: {
+      inquiryRateId?: number,
+      dccApplied?: boolean,
+      foreignCurrencyCode?: string,
+      foreignAmount?: number,
+      exchangeRate?: number,
+      marginRatePercentage?: string,
+      exchangeRateSourceName?: string,
+      exchangeRateSourceTimeStamp?: string,
+      dccEligible?: boolean,
+      exchangeRateId?: string,
+      rateRequestId?: string,
+      baseAmount?: number,
+      baseCurrencyCode?: string
+    },
+    transactionSettings?: {
+      cardEntryMethods?: number,
+      disableCashBack?: boolean,
+      cloverShouldHandleReceipts?: boolean,
+      forcePinEntryOnSwipe?: boolean,
+      disableRestartTransactionOnFailure?: boolean,
+      allowOfflinePayment?: boolean,
+      approveOfflinePaymentWithoutPrompt?: boolean,
+      forceOfflinePayment?: boolean,
+      signatureThreshold?: number,
+      signatureEntryLocation?: ON_SCREEN | ON_PAPER | NONE,
+      tipMode?: TIP_PROVIDED | ON_SCREEN_BEFORE_PAYMENT | ON_SCREEN_AFTER_PAYMENT | ON_PAPER | NO_TIP,
+      tippableAmount?: number,
+      disableReceiptSelection?: boolean,
+      disableDuplicateCheck?: boolean,
+      autoAcceptPaymentConfirmations?: boolean,
+      autoAcceptSignature?: boolean,
+      returnResultOnTransactionComplete?: boolean,
+      tipSuggestions?: {
+        id?: string,
+        name?: string,
+        percentage?: number,
+        amount?: number,
+        isEnabled?: boolean,
+        flatTip?: number
+      }[],
+      cashbackSuggestions?: {
+        amount?: number
+      }[],
+      regionalExtras?: {
+        default?: string
+      },
+      disableCreditSurcharge?: boolean,
+      receiptOptions?: {
+        default?: string
+      },
+      remoteReceipts?: boolean
+    },
+    germanInfo?: {
+      cardTrack2?: string,
+      cardSequenceNumber?: string,
+      transactionCaseGermany?: string,
+      transactionTypeGermany?: string,
+      terminalID?: string,
+      traceNumber?: string,
+      oldTraceNumber?: string,
+      receiptNumber?: string,
+      transactionAID?: string,
+      transactionMSApp?: string,
+      transactionScriptResults?: string,
+      receiptType?: string,
+      customerTransactionDOLValues?: string,
+      merchantTransactionDOLValues?: string,
+      merchantJournalDOL?: string,
+      merchantJournalDOLValues?: string,
+      configMerchantId?: string,
+      configProductLabel?: string,
+      hostResponseAidParBMP53?: string,
+      hostResponsePrintDataBM60?: string,
+      sepaElvReceiptFormat?: string,
+      sepaElvExtAppLabel?: string,
+      sepaElvPreNotification?: string,
+      sepaElvMandate?: string,
+      sepaElvCreditorId?: string,
+      sepaElvMandateId?: string,
+      sepaElvIban?: string
+    },
+    appTracking?: {
+      developerAppId?: string,
+      applicationName?: string,
+      applicationID?: string,
+      applicationVersion?: string,
+      sourceSDK?: string,
+      sourceSDKVersion?: string
+    },
+    cashAdvanceExtra?: {
+      cashAdvanceSerialNum?: string,
+      cashAdvanceCustomerIdentification?: {
+        idType?: DRIVERS_LICENSE | PASSPORT | US_MILITARY_ID | US_RESIDENT | CONSULAR_ID | CANADIAN_CITIZEN | US_STATE_GOVT_ID | OTHER_ID,
+        serialNumber?: string,
+        maskedSerialNumber?: string,
+        encryptedSerialNumber?: string,
+        expirationDate?: string,
+        issuingState?: string,
+        issuingCountry?: string,
+        customerName?: string,
+        addressStreet1?: string,
+        addressStreet2?: string,
+        addressCity?: string,
+        addressState?: string,
+        addressZipCode?: string,
+        addressCountry?: string,
+        tellerID?: number
+      }
+    },
+    transactionInfo?: {
+      languageIndicator?: string,
+      transactionLocale?: string,
+      accountSelection?: CREDIT | DEBIT | CHECKING | SAVINGS,
+      fiscalInvoiceNumber?: string,
+      installmentsQuantity?: number,
+      installmentsPlanCode?: string,
+      installmentsPlanId?: string,
+      installmentsPlanDesc?: string,
+      cardTypeLabel?: string,
+      cardSymbol?: string,
+      stan?: number,
+      identityDocument?: {
+        id?: string,
+        type?: string,
+        number?: string,
+        createdTime?: number,
+        modifiedTime?: number,
+        deletedTime?: number,
+        payment?: {
+          id?: string
+        }
+      },
+      batchNumber?: string,
+      receiptNumber?: string,
+      reversalStanRefNum?: string,
+      reversalStan?: number,
+      reversalMac?: string,
+      reversalMacKsn?: string,
+      terminalIdentification?: string,
+      externalTerminalId?: string,
+      merchantIdentifier?: string,
+      merchantNameLocation?: string,
+      maskedTrack2?: string,
+      receiptExtraData?: string,
+      selectedService?: NONE | PAYMENT | REFUND | CANCELLATION | PRE_AUTH | UPDATE_PRE_AUTH | PAYMENT_COMPLETION | CASH_ADVANCE | DEFERRED_PAYMENT | DEFERRED_PAYMENT_COMPLETION | VOICE_AUTHORISATION | CARDHOLDER_DETECTION | TOKEN_REQUEST | VERIFICATION,
+      transactionResult?: APPROVED | DECLINED | ABORTED | VOICE_AUTHORISATION | PAYMENT_PART_ONLY | PARTIALLY_APPROVED | NONE,
+      transactionTags?: string,
+      txFormat?: DEFAULT | NEXO,
+      panMask?: string,
+      transactionSequenceCounter?: string,
+      applicationPanSequenceNumber?: string,
+      reversalReason?: CHIP_DECLINE | CARDHOLDER_CANCELLATION | COMMUNICATION_ERROR | OTHER_REASON,
+      isTokenBasedTx?: boolean,
+      origTransactionSequenceCounter?: string,
+      transactionSequenceCounterUpdate?: string,
+      emergencyFlag?: boolean,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      promotionalMessage?: {
+        message?: string,
+        showOnMerchantReceipt?: boolean,
+        showOnCustomerReceipt?: boolean,
+        showOnDisplay?: boolean
+      },
+      sepaElvTransactionInfo?: {
+        receiptFormat?: string,
+        extAppLabel?: string,
+        preNotification?: string,
+        mandate?: string,
+        creditorId?: string,
+        mandateId?: string,
+        iban?: string,
+        isMerchantForced?: boolean
+      },
+      clientCardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      explicitlySelectedApp?: string,
+      isSepaElv?: boolean,
+      cardEntryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      printMessages?: {
+        destination?: CUSTOMER_DISPLAY | CUSTOMER_RECEIPT | CUSTOMER_RECEIPT_AID_PARAM | MERCHANT_DISPLAY | MERCHANT_RECEIPT | MERCHANT_RECEIPT_AID_PARAM,
+        content?: string
+      }[]
+    },
+    signatureDisclaimer?: {
+      disclaimerText?: string,
+      disclaimerValues?: {
+        default?: string
+      }
+    },
+    externalReferenceId?: string,
+    merchant?: {
+      id?: string
+    },
+    increments?: {
+      id?: string,
+      amount?: number,
+      cardTransaction?: {
+        cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+        entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+        first6?: string,
+        last4?: string,
+        type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+        authCode?: string,
+        referenceId?: string,
+        transactionNo?: string,
+        state?: PENDING | CLOSED,
+        extra?: {
+          default?: string
+        },
+        begBalance?: number,
+        endBalance?: number,
+        avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+        cardholderName?: string,
+        token?: string,
+        vaultedCard?: {
+          first6: string,
+          last4: string,
+          cardholderName?: string,
+          expirationDate?: string,
+          token?: string
+        },
+        gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+        currency?: string,
+        captured?: boolean,
+        debitRefund?: {
+          debitTransactionRouteInd?: string,
+          isDebitTransactionRefundable?: boolean
+        }
+      },
+      result?: SUCCESS | FAIL | INITIATED | VOIDED | VOIDING | VOID_FAILED | AUTH | AUTH_COMPLETED | DISCOUNT | OFFLINE_RETRYING | PENDING,
+      createdTime?: number,
+      employee?: {
+        id?: string
+      },
+      incrementAmount?: number
+    }[],
+    purchaseCardL2?: {
+      taxAmount?: number,
+      taxIndicator?: UNKNOWN | TAXABLE | NON_TAXABLE,
+      vatTaxAmount?: number,
+      vatTaxRate?: number,
+      purchaseIdentifier?: string,
+      pcOrderNumber?: string,
+      discountAmount?: number,
+      freightAmount?: number,
+      dutyAmount?: number,
+      destinationPostalCode?: string,
+      shipFromPostalCode?: string,
+      destinationCountryCode?: string,
+      merchantTaxId?: string,
+      productDescription?: string
+    },
+    purchaseCardL3?: {
+      serviceCode?: string,
+      magneticStripeInd?: boolean,
+      level3LineItems?: {
+        itemDescription?: string,
+        productCode?: string,
+        unitCost?: number,
+        quantity?: number,
+        discountAmount?: number,
+        unitOfMeasure?: string,
+        commodityCode?: string
+      }[]
+    },
+    oceanGatewayInfo?: {
+      tranSource?: string,
+      tranChannel?: string,
+      transactionType?: string,
+      merchantId?: string,
+      terminalId?: string,
+      tenderType?: string,
+      entryMethod?: string,
+      transactionAmount?: string,
+      transactionCurrency?: string,
+      fpTransactionId?: string,
+      merchantTxnId?: string,
+      fpRefundTransactionId?: string,
+      transactionStatus?: string,
+      transactionStatusDescription?: string,
+      rrn?: string,
+      batchNo?: string,
+      invoiceNo?: string,
+      cardScheme?: string,
+      qrType?: string,
+      transactionDateTime?: string,
+      authCode?: string,
+      pan?: string,
+      customerMobile?: string,
+      customerName?: string,
+      customerRemarks?: string,
+      bankName?: string,
+      bankCode?: string,
+      emiDetails?: {
+        lenderName?: string,
+        tenure?: string,
+        interestRate?: string,
+        interest?: string,
+        emiAmount?: string,
+        lenderLoanId?: string,
+        fees?: string,
+        discountAmount?: string,
+        offerCashback?: string,
+        tranAmount?: string,
+        totalPayable?: string
+      }
+    },
+    terminalManagementComponents?: {
+      type?: ACQUIRER_PROTOCOL_PARAMS | APPLICATION_PARAMS | TERMINAL_PARAMS | SECURITY_PARAMS | SERVER | TERMINAL | DEVICE | SECURE_MODULE | PAYMENT_APPLICATION | EMV_KERNEL | EMV_LEVEL1 | MIDDLEWARE | DRIVER | OPERATING_SYSTEM | MERCHANT_PARAMS | CERTIFICATE_PARAMS | TMS_PROTOCOL_PARAMS,
+      itemNumber?: string,
+      provider?: string,
+      serial?: string,
+      version?: string,
+      identification?: string,
+      standard?: {
+        component?: string,
+        identification?: string,
+        version?: string,
+        issuer?: string,
+        type?: string,
+        assigner?: string,
+        assessmentIdentifier?: string
+      }
+    }[],
+    emiInfo?: {
+      mobileNumber?: string,
+      indicator?: string,
+      transactionAmount?: number,
+      productAmount?: number,
+      discountAmount?: number,
+      tenure?: number,
+      interestRate?: number,
+      interestAmount?: number,
+      processingFee?: number,
+      totalAmount?: number,
+      amountPerMonth?: number
+    }
+  },
+  tabName?: string,
+  amount?: number,
+  cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+  last4?: string,
+  authcode?: string,
+  token?: string,
+  type?: TAB | AUTH,
+  note?: string,
+  externalReferenceId?: string,
+  closingPayment?: {
+    id?: string,
+    order?: {
+      id?: string
+    },
+    device?: {
+      id?: string
+    },
+    tender?: {
+      id?: string,
+      editable?: boolean,
+      labelKey?: string,
+      label?: string,
+      opensCashDrawer?: boolean,
+      supportsTipping?: boolean,
+      enabled?: boolean,
+      visible?: boolean,
+      instructions?: string
+    },
+    amount?: number,
+    tipAmount?: number,
+    taxAmount?: number,
+    cashbackAmount?: number,
+    cashTendered?: number,
+    externalPaymentId?: string,
+    employee?: {
+      id?: string
+    },
+    createdTime?: number,
+    clientCreatedTime?: number,
+    gatewayProcessingTime?: number,
+    modifiedTime?: number,
+    offline?: boolean,
+    result?: SUCCESS | FAIL | INITIATED | VOIDED | VOIDING | VOID_FAILED | AUTH | AUTH_COMPLETED | DISCOUNT | OFFLINE_RETRYING | PENDING,
+    cardTransaction?: {
+      cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+      entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+      first6?: string,
+      last4?: string,
+      type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+      authCode?: string,
+      referenceId?: string,
+      transactionNo?: string,
+      state?: PENDING | CLOSED,
+      extra?: {
+        default?: string
+      },
+      begBalance?: number,
+      endBalance?: number,
+      avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+      cardholderName?: string,
+      token?: string,
+      vaultedCard?: {
+        first6: string,
+        last4: string,
+        cardholderName?: string,
+        expirationDate?: string,
+        token?: string
+      },
+      gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+      currency?: string,
+      captured?: boolean,
+      debitRefund?: {
+        debitTransactionRouteInd?: string,
+        isDebitTransactionRefundable?: boolean
+      }
+    },
+    serviceCharge?: {
+      id?: string,
+      name?: string,
+      amount?: number
+    },
+    attributes?: {
+      default?: string
+    },
+    additionalCharges?: {
+      id?: string,
+      amount?: number,
+      rate?: number,
+      type?: INTERAC | CREDIT_SURCHARGE | CONVENIENCE_FEE | INTERAC_V2 | DELIVERY_FEE
+    }[],
+    taxRates?: {
+      id?: string,
+… 630 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="printGroups full type">
+
+```text
+{
+  id?: string,
+  orderRef?: {
+    id?: string
+  },
+  name?: string,
+  sortOrder?: number,
+  fired?: boolean,
+  printTime?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="orderFulfillmentEvent full type">
+
+```text
+{
+  id?: string,
+  type: string,
+  orderId: string,
+  lineItemId?: string,
+  clientCreatedTime: number,
+  createdTime?: number,
+  parentLineItemEvent?: {
+    id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateExchange
+
+`orders.updateExchange`
+
+Create or exchange a line item. Clover POST /v3/merchants/&#123;mId&#125;/orders/&#123;orderId&#125;/line_items/&#123;oldLineItemId&#125;/exchange/&#123;lineItemId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.orders.updateExchange({
+	mId: 'fe46178e-8b62-57a4-b990-c50e889beb34',
+	orderId: 'f4d0e5ce-3fa8-5f68-82d0-fefe4cfe9db3',
+	oldLineItemId: '41b3fe6c-00aa-598a-ac93-1f1c1c229bb6',
+	lineItemId: '20d6c9e7-35d1-5cee-aad3-8b2cb999f688',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `orderId` | `string` | Yes | Order Id |
+| `oldLineItemId` | `string` | Yes | Old Line Item Id |
+| `lineItemId` | `string` | Yes | Line Item Id |
+| `id` | `string` | No | Unique identifier. |
+| `item` | `object` | No | A reference to the inventory item that was used to create this line item. Note that since this a reference the item can be changed and deleted any time such that it no longer matches this line item. |
+| `colorCode` | `string` | No | Hex code representation of the color assigned to item in the form of #fff, #ffffff, or #ffffffff. Note that item color can be changed and deleted any time such that it no longer matches this line item |
+| `name` | `string` | No | Line item name. |
+| `alternateName` | `string` | No | Alternate name of the line item. |
+| `price` | `number` | No | Price of the item, typically in cents of merchant currency. When unit quantity is not null then this is the price for a single unit and is not the complete price. |
+| `priceWithModifiers` | `number` | No | Price of item after adding all modifications. This is used only for reporting. |
+| `priceWithModifiersAndItemAndOrderDiscounts` | `number` | No | Price of item after adding all modifications and subtracting all line item and order level discounts. This is used only for reporting. |
+| `unitQty` | `number` | No | This is applicable only if the item is priced by quantity of a unit. The item must have a priceType of PER_UNIT. The value is a fixed-point integer with scaling factor of 1000 (e.g. if charging per ounce, the value should be set to 2500 for 2.5 ounces). To compute the complete price perform the following calculation: PRICE * (UNIT QTY / 1000). If the item doesn’t have a priceType of PER_UNIT, then unitQty is ignored. |
+| `unitName` | `string` | No | Unit name (e.g. oz, lb, etc) if priced by unit, otherwise null. |
+| `itemCode` | `string` | No | — |
+| `note` | `string` | No | — |
+| `printed` | `boolean` | No | True if this line item has been printed out on an order printer at least once already. |
+| `exchangedLineItem` | `object` | No | — |
+| `binName` | `string` | No | — |
+| `userData` | `string` | No | — |
+| `createdTime` | `number` | No | — |
+| `orderClientCreatedTime` | `number` | No | — |
+| `discounts` | `object[]` | No | List of discounts applied to the line item. Each line item on an order may have zero or more percentage or amount discounts. Line item discounts are separate from order-level discounts (which are applied to the order subtotal). |
+| `orderLevelDiscounts` | `object[]` | No | List of order level discounts attributed to this line item. Amounts are rounded to the nearest penny. This is for reporting purposes only. These rounding approximates are not used when calculating the transaction. |
+| `discountAmount` | `number` | No | Unnamed fixed discount amount in cents. Or, in reporting, this may be the calculated sum of all the line item discounts. |
+| `orderLevelDiscountAmount` | `number` | No | The calculated sum of order level discounts attributed, approximately to the nearest cent, to this the line item. This is only used in reporting. |
+| `exchanged` | `boolean` | No | — |
+| `modifications` | `object[]` | No | List of references to modifications applied to this line item. |
+| `tags` | `object[]` | No | List of tags associated with this line item. |
+| `refunded` | `boolean` | No | True if this line item has been refunded |
+| `refund` | `object` | No | direct item refund |
+| `isRevenue` | `boolean` | No | True if this item should be counted as revenue, for example gift cards and donations would not. |
+| `taxRates` | `object[]` | No | Tax rates that apply to this line item |
+| `payments` | `object[]` | No | Payments that apply to this line item |
+| `revenueAmount` | `number` | No | Revenue collected for this. This field is only used in reporting. |
+| `quantitySold` | `number` | No | Quantity sold for this line item. This field is only used in reporting |
+| `printGroup` | `object` | No | Optional reference to the print group that this line item belongs to. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="exchangedLineItem full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string,
+  discount?: {
+    id?: string
+  },
+  approver?: {
+    id?: string
+  },
+  name: string,
+  amount?: number,
+  percentage?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="orderLevelDiscounts full type">
+
+```text
+{
+  id?: string,
+  discount?: {
+    id?: string
+  },
+  approver?: {
+    id?: string
+  },
+  name: string,
+  amount?: number,
+  percentage?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="modifications full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  alternateName?: string,
+  amount?: number,
+  modifier?: {
+    id?: string,
+    name?: string,
+    alternateName?: string,
+    available?: boolean,
+    price?: number,
+    modifierGroup?: {
+      id?: string
+    }
+  },
+  quantitySold?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  showInReporting?: boolean,
+  items?: {
+    id?: string
+  }[],
+  printers?: {
+    id?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="refund full type">
+
+```text
+{
+  id?: string,
+  orderRef?: {
+    id?: string
+  },
+  device?: {
+    id?: string
+  },
+  amount?: number,
+  taxAmount?: number,
+  tipAmount?: number,
+  createdTime?: number,
+  clientCreatedTime?: number,
+  gatewayProcessingTime?: number,
+  payment?: {
+    id?: string
+  },
+  employee?: {
+    id?: string
+  },
+  lineItems?: {
+    id?: string
+  }[],
+  overrideMerchantTender?: {
+    id?: string,
+    editable?: boolean,
+    labelKey?: string,
+    label?: string,
+    opensCashDrawer?: boolean,
+    supportsTipping?: boolean,
+    enabled?: boolean,
+    visible?: boolean,
+    instructions?: string
+  },
+  taxableAmountRates?: {
+    id?: string,
+    name?: string,
+    taxableAmount?: number,
+    rate?: number,
+    isVat?: boolean,
+    taxAmount?: number,
+    transactionRef?: {
+      id?: string
+    }
+  }[],
+  serviceChargeAmount?: {
+    id?: string,
+    name?: string,
+    amount?: number
+  },
+  additionalCharges?: {
+    id?: string,
+    amount?: number,
+    rate?: number,
+    type?: INTERAC | CREDIT_SURCHARGE | CONVENIENCE_FEE | INTERAC_V2 | DELIVERY_FEE
+  }[],
+  attributes?: {
+    default?: string
+  },
+  germanInfo?: {
+    cardTrack2?: string,
+    cardSequenceNumber?: string,
+    transactionCaseGermany?: string,
+    transactionTypeGermany?: string,
+    terminalID?: string,
+    traceNumber?: string,
+    oldTraceNumber?: string,
+    receiptNumber?: string,
+    transactionAID?: string,
+    transactionMSApp?: string,
+    transactionScriptResults?: string,
+    receiptType?: string,
+    customerTransactionDOLValues?: string,
+    merchantTransactionDOLValues?: string,
+    merchantJournalDOL?: string,
+    merchantJournalDOLValues?: string,
+    configMerchantId?: string,
+    configProductLabel?: string,
+    hostResponseAidParBMP53?: string,
+    hostResponsePrintDataBM60?: string,
+    sepaElvReceiptFormat?: string,
+    sepaElvExtAppLabel?: string,
+    sepaElvPreNotification?: string,
+    sepaElvMandate?: string,
+    sepaElvCreditorId?: string,
+    sepaElvMandateId?: string,
+    sepaElvIban?: string
+  },
+  appTracking?: {
+    developerAppId?: string,
+    applicationName?: string,
+    applicationID?: string,
+    applicationVersion?: string,
+    sourceSDK?: string,
+    sourceSDKVersion?: string
+  },
+  voided?: boolean,
+  voidReason?: string,
+  cardTransaction?: {
+    cardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+    entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    first6?: string,
+    last4?: string,
+    type?: AUTH | PREAUTH | PREAUTHCAPTURE | ADJUST | VOID | VOIDRETURN | RETURN | REFUND | NAKEDREFUND | GETBALANCE | BATCHCLOSE | ACTIVATE | BALANCE_LOCK | LOAD | CASHOUT | CASHOUT_ACTIVE_STATUS | REDEMPTION | REDEMPTION_UNLOCK | RELOAD | CASH_ADVANCE | VOID_CREDIT | REFUND_CREDIT | INTERNET_ACTIVATE | TOKEN_REQUEST | VERIFICATION,
+    authCode?: string,
+    referenceId?: string,
+    transactionNo?: string,
+    state?: PENDING | CLOSED,
+    extra?: {
+      default?: string
+    },
+    begBalance?: number,
+    endBalance?: number,
+    avsResult?: SUCCESS | ZIP_CODE_MATCH | ZIP_CODE_MATCH_ADDRESS_NOT_CHECKED | ADDRESS_MATCH | ADDRESS_MATCH_ZIP_NOT_CHECKED | NEITHER_MATCH | SERVICE_FAILURE | SERVICE_UNAVAILABLE | NOT_CHECKED | ZIP_CODE_NOT_MATCHED_ADDRESS_NOT_CHECKED | ADDRESS_NOT_MATCHED_ZIP_CODE_NOT_CHECKED,
+    cardholderName?: string,
+    token?: string,
+    vaultedCard?: {
+      first6: string,
+      last4: string,
+      cardholderName?: string,
+      expirationDate?: string,
+      token?: string
+    },
+    gatewayTxState?: INITIATED | INITIATED_ON_AUTH | ACKNOWLEDGED | CONNECT_FAILED | TIMEOUT | FAILED | REVERSE_INITIATED | REVERSE_INITIATED_ON_AUTH | REVERSED | REVERSAL_FAILED | EXTERNAL,
+    currency?: string,
+    captured?: boolean,
+    debitRefund?: {
+      debitTransactionRouteInd?: string,
+      isDebitTransactionRefundable?: boolean
+    }
+  },
+  transactionInfo?: {
+    languageIndicator?: string,
+    transactionLocale?: string,
+    accountSelection?: CREDIT | DEBIT | CHECKING | SAVINGS,
+    fiscalInvoiceNumber?: string,
+    installmentsQuantity?: number,
+    installmentsPlanCode?: string,
+    installmentsPlanId?: string,
+    installmentsPlanDesc?: string,
+    cardTypeLabel?: string,
+    cardSymbol?: string,
+    stan?: number,
+    identityDocument?: {
+      id?: string,
+      type?: string,
+      number?: string,
+      createdTime?: number,
+      modifiedTime?: number,
+      deletedTime?: number,
+      payment?: {
+        id?: string
+      }
+    },
+    batchNumber?: string,
+    receiptNumber?: string,
+    reversalStanRefNum?: string,
+    reversalStan?: number,
+    reversalMac?: string,
+    reversalMacKsn?: string,
+    terminalIdentification?: string,
+    externalTerminalId?: string,
+    merchantIdentifier?: string,
+    merchantNameLocation?: string,
+    maskedTrack2?: string,
+    receiptExtraData?: string,
+    selectedService?: NONE | PAYMENT | REFUND | CANCELLATION | PRE_AUTH | UPDATE_PRE_AUTH | PAYMENT_COMPLETION | CASH_ADVANCE | DEFERRED_PAYMENT | DEFERRED_PAYMENT_COMPLETION | VOICE_AUTHORISATION | CARDHOLDER_DETECTION | TOKEN_REQUEST | VERIFICATION,
+    transactionResult?: APPROVED | DECLINED | ABORTED | VOICE_AUTHORISATION | PAYMENT_PART_ONLY | PARTIALLY_APPROVED | NONE,
+    transactionTags?: string,
+    txFormat?: DEFAULT | NEXO,
+    panMask?: string,
+    transactionSequenceCounter?: string,
+    applicationPanSequenceNumber?: string,
+    reversalReason?: CHIP_DECLINE | CARDHOLDER_CANCELLATION | COMMUNICATION_ERROR | OTHER_REASON,
+    isTokenBasedTx?: boolean,
+    origTransactionSequenceCounter?: string,
+    transactionSequenceCounterUpdate?: string,
+    emergencyFlag?: boolean,
+    entryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    promotionalMessage?: {
+      message?: string,
+      showOnMerchantReceipt?: boolean,
+      showOnCustomerReceipt?: boolean,
+      showOnDisplay?: boolean
+    },
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string,
+      extAppLabel?: string,
+      preNotification?: string,
+      mandate?: string,
+      creditorId?: string,
+      mandateId?: string,
+      iban?: string,
+      isMerchantForced?: boolean
+    },
+    clientCardType?: VISA | MC | AMEX | DISCOVER | DINERS_CLUB | JCB | MAESTRO | SOLO | LASER | CHINA_UNION_PAY | CARTE_BLANCHE | UNKNOWN | GIFT_CARD | EBT | GIROCARD | INTERAC | OTHER | RUPAY,
+    explicitlySelectedApp?: string,
+    isSepaElv?: boolean,
+    cardEntryType?: SWIPED | KEYED | VOICE | VAULTED | OFFLINE_SWIPED | OFFLINE_KEYED | EMV_CONTACT | EMV_CONTACTLESS | MSD_CONTACTLESS | PINPAD_MANUAL_ENTRY | QR_CODE | SCANNED,
+    printMessages?: {
+      destination?: CUSTOMER_DISPLAY | CUSTOMER_RECEIPT | CUSTOMER_RECEIPT_AID_PARAM | MERCHANT_DISPLAY | MERCHANT_RECEIPT | MERCHANT_RECEIPT_AID_PARAM,
+      content?: string
+    }[]
+  },
+  merchant?: {
+    id?: string
+  },
+  externalReferenceId?: string,
+  authCode?: string,
+  status?: FAIL | SUCCESS | PENDING,
+  oceanGatewayInfo?: {
+    tranSource?: string,
+    tranChannel?: string,
+    transactionType?: string,
+    merchantId?: string,
+    terminalId?: string,
+    tenderType?: string,
+    entryMethod?: string,
+    transactionAmount?: string,
+    transactionCurrency?: string,
+    fpTransactionId?: string,
+    merchantTxnId?: string,
+    fpRefundTransactionId?: string,
+    transactionStatus?: string,
+    transactionStatusDescription?: string,
+    rrn?: string,
+    batchNo?: string,
+    invoiceNo?: string,
+    cardScheme?: string,
+    qrType?: string,
+    transactionDateTime?: string,
+    authCode?: string,
+    pan?: string,
+    customerMobile?: string,
+    customerName?: string,
+    customerRemarks?: string,
+    bankName?: string,
+    bankCode?: string,
+    emiDetails?: {
+      lenderName?: string,
+      tenure?: string,
+      interestRate?: string,
+      interest?: string,
+      emiAmount?: string,
+      lenderLoanId?: string,
+      fees?: string,
+      discountAmount?: string,
+      offerCashback?: string,
+      tranAmount?: string,
+      totalPayable?: string
+    }
+  },
+  reason?: string
+}
+```
+</Accordion>
+
+<Accordion title="taxRates full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  taxType?: VAT_TAXABLE | VAT_NON_TAXABLE | VAT_EXEMPT | INTERNAL_TAX | PARTNER_TAX,
+  rate?: number,
+  isDefault?: boolean,
+  items?: {
+    id?: string
+  }[],
+  taxAmount?: number,
+  deletedTime?: number,
+  modifiedTime?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string,
+  percentage?: number,
+  binName?: string,
+  refunded?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="printGroup full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateLineItem
+
+`orders.updateLineItem`
+
+Update a line item. Clover POST /v3/merchants/&#123;mId&#125;/orders/&#123;orderId&#125;/line_items/&#123;lineItemId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.orders.updateLineItem({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', orderId: 'f4d0e5ce-3fa8-5f68-82d0-fefe4cfe9db3', lineItemId: '20d6c9e7-35d1-5cee-aad3-8b2cb999f688' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `orderId` | `string` | Yes | Order identifier. |
+| `lineItemId` | `string` | Yes | Line item identifier. |
+| `expand` | `string` | No | Additional information provided as an expanded response: [employee, orderType, discounts, modifications, taxRates, payments] |
+| `note` | `string` | No | Information related to the line item. |
+| `printed` | `boolean` | No | Indicates whether the line item has been printed at least once on the order printer. |
+| `binName` | `string` | No | Bank identification number. |
+| `userData` | `string` | No | User information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+

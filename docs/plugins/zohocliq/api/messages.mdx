@@ -1,0 +1,731 @@
+---
+title: "Zoho Cliq API: Messages"
+sidebarTitle: "Messages"
+description: "Zoho Cliq API reference for Messages: 8 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteMany
+
+`messages.deleteMany`
+
+Delete multiple messages.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.messages.deleteMany({ chat_id: '2890538000000012345', message_ids: '1773813859592_51531973059' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The unique identifier of the chat. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `message_ids` | `string` | Yes | Comma-separated list of message IDs to delete.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;1000&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; |
+| `reason` | `irrelevant_information \| obscene_content \| others` | No | Reason for deletion when an admin is deleting messages on behalf of other users.&lt;br&gt; &lt;b&gt;Allowed values:&lt;/b&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;irrelevant_information&lt;/code&gt;: The message contains information that is no longer relevant.&lt;/li&gt; &lt;li&gt;&lt;code&gt;obscene_content&lt;/code&gt;: The message contains inappropriate or offensive content.&lt;/li&gt; &lt;li&gt;&lt;code&gt;others&lt;/code&gt;: Any other reason not covered by the above options.&lt;/li&gt; &lt;/ul&gt; |
+| `comment` | `string` | No | Optional comment providing additional context for the deletion reason when an admin is deleting messages on behalf of other users.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 250 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edit
+
+`messages.edit`
+
+Edit a message in a chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocliq.api.messages.edit({ chat_id: '2890538000000012345', message_id: '53719000002124012', text: 'Planning starts at 10.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique identifier of the chat or channel chat. |
+| `message_id` | `string` | Yes | Unique ID of the message to edit. |
+| `appkey` | `string` | No | Encrypted application key.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+| `comment` | `string` | No | Edited comment of the file message.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;1400&lt;/code&gt; characters |
+| `rte` | `boolean` | No | Set to true if the message is in Rich Text Editor format. |
+| `notify_edit` | `boolean` | No | Set to true to notify participants that the message was edited. |
+| `text` | `string` | Yes | Updated message text. |
+| `card` | `object` | No | Message card. See the Message Cards page. |
+| `buttons` | `object[]` | No | Buttons to attach to the message. See the Buttons page. |
+| `slides` | `object[]` | No | Slides of a custom message. See the Message Format page. |
+| `bot` | `object` | No | Custom sender details. |
+| `styles` | `object` | No | Style highlights such as markdown usage. |
+| `references` | `object` | No | Instant button references. |
+| `body_notify_edit` | `boolean` | No | Notify participants that the message was edited. |
+| `file_remove` | `boolean` | No | Remove the file from the message. |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="buttons full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="slides full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="bot full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="styles full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## forward
+
+`messages.forward`
+
+Forward Messages in Zoho Cliq.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocliq.api.messages.forward({
+	source: {
+		chat_id: '2890538000000012345',
+		message_ids: ['53719000002124012'],
+	},
+	recipients: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `object` | Yes | Source chat and messages to forward. You can specify 1 to 25 message IDs from a single chat to forward in one request.&lt;br&gt; |
+| `recipients` | `object` | Yes | Recipients to forward the messages to. You can specify up to 100 chat IDs and/or user IDs as recipients. Messages will be forwarded to all specified recipients based on the provided options.&lt;br&gt; |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  chat_id: string,
+  message_ids: string[]
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  chat_ids?: string,
+  user_ids?: string,
+  forward_as_group?: boolean,
+  show_original_sender?: boolean,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Forwarding results data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  source_chat_id?: string | null,
+  forwarded?: {
+    chat_ids?: string[] | null,
+    user_ids?: string[] | null
+  } | null,
+  failures?: {
+    id?: string | null,
+    status?: string | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`messages.list`
+
+Search Messages in Zoho Cliq.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.messages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Full-text search query to match message content. Supports keywords and phrases (in quotes)&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 1000 characters. |
+| `limit` | `number` | No | Maximum number of messages to return per page. Default is 50, maximum allowed is 50. |
+| `next_token` | `number` | No | Pagination cursor returned from a previous response. Pass the &lt;code&gt;next_token&lt;/code&gt; value exactly as received to fetch the next page. This value is a 64-bit integer cursor. |
+| `from_user_ids` | `string` | No | Filter by sender ZUIDs. Provide a comma-separated list of user IDs to restrict results to messages sent by specific users.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
+| `to_user_ids` | `string` | No | Filter by recipient ZUIDs. Provide a comma-separated list of user IDs to restrict results to messages sent to specific users.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
+| `mentioned_user_ids` | `string` | No | Filter messages that mention specific users. Provide a comma-separated list of user IDs to find messages that contain mentions of those users.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
+| `chat_ids` | `string` | No | Filter by chat IDs. Provide a comma-separated list of chat IDs to restrict results to specific chats.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
+| `chat_type` | `string` | No | Filter by chat type. Comma-separated list in one string, for example &lt;code&gt;channel,bot&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Allowed values:&lt;/b&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;guests&lt;/code&gt;: Returns chats with guest users.&lt;/li&gt; &lt;li&gt;&lt;code&gt;threads&lt;/code&gt;: Returns thread chats.&lt;/li&gt; &lt;li&gt;&lt;code&gt;channel&lt;/code&gt;: Returns channels.&lt;/li&gt; &lt;li&gt;&lt;code&gt;bot&lt;/code&gt;: Returns bot chats.&lt;/li&gt; &lt;li&gt;&lt;code&gt;direct_message&lt;/code&gt;: Returns one-to-one chats.&lt;/li&gt; &lt;li&gt;&lt;code&gt;group_chat&lt;/code&gt;: Returns group chats.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;6&lt;/code&gt; |
+| `parent_chatid` | `string` | No | Filter messages within a specific thread by providing the parent chat ID (thread ID). This will return messages that are part of the specified thread. |
+| `channel_type` | `string` | No | Filter by channel type when searching within channels. Comma-separated list in one string, for example &lt;code&gt;team,external&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Allowed values:&lt;/b&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;personal&lt;/code&gt;: Returns personal channels.&lt;/li&gt; &lt;li&gt;&lt;code&gt;organisation&lt;/code&gt;: Returns organisation channels.&lt;/li&gt; &lt;li&gt;&lt;code&gt;team&lt;/code&gt;: Returns team channels.&lt;/li&gt; &lt;li&gt;&lt;code&gt;external&lt;/code&gt;: Returns external channels.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;4&lt;/code&gt; |
+| `team_ids` | `string` | No | Filter by team IDs when searching within team channels. Provide a comma-separated list of team IDs to restrict results to channels associated with specific teams.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
+| `include_allowed_channels` | `boolean` | No | When true, include messages from channels that the user has access to, even if they are not explicitly listed in the chat_ids parameter. This allows users to find relevant messages in channels they are part of without needing to specify each channel ID. |
+| `from_time` | `string` | No | Start of the date range for the search. Accepts epoch time in milliseconds (Long) or &lt;a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank"&gt;ISO 8601&lt;/a&gt; format (e.g., 2024-01-01T00:00:00Z). Messages sent at or after this time will be included in the results. |
+| `to_time` | `string` | No | End of the date range for the search. Accepts epoch time in milliseconds (Long) or &lt;a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank"&gt;ISO 8601&lt;/a&gt; format (e.g., 2024-01-01T00:00:00Z). Note: from_time must be earlier than to_time, otherwise the request fails. |
+| `file_name` | `string` | No | Match by file name for messages that contain attachments. Supports partial matches and wildcards (e.g., "report*" to match "report_Q1.pdf"). Accepts a comma-separated list of file names.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;10&lt;/code&gt; |
+| `file_type` | `string` | No | Filter by file type for messages that contain attachments. Provide a comma-separated list of MIME types (e.g., &lt;code&gt;image/png&lt;/code&gt;, &lt;code&gt;application/pdf&lt;/code&gt;) to find messages with specific types of attached files.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;10&lt;/code&gt; |
+| `file_content_query` | `string` | No | Full-text search query to match the content of attached files. This allows you to find messages based on the text within attachments, such as documents or PDFs. Supports keywords, phrases (in quotes), and boolean operators (AND, OR, NOT).&lt;br&gt; &lt;b&gt;Maximum length:&lt;/b&gt; 500 characters. |
+| `message_type` | `string` | No | Filter by message type. Comma-separated list in one string, for example &lt;code&gt;text,link&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Allowed values:&lt;/b&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;text&lt;/code&gt;: Returns text messages.&lt;/li&gt; &lt;li&gt;&lt;code&gt;link&lt;/code&gt;: Returns link attachments.&lt;/li&gt; &lt;li&gt;&lt;code&gt;file&lt;/code&gt;: Returns file attachments.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;3&lt;/code&gt; |
+| `is_pinned` | `boolean` | No | When true, only return messages that are pinned in their respective chats. Note: If this parameter is true, the chat_ids parameter must include exactly one chat ID to specify which chat's pinned messages to search within. |
+| `has_mentions` | `boolean` | No | When true, only return messages that contain mentions of users. |
+| `star_types` | `string` | No | Filter messages by star types. Provide a comma-separated list of star types to find messages that have been starred with specific types (e.g., "important,follow_up"). Send them as a single comma-separated string.&lt;br&gt; &lt;b&gt;Allowed values:&lt;/b&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;all&lt;/code&gt;: Returns stars of every type.&lt;/li&gt; &lt;li&gt;&lt;code&gt;important&lt;/code&gt;: Returns messages starred as important.&lt;/li&gt; &lt;li&gt;&lt;code&gt;to_do&lt;/code&gt;: Returns messages starred as to do.&lt;/li&gt; &lt;li&gt;&lt;code&gt;note&lt;/code&gt;: Returns messages starred as note.&lt;/li&gt; &lt;li&gt;&lt;code&gt;manager&lt;/code&gt;: Returns messages starred as manager.&lt;/li&gt; &lt;li&gt;&lt;code&gt;follow_up&lt;/code&gt;: Returns messages starred as follow-up.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
+| `include_bot_messages` | `boolean` | No | When true, include messages sent by bots in the search results. By default, bot messages are excluded from search results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | List of messages matching the search criteria. |
+| `next_token` | `number \| null` | No | Pass this in the next request to fetch the following page of results. Absent when there are no more results. |
+| `matched_search_value` | `string \| null` | No | The query value that was searched. Included when query was provided. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  message_id?: string | null,
+  time?: string | null,
+  sender?: string | null,
+  chat_id?: string | null,
+  chat_title?: string | null,
+  type?: string | null,
+  content?: {
+    text?: string | null,
+    file_name?: string | null,
+    file_type?: string | null,
+    file_size?: number | null
+  } | null,
+  channel_type?: string | null,
+  channel_unique_id?: string | null,
+  star_type?: string | null,
+  reply_message_id?: string | null,
+  parent_chat_id?: string | null,
+  parent_chat_title?: string | null,
+  thread_message_id?: string | null,
+  thread_state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## report
+
+`messages.report`
+
+Report messages in a chat or channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocliq.api.messages.report({
+	chat_id: '2890538000000012345',
+	message_ids: ['53719000002124012'],
+	reason_code: 'spam',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique identifier of the chat or channel chat. |
+| `message_ids` | `string[]` | Yes | List of message IDs to report.&lt;br&gt; |
+| `reason_code` | `spam \| violence \| nudity \| security_risk \| inappropriate_content \| harassment \| others` | Yes | Predefined reason for reporting the messages. |
+| `reason` | `string` | No | Custom reason text.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;300&lt;/code&gt; characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Post message in chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocliq.api.messages.send({ chat_id: '2890538000000012345', text: 'Planning starts at 10.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the chat where the message should be posted. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `text` | `string \| string \| string \| string \| string \| string \| string \| string \| string \| string \| string \| string \| string \| string \| string` | Yes | — |
+| `reply_to` | `string \| string` | No | — |
+| `sync_message` | `boolean \| boolean` | No | — |
+| `mark_as_read` | `boolean` | No | Mark the message as read for the user. |
+| `thread_message_id` | `string` | No | ID of the parent message from which the thread should be created. |
+| `post_in_parent` | `boolean` | No | Optional. If true, posts the thread message in the parent chat as well. |
+| `thread_title` | `string` | No | Optional. Title for the thread. Maximum 100 characters. |
+| `card` | `object` | No | — |
+| `slides` | `object[]` | No | — |
+| `buttons` | `object[]` | No | — |
+| `confirm` | `object` | No | — |
+| `references` | `object` | No | An object containing button definitions referenced in the message text.&lt;br&gt; &lt;ul&gt; &lt;li&gt;Each key in this object corresponds to a reference key used in the text (e.g., "1", "2", "3").&lt;/li&gt; &lt;li&gt;The value for each key is a button definition object containing the button's properties.&lt;/li&gt; &lt;li&gt;Reference keys are embedded in the message text using the format &lt;code&gt;[Button Label]($reference-key)&lt;/code&gt;.&lt;/li&gt; &lt;li&gt;When the message is displayed, the references are rendered as interactive buttons.&lt;/li&gt; &lt;/ul&gt; |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  title?: string,
+  theme?: string,
+  thumbnail?: string
+} | {
+  title?: string,
+  theme?: string,
+  thumbnail?: string
+} | {
+  title?: string,
+  theme?: string,
+  thumbnail?: string
+} | {
+  title?: string,
+  theme?: string,
+  thumbnail?: string
+} | {
+  title?: string,
+  theme?: string,
+  thumbnail?: string
+} | {
+  title?: string,
+  theme?: string
+} | {
+  theme: poll | modern-inline | prompt,
+  title: string,
+  options?: {
+    text: string
+  }[],
+  thumbnail?: string,
+  sections?: {
+    title?: string,
+    fields?: {
+      title: string,
+      value: string
+    }[]
+  }[],
+  buttons?: {
+    label: string,
+    action: {
+      type: open.url | invoke.function | system.api | invoke.bot | preview.url,
+      data: {
+      }
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="slides full type">
+
+```text
+{
+  type?: string,
+  title?: string,
+  data?: {
+    headers?: string[],
+    rows?: Record<string, string>[],
+    styles?: {
+      width?: number[],
+      sticky?: {
+        rows?: number,
+        columns?: number
+      }
+    }
+  }
+}[] | {
+  type?: string,
+  title?: string,
+  data?: string[],
+  styles?: {
+    type?: string
+  }
+}[] | {
+  type?: string,
+  title?: string,
+  data?: {
+  }[]
+}[] | {
+  type?: string,
+  title?: string,
+  data?: {
+  }[]
+}[] | {
+  type?: string,
+  title?: string,
+  data?: {
+    label?: string,
+    value?: number
+  }[],
+  styles?: {
+    preview?: string
+  }
+}[] | {
+  type?: string,
+  styles?: {
+    preview?: string,
+    x_axis?: string,
+    y_axis?: string
+  },
+  data?: {
+    category?: string,
+    values?: {
+      label?: string,
+      value?: number
+    }[]
+  }[]
+}[] | {
+  type: table | list | label | images | text,
+  title?: string,
+  data?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="buttons full type">
+
+```text
+{
+  label: string,
+  hint?: string,
+  type: + | -,
+  key?: string,
+  action: {
+    type: invoke.function | open.url | system.api | preview.url | copy,
+    data: {
+    }
+  }
+}[] | {
+  label: string,
+  hint?: string,
+  type: + | -,
+  key?: string,
+  action: {
+    type: invoke.function | open.url | system.api | preview.url | copy,
+    data: {
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="confirm full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  input: string,
+  emotion?: positive | neutral | negative,
+  button_label: string,
+  cancel_button_label?: string,
+  mandatory?: true | false
+} | {
+  title: string,
+  description?: string,
+  input: string,
+  emotion?: positive | neutral | negative,
+  button_label: string,
+  cancel_button_label?: string,
+  mandatory?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  reference_key?: {
+    type: button,
+    object: {
+      label: string,
+      type?: + | -,
+      action: {
+        type: invoke.function | system.api | copy,
+        data: {
+        }
+      },
+      arguments?: {
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | Unique identifier of the newly posted message |
+
+
+
+---
+
+## sendToChannel
+
+`messages.sendToChannel`
+
+Post message in a channel with CHANNEL_ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocliq.api.messages.sendToChannel({ channel_id: '53719000002124012', text: 'Planning starts at 10.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | ID of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_ID" target="_blank"&gt;CHANNEL_ID&lt;/a&gt; in the Glossary page. |
+| `bot_unique_name` | `string` | No | Bot identifier for bot-sent messages. The bot must already be a participant in the channel. |
+| `appkey` | `string` | No | Extension authentication key. Use this along with bot_unique_name when sending messages as an extension bot. |
+| `text` | `string \| string` | Yes | — |
+| `reply_to` | `string \| string` | No | — |
+| `sync_message` | `boolean \| boolean` | No | — |
+| `mark_as_read` | `boolean` | No | Mark the sent message as read for the user. By default, the message posted by the user remains unread. |
+| `thread_message_id` | `string` | No | ID of the parent message from which the thread should be created. |
+| `post_in_parent` | `boolean` | No | Optional. If true, posts the thread message in the parent chat as well. |
+| `thread_title` | `string` | No | Optional. Title for the thread. Maximum 100 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message_id?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendToNamedChannel
+
+`messages.sendToNamedChannel`
+
+Post message in a channel with CHANNEL_UNIQUE_NAME.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocliq.api.messages.sendToNamedChannel({ channel_unique_name: 'engineering', text: 'Planning starts at 10.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_unique_name` | `string` | Yes | Unique name of the channel. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_UNIQUE_NAME" target="_blank"&gt;CHANNEL_UNIQUE_NAME&lt;/a&gt; in the Glossary page. |
+| `bot_unique_name` | `string` | No | Use this parameter to send a message in a channel as a bot. Note that the bot should already be a participant in the channel. |
+| `appkey` | `string` | No | Extension authentication key. Use this along with bot_unique_name when sending messages as an extension bot. |
+| `text` | `string \| string \| string` | Yes | — |
+| `reply_to` | `string \| string` | No | — |
+| `sync_message` | `boolean \| boolean` | No | — |
+| `mark_as_read` | `boolean` | No | Mark the sent message as read for the user. By default, the message posted by the user remains unread. |
+| `thread_message_id` | `string` | No | ID of the parent message from which the thread should be created. |
+| `post_in_parent` | `boolean` | No | Optional. If true, posts the thread message in the parent chat as well. |
+| `thread_title` | `string` | No | Optional. Title for the thread. Maximum 100 characters. |
+| `card` | `object` | No | Defines the interactive card to be rendered inside the message. The &lt;code&gt;theme&lt;/code&gt; field selects the card type and determines which fields are required. For a quick reference of required and optional fields per theme, see the &lt;a href="#available-themes" target="_blank"&gt;&lt;b&gt;Available Themes&lt;/b&gt;&lt;/a&gt; table in the overview above. &lt;br&gt;&lt;br&gt; &lt;b&gt;Poll card fields&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;theme&lt;/b&gt; &lt;code&gt;string&lt;/code&gt;: Must be &lt;code&gt;poll&lt;/code&gt;.&lt;/li&gt; &lt;li&gt;&lt;b&gt;title&lt;/b&gt; &lt;code&gt;string&lt;/code&gt;: The poll question displayed at the top of the card. Maximum 200 characters.&lt;/li&gt; &lt;li&gt;&lt;b&gt;options&lt;/b&gt; &lt;code&gt;array&lt;/code&gt;: List of voting choices. Minimum 2, maximum 10 items. &lt;ul&gt; &lt;li&gt;&lt;b&gt;options[].text&lt;/b&gt; &lt;code&gt;string&lt;/code&gt;: Display label for the poll option. Maximum 100 characters.&lt;/li&gt; &lt;/ul&gt; &lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Modern Inline card fields&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;theme&lt;/b&gt; &lt;code&gt;string&lt;/code&gt;: Must be &lt;code&gt;modern-inline&lt;/code&gt;.&lt;/li&gt; &lt;li&gt;&lt;b&gt;title&lt;/b&gt; &lt;code&gt;string&lt;/code&gt;: Card header text displayed at the top of the card. Maximum 200 characters.&lt;/li&gt; &lt;li&gt;&lt;b&gt;thumbnail&lt;/b&gt; &lt;code&gt;string&lt;/code&gt;: Optional. Publicly accessible HTTPS URL of a thumbnail image shown in the card header.&lt;/li&gt; &lt;li&gt;&lt;b&gt;sections&lt;/b&gt; &lt;code&gt;array&lt;/code&gt;: Optional. One or more labeled field sections displayed in the card body. Each section groups related key-value pairs under an optional heading. &lt;ul&gt; &lt;li&gt;&lt;b&gt;sections[].title&lt;/b&gt; &lt;code&gt;string&lt;/code&gt;: Optional section heading displayed above the fields.&lt;/li&gt; &lt;li&gt;&lt;b&gt;sections[].fields&lt;/b&gt; &lt;code&gt;array&lt;/code&gt;: List of key-value field pairs. &lt;ul&gt; &lt;li&gt;&lt;b&gt;fields[].title&lt;/b&gt; &lt;code&gt;string&lt;/code&gt;: Field label (key).&lt;/li&gt; &lt;li&gt;&lt;b&gt;fields[].value&lt;/b&gt; &lt;code&gt;string&lt;/code&gt;: Field value.&lt;/li&gt; &lt;/ul&gt; &lt;/li&gt; &lt;/ul&gt; &lt;/li&gt; &lt;li&gt;&lt;b&gt;buttons&lt;/b&gt; &lt;code&gt;array&lt;/code&gt;: Optional. Action buttons rendered at the bottom of the card. Maximum 5. See &lt;b&gt;Button fields&lt;/b&gt; below.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Prompt card fields&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;theme&lt;/b&gt; &lt;code&gt;string&lt;/code&gt;: Must be &lt;code&gt;prompt&lt;/code&gt;.&lt;/li&gt; &lt;li&gt;&lt;b&gt;title&lt;/b&gt; &lt;code&gt;string&lt;/code&gt;: The prompt question or alert text presented to the user. Maximum 200 characters.&lt;/li&gt; &lt;li&gt;&lt;b&gt;buttons&lt;/b&gt; &lt;code&gt;array&lt;/code&gt;: Action buttons for the user to respond with. Minimum 1, maximum 5. See &lt;b&gt;Button fields&lt;/b&gt; below.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Button fields&lt;/b&gt; (applicable to &lt;code&gt;modern-inline&lt;/code&gt; and &lt;code&gt;prompt&lt;/code&gt; themes) &lt;ul&gt; &lt;li&gt;&lt;b&gt;buttons[].label&lt;/b&gt; &lt;code&gt;string&lt;/code&gt;: Text displayed on the button. Maximum 30 characters.&lt;/li&gt; &lt;li&gt;&lt;b&gt;buttons[].action.type&lt;/b&gt; &lt;code&gt;string&lt;/code&gt;: Determines how Cliq handles the button click. &lt;ul&gt; &lt;li&gt;&lt;code&gt;open.url&lt;/code&gt;: Opens a URL in the user's default browser. Requires &lt;code&gt;action.data.web&lt;/code&gt; (string).&lt;/li&gt; &lt;li&gt;&lt;code&gt;invoke.function&lt;/code&gt;: Triggers a Cliq Function by name. Requires &lt;code&gt;action.data.name&lt;/code&gt; (string).&lt;/li&gt; &lt;li&gt;&lt;code&gt;system.api&lt;/code&gt;: Calls a Cliq internal system API. Requires &lt;code&gt;action.data.api&lt;/code&gt; (string).&lt;/li&gt; &lt;li&gt;&lt;code&gt;invoke.bot&lt;/code&gt;: Sends a message to a bot. Requires &lt;code&gt;action.data.bot_name&lt;/code&gt; and &lt;code&gt;action.data.message&lt;/code&gt;.&lt;/li&gt; &lt;li&gt;&lt;code&gt;preview.url&lt;/code&gt;: Opens a URL inside a Cliq preview panel without leaving the conversation. Requires &lt;code&gt;action.data.web&lt;/code&gt; (string).&lt;/li&gt; &lt;/ul&gt; &lt;/li&gt; &lt;li&gt;&lt;b&gt;buttons[].action.data&lt;/b&gt; &lt;code&gt;object&lt;/code&gt;: The payload passed to the action handler. Expected fields depend on &lt;code&gt;action.type&lt;/code&gt; as listed above.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Note:&lt;/b&gt; To render supporting structured content such as tables, lists, or labelled records alongside a card, use the top-level &lt;code&gt;slides&lt;/code&gt; array in the message payload. &lt;code&gt;slides&lt;/code&gt; is independent of the &lt;code&gt;card&lt;/code&gt; object and can be combined with any card theme. For details on supported slide formats, see &lt;a href="https://www.zoho.com/cliq/help/restapi/v3/#Message_Content" target="_blank"&gt;Message Content&lt;/a&gt;. &lt;br&gt;&lt;br&gt; |
+| `slides` | `object[]` | No | An array of structured content blocks rendered below the card inside the message. &lt;code&gt;slides&lt;/code&gt; is a top-level field in the message payload - it sits alongside &lt;code&gt;text&lt;/code&gt; and &lt;code&gt;card&lt;/code&gt;, and is &lt;b&gt;not&lt;/b&gt; nested inside &lt;code&gt;card&lt;/code&gt;. &lt;br&gt;&lt;br&gt; Multiple slide blocks can be included in a single message, and they are rendered in the order they appear in the array. &lt;code&gt;slides&lt;/code&gt; is most commonly paired with the &lt;code&gt;modern-inline&lt;/code&gt; card theme to display supporting data such as tables, lists, or labelled records alongside the card header, but it is compatible with all card themes. &lt;br&gt;&lt;br&gt; Each slide block requires a &lt;code&gt;type&lt;/code&gt; field that determines how the content is rendered, an optional &lt;code&gt;title&lt;/code&gt; heading, and a &lt;code&gt;data&lt;/code&gt; payload whose structure depends on the slide type. &lt;br&gt;&lt;br&gt; &lt;b&gt;Supported slide types&lt;/b&gt; &lt;table style="border-collapse: collapse; width: 100%; font-family: inherit;"&gt; &lt;tr&gt; &lt;th style="padding: 8px; text-align: left; border: 1px solid #ddd; font-family: inherit;"&gt;Type&lt;/th&gt; &lt;th style="padding: 8px; text-align: left; border: 1px solid #ddd; font-family: inherit;"&gt;Renders&lt;/th&gt; &lt;th style="padding: 8px; text-align: left; border: 1px solid #ddd; font-family: inherit;"&gt;&lt;code&gt;data&lt;/code&gt; structure&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;a href="https://www.zoho.com/cliq/help/restapi/v3/#table" target="_blank"&gt;&lt;code&gt;table&lt;/code&gt;&lt;/a&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;A data table with column headers and rows.&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Object with &lt;code&gt;headers&lt;/code&gt; (array of strings) and &lt;code&gt;rows&lt;/code&gt; (array of objects where each key maps to a header).&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;a href="https://www.zoho.com/cliq/help/restapi/v3/#list" target="_blank"&gt;&lt;code&gt;list&lt;/code&gt;&lt;/a&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;A bulleted list of items.&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Array of strings, each representing one list item.&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;a href="https://www.zoho.com/cliq/help/restapi/v3/#label" target="_blank"&gt;&lt;code&gt;label&lt;/code&gt;&lt;/a&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Key-value pairs in a definition-list style.&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Array of objects, each with &lt;code&gt;label&lt;/code&gt; (string) and &lt;code&gt;value&lt;/code&gt; (string).&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;a href="https://www.zoho.com/cliq/help/restapi/v3/#image" target="_blank"&gt;&lt;code&gt;images&lt;/code&gt;&lt;/a&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;One or more inline images.&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Array of publicly accessible HTTPS image URL strings.&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;a href="https://www.zoho.com/cliq/help/restapi/v3/#text" target="_blank"&gt;&lt;code&gt;text&lt;/code&gt;&lt;/a&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;A plain or formatted text block.&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;A string containing the text content to display.&lt;/td&gt; &lt;/tr&gt; &lt;/table&gt; &lt;br&gt; For full details on each slide type, including field-level descriptions and payload examples, refer to &lt;a href="https://www.zoho.com/cliq/help/restapi/v3/#Message_Content" target="_blank"&gt;Message Content&lt;/a&gt;. &lt;br&gt;&lt;br&gt; &lt;b&gt;Items&lt;/b&gt;: 0 to 20&lt;br&gt; |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  theme: poll | modern-inline | prompt,
+  title: string,
+  options?: {
+    text: string
+  }[],
+  thumbnail?: string,
+  sections?: {
+    title?: string,
+    fields?: {
+      title: string,
+      value: string
+    }[]
+  }[],
+  buttons?: {
+    label: string,
+    action: {
+      type: open.url | invoke.function | system.api | invoke.bot | preview.url,
+      data: {
+      }
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="slides full type">
+
+```text
+{
+  type: table | list | label | images | text,
+  title?: string,
+  data?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message_id?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

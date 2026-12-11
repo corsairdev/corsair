@@ -1,0 +1,189 @@
+---
+title: "DevCycle API: Dynatrace"
+sidebarTitle: "Dynatrace"
+description: "DevCycle API reference for Dynatrace: 3 `devcycle.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DevCycle API reference](/plugins/devcycle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteEnvironment
+
+`dynatrace.deleteEnvironment`
+
+Disconnects one Dynatrace environment from the organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.devcycle.api.dynatrace.deleteEnvironment({ dynatraceEnvironmentId: 'abc12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dynatraceEnvironmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`dynatrace.get`
+
+Returns the organization's Dynatrace integration: each connected Dynatrace environment with its URL, access token (a secret) and projects.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.dynatrace.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  dynatraceEnvironmentId?: string | null,
+  accessToken?: string | null,
+  environmentUrl?: string | null,
+  projects?: {
+    _id?: string | null,
+    _organization?: string | null,
+    _createdBy?: string | null,
+    name?: string | null,
+    key?: string | null,
+    description?: string | null,
+    color?: string | null,
+    settings?: {
+      edgeDB?: {
+        enabled?: boolean | null
+      } | null,
+      optIn?: {
+        enabled?: boolean | null,
+        title?: string | null,
+        description?: string | null,
+        imageURL?: string | null,
+        colors?: {
+          primary?: string | null,
+          secondary?: string | null
+        } | null,
+        poweredByAlignment?: {
+        } | null
+      } | null,
+      sdkTypeVisibility?: {
+        enabledInFeatureSettings?: boolean | null
+      } | null,
+      lifeCycle?: {
+        disableCodeRefChecks?: boolean | null
+      } | null,
+      obfuscation?: {
+        enabled?: boolean | null,
+        required?: boolean | null
+      } | null,
+      featureApprovalWorkflow?: {
+        enabled?: boolean | null,
+        allowPublisherBypass?: boolean | null,
+        defaultReviewers?: string[] | null
+      } | null,
+      disablePassthroughRollouts?: boolean | null,
+      staleness?: {
+        enabled?: boolean | null,
+        released?: {
+          enabled?: boolean | null
+        } | null,
+        unmodifiedLong?: {
+          enabled?: boolean | null
+        } | null,
+        unmodifiedShort?: {
+          enabled?: boolean | null
+        } | null,
+        unused?: {
+          enabled?: boolean | null
+        } | null,
+        email?: {
+          enabled?: boolean | null,
+          frequency?: string | null,
+          users?: string[] | null,
+          lastNotification?: string | null
+        } | null
+      } | null,
+      dynatrace?: {
+        enabled?: boolean | null,
+        environmentMap?: {
+        } | null
+      } | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    hasJiraIntegration?: boolean | null,
+    hasReceivedCodeUsages?: boolean | null,
+    hasUserConfigFetch?: boolean | null,
+    jiraBaseUrl?: string | null,
+    readonly?: boolean | null,
+    vercelEdgeConfigConnections?: {
+      edgeConfigName?: string | null,
+      configurationId?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`dynatrace.upsert`
+
+Connects a Dynatrace environment to the organization, or updates it: the Dynatrace environment ID, its URL and an access token (a secret). DevCycle then sends feature change events to Dynatrace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.dynatrace.upsert({ dynatraceEnvironmentId: 'abc12345', environmentUrl: 'https://abc12345.live.dynatrace.com', accessToken: 'dt0c01.ST2EY72KQINMH574WMNVI7YN.EXAMPLE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dynatraceEnvironmentId` | `string` | Yes | — |
+| `accessToken` | `string` | Yes | — |
+| `environmentUrl` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+

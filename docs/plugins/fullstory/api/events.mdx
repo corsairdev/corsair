@@ -1,0 +1,574 @@
+---
+title: "Fullstory API: Events"
+sidebarTitle: "Events"
+description: "Fullstory API reference for Events: 5 `fullstory.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fullstory API reference](/plugins/fullstory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Create Event (POST /v2/events).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fullstory.api.events.create({ name: 'Mobile Users' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional header for making the request idempotent |
+| `user` | `object` | No | The user identifier. If `session.id` is provided, the `session.id` is enough to identify a session for which to create the event, and `user` will not be accepted. If `session.use_most_recent` is set to `true`, one and only one`user` field is required. |
+| `session` | `object` | No | The session identifier. If `use_most_recent` is specified to `true` then the most recent session within 30 minutes will be used. If no recent session is found or `use_most_recent` is `false` or not specified, then a session with the provided `id` would be used. If that session is not found or the `id` is not provided, then the events will be created without a session. Fullstory groups a session's events into a bounded number of internal "pages" as they're recorded. A session that has recorded an unusually large volume of activity can exhaust that internal limit; when that happens, `id`/`uid` targeting is rejected with `code: session_page_limit_exceeded` (send later events to a new session instead), while `use_most_recent` instead starts a new session for you automatically, with no error returned. |
+| `context` | `object` | No | The context in which the events are attached to. |
+| `name` | `string` | Yes | The event's name. |
+| `timestamp` | `string` | No | Optional. The event's timestamp represented in ISO 8601 format. If not provided, the current Fullstory server time will be used. It is recommended to always set the timestamp. |
+| `properties` | `object` | No | Optional. The custom event's payload. |
+| `schema` | `object` | No | Optional. Schema declaration, to define the structure of the data, the schema will override Fullstory's default type inference. |
+| `page_properties` | `object` | No | Optional. Page-scoped properties that get denormalized onto all events on the page, enabling search and filtering by page-level metadata. |
+| `page_properties_schema` | `object` | No | Optional. Schema declaration for page_properties, to define the structure of the data. The schema will override Fullstory's default type inference. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  uid?: string,
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="session full type">
+
+```text
+{
+  id?: string,
+  use_most_recent?: boolean,
+  uid?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  browser?: {
+    url?: string,
+    user_agent?: string,
+    initial_referrer?: string
+  },
+  mobile?: {
+    app_id?: string,
+    app_version?: string,
+    app_name?: string,
+    build_variant?: string
+  },
+  device?: {
+    manufacturer?: string,
+    model?: string,
+    screen_width?: number,
+    screen_height?: number,
+    viewport_width?: number,
+    viewport_height?: number
+  },
+  location?: {
+    country?: string,
+    region?: string,
+    city?: string,
+    latitude?: number,
+    longitude?: number,
+    ip_address?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  properties?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="page_properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="page_properties_schema full type">
+
+```text
+{
+  properties?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createBatchEventsImportJob
+
+`events.createBatchEventsImportJob`
+
+Create Events Batch Import.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fullstory.api.events.createBatchEventsImportJob({
+	requests: [{ name: 'Mobile Users' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional header for marking the request to be idempotent |
+| `requests` | `object[]` | Yes | The list of event requests that should be imported |
+| `shared` | `object` | No | If there is any `shared` data from the original import request that may have caused conflict with data from within this event. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  user?: {
+    uid?: string,
+    id?: string
+  },
+  session?: {
+    id?: string,
+    use_most_recent?: boolean,
+    uid?: string
+  },
+  context?: {
+    browser?: {
+      url?: string,
+      user_agent?: string,
+      initial_referrer?: string
+    },
+    mobile?: {
+      app_id?: string,
+      app_version?: string,
+      app_name?: string,
+      build_variant?: string
+    },
+    device?: {
+      manufacturer?: string,
+      model?: string,
+      screen_width?: number,
+      screen_height?: number,
+      viewport_width?: number,
+      viewport_height?: number
+    },
+    location?: {
+      country?: string,
+      region?: string,
+      city?: string,
+      latitude?: number,
+      longitude?: number,
+      ip_address?: string
+    }
+  },
+  name: string,
+  timestamp?: string,
+  properties?: {
+  },
+  schema?: {
+    properties?: {
+    }
+  },
+  page_properties?: {
+  },
+  page_properties_schema?: {
+    properties?: {
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```text
+{
+  context?: {
+    browser?: {
+      url?: string,
+      user_agent?: string,
+      initial_referrer?: string
+    },
+    mobile?: {
+      app_id?: string,
+      app_version?: string,
+      app_name?: string,
+      build_variant?: string
+    },
+    device?: {
+      manufacturer?: string,
+      model?: string,
+      screen_width?: number,
+      screen_height?: number,
+      viewport_width?: number,
+      viewport_height?: number
+    },
+    location?: {
+      country?: string,
+      region?: string,
+      city?: string,
+      latitude?: number,
+      longitude?: number,
+      ip_address?: string
+    }
+  },
+  user?: {
+    uid?: string,
+    id?: string
+  },
+  session?: {
+    id?: string,
+    use_most_recent?: boolean,
+    uid?: string
+  },
+  page_properties?: {
+  },
+  page_properties_schema?: {
+    properties?: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object \| null` | No | Information about the job that was initiated to import the list of events submitted. |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created?: string | null,
+  finished?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBatchEventsImportErrors
+
+`events.getBatchEventsImportErrors`
+
+Get Batch Import Errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.events.getBatchEventsImportErrors({ job_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | ID that can be used to check the status and retrieve results for the batch import |
+| `page_token` | `string` | No | The token that can be used in a request to fetch the next page of results |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    message?: string | null,
+    code?: string | null,
+    event?: {
+      user?: {
+        uid?: string | null,
+        id?: string | null
+      } | null,
+      session?: {
+        id?: string | null,
+        use_most_recent?: boolean | null,
+        uid?: string | null
+      } | null,
+      context?: {
+        browser?: {
+          url?: string | null,
+          user_agent?: string | null,
+          initial_referrer?: string | null
+        } | null,
+        mobile?: {
+          app_id?: string | null,
+          app_version?: string | null,
+          app_name?: string | null,
+          build_variant?: string | null
+        } | null,
+        device?: {
+          manufacturer?: string | null,
+          model?: string | null,
+          screen_width?: number | null,
+          screen_height?: number | null,
+          viewport_width?: number | null,
+          viewport_height?: number | null
+        } | null,
+        location?: {
+          country?: string | null,
+          region?: string | null,
+          city?: string | null,
+          latitude?: number | null,
+          longitude?: number | null,
+          ip_address?: string | null
+        } | null
+      } | null,
+      name?: string | null,
+      timestamp?: string | null,
+      properties?: {
+      } | null,
+      schema?: {
+        properties?: {
+        } | null
+      } | null,
+      page_properties?: {
+      } | null,
+      page_properties_schema?: {
+        properties?: {
+        } | null
+      } | null
+    } | null,
+    shared?: {
+      context?: {
+        browser?: {
+          url?: string | null,
+          user_agent?: string | null,
+          initial_referrer?: string | null
+        } | null,
+        mobile?: {
+          app_id?: string | null,
+          app_version?: string | null,
+          app_name?: string | null,
+          build_variant?: string | null
+        } | null,
+        device?: {
+          manufacturer?: string | null,
+          model?: string | null,
+          screen_width?: number | null,
+          screen_height?: number | null,
+          viewport_width?: number | null,
+          viewport_height?: number | null
+        } | null,
+        location?: {
+          country?: string | null,
+          region?: string | null,
+          city?: string | null,
+          latitude?: number | null,
+          longitude?: number | null,
+          ip_address?: string | null
+        } | null
+      } | null,
+      user?: {
+        uid?: string | null,
+        id?: string | null
+      } | null,
+      session?: {
+        id?: string | null,
+        use_most_recent?: boolean | null,
+        uid?: string | null
+      } | null,
+      page_properties?: {
+      } | null,
+      page_properties_schema?: {
+        properties?: {
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  total_records?: string | null,
+  next_page_token?: string | null
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBatchEventsImports
+
+`events.getBatchEventsImports`
+
+Get Batch Imported Events.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.events.getBatchEventsImports({ job_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | ID that can be used to check the status and retrieve results for the batch import |
+| `page_token` | `string` | No | The token that can be used in a request to fetch the next page of results |
+| `include_schema` | `boolean` | No | Whether to include the schema in the response. |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    user?: {
+      id?: string | null,
+      uid?: string | null
+    } | null,
+    session?: {
+      id?: string | null,
+      uid?: string | null
+    } | null,
+    context?: {
+      browser?: {
+        url?: string | null,
+        user_agent?: string | null,
+        initial_referrer?: string | null
+      } | null,
+      mobile?: {
+        app_id?: string | null,
+        app_version?: string | null,
+        app_name?: string | null,
+        build_variant?: string | null
+      } | null,
+      device?: {
+        manufacturer?: string | null,
+        model?: string | null,
+        screen_width?: number | null,
+        screen_height?: number | null,
+        viewport_width?: number | null,
+        viewport_height?: number | null
+      } | null,
+      location?: {
+        country?: string | null,
+        region?: string | null,
+        city?: string | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        ip_address?: string | null
+      } | null
+    } | null,
+    name?: string | null,
+    timestamp?: string | null,
+    properties?: {
+    } | null,
+    schema?: {
+      properties?: {
+      } | null
+    } | null
+  }[] | null,
+  total_records?: string | null,
+  next_page_token?: string | null
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBatchEventsImportStatus
+
+`events.getBatchEventsImportStatus`
+
+Get Batch Import Job Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.events.getBatchEventsImportStatus({ job_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | ID that can be used to check the status and retrieve results for the batch import |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imports` | `number \| null` | No | The stats on the number of items imported successfully |
+| `errors` | `number \| null` | No | Only included for failed imports. The stats on the number of items that failed to be imported |
+| `job` | `object \| null` | No | Information about the current state of the job |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created?: string | null,
+  finished?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,339 @@
+---
+title: "Files.com API: Notifications"
+sidebarTitle: "Notifications"
+description: "Files.com API reference for Notifications: 5 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notifications.create`
+
+Create Notification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.notifications.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | The id of the user to notify. Provide `user_id`, `username` or `group_id`. |
+| `notify_on_copy` | `boolean` | No | If `true`, copying or moving resources into this path will trigger a notification, in addition to just uploads. |
+| `notify_on_delete` | `boolean` | No | Trigger on files deleted in this path? |
+| `notify_on_download` | `boolean` | No | Trigger on files downloaded in this path? |
+| `notify_on_move` | `boolean` | No | Trigger on files moved to this path? |
+| `notify_on_upload` | `boolean` | No | Trigger on files created/uploaded/updated/changed in this path? |
+| `notify_user_actions` | `boolean` | No | If `true` actions initiated by the user will still result in a notification |
+| `recursive` | `boolean` | No | If `true`, enable notifications for each subfolder in this path |
+| `send_interval` | `string` | No | The time interval that notifications are aggregated by. Can be `five_minutes`, `fifteen_minutes`, `hourly`, or `daily`. |
+| `subject` | `string` | No | Custom subject line to use for notification emails |
+| `message` | `string` | No | Custom message to include in notification emails |
+| `triggering_filenames` | `string[]` | No | Array of filenames (possibly with wildcards) to scope trigger |
+| `triggering_group_ids` | `number[]` | No | If set, will only notify on actions made by a member of one of the specified groups |
+| `triggering_user_ids` | `number[]` | No | If set, will only notify on actions made one of the specified users |
+| `trigger_by_share_recipients` | `boolean` | No | Notify when actions are performed by a share recipient? |
+| `workspace_id` | `number` | No | Workspace ID. `0` means the default workspace. |
+| `group_id` | `number` | No | The ID of the group to notify. Provide `user_id`, `username` or `group_id`. |
+| `group_ids` | `string` | No | Group IDs when the notification requires multiple groups. If sent as a string, it should be comma-delimited. |
+| `path` | `string` | No | Path |
+| `username` | `string` | No | The username of the user to notify. Provide `user_id`, `username` or `group_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Notification ID |
+| `path` | `string \| null` | No | Folder path to notify on |
+| `group_id` | `number \| null` | No | ID of Group to receive notifications |
+| `group_name` | `string \| null` | No | Group name, if a Group ID is set |
+| `group_ids` | `number[] \| null` | No | Group IDs when the notification requires multiple groups |
+| `group_names` | `string[] \| null` | No | Group names when the notification requires multiple groups |
+| `triggering_group_ids` | `number[] \| null` | No | If set, will only notify on actions made by a member of one of the specified groups |
+| `triggering_user_ids` | `number[] \| null` | No | If set, will only notify on actions made one of the specified users |
+| `trigger_by_share_recipients` | `boolean \| null` | No | Notify when actions are performed by a share recipient? |
+| `notify_user_actions` | `boolean \| null` | No | If true, will send notifications about a user's own activity to that user. If false, only activity performed by other users (or anonymous users) will be sent in notifications. |
+| `notify_on_copy` | `boolean \| null` | No | Trigger on files copied to this path? |
+| `notify_on_delete` | `boolean \| null` | No | Trigger on files deleted in this path? |
+| `notify_on_download` | `boolean \| null` | No | Trigger on files downloaded in this path? |
+| `notify_on_move` | `boolean \| null` | No | Trigger on files moved to this path? |
+| `notify_on_upload` | `boolean \| null` | No | Trigger on files created/uploaded/updated/changed in this path? |
+| `recursive` | `boolean \| null` | No | Apply notification recursively? This will enable notifications for each subfolder. |
+| `send_interval` | `string \| null` | No | The time interval that notifications are aggregated to |
+| `subject` | `string \| null` | No | Custom subject line to use for notification emails |
+| `message` | `string \| null` | No | Custom message to include in notification emails |
+| `triggering_filenames` | `string[] \| null` | No | Array of filenames (possibly with wildcards) to scope trigger |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `unsubscribed` | `boolean \| null` | No | Is the user unsubscribed from this notification? |
+| `unsubscribed_reason` | `string \| null` | No | The reason that the user unsubscribed |
+| `user_id` | `number \| null` | No | Notification user ID |
+| `username` | `string \| null` | No | Notification username |
+| `suppressed_email` | `boolean \| null` | No | If true, it means that the recipient at this user's email address has manually unsubscribed from all emails, or had their email "hard bounce", which means that we are unable to send mail to this user's current email address. Notifications will resume if the user changes their email address. |
+
+
+
+---
+
+## delete
+
+`notifications.delete`
+
+Delete Notification.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.notifications.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Notification ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`notifications.get`
+
+Show Notification (GET /api/rest/v1/notifications/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.notifications.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Notification ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Notification ID |
+| `path` | `string \| null` | No | Folder path to notify on |
+| `group_id` | `number \| null` | No | ID of Group to receive notifications |
+| `group_name` | `string \| null` | No | Group name, if a Group ID is set |
+| `group_ids` | `number[] \| null` | No | Group IDs when the notification requires multiple groups |
+| `group_names` | `string[] \| null` | No | Group names when the notification requires multiple groups |
+| `triggering_group_ids` | `number[] \| null` | No | If set, will only notify on actions made by a member of one of the specified groups |
+| `triggering_user_ids` | `number[] \| null` | No | If set, will only notify on actions made one of the specified users |
+| `trigger_by_share_recipients` | `boolean \| null` | No | Notify when actions are performed by a share recipient? |
+| `notify_user_actions` | `boolean \| null` | No | If true, will send notifications about a user's own activity to that user. If false, only activity performed by other users (or anonymous users) will be sent in notifications. |
+| `notify_on_copy` | `boolean \| null` | No | Trigger on files copied to this path? |
+| `notify_on_delete` | `boolean \| null` | No | Trigger on files deleted in this path? |
+| `notify_on_download` | `boolean \| null` | No | Trigger on files downloaded in this path? |
+| `notify_on_move` | `boolean \| null` | No | Trigger on files moved to this path? |
+| `notify_on_upload` | `boolean \| null` | No | Trigger on files created/uploaded/updated/changed in this path? |
+| `recursive` | `boolean \| null` | No | Apply notification recursively? This will enable notifications for each subfolder. |
+| `send_interval` | `string \| null` | No | The time interval that notifications are aggregated to |
+| `subject` | `string \| null` | No | Custom subject line to use for notification emails |
+| `message` | `string \| null` | No | Custom message to include in notification emails |
+| `triggering_filenames` | `string[] \| null` | No | Array of filenames (possibly with wildcards) to scope trigger |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `unsubscribed` | `boolean \| null` | No | Is the user unsubscribed from this notification? |
+| `unsubscribed_reason` | `string \| null` | No | The reason that the user unsubscribed |
+| `user_id` | `number \| null` | No | Notification user ID |
+| `username` | `string \| null` | No | Notification username |
+| `suppressed_email` | `boolean \| null` | No | If true, it means that the recipient at this user's email address has manually unsubscribed from all emails, or had their email "hard bounce", which means that we are unable to send mail to this user's current email address. Notifications will resume if the user changes their email address. |
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+List Notifications (GET /api/rest/v1/notifications).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.notifications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id`, `path`, `user_id` or `group_id`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `path`, `user_id`, `workspace_id` or `group_id`. Valid field combinations are `[ workspace_id, path ]`, `[ workspace_id, user_id ]`, `[ workspace_id, group_id ]` or `[ workspace_id, user_id, path ]`. |
+| `filter_prefix` | `object` | No | If set, return records where the specified field is prefixed by the supplied value. Valid fields are `path`. |
+| `path` | `string` | No | Show notifications for this Path. |
+| `include_ancestors` | `boolean` | No | If `include_ancestors` is `true` and `path` is specified, include notifications for any parent paths. Ignored if `path` is not specified. |
+| `group_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_prefix full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  path?: string | null,
+  group_id?: number | null,
+  group_name?: string | null,
+  group_ids?: number[] | null,
+  group_names?: string[] | null,
+  triggering_group_ids?: number[] | null,
+  triggering_user_ids?: number[] | null,
+  trigger_by_share_recipients?: boolean | null,
+  notify_user_actions?: boolean | null,
+  notify_on_copy?: boolean | null,
+  notify_on_delete?: boolean | null,
+  notify_on_download?: boolean | null,
+  notify_on_move?: boolean | null,
+  notify_on_upload?: boolean | null,
+  recursive?: boolean | null,
+  send_interval?: string | null,
+  subject?: string | null,
+  message?: string | null,
+  triggering_filenames?: string[] | null,
+  workspace_id?: number | null,
+  unsubscribed?: boolean | null,
+  unsubscribed_reason?: string | null,
+  user_id?: number | null,
+  username?: string | null,
+  suppressed_email?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notifications.update`
+
+Update Notification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.notifications.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Notification ID. |
+| `notify_on_copy` | `boolean` | No | If `true`, copying or moving resources into this path will trigger a notification, in addition to just uploads. |
+| `notify_on_delete` | `boolean` | No | Trigger on files deleted in this path? |
+| `notify_on_download` | `boolean` | No | Trigger on files downloaded in this path? |
+| `notify_on_move` | `boolean` | No | Trigger on files moved to this path? |
+| `notify_on_upload` | `boolean` | No | Trigger on files created/uploaded/updated/changed in this path? |
+| `notify_user_actions` | `boolean` | No | If `true` actions initiated by the user will still result in a notification |
+| `recursive` | `boolean` | No | If `true`, enable notifications for each subfolder in this path |
+| `send_interval` | `string` | No | The time interval that notifications are aggregated by. Can be `five_minutes`, `fifteen_minutes`, `hourly`, or `daily`. |
+| `subject` | `string` | No | Custom subject line to use for notification emails |
+| `message` | `string` | No | Custom message to include in notification emails |
+| `triggering_filenames` | `string[]` | No | Array of filenames (possibly with wildcards) to scope trigger |
+| `triggering_group_ids` | `number[]` | No | If set, will only notify on actions made by a member of one of the specified groups |
+| `triggering_user_ids` | `number[]` | No | If set, will only notify on actions made one of the specified users |
+| `trigger_by_share_recipients` | `boolean` | No | Notify when actions are performed by a share recipient? |
+| `workspace_id` | `number` | No | Workspace ID. `0` means the default workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Notification ID |
+| `path` | `string \| null` | No | Folder path to notify on |
+| `group_id` | `number \| null` | No | ID of Group to receive notifications |
+| `group_name` | `string \| null` | No | Group name, if a Group ID is set |
+| `group_ids` | `number[] \| null` | No | Group IDs when the notification requires multiple groups |
+| `group_names` | `string[] \| null` | No | Group names when the notification requires multiple groups |
+| `triggering_group_ids` | `number[] \| null` | No | If set, will only notify on actions made by a member of one of the specified groups |
+| `triggering_user_ids` | `number[] \| null` | No | If set, will only notify on actions made one of the specified users |
+| `trigger_by_share_recipients` | `boolean \| null` | No | Notify when actions are performed by a share recipient? |
+| `notify_user_actions` | `boolean \| null` | No | If true, will send notifications about a user's own activity to that user. If false, only activity performed by other users (or anonymous users) will be sent in notifications. |
+| `notify_on_copy` | `boolean \| null` | No | Trigger on files copied to this path? |
+| `notify_on_delete` | `boolean \| null` | No | Trigger on files deleted in this path? |
+| `notify_on_download` | `boolean \| null` | No | Trigger on files downloaded in this path? |
+| `notify_on_move` | `boolean \| null` | No | Trigger on files moved to this path? |
+| `notify_on_upload` | `boolean \| null` | No | Trigger on files created/uploaded/updated/changed in this path? |
+| `recursive` | `boolean \| null` | No | Apply notification recursively? This will enable notifications for each subfolder. |
+| `send_interval` | `string \| null` | No | The time interval that notifications are aggregated to |
+| `subject` | `string \| null` | No | Custom subject line to use for notification emails |
+| `message` | `string \| null` | No | Custom message to include in notification emails |
+| `triggering_filenames` | `string[] \| null` | No | Array of filenames (possibly with wildcards) to scope trigger |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `unsubscribed` | `boolean \| null` | No | Is the user unsubscribed from this notification? |
+| `unsubscribed_reason` | `string \| null` | No | The reason that the user unsubscribed |
+| `user_id` | `number \| null` | No | Notification user ID |
+| `username` | `string \| null` | No | Notification username |
+| `suppressed_email` | `boolean \| null` | No | If true, it means that the recipient at this user's email address has manually unsubscribed from all emails, or had their email "hard bounce", which means that we are unable to send mail to this user's current email address. Notifications will resume if the user changes their email address. |
+
+
+
+---
+

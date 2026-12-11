@@ -1,0 +1,1256 @@
+---
+title: "Maritime API: Network"
+sidebarTitle: "Network"
+description: "Maritime API reference for Network: 21 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activity
+
+`network.activity`
+
+Lists connections through Maritime Networks, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.network.activity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string` | No | — |
+| `workloadKind` | `string` | No | — |
+| `workloadId` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  at?: string | null,
+  networkId?: string | null | null,
+  resourceId?: string | null | null,
+  resourceName?: string | null | null,
+  workloadKind?: string | null | null,
+  workloadId?: string | null | null,
+  kind?: string | null,
+  destination?: string | null,
+  outcome?: string | null,
+  bytesIn?: number | null,
+  bytesOut?: number | null,
+  durationMs?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## install.get
+
+`network.install.get`
+
+Describes an install link for the IT person who runs it
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.network.install.get({ token: 'tok_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkName` | `string \| null` | No | — |
+| `resources` | `object[] \| null` | No | — |
+| `allowInternet` | `boolean \| null` | No | — |
+| `commands` | `object \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `edgeHost` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  name?: string | null,
+  target?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="commands full type">
+
+```text
+{
+  windows?: string | null,
+  macos?: string | null,
+  linux?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## install.unixScript
+
+`network.install.unixScript`
+
+Get the macOS and Linux install script for an install link
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.network.install.unixScript({ token: 'tok_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The body as text. |
+
+
+
+---
+
+## install.windowsScript
+
+`network.install.windowsScript`
+
+Get the Windows install script for an install link
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.network.install.windowsScript({ token: 'tok_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The body as text. |
+
+
+
+---
+
+## presets.create
+
+`network.presets.create`
+
+Creates an account preset
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.network.presets.create({ name: 'build-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `allow` | `string[]` | No | — |
+| `deny` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `allow` | `string[] \| null` | No | — |
+| `deny` | `string[] \| null` | No | — |
+| `builtIn` | `boolean \| null` | No | — |
+| `inUse` | `number \| null` | No | — |
+
+
+
+---
+
+## presets.delete
+
+`network.presets.delete`
+
+Deletes an account preset no workload uses
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.network.presets.delete({ preset_id: 'pre_7k1v4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preset_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## presets.list
+
+`network.presets.list`
+
+Lists the presets the account may use, built-ins first
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.network.presets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="presets full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  allow?: string[] | null,
+  deny?: string[] | null,
+  builtIn?: boolean | null,
+  inUse?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## presets.update
+
+`network.presets.update`
+
+Changes the given parts of an account preset
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.network.presets.update({ preset_id: 'pre_7k1v4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preset_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `allow` | `string[] \| null` | No | — |
+| `deny` | `string[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `allow` | `string[] \| null` | No | — |
+| `deny` | `string[] \| null` | No | — |
+| `builtIn` | `boolean \| null` | No | — |
+| `inUse` | `number \| null` | No | — |
+
+
+
+---
+
+## privateNetworks.addResource
+
+`network.privateNetworks.addResource`
+
+Adds a resource to a network
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.network.privateNetworks.addResource({ network_id: 'net_2r8m5x', name: 'build-42', target: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `target` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `networkId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `approved` | `boolean \| null` | No | — |
+
+
+
+---
+
+## privateNetworks.create
+
+`network.privateNetworks.create`
+
+Creates a network
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.network.privateNetworks.create({ name: 'build-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `cutOff` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statusDetail` | `string \| null \| null` | No | — |
+| `allowsInternet` | `boolean \| null` | No | — |
+| `connectors` | `object[] \| null` | No | — |
+| `resources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connectors full type">
+
+```text
+{
+  id?: string | null,
+  hostname?: string | null,
+  connected?: boolean | null,
+  lastSeenAt?: string | null | null,
+  allow?: string[] | null,
+  allowsInternet?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  id?: string | null,
+  networkId?: string | null,
+  name?: string | null,
+  target?: string | null,
+  address?: string | null,
+  approved?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## privateNetworks.createInstall
+
+`network.privateNetworks.createInstall`
+
+Makes a new one-time install link for a network
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.network.privateNetworks.createInstall({ network_id: 'net_2r8m5x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network_id` | `string` | Yes | — |
+| `allowInternet` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `itUrl` | `string \| null` | No | — |
+| `allowInternet` | `boolean \| null` | No | — |
+| `commands` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commands full type">
+
+```text
+{
+  windows?: string | null,
+  macos?: string | null,
+  linux?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## privateNetworks.delete
+
+`network.privateNetworks.delete`
+
+Deletes a network and everything in it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.network.privateNetworks.delete({ network_id: 'net_2r8m5x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## privateNetworks.deleteResource
+
+`network.privateNetworks.deleteResource`
+
+Deletes a resource and every grant to it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.network.privateNetworks.deleteResource({ resource_id: 'res_5n9q2b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## privateNetworks.list
+
+`network.privateNetworks.list`
+
+Lists the account's networks
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.network.privateNetworks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="networks full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  cutOff?: boolean | null,
+  status?: string | null,
+  statusDetail?: string | null | null,
+  allowsInternet?: boolean | null,
+  connectors?: {
+    id?: string | null,
+    hostname?: string | null,
+    connected?: boolean | null,
+    lastSeenAt?: string | null | null,
+    allow?: string[] | null,
+    allowsInternet?: boolean | null
+  }[] | null,
+  resources?: {
+    id?: string | null,
+    networkId?: string | null,
+    name?: string | null,
+    target?: string | null,
+    address?: string | null,
+    approved?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## privateNetworks.update
+
+`network.privateNetworks.update`
+
+Renames a network or changes its cut off
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.network.privateNetworks.update({ network_id: 'net_2r8m5x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `cutOff` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `cutOff` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statusDetail` | `string \| null \| null` | No | — |
+| `allowsInternet` | `boolean \| null` | No | — |
+| `connectors` | `object[] \| null` | No | — |
+| `resources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connectors full type">
+
+```text
+{
+  id?: string | null,
+  hostname?: string | null,
+  connected?: boolean | null,
+  lastSeenAt?: string | null | null,
+  allow?: string[] | null,
+  allowsInternet?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  id?: string | null,
+  networkId?: string | null,
+  name?: string | null,
+  target?: string | null,
+  address?: string | null,
+  approved?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.get
+
+`network.settings.get`
+
+Get the account-wide network settings
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.network.settings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cutOff` | `boolean \| null` | No | — |
+| `allowFixed` | `boolean \| null` | No | — |
+| `allowCountry` | `boolean \| null` | No | — |
+| `allowThrough` | `boolean \| null` | No | — |
+| `patientData` | `boolean \| null` | No | — |
+| `hasOwnProxy` | `boolean \| null` | No | — |
+| `countryDataCapGb` | `number \| null` | No | — |
+| `fixedAddresses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fixedAddresses full type">
+
+```text
+{
+  region?: string | null,
+  ip?: string | null | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.update
+
+`network.settings.update`
+
+Changes the account-wide network settings that were given
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.network.settings.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cutOff` | `boolean \| null` | No | — |
+| `allowFixed` | `boolean \| null` | No | — |
+| `allowCountry` | `boolean \| null` | No | — |
+| `allowThrough` | `boolean \| null` | No | — |
+| `patientData` | `boolean \| null` | No | — |
+| `ownProxyUrl` | `string \| null` | No | — |
+| `countryDataCapGb` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cutOff` | `boolean \| null` | No | — |
+| `allowFixed` | `boolean \| null` | No | — |
+| `allowCountry` | `boolean \| null` | No | — |
+| `allowThrough` | `boolean \| null` | No | — |
+| `patientData` | `boolean \| null` | No | — |
+| `hasOwnProxy` | `boolean \| null` | No | — |
+| `countryDataCapGb` | `number \| null` | No | — |
+| `fixedAddresses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fixedAddresses full type">
+
+```text
+{
+  region?: string | null,
+  ip?: string | null | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## workloads.get
+
+`network.workloads.get`
+
+Get a workload's network settings
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.network.workloads.get({ kind: 'agent', workload_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string` | Yes | — |
+| `workload_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `workloadId` | `string \| null` | No | — |
+| `cutOff` | `boolean \| null` | No | — |
+| `internet` | `object \| null` | No | — |
+| `exit` | `object \| null` | No | — |
+| `exitIp` | `string \| null \| null` | No | — |
+| `fixedAddress` | `object \| null` | No | — |
+| `enforcement` | `string \| null` | No | — |
+| `metadataUrl` | `string \| null` | No | — |
+| `options` | `object \| null` | No | — |
+| `access` | `string[] \| null` | No | — |
+| `availableResources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="internet full type">
+
+```text
+{
+  mode?: string | null,
+  presetId?: string | null | null,
+  allow?: string[] | null,
+  deny?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exit full type">
+
+```text
+{
+  mode?: string | null,
+  countryCode?: string | null | null,
+  state?: string | null | null,
+  city?: string | null | null,
+  session?: string | null | null,
+  throughNetworkId?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fixedAddress full type">
+
+```text
+{
+  ip?: string | null | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  presets?: {
+    id?: string | null,
+    name?: string | null,
+    allow?: string[] | null,
+    deny?: string[] | null,
+    builtIn?: boolean | null,
+    inUse?: number | null
+  }[] | null,
+  fixed?: {
+    available?: boolean | null,
+    reason?: string | null | null,
+    priceLabel?: string | null
+  } | null,
+  country?: {
+    available?: boolean | null,
+    reason?: string | null | null,
+    countries?: {
+      code?: string | null,
+      name?: string | null
+    }[] | null,
+    ownProxy?: boolean | null,
+    residential?: boolean | null,
+    states?: {
+      code?: string | null,
+      name?: string | null
+    }[] | null,
+    priceLabel?: string | null,
+    upfrontDueCents?: number | null
+  } | null,
+  through?: {
+    available?: boolean | null,
+    reason?: string | null | null,
+    networks?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="availableResources full type">
+
+```text
+{
+  id?: string | null,
+  networkId?: string | null,
+  name?: string | null,
+  target?: string | null,
+  address?: string | null,
+  approved?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## workloads.newIp
+
+`network.workloads.newIp`
+
+Starts a new sticky residential session, so the workload's next connection gets a new IP
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.network.workloads.newIp({ kind: 'agent', workload_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string` | Yes | — |
+| `workload_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `workloadId` | `string \| null` | No | — |
+| `cutOff` | `boolean \| null` | No | — |
+| `internet` | `object \| null` | No | — |
+| `exit` | `object \| null` | No | — |
+| `exitIp` | `string \| null \| null` | No | — |
+| `fixedAddress` | `object \| null` | No | — |
+| `enforcement` | `string \| null` | No | — |
+| `metadataUrl` | `string \| null` | No | — |
+| `options` | `object \| null` | No | — |
+| `access` | `string[] \| null` | No | — |
+| `availableResources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="internet full type">
+
+```text
+{
+  mode?: string | null,
+  presetId?: string | null | null,
+  allow?: string[] | null,
+  deny?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exit full type">
+
+```text
+{
+  mode?: string | null,
+  countryCode?: string | null | null,
+  state?: string | null | null,
+  city?: string | null | null,
+  session?: string | null | null,
+  throughNetworkId?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fixedAddress full type">
+
+```text
+{
+  ip?: string | null | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  presets?: {
+    id?: string | null,
+    name?: string | null,
+    allow?: string[] | null,
+    deny?: string[] | null,
+    builtIn?: boolean | null,
+    inUse?: number | null
+  }[] | null,
+  fixed?: {
+    available?: boolean | null,
+    reason?: string | null | null,
+    priceLabel?: string | null
+  } | null,
+  country?: {
+    available?: boolean | null,
+    reason?: string | null | null,
+    countries?: {
+      code?: string | null,
+      name?: string | null
+    }[] | null,
+    ownProxy?: boolean | null,
+    residential?: boolean | null,
+    states?: {
+      code?: string | null,
+      name?: string | null
+    }[] | null,
+    priceLabel?: string | null,
+    upfrontDueCents?: number | null
+  } | null,
+  through?: {
+    available?: boolean | null,
+    reason?: string | null | null,
+    networks?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="availableResources full type">
+
+```text
+{
+  id?: string | null,
+  networkId?: string | null,
+  name?: string | null,
+  target?: string | null,
+  address?: string | null,
+  approved?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## workloads.test
+
+`network.workloads.test`
+
+Tries one TCP connection from inside the workload and says what to fix when it fails
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.network.workloads.test({ kind: 'agent', workload_id: 'ag_3k9x2m7q', destination: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string` | Yes | — |
+| `workload_id` | `string` | Yes | — |
+| `destination` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination` | `string \| null` | No | — |
+| `reached` | `boolean \| null` | No | — |
+| `durationMs` | `number \| null \| null` | No | — |
+| `reason` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## workloads.update
+
+`network.workloads.update`
+
+Changes the resources a workload may reach, its internet policy, its exit, or its cut off
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.network.workloads.update({ kind: 'agent', workload_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string` | Yes | — |
+| `workload_id` | `string` | Yes | — |
+| `access` | `string[] \| null` | No | — |
+| `cutOff` | `boolean \| null` | No | — |
+| `internet` | `object \| null` | No | — |
+| `exit` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="internet full type">
+
+```text
+{
+  mode?: all | none | list,
+  presetId?: string | null,
+  allow?: string[],
+  deny?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="exit full type">
+
+```text
+{
+  mode?: shared | fixed | country | through,
+  countryCode?: string | null,
+  state?: string | null,
+  city?: string | null,
+  session?: sticky | rotating | null,
+  throughNetworkId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `workloadId` | `string \| null` | No | — |
+| `cutOff` | `boolean \| null` | No | — |
+| `internet` | `object \| null` | No | — |
+| `exit` | `object \| null` | No | — |
+| `exitIp` | `string \| null \| null` | No | — |
+| `fixedAddress` | `object \| null` | No | — |
+| `enforcement` | `string \| null` | No | — |
+| `metadataUrl` | `string \| null` | No | — |
+| `options` | `object \| null` | No | — |
+| `access` | `string[] \| null` | No | — |
+| `availableResources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="internet full type">
+
+```text
+{
+  mode?: string | null,
+  presetId?: string | null | null,
+  allow?: string[] | null,
+  deny?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exit full type">
+
+```text
+{
+  mode?: string | null,
+  countryCode?: string | null | null,
+  state?: string | null | null,
+  city?: string | null | null,
+  session?: string | null | null,
+  throughNetworkId?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fixedAddress full type">
+
+```text
+{
+  ip?: string | null | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  presets?: {
+    id?: string | null,
+    name?: string | null,
+    allow?: string[] | null,
+    deny?: string[] | null,
+    builtIn?: boolean | null,
+    inUse?: number | null
+  }[] | null,
+  fixed?: {
+    available?: boolean | null,
+    reason?: string | null | null,
+    priceLabel?: string | null
+  } | null,
+  country?: {
+    available?: boolean | null,
+    reason?: string | null | null,
+    countries?: {
+      code?: string | null,
+      name?: string | null
+    }[] | null,
+    ownProxy?: boolean | null,
+    residential?: boolean | null,
+    states?: {
+      code?: string | null,
+      name?: string | null
+    }[] | null,
+    priceLabel?: string | null,
+    upfrontDueCents?: number | null
+  } | null,
+  through?: {
+    available?: boolean | null,
+    reason?: string | null | null,
+    networks?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="availableResources full type">
+
+```text
+{
+  id?: string | null,
+  networkId?: string | null,
+  name?: string | null,
+  target?: string | null,
+  address?: string | null,
+  approved?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

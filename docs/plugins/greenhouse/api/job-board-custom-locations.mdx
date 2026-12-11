@@ -1,0 +1,90 @@
+---
+title: "Greenhouse API: Job Board Custom Locations"
+sidebarTitle: "Job Board Custom Locations"
+description: "Greenhouse API reference for Job Board Custom Locations: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`jobBoardCustomLocations.list`
+
+Lists the custom location values that admins maintain for each job board. Job post locations of type `custom_list` use these values. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:job_board_custom_locations:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.jobBoardCustomLocations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `greenhouse_job_board_ids` | `number[]` | No | Return only custom locations scoped to one of these Greenhouse job board ids. A `GreenhouseJobBoard` is the organization's internally configured job board (see `GET /v3/job_boards`), distinct from generic external job boards; custom locations are reusable, admin-defined location labels configured per board. |
+| `fields` | `(active \| created_at \| greenhouse_job_board_id \| id \| updated_at \| value)[]` | No | Comma separated list of fields to return |
+| `active` | `boolean` | No | Filter by whether the location is currently selectable on job posts. Pass `true` to return only locations admins have left enabled on their boards; pass `false` to return only locations that have been removed but are still referenced by historical job posts. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  value?: string | null,
+  active?: boolean | null,
+  greenhouse_job_board_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

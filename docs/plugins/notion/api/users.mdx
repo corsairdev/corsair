@@ -1,0 +1,166 @@
+---
+title: "Notion API: Users"
+sidebarTitle: "Users"
+description: "Notion API reference for Users: 3 `notion.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Notion API reference](/plugins/notion/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getManyUsers
+
+`users.getManyUsers`
+
+List all users in the workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.users.getManyUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `results` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `type` | `string` | No | — |
+| `page_or_database` | `Record<string, any>` | No | — |
+| `request_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object: user,
+  id: string,
+  type: person | bot,
+  name?: string | null,
+  avatar_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUser
+
+`users.getUser`
+
+Get info about a user
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.users.getUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `user` | Yes | — |
+| `id` | `string` | Yes | — |
+| `type` | `person \| bot` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `avatar_url` | `string \| null` | No | — |
+
+
+
+---
+
+## me
+
+`users.me`
+
+The bot user of the token in use, with its owner and workspace name.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.users.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  object?: user | null,
+  name?: string | null | null,
+  avatar_url?: string | null | null,
+  agent_id?: string | null
+}& (
+  {
+    type?: person | null,
+    person?: {
+      email?: string | null,
+      email_verified?: boolean | null
+    } | null
+  } | {
+    type?: bot | null,
+    bot?: {
+    } | {
+      owner?: {
+        type?: user | null,
+        user?: {
+          id?: string | null,
+          object?: user | null,
+          name?: string | null | null,
+          avatar_url?: string | null | null,
+          type?: person | null,
+          person?: {
+            email?: string | null,
+            email_verified?: boolean | null
+          } | null
+        } | any | null
+      } | {
+        type?: workspace | null,
+        workspace?: true | null
+      } | null,
+      workspace_id?: string | null,
+      workspace_limits?: {
+        max_file_upload_size_in_bytes?: number | null
+      } | null,
+      workspace_name?: string | null | null
+    } | null
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,263 @@
+---
+title: "Avalara API: Item Sync Registrations"
+sidebarTitle: "Item Sync Registrations"
+description: "Avalara API reference for Item Sync Registrations: 5 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`itemSyncRegistrations.create`
+
+Creates a webhook registration for the specified company. The registration defines a connector, callback URL, registration type, and subscribed events. The customer must pass the connector name in `connectorName`; this value is also used as the OAuth scope for the registration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.itemSyncRegistrations.create({
+	companyId: 1,
+	items: [{
+		connectorName: 'big-commerce',
+		url: 'https://someurl/',
+		typeName: 'Webhook',
+		events: ['HSCodeAssigned'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company for which you want to create the registration. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  connectorName: string,
+  url: string,
+  typeName: Webhook,
+  events: HSCodeAssigned[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrationId` | `number \| null` | No | The unique identifier for this registration. |
+| `connectorName` | `string \| null` | No | The connector name. This value is also used as the OAuth scope for the registration. |
+| `companyId` | `number \| null` | No | The Avalara company identifier that owns this registration. |
+| `url` | `string \| null` | No | The webhook callback URL that the connector exposes to receive notifications. |
+| `typeName` | `string \| null` | No | The registration delivery channel (for example, Webhook). |
+| `isActive` | `boolean \| null` | No | Indicates whether this registration is currently active. |
+| `events` | `string[] \| null` | No | The list of events this registration subscribes to. |
+| `modifiedDate` | `string \| null` | No | The date and time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID who last modified this record. |
+| `createdDate` | `string \| null` | No | The date and time when this record was created. |
+| `createdUserId` | `number \| null` | No | The user ID who created this record. |
+
+
+
+---
+
+## delete
+
+`itemSyncRegistrations.delete`
+
+Deletes the webhook registration identified by the specified registration ID for the given company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.itemSyncRegistrations.delete({ companyId: 1, registrationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this registration. |
+| `registrationId` | `number` | Yes | The ID of the registration to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`itemSyncRegistrations.get`
+
+Returns the webhook registration identified by the specified registration ID for the given company.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.itemSyncRegistrations.get({ companyId: 1, registrationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this registration. |
+| `registrationId` | `number` | Yes | The ID of the registration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrationId` | `number \| null` | No | The unique identifier for this registration. |
+| `connectorName` | `string \| null` | No | The connector name. This value is also used as the OAuth scope for the registration. |
+| `companyId` | `number \| null` | No | The Avalara company identifier that owns this registration. |
+| `url` | `string \| null` | No | The webhook callback URL that the connector exposes to receive notifications. |
+| `typeName` | `string \| null` | No | The registration delivery channel (for example, Webhook). |
+| `isActive` | `boolean \| null` | No | Indicates whether this registration is currently active. |
+| `events` | `string[] \| null` | No | The list of events this registration subscribes to. |
+| `modifiedDate` | `string \| null` | No | The date and time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID who last modified this record. |
+| `createdDate` | `string \| null` | No | The date and time when this record was created. |
+| `createdUserId` | `number \| null` | No | The user ID who created this record. |
+
+
+
+---
+
+## list
+
+`itemSyncRegistrations.list`
+
+Returns all webhook registrations for the specified company.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.itemSyncRegistrations.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns the webhook registrations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  registrationId?: number | null,
+  connectorName?: string | null,
+  companyId?: number | null,
+  url?: string | null,
+  typeName?: string | null,
+  isActive?: boolean | null,
+  events?: string[] | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`itemSyncRegistrations.update`
+
+Updates the webhook registration with the provided fields. Only the fields included in the request body are updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.itemSyncRegistrations.update({
+	companyId: 1,
+	registrationId: 1,
+	url: 'https://someurl/',
+	typeName: 'Webhook',
+	events: ['HSCodeAssigned'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this registration. |
+| `registrationId` | `number` | Yes | The ID of the registration to update. |
+| `url` | `string` | No | The webhook callback URL that the connector exposes to receive notifications. |
+| `typeName` | `Webhook` | No | The registration delivery channel (for example, Webhook). Omit to leave the persisted value unchanged. |
+| `events` | `HSCodeAssigned[]` | No | The list of events this registration subscribes to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrationId` | `number \| null` | No | The unique identifier for this registration. |
+| `connectorName` | `string \| null` | No | The connector name. This value is also used as the OAuth scope for the registration. |
+| `companyId` | `number \| null` | No | The Avalara company identifier that owns this registration. |
+| `url` | `string \| null` | No | The webhook callback URL that the connector exposes to receive notifications. |
+| `typeName` | `string \| null` | No | The registration delivery channel (for example, Webhook). |
+| `isActive` | `boolean \| null` | No | Indicates whether this registration is currently active. |
+| `events` | `string[] \| null` | No | The list of events this registration subscribes to. |
+| `modifiedDate` | `string \| null` | No | The date and time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID who last modified this record. |
+| `createdDate` | `string \| null` | No | The date and time when this record was created. |
+| `createdUserId` | `number \| null` | No | The user ID who created this record. |
+
+
+
+---
+

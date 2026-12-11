@@ -1,0 +1,1438 @@
+---
+title: "Lark API: Whiteboards"
+sidebarTitle: "Whiteboards"
+description: "Lark API reference for Whiteboards: 7 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDiagram
+
+`whiteboards.createDiagram`
+
+whiteboard syntactic parse. Scopes (any one): `board:whiteboard:node:create`. Rate limit: 5 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.whiteboards.createDiagram({
+	whiteboard_id: 'VF5Bwo7Z5icC0bk8EWbb57Vbckh',
+	plant_uml_code: '@startuml\nAlice -> Bob: Authentication Request\nBob --> Alice: Authentication Response\n@enduml',
+	style_type: 1,
+	syntax_type: 1,
+	diagram_type: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whiteboard_id` | `string` | Yes | Board identifier, you can get the correct whiteboard_id through the document interface under the cloud document Get all document blocks |
+| `plant_uml_code` | `string` | Yes | Plant uml code |
+| `style_type` | `1 \| 2` | No | Board style Values: `1`: Artboard style (after parsing, multiple artboard nodes are pasted into the artboard, and the syntax cannot be edited twice); `2`: Classic style (after parsing, it is a picture, pasted into the artboard, and the syntax can be edited twice) (only PlantUml syntax supports classic style) |
+| `syntax_type` | `0 \| 1 \| 2` | No | Syntax type Values: `0`: unknown; `1`: Plantuml analysis; `2`: Mermaid analysis |
+| `diagram_type` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 101 \| 102 \| 201` | No | PlantUml syntax type (passing 0 will automatically identify the syntax type, plantUML syntax supplement superset GML cannot be automatically recognized) (Mermaid passes 0 by default) Values: `0`: unknown; `1`: mind map; `2`: sequence diagram; `3`: Activity diagram; `4`: class diagram; `5`: ER; `6`: flow chart; `7`: use case diagram; `8`: component diagram; `101`: AI stream generation flow chart; `102`: AI stream generation timing diagram; `201`: plantUML syntax supplement superset GML |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_id` | `string \| null` | No | Create the generated plant uml node id |
+
+
+
+---
+
+## createNodes
+
+`whiteboards.createNodes`
+
+Create nodes. Scopes (any one): `board:whiteboard:node:create`. Rate limit: 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.whiteboards.createNodes({
+	whiteboard_id: 'Ru8nwrWFOhEmaFbEU2VbPRsHcxb',
+	nodes: [{
+		id: 'o1:3',
+		type: 'composite_shape',
+		parent_id: 'n1:1',
+		x: 347.1015625,
+		y: 267.15234375,
+		angle: 0,
+		height: 61.796875,
+		text: {
+			text: '基础图形',
+			font_weight: 'regular',
+			font_size: 14,
+			horizontal_align: 'center',
+			vertical_align: 'mid',
+			text_color: '#1f2329',
+			line_through: false,
+			underline: false,
+			italic: false,
+			angle: 0,
+			theme_text_color_code: -1,
+			theme_text_background_color_code: -1,
+			text_color_type: 0,
+			text_background_color_type: 0,
+		},
+		style: {
+			fill_color: '#e1eaff',
+			fill_opacity: 100,
+			border_width: 'narrow',
+			border_color: '#4e83fd',
+			border_opacity: 100,
+			border_style: 'solid',
+			theme_fill_color_code: -1,
+			theme_border_color_code: -1,
+			fill_color_type: 0,
+			border_color_type: 0,
+		},
+		composite_shape: { type: 'round_rect' },
+		width: 114,
+		z_index: 0,
+	}, {
+		id: 'a1:1',
+		type: 'text_shape',
+		x: 596.00390625,
+		y: 287.914794921875,
+		angle: 0,
+		height: 20.27199935913086,
+		text: {
+			text: '文本图形',
+			font_weight: 'regular',
+			font_size: 14,
+			horizontal_align: 'left',
+			vertical_align: 'top',
+			text_color: '#1f2329',
+			line_through: false,
+			underline: false,
+			italic: false,
+			angle: 0,
+			theme_text_color_code: -1,
+			theme_text_background_color_code: -1,
+			text_color_type: 0,
+			text_background_color_type: 0,
+		},
+		width: 56,
+		z_index: 0,
+	}, {
+		id: 'c1:1',
+		type: 'connector',
+		x: 461.1015625,
+		y: 298.05078125,
+		angle: 0,
+		height: 0,
+		style: {
+			border_width: 'narrow',
+			border_color: '#bbbfc4',
+			border_opacity: 100,
+			border_style: 'solid',
+			theme_border_color_code: -1,
+			border_color_type: 0,
+		},
+		connector: {
+			captions: {
+				data: [{
+					text: '连线',
+					font_weight: 'regular',
+					font_size: 14,
+					horizontal_align: 'center',
+					vertical_align: 'mid',
+					text_color: '#1f2329',
+					line_through: false,
+					underline: false,
+					italic: false,
+					angle: 0,
+					theme_text_color_code: -1,
+					theme_text_background_color_code: -1,
+					text_color_type: 0,
+					text_background_color_type: 0,
+				}],
+			},
+			shape: 'straight',
+			turning_points: [],
+			start: {
+				attached_object: {
+					id: 'o1:3',
+					snap_to: 'right',
+					position: { x: 1, y: 0.5 },
+				},
+				arrow_style: 'none',
+			},
+			end: {
+				attached_object: {
+					id: 'a1:1',
+					snap_to: 'left',
+					position: { x: 0, y: 0.49999934434890747 },
+				},
+				arrow_style: 'line_arrow',
+			},
+			caption_auto_direction: false,
+			caption_position: 0.5051159262657166,
+		},
+		width: 134.90234375,
+		z_index: 1,
+	}, {
+		id: 't1:2',
+		type: 'section',
+		x: 685.78125,
+		y: 196.0703125,
+		angle: 0,
+		height: 151.83984375,
+		style: {
+			fill_color: '#f5f6f7',
+			fill_opacity: 100,
+			border_width: 'extra_narrow',
+			border_opacity: 100,
+			border_style: 'solid',
+			theme_fill_color_code: -1,
+			theme_border_color_code: -1,
+			fill_color_type: 0,
+			border_color_type: 0,
+		},
+		width: 331.6875,
+		section: { title: '分区' },
+		z_index: 2,
+	}, {
+		id: 'n1:1',
+		type: 'group',
+		x: 344.1015625,
+		y: 159.76953125,
+		angle: 0,
+		height: 169.17999267578125,
+		width: 120,
+		z_index: 3,
+	}, {
+		id: 'o1:7',
+		type: 'composite_shape',
+		parent_id: 'n1:1',
+		x: 344.1015625,
+		y: 159.76953125,
+		angle: 0,
+		height: 80,
+		text: {
+			text: '椭圆',
+			font_weight: 'regular',
+			font_size: 14,
+			horizontal_align: 'center',
+			vertical_align: 'mid',
+			text_color: '#1f2329',
+			line_through: false,
+			underline: false,
+			italic: false,
+			angle: 0,
+			theme_text_color_code: -1,
+			theme_text_background_color_code: -1,
+			text_color_type: 0,
+			text_background_color_type: 0,
+		},
+		style: {
+			fill_color: '#eff0f1',
+			fill_opacity: 100,
+			border_width: 'narrow',
+			border_color: '#bbbfc4',
+			border_opacity: 100,
+			border_style: 'solid',
+			theme_fill_color_code: -1,
+			theme_border_color_code: -1,
+			fill_color_type: 0,
+			border_color_type: 0,
+		},
+		composite_shape: { type: 'round_rect2' },
+		width: 120,
+		z_index: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_token` | `string` | No | The unique identifier of the operation, corresponding to the client_token of the interface return value, used for idempotent performing update operations. This value is null to indicate that a new request will be initiated, and this value is non-null to indicate idempotent performing update operations |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `whiteboard_id` | `string` | Yes | Board identifier, you can get the correct whiteboard_id through the document interface under the cloud document Get all document blocks |
+| `nodes` | `object[]` | No | Node data |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string,
+  type: image | text_shape | group | composite_shape | svg | connector | table | life_line | activation | section | table_uml | table_er | sticky_note | mind_map | paint | combined_fragment,
+  parent_id?: string,
+  x?: number,
+  y?: number,
+  angle?: number,
+  height?: number,
+  text?: {
+    text?: string,
+    font_weight?: regular | bold,
+    font_size?: number,
+    horizontal_align?: left | center | right,
+    vertical_align?: top | mid | bottom,
+    text_color?: string,
+    text_background_color?: string,
+    line_through?: boolean,
+    underline?: boolean,
+    italic?: boolean,
+    angle?: 0 | 90 | 180 | 270,
+    theme_text_color_code?: number,
+    theme_text_background_color_code?: number,
+    rich_text?: {
+      paragraphs?: {
+        paragraph_type: 0 | 1 | 2,
+        elements?: {
+          element_type: 0 | 1 | 2 | 3,
+          text_element?: {
+            text: string,
+            text_style?: {
+              font_weight?: regular | bold,
+              font_size?: number,
+              text_color?: string,
+              text_background_color?: string,
+              line_through?: boolean,
+              underline?: boolean,
+              italic?: boolean
+            }
+          },
+          link_element?: {
+            herf: string,
+            text?: string,
+            text_style?: {
+              font_weight?: string,
+              font_size?: number,
+              text_color?: string,
+              text_background_color?: string,
+              line_through?: boolean,
+              underline?: boolean,
+              italic?: boolean
+            }
+          },
+          mention_user_element?: {
+            user_id: string,
+            text_style?: {
+              font_weight?: string,
+              font_size?: number,
+              text_color?: string,
+              text_background_color?: string,
+              line_through?: boolean,
+              underline?: boolean,
+              italic?: boolean
+            }
+          },
+          mention_doc_element?: {
+            doc_url: string,
+            text_style?: {
+              font_weight?: string,
+              font_size?: number,
+              text_color?: string,
+              text_background_color?: string,
+              line_through?: boolean,
+              underline?: boolean,
+              italic?: boolean
+            }
+          }
+        }[],
+        indent?: number,
+        list_begin_index?: number,
+        quote?: boolean
+      }[]
+    },
+    text_color_type?: 0 | 1,
+    text_background_color_type?: 0 | 1
+  },
+  style?: {
+    fill_color?: string,
+    fill_opacity?: number,
+    border_style?: solid | none | dash | dot,
+    border_width?: extra_narrow | narrow | medium | bold,
+    border_opacity?: number,
+    h_flip?: boolean,
+    v_flip?: boolean,
+    border_color?: string,
+    theme_fill_color_code?: number,
+    theme_border_color_code?: number,
+    fill_color_type?: 0 | 1,
+    border_color_type?: 0 | 1
+  },
+  image?: {
+    token: string
+  },
+  composite_shape?: {
+    type: round_rect2 | ellipse | hexagon | cylinder | parallelogram | trapezoid | triangle | round_rect | step | diamond | rect | star | bubble | pentagon | forward_arrow | document_shape | condition_shape | cloud | cross | step2 | predefined_process | delay_shape | off_page_connector | note_shape | data_process | data_store | data_store2 | data_store3 | star2 | star3 | star4 | actor | brace | condition_shape2 | double_arrow | data_flow_round_rect3 | rect_bubble | manual_input | flow_chart_round_rect | flow_chart_round_rect2 | flow_chart_diamond | flow_chart_parallelogram | flow_chart_cylinder | flow_chart_trapezoid | flow_chart_hexagon | data_flow_round_rect | data_flow_ellipse | backward_arrow | brace_reverse | flow_chart_mq | horiz_cylinder | class_interface | classifier | circular_ring | pie | right_triangle | octagon | state_start | state_end | state_concurrence | component_shape | component_shape2 | component_interface | component_required_interface | component_assembly | cube | boundary | control | entity | data_base | queue | collection | actor_lifeline | object_lifeline | mind_node_full_round_rect | mind_node_round_rect | mind_node_text,
+    pie?: {
+      start_radial_line_angle: number,
+      central_angle: number,
+      radius: number,
+      sector_ratio?: number
+    },
+    circular_ring?: {
+      start_radial_line_angle: number,
+      central_angle: number,
+      radius: number,
+      sector_ratio?: number
+    }
+  },
+  connector?: {
+    start?: {
+      attached_object?: {
+        id?: string,
+        snap_to?: auto | top | right | bottom | left,
+        position?: {
+          x?: number,
+          y?: number
+        }
+      },
+      position?: {
+        x?: number,
+        y?: number
+      },
+      arrow_style?: none | line_arrow | triangle_arrow | empty_triangle_arrow | circle_arrow | empty_circle_arrow | diamond_arrow | empty_diamond_arrow | single_arrow | multi_arrow | exact_single_arrow | zero_or_multi_arrow | zero_or_single_arrow | single_or_multi_arrow | x_arrow
+    },
+    end?: {
+      attached_object?: {
+        id?: string,
+        snap_to?: auto | top | right | bottom | left,
+        position?: {
+          x?: number,
+          y?: number
+        }
+      },
+      position?: {
+        x?: number,
+        y?: number
+      },
+      arrow_style?: none | line_arrow | triangle_arrow | empty_triangle_arrow | circle_arrow | empty_circle_arrow | diamond_arrow | empty_diamond_arrow | single_arrow | multi_arrow | exact_single_arrow | zero_or_multi_arrow | zero_or_single_arrow | single_or_multi_arrow | x_arrow
+    },
+    captions?: {
+      data?: {
+        text?: string,
+        font_weight?: regular | bold,
+        font_size?: number,
+        horizontal_align?: left | center | right,
+        vertical_align?: top | mid | bottom,
+        text_color?: string,
+        text_background_color?: string,
+        line_through?: boolean,
+        underline?: boolean,
+        italic?: boolean,
+        angle?: 0 | 90 | 180 | 270,
+        theme_text_color_code?: number,
+        theme_text_background_color_code?: number,
+        rich_text?: {
+          paragraphs?: {
+            paragraph_type: 0 | 1 | 2,
+            elements?: {
+              element_type: 0 | 1 | 2 | 3,
+              text_element?: {
+                text: string,
+                text_style?: {
+                  font_weight?: string,
+                  font_size?: number,
+                  text_color?: string,
+                  text_background_color?: string,
+                  line_through?: boolean,
+                  underline?: boolean,
+                  italic?: boolean
+                }
+              },
+              link_element?: {
+                herf: string,
+                text?: string,
+                text_style?: {
+                  font_weight?: string,
+                  font_size?: number,
+                  text_color?: string,
+                  text_background_color?: string,
+                  line_through?: boolean,
+                  underline?: boolean,
+                  italic?: boolean
+                }
+              },
+              mention_user_element?: {
+                user_id: string,
+                text_style?: {
+                  font_weight?: string,
+                  font_size?: number,
+                  text_color?: string,
+                  text_background_color?: string,
+                  line_through?: boolean,
+                  underline?: boolean,
+                  italic?: boolean
+                }
+              },
+              mention_doc_element?: {
+                doc_url: string,
+                text_style?: {
+                  font_weight?: string,
+                  font_size?: number,
+                  text_color?: string,
+                  text_background_color?: string,
+                  line_through?: boolean,
+                  underline?: boolean,
+                  italic?: boolean
+                }
+              }
+            }[],
+            indent?: number,
+            list_begin_index?: number,
+            quote?: boolean
+          }[]
+        },
+        text_color_type?: 0 | 1,
+        text_background_color_type?: 0 | 1
+      }[]
+    },
+    shape?: straight | polyline | curve | right_angled_polyline,
+    turning_points?: {
+      x?: number,
+      y?: number
+    }[],
+    caption_auto_direction?: boolean,
+    caption_position?: number
+  },
+  width?: number,
+  section?: {
+    title?: string
+  },
+  table?: {
+    meta: {
+      row_sizes?: number[],
+      col_sizes?: number[],
+      style?: {
+        fill_color?: string,
+        fill_opacity?: number,
+        border_style?: solid | none | dash | dot,
+        border_width?: extra_narrow | narrow | medium | bold,
+        border_opacity?: number,
+        h_flip?: boolean,
+        v_flip?: boolean,
+        border_color?: string,
+        theme_fill_color_code?: number,
+        theme_border_color_code?: number,
+        fill_color_type?: 0 | 1,
+        border_color_type?: 0 | 1
+      },
+      text?: {
+        text?: string,
+        font_weight?: regular | bold,
+        font_size?: number,
+        horizontal_align?: left | center | right,
+        vertical_align?: top | mid | bottom,
+        text_color?: string,
+        text_background_color?: string,
+        line_through?: boolean,
+        underline?: boolean,
+        italic?: boolean,
+        angle?: 0 | 90 | 180 | 270,
+        theme_text_color_code?: number,
+        theme_text_background_color_code?: number,
+        rich_text?: {
+          paragraphs?: {
+            paragraph_type: 0 | 1 | 2,
+            elements?: {
+              element_type: 0 | 1 | 2 | 3,
+              text_element?: {
+                text: string,
+                text_style?: {
+                  font_weight?: string,
+                  font_size?: number,
+                  text_color?: string,
+                  text_background_color?: string,
+                  line_through?: boolean,
+                  underline?: boolean,
+                  italic?: boolean
+                }
+              },
+              link_element?: {
+                herf: string,
+                text?: string,
+                text_style?: {
+                  font_weight?: string,
+                  font_size?: number,
+                  text_color?: string,
+                  text_background_color?: string,
+                  line_through?: boolean,
+                  underline?: boolean,
+                  italic?: boolean
+                }
+              },
+              mention_user_element?: {
+                user_id: string,
+                text_style?: {
+                  font_weight?: string,
+                  font_size?: number,
+                  text_color?: string,
+                  text_background_color?: string,
+                  line_through?: boolean,
+                  underline?: boolean,
+                  italic?: boolean
+                }
+              },
+              mention_doc_element?: {
+                doc_url: string,
+                text_style?: {
+                  font_weight?: string,
+                  font_size?: number,
+                  text_color?: string,
+                  text_background_color?: string,
+                  line_through?: boolean,
+                  underline?: boolean,
+                  italic?: boolean
+                }
+              }
+            }[],
+            indent?: number,
+            list_begin_index?: number,
+            quote?: boolean
+          }[]
+        },
+        text_color_type?: 0 | 1,
+        text_background_color_type?: 0 | 1
+      }
+    },
+    title?: string,
+    cells?: {
+      row_index: number,
+      col_index: number,
+      merge_info?: {
+        row_span: number,
+        col_span: number
+      },
+      children?: string[],
+      text?: {
+        text?: string,
+        font_weight?: regular | bold,
+        font_size?: number,
+        horizontal_align?: left | center | right,
+        vertical_align?: top | mid | bottom,
+        text_color?: string,
+        text_background_color?: string,
+        line_through?: boolean,
+        underline?: boolean,
+        italic?: boolean,
+        angle?: 0 | 90 | 180 | 270,
+        theme_text_color_code?: number,
+        theme_text_background_color_code?: number,
+        rich_text?: {
+          paragraphs?: {
+            paragraph_type: 0 | 1 | 2,
+            elements?: {
+              element_type: 0 | 1 | 2 | 3,
+              text_element?: {
+                text: string,
+                text_style?: {
+                  font_weight?: string,
+                  font_size?: number,
+                  text_color?: string,
+                  text_background_color?: string,
+                  line_through?: boolean,
+                  underline?: boolean,
+                  italic?: boolean
+                }
+              },
+              link_element?: {
+                herf: string,
+                text?: string,
+                text_style?: {
+                  font_weight?: string,
+                  font_size?: number,
+                  text_color?: string,
+                  text_background_color?: string,
+                  line_through?: boolean,
+                  underline?: boolean,
+                  italic?: boolean
+                }
+              },
+              mention_user_element?: {
+                user_id: string,
+                text_style?: {
+                  font_weight?: string,
+                  font_size?: number,
+                  text_color?: string,
+                  text_background_color?: string,
+                  line_through?: boolean,
+                  underline?: boolean,
+                  italic?: boolean
+                }
+              },
+              mention_doc_element?: {
+                doc_url: string,
+                text_style?: {
+                  font_weight?: string,
+                  font_size?: number,
+                  text_color?: string,
+                  text_background_color?: string,
+                  line_through?: boolean,
+                  underline?: boolean,
+                  italic?: boolean
+                }
+              }
+            }[],
+            indent?: number,
+            list_begin_index?: number,
+            quote?: boolean
+          }[]
+        },
+        text_color_type?: 0 | 1,
+        text_background_color_type?: 0 | 1
+      },
+      style?: {
+        fill_color?: string,
+        fill_opacity?: number,
+        border_style?: solid | none | dash | dot,
+        border_width?: extra_narrow | narrow | medium | bold,
+        border_opacity?: number,
+        h_flip?: boolean,
+        v_flip?: boolean,
+        border_color?: string,
+        theme_fill_color_code?: number,
+        theme_border_color_code?: number,
+        fill_color_type?: 0 | 1,
+        border_color_type?: 0 | 1
+      }
+    }[]
+  },
+  locked?: boolean,
+  z_index?: number,
+  lifeline?: {
+    size?: number,
+    type?: string
+  },
+  paint?: {
+    type?: marker | highlight,
+    lines?: {
+      x?: number,
+      y?: number
+    }[],
+    width?: number,
+    color?: string
+  },
+  svg?: {
+    svg_code?: string
+  },
+  sticky_note?: {
+    user_id?: string,
+    show_author_info?: boolean
+  },
+  mind_map_node?: {
+    parent_id: string,
+    type?: mind_map_text | mind_map_full_round_rect | mind_map_round_rect,
+    z_index?: number,
+    layout_position?: left | right | up | down,
+    collapsed?: boolean
+  },
+  mind_map_root?: {
+    layout?: up_down | left_right | tree_left | tree_right | tree_balance | vertical_time_line | horizontal_time_line,
+    type?: mind_map_text | mind_map_full_round_rect | mind_map_round_rect,
+    line_style?: curve | right_angle | round_angle
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[] \| null` | No | Created ode Ids |
+| `client_token` | `string \| null` | No | The unique identifier for the operation. In an update request, using this value indicates that the update is performed idempotently. |
+
+
+
+---
+
+## deleteNodes
+
+`whiteboards.deleteNodes`
+
+batch delete nodes. Scopes (any one): `board:whiteboard:node:delete`. Rate limit: 20 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.whiteboards.deleteNodes({
+	whiteboard_id: 'Ru8nwrWFOhEmaFbEU2VbPRsHcxb',
+	ids: ['o1:1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_token` | `string` | No | — |
+| `whiteboard_id` | `string` | Yes | Board identifier, you can get the correct whiteboard_id through the document interface under the cloud document Get all document blocks |
+| `ids` | `string[]` | No | Nodes to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_token` | `string \| null` | No | The unique identifier for the operation. In an update request, using this value indicates that the delete is performed idempotently. |
+
+
+
+---
+
+## downloadImage
+
+`whiteboards.downloadImage`
+
+whiteboard image. Scopes (any one): `board:whiteboard:node:read`. Rate limit: 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.whiteboards.downloadImage({ whiteboard_id: 'Ru8nwrWFOhEmaFbEU2VbPRsHcxb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whiteboard_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getTheme
+
+`whiteboards.getTheme`
+
+Get board theme. Scopes (any one): `board:whiteboard:node:read`. Rate limit: 20 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.whiteboards.getTheme({ whiteboard_id: 'Ud8xwWH01hO5mwbakqHbHeqmcCI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whiteboard_id` | `string` | Yes | Board identifier, you can get the correct whiteboard_id through the document interface under the cloud document Get all document blocks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `theme` | `string \| null` | No | Theme type of board Values: `classic`: classic theme; `minimalist_gray`: minimalist gray theme; `retro`: retro theme; `vibrant_color`: vibrant color theme; `minimalist_blue`: minimalist blue theme; `default`: default theme |
+
+
+
+---
+
+## listNodes
+
+`whiteboards.listNodes`
+
+list nodes. Scopes (any one): `board:whiteboard:node:read`. Rate limit: 10 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.whiteboards.listNodes({ whiteboard_id: 'Ru8nwrWFOhEmaFbEU2VbPRsHcxb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `whiteboard_id` | `string` | Yes | Board identifier, you can get the correct whiteboard_id through the document interface under the cloud document Get all document blocks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Node information of the board |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  parent_id?: string | null,
+  children?: string[] | null,
+  x?: number | null,
+  y?: number | null,
+  angle?: number | null,
+  height?: number | null,
+  text?: {
+    text?: string | null,
+    font_weight?: string | null,
+    font_size?: number | null,
+    horizontal_align?: string | null,
+    vertical_align?: string | null,
+    text_color?: string | null,
+    text_background_color?: string | null,
+    line_through?: boolean | null,
+    underline?: boolean | null,
+    italic?: boolean | null,
+    angle?: number | null,
+    theme_text_color_code?: number | null,
+    theme_text_background_color_code?: number | null,
+    rich_text?: {
+      paragraphs?: {
+        paragraph_type?: number | null,
+        elements?: {
+          element_type?: number | null,
+          text_element?: {
+            text?: string | null,
+            text_style?: {
+              font_weight?: string | null,
+              font_size?: number | null,
+              text_color?: string | null,
+              text_background_color?: string | null,
+              line_through?: boolean | null,
+              underline?: boolean | null,
+              italic?: boolean | null
+            } | null
+          } | null,
+          link_element?: {
+            herf?: string | null,
+            text?: string | null,
+            text_style?: {
+              font_weight?: string | null,
+              font_size?: number | null,
+              text_color?: string | null,
+              text_background_color?: string | null,
+              line_through?: boolean | null,
+              underline?: boolean | null,
+              italic?: boolean | null
+            } | null
+          } | null,
+          mention_user_element?: {
+            user_id?: string | null,
+            text_style?: {
+              font_weight?: string | null,
+              font_size?: number | null,
+              text_color?: string | null,
+              text_background_color?: string | null,
+              line_through?: boolean | null,
+              underline?: boolean | null,
+              italic?: boolean | null
+            } | null
+          } | null,
+          mention_doc_element?: {
+            doc_url?: string | null,
+            text_style?: {
+              font_weight?: string | null,
+              font_size?: number | null,
+              text_color?: string | null,
+              text_background_color?: string | null,
+              line_through?: boolean | null,
+              underline?: boolean | null,
+              italic?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        indent?: number | null,
+        list_begin_index?: number | null,
+        quote?: boolean | null
+      }[] | null
+    } | null,
+    text_color_type?: number | null,
+    text_background_color_type?: number | null
+  } | null,
+  style?: {
+    fill_color?: string | null,
+    fill_opacity?: number | null,
+    border_style?: string | null,
+    border_width?: string | null,
+    border_opacity?: number | null,
+    h_flip?: boolean | null,
+    v_flip?: boolean | null,
+    border_color?: string | null,
+    theme_fill_color_code?: number | null,
+    theme_border_color_code?: number | null,
+    fill_color_type?: number | null,
+    border_color_type?: number | null
+  } | null,
+  image?: {
+    token?: string | null
+  } | null,
+  composite_shape?: {
+    type?: string | null,
+    pie?: {
+      start_radial_line_angle?: number | null,
+      central_angle?: number | null,
+      radius?: number | null,
+      sector_ratio?: number | null
+    } | null,
+    circular_ring?: {
+      start_radial_line_angle?: number | null,
+      central_angle?: number | null,
+      radius?: number | null,
+      sector_ratio?: number | null
+    } | null,
+    trapezoid?: {
+      top_length?: number | null
+    } | null,
+    cube?: {
+      control_point?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null
+  } | null,
+  connector?: {
+    start_object?: {
+      id?: string | null,
+      snap_to?: string | null,
+      position?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    end_object?: {
+      id?: string | null,
+      snap_to?: string | null,
+      position?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    start?: {
+      attached_object?: {
+        id?: string | null,
+        snap_to?: string | null,
+        position?: {
+          x?: number | null,
+          y?: number | null
+        } | null
+      } | null,
+      position?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      arrow_style?: string | null
+    } | null,
+    end?: {
+      attached_object?: {
+        id?: string | null,
+        snap_to?: string | null,
+        position?: {
+          x?: number | null,
+          y?: number | null
+        } | null
+      } | null,
+      position?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      arrow_style?: string | null
+    } | null,
+    captions?: {
+      data?: {
+        text?: string | null,
+        font_weight?: string | null,
+        font_size?: number | null,
+        horizontal_align?: string | null,
+        vertical_align?: string | null,
+        text_color?: string | null,
+        text_background_color?: string | null,
+        line_through?: boolean | null,
+        underline?: boolean | null,
+        italic?: boolean | null,
+        angle?: number | null,
+        theme_text_color_code?: number | null,
+        theme_text_background_color_code?: number | null,
+        rich_text?: {
+          paragraphs?: {
+            paragraph_type?: number | null,
+            elements?: {
+              element_type?: number | null,
+              text_element?: {
+                text?: string | null,
+                text_style?: {
+                  font_weight?: string | null,
+                  font_size?: number | null,
+                  text_color?: string | null,
+                  text_background_color?: string | null,
+                  line_through?: boolean | null,
+                  underline?: boolean | null,
+                  italic?: boolean | null
+                } | null
+              } | null,
+              link_element?: {
+                herf?: string | null,
+                text?: string | null,
+                text_style?: {
+                  font_weight?: string | null,
+                  font_size?: number | null,
+                  text_color?: string | null,
+                  text_background_color?: string | null,
+                  line_through?: boolean | null,
+                  underline?: boolean | null,
+                  italic?: boolean | null
+                } | null
+              } | null,
+              mention_user_element?: {
+                user_id?: string | null,
+                text_style?: {
+                  font_weight?: string | null,
+                  font_size?: number | null,
+                  text_color?: string | null,
+                  text_background_color?: string | null,
+                  line_through?: boolean | null,
+                  underline?: boolean | null,
+                  italic?: boolean | null
+                } | null
+              } | null,
+              mention_doc_element?: {
+                doc_url?: string | null,
+                text_style?: {
+                  font_weight?: string | null,
+                  font_size?: number | null,
+                  text_color?: string | null,
+                  text_background_color?: string | null,
+                  line_through?: boolean | null,
+                  underline?: boolean | null,
+                  italic?: boolean | null
+                } | null
+              } | null
+            }[] | null,
+            indent?: number | null,
+            list_begin_index?: number | null,
+            quote?: boolean | null
+          }[] | null
+        } | null,
+        text_color_type?: number | null,
+        text_background_color_type?: number | null
+      }[] | null
+    } | null,
+    shape?: string | null,
+    turning_points?: {
+      x?: number | null,
+      y?: number | null
+    }[] | null,
+    caption_auto_direction?: boolean | null,
+    caption_position?: number | null,
+    specified_coordinate?: boolean | null,
+    caption_position_type?: number | null
+  } | null,
+  width?: number | null,
+  section?: {
+    title?: string | null
+  } | null,
+  table?: {
+    meta?: {
+      row_num?: number | null,
+      col_num?: number | null,
+      row_sizes?: number[] | null,
+      col_sizes?: number[] | null,
+      style?: {
+        fill_color?: string | null,
+        fill_opacity?: number | null,
+        border_style?: string | null,
+        border_width?: string | null,
+        border_opacity?: number | null,
+        h_flip?: boolean | null,
+        v_flip?: boolean | null,
+        border_color?: string | null,
+        theme_fill_color_code?: number | null,
+        theme_border_color_code?: number | null,
+        fill_color_type?: number | null,
+        border_color_type?: number | null
+      } | null,
+      text?: {
+        text?: string | null,
+        font_weight?: string | null,
+        font_size?: number | null,
+        horizontal_align?: string | null,
+        vertical_align?: string | null,
+        text_color?: string | null,
+        text_background_color?: string | null,
+        line_through?: boolean | null,
+        underline?: boolean | null,
+        italic?: boolean | null,
+        angle?: number | null,
+        theme_text_color_code?: number | null,
+        theme_text_background_color_code?: number | null,
+        rich_text?: {
+          paragraphs?: {
+            paragraph_type?: number | null,
+            elements?: {
+              element_type?: number | null,
+              text_element?: {
+                text?: string | null,
+                text_style?: {
+                  font_weight?: string | null,
+                  font_size?: number | null,
+                  text_color?: string | null,
+                  text_background_color?: string | null,
+                  line_through?: boolean | null,
+                  underline?: boolean | null,
+                  italic?: boolean | null
+                } | null
+              } | null,
+              link_element?: {
+                herf?: string | null,
+                text?: string | null,
+                text_style?: {
+                  font_weight?: string | null,
+                  font_size?: number | null,
+                  text_color?: string | null,
+                  text_background_color?: string | null,
+                  line_through?: boolean | null,
+                  underline?: boolean | null,
+                  italic?: boolean | null
+                } | null
+              } | null,
+              mention_user_element?: {
+                user_id?: string | null,
+                text_style?: {
+                  font_weight?: string | null,
+                  font_size?: number | null,
+                  text_color?: string | null,
+                  text_background_color?: string | null,
+                  line_through?: boolean | null,
+                  underline?: boolean | null,
+                  italic?: boolean | null
+                } | null
+              } | null,
+              mention_doc_element?: {
+                doc_url?: string | null,
+                text_style?: {
+                  font_weight?: string | null,
+                  font_size?: number | null,
+                  text_color?: string | null,
+                  text_background_color?: string | null,
+                  line_through?: boolean | null,
+                  underline?: boolean | null,
+                  italic?: boolean | null
+                } | null
+              } | null
+            }[] | null,
+            indent?: number | null,
+            list_begin_index?: number | null,
+            quote?: boolean | null
+          }[] | null
+        } | null,
+        text_color_type?: number | null,
+        text_background_color_type?: number | null
+      } | null
+    } | null,
+    title?: string | null,
+    cells?: {
+      row_index?: number | null,
+      col_index?: number | null,
+      merge_info?: {
+        row_span?: number | null,
+        col_span?: number | null
+      } | null,
+      children?: string[] | null,
+      text?: {
+        text?: string | null,
+        font_weight?: string | null,
+        font_size?: number | null,
+        horizontal_align?: string | null,
+        vertical_align?: string | null,
+        text_color?: string | null,
+        text_background_color?: string | null,
+        line_through?: boolean | null,
+        underline?: boolean | null,
+        italic?: boolean | null,
+        angle?: number | null,
+        theme_text_color_code?: number | null,
+        theme_text_background_color_code?: number | null,
+        rich_text?: {
+          paragraphs?: {
+            paragraph_type?: number | null,
+            elements?: {
+              element_type?: number | null,
+              text_element?: {
+                text?: string | null,
+                text_style?: {
+                  font_weight?: string | null,
+                  font_size?: number | null,
+                  text_color?: string | null,
+                  text_background_color?: string | null,
+                  line_through?: boolean | null,
+                  underline?: boolean | null,
+                  italic?: boolean | null
+                } | null
+              } | null,
+              link_element?: {
+                herf?: string | null,
+                text?: string | null,
+                text_style?: {
+                  font_weight?: string | null,
+                  font_size?: number | null,
+                  text_color?: string | null,
+                  text_background_color?: string | null,
+                  line_through?: boolean | null,
+                  underline?: boolean | null,
+                  italic?: boolean | null
+                } | null
+              } | null,
+              mention_user_element?: {
+                user_id?: string | null,
+                text_style?: {
+                  font_weight?: string | null,
+                  font_size?: number | null,
+                  text_color?: string | null,
+                  text_background_color?: string | null,
+                  line_through?: boolean | null,
+                  underline?: boolean | null,
+                  italic?: boolean | null
+                } | null
+              } | null,
+              mention_doc_element?: {
+                doc_url?: string | null,
+                text_style?: {
+                  font_weight?: string | null,
+                  font_size?: number | null,
+                  text_color?: string | null,
+                  text_background_color?: string | null,
+                  line_through?: boolean | null,
+                  underline?: boolean | null,
+                  italic?: boolean | null
+                } | null
+              } | null
+            }[] | null,
+            indent?: number | null,
+            list_begin_index?: number | null,
+            quote?: boolean | null
+          }[] | null
+        } | null,
+        text_color_type?: number | null,
+        text_background_color_type?: number | null
+      } | null,
+      style?: {
+        fill_color?: string | null,
+        fill_opacity?: number | null,
+        border_style?: string | null,
+        border_width?: string | null,
+        border_opacity?: number | null,
+        h_flip?: boolean | null,
+        v_flip?: boolean | null,
+        border_color?: string | null,
+        theme_fill_color_code?: number | null,
+        theme_border_color_code?: number | null,
+        fill_color_type?: number | null,
+        border_color_type?: number | null
+      } | null
+    }[] | null
+  } | null,
+  locked?: boolean | null,
+  z_index?: number | null,
+  lifeline?: {
+    size?: number | null,
+    type?: string | null
+  } | null,
+  paint?: {
+    type?: string | null,
+    lines?: {
+      x?: number | null,
+      y?: number | null
+    }[] | null,
+    width?: number | null,
+    color?: string | null
+  } | null,
+  svg?: {
+    svg_code?: string | null
+  } | null,
+  sticky_note?: {
+    user_id?: string | null,
+    show_author_info?: boolean | null
+  } | null,
+  mind_map_node?: {
+    parent_id?: string | null,
+    type?: string | null,
+    z_index?: number | null,
+    layout_position?: string | null,
+    children?: string[] | null,
+    collapsed?: boolean | null
+  } | null,
+  mind_map_root?: {
+    layout?: string | null,
+    type?: string | null,
+    line_style?: string | null,
+    up_children?: string[] | null,
+    down_children?: string[] | null,
+    left_children?: string[] | null,
+    right_children?: string[] | null
+  } | null,
+  mind_map?: {
+    parent_id?: string | null
+  } | null,
+  syntax?: {
+    syntax_type?: number | null,
+    code?: string | null,
+    style_type?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTheme
+
+`whiteboards.updateTheme`
+
+Update Theme. Scopes (any one): `board:whiteboard:node:create`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.whiteboards.updateTheme({ whiteboard_id: 'KRy1wHU6dhmdWIbgkSIbqikMcQc', theme: 'classic' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whiteboard_id` | `string` | Yes | Board identifier, you can get the correct whiteboard_id through the document interface under the cloud document Get all document blocks |
+| `theme` | `classic \| minimalist_gray \| retro \| vibrant_color \| default` | No | theme name, optional value: classic、minimalist_gray、retro、vibrant_color、default |
+
+
+
+**Output:** _empty object_
+
+
+---
+

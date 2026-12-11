@@ -1,0 +1,1539 @@
+---
+title: "Railway API: Services"
+sidebarTitle: "Services"
+description: "Railway API reference for Services: 19 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acknowledgeTakedown
+
+`services.acknowledgeTakedown`
+
+Record that a workspace admin confirms subsequent deployments will exclude the content named in this notice, lifting its persistent takedown restriction. any other restriction on the service, and any other outstanding takedown, still applies. It permits a subsequent deployment; it does not restore an earlier one, and it is not Railway verifying the removal
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.services.acknowledgeTakedown({
+	input: { acknowledgmentId: 'example', statement: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  acknowledgmentId: string,
+  statement: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledgedAt` | `string \| null` | No | — |
+| `acknowledgedBy` | `object \| null` | No | — |
+| `acknowledgedStatement` | `string \| null` | No | The attestation exactly as it was worded when it was confirmed. |
+| `clearedAt` | `string \| null` | No | — |
+| `customerNotice` | `string \| null` | No | — |
+| `hasExternalNotice` | `boolean \| null` | No | False when no customer-visible notice beyond the dashboard page was recorded, so the UI can say so rather than implying the original complaint is linked. |
+| `headline` | `string \| null` | No | Customer-safe statement of what happened and why. |
+| `id` | `string \| null` | No | — |
+| `instruction` | `string \| null` | No | What the customer has to do before deploying again. |
+| `isApplying` | `boolean \| null` | No | The service teardown has not yet completed; acknowledgment remains unavailable. |
+| `noticeKind` | `string \| null` | No | Which complaint a takedown answered. OTHER keeps generic wording rather than asserting a legal basis Railway did not record. |
+| `noticeUrl` | `string \| null` | No | Where to read the notice. Always resolvable: it falls back to the dashboard restriction detail page. |
+| `restrictionId` | `string \| null` | No | — |
+| `statement` | `string \| null` | No | The attestation the customer must explicitly confirm. Opening or reading the notice is not acknowledgment. |
+| `status` | `string \| null` | No | — |
+| `takenDownAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acknowledgedBy full type">
+
+```text
+{
+  avatar?: string | null,
+  email?: string | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addFeatureFlag
+
+`services.addFeatureFlag`
+
+Add a feature flag for a service
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.services.addFeatureFlag({
+	input: { flag: 'COPY_VOLUME_TO_ENVIRONMENT', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  flag: COPY_VOLUME_TO_ENVIRONMENT | LIVENESS_CHECKS | PLACEHOLDER | SKIPPED_BUILDS | USE_DEPLOYMENT_VMS,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## connect
+
+`services.connect`
+
+Connect a service to a source
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.services.connect({
+	id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  branch?: string,
+  image?: string,
+  repo?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `featureFlags` | `string[] \| null` | No | — |
+| `groupId` | `string \| null` | No | — |
+| `hasHiddenRegistryCredentialsFromTemplate` | `boolean \| null` | No | Whether this service has hidden registry credentials from a template. When true, the credentials are stored in the template and used during deployment. |
+| `icon` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `isRestricted` | `boolean \| null` | No | Whether this service has an active restriction that limits its capabilities. |
+| `kind` | `string \| null` | No | What a service is, when it isn't an ordinary service. A Website's builds upload a release that the edge serves. |
+| `name` | `string \| null` | No | — |
+| `pendingTakedownAcknowledgment` | `object \| null` | No | A takedown notice the customer must acknowledge before the service can deploy again. |
+| `project` | `object \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `takedownAcknowledgments` | `object[] \| null` | No | Every takedown requirement this service has had, newest first, outstanding or cleared. Retained after the service deploys again so the history survives the redeploy it permitted. |
+| `templateId` | `string \| null` | No | — |
+| `templateServiceId` | `string \| null` | No | — |
+| `templateThreadSlug` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pendingTakedownAcknowledgment full type">
+
+```text
+{
+  acknowledgedAt?: string | null,
+  acknowledgedStatement?: string | null,
+  clearedAt?: string | null,
+  customerNotice?: string | null,
+  hasExternalNotice?: boolean | null,
+  headline?: string | null,
+  id?: string | null,
+  instruction?: string | null,
+  isApplying?: boolean | null,
+  noticeKind?: string | null,
+  noticeUrl?: string | null,
+  restrictionId?: string | null,
+  statement?: string | null,
+  status?: string | null,
+  takenDownAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  baseEnvironmentId?: string | null,
+  botPrEnvironments?: boolean | null,
+  clearanceDefaultForNewEnvironments?: boolean | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  expiredAt?: string | null,
+  featureFlags?: string[] | null,
+  focusedPrEnvironments?: boolean | null,
+  id?: string | null,
+  isPublic?: boolean | null,
+  isTempProject?: boolean | null,
+  name?: string | null,
+  prDeploys?: boolean | null,
+  primaryEnvironmentId?: string | null,
+  subscriptionPlanLimit?: any | null,
+  subscriptionType?: string | null,
+  updatedAt?: string | null,
+  viewerRole?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="takedownAcknowledgments full type">
+
+```text
+{
+  acknowledgedAt?: string | null,
+  acknowledgedStatement?: string | null,
+  clearedAt?: string | null,
+  customerNotice?: string | null,
+  hasExternalNotice?: boolean | null,
+  headline?: string | null,
+  id?: string | null,
+  instruction?: string | null,
+  isApplying?: boolean | null,
+  noticeKind?: string | null,
+  noticeUrl?: string | null,
+  restrictionId?: string | null,
+  statement?: string | null,
+  status?: string | null,
+  takenDownAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`services.create`
+
+Create a service in a project from an image or a GitHub repo (source); a service with a source deploys right away and uses credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.services.create({
+	input: {
+		projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17',
+		name: 'web',
+		source: { image: 'nginx:alpine' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  branch?: string,
+  environmentId?: string,
+  icon?: string,
+  kind?: WEBSITE,
+  name?: string,
+  projectId: string,
+  registryCredentials?: {
+    password: string,
+    username: string
+  },
+  source?: {
+    image?: string,
+    repo?: string
+  },
+  templateId?: string,
+  templateServiceId?: string,
+  variables?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `featureFlags` | `string[] \| null` | No | — |
+| `groupId` | `string \| null` | No | — |
+| `hasHiddenRegistryCredentialsFromTemplate` | `boolean \| null` | No | Whether this service has hidden registry credentials from a template. When true, the credentials are stored in the template and used during deployment. |
+| `icon` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `isRestricted` | `boolean \| null` | No | Whether this service has an active restriction that limits its capabilities. |
+| `kind` | `string \| null` | No | What a service is, when it isn't an ordinary service. A Website's builds upload a release that the edge serves. |
+| `name` | `string \| null` | No | — |
+| `pendingTakedownAcknowledgment` | `object \| null` | No | A takedown notice the customer must acknowledge before the service can deploy again. |
+| `project` | `object \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `takedownAcknowledgments` | `object[] \| null` | No | Every takedown requirement this service has had, newest first, outstanding or cleared. Retained after the service deploys again so the history survives the redeploy it permitted. |
+| `templateId` | `string \| null` | No | — |
+| `templateServiceId` | `string \| null` | No | — |
+| `templateThreadSlug` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pendingTakedownAcknowledgment full type">
+
+```text
+{
+  acknowledgedAt?: string | null,
+  acknowledgedStatement?: string | null,
+  clearedAt?: string | null,
+  customerNotice?: string | null,
+  hasExternalNotice?: boolean | null,
+  headline?: string | null,
+  id?: string | null,
+  instruction?: string | null,
+  isApplying?: boolean | null,
+  noticeKind?: string | null,
+  noticeUrl?: string | null,
+  restrictionId?: string | null,
+  statement?: string | null,
+  status?: string | null,
+  takenDownAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  baseEnvironmentId?: string | null,
+  botPrEnvironments?: boolean | null,
+  clearanceDefaultForNewEnvironments?: boolean | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  expiredAt?: string | null,
+  featureFlags?: string[] | null,
+  focusedPrEnvironments?: boolean | null,
+  id?: string | null,
+  isPublic?: boolean | null,
+  isTempProject?: boolean | null,
+  name?: string | null,
+  prDeploys?: boolean | null,
+  primaryEnvironmentId?: string | null,
+  subscriptionPlanLimit?: any | null,
+  subscriptionType?: string | null,
+  updatedAt?: string | null,
+  viewerRole?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="takedownAcknowledgments full type">
+
+```text
+{
+  acknowledgedAt?: string | null,
+  acknowledgedStatement?: string | null,
+  clearedAt?: string | null,
+  customerNotice?: string | null,
+  hasExternalNotice?: boolean | null,
+  headline?: string | null,
+  id?: string | null,
+  instruction?: string | null,
+  isApplying?: boolean | null,
+  noticeKind?: string | null,
+  noticeUrl?: string | null,
+  restrictionId?: string | null,
+  statement?: string | null,
+  status?: string | null,
+  takenDownAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`services.delete`
+
+Deletes a service
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.services.delete({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | No | Environment ID. When set, the service is deleted only in that environment; the service itself is deleted once no instances remain in any environment. When omitted, the service is deleted in every environment that is not a fork of another environment. |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## disableCdn
+
+`services.disableCdn`
+
+Disables CDN for a service, soft-deleting the edge config
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.services.disableCdn({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId: string,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## disconnect
+
+`services.disconnect`
+
+Disconnect a service from a repo
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.services.disconnect({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `featureFlags` | `string[] \| null` | No | — |
+| `groupId` | `string \| null` | No | — |
+| `hasHiddenRegistryCredentialsFromTemplate` | `boolean \| null` | No | Whether this service has hidden registry credentials from a template. When true, the credentials are stored in the template and used during deployment. |
+| `icon` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `isRestricted` | `boolean \| null` | No | Whether this service has an active restriction that limits its capabilities. |
+| `kind` | `string \| null` | No | What a service is, when it isn't an ordinary service. A Website's builds upload a release that the edge serves. |
+| `name` | `string \| null` | No | — |
+| `pendingTakedownAcknowledgment` | `object \| null` | No | A takedown notice the customer must acknowledge before the service can deploy again. |
+| `project` | `object \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `takedownAcknowledgments` | `object[] \| null` | No | Every takedown requirement this service has had, newest first, outstanding or cleared. Retained after the service deploys again so the history survives the redeploy it permitted. |
+| `templateId` | `string \| null` | No | — |
+| `templateServiceId` | `string \| null` | No | — |
+| `templateThreadSlug` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pendingTakedownAcknowledgment full type">
+
+```text
+{
+  acknowledgedAt?: string | null,
+  acknowledgedStatement?: string | null,
+  clearedAt?: string | null,
+  customerNotice?: string | null,
+  hasExternalNotice?: boolean | null,
+  headline?: string | null,
+  id?: string | null,
+  instruction?: string | null,
+  isApplying?: boolean | null,
+  noticeKind?: string | null,
+  noticeUrl?: string | null,
+  restrictionId?: string | null,
+  statement?: string | null,
+  status?: string | null,
+  takenDownAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  baseEnvironmentId?: string | null,
+  botPrEnvironments?: boolean | null,
+  clearanceDefaultForNewEnvironments?: boolean | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  expiredAt?: string | null,
+  featureFlags?: string[] | null,
+  focusedPrEnvironments?: boolean | null,
+  id?: string | null,
+  isPublic?: boolean | null,
+  isTempProject?: boolean | null,
+  name?: string | null,
+  prDeploys?: boolean | null,
+  primaryEnvironmentId?: string | null,
+  subscriptionPlanLimit?: any | null,
+  subscriptionType?: string | null,
+  updatedAt?: string | null,
+  viewerRole?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="takedownAcknowledgments full type">
+
+```text
+{
+  acknowledgedAt?: string | null,
+  acknowledgedStatement?: string | null,
+  clearedAt?: string | null,
+  customerNotice?: string | null,
+  hasExternalNotice?: boolean | null,
+  headline?: string | null,
+  id?: string | null,
+  instruction?: string | null,
+  isApplying?: boolean | null,
+  noticeKind?: string | null,
+  noticeUrl?: string | null,
+  restrictionId?: string | null,
+  statement?: string | null,
+  status?: string | null,
+  takenDownAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enableCdn
+
+`services.enableCdn`
+
+Enables CDN for a service, creating an edge config and attaching all live domains
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.services.enableCdn({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  config?: {
+    caching?: {
+      defaultTtlSeconds?: number,
+      htmlCaching?: string,
+      mode?: string,
+      purgeOnDeploy?: ALL | HTML | OFF,
+      staleWhileRevalidate?: {
+        enabled: boolean
+      }
+    }
+  },
+  environmentId: string,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caching` | `object \| null` | No | — |
+| `edgeRules` | `any \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `overrides` | `any \| null` | No | — |
+| `purgeEpoch` | `number \| null` | No | — |
+| `purgeEpochByKind` | `any \| null` | No | — |
+| `tracing` | `object \| null` | No | — |
+| `underAttackModeUntil` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="caching full type">
+
+```text
+{
+  defaultTtlSeconds?: number | null,
+  htmlCaching?: string | null,
+  mode?: string | null,
+  purgeOnDeploy?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracing full type">
+
+```text
+{
+  enabled?: boolean | null,
+  sampleRate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateShellToken
+
+`services.generateShellToken`
+
+Creates a short-lived (5-minute) token for opening a shell, file, or network session to a running deployment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.services.generateShellToken({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', instanceId: 'example', scope: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId: string,
+  instanceId: string,
+  kind?: string,
+  port?: number,
+  scope: string,
+  serviceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## get
+
+`services.get`
+
+Get a service by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.services.get({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `featureFlags` | `string[] \| null` | No | — |
+| `groupId` | `string \| null` | No | — |
+| `hasHiddenRegistryCredentialsFromTemplate` | `boolean \| null` | No | Whether this service has hidden registry credentials from a template. When true, the credentials are stored in the template and used during deployment. |
+| `icon` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `isRestricted` | `boolean \| null` | No | Whether this service has an active restriction that limits its capabilities. |
+| `kind` | `string \| null` | No | What a service is, when it isn't an ordinary service. A Website's builds upload a release that the edge serves. |
+| `name` | `string \| null` | No | — |
+| `pendingTakedownAcknowledgment` | `object \| null` | No | A takedown notice the customer must acknowledge before the service can deploy again. |
+| `project` | `object \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `takedownAcknowledgments` | `object[] \| null` | No | Every takedown requirement this service has had, newest first, outstanding or cleared. Retained after the service deploys again so the history survives the redeploy it permitted. |
+| `templateId` | `string \| null` | No | — |
+| `templateServiceId` | `string \| null` | No | — |
+| `templateThreadSlug` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pendingTakedownAcknowledgment full type">
+
+```text
+{
+  acknowledgedAt?: string | null,
+  acknowledgedStatement?: string | null,
+  clearedAt?: string | null,
+  customerNotice?: string | null,
+  hasExternalNotice?: boolean | null,
+  headline?: string | null,
+  id?: string | null,
+  instruction?: string | null,
+  isApplying?: boolean | null,
+  noticeKind?: string | null,
+  noticeUrl?: string | null,
+  restrictionId?: string | null,
+  statement?: string | null,
+  status?: string | null,
+  takenDownAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  baseEnvironmentId?: string | null,
+  botPrEnvironments?: boolean | null,
+  clearanceDefaultForNewEnvironments?: boolean | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  expiredAt?: string | null,
+  featureFlags?: string[] | null,
+  focusedPrEnvironments?: boolean | null,
+  id?: string | null,
+  isPublic?: boolean | null,
+  isTempProject?: boolean | null,
+  name?: string | null,
+  prDeploys?: boolean | null,
+  primaryEnvironmentId?: string | null,
+  subscriptionPlanLimit?: any | null,
+  subscriptionType?: string | null,
+  updatedAt?: string | null,
+  viewerRole?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="takedownAcknowledgments full type">
+
+```text
+{
+  acknowledgedAt?: string | null,
+  acknowledgedStatement?: string | null,
+  clearedAt?: string | null,
+  customerNotice?: string | null,
+  hasExternalNotice?: boolean | null,
+  headline?: string | null,
+  id?: string | null,
+  instruction?: string | null,
+  isApplying?: boolean | null,
+  noticeKind?: string | null,
+  noticeUrl?: string | null,
+  restrictionId?: string | null,
+  statement?: string | null,
+  status?: string | null,
+  takenDownAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## purgeCache
+
+`services.purgeCache`
+
+Purges the CDN cache for a service. Bumps the edge config's purge epoch so every edge node treats prior cached entries as stale on next request. Idempotent; returns true even if CDN is disabled for the service
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.services.purgeCache({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', scope: 'ALL', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId: string,
+  scope: ALL | HTML,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## removeFeatureFlag
+
+`services.removeFeatureFlag`
+
+Remove a feature flag for a service
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.services.removeFeatureFlag({
+	input: { flag: 'COPY_VOLUME_TO_ENVIRONMENT', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  flag: COPY_VOLUME_TO_ENVIRONMENT | LIVENESS_CHECKS | PLACEHOLDER | SKIPPED_BUILDS | USE_DEPLOYMENT_VMS,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## removeUpstreamUrl
+
+`services.removeUpstreamUrl`
+
+Remove the upstream URL from all service instances for this service
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.services.removeUpstreamUrl({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `featureFlags` | `string[] \| null` | No | — |
+| `groupId` | `string \| null` | No | — |
+| `hasHiddenRegistryCredentialsFromTemplate` | `boolean \| null` | No | Whether this service has hidden registry credentials from a template. When true, the credentials are stored in the template and used during deployment. |
+| `icon` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `isRestricted` | `boolean \| null` | No | Whether this service has an active restriction that limits its capabilities. |
+| `kind` | `string \| null` | No | What a service is, when it isn't an ordinary service. A Website's builds upload a release that the edge serves. |
+| `name` | `string \| null` | No | — |
+| `pendingTakedownAcknowledgment` | `object \| null` | No | A takedown notice the customer must acknowledge before the service can deploy again. |
+| `project` | `object \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `takedownAcknowledgments` | `object[] \| null` | No | Every takedown requirement this service has had, newest first, outstanding or cleared. Retained after the service deploys again so the history survives the redeploy it permitted. |
+| `templateId` | `string \| null` | No | — |
+| `templateServiceId` | `string \| null` | No | — |
+| `templateThreadSlug` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pendingTakedownAcknowledgment full type">
+
+```text
+{
+  acknowledgedAt?: string | null,
+  acknowledgedStatement?: string | null,
+  clearedAt?: string | null,
+  customerNotice?: string | null,
+  hasExternalNotice?: boolean | null,
+  headline?: string | null,
+  id?: string | null,
+  instruction?: string | null,
+  isApplying?: boolean | null,
+  noticeKind?: string | null,
+  noticeUrl?: string | null,
+  restrictionId?: string | null,
+  statement?: string | null,
+  status?: string | null,
+  takenDownAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  baseEnvironmentId?: string | null,
+  botPrEnvironments?: boolean | null,
+  clearanceDefaultForNewEnvironments?: boolean | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  expiredAt?: string | null,
+  featureFlags?: string[] | null,
+  focusedPrEnvironments?: boolean | null,
+  id?: string | null,
+  isPublic?: boolean | null,
+  isTempProject?: boolean | null,
+  name?: string | null,
+  prDeploys?: boolean | null,
+  primaryEnvironmentId?: string | null,
+  subscriptionPlanLimit?: any | null,
+  subscriptionType?: string | null,
+  updatedAt?: string | null,
+  viewerRole?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="takedownAcknowledgments full type">
+
+```text
+{
+  acknowledgedAt?: string | null,
+  acknowledgedStatement?: string | null,
+  clearedAt?: string | null,
+  customerNotice?: string | null,
+  hasExternalNotice?: boolean | null,
+  headline?: string | null,
+  id?: string | null,
+  instruction?: string | null,
+  isApplying?: boolean | null,
+  noticeKind?: string | null,
+  noticeUrl?: string | null,
+  restrictionId?: string | null,
+  statement?: string | null,
+  status?: string | null,
+  takenDownAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setUnderAttackMode
+
+`services.setUnderAttackMode`
+
+Enables or disables Under Attack Mode for a service. While enabled, the edge serves a browser challenge to unverified visitors of the service's edge-routed domains; non-browser clients (APIs, webhooks) without a clearance cookie are rejected with a 429. Optionally time-boxed via durationSeconds, after which the mode disarms automatically
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.services.setUnderAttackMode({
+	input: { enabled: true, environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  durationSeconds?: number,
+  enabled: boolean,
+  environmentId: string,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caching` | `object \| null` | No | — |
+| `edgeRules` | `any \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `overrides` | `any \| null` | No | — |
+| `purgeEpoch` | `number \| null` | No | — |
+| `purgeEpochByKind` | `any \| null` | No | — |
+| `tracing` | `object \| null` | No | — |
+| `underAttackModeUntil` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="caching full type">
+
+```text
+{
+  defaultTtlSeconds?: number | null,
+  htmlCaching?: string | null,
+  mode?: string | null,
+  purgeOnDeploy?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracing full type">
+
+```text
+{
+  enabled?: boolean | null,
+  sampleRate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`services.update`
+
+Updates a service
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.services.update({
+	id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  icon?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `featureFlags` | `string[] \| null` | No | — |
+| `groupId` | `string \| null` | No | — |
+| `hasHiddenRegistryCredentialsFromTemplate` | `boolean \| null` | No | Whether this service has hidden registry credentials from a template. When true, the credentials are stored in the template and used during deployment. |
+| `icon` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `isRestricted` | `boolean \| null` | No | Whether this service has an active restriction that limits its capabilities. |
+| `kind` | `string \| null` | No | What a service is, when it isn't an ordinary service. A Website's builds upload a release that the edge serves. |
+| `name` | `string \| null` | No | — |
+| `pendingTakedownAcknowledgment` | `object \| null` | No | A takedown notice the customer must acknowledge before the service can deploy again. |
+| `project` | `object \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `takedownAcknowledgments` | `object[] \| null` | No | Every takedown requirement this service has had, newest first, outstanding or cleared. Retained after the service deploys again so the history survives the redeploy it permitted. |
+| `templateId` | `string \| null` | No | — |
+| `templateServiceId` | `string \| null` | No | — |
+| `templateThreadSlug` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pendingTakedownAcknowledgment full type">
+
+```text
+{
+  acknowledgedAt?: string | null,
+  acknowledgedStatement?: string | null,
+  clearedAt?: string | null,
+  customerNotice?: string | null,
+  hasExternalNotice?: boolean | null,
+  headline?: string | null,
+  id?: string | null,
+  instruction?: string | null,
+  isApplying?: boolean | null,
+  noticeKind?: string | null,
+  noticeUrl?: string | null,
+  restrictionId?: string | null,
+  statement?: string | null,
+  status?: string | null,
+  takenDownAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  baseEnvironmentId?: string | null,
+  botPrEnvironments?: boolean | null,
+  clearanceDefaultForNewEnvironments?: boolean | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  expiredAt?: string | null,
+  featureFlags?: string[] | null,
+  focusedPrEnvironments?: boolean | null,
+  id?: string | null,
+  isPublic?: boolean | null,
+  isTempProject?: boolean | null,
+  name?: string | null,
+  prDeploys?: boolean | null,
+  primaryEnvironmentId?: string | null,
+  subscriptionPlanLimit?: any | null,
+  subscriptionType?: string | null,
+  updatedAt?: string | null,
+  viewerRole?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="takedownAcknowledgments full type">
+
+```text
+{
+  acknowledgedAt?: string | null,
+  acknowledgedStatement?: string | null,
+  clearedAt?: string | null,
+  customerNotice?: string | null,
+  hasExternalNotice?: boolean | null,
+  headline?: string | null,
+  id?: string | null,
+  instruction?: string | null,
+  isApplying?: boolean | null,
+  noticeKind?: string | null,
+  noticeUrl?: string | null,
+  restrictionId?: string | null,
+  statement?: string | null,
+  status?: string | null,
+  takenDownAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEdgeConfig
+
+`services.updateEdgeConfig`
+
+Updates the edge config (caching settings) for a service
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.services.updateEdgeConfig({
+	input: {
+		config: {},
+		environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17',
+		serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  config: {
+    caching?: {
+      defaultTtlSeconds?: number,
+      htmlCaching?: string,
+      mode?: string,
+      purgeOnDeploy?: ALL | HTML | OFF,
+      staleWhileRevalidate?: {
+        enabled: boolean
+      }
+    }
+  },
+  environmentId: string,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caching` | `object \| null` | No | — |
+| `edgeRules` | `any \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `overrides` | `any \| null` | No | — |
+| `purgeEpoch` | `number \| null` | No | — |
+| `purgeEpochByKind` | `any \| null` | No | — |
+| `tracing` | `object \| null` | No | — |
+| `underAttackModeUntil` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="caching full type">
+
+```text
+{
+  defaultTtlSeconds?: number | null,
+  htmlCaching?: string | null,
+  mode?: string | null,
+  purgeOnDeploy?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracing full type">
+
+```text
+{
+  enabled?: boolean | null,
+  sampleRate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEdgeRules
+
+`services.updateEdgeRules`
+
+Replaces the service's edge rules (whole-section replace; null clears). Rules are boolean expressions over request attributes plus one action (block/allow/challenge/redirect/cache_override), evaluated at the edge before requests reach the service. The ruleset is validated server-side; invalid rulesets are rejected with per-rule diagnostics and nothing is written. Rules without an id get a server-assigned stable `rul_` id
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.services.updateEdgeRules({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  edgeRules?: any,
+  environmentId: string,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caching` | `object \| null` | No | — |
+| `edgeRules` | `any \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `overrides` | `any \| null` | No | — |
+| `purgeEpoch` | `number \| null` | No | — |
+| `purgeEpochByKind` | `any \| null` | No | — |
+| `tracing` | `object \| null` | No | — |
+| `underAttackModeUntil` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="caching full type">
+
+```text
+{
+  defaultTtlSeconds?: number | null,
+  htmlCaching?: string | null,
+  mode?: string | null,
+  purgeOnDeploy?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracing full type">
+
+```text
+{
+  enabled?: boolean | null,
+  sampleRate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateKind
+
+`services.updateKind`
+
+Makes an ordinary service a Website (kind WEBSITE) and redeploys it in every environment where it has a deployment. A Website can't be made an ordinary service (kind null) yet. Returns false when the service already has that kind
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.services.updateKind({
+	input: { serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  kind?: WEBSITE,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## validateEdgeRules
+
+`services.validateEdgeRules`
+
+Validates an edge ruleset without writing it — returns the same diagnostics updateServiceEdgeRules would reject with (empty list = valid). For live feedback in rule editors
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.services.validateEdgeRules({
+	input: { edgeRules: 'example', environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  edgeRules: any,
+  environmentId: string,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  path?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

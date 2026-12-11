@@ -1,0 +1,1601 @@
+{
+  "id": "pdfvector",
+  "displayName": "PDF Vector",
+  "description": "Parse documents, ask questions, extract structured data, and find scholarly publications and grants with PDF Vector.",
+  "npmPackageName": "@corsair-dev/pdfvector",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 19,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "pdfvector.api.academic.fetch",
+      "shortPath": "academic.fetch",
+      "description": "Fetch metadata for up to 100 publications by mixed IDs. The entire batch costs 2 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Publication identifiers to fetch. Supports DOI, PubMed ID, ArXiv ID, Semantic Scholar ID, ERIC ID, Europe PMC ID, OpenAlex ID."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(doi | title | url | providerURL | authors | date | year | totalCitations | totalReferences | abstract | pdfURL | provider | providerData)[] | null",
+            "description": "Specific publication fields to return. If omitted, returns all fields except providerData."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: string | null, detectedProvider?: string | null | null, doi?: string | null | null, title?: string | null | null, url?: string | null | null, providerURL?: string | null | null, authors?: { name?: string | null, url?: string | null | null }[] | null | null, date?: string | null | null, year?: number | null | null, totalCitations?: number | null | null, totalReferences?: number | null | null, abstract?: string | null | null, pdfURL?: string | null | null, provider?: string | null | null, providerData?: Record<string, any> | null | null }[] | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ id?: string | null, error?: string | null, code?: string | null | null }[] | null | null"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.academic.findCitations",
+      "shortPath": "academic.findCitations",
+      "description": "Find academic citations for each sentence in a paragraph. PDF Vector charges 2 credits per sentence. The input is capped at 800 characters, with an upper bound of 1,600 credits if each character is a separate sentence.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paragraph",
+            "optional": false,
+            "type": "string",
+            "description": "Text paragraph to find relevant academic citations for"
+          },
+          {
+            "key": "providers",
+            "optional": true,
+            "type": "(semantic-scholar | pubmed | arxiv | google-scholar | eric | europe-pmc | openalex | crossref)[]",
+            "description": "Academic databases to search for citations"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(doi | title | url | providerURL | authors | date | year | totalCitations | totalReferences | abstract | pdfURL | provider | providerData)[] | null",
+            "description": "Specific citation fields to return. If omitted, returns all fields except providerData."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ sentence?: string | null, citations?: { score?: number | null, doi?: string | null | null, title?: string | null | null, url?: string | null | null, providerURL?: string | null | null, authors?: { name?: string | null, url?: string | null | null }[] | null | null, date?: string | null | null, year?: number | null | null, totalCitations?: number | null | null, totalReferences?: number | null | null, abstract?: string | null | null, pdfURL?: string | null | null, provider?: string | null | null, providerData?: Record<string, any> | null | null }[] | null }[] | null"
+          },
+          {
+            "key": "sentenceCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalCitations",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string[] | null | null"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.academic.paperGraph",
+      "shortPath": "academic.paperGraph",
+      "description": "Fetch the papers that cite a publication and the publications it references. Each side is capped at 100 results, for a maximum cost of 4 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Paper identifier. Supports DOI, Semantic Scholar ID, ArXiv ID, PubMed ID, OpenAlex ID, or URL."
+          },
+          {
+            "key": "citationsLimit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of citing papers to return"
+          },
+          {
+            "key": "referencesLimit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of referenced papers to return"
+          },
+          {
+            "key": "citationsOffset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset for citations"
+          },
+          {
+            "key": "referencesOffset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset for references"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(doi | title | url | providerURL | authors | date | year | totalCitations | totalReferences | abstract | pdfURL | provider | providerData)[] | null",
+            "description": "Specific publication fields to return. If omitted, returns all fields except providerData."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paper",
+            "optional": true,
+            "type": "{ doi?: string | null | null, title?: string | null | null, url?: string | null | null, providerURL?: string | null | null, authors?: { name?: string | null, url?: string | null | null }[] | null | null, date?: string | null | null, year?: number | null | null, totalCitations?: number | null | null, totalReferences?: number | null | null, abstract?: string | null | null, pdfURL?: string | null | null, provider?: string | null | null, providerData?: Record<string, any> | null | null } | null"
+          },
+          {
+            "key": "citations",
+            "optional": true,
+            "type": "{ doi?: string | null | null, title?: string | null | null, url?: string | null | null, providerURL?: string | null | null, authors?: { name?: string | null, url?: string | null | null }[] | null | null, date?: string | null | null, year?: number | null | null, totalCitations?: number | null | null, totalReferences?: number | null | null, abstract?: string | null | null, pdfURL?: string | null | null, provider?: string | null | null, providerData?: Record<string, any> | null | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "{ doi?: string | null | null, title?: string | null | null, url?: string | null | null, providerURL?: string | null | null, authors?: { name?: string | null, url?: string | null | null }[] | null | null, date?: string | null | null, year?: number | null | null, totalCitations?: number | null | null, totalReferences?: number | null | null, abstract?: string | null | null, pdfURL?: string | null | null, provider?: string | null | null, providerData?: Record<string, any> | null | null }[] | null"
+          },
+          {
+            "key": "totalCitations",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "totalReferences",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.academic.parse",
+      "shortPath": "academic.parse",
+      "description": "Resolve an academic paper URL or identifier to a public PDF URL, parse the PDF, and return markdown using the same model tiers as document.parse. When the first copy cannot be downloaded (for example a publisher that blocks automated downloads), other open-access copies are tried: arXiv, PubMed Central, and repository copies listed by OpenAlex; pdfURL in the response is the copy that was parsed. Returns NOT_FOUND when the paper cannot be found or no public PDF is available. PDF Vector charges up to 8 credits per page at the highest model tier, up to 2,000 pages and 16,000 credits per call.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Publication identifier to resolve and parse. Supports DOI, PubMed ID, ArXiv ID, Semantic Scholar ID, ERIC ID, Europe PMC ID, OpenAlex ID."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Publication URL to resolve and parse. Supports known provider URLs such as DOI, ArXiv, PubMed, Semantic Scholar, ERIC, Europe PMC, OpenAlex, Springer, Nature, bioRxiv, and medRxiv. A URL without a scheme is fetched over https."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "auto | nano | mini | pro | max",
+            "description": "Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected automatically. Up to 2000 pages, 500MB. - nano: 1 credit/page. Simple plain text documents. Up to 30 pages, 40MB. - mini: 2 credits/page. Documents with tables and structured content. Up to 30 pages, 40MB. - pro: 4 credits/page. Tables, handwritten text, figures, math, Arabic, image support. Up to 30 pages, 40MB. - max: 8 credits/page. Full Pro capabilities + enhanced multilingual. Up to 2000 pages, 500MB. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran."
+          },
+          {
+            "key": "includePages",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to include page-separated markdown in the pages array. Existing markdown output is still returned as the full paper text."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Original input identifier or URL"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Publication title, if available"
+          },
+          {
+            "key": "doi",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Publication DOI, if available"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "PDF Vector publication URL, if available"
+          },
+          {
+            "key": "providerURL",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Provider publication page URL, if available"
+          },
+          {
+            "key": "pdfURL",
+            "optional": true,
+            "type": "string | null",
+            "description": "Resolved public PDF URL used for parsing"
+          },
+          {
+            "key": "detectedProvider",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Provider detected from the input identifier or URL"
+          },
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "string | null",
+            "description": "Extracted markdown content from the paper PDF"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of pages in the paper PDF"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model tier used to parse the document. - nano: Fastest, best for simple documents. - mini: Balanced speed and accuracy. - pro: High accuracy for complex documents. - max: Maximum accuracy with deep reasoning."
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed by this API call. Cost per page: nano=1, mini=2, pro=4, max=8."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique request identifier for this API call"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | null",
+            "description": "Full HTML representation of the paper content. Only available when using the 'max' model."
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ pageNumber?: number | null, markdown?: string | null }[] | null",
+            "description": "Page-separated markdown content. Returned only when includePages is true."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.academic.search",
+      "shortPath": "academic.search",
+      "description": "Search for academic publications across multiple databases with relevance ranking. Costs 2 credits per request, also when no papers match. If every provider fails, it returns HTTP 503 and charges nothing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Search query string for academic papers"
+          },
+          {
+            "key": "providers",
+            "optional": true,
+            "type": "(semantic-scholar | pubmed | arxiv | google-scholar | eric | europe-pmc | openalex | crossref)[]",
+            "description": "Academic databases to search"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Results offset"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results per provider"
+          },
+          {
+            "key": "yearFrom",
+            "optional": true,
+            "type": "number | null",
+            "description": "Filter papers published from this year"
+          },
+          {
+            "key": "yearTo",
+            "optional": true,
+            "type": "number | null",
+            "description": "Filter papers published up to this year"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(doi | title | url | providerURL | authors | date | year | totalCitations | totalReferences | abstract | pdfURL | provider | providerData)[] | null",
+            "description": "Specific publication fields to return. If omitted, returns all fields except providerData."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "estimatedTotalResults",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ doi?: string | null | null, title?: string | null | null, url?: string | null | null, providerURL?: string | null | null, authors?: { name?: string | null, url?: string | null | null }[] | null | null, date?: string | null | null, year?: number | null | null, totalCitations?: number | null | null, totalReferences?: number | null | null, abstract?: string | null | null, pdfURL?: string | null | null, provider?: string | null | null, providerData?: Record<string, any> | null | null }[] | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ provider?: string | null, message?: string | null, code?: string | null | null, details?: Record<string, any> | null | null }[] | null | null",
+            "description": "Providers that failed for this request (for example rate limited or unavailable). When present, `results` only contain papers from the providers that succeeded, so treat the response as partial; it is billed like any successful search. If every requested provider fails and they include `europe-pmc` but not `pubmed`, the search falls back to `pubmed` with the time left: `results` then come from PubMed (each result's `provider` says so) and each failed provider's entry here has `details.fallbackProvider` `pubmed`; it is billed like any successful search. If every provider fails (including that fallback, whose entry then has `details.fallback` `true`), the request fails with HTTP 503 (`SERVICE_UNAVAILABLE`, `data.code` `ALL_PROVIDERS_FAILED`, per-provider `data.errors`) and is not charged."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.academic.searchGrants",
+      "shortPath": "academic.searchGrants",
+      "description": "Search for research grants and funding opportunities across multiple databases (Grants.gov, NIH RePORTER, CORDIS, UKRI) with unified results, relevance ranking, and filtering by deadline and funding amount. Costs 2 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Search query string for grants"
+          },
+          {
+            "key": "providers",
+            "optional": true,
+            "type": "(grants-gov | nih-reporter | cordis | ukri)[]",
+            "description": "Grant databases to search. Defaults to all providers."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Results offset for pagination"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum results per provider"
+          },
+          {
+            "key": "deadlineFrom",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filter grants with deadlines from this date (ISO format, e.g. 2026-01-01)"
+          },
+          {
+            "key": "deadlineTo",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filter grants with deadlines up to this date (ISO format, e.g. 2026-12-31)"
+          },
+          {
+            "key": "fundingMin",
+            "optional": true,
+            "type": "number | null",
+            "description": "Minimum funding amount filter"
+          },
+          {
+            "key": "fundingMax",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum funding amount filter"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(sourceId | title | url | agency | program | description | eligibility | fundingAmountMin | fundingAmountMax | currency | deadlineDate | openDate | closeDate | grantType | region | keywords | piName | organizationName | provider | providerData)[] | null",
+            "description": "Specific grant fields to return. If omitted, returns all fields except providerData."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "estimatedTotalResults",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ sourceId?: string | null | null, title?: string | null | null, url?: string | null | null, agency?: string | null | null, program?: string | null | null, description?: string | null | null, eligibility?: string | null | null, fundingAmountMin?: number | null | null, fundingAmountMax?: number | null | null, currency?: string | null | null, deadlineDate?: string | null | null, openDate?: string | null | null, closeDate?: string | null | null, grantType?: string | null | null, region?: string | null | null, keywords?: string[] | null | null, piName?: string | null | null, organizationName?: string | null | null, provider?: string | null | null, providerData?: Record<string, any> | null | null }[] | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ provider?: string | null, message?: string | null, code?: string | null | null, details?: Record<string, any> | null | null }[] | null | null"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.academic.similarPapers",
+      "shortPath": "academic.similarPapers",
+      "description": "Find papers similar to a seed paper using citation network analysis. Returns papers ranked by similarity with optional graph edge data for visualization. Costs 3 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Seed paper identifier. Supports DOI, Semantic Scholar ID, ArXiv ID, PubMed ID, OpenAlex ID, or URL."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of similar papers to return"
+          },
+          {
+            "key": "includeEdges",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include citing/cited_by edge data for graph construction"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(doi | title | url | providerURL | authors | date | year | totalCitations | totalReferences | abstract | pdfURL | provider | providerData)[] | null",
+            "description": "Specific publication fields to return. If omitted, returns all fields except providerData."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "{ doi?: string | null | null, title?: string | null | null, url?: string | null | null, providerURL?: string | null | null, authors?: { name?: string | null, url?: string | null | null }[] | null | null, date?: string | null | null, year?: number | null | null, totalCitations?: number | null | null, totalReferences?: number | null | null, abstract?: string | null | null, pdfURL?: string | null | null, provider?: string | null | null, providerData?: Record<string, any> | null | null } | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ publication?: { doi?: string | null | null, title?: string | null | null, url?: string | null | null, providerURL?: string | null | null, authors?: { name?: string | null, url?: string | null | null }[] | null | null, date?: string | null | null, year?: number | null | null, totalCitations?: number | null | null, totalReferences?: number | null | null, abstract?: string | null | null, pdfURL?: string | null | null, provider?: string | null | null, providerData?: Record<string, any> | null | null } | null, similarity?: number | null, pageRank?: number | null | null, distance?: number | null | null, citingIds?: string[] | null | null, citedByIds?: string[] | null | null }[] | null"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.bankStatements.ask",
+      "shortPath": "bankStatements.ask",
+      "description": "Parse a bank statement and answer a question about its content using AI. PDF Vector charges up to 18 credits per page at the highest model tier. Supply the bank statement using exactly one of url or base64.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional document ID to associate with this request. Returned in the response and saved for usage tracking."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64."
+          },
+          {
+            "key": "base64",
+            "optional": true,
+            "type": "string",
+            "description": "Base64-encoded bank statement file content"
+          },
+          {
+            "key": "question",
+            "optional": false,
+            "type": "string",
+            "description": "The question to answer about the bank statement"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "auto | nano | mini | pro | max",
+            "description": "Model tier for answering the question. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple questions about straightforward documents. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex questions. - pro: 14 credits/page. High accuracy for nuanced questions about complex documents. - max: 18 credits/page. Maximum accuracy. Best for difficult questions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "string | null",
+            "description": "The answer to the question"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of pages in the document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model tier used to answer the question. - nano: Fastest, best for simple questions. - mini: Balanced speed and accuracy. - pro: High accuracy for complex questions. - max: Maximum accuracy with deep reasoning."
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed by this API call. Cost per page: nano=6, mini=10, pro=14, max=18."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique request identifier for this API call"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Document ID if provided via x-pdfvector-document-id header or request body"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.bankStatements.extract",
+      "shortPath": "bankStatements.extract",
+      "description": "Parse a bank statement and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 18 credits per page at the highest model tier. Supply the bank statement using exactly one of url or base64.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional document ID to associate with this request. Returned in the response and saved for usage tracking."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64."
+          },
+          {
+            "key": "base64",
+            "optional": true,
+            "type": "string",
+            "description": "Base64-encoded bank statement file content"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "The prompt instructing the AI how to extract data from the bank statement"
+          },
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "Record<string, any> | string",
+            "description": "JSON Schema describing the structure of the data to extract from the bank statement. Can be a JSON object or a JSON string."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "auto | nano | mini | pro | max",
+            "description": "Model tier for extracting structured data. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple documents with straightforward schemas. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex schemas. - pro: 14 credits/page. High accuracy for complex documents with large or nested schemas. - max: 18 credits/page. Maximum accuracy. Best for difficult extractions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any | null",
+            "description": "Extracted structured data matching the provided JSON Schema"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of pages in the document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model tier used to extract the data. - nano: Fastest, best for simple documents. - mini: Balanced speed and accuracy. - pro: High accuracy for complex documents. - max: Maximum accuracy with deep reasoning."
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed by this API call. Cost per page: nano=6, mini=10, pro=14, max=18."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique request identifier for this API call"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Document ID if provided via x-pdfvector-document-id header or request body"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.bankStatements.parse",
+      "shortPath": "bankStatements.parse",
+      "description": "Extract text and structured data from a bank statement. PDF Vector charges up to 10 credits per page at the highest model tier. Supply the bank statement using exactly one of url or base64.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional document ID to associate with this request. Returned in the response and saved for usage tracking."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64."
+          },
+          {
+            "key": "base64",
+            "optional": true,
+            "type": "string",
+            "description": "Base64-encoded bank statement file content"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "pro | max | auto",
+            "description": "Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected. - pro: 6 credits/page. Extracts structured bank statement fields with standard accuracy. - max: 10 credits/page. Extracts structured bank statement fields with highest accuracy and fallback."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "string | null",
+            "description": "Extracted text content from the bank statement"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of pages in the document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model tier used to parse the bank statement"
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed by this API call. Cost per page: pro=6, max=10."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique request identifier for this API call"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | null",
+            "description": "Full HTML representation of the document content. Only available when using the 'max' model. Preserves rich formatting, tables, selection marks, and visual layout that cannot be fully represented in markdown."
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Document ID if provided via x-pdfvector-document-id header or request body"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.documents.ask",
+      "shortPath": "documents.ask",
+      "description": "Parse a document and answer a question about its content using AI. PDF Vector charges up to 16 credits per page at the highest model tier. Supply the document using exactly one of url or base64. This route supports up to 2,000 pages and at most 32,000 credits per call. A model limit error may include data.suggestedModel with the tier to try next.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional document ID to associate with this request. Returned in the response and saved for usage tracking."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64."
+          },
+          {
+            "key": "base64",
+            "optional": true,
+            "type": "string",
+            "description": "Base64-encoded document file content"
+          },
+          {
+            "key": "question",
+            "optional": false,
+            "type": "string",
+            "description": "The question to answer about the document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "auto | nano | mini | pro | max",
+            "description": "Model tier for answering the question. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 2 credits/page. Fastest. Best for simple questions about straightforward documents. - mini: 4 credits/page. Balanced speed and accuracy. Moderately complex questions. - pro: 8 credits/page. High accuracy for nuanced questions about complex documents. - max: 16 credits/page. Maximum accuracy. Best for difficult questions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "string | null",
+            "description": "The answer to the question"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of pages in the document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model tier used to answer the question. - nano: Fastest, best for simple questions. - mini: Balanced speed and accuracy. - pro: High accuracy for complex questions. - max: Maximum accuracy with deep reasoning."
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed by this API call. Cost per page: nano=2, mini=4, pro=8, max=16."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique request identifier for this API call"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Document ID if provided via x-pdfvector-document-id header or request body"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.documents.extract",
+      "shortPath": "documents.extract",
+      "description": "Parse a document and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 16 credits per page at the highest model tier. Supply the document using exactly one of url or base64. This route supports up to 2,000 pages and at most 32,000 credits per call. A model limit error may include data.suggestedModel with the tier to try next.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional document ID to associate with this request. Returned in the response and saved for usage tracking."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64."
+          },
+          {
+            "key": "base64",
+            "optional": true,
+            "type": "string",
+            "description": "Base64-encoded document file content"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "The prompt instructing the AI how to extract data from the document"
+          },
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "Record<string, any> | string",
+            "description": "JSON Schema describing the structure of the data to extract from the document. Can be a JSON object or a JSON string."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "auto | nano | mini | pro | max",
+            "description": "Model tier for extracting structured data. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 2 credits/page. Fastest. Best for simple documents with straightforward schemas. - mini: 4 credits/page. Balanced speed and accuracy. Moderately complex schemas. - pro: 8 credits/page. High accuracy for complex documents with large or nested schemas. - max: 16 credits/page. Maximum accuracy. Best for difficult extractions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any | null",
+            "description": "Extracted structured data matching the provided JSON Schema"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of pages in the document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model tier used to extract the data. - nano: Fastest, best for simple documents. - mini: Balanced speed and accuracy. - pro: High accuracy for complex documents. - max: Maximum accuracy with deep reasoning."
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed by this API call. Cost per page: nano=2, mini=4, pro=8, max=16."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique request identifier for this API call"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Document ID if provided via x-pdfvector-document-id header or request body"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.documents.parse",
+      "shortPath": "documents.parse",
+      "description": "Extract text and page count from a document. PDF Vector charges up to 8 credits per page at the highest model tier. Supply the document using exactly one of url or base64. This route supports up to 2,000 pages and at most 16,000 credits per call. A model limit error may include data.suggestedModel with the tier to try next.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional document ID to associate with this request. Returned in the response and saved for usage tracking."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64."
+          },
+          {
+            "key": "base64",
+            "optional": true,
+            "type": "string",
+            "description": "Base64-encoded document file content"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "auto | nano | mini | pro | max",
+            "description": "Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected automatically. Up to 2000 pages, 500MB. - nano: 1 credit/page. Simple plain text documents. Up to 30 pages, 40MB. - mini: 2 credits/page. Documents with tables and structured content. Up to 30 pages, 40MB. - pro: 4 credits/page. Tables, handwritten text, figures, math, Arabic, image support. Up to 30 pages, 40MB. - max: 8 credits/page. Full Pro capabilities + enhanced multilingual. Up to 2000 pages, 500MB. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran."
+          },
+          {
+            "key": "includePages",
+            "optional": true,
+            "type": "boolean | true | false",
+            "description": "Set to true to include page-separated markdown in the pages array. Existing markdown output is still returned as the full document text."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentFormat",
+            "optional": true,
+            "type": "string | null",
+            "description": "Detected native document format when supplied by the parser."
+          },
+          {
+            "key": "pageUnit",
+            "optional": true,
+            "type": "string | null",
+            "description": "Billing/output unit: physical PDF page, worksheet, slide, or logical text chunk of at most 4000 Unicode characters; not a rendered Office page."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Extraction limitations and best-effort accuracy warnings when supplied by the parser."
+          },
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "string | null",
+            "description": "Extracted text content from the document"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of pages in the document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model tier used to parse the document. - nano: Fastest, best for simple documents. - mini: Balanced speed and accuracy. - pro: High accuracy for complex documents. - max: Maximum accuracy with deep reasoning."
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed by this API call. Cost per page: nano=1, mini=2, pro=4, max=8."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique request identifier for this API call"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | null",
+            "description": "Full HTML representation of the document content. Only available when using the 'max' model. Preserves rich formatting, tables, selection marks, and visual layout that cannot be fully represented in markdown."
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Document ID if provided via x-pdfvector-document-id header or request body"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ pageNumber?: number | null, markdown?: string | null }[] | null",
+            "description": "Page-separated markdown content. Returned only when includePages is true."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.identity.ask",
+      "shortPath": "identity.ask",
+      "description": "Parse an identity document and answer a question about its content using AI. PDF Vector charges up to 18 credits per page at the highest model tier. Supply the identity document using exactly one of url or base64.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional document ID to associate with this request. Returned in the response and saved for usage tracking."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64."
+          },
+          {
+            "key": "base64",
+            "optional": true,
+            "type": "string",
+            "description": "Base64-encoded identity document file content"
+          },
+          {
+            "key": "question",
+            "optional": false,
+            "type": "string",
+            "description": "The question to answer about the identity document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "auto | nano | mini | pro | max",
+            "description": "Model tier for answering the question. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple questions about straightforward documents. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex questions. - pro: 14 credits/page. High accuracy for nuanced questions about complex documents. - max: 18 credits/page. Maximum accuracy. Best for difficult questions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "string | null",
+            "description": "The answer to the question"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of pages in the document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model tier used to answer the question. - nano: Fastest, best for simple questions. - mini: Balanced speed and accuracy. - pro: High accuracy for complex questions. - max: Maximum accuracy with deep reasoning."
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed by this API call. Cost per page: nano=6, mini=10, pro=14, max=18."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique request identifier for this API call"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Document ID if provided via x-pdfvector-document-id header or request body"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.identity.extract",
+      "shortPath": "identity.extract",
+      "description": "Parse an identity document and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 18 credits per page at the highest model tier. Supply the identity document using exactly one of url or base64.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional document ID to associate with this request. Returned in the response and saved for usage tracking."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64."
+          },
+          {
+            "key": "base64",
+            "optional": true,
+            "type": "string",
+            "description": "Base64-encoded identity document file content"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "The prompt instructing the AI how to extract data from the identity document"
+          },
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "Record<string, any> | string",
+            "description": "JSON Schema describing the structure of the data to extract from the identity document. Can be a JSON object or a JSON string."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "auto | nano | mini | pro | max",
+            "description": "Model tier for extracting structured data. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple documents with straightforward schemas. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex schemas. - pro: 14 credits/page. High accuracy for complex documents with large or nested schemas. - max: 18 credits/page. Maximum accuracy. Best for difficult extractions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any | null",
+            "description": "Extracted structured data matching the provided JSON Schema"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of pages in the document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model tier used to extract the data. - nano: Fastest, best for simple documents. - mini: Balanced speed and accuracy. - pro: High accuracy for complex documents. - max: Maximum accuracy with deep reasoning."
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed by this API call. Cost per page: nano=6, mini=10, pro=14, max=18."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique request identifier for this API call"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Document ID if provided via x-pdfvector-document-id header or request body"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.identity.parse",
+      "shortPath": "identity.parse",
+      "description": "Extract text and structured data from an identity document. PDF Vector charges up to 10 credits per page at the highest model tier. Supply the identity document using exactly one of url or base64.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional document ID to associate with this request. Returned in the response and saved for usage tracking."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64."
+          },
+          {
+            "key": "base64",
+            "optional": true,
+            "type": "string",
+            "description": "Base64-encoded identity document file content"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "pro | max | auto",
+            "description": "Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected. - pro: 6 credits/page. Extracts structured identity document fields with standard accuracy. - max: 10 credits/page. Extracts structured identity document fields with highest accuracy and fallback."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "string | null",
+            "description": "Extracted text content from the identity document"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of pages in the document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model tier used to parse the identity document"
+          },
+          {
+            "key": "documentType",
+            "optional": true,
+            "type": "string | null",
+            "description": "Detected identity document type (e.g., passport, driver's license)"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | null",
+            "description": "Full HTML representation of the document content. Only available when using the 'max' model. Preserves rich formatting, tables, selection marks, and visual layout that cannot be fully represented in markdown."
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed by this API call. Cost per page: pro=6, max=10."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique request identifier for this API call"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Document ID if provided via x-pdfvector-document-id header or request body"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.invoices.ask",
+      "shortPath": "invoices.ask",
+      "description": "Parse an invoice and answer a question about its content using AI. PDF Vector charges up to 18 credits per page at the highest model tier. Supply the invoice using exactly one of url or base64.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional document ID to associate with this request. Returned in the response and saved for usage tracking."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64."
+          },
+          {
+            "key": "base64",
+            "optional": true,
+            "type": "string",
+            "description": "Base64-encoded invoice file content"
+          },
+          {
+            "key": "question",
+            "optional": false,
+            "type": "string",
+            "description": "The question to answer about the invoice"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "auto | nano | mini | pro | max",
+            "description": "Model tier for answering the question. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple questions about straightforward documents. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex questions. - pro: 14 credits/page. High accuracy for nuanced questions about complex documents. - max: 18 credits/page. Maximum accuracy. Best for difficult questions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "string | null",
+            "description": "The answer to the question"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of pages in the document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model tier used to answer the question. - nano: Fastest, best for simple questions. - mini: Balanced speed and accuracy. - pro: High accuracy for complex questions. - max: Maximum accuracy with deep reasoning."
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed by this API call. Cost per page: nano=6, mini=10, pro=14, max=18."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique request identifier for this API call"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Document ID if provided via x-pdfvector-document-id header or request body"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.invoices.extract",
+      "shortPath": "invoices.extract",
+      "description": "Parse an invoice and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 18 credits per page at the highest model tier. Supply the invoice using exactly one of url or base64.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional document ID to associate with this request. Returned in the response and saved for usage tracking."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64."
+          },
+          {
+            "key": "base64",
+            "optional": true,
+            "type": "string",
+            "description": "Base64-encoded invoice file content"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "The prompt instructing the AI how to extract data from the invoice"
+          },
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "Record<string, any> | string",
+            "description": "JSON Schema describing the structure of the data to extract from the invoice. Can be a JSON object or a JSON string."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "auto | nano | mini | pro | max",
+            "description": "Model tier for extracting structured data. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple documents with straightforward schemas. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex schemas. - pro: 14 credits/page. High accuracy for complex documents with large or nested schemas. - max: 18 credits/page. Maximum accuracy. Best for difficult extractions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any | null",
+            "description": "Extracted structured data matching the provided JSON Schema"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of pages in the document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model tier used to extract the data. - nano: Fastest, best for simple documents. - mini: Balanced speed and accuracy. - pro: High accuracy for complex documents. - max: Maximum accuracy with deep reasoning."
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed by this API call. Cost per page: nano=6, mini=10, pro=14, max=18."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique request identifier for this API call"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Document ID if provided via x-pdfvector-document-id header or request body"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pdfvector.api.invoices.parse",
+      "shortPath": "invoices.parse",
+      "description": "Extract text and structured data from an invoice. PDF Vector charges up to 10 credits per page at the highest model tier. Supply the invoice using exactly one of url or base64.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional document ID to associate with this request. Returned in the response and saved for usage tracking."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64."
+          },
+          {
+            "key": "base64",
+            "optional": true,
+            "type": "string",
+            "description": "Base64-encoded invoice file content"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "pro | max | auto",
+            "description": "Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected. - pro: 6 credits/page. Extracts structured invoice fields with standard accuracy. - max: 10 credits/page. Extracts structured invoice fields with highest accuracy and fallback."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "string | null",
+            "description": "Extracted text content from the invoice"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of pages in the document"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model tier used to parse the invoice"
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed by this API call. Cost per page: pro=6, max=10."
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique request identifier for this API call"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | null",
+            "description": "Full HTML representation of the document content. Only available when using the 'max' model. Preserves rich formatting, tables, selection marks, and visual layout that cannot be fully represented in markdown."
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Document ID if provided via x-pdfvector-document-id header or request body"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

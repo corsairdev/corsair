@@ -1,0 +1,2197 @@
+---
+title: "BambooHR API: Time Off"
+sidebarTitle: "Time Off"
+description: "BambooHR API reference for Time Off: 34 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adjustTimeOffBalance
+
+`timeOff.adjustTimeOffBalance`
+
+Creates a balance adjustment for an employee's time off type. The adjustment is recorded as an override history item. Cannot adjust balances for discretionary (unlimited) time off types. OAuth Scopes: time_off.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeOff.adjustTimeOffBalance({
+	employeeId: 1,
+	amount: 1,
+	date: '2025-01-10',
+	timeOffTypeId: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The internal employee ID. |
+| `date` | `string` | Yes | The date the adjustment should be added in history. Should be in ISO8601 date format (YYYY-MM-DD). |
+| `timeOffTypeId` | `number` | Yes | The ID of the time off type to add a balance adjustment for. |
+| `amount` | `number` | Yes | The number of hours/days to adjust the balance by. |
+| `note` | `string` | No | This is an optional note to show in history. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## assignEmployeeTimeOffPolicy
+
+`timeOff.assignEmployeeTimeOffPolicy`
+
+Assigns a time off policy to an employee, effective from `effectiveDate`. An employee holds at most one assignment per time off category at any point in time, and this call keeps that true rather than refusing: an assignment in the same category that is in force on `effectiveDate` is end-dated to the day before, and any assignment in that category starting on or after `effectiveDate`, scheduled or already in effect, is archived: it is no longer in effect for any date and is kept as history. Neither is an error: both changed assignments are returned in the response's `supersededAssignments`, the end-dated one with its new `endDate` and status `ACTIVE`, the archived ones with status `ARCHIVED`. A subsequent `GET` of the employee's policies shows the end-dated assignment; archived assignments are not listed anywhere else, so this response is the one place a caller sees them. The one conflict is assigning the policy the employee already holds with the same `effectiveDate`, which would chan
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeOff.assignEmployeeTimeOffPolicy({ employeeId: 1, policyId: 1, effectiveDate: '2025-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The employee ID. |
+| `policyId` | `number` | Yes | The id of the time off policy to assign. Must be an existing, non-deleted policy. |
+| `effectiveDate` | `string` | Yes | The date the assignment takes effect, in ISO 8601 format (YYYY-MM-DD). For accruing policies this is the accrual basis date. Must not precede the employee's hire date. Required for every policy type, including discretionary and manual policies. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the policy assignment. |
+| `employeeId` | `number \| null` | No | The id of the employee the policy is assigned to. |
+| `policyId` | `number \| null` | No | The id of the assigned time off policy. |
+| `categoryId` | `number \| null` | No | The id of the time off category the assigned policy belongs to. Denormalized so callers do not need a second request to resolve the policy. |
+| `effectiveDate` | `string \| null \| null` | No | The date the assignment takes effect, in ISO 8601 format (YYYY-MM-DD). For accruing policies this is the accrual basis date. |
+| `endDate` | `string \| null \| null` | No | The date the assignment ends, in ISO 8601 format (YYYY-MM-DD). Null when the assignment is open ended. Read-only; the server manages it when a successor assignment supersedes this one. |
+| `createdAt` | `string \| null \| null` | No | UTC timestamp when the assignment was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the assignment was last updated. Null when the assignment has never been updated. |
+| `status` | `string \| null` | No | The assignment's lifecycle state. ACTIVE assignments are the ones the list endpoint returns, including those whose `endDate` has passed: an ended assignment is still the record of the period it covered. ARCHIVED means the assignment is no longer in effect for any date: a later write starting on or before its effective date replaced or cancelled it, whether or not it had already taken effect. It is kept as history and never returns to the list. SUPERSEDED is the pre-change snapshot kept when an assignment is unassigned or its date or policy is changed; the successor row carries the change. Only ACTIVE appears in list responses; the other two appear inside `supersededAssignments` on the write response that produced them. |
+| `supersededAssignments` | `object[] \| null` | No | The assignments in the same category that this write changed. An assignment that was in force on the new effective date is end-dated to the day before and keeps status ACTIVE; an assignment starting on or after the new effective date, whether scheduled or already in effect, is ARCHIVED (no longer in effect, kept as history) and no longer appears in the list endpoint; on an update, the assignment that was addressed is kept with its original dates as the SUPERSEDED snapshot. Empty when the write changed nothing else. |
+
+<AccordionGroup>
+<Accordion title="supersededAssignments full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  policyId?: number | null,
+  categoryId?: number | null,
+  effectiveDate?: string | null | null,
+  endDate?: string | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTimeOffCategory
+
+`timeOff.createTimeOffCategory`
+
+Creates a time off category. Category names are unique among all of the company's categories, including disabled and deleted ones; a name collision returns a 409 that identifies the conflicting category so the caller can resolve it (for example by choosing a different name). OAuth Scopes: time_off:categories.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeOff.createTimeOffCategory({ name: 'Engineering', unit: 'HOURS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the time off category. Must be unique among the company's active categories. |
+| `unit` | `HOURS \| DAYS` | Yes | The unit of measurement for the time off category. |
+| `color` | `4AADA4 \| 56AFDD \| B185DA \| E8454D \| F96422 \| EEF448 \| 6A6A6A \| null` | No | The color for the category, as a six character hex code without a leading "#". Must be one of the supported category colors. Omit or send null to use the company color. |
+| `icon` | `string \| null` | No | The icon for the category. Omit to use the default icon. |
+| `paid` | `boolean` | No | Whether time off in this category is paid. |
+| `includeInPayroll` | `boolean` | No | Whether this category should be included in payroll. Only takes effect when the company has payroll with timecard auto sync enabled; otherwise the created category is not included in payroll. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the time off category. |
+| `name` | `string \| null` | No | The name of the time off category. |
+| `unit` | `string \| null` | No | The unit of measurement for the time off category, in either days or hours. |
+| `color` | `string \| null \| null` | No | The color associated with the time off category. |
+| `icon` | `string \| null` | No | The icon representing the time off category. |
+| `paid` | `boolean \| null` | No | Indicates if the time off category is paid. |
+| `includeInPayroll` | `boolean \| null` | No | Indicates if the time off category should be included in payroll. |
+| `enabled` | `boolean \| null` | No | Indicates if the time off category is currently in use. A disabled category is retained for historical records but cannot be selected on new time off requests. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the time off category was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the time off category was last updated. |
+| `deletedAt` | `string \| null \| null` | No | UTC timestamp when the time off category was deleted. |
+
+
+
+---
+
+## createTimeOffHistory
+
+`timeOff.createTimeOffHistory`
+
+Creates a time off history item for an employee. For `used` type entries, a `timeOffRequestId` referencing an approved request is required. For `override` (balance adjustment) entries via the /history path, provide the `amount` and `timeOffTypeId` directly. The `eventType` defaults based on the URI path when omitted. OAuth Scopes: time_off.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeOff.createTimeOffHistory({ employeeId: 1, date: '2025-01-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The internal employee ID. |
+| `date` | `string` | Yes | The date for the history item in YYYY-MM-DD format. |
+| `eventType` | `used \| override` | No | The type of history event. Defaults to `used` for the /history path and `override` for the /balance_adjustment path when omitted. |
+| `timeOffRequestId` | `number` | No | The ID of an approved time off request. Required when eventType is `used`. |
+| `timeOffTypeId` | `number` | No | The ID of the time off type. Required when eventType is `override`. |
+| `amount` | `number` | No | The number of hours/days to record. Required when eventType is `override`. |
+| `note` | `string` | No | An optional note to show in history. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## createTimeOffPolicy
+
+`timeOff.createTimeOffPolicy`
+
+Creates a time off policy. Accruing policies include an inlined initial version with milestones; unlimited and manual policies have no version. OAuth Scopes: time_off:policies.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeOff.createTimeOffPolicy({ name: 'Engineering', categoryId: 1, type: 'ACCRUING' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the time off policy. Must be unique among the category's active policies. |
+| `categoryId` | `number` | Yes | The id of the time off category this policy belongs to. |
+| `type` | `ACCRUING \| UNLIMITED \| MANUAL` | Yes | The type of the time off policy. |
+| `version` | `object \| null` | No | The initial version of the policy, with its milestones inlined. Required for ACCRUING policies; must be omitted for UNLIMITED and MANUAL. |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  effectiveDate: string,
+  rateTransitions?: IMMEDIATELY | NEXT_PERIOD,
+  firstAccrual?: PRORATE | FULL,
+  carryOverYmd?: string,
+  negativeBalanceResetOnCarryOver?: boolean,
+  milestones: {
+    accrualBeginsInterval: number,
+    accrualBeginsType: IMMEDIATELY | DAYS | WEEKS | MONTHS | YEARS,
+    accrualHours?: number | null,
+    accrualInterval: HOURLY | DAILY | WEEKLY | BIWEEKLY | SEMIMONTHLY | MONTHLY | QUARTERLY | SEMIANNUALLY | ANNUALLY | ANNIVERSARY,
+    maximumHours?: number | null,
+    maximumCarryOver?: number | null,
+    minimumCarryOver?: number | null,
+    accruesPerHourWorked?: boolean,
+    preaccruing?: boolean
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the time off policy. |
+| `name` | `string \| null` | No | The name of the time off policy. |
+| `categoryId` | `number \| null` | No | The id of the time off category this policy belongs to. |
+| `type` | `string \| null` | No | The type of the time off policy. |
+| `currentVersion` | `object \| null` | No | The currently effective version of the policy, with its milestones inlined. Null for UNLIMITED and MANUAL policies, and for accruing policies that have no active version currently in effect. |
+| `assignedEmployeeCount` | `number \| null` | No | The number of active employees currently assigned to this policy. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the policy was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the policy was last updated. Null when the policy has never been updated. |
+| `deletedAt` | `string \| null \| null` | No | UTC timestamp when the policy was deleted. Always null because deleted policies are excluded from the API. |
+
+<AccordionGroup>
+<Accordion title="currentVersion full type">
+
+```text
+{
+  id?: number | null,
+  policyId?: number | null,
+  effectiveDate?: string | null | null,
+  status?: string | null,
+  rateTransitions?: string | null,
+  firstAccrual?: string | null,
+  carryOverYmd?: string | null | null,
+  negativeBalanceResetOnCarryOver?: boolean | null,
+  milestones?: {
+    id?: number | null,
+    accrualBeginsInterval?: number | null,
+    accrualBeginsType?: string | null,
+    accrualHours?: number | null | null,
+    accrualInterval?: string | null,
+    maximumHours?: number | null | null,
+    maximumCarryOver?: number | null | null,
+    minimumCarryOver?: number | null | null,
+    accruesPerHourWorked?: boolean | null,
+    preaccruing?: boolean | null
+  }[] | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTimeOffRequest
+
+`timeOff.createTimeOffRequest`
+
+Creates a time off request on behalf of an employee. The request is created with status REQUESTED and enters the approval workflow. OAuth Scopes: time_off:requests.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeOff.createTimeOffRequest({
+	employeeId: 1,
+	categoryId: 1,
+	startDate: '2025-01-01',
+	endDate: '2025-01-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnActions` | `boolean` | No | Set to `true` to include the `_links` block naming the state transitions available to the caller for this time off request. Also accepts `1`, `yes` and `on`. Omitted from the response by default. |
+| `employeeId` | `number` | Yes | The id of the employee the time off is requested for. |
+| `categoryId` | `number` | Yes | The id of the time off category for the request. |
+| `startDate` | `string` | Yes | The date the time off starts, in ISO 8601 format (YYYY-MM-DD). |
+| `endDate` | `string` | Yes | The date the time off ends (inclusive), in ISO 8601 format (YYYY-MM-DD). |
+| `employeeNote` | `string \| null` | No | An optional note from the requester. Maximum 1024 characters. |
+| `amount` | `number \| null` | No | The total amount of time off requested for the whole range, in the category's unit, with at most 2 decimal places. It is split evenly across the days from startDate to endDate (inclusive) that have default hours for the employee, the same days the request form prefills. Holidays and days with no default hours (usually weekends) get no amount; if no day in the range has default hours, the request is rejected. When the amount does not divide evenly, the remainder is added 0.01 at a time to the last days, so the per-day amounts sum to amount (for example, 10 over 3 days is 3.33, 3.33, 3.34). Supply dailyAmounts instead to set each day's amount. Supply exactly one of 'amount' or 'dailyAmounts'. |
+| `dailyAmounts` | `object[] \| null` | No | The per-day amounts of time off requested, each within the request date range. Supply exactly one of 'amount' or 'dailyAmounts'. |
+
+<AccordionGroup>
+<Accordion title="dailyAmounts full type">
+
+```text
+{
+  date?: string,
+  amount?: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the time off request. |
+| `employeeId` | `number \| null` | No | The id of the employee requesting time off. |
+| `categoryId` | `number \| null` | No | The id of the time off category for the request. |
+| `startDate` | `string \| null` | No | The date the time off starts, in ISO 8601 format (YYYY-MM-DD). |
+| `endDate` | `string \| null` | No | The date the time off ends, in ISO 8601 format (YYYY-MM-DD). |
+| `amount` | `number \| null` | No | The amount of time off requested, measured in the unit defined by the time off category (e.g. 3.5 days if the unit is days, or 3.5 hours if the unit is hours). |
+| `unit` | `string \| null` | No | The unit of measurement for the time off request. |
+| `status` | `string \| null` | No | The status of the time off request. |
+| `requestedAt` | `string \| null` | No | UTC timestamp when the time off request was requested. |
+| `dailyAmounts` | `object[] \| null` | No | The amount of time off requested per day. |
+| `employeeNote` | `string \| null \| null` | No | The free-form note left by the employee who requested the time off. Null when never set. |
+| `managerNote` | `string \| null \| null` | No | The manager's note left when the request was approved or denied. Null when never set. |
+| `statusUpdatedAt` | `string \| null \| null` | No | UTC timestamp when the status was last updated. Null when the status has never changed. |
+| `statusUpdatedBy` | `number \| null \| null` | No | The id of the user who last updated the status. Null when the status has never changed. |
+| `_links` | `object \| null` | No | The state transitions available to the caller for this request. Only present when the request was made with `returnActions=true`. `self` is always present when the block is returned, and the absence of a transition is authoritative: calling it anyway returns 403 or 409. |
+
+<AccordionGroup>
+<Accordion title="dailyAmounts full type">
+
+```text
+{
+  date?: string | null,
+  amount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null,
+  fields?: {
+  }[] | null | null,
+  method?: string | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTimeOffRequestApproval
+
+`timeOff.createTimeOffRequestApproval`
+
+Approves a time off request. Completes the caller's step in the approval chain, or every remaining step when `bypass` is true. Returns the updated time off request, which remains in REQUESTED status when further approvals are still outstanding. OAuth Scopes: time_off:requests.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.timeOff.createTimeOffRequestApproval({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off request ID. |
+| `returnActions` | `boolean` | No | Set to `true` to include the `_links` block naming the state transitions available to the caller for this time off request. Also accepts `1`, `yes` and `on`. Omitted from the response by default. |
+| `managerNote` | `string \| null` | No | An optional note recorded on the request by the approver. Maximum 1024 characters. |
+| `bypass` | `boolean` | No | When true, completes every remaining approval step instead of only the caller's. Requires authority to bypass the remaining approvers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the time off request. |
+| `employeeId` | `number \| null` | No | The id of the employee requesting time off. |
+| `categoryId` | `number \| null` | No | The id of the time off category for the request. |
+| `startDate` | `string \| null` | No | The date the time off starts, in ISO 8601 format (YYYY-MM-DD). |
+| `endDate` | `string \| null` | No | The date the time off ends, in ISO 8601 format (YYYY-MM-DD). |
+| `amount` | `number \| null` | No | The amount of time off requested, measured in the unit defined by the time off category (e.g. 3.5 days if the unit is days, or 3.5 hours if the unit is hours). |
+| `unit` | `string \| null` | No | The unit of measurement for the time off request. |
+| `status` | `string \| null` | No | The status of the time off request. |
+| `requestedAt` | `string \| null` | No | UTC timestamp when the time off request was requested. |
+| `dailyAmounts` | `object[] \| null` | No | The amount of time off requested per day. |
+| `employeeNote` | `string \| null \| null` | No | The free-form note left by the employee who requested the time off. Null when never set. |
+| `managerNote` | `string \| null \| null` | No | The manager's note left when the request was approved or denied. Null when never set. |
+| `statusUpdatedAt` | `string \| null \| null` | No | UTC timestamp when the status was last updated. Null when the status has never changed. |
+| `statusUpdatedBy` | `number \| null \| null` | No | The id of the user who last updated the status. Null when the status has never changed. |
+| `_links` | `object \| null` | No | The state transitions available to the caller for this request. Only present when the request was made with `returnActions=true`. `self` is always present when the block is returned, and the absence of a transition is authoritative: calling it anyway returns 403 or 409. |
+
+<AccordionGroup>
+<Accordion title="dailyAmounts full type">
+
+```text
+{
+  date?: string | null,
+  amount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null,
+  fields?: {
+  }[] | null | null,
+  method?: string | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTimeOffRequestCancellation
+
+`timeOff.createTimeOffRequestCancellation`
+
+Cancels a time off request. Available to the employee who requested the time off and to anyone with authority to manage it. A request can be canceled while it is REQUESTED, and after approval only while it has not started yet. Takes no request body. OAuth Scopes: time_off:requests.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.timeOff.createTimeOffRequestCancellation({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off request ID. |
+| `returnActions` | `boolean` | No | Set to `true` to include the `_links` block naming the state transitions available to the caller for this time off request. Also accepts `1`, `yes` and `on`. Omitted from the response by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the time off request. |
+| `employeeId` | `number \| null` | No | The id of the employee requesting time off. |
+| `categoryId` | `number \| null` | No | The id of the time off category for the request. |
+| `startDate` | `string \| null` | No | The date the time off starts, in ISO 8601 format (YYYY-MM-DD). |
+| `endDate` | `string \| null` | No | The date the time off ends, in ISO 8601 format (YYYY-MM-DD). |
+| `amount` | `number \| null` | No | The amount of time off requested, measured in the unit defined by the time off category (e.g. 3.5 days if the unit is days, or 3.5 hours if the unit is hours). |
+| `unit` | `string \| null` | No | The unit of measurement for the time off request. |
+| `status` | `string \| null` | No | The status of the time off request. |
+| `requestedAt` | `string \| null` | No | UTC timestamp when the time off request was requested. |
+| `dailyAmounts` | `object[] \| null` | No | The amount of time off requested per day. |
+| `employeeNote` | `string \| null \| null` | No | The free-form note left by the employee who requested the time off. Null when never set. |
+| `managerNote` | `string \| null \| null` | No | The manager's note left when the request was approved or denied. Null when never set. |
+| `statusUpdatedAt` | `string \| null \| null` | No | UTC timestamp when the status was last updated. Null when the status has never changed. |
+| `statusUpdatedBy` | `number \| null \| null` | No | The id of the user who last updated the status. Null when the status has never changed. |
+| `_links` | `object \| null` | No | The state transitions available to the caller for this request. Only present when the request was made with `returnActions=true`. `self` is always present when the block is returned, and the absence of a transition is authoritative: calling it anyway returns 403 or 409. |
+
+<AccordionGroup>
+<Accordion title="dailyAmounts full type">
+
+```text
+{
+  date?: string | null,
+  amount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null,
+  fields?: {
+  }[] | null | null,
+  method?: string | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTimeOffRequestComment
+
+`timeOff.createTimeOffRequestComment`
+
+Adds a comment to a time off request. OAuth Scopes: time_off:requests.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeOff.createTimeOffRequestComment({ id: 1, comment: 'Approved for the afternoon shift.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off request ID. |
+| `comment` | `string` | Yes | The comment text. Must not be empty or whitespace only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the comment. |
+| `employeeId` | `number \| null \| null` | No | The id of the employee who authored the comment. Null when the author cannot be resolved to an employee, for example a system account. |
+| `comment` | `string \| null` | No | The comment text. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the comment was created. |
+
+
+
+---
+
+## createTimeOffRequestDenial
+
+`timeOff.createTimeOffRequestDenial`
+
+Denies a time off request. A single denial is final: it completes the caller's step and discards any remaining steps in the approval chain, so the returned time off request is always in DENIED status. OAuth Scopes: time_off:requests.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.timeOff.createTimeOffRequestDenial({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off request ID. |
+| `returnActions` | `boolean` | No | Set to `true` to include the `_links` block naming the state transitions available to the caller for this time off request. Also accepts `1`, `yes` and `on`. Omitted from the response by default. |
+| `managerNote` | `string \| null` | No | An optional note recorded on the request by the approver. Maximum 1024 characters. |
+| `bypass` | `boolean` | No | Changes who may deny, not what denying does. A denial always discards the remaining approval steps, so the request ends in DENIED either way. When false the caller must be a current approver on the chain; when true the caller is instead authorized by permission to bypass the remaining approvers. Denying while off the current step without this flag returns 409. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the time off request. |
+| `employeeId` | `number \| null` | No | The id of the employee requesting time off. |
+| `categoryId` | `number \| null` | No | The id of the time off category for the request. |
+| `startDate` | `string \| null` | No | The date the time off starts, in ISO 8601 format (YYYY-MM-DD). |
+| `endDate` | `string \| null` | No | The date the time off ends, in ISO 8601 format (YYYY-MM-DD). |
+| `amount` | `number \| null` | No | The amount of time off requested, measured in the unit defined by the time off category (e.g. 3.5 days if the unit is days, or 3.5 hours if the unit is hours). |
+| `unit` | `string \| null` | No | The unit of measurement for the time off request. |
+| `status` | `string \| null` | No | The status of the time off request. |
+| `requestedAt` | `string \| null` | No | UTC timestamp when the time off request was requested. |
+| `dailyAmounts` | `object[] \| null` | No | The amount of time off requested per day. |
+| `employeeNote` | `string \| null \| null` | No | The free-form note left by the employee who requested the time off. Null when never set. |
+| `managerNote` | `string \| null \| null` | No | The manager's note left when the request was approved or denied. Null when never set. |
+| `statusUpdatedAt` | `string \| null \| null` | No | UTC timestamp when the status was last updated. Null when the status has never changed. |
+| `statusUpdatedBy` | `number \| null \| null` | No | The id of the user who last updated the status. Null when the status has never changed. |
+| `_links` | `object \| null` | No | The state transitions available to the caller for this request. Only present when the request was made with `returnActions=true`. `self` is always present when the block is returned, and the absence of a transition is authoritative: calling it anyway returns 403 or 409. |
+
+<AccordionGroup>
+<Accordion title="dailyAmounts full type">
+
+```text
+{
+  date?: string | null,
+  amount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null,
+  fields?: {
+  }[] | null | null,
+  method?: string | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTimeOffRequestLegacy
+
+`timeOff.createTimeOffRequestLegacy`
+
+Creates a time off request for an employee. The request can be submitted with a status of `approved`, `denied`, or `requested`. Submitting `approved` or `denied` is only honored when the caller is an owner/admin or has view/edit access to the time off type field for the target employee; other callers receive 403. When honored, these statuses record the request directly and suppress approval notifications. Supplying a `previousRequest` ID performs a destructive supersede: the prior request's status is set to `superceded`, all approvals on its workflow are removed and the workflow is marked deleted, and any home-page notifications tied to that workflow are deleted. Accepts both JSON and XML request bodies. OAuth Scopes: time_off.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeOff.createTimeOffRequestLegacy({
+	employeeId: '42',
+	status: 'approved',
+	start: '09:00',
+	end: '17:00',
+	timeOffTypeId: '4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee for whom to create the time off request. |
+| `status` | `approved \| denied \| declined \| requested` | Yes | The initial status of the request. |
+| `start` | `string` | Yes | Start date in YYYY-MM-DD format. |
+| `end` | `string` | Yes | End date in YYYY-MM-DD format. Must be on or after the start date. |
+| `timeOffTypeId` | `string` | Yes | The ID of the time off type for this request. |
+| `amount` | `number` | No | Total hours or days requested. Ignored when `dates` array is provided (sum of daily amounts is used instead). |
+| `previousRequest` | `string` | No | The ID of a previous time off request to supersede. The previous request will be cancelled. |
+| `notes` | `object[]` | No | Optional notes from the employee or manager. |
+| `dates` | `object[]` | No | Optional per-day breakdown. When provided, the top-level `amount` is ignored and the sum of daily amounts is used. |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  from?: employee | manager,
+  note?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  ymd?: string,
+  amount?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The newly created time off request ID. Use this to chain follow-up operations such as approving, canceling, or superseding the request. |
+| `employeeId` | `number \| null` | No | The internal employee ID of the employee the request was created for. |
+| `name` | `string \| null` | No | The employee's full name. Only present when the employee record could be loaded. |
+| `start` | `string \| null` | No | The start date of the request in YYYY-MM-DD format. |
+| `end` | `string \| null` | No | The end date of the request in YYYY-MM-DD format. |
+| `created` | `string \| null` | No | The date the request was created in YYYY-MM-DD format (company timezone). |
+| `status` | `object \| null` | No | The current status of the request. |
+| `type` | `object \| null` | No | The time off type for this request. Only present when the underlying time off type record could be loaded. |
+| `amount` | `object \| null` | No | The amount of time off requested. Only present when the underlying time off type record could be loaded. |
+| `dates` | `Record<string, number> \| null` | No | A map of dates (YYYY-MM-DD) to daily amounts. Only present when daily details were attached to the request. |
+| `notes` | `object \| null` | No | Notes from employee and/or manager. The object is always present; the `employee` and `manager` keys are each included only when a non-empty note was provided. |
+| `comments` | `object[] \| null` | No | Comments attached to the request. Always present; empty array when no comments exist. |
+| `approvers` | `object[] \| null` | No | The approval chain for this request. Only present when the request has approvers. |
+| `actions` | `Record<string, boolean> \| null` | No | Actions the current user can perform on this request. Only present when PTO action permissions are available. Keys are restricted to `view`, `edit`, `cancel`, `approve`, `deny`, `bypass`; values are booleans. |
+| `overlappingRequests` | `object[] \| null` | No | Other existing time off requests whose date ranges overlap this request. Only present when overlap data was loaded with the request. |
+| `policyType` | `string \| null` | No | The policy type backing this request (e.g. accruing, manual, unlimited). |
+| `usedYearToDate` | `number \| null \| null` | No | Amount of this time off type the employee has used year-to-date as of the request date. |
+| `balanceOnDateOfRequest` | `number \| null \| null` | No | The employee's balance for this time off type on the date of the request. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  status?: string | null,
+  lastChanged?: string | null,
+  lastChangedByUserId?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  unit?: string | null,
+  amount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  employee?: string | null,
+  manager?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  userId?: number | null,
+  displayName?: string | null,
+  employeeId?: number | null,
+  photoUrl?: string | null | null
+}[][] | null
+```
+</Accordion>
+
+<Accordion title="overlappingRequests full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTimeOffCategory
+
+`timeOff.deleteTimeOffCategory`
+
+Soft deletes a time off category and retires everything under it: every active policy on the category is unassigned from its employees and soft deleted with it. Historical balances and time off requests are preserved, and the category is removed from payroll. There is no gate on active assignments, so one call retires the whole tree. Deleting is idempotent, so an id that does not exist or is already deleted also returns 204. OAuth Scopes: time_off:categories.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.timeOff.deleteTimeOffCategory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off category ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteTimeOffPolicy
+
+`timeOff.deleteTimeOffPolicy`
+
+Soft-deletes a time off policy. Every employee currently assigned to the policy is unassigned first and their assignment rows are archived, so a single call replaces what an admin does by hand; there is no conflict response for a policy that still has assignments. Historical balances and time off requests tied to the policy are retained; the policy simply stops appearing in policy lists and can no longer be assigned. The operation is idempotent: an id that has already been deleted, and an id no policy has ever carried, both return 204 rather than 404. OAuth Scopes: time_off:policies.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.timeOff.deleteTimeOffPolicy({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off policy ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## getTimeOffBalance
+
+`timeOff.getTimeOffBalance`
+
+Returns time off balances for an employee across all assigned categories as of a given date. Each category's balance is calculated by summing all historical balance events (accruals, manual adjustments, used time off, and carry-over events) plus any future accruals and adjustments up to the specified date. To get current balances, pass today's date; to project future balances, pass a future date. Response defaults to XML unless Accept: application/json is provided. **This endpoint does not accept the `0` self sentinel.** Unlike Get Employee (`get-employee`), passing `0` as `employeeId` returns `404` with an empty body and the header `x-bamboohr-error-message: Employee not found`. To read the authenticated caller's own balances, first resolve their internal employee ID with `get-employee` using the id `0`, then call this endpoint with that ID. **Permissions.** Access is gated on the same Time Off tab view permission the web application uses. That permission is configured per access leve
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.getTimeOffBalance({ employeeId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+| `end` | `string` | No | The date to calculate the time off balance as of, in YYYY-MM-DD format. Defaults to company today if not provided. Example: use a future date to project balance. |
+| `precision` | `number` | No | Number of decimal places for balance and usedYearToDate values. Minimum 0, maximum 4. Defaults to 2. |
+| `employeeId` | `string` | Yes | The internal employee ID of the employee whose time off balances are returned. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timeOffType?: string | null,
+  name?: string | null,
+  units?: string | null,
+  balance?: string | null,
+  end?: string | null,
+  policyType?: string | null,
+  usedYearToDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTimeOffCategory
+
+`timeOff.getTimeOffCategory`
+
+Retrieves a single time off category by its ID. Disabled categories are returned with `enabled` set to false; soft-deleted categories are treated as non-existent. OAuth Scopes: time_off:categories
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.getTimeOffCategory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off category ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the time off category. |
+| `name` | `string \| null` | No | The name of the time off category. |
+| `unit` | `string \| null` | No | The unit of measurement for the time off category, in either days or hours. |
+| `color` | `string \| null \| null` | No | The color associated with the time off category. |
+| `icon` | `string \| null` | No | The icon representing the time off category. |
+| `paid` | `boolean \| null` | No | Indicates if the time off category is paid. |
+| `includeInPayroll` | `boolean \| null` | No | Indicates if the time off category should be included in payroll. |
+| `enabled` | `boolean \| null` | No | Indicates if the time off category is currently in use. A disabled category is retained for historical records but cannot be selected on new time off requests. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the time off category was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the time off category was last updated. |
+| `deletedAt` | `string \| null \| null` | No | UTC timestamp when the time off category was deleted. |
+
+
+
+---
+
+## getTimeOffPolicy
+
+`timeOff.getTimeOffPolicy`
+
+Retrieves a single time off policy by its ID. Accruing policies include their currently effective version with milestones inlined. OAuth Scopes: time_off:policies
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.getTimeOffPolicy({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off policy ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the time off policy. |
+| `name` | `string \| null` | No | The name of the time off policy. |
+| `categoryId` | `number \| null` | No | The id of the time off category this policy belongs to. |
+| `type` | `string \| null` | No | The type of the time off policy. |
+| `currentVersion` | `object \| null` | No | The currently effective version of the policy, with its milestones inlined. Null for UNLIMITED and MANUAL policies, and for accruing policies that have no active version currently in effect. |
+| `assignedEmployeeCount` | `number \| null` | No | The number of active employees currently assigned to this policy. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the policy was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the policy was last updated. Null when the policy has never been updated. |
+| `deletedAt` | `string \| null \| null` | No | UTC timestamp when the policy was deleted. Always null because deleted policies are excluded from the API. |
+
+<AccordionGroup>
+<Accordion title="currentVersion full type">
+
+```text
+{
+  id?: number | null,
+  policyId?: number | null,
+  effectiveDate?: string | null | null,
+  status?: string | null,
+  rateTransitions?: string | null,
+  firstAccrual?: string | null,
+  carryOverYmd?: string | null | null,
+  negativeBalanceResetOnCarryOver?: boolean | null,
+  milestones?: {
+    id?: number | null,
+    accrualBeginsInterval?: number | null,
+    accrualBeginsType?: string | null,
+    accrualHours?: number | null | null,
+    accrualInterval?: string | null,
+    maximumHours?: number | null | null,
+    maximumCarryOver?: number | null | null,
+    minimumCarryOver?: number | null | null,
+    accruesPerHourWorked?: boolean | null,
+    preaccruing?: boolean | null
+  }[] | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimeOffRequest
+
+`timeOff.getTimeOffRequest`
+
+Retrieves a single time off request by its ID. OAuth Scopes: time_off:requests
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.getTimeOffRequest({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off request ID. |
+| `returnActions` | `boolean` | No | Set to `true` to include the `_links` block naming the state transitions available to the caller for this time off request. Also accepts `1`, `yes` and `on`. Omitted from the response by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the time off request. |
+| `employeeId` | `number \| null` | No | The id of the employee requesting time off. |
+| `categoryId` | `number \| null` | No | The id of the time off category for the request. |
+| `startDate` | `string \| null` | No | The date the time off starts, in ISO 8601 format (YYYY-MM-DD). |
+| `endDate` | `string \| null` | No | The date the time off ends, in ISO 8601 format (YYYY-MM-DD). |
+| `amount` | `number \| null` | No | The amount of time off requested, measured in the unit defined by the time off category (e.g. 3.5 days if the unit is days, or 3.5 hours if the unit is hours). |
+| `unit` | `string \| null` | No | The unit of measurement for the time off request. |
+| `status` | `string \| null` | No | The status of the time off request. |
+| `requestedAt` | `string \| null` | No | UTC timestamp when the time off request was requested. |
+| `dailyAmounts` | `object[] \| null` | No | The amount of time off requested per day. |
+| `employeeNote` | `string \| null \| null` | No | The free-form note left by the employee who requested the time off. Null when never set. |
+| `managerNote` | `string \| null \| null` | No | The manager's note left when the request was approved or denied. Null when never set. |
+| `statusUpdatedAt` | `string \| null \| null` | No | UTC timestamp when the status was last updated. Null when the status has never changed. |
+| `statusUpdatedBy` | `number \| null \| null` | No | The id of the user who last updated the status. Null when the status has never changed. |
+| `_links` | `object \| null` | No | The state transitions available to the caller for this request. Only present when the request was made with `returnActions=true`. `self` is always present when the block is returned, and the absence of a transition is authoritative: calling it anyway returns 403 or 409. |
+
+<AccordionGroup>
+<Accordion title="dailyAmounts full type">
+
+```text
+{
+  date?: string | null,
+  amount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null,
+  fields?: {
+  }[] | null | null,
+  method?: string | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmployeeTimeOffPolicies
+
+`timeOff.listEmployeeTimeOffPolicies`
+
+Lists the time off policies assigned to an employee, with support for filtering and pagination. Ordered by effective date descending, so the most recent assignment is first. Only active assignments are returned; the archived and superceded rows the server keeps to track reassignment history are not surfaced. An active assignment may carry a past `endDate`: it remained in force up to that date and still contributes to historical accrual. OAuth Scopes: time_off:policies
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.listEmployeeTimeOffPolicies({ employeeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The employee ID. |
+| `filter` | `string` | No | OData filter expression applied to the employee's policy assignments. Supported operators: `eq` (equals, use `eq null` to match NULL), `ne` (not equals, use `ne null` to match NOT NULL), `lt` (less than), `le` (less than or equal), `gt` (greater than), `ge` (greater than or equal), `in` (value in list), `and` (combine clauses). Not supported: `or`, `not`, parenthesized grouping. Filterable fields: `policyId`, `categoryId`. Examples: `policyId eq 15`, `categoryId in (62, 64)`, `categoryId eq 64 and policyId eq 15`. |
+| `page` | `number` | No | The page number to retrieve. Rejected when the resulting offset would exceed the largest supported integer. |
+| `pageSize` | `number` | No | The number of items to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of employee time off policy assignments |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Pagination links. `prev` is absent on the first page and `next` is absent on the last; neither is ever null. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  policyId?: number | null,
+  categoryId?: number | null,
+  effectiveDate?: string | null | null,
+  endDate?: string | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPolicyAccrualStarts
+
+`timeOff.listPolicyAccrualStarts`
+
+Returns the time off policies currently assigned to a specific employee, as a list of `{timeOffPolicyId, timeOffTypeId, accrualStartDate}` records. Use this to find which policy governs each time off type for this employee and when their accruals began. This is the per-employee assignment view; use `list-time-off-policies` for the company-wide policy catalog. Includes all policy types (accruing, manual, and unlimited); the v1 form of this endpoint excluded manual and unlimited types — v1.1 includes them. OAuth Scopes: time_off
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.listPolicyAccrualStarts({ employeeId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timeOffPolicyId?: string | null,
+  timeOffTypeId?: number | null,
+  accrualStartDate?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTimeOffPolicies
+
+`timeOff.listTimeOffPolicies`
+
+Lists time off policies, with support for filtering, sorting, and pagination. Each accruing policy includes its currently effective version with milestones inlined. OAuth Scopes: time_off:policies
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.listTimeOffPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData filter expression applied to time off policies. Supported operators: `eq` (equals, use `eq null` to match NULL), `ne` (not equals, use `ne null` to match NOT NULL), `lt` (less than), `le` (less than or equal), `gt` (greater than), `ge` (greater than or equal), `in` (value in list), `and` (combine clauses). Not supported: `or`, `not`, parenthesized grouping. Filterable fields: `id`, `name`, `categoryId`, `type`, `createdAt`, `updatedAt`. Examples: `type eq 'ACCRUING'`, `categoryId in (22, 23)`, `type eq 'ACCRUING' and name eq 'Standard Vacation'`. |
+| `orderBy` | `string` | No | Sort the results by a property and direction, e.g. `name asc`. Sortable fields: `id`, `name`, `categoryId`, `type`, `createdAt`, `updatedAt`. |
+| `page` | `number` | No | The page number to retrieve. |
+| `pageSize` | `number` | No | The number of items to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of time off policies |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Pagination links. `prev` is absent on the first page and `next` is absent on the last; neither is ever null. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  categoryId?: number | null,
+  type?: string | null,
+  currentVersion?: {
+    id?: number | null,
+    policyId?: number | null,
+    effectiveDate?: string | null | null,
+    status?: string | null,
+    rateTransitions?: string | null,
+    firstAccrual?: string | null,
+    carryOverYmd?: string | null | null,
+    negativeBalanceResetOnCarryOver?: boolean | null,
+    milestones?: {
+      id?: number | null,
+      accrualBeginsInterval?: number | null,
+      accrualBeginsType?: string | null,
+      accrualHours?: number | null | null,
+      accrualInterval?: string | null,
+      maximumHours?: number | null | null,
+      maximumCarryOver?: number | null | null,
+      minimumCarryOver?: number | null | null,
+      accruesPerHourWorked?: boolean | null,
+      preaccruing?: boolean | null
+    }[] | null,
+    createdAt?: string | null | null,
+    updatedAt?: string | null | null
+  } | null | null,
+  assignedEmployeeCount?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeOffPoliciesLegacy
+
+`timeOff.listTimeOffPoliciesLegacy`
+
+Returns all non-deleted time off policies for the company, sorted alphabetically by name. Only includes policies whose time off type has not been deleted. OAuth Scopes: time_off
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.listTimeOffPoliciesLegacy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  timeOffTypeId?: number | null,
+  name?: string | null,
+  effectiveDate?: string | null | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTimeOffPolicyVersions
+
+`timeOff.listTimeOffPolicyVersions`
+
+Lists a time off policy's rate-table versions, with each version's milestones inlined. Ordered by effective date descending, most recent first, with a secondary ordering by version id so paging stays stable when two versions share an effective date. Both currently effective and superseded (archived) versions are returned; versions the server discarded when a schedule was re-saved are not. Unlimited and manual policies have no accrual schedule, so they return an empty list. OAuth Scopes: time_off:policies
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.listTimeOffPolicyVersions({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off policy ID. |
+| `filter` | `string` | No | OData filter expression applied to the policy's versions. Supported operators: `eq` (equals, use `eq null` to match NULL), `ne` (not equals, use `ne null` to match NOT NULL), `lt` (less than), `le` (less than or equal), `gt` (greater than), `ge` (greater than or equal), `in` (value in list), `and` (combine clauses). Not supported: `or`, `not`, parenthesized grouping. Filterable fields: `versionId` (matches the version `id`), `effectiveDate`, `status`. Examples: `status eq 'ARCHIVED'`, `effectiveDate ge '2026-01-01'`, `versionId in (10, 11)`. Note that a version with no effective date stores a zero date rather than NULL, so `effectiveDate eq null` never matches. |
+| `page` | `number` | No | The page number to retrieve. Rejected when the resulting offset would exceed the largest supported integer. |
+| `pageSize` | `number` | No | The number of items to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of time off policy versions |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Pagination links. `prev` is absent on the first page and `next` is absent on the last; neither is ever null. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  policyId?: number | null,
+  effectiveDate?: string | null | null,
+  status?: string | null,
+  rateTransitions?: string | null,
+  firstAccrual?: string | null,
+  carryOverYmd?: string | null | null,
+  negativeBalanceResetOnCarryOver?: boolean | null,
+  milestones?: {
+    id?: number | null,
+    accrualBeginsInterval?: number | null,
+    accrualBeginsType?: string | null,
+    accrualHours?: number | null | null,
+    accrualInterval?: string | null,
+    maximumHours?: number | null | null,
+    maximumCarryOver?: number | null | null,
+    minimumCarryOver?: number | null | null,
+    accruesPerHourWorked?: boolean | null,
+    preaccruing?: boolean | null
+  }[] | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeOffRequestComments
+
+`timeOff.listTimeOffRequestComments`
+
+Lists the comments on a time off request. OAuth Scopes: time_off:requests
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.listTimeOffRequestComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off request ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null | null,
+  comment?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeOffRequests
+
+`timeOff.listTimeOffRequests`
+
+Lists time off requests, with support for filtering, sorting, and pagination. OAuth Scopes: time_off:requests
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.listTimeOffRequests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData filter expression applied to time off requests. Supported operators: `eq` (equals, use `eq null` to match NULL), `ne` (not equals, use `ne null` to match NOT NULL), `lt` (less than), `le` (less than or equal), `gt` (greater than), `ge` (greater than or equal), `in` (value in list), `and` (combine clauses). Not supported: `or`, `not`, parenthesized grouping. Filterable fields: `id`, `employeeId`, `categoryId`, `startDate`, `endDate`, `amount`, `unit`, `status`, `requestedAt`. `status` accepts the four values of the response enum. A request that a later edit replaced is never returned by this endpoint, so no filter can select one. Examples: `status eq 'approved'`, `employeeId in (614, 615, 616)`, `status eq 'approved' and startDate ge '2026-04-01' and endDate le '2026-05-01'`. |
+| `orderBy` | `string` | No | Sort the results by a property and direction, e.g. `requestedAt desc`. Defaults to `requestedAt desc`. |
+| `page` | `number` | No | The page number to retrieve. |
+| `pageSize` | `number` | No | The number of items to return per page. |
+| `returnActions` | `boolean` | No | Set to `true` to include the `_links` block naming the state transitions available to the caller for this time off request. Also accepts `1`, `yes` and `on`. Omitted from the response by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of time off requests |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  categoryId?: number | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  amount?: number | null,
+  unit?: string | null,
+  status?: string | null,
+  requestedAt?: string | null,
+  dailyAmounts?: {
+    date?: string | null,
+    amount?: number | null
+  }[] | null,
+  employeeNote?: string | null | null,
+  managerNote?: string | null | null,
+  statusUpdatedAt?: string | null | null,
+  statusUpdatedBy?: number | null | null,
+  _links?: Record<string, {
+    href?: string | null,
+    fields?: {
+    }[] | null | null,
+    method?: string | null | null
+  }> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+  } | null | null,
+  next?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeOffRequestsLegacy
+
+`timeOff.listTimeOffRequestsLegacy`
+
+Returns time off requests whose date range overlaps the `start`/`end` window, requests whose `updated` timestamp is on or after `updatedSince`, or, when all three are supplied, requests matching either one. Supply `start` and `end` together (YYYY-MM-DD), `updatedSince`, or all three. The date search is inclusive: requests whose date range overlaps the query window are returned. Results can be further filtered by status, employee, time off type, or limited to requests the caller can approve. **Do not pass `employeeId=0` expecting the caller's own requests.** Unlike Get Employee (`get-employee`), the `0` self sentinel is not supported here and returns an empty array with HTTP `200` rather than an error, which is easily misread as the caller having no requests. Use `action=myRequests` for the authenticated caller's own requests, or resolve their internal employee ID with `get-employee` using the id `0` and pass that value. **An empty result does not mean the employee has no requests.** A
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.listTimeOffRequestsLegacy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+| `id` | `string` | No | A particular request ID to limit the response to. |
+| `action` | `view \| approve \| myRequests` | No | Limit to requests the caller can `view`, requests they can `approve`, or only their own requests via `myRequests`. Defaults to `view`. |
+| `employeeId` | `string` | No | A particular internal employee ID to limit the response to. |
+| `start` | `string` | No | The left boundary of the search window, in YYYY-MM-DD format. Required unless `updatedSince` is supplied, and always required together with `end`. Returns any request whose end date falls on or after this date — i.e., requests that are still active at the start of your window. To find all requests overlapping a date range, pass your range start here. Note: this parameter filters on each request's *end* date, not its start date. |
+| `end` | `string` | No | The right boundary of the search window, in YYYY-MM-DD format. Required unless `updatedSince` is supplied, and always required together with `start`. Returns any request whose start date falls on or before this date — i.e., requests that have begun by the end of your window. To find all requests overlapping a date range, pass your range end here. Note: this parameter filters on each request's *start* date, not its end date. |
+| `updatedSince` | `string` | No | An inclusive lower bound on each request's `updated` timestamp, as an ISO 8601 date-time with a `Z` or numeric offset and no fractional seconds, for example `2026-01-05T13:45:00Z`. URL-encode a `+` offset as `%2B`. Use this to pick up retroactive changes that a `start`/`end` window alone cannot surface. `updated` is set when a request is created and moves when it is approved, denied, canceled, superseded, or edited. Editing a pending request supersedes it with a new request that has a new `id`. Changes to related data do not move `updated`: the employee's name, the time off type's name, icon, or unit, comments, and the caller's permissions. Requests that stop being returned, such as those that are deleted or belong to a deleted employee or time off type, are not reported. Poll with an overlap rather than from the exact last `updated` value, because a change can commit shortly after the time it records. When this parameter is supplied `start` and `end` become optional; when all three are supplied, requests matching either the window or this bound are returned. Results are then ordered by `updated` ascending, then `id` ascending; no ordering is guaranteed otherwise. |
+| `type` | `string` | No | A comma-separated list of time off type IDs to filter by. If omitted, requests of all types are included. |
+| `status` | `string` | No | A comma-separated list of request status values to filter by. Accepted values are approved, denied, superceded, requested, and canceled. If omitted, requests of all statuses are included. |
+| `excludeNote` | `string` | No | When set to any truthy value, omits the `notes` object from each request in the response. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  employeeId?: string | null,
+  name?: string | null,
+  start?: string | null,
+  end?: string | null,
+  created?: string | null,
+  updated?: string | null | null,
+  status?: {
+    lastChanged?: string | null,
+    lastChangedByUserId?: string | null,
+    status?: string | null
+  } | null,
+  type?: {
+    id?: string | null,
+    name?: string | null,
+    icon?: string | null
+  } | null,
+  amount?: {
+    unit?: string | null,
+    amount?: number | null
+  } | null,
+  actions?: {
+    view?: boolean | null,
+    edit?: boolean | null,
+    cancel?: boolean | null,
+    approve?: boolean | null,
+    deny?: boolean | null,
+    bypass?: boolean | null
+  } | null,
+  dates?: Record<string, number> | null,
+  notes?: {
+    employee?: string | null,
+    manager?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTimeOffTypes
+
+`timeOff.listTimeOffTypes`
+
+Lists the company's active time off types — PTO options, vacation, sick leave, and other time off categories — along with the company's default hours-per-day schedule. Pass `mode=request` to filter to only types the authenticated employee has permission to request. Time off type names are company-configured labels; common terms like "PTO" may not appear verbatim and may be expressed as "Vacation" or another company-specific name. The returned list is also permission-filtered: an admin caller may see types (e.g., "Sick") that a non-admin caller does not, so the set available for a given user depends on the caller's role. If a user's term does not exactly match a returned type name, present the available types as options rather than choosing one heuristically. OAuth Scopes: time_off
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.listTimeOffTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+| `mode` | `request` | No | Set to `request` to limit the results to time off types the authenticated employee can request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeOffTypes` | `object[] \| null` | No | — |
+| `defaultHours` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeOffTypes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  units?: string | null,
+  color?: string | null | null,
+  icon?: string | null | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultHours full type">
+
+```text
+{
+  name?: string | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWhosOut
+
+`timeOff.listWhosOut`
+
+Lists approved time off occurrences overlapping the requested date range, scoped to employees the caller can see. Results the caller lacks permission to view are silently excluded. Dates are interpreted in the company timezone. Results are sorted by start date ascending, then id ascending. OAuth Scopes: time_off
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.listWhosOut({ start: '09:00', end: '17:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | Inclusive start date (YYYY-MM-DD). Interpreted in the company timezone. |
+| `end` | `string` | Yes | Inclusive end date (YYYY-MM-DD). Must be on or after start; the range may not exceed 366 days. |
+| `filter` | `string` | No | OData filter expression applied to who's out results. Supported operators: `eq` (equals), `in` (value in list), `and` (combine clauses). Filterable fields: `employeeId` (int), `department` (int), `division` (int), `location` (int). Examples: `employeeId eq 42`, `department in (10, 20) and location eq 5`. |
+| `directReportsOnly` | `boolean` | No | When true, restrict to time off for the caller's direct reports. Callers with no direct reports receive an empty result. |
+| `includePersons` | `boolean` | No | When true, embed a persons map of employee display data alongside results. |
+| `page` | `number` | No | The page number to retrieve. |
+| `pageSize` | `number` | No | The number of items to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of approved time off occurrences |
+| `persons` | `object \| null` | No | Employee display data keyed by employee id. Present only when includePersons=true. |
+| `_links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  employeeId?: number | null,
+  timeOffTypeId?: number | null,
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="persons full type">
+
+```text
+Record<string, {
+  id?: number | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  displayName?: string | null,
+  jobTitle?: string | null | null,
+  photoUrl?: string | null | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWhosOutLegacy
+
+`timeOff.listWhosOutLegacy`
+
+Returns a date-sorted list of employees who are out and company holidays for the specified period. Defaults to today through 14 days out when dates are omitted. Results include both `timeOff` entries (employee requests) and `holiday` entries, each identified by `type`. An empty array may mean no one is out, or that no holidays have been configured in the BambooHR company calendar — holidays must be set up there before they appear here. The `filter: off` parameter applies only to employee time-off entries; holidays are independently filtered per-employee based on holiday visibility settings, and that filter is not disabled by `filter: off`. OAuth Scopes: time_off
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.listWhosOutLegacy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+| `start` | `string` | No | Start date in YYYY-MM-DD format. Defaults to today. |
+| `end` | `string` | No | End date in YYYY-MM-DD format. Defaults to 14 days after the start date. |
+| `filter` | `off` | No | Controls the Who's Out calendar filter. By default (parameter omitted), results are limited to the set of employees defined by the authenticated user's saved Who's Out calendar filter (the same filter applied to their in-app Who's Out view). A user with no filter configured sees all employees; a user with a saved filter (e.g. by department, location, division) sees only the configured subset. Set to `off` to ignore the saved filter and return employee time-off entries for everyone — useful for admins or integrations that need the complete company-wide view, or to diagnose whether incomplete results are caused by the saved filter. Note: this parameter applies to employee `timeOff` entries only. `holiday` entries are filtered separately on a per-employee basis (holidays can be configured as visible to specific employees) and that filter is not affected by `filter: off`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  employeeId?: number | null,
+  name?: string | null,
+  start?: string | null,
+  end?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unassignEmployeeTimeOffPolicy
+
+`timeOff.unassignEmployeeTimeOffPolicy`
+
+Unassigns a time off policy from an employee. The assignment stops being current as of today; nothing is deleted, and the employee's historical balances and time off requests are preserved. Because the assignment is end-dated rather than removed, a subsequent `GET` of the employee's policies still returns it, under a new ID and carrying the past `endDate`. A future-dated assignment is unassigned as of its own effective date, and because it was never in force it leaves no historical record. Unassigning also ends any other assignment the employee holds in the same time off category that is scheduled to start after the unassignment date, so that they are not re-enrolled in that category later. An assignment whose `endDate` has already passed is left unchanged: it was only ever in force up to that date, and it still contributes to historical accrual. This operation is idempotent: it returns `204` whether or not an assignment was changed, including when no assignment carries the given ID, w
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.timeOff.unassignEmployeeTimeOffPolicy({ employeeId: 1, assignmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The employee ID. |
+| `assignmentId` | `number` | Yes | The policy assignment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateEmployeeTimeOffPolicyAssignment
+
+`timeOff.updateEmployeeTimeOffPolicyAssignment`
+
+Updates one of an employee's time off policy assignments using JSON Merge Patch semantics: a field left out of the body keeps its current value, and at least one of `policyId` and `effectiveDate` must be present. `policyId` reassigns the employee to another policy in the same time off category; reassigning to a policy in a different category is rejected, since that is an assignment for the other category and is created with `POST`. `effectiveDate` moves the date the assignment takes effect (the accrual basis date for accruing policies); it must not precede the employee's hire date, and on an assignment that has already ended it must not pass the end date. `endDate` is server managed and not accepted. The change is recorded the way the admin UI records it: the addressed assignment is kept as an audit copy with status `SUPERSEDED` and a new assignment carrying the requested policy and effective date takes its place, so the response's `id` differs from `assignmentId` whenever something ch
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeOff.updateEmployeeTimeOffPolicyAssignment({ employeeId: 1, assignmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The employee ID. |
+| `assignmentId` | `number` | Yes | The ID of the active policy assignment to update, as returned by the list endpoint. |
+| `policyId` | `number` | No | The id of the time off policy to reassign the employee to. Must be an existing, non-deleted policy in the same time off category as the assignment being updated. The assignment keeps its effective date unless `effectiveDate` is supplied too, so the employee's history for the category is recalculated under the new policy from that date. |
+| `effectiveDate` | `string` | No | The new date the assignment takes effect, in ISO 8601 format (YYYY-MM-DD). For accruing policies this is the accrual basis date. Must not precede the employee's hire date, and on an assignment that has already ended must not pass its end date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the policy assignment. |
+| `employeeId` | `number \| null` | No | The id of the employee the policy is assigned to. |
+| `policyId` | `number \| null` | No | The id of the assigned time off policy. |
+| `categoryId` | `number \| null` | No | The id of the time off category the assigned policy belongs to. Denormalized so callers do not need a second request to resolve the policy. |
+| `effectiveDate` | `string \| null \| null` | No | The date the assignment takes effect, in ISO 8601 format (YYYY-MM-DD). For accruing policies this is the accrual basis date. |
+| `endDate` | `string \| null \| null` | No | The date the assignment ends, in ISO 8601 format (YYYY-MM-DD). Null when the assignment is open ended. Read-only; the server manages it when a successor assignment supersedes this one. |
+| `createdAt` | `string \| null \| null` | No | UTC timestamp when the assignment was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the assignment was last updated. Null when the assignment has never been updated. |
+| `status` | `string \| null` | No | The assignment's lifecycle state. ACTIVE assignments are the ones the list endpoint returns, including those whose `endDate` has passed: an ended assignment is still the record of the period it covered. ARCHIVED means the assignment is no longer in effect for any date: a later write starting on or before its effective date replaced or cancelled it, whether or not it had already taken effect. It is kept as history and never returns to the list. SUPERSEDED is the pre-change snapshot kept when an assignment is unassigned or its date or policy is changed; the successor row carries the change. Only ACTIVE appears in list responses; the other two appear inside `supersededAssignments` on the write response that produced them. |
+| `supersededAssignments` | `object[] \| null` | No | The assignments in the same category that this write changed. An assignment that was in force on the new effective date is end-dated to the day before and keeps status ACTIVE; an assignment starting on or after the new effective date, whether scheduled or already in effect, is ARCHIVED (no longer in effect, kept as history) and no longer appears in the list endpoint; on an update, the assignment that was addressed is kept with its original dates as the SUPERSEDED snapshot. Empty when the write changed nothing else. |
+
+<AccordionGroup>
+<Accordion title="supersededAssignments full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  policyId?: number | null,
+  categoryId?: number | null,
+  effectiveDate?: string | null | null,
+  endDate?: string | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePolicyAccrualStarts
+
+`timeOff.updatePolicyAccrualStarts`
+
+Assigns time off policies to an employee with accruals starting on the specified date. On success, returns the current list of assigned policies including manual and unlimited policy types. OAuth Scopes: time_off.write
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.updatePolicyAccrualStarts({
+	employeeId: 1,
+	body: [{ timeOffPolicyId: 1, accrualStartDate: '2025-01-01' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The internal employee ID of the employee whose time off policies are being assigned. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  timeOffPolicyId: number,
+  accrualStartDate: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timeOffPolicyId?: number | null,
+  timeOffTypeId?: number | null,
+  accrualStartDate?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTimeOffCategory
+
+`timeOff.updateTimeOffCategory`
+
+Partially updates a time off category using JSON Merge Patch semantics. Only fields present in the request body are changed. Setting `enabled` to false disables the category and removes it from payroll; disabling an already disabled category is a no-op. Changing `unit` converts every existing balance, request, and history amount for the category and requires `hoursPerDay`. Category names are unique among all of the company's categories, including disabled and deleted ones, so renaming onto a name already in use returns a 409 identifying the category that holds it. Accepts both `application/merge-patch+json` and `application/json`. OAuth Scopes: time_off:categories.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeOff.updateTimeOffCategory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off category ID. |
+| `name` | `string` | No | The name of the time off category. Must be unique among all of the company's categories, including disabled and deleted ones; a collision returns a 409 identifying the category that holds the name. |
+| `unit` | `HOURS \| DAYS` | No | The unit of measurement for the time off category. Changing this converts every existing balance, request, and history amount for the category, and requires `hoursPerDay`. |
+| `color` | `4AADA4 \| 56AFDD \| B185DA \| E8454D \| F96422 \| EEF448 \| 6A6A6A \| null` | No | The color for the category, as a six character hex code without a leading "#". Must be one of the supported category colors. Send null to use the company color. |
+| `icon` | `string` | No | The icon for the category. |
+| `paid` | `boolean` | No | Whether time off in this category is paid. |
+| `includeInPayroll` | `boolean` | No | Whether this category should be included in payroll. Only takes effect when the company has payroll with timecard auto sync enabled. |
+| `enabled` | `boolean` | No | Whether the category is available for new time off requests. Setting this to false disables the category and also removes it from payroll. Disabling an already disabled category is a no-op. |
+| `hoursPerDay` | `number` | No | The number of hours in a work day, used to convert existing amounts when `unit` changes. Required when `unit` differs from the category's current unit, and ignored otherwise. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the time off category. |
+| `name` | `string \| null` | No | The name of the time off category. |
+| `unit` | `string \| null` | No | The unit of measurement for the time off category, in either days or hours. |
+| `color` | `string \| null \| null` | No | The color associated with the time off category. |
+| `icon` | `string \| null` | No | The icon representing the time off category. |
+| `paid` | `boolean \| null` | No | Indicates if the time off category is paid. |
+| `includeInPayroll` | `boolean \| null` | No | Indicates if the time off category should be included in payroll. |
+| `enabled` | `boolean \| null` | No | Indicates if the time off category is currently in use. A disabled category is retained for historical records but cannot be selected on new time off requests. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the time off category was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the time off category was last updated. |
+| `deletedAt` | `string \| null \| null` | No | UTC timestamp when the time off category was deleted. |
+
+
+
+---
+
+## updateTimeOffPolicy
+
+`timeOff.updateTimeOffPolicy`
+
+Partially updates a time off policy using JSON Merge Patch semantics. A supplied version replaces the complete accrual schedule by archiving overlapping versions and creating a new version, matching admin Edit Schedule. OAuth Scopes: time_off:policies.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeOff.updateTimeOffPolicy({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off policy ID. |
+| `name` | `string` | No | The policy name. Must be unique among active policies in the category. |
+| `version` | `object` | No | The initial version of an accruing time off policy, including the milestones that define its accrual schedule. Required when creating an ACCRUING policy; forbidden for UNLIMITED and MANUAL. |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  effectiveDate: string,
+  rateTransitions?: IMMEDIATELY | NEXT_PERIOD,
+  firstAccrual?: PRORATE | FULL,
+  carryOverYmd?: string,
+  negativeBalanceResetOnCarryOver?: boolean,
+  milestones: {
+    accrualBeginsInterval: number,
+    accrualBeginsType: IMMEDIATELY | DAYS | WEEKS | MONTHS | YEARS,
+    accrualHours?: number | null,
+    accrualInterval: HOURLY | DAILY | WEEKLY | BIWEEKLY | SEMIMONTHLY | MONTHLY | QUARTERLY | SEMIANNUALLY | ANNUALLY | ANNIVERSARY,
+    maximumHours?: number | null,
+    maximumCarryOver?: number | null,
+    minimumCarryOver?: number | null,
+    accruesPerHourWorked?: boolean,
+    preaccruing?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the time off policy. |
+| `name` | `string \| null` | No | The name of the time off policy. |
+| `categoryId` | `number \| null` | No | The id of the time off category this policy belongs to. |
+| `type` | `string \| null` | No | The type of the time off policy. |
+| `currentVersion` | `object \| null` | No | The currently effective version of the policy, with its milestones inlined. Null for UNLIMITED and MANUAL policies, and for accruing policies that have no active version currently in effect. |
+| `assignedEmployeeCount` | `number \| null` | No | The number of active employees currently assigned to this policy. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the policy was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the policy was last updated. Null when the policy has never been updated. |
+| `deletedAt` | `string \| null \| null` | No | UTC timestamp when the policy was deleted. Always null because deleted policies are excluded from the API. |
+
+<AccordionGroup>
+<Accordion title="currentVersion full type">
+
+```text
+{
+  id?: number | null,
+  policyId?: number | null,
+  effectiveDate?: string | null | null,
+  status?: string | null,
+  rateTransitions?: string | null,
+  firstAccrual?: string | null,
+  carryOverYmd?: string | null | null,
+  negativeBalanceResetOnCarryOver?: boolean | null,
+  milestones?: {
+    id?: number | null,
+    accrualBeginsInterval?: number | null,
+    accrualBeginsType?: string | null,
+    accrualHours?: number | null | null,
+    accrualInterval?: string | null,
+    maximumHours?: number | null | null,
+    maximumCarryOver?: number | null | null,
+    minimumCarryOver?: number | null | null,
+    accruesPerHourWorked?: boolean | null,
+    preaccruing?: boolean | null
+  }[] | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTimeOffRequest
+
+`timeOff.updateTimeOffRequest`
+
+Updates an existing time off request using JSON Merge Patch semantics: only the fields present in the body are changed, and `employeeNote` may be set to null to clear it. Accepts both `application/merge-patch+json` and `application/json`. Editing a request whose status is REQUESTED replaces the stored request and restarts its approval workflow, so the `id` in the response differs from the id in the path. That `id` is authoritative and should replace any id the client is holding; the id that was replaced returns 410 from then on. `requestedAt` is carried over from the replaced request, and editing a request whose status is APPROVED updates it in place, so `id` and `requestedAt` are both unchanged in that case. Changing `startDate` or `endDate` requires sending `dailyAmounts` in the same request, so the per-day breakdown always covers the stored range. Omitting it returns 422; the server does not redistribute amounts on the caller's behalf. OAuth Scopes: time_off:requests.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeOff.updateTimeOffRequest({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time off request ID. |
+| `returnActions` | `boolean` | No | Set to `true` to include the `_links` block naming the state transitions available to the caller for this time off request. Also accepts `1`, `yes` and `on`. Omitted from the response by default. |
+| `categoryId` | `number` | No | The id of the time off category for the request. |
+| `startDate` | `string` | No | The date the time off starts, in ISO 8601 format (YYYY-MM-DD). |
+| `endDate` | `string` | No | The date the time off ends (inclusive), in ISO 8601 format (YYYY-MM-DD). |
+| `employeeNote` | `string \| null` | No | A note from the requester. Pass null to clear it. Maximum 1024 characters. |
+| `dailyAmounts` | `object[]` | No | The per-day amounts of time off requested, each within the request date range. Replaces the existing breakdown entirely, and restates the total amount with it. Required whenever `startDate` or `endDate` changes. |
+
+<AccordionGroup>
+<Accordion title="dailyAmounts full type">
+
+```text
+{
+  date?: string,
+  amount?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the time off request. |
+| `employeeId` | `number \| null` | No | The id of the employee requesting time off. |
+| `categoryId` | `number \| null` | No | The id of the time off category for the request. |
+| `startDate` | `string \| null` | No | The date the time off starts, in ISO 8601 format (YYYY-MM-DD). |
+| `endDate` | `string \| null` | No | The date the time off ends, in ISO 8601 format (YYYY-MM-DD). |
+| `amount` | `number \| null` | No | The amount of time off requested, measured in the unit defined by the time off category (e.g. 3.5 days if the unit is days, or 3.5 hours if the unit is hours). |
+| `unit` | `string \| null` | No | The unit of measurement for the time off request. |
+| `status` | `string \| null` | No | The status of the time off request. |
+| `requestedAt` | `string \| null` | No | UTC timestamp when the time off request was requested. |
+| `dailyAmounts` | `object[] \| null` | No | The amount of time off requested per day. |
+| `employeeNote` | `string \| null \| null` | No | The free-form note left by the employee who requested the time off. Null when never set. |
+| `managerNote` | `string \| null \| null` | No | The manager's note left when the request was approved or denied. Null when never set. |
+| `statusUpdatedAt` | `string \| null \| null` | No | UTC timestamp when the status was last updated. Null when the status has never changed. |
+| `statusUpdatedBy` | `number \| null \| null` | No | The id of the user who last updated the status. Null when the status has never changed. |
+| `_links` | `object \| null` | No | The state transitions available to the caller for this request. Only present when the request was made with `returnActions=true`. `self` is always present when the block is returned, and the absence of a transition is authoritative: calling it anyway returns 403 or 409. |
+
+<AccordionGroup>
+<Accordion title="dailyAmounts full type">
+
+```text
+{
+  date?: string | null,
+  amount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null,
+  fields?: {
+  }[] | null | null,
+  method?: string | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

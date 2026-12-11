@@ -1,0 +1,856 @@
+---
+title: "Mailgun API: Account Templates"
+sidebarTitle: "Account Templates"
+description: "Mailgun API reference for Account Templates: 14 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy.update
+
+`accountTemplates.copy.update`
+
+Copy a template (PUT /v4/templates/&#123;template_name&#125;/copy).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.accountTemplates.copy.update({
+	template_name: 'order-confirmation',
+	requests: [{ account_id: '68d16780d1ffb196ac7b2ccd', name: 'hard bounce rate' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | The name of the source template |
+| `requests` | `object[]` | Yes | List of copy requests |
+| `source_versions` | `string[]` | No | Versions to copy or all versions if empty. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  account_id: string,
+  name: string,
+  domain?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `failed_copies` | `object[] \| null` | No | Failed copy requests |
+| `error` | `string \| null` | No | A error that occurred during copying |
+
+<AccordionGroup>
+<Accordion title="failed_copies full type">
+
+```text
+{
+  account_id?: string | null,
+  name?: string | null,
+  domain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename.update
+
+`accountTemplates.rename.update`
+
+Rename a template (PUT /v4/templates/&#123;template_name&#125;/rename/&#123;new_template_name&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.accountTemplates.rename.update({ template_name: 'order-confirmation', new_template_name: 'order-receipt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | The current name of the template. |
+| `new_template_name` | `string` | Yes | The name for the new template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `template` | `object \| null` | No | Template change details |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name?: string | null,
+  version?: {
+    tag?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templates.create
+
+`accountTemplates.templates.create`
+
+Create an account-level template.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.accountTemplates.templates.create({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the template being stored. Supports utf-8 characters and name will be down cased. |
+| `description` | `string` | No | Description of the template being stored |
+| `createdBy` | `string` | No | Optional metadata field api user can indicate who created the template. |
+| `template` | `string` | No | Content of the template. |
+| `tag` | `string` | No | Initial tag of the created version. If the template parameter is provided and the tag is missing, the default value `initial` is used. |
+| `comment` | `string` | No | Version comment. This is valid only if a new version is being created. (template parameter is provided.) |
+| `headers` | `string` | No | Key value JSON object of headers to be stored with the template. Where key is the header name and value is the header value. The header names `From`, `Subject`, and `Reply-To` are the only ones currently supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `template` | `object \| null` | No | Template details |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  id?: string | null,
+  domain?: string | null,
+  version?: {
+    tag?: string | null,
+    template?: string | null,
+    engine?: string | null,
+    mjml?: string | null,
+    createdAt?: string | null,
+    comment?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    headers?: Record<string, string> | null
+  } | null | null,
+  versions?: {
+    tag?: string | null,
+    template?: string | null,
+    engine?: string | null,
+    mjml?: string | null,
+    createdAt?: string | null,
+    comment?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    headers?: Record<string, string> | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templates.delete
+
+`accountTemplates.templates.delete`
+
+Delete an account-level template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.accountTemplates.templates.delete({ template_name: 'order-confirmation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Template name to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `template` | `object \| null` | No | Template change details |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name?: string | null,
+  version?: {
+    tag?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templates.deleteAll
+
+`accountTemplates.templates.deleteAll`
+
+Delete all account-level templates.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.accountTemplates.templates.deleteAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## templates.get
+
+`accountTemplates.templates.get`
+
+Get an account-level template.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.accountTemplates.templates.get({ template_name: 'order-confirmation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Template name to fetch. |
+| `active` | `string` | No | If this flag is set to yes the active version of the template is included in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `object \| null` | No | Template details |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  id?: string | null,
+  domain?: string | null,
+  version?: {
+    tag?: string | null,
+    template?: string | null,
+    engine?: string | null,
+    mjml?: string | null,
+    createdAt?: string | null,
+    comment?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    headers?: Record<string, string> | null
+  } | null | null,
+  versions?: {
+    tag?: string | null,
+    template?: string | null,
+    engine?: string | null,
+    mjml?: string | null,
+    createdAt?: string | null,
+    comment?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    headers?: Record<string, string> | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templates.list
+
+`accountTemplates.templates.list`
+
+Get account-level templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.accountTemplates.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `first \| last \| next \| previous` | No | Name of the page to retrieve. Value can be `first`, `last`, `next`, or `previous`. Defaults to `first`. |
+| `limit` | `number` | No | Number of templates to retrieve. Default and max limit is 100. |
+| `p` | `string` | No | Pivot used to retrieve the next page of templates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of items |
+| `paging` | `object \| null` | No | Pagination details |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  id?: string | null,
+  domain?: string | null,
+  version?: {
+    tag?: string | null,
+    template?: string | null,
+    engine?: string | null,
+    mjml?: string | null,
+    createdAt?: string | null,
+    comment?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    headers?: Record<string, string> | null
+  } | null | null,
+  versions?: {
+    tag?: string | null,
+    template?: string | null,
+    engine?: string | null,
+    mjml?: string | null,
+    createdAt?: string | null,
+    comment?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    headers?: Record<string, string> | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  previous?: string | null,
+  first?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templates.update
+
+`accountTemplates.templates.update`
+
+Update an account-level template.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.accountTemplates.templates.update({ template_name: 'order-confirmation', description: 'Production alerts webhook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | The template name. |
+| `description` | `string` | Yes | Update description of the template being updated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `template` | `object \| null` | No | Template change details |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name?: string | null,
+  version?: {
+    tag?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.create
+
+`accountTemplates.versions.create`
+
+Create an account-level template version.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.accountTemplates.versions.create({ template_name: 'order-confirmation', template: '<p>Your order has shipped.</p>', tag: 'my-tag-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Template name to create the new version for. |
+| `template` | `string` | Yes | Content of the template. |
+| `tag` | `string` | Yes | Tag of the version that is being created. Must be unique to the template. |
+| `comment` | `string` | No | Comment related to the version that is being created. |
+| `active` | `string` | No | If this flag is set to yes, this version becomes active |
+| `headers` | `string` | No | Key value JSON object of headers to be stored with the template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `template` | `object \| null` | No | Template details |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  id?: string | null,
+  domain?: string | null,
+  version?: {
+    tag?: string | null,
+    template?: string | null,
+    engine?: string | null,
+    mjml?: string | null,
+    createdAt?: string | null,
+    comment?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    headers?: Record<string, string> | null
+  } | null | null,
+  versions?: {
+    tag?: string | null,
+    template?: string | null,
+    engine?: string | null,
+    mjml?: string | null,
+    createdAt?: string | null,
+    comment?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    headers?: Record<string, string> | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.delete
+
+`accountTemplates.versions.delete`
+
+Delete an account-level template version.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.accountTemplates.versions.delete({ template_name: 'order-confirmation', version_name: 'shipping-v1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Template name the version is stored under. |
+| `version_name` | `string` | Yes | Tag of the version of the template to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `template` | `object \| null` | No | Template change details |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name?: string | null,
+  version?: {
+    tag?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.get
+
+`accountTemplates.versions.get`
+
+Get an account-level template version.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.accountTemplates.versions.get({ template_name: 'order-confirmation', version_name: 'shipping-v1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Template name the version is for. |
+| `version_name` | `string` | Yes | Tag of the version of the template to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `object \| null` | No | Template details |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  id?: string | null,
+  domain?: string | null,
+  version?: {
+    tag?: string | null,
+    template?: string | null,
+    engine?: string | null,
+    mjml?: string | null,
+    createdAt?: string | null,
+    comment?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    headers?: Record<string, string> | null
+  } | null | null,
+  versions?: {
+    tag?: string | null,
+    template?: string | null,
+    engine?: string | null,
+    mjml?: string | null,
+    createdAt?: string | null,
+    comment?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    headers?: Record<string, string> | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.list
+
+`accountTemplates.versions.list`
+
+Get all account-level template versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.accountTemplates.versions.list({ template_name: 'order-confirmation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Template name to fetch the versions for. |
+| `page` | `first \| last \| next \| previous` | No | Name of the page to retrieve. Value can be `first`, `last`, `next`, or `previous`. Defaults to `first`. |
+| `limit` | `number` | No | Number of versions to retrieve. Default and max limit is 100. |
+| `p` | `string` | No | Pivot used to retrieve the next page of versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `object \| null` | No | Template details |
+| `paging` | `object \| null` | No | Pagination details |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  id?: string | null,
+  domain?: string | null,
+  version?: {
+    tag?: string | null,
+    template?: string | null,
+    engine?: string | null,
+    mjml?: string | null,
+    createdAt?: string | null,
+    comment?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    headers?: Record<string, string> | null
+  } | null | null,
+  versions?: {
+    tag?: string | null,
+    template?: string | null,
+    engine?: string | null,
+    mjml?: string | null,
+    createdAt?: string | null,
+    comment?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    headers?: Record<string, string> | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  previous?: string | null,
+  first?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.update
+
+`accountTemplates.versions.update`
+
+Update an account-level template version.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.accountTemplates.versions.update({ template_name: 'order-confirmation', version_name: 'shipping-v1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Template name the version is stored under. |
+| `version_name` | `string` | Yes | Tag of the version of the template to be updated. |
+| `template` | `string` | No | Content of the template. |
+| `comment` | `string` | No | Comment related to the version. |
+| `active` | `string` | No | If this flag is set to yes, this version becomes active |
+| `headers` | `string` | No | Key value JSON object of headers to be stored with the template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `template` | `object \| null` | No | Template change details |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name?: string | null,
+  version?: {
+    tag?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versionsCopy.update
+
+`accountTemplates.versionsCopy.update`
+
+Copy an account-level template version.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.accountTemplates.versionsCopy.update({ template_name: 'order-confirmation', version_name: 'shipping-v1', new_version_name: 'shipping-v2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Template name the version is stored under. |
+| `version_name` | `string` | Yes | Tag of the version to copy. |
+| `new_version_name` | `string` | Yes | The name for the new version. If the version name already exists, the copy will fail. |
+| `comment` | `string` | No | Comment to be used for the new version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `version` | `object \| null` | No | Created version details |
+| `template` | `object \| null` | No | Deprecated: Use 'version' field |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  tag?: string | null,
+  template?: string | null,
+  engine?: string | null,
+  mjml?: string | null,
+  createdAt?: string | null,
+  comment?: string | null,
+  active?: boolean | null,
+  id?: string | null,
+  headers?: Record<string, string> | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  tag?: string | null,
+  template?: string | null,
+  engine?: string | null,
+  mjml?: string | null,
+  createdAt?: string | null,
+  comment?: string | null,
+  active?: boolean | null,
+  id?: string | null,
+  headers?: Record<string, string> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

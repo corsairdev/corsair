@@ -1,0 +1,87 @@
+---
+title: "Polar API: Webhook Deliveries"
+sidebarTitle: "Webhook Deliveries"
+description: "Polar API reference for Webhook Deliveries: 1 `polar.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`webhookDeliveries.list`
+
+List webhook deliveries. Deliveries are all the attempts to deliver a webhook event to an endpoint. Filters: endpoint_id, start_timestamp, end_timestamp, succeeded, query, http_code_class, event_type. Scope: webhooks:read or webhooks:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.webhookDeliveries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint_id` | `string \| string[] \| null` | No | Filter by webhook endpoint ID. |
+| `start_timestamp` | `string \| null` | No | Filter deliveries after this timestamp. |
+| `end_timestamp` | `string \| null` | No | Filter deliveries before this timestamp. |
+| `succeeded` | `boolean \| null` | No | Filter by delivery success status. |
+| `query` | `string \| null` | No | Query to filter webhook deliveries. |
+| `http_code_class` | `2xx \| 3xx \| 4xx \| 5xx \| null` | No | Filter by HTTP response code class (2xx, 3xx, 4xx, 5xx). |
+| `event_type` | `checkout.created \| checkout.updated \| checkout.expired \| customer.created \| customer.updated \| customer.deleted \| customer.state_changed \| customer_seat.assigned \| customer_seat.claimed \| customer_seat.revoked \| member.created \| member.updated \| member.deleted \| order.created \| order.updated \| order.paid \| order.refunded \| subscription.created \| subscription.updated \| subscription.active \| subscription.canceled \| subscription.uncanceled \| subscription.cycled \| subscription.revoked \| subscription.past_due \| subscription.paused \| subscription.resumed \| subscription.migrated \| refund.created \| refund.updated \| dispute.created \| dispute.updated \| product.created \| product.updated \| discount.created \| discount.updated \| discount.deleted \| benefit.created \| benefit.updated \| benefit_grant.created \| benefit_grant.cycled \| benefit_grant.updated \| benefit_grant.revoked \| organization.updated \| (checkout.created \| checkout.updated \| checkout.expired \| customer.created \| customer.updated \| customer.deleted \| customer.state_changed \| customer_seat.assigned \| customer_seat.claimed \| customer_seat.revoked \| member.created \| member.updated \| member.deleted \| order.created \| order.updated \| order.paid \| order.refunded \| subscription.created \| subscription.updated \| subscription.active \| subscription.canceled \| subscription.uncanceled \| subscription.cycled \| subscription.revoked \| subscription.past_due \| subscription.paused \| subscription.resumed \| subscription.migrated \| refund.created \| refund.updated \| dispute.created \| dispute.updated \| product.created \| product.updated \| discount.created \| discount.updated \| discount.deleted \| benefit.created \| benefit.updated \| benefit_grant.created \| benefit_grant.cycled \| benefit_grant.updated \| benefit_grant.revoked \| organization.updated)[] \| null` | No | Filter by webhook event type. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  succeeded?: boolean | null,
+  http_code?: number | null | null,
+  response?: string | null | null,
+  webhook_event?: {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    last_http_code?: number | null | null,
+    succeeded?: boolean | null | null,
+    skipped?: boolean | null,
+    api_version?: string | null,
+    payload?: string | null | null,
+    type?: string | null,
+    is_archived?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,618 @@
+---
+title: "Zoho CRM API: Email Drafts"
+sidebarTitle: "Email Drafts"
+description: "Zoho CRM API reference for Email Drafts: 6 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`emailDrafts.create`
+
+Create Email Drafts for a Record. Creates one or more email drafts associated with the specified record in the given module.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.emailDrafts.create({
+	module: 'Leads',
+	record: '4876876000000333001',
+	__email_drafts: [{ from: 'ada@example.com', rich_text: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specifies the module of the record. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the API names of modules. |
+| `record` | `string` | Yes | Specifies the unique identifier of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve record IDs. |
+| `__email_drafts` | `object[]` | Yes | List of email drafts to create. |
+
+<AccordionGroup>
+<Accordion title="__email_drafts full type">
+
+```text
+{
+  from: string,
+  to?: {
+    user_name?: string | null,
+    email: string
+  }[],
+  reply_to?: string | null,
+  cc?: {
+    user_name?: string | null,
+    email: string
+  }[],
+  bcc?: {
+    user_name?: string | null,
+    email: string
+  }[],
+  inventory_details?: {
+    inventory_template: {
+      id: string
+    },
+    paper_type: A4 | USLetter,
+    view_type: portrait | landscape
+  } | null,
+  schedule_details?: {
+    time: string,
+    timezone?: string | null,
+    source?: ecOneHourAhead | upTime | ecSchduleBestTime | ecUpComing | ecSchduleTime
+  } | null,
+  rich_text: boolean,
+  subject?: string | null,
+  content?: string | null,
+  plainTextContent?: string | null,
+  source?: string,
+  linked_record?: {
+    id: string,
+    module: {
+      api_name?: string,
+      id?: string
+    }
+  } | null,
+  attachments?: {
+    id: string,
+    file_name?: string,
+    file_size?: string,
+    service_name: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __email_drafts?: {
+    code?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  __email_drafts?: (
+    {
+      code?: string | null,
+      details?: {
+        id?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`emailDrafts.delete`
+
+Delete an Email Draft. Deletes the specified email draft for the given record. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.emailDrafts.delete({ module: 'Leads', record: '4876876000000333001', draft: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specifies the module of the record. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the API names of modules. |
+| `record` | `string` | Yes | Specifies the unique identifier of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve record IDs. |
+| `draft` | `string` | Yes | Specifies the unique encrypted draft identifier. Use the [Get Email Drafts](email_drafts.yaml#$.paths./&#123;module&#125;/&#123;record&#125;/__email_drafts.get) resource to retrieve draft IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__email_drafts` | `object[] \| null` | No | List of deleted email draft results. |
+
+<AccordionGroup>
+<Accordion title="__email_drafts full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`emailDrafts.get`
+
+Get an Email Draft. Retrieves the specified email draft for the given record in the module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.emailDrafts.get({ module: 'Leads', record: '4876876000000333001', draft: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specifies the module of the record. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the API names of modules. |
+| `record` | `string` | Yes | Specifies the unique identifier of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve record IDs. |
+| `draft` | `string` | Yes | Specifies the unique encrypted draft identifier. Use the [Get Email Drafts](email_drafts.yaml#$.paths./&#123;module&#125;/&#123;record&#125;/__email_drafts.get) resource to retrieve draft IDs. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __email_drafts?: {
+    id?: string | null,
+    modified_time?: string | null,
+    created_time?: string | null,
+    from?: string | null,
+    to?: {
+      user_name?: string | null | null,
+      email?: string | null
+    }[] | null | null,
+    reply_to?: string | null | null,
+    cc?: {
+      user_name?: string | null | null,
+      email?: string | null
+    }[] | null | null,
+    bcc?: {
+      user_name?: string | null | null,
+      email?: string | null
+    }[] | null | null,
+    $sharing_permission?: string | null,
+    inventory_details?: {
+      inventory_template?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      paper_type?: string | null,
+      view_type?: string | null,
+      record?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null | null,
+    attachments?: {
+      id?: string | null,
+      file_name?: string | null,
+      file_size?: string | null,
+      service_name?: string | null
+    }[] | null | null,
+    schedule_details?: {
+      time?: string | null,
+      timezone?: string | null | null,
+      source?: string | null
+    } | null | null,
+    rich_text?: boolean | null,
+    subject?: string | null | null,
+    content?: string | null | null,
+    summary?: string | null | null,
+    owner?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    source?: string | null,
+    linked_record?: {
+      id?: string | null,
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null
+    } | null | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`emailDrafts.list`
+
+List Email Drafts for a Record. Retrieves the list of email drafts associated with the specified record in the given module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.emailDrafts.list({ module: 'Leads', record: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specifies the module of the record. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the API names of modules. |
+| `record` | `string` | Yes | Specifies the unique identifier of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve record IDs. |
+| `page` | `number \| string` | No | Specifies the page number for pagination. Default:1. |
+| `per_page` | `number \| string` | No | Specifies the number of records per page. Default:200. |
+| `sort_by` | `created_time \| modified_time` | No | Field to sort the email drafts by. Default:created_time. |
+| `sort_order` | `asc \| desc` | No | Sort direction. Default:asc. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __email_drafts?: {
+    id?: string | null,
+    modified_time?: string | null,
+    created_time?: string | null,
+    from?: string | null,
+    to?: {
+      user_name?: string | null | null,
+      email?: string | null
+    }[] | null | null,
+    reply_to?: string | null | null,
+    cc?: {
+      user_name?: string | null | null,
+      email?: string | null
+    }[] | null | null,
+    bcc?: {
+      user_name?: string | null | null,
+      email?: string | null
+    }[] | null | null,
+    schedule_details?: {
+      time?: string | null,
+      timezone?: string | null | null,
+      source?: string | null
+    } | null | null,
+    subject?: string | null | null,
+    summary?: string | null | null,
+    $sharing_permission?: string | null,
+    rich_text?: boolean | null,
+    source?: string | null,
+    inventory_details?: {
+      inventory_template?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      paper_type?: string | null,
+      view_type?: string | null,
+      record?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null | null,
+    attachments?: {
+      id?: string | null,
+      file_name?: string | null,
+      file_size?: string | null,
+      service_name?: string | null
+    }[] | null | null,
+    content?: string | null | null,
+    linked_record?: {
+      id?: string | null,
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null
+    } | null | null,
+    owner?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`emailDrafts.update`
+
+Update an Email Draft. Updates the specified email draft for the given record in the module.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.emailDrafts.update({
+	module: 'Leads',
+	record: '4876876000000333001',
+	draft: 'example',
+	__email_drafts: [{ from: 'ada@example.com', rich_text: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specifies the module of the record. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the API names of modules. |
+| `record` | `string` | Yes | Specifies the unique identifier of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve record IDs. |
+| `draft` | `string` | Yes | Specifies the unique encrypted draft identifier. Use the [Get Email Drafts](email_drafts.yaml#$.paths./&#123;module&#125;/&#123;record&#125;/__email_drafts.get) resource to retrieve draft IDs. |
+| `__email_drafts` | `object[]` | Yes | List containing the single draft to update. |
+
+<AccordionGroup>
+<Accordion title="__email_drafts full type">
+
+```text
+{
+  from: string,
+  to?: {
+    user_name?: string | null,
+    email: string
+  }[],
+  reply_to?: string | null,
+  cc?: {
+    user_name?: string | null,
+    email: string
+  }[],
+  bcc?: {
+    user_name?: string | null,
+    email: string
+  }[],
+  inventory_details?: {
+    inventory_template: {
+      id: string
+    },
+    paper_type: A4 | USLetter,
+    view_type: portrait | landscape
+  } | null,
+  schedule_details?: {
+    time: string,
+    timezone?: string | null,
+    source?: ecOneHourAhead | upTime | ecSchduleBestTime | ecUpComing | ecSchduleTime
+  } | null,
+  rich_text: boolean,
+  subject?: string | null,
+  content?: string | null,
+  plainTextContent?: string | null,
+  source?: string,
+  linked_record?: {
+    id: string,
+    module: {
+      api_name?: string,
+      id?: string
+    }
+  } | null,
+  attachments?: {
+    id: string,
+    file_name?: string,
+    file_size?: string,
+    service_name: string,
+    _delete?: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__email_drafts` | `object[] \| null` | No | List of updated email draft results. |
+
+<AccordionGroup>
+<Accordion title="__email_drafts full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`emailDrafts.updateMany`
+
+Update Email Drafts for a Record. Updates one or more email drafts associated with the specified record in the given module.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.emailDrafts.updateMany({
+	module: 'Leads',
+	record: '4876876000000333001',
+	__email_drafts: [{ id: '4876876000000333001', from: 'ada@example.com', rich_text: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specifies the module of the record. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the API names of modules. |
+| `record` | `string` | Yes | Specifies the unique identifier of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve record IDs. |
+| `__email_drafts` | `object[]` | Yes | List of email drafts to update. |
+
+<AccordionGroup>
+<Accordion title="__email_drafts full type">
+
+```text
+{
+  id: string,
+  from: string,
+  to?: {
+    user_name?: string | null,
+    email: string
+  }[],
+  reply_to?: string | null,
+  cc?: {
+    user_name?: string | null,
+    email: string
+  }[],
+  bcc?: {
+    user_name?: string | null,
+    email: string
+  }[],
+  inventory_details?: {
+    inventory_template: {
+      id: string
+    },
+    paper_type: A4 | USLetter,
+    view_type: portrait | landscape
+  } | null,
+  schedule_details?: {
+    time: string,
+    timezone?: string | null,
+    source?: ecOneHourAhead | upTime | ecSchduleBestTime | ecUpComing | ecSchduleTime
+  } | null,
+  rich_text: boolean,
+  subject?: string | null,
+  content?: string | null,
+  plainTextContent?: string | null,
+  source?: string,
+  linked_record?: {
+    id: string,
+    module: {
+      api_name?: string,
+      id?: string
+    }
+  } | null,
+  attachments?: {
+    id: string,
+    file_name?: string,
+    file_size?: string,
+    service_name: string,
+    _delete?: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __email_drafts?: {
+    code?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  __email_drafts?: (
+    {
+      code?: string | null,
+      details?: {
+        id?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

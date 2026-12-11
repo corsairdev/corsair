@@ -1,0 +1,66 @@
+---
+title: "Avalara API: Eco Nexus Thresholds"
+sidebarTitle: "Eco Nexus Thresholds"
+description: "Avalara API reference for Eco Nexus Thresholds: 1 `avalara.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`ecoNexusThresholds.list`
+
+Retrieve the economic nexus threshold status for each US region in which activity has been evaluated for this company. Each entry in `states` describes the measurement window used, the sales and transaction thresholds that apply to that region, the company's totals for the window, and whether the threshold has been met. Threshold statuses are evaluated on a recurring schedule rather than at request time. Use `lastRefreshedAt` to determine how current the returned data is; when it is absent from the response, the age of the data is not known. When the optional `region` query parameter is provided, only the matching region is included in `states`.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.ecoNexusThresholds.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company to retrieve threshold statuses for. |
+| `region` | `string` | No | Optional two-letter US region postal code used to filter the results (case-insensitive). When provided, `states` contains at most one entry, matched against the `region` field of each entry. Must be exactly two characters; otherwise this endpoint returns 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number \| null` | No | The unique ID number of the company to which these threshold statuses belong. |
+| `states` | `object[] \| null` | No | The per-region threshold statuses for this company. Empty when no threshold status has been evaluated for the company. |
+| `lastRefreshedAt` | `string \| null` | No | The UTC date and time when these threshold statuses were last updated. Omitted when the age of the data is not known. |
+
+<AccordionGroup>
+<Accordion title="states full type">
+
+```text
+{
+  id?: string | null,
+  region?: string | null,
+  regionName?: string | null,
+  status?: string | null,
+  thresholdTimeframe?: string | null,
+  thresholdStartDate?: string | null,
+  thresholdEndDate?: string | null,
+  triggerType?: string | null,
+  transactionThreshold?: number | null,
+  salesThreshold?: number | null,
+  totalSalesAmount?: number | null,
+  totalTransactions?: number | null,
+  sourceLastUpdatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,532 @@
+---
+title: "Sentry API: Symbol Sources"
+sidebarTitle: "Symbol Sources"
+description: "Sentry API reference for Symbol Sources: 4 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`symbolSources.add`
+
+Add a Symbol Source to a Project. Add a custom symbol source to a project. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.symbolSources.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `type` | `http \| gcs \| s3 \| azure` | Yes | The type of the source. * `http` - SymbolServer (HTTP) * `gcs` - Google Cloud Storage * `s3` - Amazon S3 * `azure` - Azure Blob Storage |
+| `name` | `string` | Yes | The human-readable name of the source. |
+| `id` | `string` | No | The internal ID of the source. Must be distinct from all other source IDs and cannot start with '`sentry:`'. If this is not provided, a new UUID will be generated. |
+| `layout` | `object` | No | Layout settings for the source. This is required for HTTP, GCS, and S3 sources. **`type`** ***(string)*** - The layout of the folder structure. The options are: - `native` - Platform-Specific (SymStore / GDB / LLVM) - `symstore` - Microsoft SymStore - `symstore_index2` - Microsoft SymStore (with index2.txt) - `ssqp` - Microsoft SSQP - `unified` - Unified Symbol Server Layout - `debuginfod` -... |
+| `filters` | `object` | No | Filter settings for the source. This is optional for all sources. **`filetypes`** ***(list)*** - A list of file types that can be found on this source. If this is left empty, all file types will be enabled. The options are: - `pe` - Windows executable files - `pdb` - Windows debug files - `portablepdb` - .NET portable debug files - `mach_code` - MacOS executable files - `mach_debug` - MacOS... |
+| `url` | `string` | No | The source's URL. Optional for HTTP sources, invalid for all others. |
+| `username` | `string` | No | The user name for accessing the source. Optional for HTTP sources, invalid for all others. |
+| `password` | `string` | No | The password for accessing the source. Optional for HTTP sources, invalid for all others. |
+| `bucket` | `string` | No | The GCS or S3 bucket where the source resides. Required for GCS and S3 source, invalid for HTTP sources. |
+| `region` | `us-east-2 \| us-east-1 \| us-west-1 \| us-west-2 \| ap-east-1 \| ap-south-1 \| ap-northeast-2 \| ap-southeast-1 \| ap-southeast-2 \| ap-northeast-1 \| ca-central-1 \| cn-north-1 \| cn-northwest-1 \| eu-central-1 \| eu-west-1 \| eu-west-2 \| eu-west-3 \| eu-north-1 \| sa-east-1 \| us-gov-east-1 \| us-gov-west-1` | No | The source's S3 region (https://docs.aws.amazon.com/general/latest/gr/s3.html). Required for S3 sources, invalid for all others. * `us-east-2` - US East (Ohio) * `us-east-1` - US East (N. Virginia) * `us-west-1` - US West (N. California) * `us-west-2` - US West (Oregon) * `ap-east-1` - Asia Pacific (Hong Kong) * `ap-south-1` - Asia Pacific (Mumbai) * `ap-northeast-2` - Asia Pacific (Seoul) *... |
+| `access_key` | `string` | No | The AWS Access Key (https://docs.aws.amazon.com/IAM/latest/UserGuide/security-creds.html#access-keys-and-secret-access-keys).Required for S3 sources, invalid for all others. |
+| `secret_key` | `string` | No | The AWS Secret Access Key (https://docs.aws.amazon.com/IAM/latest/UserGuide/security-creds.html#access-keys-and-secret-access-keys).Required for S3 sources, invalid for all others. |
+| `prefix` | `string` | No | The GCS, Azure or S3 (https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-prefixes.html) prefix. Optional for GCS, Azure and S3 sources, invalid for HTTP. |
+| `client_email` | `string` | No | The GCS email address for authentication. Required for GCS sources, invalid for all others. |
+| `private_key` | `string` | No | The GCS private key. Required for GCS sources if not using impersonated tokens. Invalid for all others. |
+| `account` | `string` | No | The Azure storage account name. Required for Azure sources, invalid for all others. |
+| `container` | `string` | No | The Azure blob container name. Required for Azure sources, invalid for all others. |
+| `tenant_id` | `string` | No | The Microsoft Entra tenant ID. Required for Azure sources, invalid for all others. |
+| `client_id` | `string` | No | The Microsoft Entra application (client) ID. Required for Azure sources, invalid for all others. |
+| `client_secret` | `string` | No | The Microsoft Entra client secret. Required for Azure sources, invalid for all others. |
+
+<AccordionGroup>
+<Accordion title="layout full type">
+
+```text
+{
+  type: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore,
+  casing: lowercase | uppercase | default
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap)[],
+  path_patterns?: string[],
+  requires_checksum?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: http | string | null,
+  url?: string | null,
+  username?: string | null,
+  password?: {
+    hidden-secret?: true | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  layout?: {
+    type?: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore | string | null,
+    casing?: lowercase | uppercase | default | string | null
+  } | null,
+  filters?: {
+    filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap | string | null)[] | null,
+    path_patterns?: (string | null)[] | null,
+    requires_checksum?: boolean | null
+  } | null,
+  is_public?: boolean | null,
+  has_index?: boolean | null,
+  platforms?: (string | null)[] | null
+} | {
+  type?: s3 | string | null,
+  bucket?: string | null,
+  region?: string | null,
+  access_key?: string | null,
+  secret_key?: {
+    hidden-secret?: true | null
+  } | null,
+  prefix?: string | null,
+  id?: string | null,
+  name?: string | null,
+  layout?: {
+    type?: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore | string | null,
+    casing?: lowercase | uppercase | default | string | null
+  } | null,
+  filters?: {
+    filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap | string | null)[] | null,
+    path_patterns?: (string | null)[] | null,
+    requires_checksum?: boolean | null
+  } | null,
+  is_public?: boolean | null,
+  has_index?: boolean | null,
+  platforms?: (string | null)[] | null
+} | {
+  type?: gcs | string | null,
+  bucket?: string | null,
+  client_email?: string | null,
+  private_key?: {
+    hidden-secret?: true | null
+  } | null,
+  prefix?: string | null,
+  id?: string | null,
+  name?: string | null,
+  layout?: {
+    type?: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore | string | null,
+    casing?: lowercase | uppercase | default | string | null
+  } | null,
+  filters?: {
+    filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap | string | null)[] | null,
+    path_patterns?: (string | null)[] | null,
+    requires_checksum?: boolean | null
+  } | null,
+  is_public?: boolean | null,
+  has_index?: boolean | null,
+  platforms?: (string | null)[] | null
+} | {
+  type?: azure | string | null,
+  account?: string | null,
+  container?: string | null,
+  tenant_id?: string | null,
+  client_id?: string | null,
+  client_secret?: {
+    hidden-secret?: true | null
+  } | null,
+  prefix?: string | null,
+  id?: string | null,
+  name?: string | null,
+  layout?: {
+    type?: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore | string | null,
+    casing?: lowercase | uppercase | default | string | null
+  } | null,
+  filters?: {
+    filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap | string | null)[] | null,
+    path_patterns?: (string | null)[] | null,
+    requires_checksum?: boolean | null
+  } | null,
+  is_public?: boolean | null,
+  has_index?: boolean | null,
+  platforms?: (string | null)[] | null
+} | {
+  type?: appStoreConnect | string | null,
+  id?: string | null,
+  name?: string | null,
+  appconnectIssuer?: string | null,
+  appconnectKey?: string | null,
+  appconnectPrivateKey?: string | null,
+  appName?: string | null,
+  appId?: string | null,
+  bundleId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`symbolSources.delete`
+
+Delete a Symbol Source from a Project. Delete a custom symbol source from a project. Token scopes (any one): project:admin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.symbolSources.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `id` | `string` | Yes | The ID of the source to delete. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## list
+
+`symbolSources.list`
+
+Retrieve a Project's Symbol Sources. List custom symbol sources configured for a project. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.symbolSources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `id` | `string` | No | The ID of the source to look up. If this is not provided, all sources are returned. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    type?: http | string | null,
+    url?: string | null,
+    username?: string | null,
+    password?: {
+      hidden-secret?: true | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    layout?: {
+      type?: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore | string | null,
+      casing?: lowercase | uppercase | default | string | null
+    } | null,
+    filters?: {
+      filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap | string | null)[] | null,
+      path_patterns?: (string | null)[] | null,
+      requires_checksum?: boolean | null
+    } | null,
+    is_public?: boolean | null,
+    has_index?: boolean | null,
+    platforms?: (string | null)[] | null
+  } | {
+    type?: s3 | string | null,
+    bucket?: string | null,
+    region?: string | null,
+    access_key?: string | null,
+    secret_key?: {
+      hidden-secret?: true | null
+    } | null,
+    prefix?: string | null,
+    id?: string | null,
+    name?: string | null,
+    layout?: {
+      type?: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore | string | null,
+      casing?: lowercase | uppercase | default | string | null
+    } | null,
+    filters?: {
+      filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap | string | null)[] | null,
+      path_patterns?: (string | null)[] | null,
+      requires_checksum?: boolean | null
+    } | null,
+    is_public?: boolean | null,
+    has_index?: boolean | null,
+    platforms?: (string | null)[] | null
+  } | {
+    type?: gcs | string | null,
+    bucket?: string | null,
+    client_email?: string | null,
+    private_key?: {
+      hidden-secret?: true | null
+    } | null,
+    prefix?: string | null,
+    id?: string | null,
+    name?: string | null,
+    layout?: {
+      type?: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore | string | null,
+      casing?: lowercase | uppercase | default | string | null
+    } | null,
+    filters?: {
+      filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap | string | null)[] | null,
+      path_patterns?: (string | null)[] | null,
+      requires_checksum?: boolean | null
+    } | null,
+    is_public?: boolean | null,
+    has_index?: boolean | null,
+    platforms?: (string | null)[] | null
+  } | {
+    type?: azure | string | null,
+    account?: string | null,
+    container?: string | null,
+    tenant_id?: string | null,
+    client_id?: string | null,
+    client_secret?: {
+      hidden-secret?: true | null
+    } | null,
+    prefix?: string | null,
+    id?: string | null,
+    name?: string | null,
+    layout?: {
+      type?: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore | string | null,
+      casing?: lowercase | uppercase | default | string | null
+    } | null,
+    filters?: {
+      filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap | string | null)[] | null,
+      path_patterns?: (string | null)[] | null,
+      requires_checksum?: boolean | null
+    } | null,
+    is_public?: boolean | null,
+    has_index?: boolean | null,
+    platforms?: (string | null)[] | null
+  } | {
+    type?: appStoreConnect | string | null,
+    id?: string | null,
+    name?: string | null,
+    appconnectIssuer?: string | null,
+    appconnectKey?: string | null,
+    appconnectPrivateKey?: string | null,
+    appName?: string | null,
+    appId?: string | null,
+    bundleId?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`symbolSources.update`
+
+Update a Project's Symbol Source. Update a custom symbol source in a project. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.symbolSources.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `id` | `string` | Yes | The ID of the source to update. |
+| `type` | `http \| gcs \| s3 \| azure` | Yes | The type of the source. * `http` - SymbolServer (HTTP) * `gcs` - Google Cloud Storage * `s3` - Amazon S3 * `azure` - Azure Blob Storage |
+| `name` | `string` | Yes | The human-readable name of the source. |
+| `body_id` | `string` | No | The internal ID of the source. Must be distinct from all other source IDs and cannot start with '`sentry:`'. If this is not provided, a new UUID will be generated. |
+| `layout` | `object` | No | Layout settings for the source. This is required for HTTP, GCS, and S3 sources. **`type`** ***(string)*** - The layout of the folder structure. The options are: - `native` - Platform-Specific (SymStore / GDB / LLVM) - `symstore` - Microsoft SymStore - `symstore_index2` - Microsoft SymStore (with index2.txt) - `ssqp` - Microsoft SSQP - `unified` - Unified Symbol Server Layout - `debuginfod` -... |
+| `filters` | `object` | No | Filter settings for the source. This is optional for all sources. **`filetypes`** ***(list)*** - A list of file types that can be found on this source. If this is left empty, all file types will be enabled. The options are: - `pe` - Windows executable files - `pdb` - Windows debug files - `portablepdb` - .NET portable debug files - `mach_code` - MacOS executable files - `mach_debug` - MacOS... |
+| `url` | `string` | No | The source's URL. Optional for HTTP sources, invalid for all others. |
+| `username` | `string` | No | The user name for accessing the source. Optional for HTTP sources, invalid for all others. |
+| `password` | `string` | No | The password for accessing the source. Optional for HTTP sources, invalid for all others. |
+| `bucket` | `string` | No | The GCS or S3 bucket where the source resides. Required for GCS and S3 source, invalid for HTTP sources. |
+| `region` | `us-east-2 \| us-east-1 \| us-west-1 \| us-west-2 \| ap-east-1 \| ap-south-1 \| ap-northeast-2 \| ap-southeast-1 \| ap-southeast-2 \| ap-northeast-1 \| ca-central-1 \| cn-north-1 \| cn-northwest-1 \| eu-central-1 \| eu-west-1 \| eu-west-2 \| eu-west-3 \| eu-north-1 \| sa-east-1 \| us-gov-east-1 \| us-gov-west-1` | No | The source's S3 region (https://docs.aws.amazon.com/general/latest/gr/s3.html). Required for S3 sources, invalid for all others. * `us-east-2` - US East (Ohio) * `us-east-1` - US East (N. Virginia) * `us-west-1` - US West (N. California) * `us-west-2` - US West (Oregon) * `ap-east-1` - Asia Pacific (Hong Kong) * `ap-south-1` - Asia Pacific (Mumbai) * `ap-northeast-2` - Asia Pacific (Seoul) *... |
+| `access_key` | `string` | No | The AWS Access Key (https://docs.aws.amazon.com/IAM/latest/UserGuide/security-creds.html#access-keys-and-secret-access-keys).Required for S3 sources, invalid for all others. |
+| `secret_key` | `string` | No | The AWS Secret Access Key (https://docs.aws.amazon.com/IAM/latest/UserGuide/security-creds.html#access-keys-and-secret-access-keys).Required for S3 sources, invalid for all others. |
+| `prefix` | `string` | No | The GCS, Azure or S3 (https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-prefixes.html) prefix. Optional for GCS, Azure and S3 sources, invalid for HTTP. |
+| `client_email` | `string` | No | The GCS email address for authentication. Required for GCS sources, invalid for all others. |
+| `private_key` | `string` | No | The GCS private key. Required for GCS sources if not using impersonated tokens. Invalid for all others. |
+| `account` | `string` | No | The Azure storage account name. Required for Azure sources, invalid for all others. |
+| `container` | `string` | No | The Azure blob container name. Required for Azure sources, invalid for all others. |
+| `tenant_id` | `string` | No | The Microsoft Entra tenant ID. Required for Azure sources, invalid for all others. |
+| `client_id` | `string` | No | The Microsoft Entra application (client) ID. Required for Azure sources, invalid for all others. |
+| `client_secret` | `string` | No | The Microsoft Entra client secret. Required for Azure sources, invalid for all others. |
+
+<AccordionGroup>
+<Accordion title="layout full type">
+
+```text
+{
+  type: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore,
+  casing: lowercase | uppercase | default
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap)[],
+  path_patterns?: string[],
+  requires_checksum?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: http | string | null,
+  url?: string | null,
+  username?: string | null,
+  password?: {
+    hidden-secret?: true | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  layout?: {
+    type?: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore | string | null,
+    casing?: lowercase | uppercase | default | string | null
+  } | null,
+  filters?: {
+    filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap | string | null)[] | null,
+    path_patterns?: (string | null)[] | null,
+    requires_checksum?: boolean | null
+  } | null,
+  is_public?: boolean | null,
+  has_index?: boolean | null,
+  platforms?: (string | null)[] | null
+} | {
+  type?: s3 | string | null,
+  bucket?: string | null,
+  region?: string | null,
+  access_key?: string | null,
+  secret_key?: {
+    hidden-secret?: true | null
+  } | null,
+  prefix?: string | null,
+  id?: string | null,
+  name?: string | null,
+  layout?: {
+    type?: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore | string | null,
+    casing?: lowercase | uppercase | default | string | null
+  } | null,
+  filters?: {
+    filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap | string | null)[] | null,
+    path_patterns?: (string | null)[] | null,
+    requires_checksum?: boolean | null
+  } | null,
+  is_public?: boolean | null,
+  has_index?: boolean | null,
+  platforms?: (string | null)[] | null
+} | {
+  type?: gcs | string | null,
+  bucket?: string | null,
+  client_email?: string | null,
+  private_key?: {
+    hidden-secret?: true | null
+  } | null,
+  prefix?: string | null,
+  id?: string | null,
+  name?: string | null,
+  layout?: {
+    type?: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore | string | null,
+    casing?: lowercase | uppercase | default | string | null
+  } | null,
+  filters?: {
+    filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap | string | null)[] | null,
+    path_patterns?: (string | null)[] | null,
+    requires_checksum?: boolean | null
+  } | null,
+  is_public?: boolean | null,
+  has_index?: boolean | null,
+  platforms?: (string | null)[] | null
+} | {
+  type?: azure | string | null,
+  account?: string | null,
+  container?: string | null,
+  tenant_id?: string | null,
+  client_id?: string | null,
+  client_secret?: {
+    hidden-secret?: true | null
+  } | null,
+  prefix?: string | null,
+  id?: string | null,
+  name?: string | null,
+  layout?: {
+    type?: native | symstore | symstore_index2 | ssqp | unified | debuginfod | slashsymbols | nnsymstore | string | null,
+    casing?: lowercase | uppercase | default | string | null
+  } | null,
+  filters?: {
+    filetypes?: (pe | pdb | portablepdb | mach_debug | mach_code | elf_debug | elf_code | wasm_debug | wasm_code | breakpad | sourcebundle | uuidmap | bcsymbolmap | il2cpp | proguard | dartsymbolmap | string | null)[] | null,
+    path_patterns?: (string | null)[] | null,
+    requires_checksum?: boolean | null
+  } | null,
+  is_public?: boolean | null,
+  has_index?: boolean | null,
+  platforms?: (string | null)[] | null
+} | {
+  type?: appStoreConnect | string | null,
+  id?: string | null,
+  name?: string | null,
+  appconnectIssuer?: string | null,
+  appconnectKey?: string | null,
+  appconnectPrivateKey?: string | null,
+  appName?: string | null,
+  appId?: string | null,
+  bundleId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

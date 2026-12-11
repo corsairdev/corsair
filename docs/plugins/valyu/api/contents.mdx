@@ -1,0 +1,195 @@
+---
+title: "Valyu API: Contents"
+sidebarTitle: "Contents"
+description: "Valyu API reference for Contents: 2 `valyu.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Valyu API reference](/plugins/valyu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## extract
+
+`contents.extract`
+
+Extract content from URLs, with optional summaries, structured extraction and screenshots. Access or extraction can fail for individual URLs. - Synchronous: Submit up to 10 URLs and receive results directly. - Asynchronous: Set `async: true` for up to 50 URLs, save the returned `job_id` and poll contents.getJob. Requests with more than 10 URLs must use `async: true`. - Partial success: Inspect the result for each URL rather than treating the request as all-or-nothing. Pricing: 0.2 credits per successfully extracted URL. When `summary` is enabled (text summary or structured extraction), the price is 0.6 credits per URL in total. This applies to synchronous and async requests. Failed URLs are free. `total_cost_dollars` is the amount charged. Marked destructive because `summary` (a text summary or structured extraction) adds an AI step billed at 0.4 credits per URL, like the other AI calls in this plugin. The `webhook_secret` Valyu returns for `webhook_url` is left out of the result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.valyu.api.contents.extract({
+	urls: ['https://docs.valyu.ai/quickstart'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `string[]` | Yes | URLs to extract content from. Must be valid HTTP/HTTPS URLs. Duplicates are silently removed. |
+| `response_length` | `short \| medium \| large \| max \| number` | No | Maximum character length of extracted content per URL. - `"short"` - 25,000 characters (default) - `"medium"` - 50,000 characters - `"large"` - 100,000 characters - `"max"` - No limit - Any positive integer for a custom character limit |
+| `max_price_dollars` | `number` | No | Maximum budget for this request. Defaults to 2x the maximum possible cost. - If the worst-case cost exceeds this value, the request is rejected before processing with 400. - If the actual cost after processing exceeds it, the request returns 402. |
+| `summary` | `boolean \| string \| object` | No | Controls AI-powered content processing. Brings the price to 0.6 credits per successfully extracted URL in total (0.2 base plus 0.4 for AI processing) when enabled. A text summary and structured extraction cost the same. If the AI step fails for a URL, only the 0.2 credit base is charged. - `false` - No AI processing, raw extracted content only (default) - `true` - Generate a text summary of each page - `"string"` - Generate a summary guided by custom instructions (max 500 characters) - `{json_schema}` - Extract structured data matching the provided JSON schema |
+| `extract_effort` | `auto \| normal \| high` | No | Controls how pages are rendered for extraction. - `"auto"` - Automatically selects the best method per URL (default) - `"normal"` - HTTP-only extraction, fastest - `"high"` - Full Chrome rendering, best for JavaScript-heavy pages |
+| `start_date` | `string` | No | Start of the date window for point-in-time extraction. Accepts `YYYY`, `YYYY-MM-DD` or an ISO-8601 datetime. Use with `historical_cache`. |
+| `end_date` | `string` | No | End of the date window (the cutoff) for point-in-time extraction. Accepts `YYYY`, `YYYY-MM-DD` or an ISO-8601 datetime. A year alone means the last day of that year. `start_date` must be on or before `end_date`. |
+| `historical_cache` | `boolean` | No | Serve a snapshot captured inside the date window instead of a live crawl. On Contents this always applies `historical_cache_strict: "only"`: a URL with no qualifying snapshot fails rather than falling back to a live crawl. |
+| `historical_cache_strict` | `off \| prefer \| only` | No | Snapshot policy. Accepted for parity with Search, but on Contents any request with `historical_cache: true` uses `only`, whatever value is passed. |
+| `screenshot` | `boolean` | No | Capture a screenshot of each page. The screenshot URL is returned in each result's `screenshot_url` field. |
+| `include_image_links` | `boolean` | No | Keep image URLs in the content. When `true` (default), images stay as markdown, for example `![Product photo](https://example.com/p.jpg)`. When `false`, each image becomes `[Image: Product photo]`. The API removes the image URL and keeps the alt text. The API removes an image with no alt text. A linked image `[![alt](src)](href)` becomes `[[Image: alt]](href)`. Other links do not change. Set `false` to use fewer tokens. |
+| `max_age` | `number` | No | The oldest cached copy of a page, in seconds, that you accept. `0` forces a live crawl. Omit it for the default cache policy: a copy up to 7 days old, with a background refresh when it is older than 5 minutes. A value from 1 to 2592000 (30 days) accepts a copy at most that old and starts no background refresh. Cannot be used with `historical_cache`. Works with `async` too. Billing does not change. |
+| `async` | `boolean` | No | Process URLs asynchronously in the background. Returns a `job_id` to poll with contents.getJob. Required when submitting more than 10 URLs (maximum 50). Also useful for slow, JavaScript-heavy pages. |
+| `webhook_url` | `string` | No | HTTPS URL to receive a webhook POST when async processing completes. Only used when `async` is `true`. The webhook payload is signed with HMAC-SHA256. |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+boolean | string | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  error?: string | null | null,
+  tx_id?: string | null,
+  urls_requested?: number | null,
+  urls_processed?: number | null,
+  urls_failed?: number | null,
+  results?: {
+    url?: string | null,
+    status?: string | null,
+    title?: string | null,
+    content?: string | {
+    } | null,
+    description?: string | null,
+    source?: string | null,
+    price?: number | null,
+    length?: number | null,
+    data_type?: string | null,
+    source_type?: string | null,
+    publication_date?: string | null,
+    cache_state?: string | null,
+    crawled_at?: string | null | null,
+    final_url?: string | null,
+    http_status?: number | null,
+    id?: string | null,
+    image_url?: Record<string, string> | null,
+    screenshot_url?: string | null,
+    summary?: string | {
+    } | null,
+    summary_success?: boolean | null,
+    structured_metadata?: {
+    } | null,
+    error?: string | null,
+    doi?: string | null,
+    authors?: string[] | null,
+    citation_count?: number | null
+  }[] | null,
+  total_cost_dollars?: number | null,
+  total_characters?: number | null
+} | {
+  success?: boolean | null,
+  job_id?: string | null,
+  status?: string | null,
+  urls_total?: number | null,
+  poll_url?: string | null,
+  tx_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getJob
+
+`contents.getJob`
+
+Check the status and retrieve results of an async content extraction job.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.contents.getJob({ job_id: 'cj_9f2c1e7a4b3d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The job ID returned by the async contents request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the request succeeded. |
+| `job_id` | `string \| null` | No | Unique identifier for the async job. |
+| `status` | `string \| null` | No | Current job status. - `pending` - Job created, not yet started - `processing` - URLs are being processed - `completed` - All URLs processed successfully - `partial` - Processing finished with some failures - `failed` - All URLs failed. The response still lists every URL in `results`, each with its `status` and `error`. |
+| `urls_total` | `number \| null` | No | Total number of URLs to process. |
+| `urls_processed` | `number \| null` | No | Number of URLs successfully processed so far. |
+| `urls_failed` | `number \| null` | No | Number of URLs that failed processing. |
+| `created_at` | `number \| null` | No | Job creation time as Unix timestamp in milliseconds. |
+| `updated_at` | `number \| null` | No | Last update time as Unix timestamp in milliseconds. |
+| `current_batch` | `number \| null` | No | Current batch being processed. Only present when `status` is `"processing"`. |
+| `total_batches` | `number \| null` | No | Total number of batches. Only present when `status` is `"processing"`. |
+| `results` | `object[] \| null` | No | One result for each URL, each with its own `status` and, if the URL did not succeed, an `error`. Present when `status` is `"completed"`, `"partial"` or `"failed"`. A not-found page (a 404 with no real content) is a row with `status` `"not_found"`, not a missing row. |
+| `actual_cost_dollars` | `number \| null` | No | Total cost. Present when the job is finished (`completed`, `partial` or `failed`). It is 0 when no URL succeeded. |
+| `error` | `string \| null` | No | Job-level error message. Can be absent on a `failed` or `partial` job when every failure is per-URL. Read the `error` of each result for the reason. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url?: string | null,
+  status?: string | null,
+  title?: string | null,
+  content?: string | {
+  } | null,
+  description?: string | null,
+  source?: string | null,
+  price?: number | null,
+  length?: number | null,
+  data_type?: string | null,
+  source_type?: string | null,
+  publication_date?: string | null,
+  cache_state?: string | null,
+  crawled_at?: string | null | null,
+  final_url?: string | null,
+  http_status?: number | null,
+  id?: string | null,
+  image_url?: Record<string, string> | null,
+  screenshot_url?: string | null,
+  summary?: string | {
+  } | null,
+  summary_success?: boolean | null,
+  structured_metadata?: {
+  } | null,
+  error?: string | null,
+  doi?: string | null,
+  authors?: string[] | null,
+  citation_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

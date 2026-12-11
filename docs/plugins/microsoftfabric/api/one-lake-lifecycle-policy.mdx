@@ -1,0 +1,124 @@
+---
+title: "Microsoft Fabric API: One Lake Lifecycle Policy"
+sidebarTitle: "One Lake Lifecycle Policy"
+description: "Microsoft Fabric API reference for One Lake Lifecycle Policy: 2 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`oneLakeLifecyclePolicy.export`
+
+Exports the OneLake lifecycle management policy for a workspace. Returns the lifecycle management policy for a workspace. A lifecycle policy is made up of rules, which are made up of filters, actions, and conditions. A prefixMatch of "/diagnosticLogs" applies the rule to all diagnostic events routed to that workspace. OneLake supports the same lifecycle policy structure as Azure Storage lifecycle management, with the following exceptions: - OneLake does not support the TierToArchive action. - OneLake does not support the Delete action. - OneLake does not support the blobIndexMatch filter. For more information, see OneLake lifecycle management.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.oneLakeLifecyclePolicy.export({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff227' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  properties?: Record<string, any> | null,
+  type?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## import
+
+`oneLakeLifecyclePolicy.import`
+
+Imports a OneLake lifecycle management policy for a workspace. Creates or replaces the OneLake lifecycle management policy for a workspace. The policy must be sent in full as a complete replacement. To delete an existing policy, send a request with an empty rules array. In OneLake, lifecycle rules are scoped to the workspace. The prefixMatch filter starts at the item level, so prefixMatch values must begin with a valid item name or item ID (for example, "MyLakehouse.Lakehouse/Files/data"). Setting the prefixMatch to "/diagnosticLogs" applies the rule to all diagnostic events routed to that workspace. OneLake supports the same lifecycle policy structure as Azure Storage lifecycle management, with the following exceptions: - OneLake does not support the TierToArchive action. - OneLake does not support the Delete action. - OneLake does not support the blobIndexMatch filter. For more information, see OneLake lifecycle management.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.oneLakeLifecyclePolicy.import({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff227',
+	properties: {
+		policy: {
+			rules: [{
+				name: 'BasicCoolTier',
+				enabled: true,
+				type: 'Lifecycle',
+				definition: {
+					actions: {
+						baseBlob: {
+							tierToCool: { daysAfterLastAccessTimeGreaterThan: 30 },
+						},
+					},
+					filters: {
+						blobTypes: ['blockBlob'],
+					},
+				},
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `properties` | `Record<string, any>` | Yes | The lifecycle policy properties. The structure follows Azure Storage lifecycle management (https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-overview). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  properties?: Record<string, any> | null,
+  type?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

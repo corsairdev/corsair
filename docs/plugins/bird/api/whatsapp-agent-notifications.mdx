@@ -1,0 +1,190 @@
+---
+title: "Bird API: Whatsapp Agent Notifications"
+sidebarTitle: "Whatsapp Agent Notifications"
+description: "Bird API reference for Whatsapp Agent Notifications: 3 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`whatsappAgentNotifications.create`
+
+Send an agent a notification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.whatsappAgentNotifications.create({
+	from: '+13124495648',
+	to: '+14155551234',
+	name: 'March campaign',
+	description: 'Order 88213 left the warehouse and arrives on Thursday.',
+	payload: '{"order_id":"88213","carrier":"ACME Courier","eta":"2026-10-02"}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `from` | `string` | Yes | The business phone number whose agent should act on the notification, in E.164 format (for example `+13124495648`), the same form a message's `from` takes. It must be a number this workspace has connected and that runs an agent. |
+| `to` | `string` | Yes | The contact the notification is about: a phone number in E.164 format (for example `+14155551234`), or the contact's business-scoped user ID (for example `US.13491208655302741918`), the same forms a message's `to` accepts. A phone number is normalized before the call reaches WhatsApp, so spacing does not matter. WhatsApp documents a phone number for this call; a business-scoped user ID is passed through as given. |
+| `name` | `string` | Yes | Your own name for what happened, such as `payment_received` or `order_shipped`. The agent reads it as the kind of thing that happened, so keep one name per kind. WhatsApp calls this the event type. |
+| `description` | `string` | Yes | What happened, in a sentence the agent can tell the contact. |
+| `payload` | `string` | Yes | Details the agent may draw on when it writes to the contact, as one JSON string. WhatsApp passes it to the agent unchanged and does not read it itself. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the notification. |
+| `from` | `string \| null` | No | The business number whose agent the notification was sent to, in E.164 format. |
+| `to` | `string \| null` | No | The contact the notification was about, as you addressed it: a phone number in E.164 format, or a business-scoped user ID. |
+| `name` | `string \| null` | No | Your own name for what happened, as you sent it. |
+| `description` | `string \| null` | No | What happened, as you sent it. |
+| `payload` | `string \| null` | No | The data you attached, as you sent it. |
+| `status` | `string \| null` | No | Where the notification stands. `accepted` from the moment Bird takes it, then one of the three final states once WhatsApp has answered. |
+| `skipped_reason` | `string \| null` | No | WhatsApp's own account of why the agent chose to say nothing, passed through. Present only when `status` is `skipped`. Show it to the person who sent the notification; never match on its text. |
+| `error` | `object \| null` | No | Why the notification failed. Present only when `status` is `failed`. |
+| `created_at` | `string \| null` | No | When Bird accepted the notification. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  description?: string | null,
+  meta_error_code?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`whatsappAgentNotifications.get`
+
+Get a notification sent to an agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappAgentNotifications.get({ notification_id: 'waan_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notification_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the notification. |
+| `from` | `string \| null` | No | The business number whose agent the notification was sent to, in E.164 format. |
+| `to` | `string \| null` | No | The contact the notification was about, as you addressed it: a phone number in E.164 format, or a business-scoped user ID. |
+| `name` | `string \| null` | No | Your own name for what happened, as you sent it. |
+| `description` | `string \| null` | No | What happened, as you sent it. |
+| `payload` | `string \| null` | No | The data you attached, as you sent it. |
+| `status` | `string \| null` | No | Where the notification stands. `accepted` from the moment Bird takes it, then one of the three final states once WhatsApp has answered. |
+| `skipped_reason` | `string \| null` | No | WhatsApp's own account of why the agent chose to say nothing, passed through. Present only when `status` is `skipped`. Show it to the person who sent the notification; never match on its text. |
+| `error` | `object \| null` | No | Why the notification failed. Present only when `status` is `failed`. |
+| `created_at` | `string \| null` | No | When Bird accepted the notification. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  description?: string | null,
+  meta_error_code?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`whatsappAgentNotifications.list`
+
+List the notifications sent to your agents.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappAgentNotifications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `accepted \| success \| skipped \| failed` | No | Where a notification you sent the agent stands. One state is transient and three are final. - `accepted` means Bird holds the notification: it is on its way to WhatsApp, or WhatsApp is still working on it. Nothing is charged for a notification, unlike a message that reads `accepted`. - `success` means the agent acted on it. - `skipped` means the agent read it and chose to say nothing; `skipped_reason` says why. - `failed` means WhatsApp refused it or reported a failure, or no outcome arrived within a day; `error` says why. |
+| `from` | `string` | No | Return only notifications sent to the agent on this business number, in E.164 format. A phone number is normalized before matching, so spacing does not matter. |
+| `to` | `string` | No | Return only notifications about this contact, a phone number in E.164 format or a business-scoped user ID. A phone number is normalized before matching, so spacing does not matter. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of the notifications sent to the agent. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  from?: string | null,
+  to?: string | null,
+  name?: string | null,
+  description?: string | null,
+  payload?: string | null,
+  status?: string | null,
+  skipped_reason?: string | null,
+  error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

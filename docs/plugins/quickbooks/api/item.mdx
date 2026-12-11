@@ -1,0 +1,1049 @@
+---
+title: "QuickBooks API: Item"
+sidebarTitle: "Item"
+description: "QuickBooks API reference for Item: 11 `quickbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks API reference](/plugins/quickbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`item.create`
+
+QuickBooks Create an item
+
+**Risk:** `write`
+
+```ts
+await corsair.quickbooks.api.item.create({"realmId":"12345678","body":{"Name":"sample"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  QtyOnHand?: number,
+  Name: string,
+  Type?: string,
+  IncomeAccountRef?: {
+    name?: string,
+    value: string
+  },
+  AssetAccountRef?: {
+    name?: string,
+    value: string
+  },
+  InvStartDate?: string,
+  CustomExtensions?: {
+    AssociatedValues?: {
+      Value: string,
+      Key: string
+    }[],
+    ExtensionType?: string
+  }[],
+  ExpenseAccountRef?: {
+    name?: string,
+    value: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Item` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Item full type">
+
+```text
+{
+  Sku?: string,
+  SalesTaxIncluded?: boolean,
+  TrackQtyOnHand?: boolean,
+  SalesTaxCodeRef?: {
+    name?: string,
+    value: string
+  },
+  CustomExtensions?: {
+    AssociatedValues?: {
+      Value: string,
+      Key: string
+    }[],
+    ExtensionType?: string
+  }[],
+  Source?: string,
+  InvStartDate?: string,
+  Type?: string,
+  PurchaseTaxIncluded?: boolean,
+  FullyQualifiedName?: string,
+  Description?: string,
+  SubItem?: boolean,
+  Taxable?: boolean,
+  ReorderPoint?: number,
+  PurchaseDesc?: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  },
+  PrefVendorRef?: {
+    name?: string,
+    value: string
+  },
+  Name: string,
+  Level?: number,
+  IncomeAccountRef?: {
+    name?: string,
+    value: string
+  },
+  Active?: boolean,
+  ClassRef?: {
+    name?: string,
+    value: string
+  },
+  ExpenseAccountRef?: {
+    name?: string,
+    value: string
+  },
+  TaxClassificationRef?: {
+    name?: string,
+    value: string
+  },
+  PurchaseTaxCodeRef?: {
+    name?: string,
+    value: string
+  },
+  SyncToken?: string,
+  PurchaseCost?: number,
+  QtyOnHand?: number,
+  AssetAccountRef?: {
+    name?: string,
+    value: string
+  },
+  ParentRef?: {
+    name?: string,
+    value: string
+  },
+  UnitPrice?: number,
+  Id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCategory
+
+`item.createCategory`
+
+QuickBooks Create a category
+
+**Risk:** `write`
+
+```ts
+await corsair.quickbooks.api.item.createCategory({"realmId":"12345678","body":{"Type":"Category","Name":"sample"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SubItem?: boolean,
+  Type: Category,
+  Name: string,
+  ParentRef?: {
+    name?: string,
+    value: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Item` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Item full type">
+
+```text
+{
+  SyncToken?: string,
+  Name?: string,
+  Level?: number,
+  FullyQualifiedName?: string,
+  SubItem?: boolean,
+  ParentRef?: {
+    name?: string,
+    value: string
+  },
+  Active?: boolean,
+  Type?: string,
+  Id: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCategory
+
+`item.deleteCategory`
+
+QuickBooks Delete a category (categories cannot be made inactive)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quickbooks.api.item.deleteCategory({"realmId":"12345678","body":{"Id":"35","SyncToken":"0"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+POST /v3/company/&#123;realmId&#125;/item?operation=delete with the category's Id and SyncToken. Categories can't be made inactive (QuickBooks answers fault 1020 to Active=false); other item types can't be deleted, only made inactive with item.update.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Id: string,
+  SyncToken: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Item` | `object` | Yes | — |
+| `time` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="Item full type">
+
+```text
+{
+  status: Deleted,
+  Id: string,
+  domain?: QBO
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBundle
+
+`item.getBundle`
+
+QuickBooks Read a bundle
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.item.getBundle({"realmId":"12345678","itemId":"35"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Item` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Item full type">
+
+```text
+{
+  Sku?: string,
+  SyncToken?: string,
+  Name: string,
+  FullyQualifiedName?: string,
+  Type?: string,
+  PurchaseCost?: number,
+  Active?: boolean,
+  ItemGroupDetail?: {
+    ItemGroupLine?: {
+      Qty?: string,
+      ItemRef?: {
+        type?: string,
+        name?: string,
+        value: string
+      }
+    }[]
+  },
+  Taxable?: boolean,
+  Description?: string,
+  PrintGroupedItems?: boolean,
+  UnitPrice?: number,
+  Id: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCategory
+
+`item.getCategory`
+
+QuickBooks Read a category
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.item.getCategory({"realmId":"12345678","itemId":"35"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Item` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Item full type">
+
+```text
+{
+  SyncToken?: string,
+  Name?: string,
+  Level?: number,
+  FullyQualifiedName?: string,
+  SubItem?: boolean,
+  ParentRef?: {
+    name?: string,
+    value: string
+  },
+  Active?: boolean,
+  Type?: string,
+  Id: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getItem
+
+`item.getItem`
+
+QuickBooks Read an item
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.item.getItem({"realmId":"12345678","itemId":"35"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Item` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Item full type">
+
+```text
+{
+  Sku?: string,
+  SalesTaxIncluded?: boolean,
+  TrackQtyOnHand?: boolean,
+  SalesTaxCodeRef?: {
+    name?: string,
+    value: string
+  },
+  CustomExtensions?: {
+    AssociatedValues?: {
+      Value: string,
+      Key: string
+    }[],
+    ExtensionType?: string
+  }[],
+  Source?: string,
+  InvStartDate?: string,
+  Type?: string,
+  PurchaseTaxIncluded?: boolean,
+  FullyQualifiedName?: string,
+  Description?: string,
+  SubItem?: boolean,
+  Taxable?: boolean,
+  ReorderPoint?: number,
+  PurchaseDesc?: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  },
+  PrefVendorRef?: {
+    name?: string,
+    value: string
+  },
+  Name: string,
+  Level?: number,
+  IncomeAccountRef?: {
+    name?: string,
+    value: string
+  },
+  Active?: boolean,
+  ClassRef?: {
+    name?: string,
+    value: string
+  },
+  ExpenseAccountRef?: {
+    name?: string,
+    value: string
+  },
+  TaxClassificationRef?: {
+    name?: string,
+    value: string
+  },
+  PurchaseTaxCodeRef?: {
+    name?: string,
+    value: string
+  },
+  SyncToken?: string,
+  PurchaseCost?: number,
+  QtyOnHand?: number,
+  AssetAccountRef?: {
+    name?: string,
+    value: string
+  },
+  ParentRef?: {
+    name?: string,
+    value: string
+  },
+  UnitPrice?: number,
+  Id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBundles
+
+`item.listBundles`
+
+QuickBooks Query a bundle
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.item.listBundles({"realmId":"12345678","startPosition":1,"maxResults":10});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `startPosition` | `number` | No | — |
+| `maxResults` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueryResponse` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="QueryResponse full type">
+
+```text
+{
+  startPosition?: number,
+  maxResults?: number,
+  totalCount?: number,
+  Item?: {
+    Sku?: string,
+    SyncToken?: string,
+    Name: string,
+    FullyQualifiedName?: string,
+    Type?: string,
+    PurchaseCost?: number,
+    Active?: boolean,
+    ItemGroupDetail?: {
+      ItemGroupLine?: {
+        Qty?: string,
+        ItemRef?: {
+          type?: string,
+          name?: string,
+          value: string
+        }
+      }[]
+    },
+    Taxable?: boolean,
+    Description?: string,
+    PrintGroupedItems?: boolean,
+    UnitPrice?: number,
+    Id: string,
+    MetaData?: {
+      CreateTime?: string,
+      LastUpdatedTime?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`item.listCategories`
+
+QuickBooks Query a category
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.item.listCategories({"realmId":"12345678","startPosition":1,"maxResults":10});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `startPosition` | `number` | No | — |
+| `maxResults` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueryResponse` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="QueryResponse full type">
+
+```text
+{
+  startPosition?: number,
+  maxResults?: number,
+  totalCount?: number,
+  Item?: {
+    SyncToken?: string,
+    Name?: string,
+    Level?: number,
+    FullyQualifiedName?: string,
+    SubItem?: boolean,
+    ParentRef?: {
+      name?: string,
+      value: string
+    },
+    Active?: boolean,
+    Type?: string,
+    Id: string,
+    MetaData?: {
+      CreateTime?: string,
+      LastUpdatedTime?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`item.listItems`
+
+QuickBooks Query an item
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.item.listItems({"realmId":"12345678","startPosition":1,"maxResults":10});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `startPosition` | `number` | No | — |
+| `maxResults` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueryResponse` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="QueryResponse full type">
+
+```text
+{
+  startPosition?: number,
+  maxResults?: number,
+  totalCount?: number,
+  Item?: {
+    Sku?: string,
+    SalesTaxIncluded?: boolean,
+    TrackQtyOnHand?: boolean,
+    SalesTaxCodeRef?: {
+      name?: string,
+      value: string
+    },
+    CustomExtensions?: {
+      AssociatedValues?: {
+        Value: string,
+        Key: string
+      }[],
+      ExtensionType?: string
+    }[],
+    Source?: string,
+    InvStartDate?: string,
+    Type?: string,
+    PurchaseTaxIncluded?: boolean,
+    FullyQualifiedName?: string,
+    Description?: string,
+    SubItem?: boolean,
+    Taxable?: boolean,
+    ReorderPoint?: number,
+    PurchaseDesc?: string,
+    MetaData?: {
+      CreateTime?: string,
+      LastUpdatedTime?: string
+    },
+    PrefVendorRef?: {
+      name?: string,
+      value: string
+    },
+    Name: string,
+    Level?: number,
+    IncomeAccountRef?: {
+      name?: string,
+      value: string
+    },
+    Active?: boolean,
+    ClassRef?: {
+      name?: string,
+      value: string
+    },
+    ExpenseAccountRef?: {
+      name?: string,
+      value: string
+    },
+    TaxClassificationRef?: {
+      name?: string,
+      value: string
+    },
+    PurchaseTaxCodeRef?: {
+      name?: string,
+      value: string
+    },
+    SyncToken?: string,
+    PurchaseCost?: number,
+    QtyOnHand?: number,
+    AssetAccountRef?: {
+      name?: string,
+      value: string
+    },
+    ParentRef?: {
+      name?: string,
+      value: string
+    },
+    UnitPrice?: number,
+    Id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`item.update`
+
+QuickBooks Full update an item
+
+**Risk:** `write`
+
+```ts
+await corsair.quickbooks.api.item.update({"realmId":"12345678","body":{"Name":"sample","Id":"35","SyncToken":"0"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Sku?: string,
+  SalesTaxIncluded?: boolean,
+  TrackQtyOnHand?: boolean,
+  SalesTaxCodeRef?: {
+    name?: string,
+    value: string
+  },
+  CustomExtensions?: {
+    AssociatedValues?: {
+      Value: string,
+      Key: string
+    }[],
+    ExtensionType?: string
+  }[],
+  Source?: string,
+  InvStartDate?: string,
+  Type?: string,
+  PurchaseTaxIncluded?: boolean,
+  FullyQualifiedName?: string,
+  Description?: string,
+  SubItem?: boolean,
+  Taxable?: boolean,
+  ReorderPoint?: number,
+  PurchaseDesc?: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  },
+  PrefVendorRef?: {
+    name?: string,
+    value: string
+  },
+  Name?: string,
+  Level?: number,
+  IncomeAccountRef?: {
+    name?: string,
+    value: string
+  },
+  Active?: boolean,
+  ClassRef?: {
+    name?: string,
+    value: string
+  },
+  ExpenseAccountRef?: {
+    name?: string,
+    value: string
+  },
+  TaxClassificationRef?: {
+    name?: string,
+    value: string
+  },
+  PurchaseTaxCodeRef?: {
+    name?: string,
+    value: string
+  },
+  SyncToken: string,
+  PurchaseCost?: number,
+  QtyOnHand?: number,
+  AssetAccountRef?: {
+    name?: string,
+    value: string
+  },
+  ParentRef?: {
+    name?: string,
+    value: string
+  },
+  UnitPrice?: number,
+  Id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Item` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Item full type">
+
+```text
+{
+  Sku?: string,
+  SalesTaxIncluded?: boolean,
+  TrackQtyOnHand?: boolean,
+  SalesTaxCodeRef?: {
+    name?: string,
+    value: string
+  },
+  CustomExtensions?: {
+    AssociatedValues?: {
+      Value: string,
+      Key: string
+    }[],
+    ExtensionType?: string
+  }[],
+  Source?: string,
+  InvStartDate?: string,
+  Type?: string,
+  PurchaseTaxIncluded?: boolean,
+  FullyQualifiedName?: string,
+  Description?: string,
+  SubItem?: boolean,
+  Taxable?: boolean,
+  ReorderPoint?: number,
+  PurchaseDesc?: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  },
+  PrefVendorRef?: {
+    name?: string,
+    value: string
+  },
+  Name: string,
+  Level?: number,
+  IncomeAccountRef?: {
+    name?: string,
+    value: string
+  },
+  Active?: boolean,
+  ClassRef?: {
+    name?: string,
+    value: string
+  },
+  ExpenseAccountRef?: {
+    name?: string,
+    value: string
+  },
+  TaxClassificationRef?: {
+    name?: string,
+    value: string
+  },
+  PurchaseTaxCodeRef?: {
+    name?: string,
+    value: string
+  },
+  SyncToken?: string,
+  PurchaseCost?: number,
+  QtyOnHand?: number,
+  AssetAccountRef?: {
+    name?: string,
+    value: string
+  },
+  ParentRef?: {
+    name?: string,
+    value: string
+  },
+  UnitPrice?: number,
+  Id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategory
+
+`item.updateCategory`
+
+QuickBooks Update a category
+
+**Risk:** `write`
+
+```ts
+await corsair.quickbooks.api.item.updateCategory({"realmId":"12345678","body":{"Name":"sample","Type":"Category","Id":"35","SyncToken":"0"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SyncToken: string,
+  Name?: string,
+  Level?: number,
+  FullyQualifiedName?: string,
+  SubItem?: boolean,
+  ParentRef?: {
+    name?: string,
+    value: string
+  },
+  Active?: boolean,
+  Type: Category,
+  Id: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Item` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Item full type">
+
+```text
+{
+  SyncToken?: string,
+  Name?: string,
+  Level?: number,
+  FullyQualifiedName?: string,
+  SubItem?: boolean,
+  ParentRef?: {
+    name?: string,
+    value: string
+  },
+  Active?: boolean,
+  Type?: string,
+  Id: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

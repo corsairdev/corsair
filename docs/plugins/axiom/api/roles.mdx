@@ -1,0 +1,473 @@
+---
+title: "Axiom API: Roles"
+sidebarTitle: "Roles"
+description: "Axiom API reference for Roles: 5 `axiom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Axiom API reference](/plugins/axiom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Creates a custom role: which organization, dataset and view capabilities (create, read, update, delete per resource) its members get. Assign it to people with users.updateRole or through a group. Needs the role-based access control (RBAC) add-on on the Axiom Cloud plan; without it Axiom answers 403 "only supported for Enterprise plans" (live 2026-12-08).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.roles.create({ name: 'Dataset readers', description: 'Can query datasets but not change them' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetCapabilities` | `object` | No | Defines the available permissions for dataset operations |
+| `description` | `string` | No | Detailed description of the role's purpose and scope |
+| `members` | `string[]` | No | IDs of users assigned this role directly. Returned in responses and ignored in requests. To assign a role to a user, use the Update user role endpoint. |
+| `name` | `string` | Yes | Unique name identifier for the role |
+| `orgCapabilities` | `object` | No | Defines organization-wide permissions and capabilities |
+| `viewCapabilities` | `object` | No | Defines the available permissions for view operations |
+
+<AccordionGroup>
+<Accordion title="datasetCapabilities full type">
+
+```text
+Record<string, {
+  ingest?: create[],
+  query?: read[],
+  share?: (create | read | delete)[],
+  starredQueries?: (create | read | update | delete)[],
+  trim?: update[],
+  vacuum?: update[],
+  virtualFields?: (create | read | update | delete)[]
+}>
+```
+</Accordion>
+
+<Accordion title="orgCapabilities full type">
+
+```text
+{
+  annotations?: (create | read | update | delete)[],
+  apiTokens?: (create | read | update | delete)[],
+  auditLog?: read[],
+  billing?: (read | update)[],
+  dashboards?: (create | read | update | delete)[],
+  datasets?: (create | read | update | delete)[],
+  endpoints?: (create | read | update | delete)[],
+  integrations?: (create | read | update | delete)[],
+  labels?: (create | read | update | delete)[],
+  monitors?: (create | read | update | delete)[],
+  notifiers?: (create | read | update | delete)[],
+  rbac?: (create | read | update | delete)[],
+  sharedAccessKeys?: (read | update)[],
+  users?: (create | read | update | delete)[],
+  views?: (create | read | update | delete)[]
+}
+```
+</Accordion>
+
+<Accordion title="viewCapabilities full type">
+
+```text
+Record<string, {
+  query?: read[],
+  share?: (create | read | delete)[]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetCapabilities` | `object \| null` | No | Defines the available permissions for dataset operations |
+| `description` | `string \| null` | No | Detailed description of the role's purpose and scope |
+| `members` | `string[] \| null` | No | IDs of users assigned this role directly. Returned in responses and ignored in requests. To assign a role to a user, use the Update user role endpoint. |
+| `name` | `string \| null` | No | Unique name identifier for the role |
+| `orgCapabilities` | `object \| null` | No | Defines organization-wide permissions and capabilities |
+| `viewCapabilities` | `object \| null` | No | Defines the available permissions for view operations |
+| `id` | `string \| null` | No | Unique identifier for the role |
+
+<AccordionGroup>
+<Accordion title="datasetCapabilities full type">
+
+```text
+Record<string, {
+  ingest?: string[] | null,
+  query?: string[] | null,
+  share?: string[] | null,
+  starredQueries?: string[] | null,
+  trim?: string[] | null,
+  vacuum?: string[] | null,
+  virtualFields?: string[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="orgCapabilities full type">
+
+```text
+{
+  annotations?: string[] | null,
+  apiTokens?: string[] | null,
+  auditLog?: string[] | null,
+  billing?: string[] | null,
+  dashboards?: string[] | null,
+  datasets?: string[] | null,
+  endpoints?: string[] | null,
+  integrations?: string[] | null,
+  labels?: string[] | null,
+  monitors?: string[] | null,
+  notifiers?: string[] | null,
+  rbac?: string[] | null,
+  sharedAccessKeys?: string[] | null,
+  users?: string[] | null,
+  views?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="viewCapabilities full type">
+
+```text
+Record<string, {
+  query?: string[] | null,
+  share?: string[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Permanently deletes a custom role. Users and groups that had it lose its capabilities.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.axiom.api.roles.delete({ id: 'role_123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the role to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Axiom accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`roles.get`
+
+Retrieves a role by ID with its organization, dataset and view capabilities and its members.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.roles.get({ id: 'role_123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the role to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetCapabilities` | `object \| null` | No | Defines the available permissions for dataset operations |
+| `description` | `string \| null` | No | Detailed description of the role's purpose and scope |
+| `members` | `string[] \| null` | No | IDs of users assigned this role directly. Returned in responses and ignored in requests. To assign a role to a user, use the Update user role endpoint. |
+| `name` | `string \| null` | No | Unique name identifier for the role |
+| `orgCapabilities` | `object \| null` | No | Defines organization-wide permissions and capabilities |
+| `viewCapabilities` | `object \| null` | No | Defines the available permissions for view operations |
+| `id` | `string \| null` | No | Unique identifier for the role |
+
+<AccordionGroup>
+<Accordion title="datasetCapabilities full type">
+
+```text
+Record<string, {
+  ingest?: string[] | null,
+  query?: string[] | null,
+  share?: string[] | null,
+  starredQueries?: string[] | null,
+  trim?: string[] | null,
+  vacuum?: string[] | null,
+  virtualFields?: string[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="orgCapabilities full type">
+
+```text
+{
+  annotations?: string[] | null,
+  apiTokens?: string[] | null,
+  auditLog?: string[] | null,
+  billing?: string[] | null,
+  dashboards?: string[] | null,
+  datasets?: string[] | null,
+  endpoints?: string[] | null,
+  integrations?: string[] | null,
+  labels?: string[] | null,
+  monitors?: string[] | null,
+  notifiers?: string[] | null,
+  rbac?: string[] | null,
+  sharedAccessKeys?: string[] | null,
+  users?: string[] | null,
+  views?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="viewCapabilities full type">
+
+```text
+Record<string, {
+  query?: string[] | null,
+  share?: string[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`roles.list`
+
+Lists the built-in and custom roles in the organization with their capabilities.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.roles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  datasetCapabilities?: Record<string, {
+    ingest?: string[] | null,
+    query?: string[] | null,
+    share?: string[] | null,
+    starredQueries?: string[] | null,
+    trim?: string[] | null,
+    vacuum?: string[] | null,
+    virtualFields?: string[] | null
+  }> | null,
+  description?: string | null,
+  members?: string[] | null,
+  name?: string | null,
+  orgCapabilities?: {
+    annotations?: string[] | null,
+    apiTokens?: string[] | null,
+    auditLog?: string[] | null,
+    billing?: string[] | null,
+    dashboards?: string[] | null,
+    datasets?: string[] | null,
+    endpoints?: string[] | null,
+    integrations?: string[] | null,
+    labels?: string[] | null,
+    monitors?: string[] | null,
+    notifiers?: string[] | null,
+    rbac?: string[] | null,
+    sharedAccessKeys?: string[] | null,
+    users?: string[] | null,
+    views?: string[] | null
+  } | null,
+  viewCapabilities?: Record<string, {
+    query?: string[] | null,
+    share?: string[] | null
+  }> | null,
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`roles.update`
+
+Replaces a role's name, description and capabilities with the request body. `members` is ignored; use users.updateRole to assign it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.roles.update({ id: 'role_123456789', name: 'Dataset readers', description: 'Can query datasets and starred queries but not change them' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the role to update |
+| `datasetCapabilities` | `object` | No | Defines the available permissions for dataset operations |
+| `description` | `string` | No | Detailed description of the role's purpose and scope |
+| `members` | `string[]` | No | IDs of users assigned this role directly. Returned in responses and ignored in requests. To assign a role to a user, use the Update user role endpoint. |
+| `name` | `string` | Yes | Unique name identifier for the role |
+| `orgCapabilities` | `object` | No | Defines organization-wide permissions and capabilities |
+| `viewCapabilities` | `object` | No | Defines the available permissions for view operations |
+
+<AccordionGroup>
+<Accordion title="datasetCapabilities full type">
+
+```text
+Record<string, {
+  ingest?: create[],
+  query?: read[],
+  share?: (create | read | delete)[],
+  starredQueries?: (create | read | update | delete)[],
+  trim?: update[],
+  vacuum?: update[],
+  virtualFields?: (create | read | update | delete)[]
+}>
+```
+</Accordion>
+
+<Accordion title="orgCapabilities full type">
+
+```text
+{
+  annotations?: (create | read | update | delete)[],
+  apiTokens?: (create | read | update | delete)[],
+  auditLog?: read[],
+  billing?: (read | update)[],
+  dashboards?: (create | read | update | delete)[],
+  datasets?: (create | read | update | delete)[],
+  endpoints?: (create | read | update | delete)[],
+  integrations?: (create | read | update | delete)[],
+  labels?: (create | read | update | delete)[],
+  monitors?: (create | read | update | delete)[],
+  notifiers?: (create | read | update | delete)[],
+  rbac?: (create | read | update | delete)[],
+  sharedAccessKeys?: (read | update)[],
+  users?: (create | read | update | delete)[],
+  views?: (create | read | update | delete)[]
+}
+```
+</Accordion>
+
+<Accordion title="viewCapabilities full type">
+
+```text
+Record<string, {
+  query?: read[],
+  share?: (create | read | delete)[]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetCapabilities` | `object \| null` | No | Defines the available permissions for dataset operations |
+| `description` | `string \| null` | No | Detailed description of the role's purpose and scope |
+| `members` | `string[] \| null` | No | IDs of users assigned this role directly. Returned in responses and ignored in requests. To assign a role to a user, use the Update user role endpoint. |
+| `name` | `string \| null` | No | Unique name identifier for the role |
+| `orgCapabilities` | `object \| null` | No | Defines organization-wide permissions and capabilities |
+| `viewCapabilities` | `object \| null` | No | Defines the available permissions for view operations |
+| `id` | `string \| null` | No | Unique identifier for the role |
+
+<AccordionGroup>
+<Accordion title="datasetCapabilities full type">
+
+```text
+Record<string, {
+  ingest?: string[] | null,
+  query?: string[] | null,
+  share?: string[] | null,
+  starredQueries?: string[] | null,
+  trim?: string[] | null,
+  vacuum?: string[] | null,
+  virtualFields?: string[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="orgCapabilities full type">
+
+```text
+{
+  annotations?: string[] | null,
+  apiTokens?: string[] | null,
+  auditLog?: string[] | null,
+  billing?: string[] | null,
+  dashboards?: string[] | null,
+  datasets?: string[] | null,
+  endpoints?: string[] | null,
+  integrations?: string[] | null,
+  labels?: string[] | null,
+  monitors?: string[] | null,
+  notifiers?: string[] | null,
+  rbac?: string[] | null,
+  sharedAccessKeys?: string[] | null,
+  users?: string[] | null,
+  views?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="viewCapabilities full type">
+
+```text
+Record<string, {
+  query?: string[] | null,
+  share?: string[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

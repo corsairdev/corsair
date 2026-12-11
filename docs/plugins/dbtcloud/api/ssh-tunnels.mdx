@@ -1,0 +1,335 @@
+---
+title: "dbt Cloud API: Ssh Tunnels"
+sidebarTitle: "Ssh Tunnels"
+description: "dbt Cloud API reference for Ssh Tunnels: 5 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sshTunnels.create`
+
+Create a new SSH tunnel to encrypt traffic for a given connection. Needs approval: Adds an SSH tunnel the warehouse connection goes through.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.sshTunnels.create({
+	account_id: 43786,
+	connection_id: 213409,
+	hostname: 'bastion.acmeanalytics.dev',
+	port: 22,
+	username: 'dbtcloud',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `connection_id` | `number` | Yes | The connection to use the SSH tunnel with |
+| `username` | `string` | Yes | SSH username |
+| `port` | `number` | Yes | SSH port |
+| `hostname` | `string` | Yes | SSH hostname |
+| `public_key` | `string` | No | SSH Public key |
+| `private_key` | `string` | No | SSH private key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  connection_id?: number | null,
+  username?: string | null,
+  port?: number | null,
+  hostname?: string | null,
+  public_key?: string | null,
+  state?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sshTunnels.delete`
+
+Delete an SSH tunnel. Needs approval: Deletes the SSH tunnel; connections through it stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.sshTunnels.delete({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`sshTunnels.get`
+
+Retrieve an SSH tunnel.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.sshTunnels.get({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  connection_id?: number | null,
+  username?: string | null,
+  port?: number | null,
+  hostname?: string | null,
+  public_key?: string | null,
+  state?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sshTunnels.list`
+
+List the account's SSH tunnels: host, port, user and the public key to install on the bastion.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.sshTunnels.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `connection_id` | `number` | No | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string` | No | Field to order results by. Prefix with '-' for descending order. |
+| `pk` | `number` | No | — |
+| `state` | `number \| active \| deleted \| all` | No | Filters by soft deletion state. "active" / 1: Only active resources; "deleted" / 2: Only deleted resources; "all": All resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  connection_id?: number | null,
+  username?: string | null,
+  port?: number | null,
+  hostname?: string | null,
+  public_key?: string | null,
+  state?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sshTunnels.update`
+
+Update an SSH tunnel. Needs approval: Changes the SSH host the warehouse connection goes through.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.sshTunnels.update({
+	account_id: 43786,
+	id: 1,
+	connection_id: 213409,
+	hostname: 'bastion.acmeanalytics.dev',
+	port: 22,
+	username: 'dbtcloud',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `connection_id` | `number` | Yes | The connection to use the SSH tunnel with |
+| `username` | `string` | Yes | SSH username |
+| `port` | `number` | Yes | SSH port |
+| `hostname` | `string` | Yes | SSH hostname |
+| `public_key` | `string` | No | SSH Public key |
+| `private_key` | `string` | No | SSH private key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  connection_id?: number | null,
+  username?: string | null,
+  port?: number | null,
+  hostname?: string | null,
+  public_key?: string | null,
+  state?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

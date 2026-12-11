@@ -1,0 +1,490 @@
+---
+title: "Boat API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Boat API reference for Api Keys: 5 `boat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Boat API reference](/plugins/boat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createScoped
+
+`apiKeys.createScoped`
+
+Create a scoped API key. Creates a scoped, expiring API key. Requires a dashboard/CLI session or an admin-scoped token. The secret is returned once. At least one of preset, actions, sandboxIds, or environmentIds is required. Full account access requires an explicit admin preset. Mints a new API key; its secret is returned once. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.apiKeys.createScoped({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `ttl` | `string` | No | Duration such as 90d, 24h, or seconds, up to 365d; or `never` for a key that works until revoked. Default 90d. |
+| `preset` | `read-only \| full-sandbox \| ci \| admin` | No | — |
+| `actions` | `string[]` | No | — |
+| `sandboxIds` | `string[]` | No | — |
+| `environmentIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `apiKey` | `object \| null` | No | — |
+| `secret` | `string \| null` | No | Raw secret returned once. Store it before closing the response. |
+| `apiKeys` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apiKey full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  credentialLane?: string | null,
+  keyPrefix?: string | null,
+  keyLastFour?: string | null,
+  sandboxId?: string | null | null,
+  createdAt?: string | null,
+  lastUsedAt?: string | null | null,
+  usage?: {
+    requests?: number | null,
+    windowDays?: number | null
+  } | null,
+  resources?: {
+    total?: number | null,
+    sandboxes?: number | null,
+    agents?: number | null
+  } | null,
+  expiresAt?: string | null | null,
+  expired?: boolean | null,
+  expiringSoon?: boolean | null,
+  scope?: {
+    expiresAt?: string | null | null,
+    actions?: string[] | null,
+    sandboxes?: string | string[] | null,
+    environments?: string | string[] | null,
+    restriction?: string | null,
+    grandfathered?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="apiKeys full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  credentialLane?: string | null,
+  keyPrefix?: string | null,
+  keyLastFour?: string | null,
+  sandboxId?: string | null | null,
+  createdAt?: string | null,
+  lastUsedAt?: string | null | null,
+  usage?: {
+    requests?: number | null,
+    windowDays?: number | null
+  } | null,
+  resources?: {
+    total?: number | null,
+    sandboxes?: number | null,
+    agents?: number | null
+  } | null,
+  expiresAt?: string | null | null,
+  expired?: boolean | null,
+  expiringSoon?: boolean | null,
+  scope?: {
+    expiresAt?: string | null | null,
+    actions?: string[] | null,
+    sandboxes?: string | string[] | null,
+    environments?: string | string[] | null,
+    restriction?: string | null,
+    grandfathered?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`apiKeys.getUsage`
+
+Get API key usage. Returns the key's request total for the 30-day UTC window and the sandboxes and Agents it created that still exist, including sandboxes that never got a sandbox row. Works for revoked keys owned by the authenticated account. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.apiKeys.getUsage({ apiKeyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKeyId` | `string` | Yes | API key ID returned by `GET /api-keys`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `credentialLane` | `string \| null` | No | Credential storage lane. Scoped secrets are never stored in the legacy hash column. |
+| `keyPrefix` | `string \| null` | No | — |
+| `keyLastFour` | `string \| null` | No | — |
+| `sandboxId` | `string \| null \| null` | No | Sandbox ID for a platform-managed machine key, or null for a user-created key. |
+| `createdAt` | `string \| null` | No | — |
+| `lastUsedAt` | `string \| null \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `resources` | `object \| null` | No | — |
+| `expiresAt` | `string \| null \| null` | No | — |
+| `expired` | `boolean \| null` | No | — |
+| `expiringSoon` | `boolean \| null` | No | — |
+| `scope` | `object \| null` | No | — |
+| `createdResources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  requests?: number | null,
+  windowDays?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  total?: number | null,
+  sandboxes?: number | null,
+  agents?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  expiresAt?: string | null | null,
+  actions?: string[] | null,
+  sandboxes?: string | string[] | null,
+  environments?: string | string[] | null,
+  restriction?: string | null,
+  grandfathered?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdResources full type">
+
+```text
+{
+  kind?: string | null,
+  id?: string | null,
+  name?: string | null,
+  state?: string | null,
+  createdAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+List API keys. Lists API key metadata only. Raw key secrets are not returned after creation/rotation. Results include expiry and scope. A restricted API-key caller receives apiKeys: []; only an unrestricted account key or browser/CLI session receives the account inventory. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.apiKeys.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `apiKeys` | `object[] \| null` | No | — |
+| `catalog` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apiKeys full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  credentialLane?: string | null,
+  keyPrefix?: string | null,
+  keyLastFour?: string | null,
+  sandboxId?: string | null | null,
+  createdAt?: string | null,
+  lastUsedAt?: string | null | null,
+  usage?: {
+    requests?: number | null,
+    windowDays?: number | null
+  } | null,
+  resources?: {
+    total?: number | null,
+    sandboxes?: number | null,
+    agents?: number | null
+  } | null,
+  expiresAt?: string | null | null,
+  expired?: boolean | null,
+  expiringSoon?: boolean | null,
+  scope?: {
+    expiresAt?: string | null | null,
+    actions?: string[] | null,
+    sandboxes?: string | string[] | null,
+    environments?: string | string[] | null,
+    restriction?: string | null,
+    grandfathered?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="catalog full type">
+
+```text
+{
+  actions?: string[] | null,
+  presets?: Record<string, string[]> | null,
+  defaultTtl?: string | null,
+  maxTtl?: string | null,
+  scopedCreationEnabled?: boolean | null,
+  scopeResources?: {
+    sandboxes?: {
+      id?: string | null,
+      name?: string | null,
+      organizationId?: string | null,
+      organizationName?: string | null
+    }[] | null,
+    environments?: {
+      id?: string | null,
+      name?: string | null,
+      organizationId?: string | null,
+      organizationName?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`apiKeys.revoke`
+
+Revoke an API key. Revokes the key immediately. Command streams opened with it end within 15 seconds. It does not remove SSH keys that were added to a sandbox, stop running commands, or rotate hosted port tokens. Requires a dashboard or CLI session, or an admin-scoped key. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.apiKeys.revoke({ apiKeyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKeyId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `apiKeys` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apiKeys full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  credentialLane?: string | null,
+  keyPrefix?: string | null,
+  keyLastFour?: string | null,
+  sandboxId?: string | null | null,
+  createdAt?: string | null,
+  lastUsedAt?: string | null | null,
+  usage?: {
+    requests?: number | null,
+    windowDays?: number | null
+  } | null,
+  resources?: {
+    total?: number | null,
+    sandboxes?: number | null,
+    agents?: number | null
+  } | null,
+  expiresAt?: string | null | null,
+  expired?: boolean | null,
+  expiringSoon?: boolean | null,
+  scope?: {
+    expiresAt?: string | null | null,
+    actions?: string[] | null,
+    sandboxes?: string | string[] | null,
+    environments?: string | string[] | null,
+    restriction?: string | null,
+    grandfathered?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotate
+
+`apiKeys.rotate`
+
+Rotate an API key. Replaces the raw secret without changing expiry or scope. Requires a dashboard or CLI session, or an admin-scoped key. A key rotates itself or a key it could create. The old secret stops working at once. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.apiKeys.rotate({ apiKeyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKeyId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `apiKey` | `object \| null` | No | — |
+| `secret` | `string \| null` | No | Raw secret returned once. Store it before closing the response. |
+| `apiKeys` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apiKey full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  credentialLane?: string | null,
+  keyPrefix?: string | null,
+  keyLastFour?: string | null,
+  sandboxId?: string | null | null,
+  createdAt?: string | null,
+  lastUsedAt?: string | null | null,
+  usage?: {
+    requests?: number | null,
+    windowDays?: number | null
+  } | null,
+  resources?: {
+    total?: number | null,
+    sandboxes?: number | null,
+    agents?: number | null
+  } | null,
+  expiresAt?: string | null | null,
+  expired?: boolean | null,
+  expiringSoon?: boolean | null,
+  scope?: {
+    expiresAt?: string | null | null,
+    actions?: string[] | null,
+    sandboxes?: string | string[] | null,
+    environments?: string | string[] | null,
+    restriction?: string | null,
+    grandfathered?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="apiKeys full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  credentialLane?: string | null,
+  keyPrefix?: string | null,
+  keyLastFour?: string | null,
+  sandboxId?: string | null | null,
+  createdAt?: string | null,
+  lastUsedAt?: string | null | null,
+  usage?: {
+    requests?: number | null,
+    windowDays?: number | null
+  } | null,
+  resources?: {
+    total?: number | null,
+    sandboxes?: number | null,
+    agents?: number | null
+  } | null,
+  expiresAt?: string | null | null,
+  expired?: boolean | null,
+  expiringSoon?: boolean | null,
+  scope?: {
+    expiresAt?: string | null | null,
+    actions?: string[] | null,
+    sandboxes?: string | string[] | null,
+    environments?: string | string[] | null,
+    restriction?: string | null,
+    grandfathered?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

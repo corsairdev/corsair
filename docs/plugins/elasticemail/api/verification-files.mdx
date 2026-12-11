@@ -1,0 +1,278 @@
+---
+title: "Elastic Email API: Verification Files"
+sidebarTitle: "Verification Files"
+description: "Elastic Email API reference for Verification Files: 6 `elasticemail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elastic Email API reference](/plugins/elasticemail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`verificationFiles.delete`
+
+Delete Verification Results if they exist. Required Access Level: VerifyEmails.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticemail.api.verificationFiles.delete({ id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the exported file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+
+## downloadResult
+
+`verificationFiles.downloadResult`
+
+Download verification results as a ZIP file. Required Access Level: ViewVerifyEmails.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.verificationFiles.downloadResult({ id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Verification ID to download |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getResult
+
+`verificationFiles.getResult`
+
+Returns status and results (if verified) of file with given ID. Required Access Level: ViewVerifyEmails.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.verificationFiles.getResult({ id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Verification to display status of |
+| `limit` | `number` | No | Maximum number of returned email verification results |
+| `offset` | `number` | No | How many result items should be returned ahead |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VerificationResult` | `object[] \| null` | No | Verification result's details |
+| `VerificationID` | `string \| null` | No | Identifier of this verification result |
+| `Filename` | `string \| null` | No | Origin file name |
+| `VerificationStatus` | `string \| null` | No | — |
+| `FileUploadResult` | `object \| null` | No | — |
+| `DateAdded` | `string \| null` | No | Date of creation in YYYY-MM-DDThh:ii:ss format |
+| `Source` | `string \| null` | No | Origin file extension |
+
+<AccordionGroup>
+<Accordion title="VerificationResult full type">
+
+```text
+{
+  Account?: string | null,
+  Domain?: string | null,
+  Email?: string | null,
+  SuggestedSpelling?: string | null,
+  Disposable?: boolean | null,
+  Role?: boolean | null,
+  Reason?: string | null,
+  DateAdded?: string | null,
+  Result?: string | null,
+  PredictedScore?: number | null,
+  PredictedStatus?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="FileUploadResult full type">
+
+```text
+{
+  EmailsCount?: number | null,
+  DuplicatedEmailsCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResults
+
+`verificationFiles.listResults`
+
+Returns a list of uploaded files, their statuses and results. Required Access Level: ViewVerifyEmails.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.verificationFiles.listResults({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  VerificationID?: string | null,
+  Filename?: string | null,
+  VerificationStatus?: string | null,
+  FileUploadResult?: {
+    EmailsCount?: number | null,
+    DuplicatedEmailsCount?: number | null
+  } | null,
+  DateAdded?: string | null,
+  Source?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## start
+
+`verificationFiles.start`
+
+Start a verification of the previously uploaded file with emails. Required Access Level: VerifyEmails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.verificationFiles.start({ id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | File ID to start verification |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+
+## upload
+
+`verificationFiles.upload`
+
+Uploads a CSV file with list of emails that can then be triggered for verification. An 'email' column is required. Required Access Level: VerifyEmails.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticemail.api.verificationFiles.upload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VerificationID` | `string \| null` | No | Identifier of this verification result |
+| `Filename` | `string \| null` | No | Origin file name |
+| `VerificationStatus` | `string \| null` | No | — |
+| `FileUploadResult` | `object \| null` | No | — |
+| `DateAdded` | `string \| null` | No | Date of creation in YYYY-MM-DDThh:ii:ss format |
+| `Source` | `string \| null` | No | Origin file extension |
+
+<AccordionGroup>
+<Accordion title="FileUploadResult full type">
+
+```text
+{
+  EmailsCount?: number | null,
+  DuplicatedEmailsCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

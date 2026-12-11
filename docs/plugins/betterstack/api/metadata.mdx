@@ -1,0 +1,133 @@
+---
+title: "Better Stack API: Metadata"
+sidebarTitle: "Metadata"
+description: "Better Stack API reference for Metadata: 2 `betterstack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Better Stack API reference](/plugins/betterstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`metadata.create`
+
+Create or update a metadata record for a resource
+
+**Risk:** `write`
+
+```ts
+await corsair.betterstack.api.metadata.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_id` | `string` | Yes | Resource to update metadata for |
+| `owner_type` | `string` | Yes | Type of resource to update metadata for. Accepted values: Monitor, Heartbeat, Incident, WebhookIntegration, EmailIntegration, IncomingWebhook, or CallRouting |
+| `key` | `string` | Yes | Metadata key |
+| `values` | `object[]` | Yes | Array of metadata values. Existing values for the given key will be replaced. See the list of metadata API parameters for details. |
+| `mode` | `string` | No | How to apply the provided values. Accepted values: replace (default) replaces all existing values for the given key, merge adds the provided values to the existing ones. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`metadata.list`
+
+List all existing metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.betterstack.api.metadata.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page of results to return. Defaults to the first page. |
+| `per_page` | `number` | No | Records per page. Values above the provider maximum are silently clamped. |
+| `team_name` | `string` | No | Filter metadata belonging to a specified team when using global API token. |
+| `owner_id` | `string` | No | Resource to return metadata for. Metadata for all resources will be returned if omitted. |
+| `owner_type` | `string` | No | Type of resource to return metadata for. Accepted values: Monitor, Heartbeat, Incident, WebhookIntegration, EmailIntegration, IncomingWebhook, or CallRouting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

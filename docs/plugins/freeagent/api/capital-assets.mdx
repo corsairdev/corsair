@@ -1,0 +1,176 @@
+---
+title: "FreeAgent API: Capital Assets"
+sidebarTitle: "Capital Assets"
+description: "FreeAgent API reference for Capital Assets: 2 `freeagent.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreeAgent API reference](/plugins/freeagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`capitalAssets.get`
+
+Get a capital asset with optional lifecycle history
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.capitalAssets.get({
+	id: '2',
+	query: { include_history: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  include_history?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capital_asset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="capital_asset full type">
+
+```text
+{
+  url?: string,
+  description?: string,
+  asset_life_years?: number | null,
+  depreciation_profile?: {
+    method?: string,
+    frequency?: string,
+    asset_life_years?: number | null,
+    annual_depreciation_percentage?: string | number | null
+  },
+  asset_type?: string,
+  purchased_on?: string,
+  disposed_on?: string | null,
+  created_at?: string,
+  updated_at?: string,
+  capital_asset_history?: {
+    type: string,
+    description: string,
+    date: string,
+    value?: string | number,
+    tax_value?: string | number,
+    link?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`capitalAssets.list`
+
+List capital assets with optional history and status filters
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.capitalAssets.list({
+	query: { view: 'disposable', include_history: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  per_page?: number,
+  view?: all | disposed | disposable,
+  include_history?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capital_assets` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="capital_assets full type">
+
+```text
+{
+  url?: string,
+  description?: string,
+  asset_life_years?: number | null,
+  depreciation_profile?: {
+    method?: string,
+    frequency?: string,
+    asset_life_years?: number | null,
+    annual_depreciation_percentage?: string | number | null
+  },
+  asset_type?: string,
+  purchased_on?: string,
+  disposed_on?: string | null,
+  created_at?: string,
+  updated_at?: string,
+  capital_asset_history?: {
+    type: string,
+    description: string,
+    date: string,
+    value?: string | number,
+    tax_value?: string | number,
+    link?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  link: string | null,
+  total_count: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

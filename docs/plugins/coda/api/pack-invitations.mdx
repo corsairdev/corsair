@@ -1,0 +1,142 @@
+---
+title: "Coda API: Pack Invitations"
+sidebarTitle: "Pack Invitations"
+description: "Coda API reference for Pack Invitations: 2 `coda.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coda API reference](/plugins/coda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`packInvitations.create`
+
+Invite a user to collaborate on a Pack
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.packInvitations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `email` | `string` | Yes | Email address of the user to invite |
+| `access` | `none \| view \| test \| edit \| admin` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitationId` | `string` | Yes | — |
+
+
+
+---
+
+## listForUser
+
+`packInvitations.listForUser`
+
+List pending Pack invitations for the user
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.packInvitations.listForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| null` | No | — |
+| `nextPageLink` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  invitation: {
+    invitationId: string,
+    packId: number,
+    inviteeEmail: string,
+    inviterUserId: number,
+    access: none | view | test | edit | admin,
+    createdAt: string,
+    expiresAt: string
+  },
+  pack: {
+    id: number,
+    logoUrl?: string,
+    coverUrl?: string,
+    exampleImages?: {
+      filename: string,
+      imageUrl: string,
+      assetId: string,
+      altText?: string,
+      mimeType?: string
+    }[],
+    agentImages?: {
+      filename: string,
+      imageUrl: string,
+      assetId: string,
+      altText?: string,
+      mimeType?: string
+    }[],
+    workspaceId: string,
+    categories: {
+      categoryId: string,
+      categoryName: string,
+      categorySlug?: string
+    }[],
+    certified?: boolean,
+    certifiedAgent?: boolean,
+    sourceCodeVisibility?: private | shared,
+    packEntrypoints?: (go | docs)[],
+    verifiedVersion?: string,
+    name: string,
+    description: string,
+    shortDescription: string,
+    agentShortDescription?: string,
+    agentDescription?: string,
+    supportEmail?: string,
+    termsOfServiceUrl?: string,
+    privacyPolicyUrl?: string
+  },
+  makers: {
+    name: string,
+    pictureLink?: string,
+    slug?: string,
+    jobTitle?: string,
+    employer?: string,
+    description?: string,
+    loginId: string
+  }[],
+  networkDomains: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

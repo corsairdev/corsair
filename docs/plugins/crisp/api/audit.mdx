@@ -1,0 +1,77 @@
+---
+title: "Crisp API: Audit"
+sidebarTitle: "Audit"
+description: "Crisp API reference for Audit: 1 `crisp.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Crisp API reference](/plugins/crisp/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## log.create
+
+`audit.log.create`
+
+Create Audit Log (POST /v1/website/&#123;website_id&#125;/audit/log).
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.audit.log.create({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	action: 'write',
+	namespace: 'plugin:example:settings',
+	user_id: '86a4fed0-2f5f-4713-a8ff-41d7f3e4a8f8',
+	ip: '136.244.119.71',
+	context: { enabled: true, setting: 'notifications', count: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `action` | `write \| delete \| read` | Yes | Audit action |
+| `namespace` | `string` | Yes | Audit event namespace (lowercase segments separated by colons; maximum 40 characters) |
+| `user_id` | `string` | Yes | Identifier of the website operator to associate with the audit entry |
+| `ip` | `string` | No | IPv4 or IPv6 address associated with the audit entry (the request IP is used when omitted) |
+| `context` | `object` | No | Additional audit context (at most 10 lowercase alphanumeric or underscore keys, each up to 20 characters; values can be strings up to 100 characters, numbers, or booleans) |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+  enabled?: boolean,
+  setting?: string,
+  count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
