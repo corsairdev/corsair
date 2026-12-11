@@ -108,7 +108,9 @@ async function requestCredentials(ctx: PendoContext, ingestion: boolean) {
 				tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
 			])
 		: [undefined, undefined];
-	if (!ingestion && storedKey && storedKey !== ctx.key) {
+	const selectedKey =
+		storedKey || (isDefault(ctx) ? ctx.options.key : undefined);
+	if (ctx.database && !ingestion && selectedKey !== ctx.key) {
 		throw new Error(
 			'The Pendo account credential changed during request setup',
 		);
