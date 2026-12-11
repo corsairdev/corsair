@@ -1,0 +1,312 @@
+---
+title: "JobAdder API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "JobAdder API reference for Webhooks: 5 `jobadder.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [JobAdder API reference](/plugins/jobadder/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Add a new webhook in the connected JobAdder account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobadder.api.webhooks.create({
+	name: 'Candidate status updates',
+	events: ['candidate_status_changed'],
+	url: 'https://webhook.site/example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | Yes | — |
+| `events` | `(job_status_changed \| job_invoice_sent \| job_partner_action \| jobad_posted \| jobad_expired \| jobad_partner_action \| candidate_status_changed \| candidate_partner_action \| candidate_updated \| jobapplication_status_changed \| jobapplication_partner_action \| placement_approved \| placement_status_changed \| placement_partner_action \| company_status_changed \| company_updated \| company_partner_action \| contact_status_changed \| contact_partner_action \| interview_scheduled \| interview_evaluation_submitted \| folder_job_added \| folder_job_removed \| folder_candidate_added \| folder_candidate_removed \| folder_jobapplication_added \| folder_jobapplication_removed \| folder_placement_added \| folder_placement_removed \| folder_company_added \| folder_company_removed \| folder_contact_added \| folder_contact_removed \| folder_updated \| user_suspended \| sms_sent \| event_scheduled \| event_interview_evaluation_submitted \| candidate_skill_updated \| company_address_updated \| contact_updated \| opportunity_stage_changed)[] \| null` | Yes | — |
+| `eventFilters` | `object` | No | — |
+| `url` | `string \| null` | Yes | Target URL that will listen for incoming HTTP POST notification messages. |
+| `status` | `Enabled \| Disabled \| Suspended` | No | — |
+
+<AccordionGroup>
+<Accordion title="eventFilters full type">
+
+```text
+{
+  jobapplication_status_changed?: {
+    statusId?: number[] | null,
+    statusActive?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+| `events` | `string[] \| null \| null` | No | — |
+| `eventFilters` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `enabledAt` | `string \| null \| null` | No | — |
+| `disabledAt` | `string \| null \| null` | No | — |
+| `suspendedAt` | `string \| null \| null` | No | — |
+| `failedAt` | `string \| null \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="eventFilters full type">
+
+```text
+{
+  jobapplication_status_changed?: {
+    statusId?: number[] | null | null,
+    statusActive?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook for the supplied webhookId.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobadder.api.webhooks.delete({ webhookId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Webhook Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | JobAdder accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a webhook. Requested webhook details.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobadder.api.webhooks.get({ webhookId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+| `events` | `string[] \| null \| null` | No | — |
+| `eventFilters` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `enabledAt` | `string \| null \| null` | No | — |
+| `disabledAt` | `string \| null \| null` | No | — |
+| `suspendedAt` | `string \| null \| null` | No | — |
+| `failedAt` | `string \| null \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="eventFilters full type">
+
+```text
+{
+  jobapplication_status_changed?: {
+    statusId?: number[] | null | null,
+    statusActive?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Find webhooks. List of webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobadder.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `(Enabled \| Disabled \| Suspended \| Failed)[]` | No | — |
+| `Events` | `(job_status_changed \| job_invoice_sent \| job_partner_action \| jobad_posted \| jobad_expired \| jobad_partner_action \| candidate_status_changed \| candidate_partner_action \| candidate_updated \| jobapplication_status_changed \| jobapplication_partner_action \| placement_approved \| placement_status_changed \| placement_partner_action \| company_status_changed \| company_updated \| company_partner_action \| contact_status_changed \| contact_partner_action \| interview_scheduled \| interview_evaluation_submitted \| folder_job_added \| folder_job_removed \| folder_candidate_added \| folder_candidate_removed \| folder_jobapplication_added \| folder_jobapplication_removed \| folder_placement_added \| folder_placement_removed \| folder_company_added \| folder_company_removed \| folder_contact_added \| folder_contact_removed \| folder_updated \| user_suspended \| sms_sent \| event_scheduled \| event_interview_evaluation_submitted \| candidate_skill_updated \| company_address_updated \| contact_updated \| opportunity_stage_changed)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  webhookId?: string | null,
+  name?: string | null | null,
+  status?: string | null,
+  url?: string | null | null,
+  events?: string[] | null | null,
+  eventFilters?: {
+    jobapplication_status_changed?: {
+      statusId?: number[] | null | null,
+      statusActive?: boolean | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  enabledAt?: string | null | null,
+  disabledAt?: string | null | null,
+  suspendedAt?: string | null | null,
+  failedAt?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update an existing webhook. Webhook was successfully updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobadder.api.webhooks.update({
+	webhookId: 'example',
+	name: 'example',
+	events: ['job_status_changed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `events` | `(job_status_changed \| job_invoice_sent \| job_partner_action \| jobad_posted \| jobad_expired \| jobad_partner_action \| candidate_status_changed \| candidate_partner_action \| candidate_updated \| jobapplication_status_changed \| jobapplication_partner_action \| placement_approved \| placement_status_changed \| placement_partner_action \| company_status_changed \| company_updated \| company_partner_action \| contact_status_changed \| contact_partner_action \| interview_scheduled \| interview_evaluation_submitted \| folder_job_added \| folder_job_removed \| folder_candidate_added \| folder_candidate_removed \| folder_jobapplication_added \| folder_jobapplication_removed \| folder_placement_added \| folder_placement_removed \| folder_company_added \| folder_company_removed \| folder_contact_added \| folder_contact_removed \| folder_updated \| user_suspended \| sms_sent \| event_scheduled \| event_interview_evaluation_submitted \| candidate_skill_updated \| company_address_updated \| contact_updated \| opportunity_stage_changed)[] \| null` | Yes | — |
+| `eventFilters` | `object` | No | — |
+| `url` | `string \| null` | No | Target URL that will listen for incoming HTTP POST notification messages. |
+| `status` | `Enabled \| Disabled \| Suspended` | No | — |
+
+<AccordionGroup>
+<Accordion title="eventFilters full type">
+
+```text
+{
+  jobapplication_status_changed?: {
+    statusId?: number[] | null,
+    statusActive?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | JobAdder accepted the call; it answered with no body. |
+
+
+
+---
