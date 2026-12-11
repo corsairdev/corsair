@@ -1,0 +1,239 @@
+---
+title: "Honeycomb API: Query Results"
+sidebarTitle: "Query Results"
+description: "Honeycomb API reference for Query Results: 2 `honeycomb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeycomb API reference](/plugins/honeycomb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`queryResults.create`
+
+Create a Query Result.
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.queryResults.create({ datasetSlug: 'backend', query_id: 'mabAMpSPDjH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `query_id` | `string` | Yes | The ID of a query returned from the [Queries endpoint](/api/queries/). |
+| `disable_series` | `boolean` | No | If `true`, timeseries data will not be returned in the `series` response field, and only summarized data will be returned in the `results` response field. |
+| `disable_total_by_aggregate` | `boolean` | No | If `true`, data representing each aggregate in the query's total value will not be returned. Ensure `disable_series` is false to return the timeseries data. |
+| `disable_other_by_aggregate` | `boolean` | No | If true, the "other_by_aggregate" data is excluded from the query result. |
+| `limit` | `number` | No | If `disable_series` is `true`, a limit may be optionally given. The limit will override the default limit of 1_000 results with a maximum available limit of 10_000. If `disable_series` is `false`, this field will be ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The unique identifier (ID) of a Query Result. |
+| `complete` | `boolean \| null` | No | Indicates if the query results are available yet or not. For example, is the query still being processed or complete? |
+| `links` | `object \| null` | No | An object containing UI links to the query result and query result graph |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  id?: string | null,
+  breakdowns?: string[] | null,
+  calculations?: {
+    op?: string & any | null,
+    column?: string | null | null,
+    name?: string | null | null,
+    filters?: {
+      op?: string | null,
+      column?: string | null | null,
+      value?: number | number | string | boolean | any[] | null | null
+    }[] | null,
+    filter_combination?: string | null
+  }[] | null,
+  filters?: {
+    op?: string | null,
+    column?: string | null | null,
+    value?: number | number | string | boolean | any[] | null | null
+  }[] | null,
+  filter_combination?: string | null,
+  formulas?: {
+    name?: string | null,
+    expression?: string | null
+  }[] | null,
+  granularity?: number | null,
+  orders?: {
+    column?: string | null,
+    op?: string | null,
+    order?: string | null
+  }[] | null,
+  limit?: number | null,
+  start_time?: number | null,
+  end_time?: number | null,
+  time_range?: number | null,
+  havings?: {
+    calculate_op?: string | null,
+    column?: string | null | null,
+    op?: string | null,
+    value?: number | null
+  }[] | null,
+  calculated_fields?: {
+    name?: string | null,
+    expression?: string | null
+  }[] | null,
+  compare_time_offset_seconds?: number | null,
+  usage_mode?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  query_url?: string | null,
+  graph_image_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`queryResults.get`
+
+Get Query Result (GET /1/query_results/&#123;datasetSlug&#125;/&#123;queryResultId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.queryResults.get({ datasetSlug: 'backend', queryResultId: 'XJnLs3FKPMu' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `queryResultId` | `string` | Yes | The unique identifier (ID) of the query result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The unique identifier (ID) of a Query Result |
+| `complete` | `boolean \| null` | No | Indicates if the query results are available yet or not. For example, is the query still being processed or complete? |
+| `error` | `string \| null` | No | Only present if the query failed to run. Contains a human-readable message describing the failure. When set, the "data" field is omitted. |
+| `data` | `object \| null` | No | An object containing the query result data |
+| `links` | `object \| null` | No | An object containing UI links to the query result and query result graph |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  id?: string | null,
+  breakdowns?: string[] | null,
+  calculations?: {
+    op?: string & any | null,
+    column?: string | null | null,
+    name?: string | null | null,
+    filters?: {
+      op?: string | null,
+      column?: string | null | null,
+      value?: number | number | string | boolean | any[] | null | null
+    }[] | null,
+    filter_combination?: string | null
+  }[] | null,
+  filters?: {
+    op?: string | null,
+    column?: string | null | null,
+    value?: number | number | string | boolean | any[] | null | null
+  }[] | null,
+  filter_combination?: string | null,
+  formulas?: {
+    name?: string | null,
+    expression?: string | null
+  }[] | null,
+  granularity?: number | null,
+  orders?: {
+    column?: string | null,
+    op?: string | null,
+    order?: string | null
+  }[] | null,
+  limit?: number | null,
+  start_time?: number | null,
+  end_time?: number | null,
+  time_range?: number | null,
+  havings?: {
+    calculate_op?: string | null,
+    column?: string | null | null,
+    op?: string | null,
+    value?: number | null
+  }[] | null,
+  calculated_fields?: {
+    name?: string | null,
+    expression?: string | null
+  }[] | null,
+  compare_time_offset_seconds?: number | null,
+  usage_mode?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  series?: {
+    data?: Record<string, string | boolean | number> | null,
+    time?: string | null
+  }[] | null,
+  results?: {
+    data?: Record<string, string | boolean | number> | null
+  }[] | null,
+  total_by_aggregate?: {
+    data?: Record<string, string | boolean | number> | null
+  } | null,
+  total_by_aggregate_series?: {
+    data?: Record<string, string | boolean | number> | null,
+    time?: string | null
+  }[] | null,
+  other_by_aggregate?: {
+    data?: Record<string, string | boolean | number> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  query_url?: string | null,
+  graph_image_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

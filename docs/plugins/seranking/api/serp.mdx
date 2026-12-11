@@ -1,0 +1,370 @@
+---
+title: "SE Ranking API: Serp"
+sidebarTitle: "Serp"
+description: "SE Ranking API reference for Serp: 6 `seranking.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SE Ranking API reference](/plugins/seranking/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTasks
+
+`serp.addTasks`
+
+Adds one or more search queries to the queue for SERP collection. Each task returns SERP results for the specified keywords, retrievable via the Get standard SERP results or Get advanced SERP results endpoints. Cost: 10 credits per keyword. Pass location_id or google_ads_location_id (serp.listLocations). The answer is one task per keyword; poll serp.listTasks until that task has is_completed true, then read serp.getResults. Results are kept for 24 hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.serp.addTasks({
+	search_engine: 'google',
+	device: 'desktop',
+	language_code: 'en',
+	google_ads_location_id: 2840,
+	query: ['rank tracker'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_engine` | `google` | Yes | Search engine name (currently only google is supported). |
+| `query` | `string[]` | Yes | Array of keywords, ≤ 255 characters each, e.g.: ["avocado", "interstellar"]. Up to 10 keywords per task can be included by default. Higher limits are available on custom plans. Submitting more keywords than allowed returns a 400 Bad Request error (for more information, see the Error handling section). |
+| `device` | `desktop \| mobile` | Yes | Search device type. Supported values: "desktop", "mobile". |
+| `language_code` | `string` | Yes | Language code (ISO 639-1, e.g., fr). |
+| `location_id` | `number` | No | SE Ranking internal location identifier. Retrieve available IDs using the Get locations endpoint. |
+| `google_ads_location_id` | `number` | No | Google Ads location identifier. Retrieve available IDs using the Get locations endpoint or Google Ads Geo Target documentation. |
+| `tag` | `string` | No | Optional tag for grouping tasks. |
+| `expected_serp` | `object[]` | No | What you expect the SERP of each keyword to contain, parallel to query (null for a keyword with no expectation). A reference for checking the collected SERP; it does not filter results or change the cost. |
+
+<AccordionGroup>
+<Accordion title="expected_serp full type">
+
+```text
+(
+  {
+    top10_domains?: string[],
+    domain?: string,
+    position?: number
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: any | null,
+  query?: any | null,
+  device?: any | null,
+  location_id?: any | null,
+  google_ads_location_id?: any | null,
+  language_code?: any | null,
+  is_completed?: any | null,
+  added?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAdvancedResults
+
+`serp.getAdvancedResults`
+
+Retrieves the full, detailed SERP results of a task previously added via the Add SERP tasks endpoint. This call returns summaries, SERP features, and detailed items (organic, videos, images, AI overviews, etc.). Results are stored for 24 hours and then deleted. Cost: 10 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.serp.getAdvancedResults({ task_id: 3005401 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | Unique ID of the query task for which advanced results are requested. |
+
+`task_id` is the id `serp.addTasks` returned for the keyword. Poll `serp.listTasks` until the task with that `id` has `is_completed: true`, then read it here. Before that this route returns `{"status": "processing"}`. SE Ranking keeps results for 24 hours. The example id is a placeholder.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `any \| null` | No | — |
+| `request_metadata` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request_metadata full type">
+
+```text
+{
+  keyword?: any | null,
+  device?: any | null,
+  location_id?: any | null,
+  language_code?: any | null,
+  tag?: any | null,
+  crawled_at?: any | null,
+  serp_url?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_results?: any | null,
+  organic_items_count?: any | null,
+  SERP_features?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  type?: any | null,
+  rank_absolute?: any | null,
+  rank_group?: any | null,
+  position?: any | null,
+  serp_features?: any[] | null,
+  domain?: any | null,
+  url?: any | null,
+  title?: any | null,
+  description?: any | null,
+  breadcrumb?: any | null,
+  highlighted_terms?: any[] | null,
+  links?: {
+    url?: any | null,
+    title?: any | null
+  }[] | null,
+  searches?: any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHtml
+
+`serp.getHtml`
+
+Retrieves the raw HTML version of Google search results pages for a completed SERP task. This method delivers the original SERP markup as rendered by Google, including pagination and layout. The response is returned as a ZIP archive containing Google SERP HTML files and a manifest. Cost: 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.serp.getHtml({ task_id: 3005401 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | Unique ID of the query task created using the Add SERP tasks method. |
+
+`task_id` is the id `serp.addTasks` returned for the keyword. Poll `serp.listTasks` until the task with that `id` has `is_completed: true`, then read it here. Before that SE Ranking answers `{"status": "processing"}`, which this route raises as an error ("answered without a ZIP archive") instead of returning. SE Ranking keeps results for 24 hours. The example id is a placeholder.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getResults
+
+`serp.getResults`
+
+Retrieves the status or standard results of a SERP task previously added via the Add SERP tasks endpoint. If the SERP results have not yet been collected, the server returns a status object. Once the task is complete, the server returns a results array containing the top 100 SERP results. Results are stored for 24 hours and then deleted. Cost: 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.serp.getResults({ task_id: 3005401 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | Unique ID of the query task created using the Add SERP tasks method. |
+
+`task_id` is the id `serp.addTasks` returned for the keyword. Poll `serp.listTasks` until the task with that `id` has `is_completed: true`, then read it here. Before that this route returns `{"status": "processing"}`. SE Ranking keeps results for 24 hours. The example id is a placeholder.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `any \| null` | No | — |
+| `request_metadata` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request_metadata full type">
+
+```text
+{
+  keyword?: any | null,
+  device?: any | null,
+  location_id?: any | null,
+  language_code?: any | null,
+  tag?: any | null,
+  crawled_at?: any | null,
+  serp_url?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_results?: any | null,
+  organic_items_count?: any | null,
+  SERP_features?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  type?: any | null,
+  rank_absolute?: any | null,
+  rank_group?: any | null,
+  serp_features?: any[] | null,
+  position?: any | null,
+  title?: any | null,
+  links?: {
+    url?: any | null,
+    title?: any | null
+  }[] | null,
+  displayUrl?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLocations
+
+`serp.listLocations`
+
+Retrieves a list of available locations for SERP queries. Cost: 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.serp.listLocations({ country_code: 'US', q: 'Boston' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | No | Country code to filter locations by country. For acceptable values, see Regional database codes. |
+| `q` | `string` | No | Parameter for matching a specific city. |
+| `include` | `string` | No | Additional data to include in the response; currently supports google_ads_location_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  location_id?: any | null,
+  location_name?: any | null,
+  country_code?: any | null,
+  google_ads_location_id?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`serp.listTasks`
+
+Retrieves a list of all SERP tasks that were added to the queue in the last 24 hours. Cost: 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.serp.listTasks({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: any | null,
+  query?: any | null,
+  location_id?: any | null,
+  language_code?: any | null,
+  is_completed?: any | null,
+  added?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

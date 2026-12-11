@@ -1,0 +1,298 @@
+---
+title: "HiBob API: Custom Tables"
+sidebarTitle: "Custom Tables"
+description: "HiBob API reference for Custom Tables: 6 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customTables.create`
+
+Provide an array of columns and their values. Columns that are defined as **Mandatory** (from the custom column's settings) must be provided. &lt;br&gt; Values can be any of the &lt;a href="https://apidocs.hibob.com/docs/fields-metadata#field-types"&gt;supported field types&lt;/a&gt;.&lt;br&gt;&lt;br&gt; **Note**: You can use **Examples &gt; Request Example** option for a basic example, however, we recommend that you copy the endpoint to Postman and test more complicated structures using the JSON editor.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.customTables.create({ employee_id: '34561234', custom_table_id: 'custom.employeeTraining' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | Employee ID. |
+| `custom_table_id` | `string` | Yes | The ID of custom table. |
+| `values` | `Record<string, number \| string>[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`customTables.delete`
+
+Delete custom table entry
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.customTables.delete({ employee_id: '34561234', custom_table_id: 'custom.employeeTraining', entry_id: '2614' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | Employee ID. |
+| `custom_table_id` | `string` | Yes | The ID of custom table. |
+| `entry_id` | `string` | Yes | The ID of custom table entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customTables.get`
+
+Read all entries of the given custom table
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.customTables.get({ employee_id: '34561234', custom_table_id: 'custom.employeeTraining' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | Employee ID. |
+| `custom_table_id` | `string` | Yes | The ID of custom table. |
+| `includeHumanReadable` | `boolean` | No | Whether to include the additional "humanReadable" JSON node in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[] \| null` | No | — |
+| `restricted_columns` | `object \| null` | No | Indicates which columns were filtered from the response due to field-level permissions. This object is only present when the service user has partial column permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/employee-data-api-field-level-permissions#detecting-restricted-columns-in-api-responses" target="_blank"&gt;Field level permissions&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id?: number | null,
+  changedBy?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restricted_columns full type">
+
+```text
+{
+  no_view_permission?: string[] | null,
+  no_view_history_permission?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForEmployees
+
+`customTables.listForEmployees`
+
+Returns the entries of one custom table for all employees or a specific list of employees, in a single paginated call. The rows have the same shape as the response of &lt;a href="https://apidocs.hibob.com/reference/get_people-custom-tables-employee-id-custom-table-id" target="_blank"&gt;Read all entries of the given custom table&lt;/a&gt;. Use &lt;a href="https://apidocs.hibob.com/reference/get_people-custom-tables-metadata" target="_blank"&gt;Read metadata of custom tables defined&lt;/a&gt; to get the custom table ID and its columns.&lt;br /&gt; &lt;br /&gt; Only custom tables created in Bob are supported. Out-of-the-box employee tables are read with their own &lt;code&gt;/bulk/people/&#123;table&#125;&lt;/code&gt; endpoints.&lt;br /&gt; &lt;br /&gt; You can fetch employee IDs using the &lt;a href="https://apidocs.hibob.com/reference/post_people-search" target="_blank"&gt;People search&lt;/a&gt; endpoint.&lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; People's Data &gt; People's fields &gt; the custom table's category &gt; View (or Edit), or the equivalent permissions
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.customTables.listForEmployees({ custom_table_id: 'custom.employeeTraining' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_table_id` | `string` | Yes | The ID of the custom table. You can get it from the &lt;a href="https://apidocs.hibob.com/reference/get_people-custom-tables-metadata" target="_blank"&gt;Read metadata of custom tables defined&lt;/a&gt; endpoint. |
+| `limit` | `number` | No | Specifies the number of table entries to include on each page of the results. |
+| `cursor` | `string` | No | A marker representing the first item on the next page to read. Make sure to URL encode this value before you send it as a query parameter. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target="_blank"&gt;Pagination in Bob's API&lt;/a&gt;. |
+| `employeeIds` | `string` | No | Comma separated list of employee ids. Maximum employees per request: 200. If this parameter is not passed, the API will return table entries for all the employees for which the service user has the permission for. You can fetch employee IDs using the &lt;a href="https://apidocs.hibob.com/reference/post_people-search" target="_blank"&gt;People search&lt;/a&gt; endpoint. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. This parameter has no effect when field-level permissions are enabled for the company: archived columns are not returned in that case. |
+| `includeHumanReadable` | `boolean` | No | Whether to include the additional "humanReadable" JSON node in each entry of the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Custom table entries grouped by employee. |
+| `response_metadata` | `object \| null` | No | Pagination metadata for the bulk response. |
+| `errors` | `object \| null` | No | Permission errors for employees that were requested but could not be read, keyed by employee ID. Empty when every requested employee was read. |
+| `restricted_columns` | `object \| null` | No | Indicates which columns were filtered from the response due to field-level permissions. This object is only present when the service user has partial column permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/employee-data-api-field-level-permissions#detecting-restricted-columns-in-api-responses" target="_blank"&gt;Field level permissions&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  employeeId?: string | null,
+  values?: {
+    id?: number | null,
+    changedBy?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+Record<string, {
+  error?: string | null,
+  message?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="restricted_columns full type">
+
+```text
+{
+  no_view_permission?: string[] | null,
+  no_view_history_permission?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetadata
+
+`customTables.listMetadata`
+
+Read metadata of custom tables defined
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.customTables.listMetadata({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tables full type">
+
+```text
+{
+  id?: string | null,
+  category?: string | null,
+  name?: string | null,
+  description?: string | null,
+  columns?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    type?: string | null,
+    typeData?: {
+      listId?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customTables.update`
+
+Provide an array of columns and their values. &lt;br&gt;**Important**: Although this is a PUT method, it behaves like a PATCH request, meaning you only need to send the fields you want to update, and any other fields will remain unchanged. &lt;br&gt; Values can be any of the &lt;a href="https://apidocs.hibob.com/docs/fields-metadata#field-types"&gt;supported field types&lt;/a&gt;.&lt;br&gt;&lt;br&gt; **Note**: You can use **Examples &gt; Request Example** option for a basic example, however, we recommend that you copy the endpoint to Postman and test more complicated structures using the JSON editor.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.customTables.update({
+	employee_id: '34561234',
+	custom_table_id: 'custom.employeeTraining',
+	entry_id: '2614',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | Employee ID. |
+| `custom_table_id` | `string` | Yes | The ID of custom table. |
+| `entry_id` | `string` | Yes | The ID of custom table entry. |
+| `body` | `Record<string, number \| string>[]` | Yes | Array of column IDs and their values |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

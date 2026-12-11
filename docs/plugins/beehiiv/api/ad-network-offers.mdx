@@ -1,0 +1,169 @@
+---
+title: "beehiiv API: Ad Network Offers"
+sidebarTitle: "Ad Network Offers"
+description: "beehiiv API reference for Ad Network Offers: 3 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`adNetworkOffers.accept`
+
+Accept ad offer &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: posts:write&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.adNetworkOffers.accept({
+	publicationId: 'pub_00000000-0000-0000-0000-000000000000',
+	offer_id: 'rec_offer_00000000-0000-0000-0000-000000000000',
+	advertisement_id: '00000000-0000-0000-0000-000000000000',
+	post_id: 'post_11111111-1111-1111-1111-111111111111',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `offer_id` | `string` | Yes | The ID of the ad offer to accept. |
+| `advertisement_id` | `string` | Yes | The ID of the advertisement creative to use. |
+| `post_id` | `string` | Yes | The ID of the post where the advertisement should be inserted. |
+| `custom_intro` | `string \| null` | No | Plain text displayed before the advertisement. Maximum 200 characters and cannot contain URLs. Available only when custom ad introductions are enabled for the publication. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  offer_id?: string | null,
+  opportunity_id?: string | null,
+  advertisement_id?: string | null,
+  post_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`adNetworkOffers.list`
+
+Get ad offers &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: posts:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.adNetworkOffers.list({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[] \| null` | No | A list of ad offers available for this publication. |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  id?: string | null,
+  payout_model?: string | null,
+  payout_per_click?: string | null,
+  payout_per_mille?: string | null,
+  estimated_payout?: string | null,
+  send_by?: string | null | null,
+  campaign?: {
+    name?: string | null,
+    message_to_publisher?: string | null | null,
+    promoted_item?: string | null | null,
+    promoted_item_other?: string | null | null
+  } | null,
+  advertiser?: {
+    name?: string | null,
+    description?: string | null | null,
+    url?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdvertisements
+
+`adNetworkOffers.listAdvertisements`
+
+Get ad offer advertisements &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: posts:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.adNetworkOffers.listAdvertisements({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', offerId: 'rec_offer_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `offerId` | `string` | Yes | The ID of the ad offer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertisements` | `object[] \| null` | No | A list of active advertisement creatives available for this offer. |
+
+<AccordionGroup>
+<Accordion title="advertisements full type">
+
+```text
+{
+  id?: string | null,
+  recommended?: boolean | null,
+  name?: string | null,
+  headline?: string | null,
+  description?: string | null | null,
+  kind?: string | null,
+  sponsor_text?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

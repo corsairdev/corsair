@@ -1,0 +1,203 @@
+---
+title: "GetResponse API: Suppressions"
+sidebarTitle: "Suppressions"
+description: "GetResponse API reference for Suppressions: 5 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`suppressions.create`
+
+Creates a new suppression list. Takes `name`, `masks`. Messages sent with this suppression list skip every address and domain in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.suppressions.create({ name: 'suppression-name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the suppression list |
+| `masks` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppressionId` | `string \| null` | No | The suppression ID |
+| `name` | `string & string \| null` | No | — |
+| `createdOn` | `string \| null` | No | Created on DateTime in the ISO8601 format |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `masks` | `string[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`suppressions.delete`
+
+Deletes a given suppression list by ID. Takes `suppressionId`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.suppressions.delete({ suppressionId: 'pypF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppressionId` | `string` | Yes | The suppression ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`suppressions.get`
+
+Get a suppression list by ID. Takes `suppressionId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.suppressions.get({ suppressionId: 'pypF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppressionId` | `string` | Yes | The suppression ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppressionId` | `string \| null` | No | The suppression ID |
+| `name` | `string & string \| null` | No | — |
+| `createdOn` | `string \| null` | No | Created on DateTime in the ISO8601 format |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `masks` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`suppressions.list`
+
+Get suppression lists. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[createdOn][from]`, `query[createdOn][to]`, `sort[name]`, `sort[createdOn]`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.suppressions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search suppressions by name |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  suppressionId?: string | null,
+  name?: string | null,
+  createdOn?: string | null,
+  href?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`suppressions.update`
+
+Update a suppression list by ID. Takes `name`, `masks`; `name` and `masks` are required. Changes which addresses and domains messages sent with this suppression list skip.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.suppressions.update({
+	suppressionId: 'pypF',
+	name: 'suppression-name',
+	masks: ['@acme.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppressionId` | `string` | Yes | The suppression ID |
+| `name` | `string` | Yes | The name of the suppression list |
+| `masks` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppressionId` | `string \| null` | No | The suppression ID |
+| `name` | `string & string \| null` | No | — |
+| `createdOn` | `string \| null` | No | Created on DateTime in the ISO8601 format |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `masks` | `string[] \| null` | No | — |
+
+
+
+---
+

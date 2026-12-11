@@ -1,0 +1,61 @@
+---
+title: "AssemblyAI API: Tokens"
+sidebarTitle: "Tokens"
+description: "AssemblyAI API reference for Tokens: 1 `assemblyai.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [AssemblyAI API reference](/plugins/assemblyai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tokens.create`
+
+Generate temporary streaming token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.assemblyai.api.tokens.create({ product: 'streaming', expires_in_seconds: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `string` | Yes | The product the token is minted for. Use `streaming` for Real-time STT. |
+| `expires_in_seconds` | `number` | Yes | Token redemption window, in seconds. The token must be used to open a WebSocket connection within this window. If the window has elapsed when the WebSocket is opened, the server rejects the session on the first frame. This does NOT cap the duration of the resulting streaming session — once the WebSocket is open the session runs for up to `max_session_duration_seconds`. The token is not single-use: until this window elapses, the same token can open multiple sessions, including concurrent sessions. |
+| `max_session_duration_seconds` | `number` | No | Maximum duration of the streaming session started with this token, in seconds. When the limit is reached, the session closes after the current turn ends, or up to 60 seconds later, and this extra time is billed. If you need to finalize work before the session ends, run a client-side timer using the value you passed here. |
+| `access` | `object` | No | Optional per-product settings that narrow what the token can open, keyed by product name. Products you leave out are not restricted. See [Temporary tokens](https://www.assemblyai.com/docs/temporary-tokens) for a tutorial. |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+Record<string, {
+  enabled?: boolean,
+  models?: Record<string, {
+    rpm?: number,
+    tpm?: number,
+    max_tokens?: number,
+    max_prompt_size?: number
+  }>
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | The temporary authentication token |
+| `expires_in_seconds` | `number \| null` | No | The token redemption window in seconds — the time the client has to use this token to open a WebSocket before it expires unused. This is not the session duration; see `max_session_duration_seconds` for that. |
+
+
+
+---
+

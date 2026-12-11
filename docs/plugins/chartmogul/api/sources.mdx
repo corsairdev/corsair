@@ -1,0 +1,217 @@
+---
+title: "ChartMogul API: Sources"
+sidebarTitle: "Sources"
+description: "ChartMogul API reference for Sources: 5 `chartmogul.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ChartMogul API reference](/plugins/chartmogul/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sources.create`
+
+Create a Source. ChartMogul POST /v1/data_sources.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.sources.create({ name: 'Spring collection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A unique name for this source of customer billing data. For example, In-house billing or Leads . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `system` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`sources.delete`
+
+Delete a Source. ChartMogul DELETE /v1/data_sources/&#123;data_source_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.sources.delete({ data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`sources.get`
+
+Retrieve a Source. ChartMogul GET /v1/data_sources/&#123;data_source_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.sources.get({ data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | — |
+| `with_auto_churn_subscription_setting` | `boolean` | No | If true , includes an additional object auto_churn_subscription_setting in the response, specifying the Handling Past-due Subscriptions configuration for the source. |
+| `with_invoice_handling_setting` | `boolean` | No | If true , includes an additional object invoice_handling_setting in the response, specifying the Invoice Handling configuration for the source. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `system` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## importCsv
+
+`sources.importCsv`
+
+Import CSV into a Source. ChartMogul POST /v1/data_sources/&#123;data_source_uuid&#125;/uploads/.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.sources.importCsv({
+	data_source_uuid: 'ds_f466e33d-ff2b-4a11-8f85-417eb02157a7',
+	type: 'customer',
+	file: { base64: 'aWQsbmFtZQoxLEFsaWNlCg==', filename: 'customers.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `type` | `string` | Yes | — |
+| `batch_name` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `error_count` | `number \| null` | No | — |
+| `processed_count` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`sources.list`
+
+List Sources. ChartMogul GET /v1/data_sources.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.sources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the source. eg. My source |
+| `system` | `string` | No | The type of system of the sources. For example, Stripe , Recurly , or Custom . |
+| `with_auto_churn_subscription_setting` | `boolean` | No | If true , includes an additional object auto_churn_subscription_setting in the response, specifying the Handling Past-due Subscriptions configuration for the source. |
+| `with_invoice_handling_setting` | `boolean` | No | If true , includes an additional object invoice_handling_setting in the response, specifying the Invoice Handling configuration for the source. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_sources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_sources full type">
+
+```text
+{
+  uuid?: string | null,
+  name?: string | null,
+  system?: string | null,
+  created_at?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,43 @@
+---
+title: "Front API: Reminders"
+sidebarTitle: "Reminders"
+description: "Front API reference for Reminders: 1 `front.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## update
+
+`reminders.update`
+
+Snooze or unsnooze a conversation for the provided user. For private conversations, reminders can only be created and edited through the API for teammates that own the conversation. For shared conversations, reminders created and edited through the API are shared for all teammates within the shared inbox(es) that the conversation belongs to. Required scope: `conversations:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.reminders.update({ conversation_id: 'cnv_123', teammate_id: 'tea_37j', scheduled_at: 1893492000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation ID |
+| `teammate_id` | `string` | Yes | ID of the teammate to create a reminder for. For a private conversation, specify the id of the teammate that owns the conversation. For a shared conversation, use the id of any teammate that has access to the conversation's shared inbox. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `scheduled_at` | `number \| null` | Yes | Unix timestamp in seconds to schedule the reminder for. Must be in the future and within 50 years. Set to null to cancel. |
+| `status_id` | `string` | No | ID of the waiting status to which the conversation will be set. Ticketing must be enabled for the company to use this field. If no status is supplied and ticket is enabled, the default waiting status will be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+

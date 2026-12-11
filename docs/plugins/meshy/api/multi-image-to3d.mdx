@@ -1,0 +1,159 @@
+---
+title: "Meshy API: Multi Image To3d"
+sidebarTitle: "Multi Image To3d"
+description: "Meshy API reference for Multi Image To3d: 1 `meshy.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Meshy API reference](/plugins/meshy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`multiImageTo3d.create`
+
+Turns one to four images of the same object, taken from different angles, into one 3D model. Returns the task object with `202 Accepted`; its `type` is `multi-image-to-3d`. The task runs in the background: read its result with tasks.get, or get it by webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meshy.api.multiImageTo3d.create({
+	image_urls: ['https://docs.meshy.ai/images/api/quick-start/source-photo.webp', 'https://docs.meshy.ai/images/api/quick-start/source-photo.webp'],
+	texture_model: 'meshy-7',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string` | No | Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records. |
+| `image_urls` | `string[]` | No | One to four images of the same object, each a public http(s) URL or a data URI (`data:image/png;base64,...`). JPEG, PNG, or WebP, each up to 20 MB and at least 32 pixels on each side and at most 178,956,970 pixels (width x height). Required unless you send `input_task_id`. |
+| `input_task_id` | `string` | No | A `SUCCEEDED` Text to Image or Image to Image task of yours, created with the API, including multi-view ones. Its images, one to four, are used as the input. An ID that doesn't match a task of yours returns `404`. Required unless you send `image_urls`. |
+| `ai_model` | `latest \| meshy-standard-latest \| meshy-7.5 \| meshy-7.1 \| meshy-6 \| meshy-6-lite` | No | Pick the model from what the user is making. See the "Choose by project" table at https://docs.meshy.ai/api/v2/models.md. The model to use: `latest` (Meshy 7.5), `meshy-7.5`, `meshy-7.1`, `meshy-6`, `meshy-6-lite`, or `meshy-standard-latest`, which works like `latest`. Smart Topology models aren't available for Multi-Image to 3D: `meshy-smart-topology-latest` returns `400`. |
+| `geometry_resolution` | `standard \| 2k \| 4k \| null` | No | Geometry detail. `2k` adds the Ultra pass, and `4k` adds a super-resolution pass after it. `2k` needs `meshy-7.5`, `meshy-7.1` or `latest`. `4k` needs `meshy-7.5` or `latest`. With another model they return `400`. |
+| `should_texture` | `boolean` | No | Whether to generate textures. `false` returns an untextured mesh, and `texture_model` and the other texture fields are ignored. |
+| `texture_model` | `meshy-7 \| meshy-n1` | No | The model that textures the 3D model, in the same task. Required unless `should_texture` is `false`: a textured request without it returns `400` (`parameter_missing`). Every `ai_model` takes both values, and any other value returns `400`. `meshy-7` makes PBR maps and textures up to 8K. `meshy-n1` makes a 2K base color texture from reference images only: `texture_prompt`, `enable_pbr: true`, `4k` or `8k`, and a `quad` remesh return `400` with it. |
+| `enable_pbr` | `boolean` | No | Also generate metallic, roughness, and normal maps. `true` with `texture_model: meshy-n1` returns `400`. |
+| `texture_resolution` | `2k \| 4k \| 8k \| null` | No | Base color texture size. `4k` and `8k` need `texture_model: meshy-7`, and return `400` with `meshy-n1`. `8k` with `topology: quad` needs `should_remesh: true`, or it returns `400`. |
+| `texture_prompt` | `string` | No | Text that guides the texture, up to 800 characters. Sending it with `texture_image_url` or `texture_image_urls`, or with `texture_model` `meshy-n1`, returns `400`. |
+| `texture_image_url` | `string` | No | One image that guides the texture, as a public http(s) URL or a data URI, in the same formats and sizes as `image_urls`. Used only when `should_texture` is true. Sending it with `texture_prompt` or `texture_image_urls` returns `400`. |
+| `texture_image_urls` | `string[]` | No | One to four images of the object that guide the texture, in the same formats and sizes as `image_urls`. They can differ from `image_urls`. The first image is the main reference. An empty list, or sending it with `texture_prompt` or `texture_image_url`, returns `400`. |
+| `target_formats` | `(glb \| obj \| fbx \| stl \| usdz \| 3mf)[] \| null` | No | The files to produce. Only these formats are generated. Leaving it out, or sending `null` or an empty list, gives `["glb"]`. STL and 3MF files are scaled down to at most 150 mm on the longest side; a smaller model keeps its size. |
+| `should_remesh` | `boolean \| null` | No | Whether to remesh the model after generation. The default is `true` with `meshy-6-lite` and `false` with every other model. |
+| `topology` | `triangle \| quad` | No | Mesh topology of the remeshed model. |
+| `target_polycount` | `number` | No | The face count to aim for when remeshing, from 100 to 300,000. |
+| `decimation_mode` | `1 \| 2 \| 3 \| 4` | No | Adaptive face count, from `1` (ultra) to `4` (low). Replaces `target_polycount` when set. |
+| `save_pre_remeshed_model` | `boolean` | No | Also keep the GLB from before the remesh, as `output.model_urls.pre_remeshed_glb`. Needs `should_remesh: true`. |
+| `pose_mode` | `a-pose \| t-pose` | No | Generate a character in a pose. Leave it out for no pose. |
+| `image_enhancement` | `boolean \| null` | No | Clean up the input images first. Set it to `false` to keep the images exactly as they are. Ignored with `meshy-6-lite`. |
+| `remove_lighting` | `boolean \| null` | No | Remove highlights and shadows from the base color texture. Ignored, because the texture models that `texture_model` takes don't use it. |
+| `moderation` | `boolean` | No | Screen the input images, the texture images, and `texture_prompt` for harmful content before generating. Flagged content returns `400`. |
+| `auto_size` | `boolean` | No | Estimate the object's real-world height and scale the model to it. |
+| `origin_at` | `bottom \| center` | No | Where the origin goes when `auto_size` is true. |
+| `multi_view_thumbnails` | `boolean` | No | Also render front, right, back, and left previews, as `output.thumbnail_urls`. Adds about 5 seconds. |
+| `thumbnail_resolution` | `512 \| 1024` | No | The width and height, in pixels, of the task's preview images: `512` or `1024`. It applies to `output.thumbnail_url` and to any optional preview you request. Any other value returns `400`. |
+| `add_low_poly` | `boolean` | No | Also make a low-poly model of the result, returned in `output.low_poly`, for 10 more credits, which Meshy refunds if it can't make the low-poly model. Needs Meshy 7.5 (`meshy-7.5`, `latest` or `meshy-standard-latest`, or `ai_model` left out); another model returns 400 (`parameter_invalid_value`, `add_low_poly requires ai_model "meshy-7.5"`). On a textured request, `texture_model: meshy-n1` returns 400 (`parameters_conflict`). The low-poly model has UVs and a normal map but no color textures. To color it, send `output.low_poly.id` as `input_task_id` to Retexture. `should_texture`, `should_remesh`, `target_polycount`, `topology`, `target_formats`, `auto_size` and `origin_at` apply only to the main model. |
+| `low_poly_detail` | `high \| low` | No | How many faces the low-poly model keeps: `high` more, `low` fewer. Defaults to `low`. Neither sets an exact face count. Sending it without `add_low_poly: true` returns 400 (`parameters_conflict`). |
+| `low_poly_target_formats` | `(glb \| fbx \| usdz)[]` | No | File formats of the low-poly model. `glb` is always included, and repeated values count once. The task succeeds only after every low-poly file is ready, so `fbx` and `usdz` can make it finish later, sometimes by a minute or more. Sending a non-empty list without `add_low_poly: true` returns 400 (`parameters_conflict`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The task ID. |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | Where the task is. `SUCCEEDED`, `FAILED` and `CANCELED` are final and never change. No v2 task type uses `CANCELED` today, but treat it as final. |
+| `progress` | `number \| null` | No | How much of the work is done, from 0 to 100. `100` once the task succeeds. |
+| `created_at` | `number \| null` | No | When the task was created, in Unix milliseconds. |
+| `started_at` | `number \| null \| null` | No | When a worker started the task, in Unix milliseconds. `null` until then. |
+| `finished_at` | `number \| null \| null` | No | When the task reached a final status, in Unix milliseconds. `null` until then. |
+| `expires_at` | `number \| null \| null` | No | When the links in `output` stop working, in Unix milliseconds: 3 days after `finished_at`. `null` until the task succeeds. Always `null` for the three Text to 3D types, and for Enterprise plans, which keep files indefinitely. |
+| `preceding_tasks` | `number \| null` | No | While the task is `PENDING`, its position in the queue: `1` means it starts next. `0` once it has left the queue, and always `0` in list results. |
+| `consumed_credits` | `number \| null \| null` | No | Credits charged for the task, after any refund. `0` for a failed task. `null` if the charge couldn't be read; get the task again. |
+| `task_error` | `object \| null` | No | Why the task failed. `null` unless `status` is `FAILED`. |
+| `input` | `object \| null` | No | The echo of the create request: the parameters you sent, as you sent them. Defaults you left out aren't filled in, and keys the endpoint doesn't accept are left out. An image or model sent as a data URI comes back as a short-lived link to Meshy's stored copy, or shortened to `data:...;base64,[omitted ~N]` when there is no copy; credentials are removed from presigned URLs. A task created on v1 keeps its v1 parameter names. `null` when Meshy has no saved copy of the request: for a moment right after the task is created (the create response always has it), and for some older tasks. |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null | null,
+  message?: string | null,
+  doc_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+  } | null
+)& (
+  {
+    model_urls?: {
+      glb?: string | null,
+      fbx?: string | null,
+      gltf?: string | null,
+      usdz?: string | null,
+      obj?: string | null,
+      mtl?: string | null,
+      vox?: string | null,
+      blend?: string | null,
+      stl?: string | null,
+      3mf?: string | null,
+      pre_remeshed_glb?: string | null
+    } | null,
+    thumbnail_url?: string | null | null,
+    thumbnail_urls?: {
+      front?: string | null,
+      right?: string | null,
+      back?: string | null,
+      left?: string | null
+    } | null | null,
+    texture_urls?: {
+      base_color?: string | null | null,
+      metallic?: string | null | null,
+      roughness?: string | null | null,
+      normal?: string | null | null,
+      metallic_roughness?: string | null | null,
+      emission?: string | null | null
+    }[] | null,
+    target_polycount?: number | null,
+    low_poly?: {
+      id?: string | null | null,
+      status?: string | null,
+      model_urls?: Record<string, string> | null | null,
+      thumbnail_url?: string | null | null,
+      task_error?: {
+        type?: string | null,
+        code?: string | null | null,
+        message?: string | null,
+        doc_url?: string | null | null
+      } | null | null
+    } | null
+  } | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

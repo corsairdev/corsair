@@ -1,0 +1,216 @@
+---
+title: "Klaviyo API: Events"
+sidebarTitle: "Events"
+description: "Klaviyo API reference for Events: 3 `klaviyo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Klaviyo API reference](/plugins/klaviyo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Record an event against a profile by metric name; Klaviyo creates the metric on first use, and the event can trigger flows
+
+**Risk:** `write`
+
+```ts
+await corsair.klaviyo.api.events.create({ metric: 'Placed Order', email: 'jordan@acme.com', properties: { Total: 129.5 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric` | `string` | Yes | The metric name, such as "Placed Order". Klaviyo creates the metric if it is new. |
+| `profileId` | `string` | No | The profile the event belongs to. Pass this or `email`. |
+| `email` | `string` | No | The profile email, when the id is not known. |
+| `properties` | `Record<string, any>` | Yes | Event properties, such as a cart total. Required by the spec. |
+| `value` | `number` | No | A monetary value for the event. |
+| `valueCurrency` | `string` | No | — |
+| `time` | `string` | No | ISO 8601 UTC timestamp. Defaults to now; Klaviyo rejects a time in the future or older than its retention window. |
+| `uniqueId` | `string` | No | A caller idempotency id, deduplicating a repeated send. |
+| `backfill` | `boolean` | No | Mark the event as historical rather than live. |
+
+`metric` is a name, not an id: Klaviyo creates the metric if it is new. `properties` is required by the spec, and the profile must be given by id or email.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`events.get`
+
+Read one event by id, with its properties and timestamp
+
+**Risk:** `read`
+
+```ts
+await corsair.klaviyo.api.events.get({ id: 'Ev123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | Related resources requested through `include`. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: event,
+  id: string,
+  attributes?: {
+    timestamp?: number | null,
+    event_properties?: Record<string, JsonValue> | null,
+    datetime?: string | null,
+    uuid?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: {
+    self?: string | null,
+    next?: string | null,
+    prev?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+Page the events recorded for the account, filtered by metric, profile or time
+
+**Risk:** `read`
+
+```ts
+await corsair.klaviyo.api.events.list({ pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter expression such as "equals(email,\\"a@b.com\\")", combined with and()/or(). Field names and operators differ per resource; see Klaviyo filter syntax. |
+| `sort` | `string` | No | Sort field, prefixed with `-` for descending, such as `-created`. |
+| `fields` | `string[]` | No | Return only these fields, as a sparse fieldset. |
+| `include` | `(profile \| metric)[]` | No | — |
+| `cursor` | `string` | No | The `page[cursor]` value, taken from the previous response `links.next`. Omit for the first page. |
+| `pageSize` | `number` | No | Rows per page, 1 to 1000. Defaults to 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `included` | `object[] \| null` | No | Related resources requested through `include`. |
+| `nextCursor` | `string \| null` | No | Pass as `cursor` to read the next page; absent on the last one. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: event,
+  id: string,
+  attributes?: {
+    timestamp?: number | null,
+    event_properties?: Record<string, JsonValue> | null,
+    datetime?: string | null,
+    uuid?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: {
+    self?: string | null,
+    next?: string | null,
+    prev?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

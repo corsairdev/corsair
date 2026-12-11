@@ -1,0 +1,882 @@
+---
+title: "Sauce Labs API: Storage"
+sidebarTitle: "Storage"
+description: "Sauce Labs API reference for Storage: 13 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteFile
+
+`storage.deleteFile`
+
+Deletes the specified file from Sauce Storage. Only team or organization administrators have permission to delete files.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.storage.deleteFile({ file_id: '0d1c4c2e-6c32-4b0b-9d58-6d1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The Sauce Labs identifier of the stored file. You can look up file IDs using the Get App Storage Files endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string | null,
+  owner?: {
+    id?: string | null,
+    org_id?: string | null
+  } | null,
+  name?: string | null,
+  upload_timestamp?: number | null,
+  etag?: string | null,
+  kind?: string | null,
+  group_id?: number | null,
+  description?: string | null,
+  tags?: any[] | null,
+  metadata?: {
+    identifier?: string | null,
+    name?: string | null,
+    version?: string | null,
+    is_test_runner?: boolean | null,
+    icon?: string | null,
+    icon_hash?: string | null,
+    short_version?: string | null,
+    is_simulator?: boolean | null,
+    min_os?: string | null,
+    target_os?: string | null,
+    test_runner_plugin_path?: any | null
+  } | null,
+  access?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteGroup
+
+`storage.deleteGroup`
+
+Deletes the specified group of files from Sauce Storage. Only team or organization administrators have permission to delete a group of files.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.storage.deleteGroup({ group_id: '2175303' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The Sauce Labs identifier of the group of files. You can look up file IDs using the Get App Storage Groups endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `detail` | `string \| null` | No | — |
+
+
+
+---
+
+## download
+
+`storage.download`
+
+Downloads a file from App Storage (an .apk, .aab, .ipa, .zip or other uploaded file).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.storage.download({ file_id: '0d1c4c2e-6c32-4b0b-9d58-6d1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The Sauce Labs identifier of the stored file. You can look up file IDs using the Get App Storage Files endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getGroupSettings
+
+`storage.getGroupSettings`
+
+Returns the settings of an App Storage group (an app and its uploaded versions): instrumentation, resigning and the like.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.storage.getGroupSettings({ group_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number` | Yes | The unique identifier of the app group. You can look up group IDs using the Get App Storage Groups endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settings` | `object \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `identifier` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  proxy?: {
+    host?: string | null,
+    port?: number | null
+  } | null,
+  audio_capture?: boolean | null,
+  proxy_enabled?: boolean | null,
+  lang?: string | null,
+  orientation?: any | null,
+  resigning_enabled?: boolean | null,
+  resigning?: {
+    image_injection?: boolean | null,
+    group_directory?: boolean | null,
+    biometrics?: boolean | null,
+    sys_alerts_delay?: boolean | null,
+    network_capture?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIcon
+
+`storage.getIcon`
+
+Returns the actual payload for the given icon hash. All icons are stored in .png format. This endpoint supports caching.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.storage.getIcon({ icon_hash: '6d1b4f2c8a9e7d3b5c1a2e4f6b8d0c9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `icon_hash` | `string` | Yes | Hash string of the particular icon. You can look up icon hashes using the Get App Storage Files endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## listFiles
+
+`storage.listFiles`
+
+Lists the files in App Storage: id, name, kind (android, ios or other), size, upload time, uploader and metadata such as the app identifier and version; filters by name, kind, tag or sha256; pages with page and per_page.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.storage.listFiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Any search term (such as app name, file name, description, build number or version) by which you want to filter results. |
+| `name` | `string` | No | The file name (case-insensitive) by which you want to search files. |
+| `kind` | `string[]` | No | The app type associated with the file, such as android or ios. |
+| `file_id` | `string[]` | No | One or more specific IDs of the files to return. |
+| `sha256` | `string` | No | SHA-256 hexadecimal (64 chars) hash of the file to look for. |
+| `icon_repr` | `string` | No | Available values are: - base64 - hash. The default value is base64. If set to hash, then only the icon_hash field will be populated in the file metadata, while the icon field will always be null. This helps to reduce the overall size of the JSON response significantly. |
+| `tag` | `string[]` | No | One or more tags to include only files with these tags assigned into the resulting JSON. AND condition is applied if more than one tag is provided |
+| `team_id` | `string[]` | No | One or more IDs of teams with which the files are shared. |
+| `org_id` | `string[]` | No | One or more IDs of organizations with which the files are shared. |
+| `page` | `number` | No | Return results beginning with a specific page. Default is 1. |
+| `per_page` | `string` | No | The number of results (max. 100) to be shown per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_items` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  owner?: {
+    id?: string | null,
+    org_id?: string | null
+  } | null,
+  name?: string | null,
+  upload_timestamp?: number | null,
+  etag?: string | null,
+  kind?: string | null,
+  group_id?: number | null,
+  size?: number | null,
+  description?: any | null,
+  tags?: any[] | null,
+  metadata?: {
+    identifier?: string | null,
+    name?: string | null,
+    version?: string | null,
+    is_test_runner?: boolean | null,
+    icon?: string | null,
+    icon_hash?: string | null,
+    short_version?: string | null,
+    is_simulator?: boolean | null,
+    min_os?: string | null,
+    target_os?: string | null,
+    test_runner_plugin_path?: any | null,
+    device_family?: string[] | null
+  } | null,
+  access?: {
+    team_ids?: string[] | null,
+    org_ids?: any[] | null
+  } | null,
+  sha256?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  prev?: any | null,
+  next?: any | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`storage.listGroups`
+
+Returns an array of groups (apps containing multiple files) currently in storage for the authenticated requestor.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.storage.listGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Any search term (such as build number or file name) by which you want to filter results. |
+| `kind` | `string` | No | The app type associated with the group, such as android or ios. |
+| `group_id` | `string[]` | No | One or more specific IDs of the groups to return. |
+| `project_name` | `string` | No | The project name of the groups to return. If no project_name is provided, only groups with no projects assigned are provided. You can look up projects by using the GET /v1/storage/projects endpoint. |
+| `icon_repr` | `string` | No | Available values are: - base64 - hash. The default value is base64. If set to hash, then only the icon_hash field will be populated in the file metadata, while the icon field will always be null. This helps to reduce the overall size of the JSON response significantly. |
+| `page` | `number` | No | Return results beginning with a specific page. Default is 1. |
+| `per_page` | `string` | No | The number of results (max. 100) to be shown per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_items` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  project_path?: string | null,
+  recent?: {
+    id?: string | null,
+    owner?: {
+      id?: string | null,
+      org_id?: string | null
+    } | null,
+    name?: string | null,
+    upload_timestamp?: number | null,
+    etag?: string | null,
+    kind?: string | null,
+    group_id?: number | null,
+    description?: any | null,
+    tags?: any[] | null,
+    metadata?: {
+      identifier?: string | null,
+      name?: string | null,
+      version?: string | null,
+      is_test_runner?: boolean | null,
+      icon?: string | null,
+      icon_hash?: string | null,
+      short_version?: string | null,
+      is_simulator?: boolean | null,
+      min_os?: string | null,
+      target_os?: string | null,
+      test_runner_plugin_path?: any | null
+    } | null
+  } | null,
+  access?: {
+  } | null,
+  count?: number | null,
+  settings?: {
+    proxy?: {
+      host?: string | null,
+      port?: number | null
+    } | null,
+    proxy_enabled?: boolean | null,
+    lang?: string | null,
+    orientation?: any | null,
+    resigning_enabled?: boolean | null,
+    resigning?: {
+      image_injection?: boolean | null,
+      group_directory?: boolean | null,
+      biometrics?: boolean | null,
+      sys_alerts_delay?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjects
+
+`storage.listProjects`
+
+Returns an alphabetically sorted list of projects available for your team. Each project name is only returned if assigned to at least one file (group).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.storage.listProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string` | No | The app type associated with the project(s), such as - android, - ios or - other. |
+| `page` | `number` | No | Return results beginning with a specific page. Default is 1. |
+| `per_page` | `string` | No | The number of results (max 100) to be shown per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `string[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_items` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  prev?: any | null,
+  next?: any | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`storage.listTags`
+
+Returns the list of tags available for your team sorted alphabetically. Each tag name is only returned if assigned to at least one file.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.storage.listTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Return results beginning with a specific page. Default is 1. |
+| `per_page` | `string` | No | The number of results (max. 100) to be shown per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `string[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_items` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  prev?: any | null,
+  next?: any | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shareGroup
+
+`storage.shareGroup`
+
+Grants team access to a storage group. This endpoint allows organization administrators to share an app group with one or more teams in the organization. Only organization administrators can share groups. Team administrators and regular users do not have permission to share groups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.storage.shareGroup({
+	group_id: 1,
+	teams: ['9d3460738c28491a81d7ea16704a9edd'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number` | Yes | The unique identifier of the app group. You can look up group IDs using the Get App Storage Groups endpoint. |
+| `teams` | `string[]` | Yes | A list of team IDs to grant access to the group. The group's owner team is automatically included in the access list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  project_path?: string | null,
+  recent?: {
+    id?: string | null,
+    owner?: {
+      id?: string | null,
+      org_id?: string | null
+    } | null,
+    name?: string | null,
+    upload_timestamp?: number | null,
+    etag?: string | null,
+    kind?: string | null,
+    group_id?: number | null,
+    description?: any | null,
+    tags?: any[] | null,
+    metadata?: {
+      identifier?: string | null,
+      name?: string | null,
+      version?: string | null,
+      is_test_runner?: boolean | null,
+      icon?: string | null,
+      icon_hash?: string | null,
+      short_version?: string | null,
+      is_simulator?: boolean | null,
+      min_os?: string | null,
+      target_os?: string | null,
+      test_runner_plugin_path?: any | null
+    } | null
+  } | null,
+  access?: {
+    team_ids?: string[] | null,
+    org_ids?: any[] | null
+  } | null,
+  count?: number | null,
+  settings?: {
+    proxy?: {
+      host?: string | null,
+      port?: number | null
+    } | null,
+    proxy_enabled?: boolean | null,
+    lang?: string | null,
+    orientation?: any | null,
+    resigning_enabled?: boolean | null,
+    resigning?: {
+      image_injection?: boolean | null,
+      group_directory?: boolean | null,
+      biometrics?: boolean | null,
+      sys_alerts_delay?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFile
+
+`storage.updateFile`
+
+Changes the description or tags of a file in App Storage.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.storage.updateFile({
+	file_id: '0d1c4c2e-6c32-4b0b-9d58-6d1f2a3b4c5d',
+	item: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The Sauce Labs identifier of the stored file. You can look up file IDs using the Get App Storage Files endpoint. |
+| `item` | `object` | Yes | The fields to change, sent inside "item". |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  description?: string,
+  tags?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string | null,
+  owner?: {
+    id?: string | null,
+    org_id?: string | null
+  } | null,
+  name?: string | null,
+  upload_timestamp?: number | null,
+  etag?: string | null,
+  kind?: string | null,
+  group_id?: number | null,
+  description?: string | null,
+  tags?: string[] | null,
+  metadata?: {
+    identifier?: string | null,
+    name?: string | null,
+    version?: string | null,
+    is_test_runner?: boolean | null,
+    icon?: string | null,
+    icon_hash?: string | null,
+    short_version?: string | null,
+    is_simulator?: boolean | null,
+    min_os?: string | null,
+    target_os?: string | null,
+    test_runner_plugin_path?: any | null
+  } | null,
+  access?: {
+  } | null,
+  changed?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGroupSettings
+
+`storage.updateGroupSettings`
+
+Changes the settings of an App Storage group: settings holds the values to set, for example &#123;"resigning": &#123;"image_injection": false&#125;&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.storage.updateGroupSettings({
+	group_id: 1,
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number` | Yes | The unique identifier of the app group. You can look up group IDs using the Get App Storage Groups endpoint. |
+| `settings` | `object` | Yes | The app group's settings. See the sample response below for the available settings. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settings` | `object \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `identifier` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  proxy?: {
+    host?: string | null,
+    port?: number | null
+  } | null,
+  audio_capture?: boolean | null,
+  proxy_enabled?: boolean | null,
+  lang?: string | null,
+  orientation?: any | null,
+  resigning_enabled?: boolean | null,
+  resigning?: {
+    image_injection?: boolean | null,
+    group_directory?: boolean | null,
+    biometrics?: boolean | null,
+    sys_alerts_delay?: boolean | null,
+    network_capture?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`storage.upload`
+
+Uploads an app file to Sauce Storage for the purpose of mobile app testing or generic files to be used as Pre-Run Executables and returns a unique file ID assigned to the uploaded file. Sauce Storage supports mobile app packages in *.apk, *.aab, *.ipa, or *.zip format as well as any other file format. The maximum size of a single file is limited to 4GB.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.storage.upload({
+	payload: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	name: 'corsair-plugin-test',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `string \| object \| custom` | Yes | The app file to upload: an .apk, .aab, .ipa or .zip. |
+| `name` | `string` | Yes | The file name to store, with its extension (checkout-app.apk). |
+| `description` | `string` | No | A description to distinguish your app. |
+| `tags` | `string` | No | An optional list of comma-separated tag names assigned to the uploaded file. Each tag name length must be between 1 and 16 characters. Tag names must only consist of uppercase (A-Z), lowercase (a-z), digits (0-9), underscore ("_"), hyphen ("-"), and dot (".") characters. Tag names are case-sensitive. It is allowed to assign up to 10 tags to a single file. |
+| `project_name` | `string` | No | An optional name for the project you want the file (group) to be assigned to. If the project doesn't exist, it will be created. Project names can only consist of alphanumeric (uppercase and lowercase) characters, along with underscores ("_"), hyphens ("-"), periods ("."), and spaces (" "). Project names are case-sensitive and can be max 64 characters long. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string | null,
+  owner?: {
+    id?: string | null,
+    org_id?: string | null
+  } | null,
+  name?: string | null,
+  upload_timestamp?: number | null,
+  etag?: string | null,
+  kind?: string | null,
+  group_id?: number | null,
+  description?: any | null,
+  tags?: any[] | null,
+  metadata?: {
+    identifier?: string | null,
+    name?: string | null,
+    version?: string | null,
+    is_test_runner?: boolean | null,
+    icon?: string | null,
+    icon_hash?: string | null,
+    short_version?: string | null,
+    is_simulator?: boolean | null,
+    min_os?: string | null,
+    target_os?: string | null,
+    test_runner_plugin_path?: any | null
+  } | null,
+  access?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

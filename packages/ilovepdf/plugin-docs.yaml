@@ -1,0 +1,73 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from iLovePDF's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: iLovePDF
+domain: ilovepdf.com
+description: "Process PDFs and images with iLovePDF (iLoveAPI): merge, split, compress, OCR, convert Office, HTML and images to PDF, PDF to JPG, watermark, page numbers, rotate, protect and unlock, PDF/A, extract text, edit, AI summarize and translate, image resize, crop, compress, upscale, convert and background removal, plus task management and legally binding e-signature requests."
+recommendedAuth: api_key
+factory:
+  note: "iLovePDF needs **two keys** from the project's API keys page in the iLoveAPI console (https://www.iloveapi.com/user/projects), stored on the account: the secret key (`secret_key_…`) as `api_key` and the public key (`project_public_…`) as `public_key`. From the CLI: `pnpm corsair setup --plugin=ilovepdf api_key=secret_key_… public_key=project_public_…`. Without a store, pass both to `ilovepdf({ key, publicKey })`."
+overviewNote: |
+  Every call is signed with the project's public and secret keys: the stored API key is the secret key (`secret_key_...`) and `public_key` is stored beside it; Corsair signs a one-hour JWT for each call, as iLovePDF's own libraries do. A PDF or image job runs in four steps: tasks.start with a `tool` returns a `task` and the `server` that handles it; files.upload adds files to the task (a public URL as `cloud_file`, or the content as `file`) and returns each `server_filename`; tasks.process runs the tool on those files and waits for it to finish; tasks.download returns the result (one file, or a ZIP when there are several). Every call after tasks.start takes that `server`. tasks.process spends credits (the free plan has 2,500 a month, not usable for the AI tools or signature requests); tasks.start and files.upload spend none, but an open task counts toward a limit until it is processed or deleted. Files are kept for an hour or two; tasks.delete removes a task and its files at once. tasks.connect starts a new task on another task's results without uploading again. Signature requests: tasks.start with `tool` `sign`, upload the PDFs, then signatures.create, which emails every signer and spends signature credits. signatures.sendReminders, signatures.fixReceiverEmail and signatures.fixSignerPhone also message the receivers. iLovePDF's webhooks (task.completed, task.fail, signature events, set with webhooks.subscribe) are not signed, so this plugin has no webhook events: read a task with tasks.get, or a signature request with signatures.get.
+examples:
+  read:
+    path: signatures.list
+    title: List signature requests
+    args: {"page": 0, "per-page": 20}
+  write:
+    path: tasks.start
+    title: Start a compress task
+    args: {"tool": "compress"}
+apiExamples:
+  files.delete:
+    args: {"server": "api11.ilovepdf.com", "task": "g27d4mrsg3ztmnzAgm5d", "server_filename": "cd29201ebe5257c95d9843.pdf"}
+  files.upload:
+    args: {"server": "api11.ilovepdf.com", "task": "g27d4mrsg3ztmnzAgm5d", "cloud_file": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"}
+  signatures.create:
+    args: {"server": "api11.ilovepdf.com", "task": "g27d4mrsg3ztmnzAgm5d", "files": [{"server_filename": "cd29201ebe5257c95d9843.pdf", "filename": "contract.pdf"}], "signers": [{"name": "Alex Smith", "email": "alex@example.com", "files": [{"server_filename": "cd29201ebe5257c95d9843.pdf", "elements": [{"type": "signature", "position": "300 -100", "pages": "1", "size": 40}]}]}]}
+  signatures.delete:
+    args: {"token_requester": "a8b3c2d1e0f9a8b7c6d5e4f3"}
+  signatures.downloadAudit:
+    args: {"server": "api11.ilovepdf.com", "token_requester": "a8b3c2d1e0f9a8b7c6d5e4f3"}
+  signatures.downloadOriginal:
+    args: {"server": "api11.ilovepdf.com", "token_requester": "a8b3c2d1e0f9a8b7c6d5e4f3"}
+  signatures.downloadSigned:
+    args: {"server": "api11.ilovepdf.com", "token_requester": "a8b3c2d1e0f9a8b7c6d5e4f3"}
+  signatures.extendExpiration:
+    args: {"token_requester": "a8b3c2d1e0f9a8b7c6d5e4f3", "days": 7}
+  signatures.fixReceiverEmail:
+    args: {"receiver_token_requester": "a8b3c2d1e0f9a8b7c6d5e4f3", "email": "alex.smith@example.com"}
+  signatures.fixSignerPhone:
+    args: {"signer_token_requester": "a8b3c2d1e0f9a8b7c6d5e4f3", "phone": "34666666666"}
+  signatures.get:
+    args: {"token_requester": "a8b3c2d1e0f9a8b7c6d5e4f3"}
+  signatures.getReceiver:
+    args: {"receiver_token_requester": "a8b3c2d1e0f9a8b7c6d5e4f3"}
+  signatures.list:
+    args: {"page": 0, "per-page": 20}
+  signatures.sendReminders:
+    args: {"token_requester": "a8b3c2d1e0f9a8b7c6d5e4f3"}
+  signatures.void:
+    args: {"token_requester": "a8b3c2d1e0f9a8b7c6d5e4f3"}
+  tasks.connect:
+    args: {"server": "api11.ilovepdf.com", "task": "g27d4mrsg3ztmnzAgm5d", "tool": "watermark"}
+  tasks.delete:
+    args: {"server": "api11.ilovepdf.com", "task": "g27d4mrsg3ztmnzAgm5d"}
+  tasks.download:
+    args: {"server": "api11.ilovepdf.com", "task": "g27d4mrsg3ztmnzAgm5d"}
+  tasks.get:
+    args: {"server": "api11.ilovepdf.com", "task": "g27d4mrsg3ztmnzAgm5d"}
+  tasks.getDownloadFilename:
+    args: {"server": "api11.ilovepdf.com", "task": "g27d4mrsg3ztmnzAgm5d"}
+  tasks.list:
+    args: {"tool": "compress", "page": 1}
+  tasks.process:
+    args: {"server": "api11.ilovepdf.com", "task": "g27d4mrsg3ztmnzAgm5d", "tool": "compress", "files": [{"server_filename": "cd29201ebe5257c95d9843.pdf", "filename": "document.pdf"}], "compression_level": "recommended"}
+  tasks.start:
+    args: {"tool": "compress"}
+  tasks.startInRegion:
+    args: {"tool": "compress", "region": "eu"}
+  webhooks.subscribe:
+    args: {"url": "https://example.com/webhooks/ilovepdf", "event_type": "task.completed", "event_name": "My integration"}
+  webhooks.unsubscribe:
+    args: {"url": "https://example.com/webhooks/ilovepdf", "event_type": "task.completed"}

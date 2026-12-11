@@ -1,0 +1,242 @@
+---
+title: "PingOne API: Translations"
+sidebarTitle: "Translations"
+description: "PingOne API reference for Translations: 4 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`translations.create`
+
+Creates custom language translation keys for the specified locale. Applicable only to DaVinci module custom messages. Note: Note: Only the English `en` locale is supported at this time. This operation uses SCIM filtering expressions added to the request URL using the `module` and `block` query parameters. Specify `forms` for `module` and `customMessages` for `block`. Specify the `key` and `translatedText` values in the request body. When successful, this operation returns a `201 Created` status message, and the translated strings for the language in the response. Needs the PingOne permission `langmgt:create:language`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.translations.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	locale: 'fr',
+	module: 'forms',
+	block: 'customMessages',
+	key: 'forms.fields.customkey2',
+	translatedText: 'customkey1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `locale` | `string` | Yes | A language tag, such as fr or en-GB. |
+| `module` | `string` | No | Filters results for the specified UI module. |
+| `block` | `string` | No | Filters results for the set of UI strings in the specified module. |
+| `key` | `string` | Yes | — |
+| `translatedText` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `translation` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="translation full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  shortKey?: string | null,
+  translatedText?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`translations.delete`
+
+Deletes translation keys for the specified locale. Applicable only to DaVinci module custom messages. Note: Note: Only the English `en` locale is supported at this time. This operation uses SCIM filtering expressions added to the request URL using the `module` and `block` query parameters. Specify `forms` for `module` and `customMessages` for `block`. The translation key(s) to delete are specified by the `key` string values in the request body. When successful, this operation returns a `200 OK` status message, and a status message in the response body. Needs the PingOne permission `langmgt:delete:language`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.translations.delete({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	locale: 'en',
+	module: 'forms',
+	block: 'customMessages',
+	body: ['forms.fields.customkey1', 'forms.fields.customkey2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `locale` | `string` | Yes | A language tag, such as fr or en-GB. |
+| `module` | `string` | No | Filters results for the specified UI module. |
+| `block` | `string` | No | Filters results for the set of UI strings in the specified module. |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`translations.get`
+
+Returns the translated strings for the specified locale (refer to Language translations). For example, a locale of `zh` returns the Chinese custom string translations. You can restrict the results using the query parameters: `module` The interface module key value. Options are `flow-ui`, `my-account`, `portal`, and `forms`.; `block` The key for a logical group of interface strings in the specified module, such as a form or a tab.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.translations.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', locale: 'fr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `locale` | `string` | Yes | A language tag, such as fr or en-GB. |
+| `block` | `string` | No | Filter by the UI block the translation belongs to. The block field is only applicable for flows translations. |
+| `module` | `string` | No | Filter by the UI module the translation belongs to. The module field is only applicable for flows translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  translations?: {
+    id?: string | null,
+    key?: string | null,
+    shortKey?: string | null,
+    referenceText?: string | null,
+    translatedText?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`translations.update`
+
+Updates the specified localized UI strings. PingOne answers 200 OK with an empty body; the updated strings are not returned. A string sent without `translatedText` goes back to the translation PingOne provides. Needs the PingOne permission `langmgt:update:language`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.translations.update({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', locale: 'fr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `locale` | `string` | Yes | A language tag, such as fr or en-GB. |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  translatedText?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  shortKey?: string | null,
+  referenceText?: string | null,
+  translatedText?: string | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

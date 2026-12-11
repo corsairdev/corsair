@@ -1,0 +1,899 @@
+---
+title: "Kalshi API: Portfolio"
+sidebarTitle: "Portfolio"
+description: "Kalshi API reference for Portfolio: 19 `kalshi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kalshi API reference](/plugins/kalshi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## balance
+
+`portfolio.balance`
+
+Get the account balance and portfolio value. exchange_index narrows balance and portfolio value to one exchange shard; balance_breakdown always lists every shard, summed over all subaccounts
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.balance({ exchange_index: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
+| `exchange_index` | `number` | No | Identifier for an exchange shard. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance` | `number \| null` | No | Member's available balance in cents for the requested account and exchange index. It includes all exchange indexes when `exchange_index` is omitted. |
+| `balance_dollars` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `portfolio_value` | `number \| null` | No | DEPRECATED: Member's portfolio value in cents, rounded down to a whole cent, for the requested account and exchange index. It includes all exchange indexes when `exchange_index` is omitted. Use `portfolio_value_dollars` instead. |
+| `portfolio_value_dollars` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `updated_ts` | `number \| null` | No | Unix timestamp of the last update to the balance. |
+| `balance_breakdown` | `object[] \| null` | No | Balance for every exchange index, summed across all subaccounts, including zero balances. Unaffected by the `subaccount` and `exchange_index` parameters. Omitted when access is restricted to a subaccount. |
+
+<AccordionGroup>
+<Accordion title="balance_breakdown full type">
+
+```text
+{
+  exchange_index?: number | null,
+  balance?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditHistory
+
+`portfolio.creditHistory`
+
+Get Credit History
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.creditHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results per page. Defaults to 100. |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+| `min_ts` | `number` | No | Filter items after this Unix timestamp |
+| `max_ts` | `number` | No | Filter items before this Unix timestamp |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | Pagination cursor; empty when there are no more results. |
+
+<AccordionGroup>
+<Accordion title="credits full type">
+
+```text
+{
+  credit_id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  amount_dollars?: string | null,
+  reason?: string | null,
+  created_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deposits
+
+`portfolio.deposits`
+
+Get Deposits
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.deposits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 500. |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deposits` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deposits full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  amount_cents?: number | null,
+  fee_cents?: number | null,
+  created_ts?: number | null,
+  finalized_ts?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fills
+
+`portfolio.fills`
+
+List order fills for the account
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.fills({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | No | Filter by market ticker. Accepts a comma-separated list of up to 100 market tickers. |
+| `order_id` | `string` | No | Filter by order ID |
+| `min_ts` | `number` | No | Filter items after this Unix timestamp |
+| `max_ts` | `number` | No | Filter items before this Unix timestamp |
+| `limit` | `number` | No | Number of results per page. Defaults to 100. |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
+| `exchange_index` | `number` | No | Filter results by exchange shard. Omit to return results from all exchange shards. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fills` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fills full type">
+
+```text
+{
+  fill_id?: string | null,
+  exchange_index?: number | null,
+  trade_id?: string | null,
+  order_id?: string | null,
+  ticker?: string | null,
+  market_ticker?: string | null,
+  side?: string | null,
+  action?: string | null,
+  outcome_side?: string | null,
+  book_side?: string | null,
+  count_fp?: string | null,
+  yes_price_dollars?: string | null,
+  no_price_dollars?: string | null,
+  is_taker?: boolean | null,
+  created_time?: string | null,
+  fee_cost?: string | null,
+  subaccount_number?: number | null | null,
+  ts?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## positions
+
+`portfolio.positions`
+
+List market and event positions. Includes closed markets awaiting settlement and fully exited positions, so not every row is open exposure
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.positions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor returned by the previous page. Keep filters and sort_by unchanged while paginating. |
+| `limit` | `number` | No | Parameter to specify the number of results per page. Defaults to 100. |
+| `count_filter` | `string` | No | Comma-separated filters combined with OR: `position` (non-zero net contracts), `total_traded` (any contracts traded, including fully exited positions). Omit for no count filter. |
+| `settlement_status` | `unsettled \| settled \| all` | No | Filters settlement state, not trading status: `unsettled` (default), `settled` (not yet archived), or `all` (both live states). |
+| `sort_by` | `event_ticker` | No | Order event groups by ticker ascending. Omit to use the default ordering. |
+| `ticker` | `string` | No | Filter by market ticker |
+| `event_ticker` | `string` | No | Event ticker to filter by. Only a single event ticker is supported. |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
+| `exchange_index` | `number` | No | Filter results by exchange shard. Omit to return results from all exchange shards. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | The Cursor represents a pointer to the next page of records in the pagination. Use the value returned here in the cursor query parameter for this end-point to get the next page containing limit records. An empty value of this field indicates there is no next page. |
+| `market_positions` | `object[] \| null` | No | List of market positions |
+| `event_positions` | `object[] \| null` | No | List of event positions |
+
+<AccordionGroup>
+<Accordion title="market_positions full type">
+
+```text
+{
+  ticker?: string | null,
+  exchange_index?: number | null,
+  total_traded_dollars?: string | null,
+  position_fp?: string | null,
+  market_exposure_dollars?: string | null,
+  realized_pnl_dollars?: string | null,
+  fees_paid_dollars?: string | null,
+  last_updated_ts?: string | null,
+  netting_enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="event_positions full type">
+
+```text
+{
+  event_ticker?: string | null,
+  total_cost_dollars?: string | null,
+  total_cost_shares_fp?: string | null,
+  event_exposure_dollars?: string | null,
+  realized_pnl_dollars?: string | null,
+  fees_paid_dollars?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restingOrderValue
+
+`portfolio.restingOrderValue`
+
+Get Total Resting Order Value
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.restingOrderValue({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_resting_order_value` | `number \| null` | No | DEPRECATED: Total value of resting orders in cents, rounded down to a whole cent. Use `total_resting_order_value_dollars` instead. |
+| `total_resting_order_value_dollars` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `resting_order_value_breakdown` | `object[] \| null` | No | Total value of resting orders broken down by exchange index, with each balance expressed as a fixed-point dollar string. |
+
+<AccordionGroup>
+<Accordion title="resting_order_value_breakdown full type">
+
+```text
+{
+  exchange_index?: number | null,
+  balance?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settlements
+
+`portfolio.settlements`
+
+List settled positions for the account
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.settlements({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results per page. Defaults to 100. |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+| `ticker` | `string` | No | Filter by market ticker |
+| `event_ticker` | `string` | No | Event ticker to filter by. Only a single event ticker is supported. |
+| `min_ts` | `number` | No | Filter items after this Unix timestamp |
+| `max_ts` | `number` | No | Filter items before this Unix timestamp |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settlements` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settlements full type">
+
+```text
+{
+  ticker?: string | null,
+  exchange_index?: number | null,
+  event_ticker?: string | null,
+  market_result?: string | null,
+  yes_count_fp?: string | null,
+  yes_total_cost_dollars?: string | null,
+  no_count_fp?: string | null,
+  no_total_cost_dollars?: string | null,
+  revenue?: number | null,
+  revenue_dollars?: string | null,
+  settled_time?: string | null,
+  fee_cost?: string | null,
+  value?: number | null | null,
+  value_dollars?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subaccounts.balances
+
+`portfolio.subaccounts.balances`
+
+Get All Subaccount Balances
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.subaccounts.balances({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subaccount_balances` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subaccount_balances full type">
+
+```text
+{
+  subaccount_number?: number | null,
+  exchange_index?: number | null,
+  balance?: string | null,
+  updated_ts?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subaccounts.create
+
+`portfolio.subaccounts.create`
+
+Create Subaccount
+
+**Risk:** `write`
+
+```ts
+await corsair.kalshi.api.portfolio.subaccounts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchange_index` | `number` | No | Identifier for an exchange shard. Defaults to 0 if unspecified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subaccount_number` | `number \| null` | No | The sequential number assigned to this subaccount (1-63). |
+
+
+
+---
+
+## subaccounts.getNetting
+
+`portfolio.subaccounts.getNetting`
+
+Get Subaccount Netting
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.subaccounts.getNetting({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `netting_configs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="netting_configs full type">
+
+```text
+{
+  subaccount_number?: number | null,
+  enabled?: boolean | null,
+  exchange_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subaccounts.listTransfers
+
+`portfolio.subaccounts.listTransfers`
+
+Get Subaccount Transfers
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.subaccounts.listTransfers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results per page. Defaults to 100. |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfers` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | Cursor for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="transfers full type">
+
+```text
+{
+  transfer_id?: string | null,
+  from_subaccount?: number | null,
+  to_subaccount?: number | null,
+  amount_cents?: number | null,
+  created_ts?: number | null,
+  exchange_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subaccounts.transfer
+
+`portfolio.subaccounts.transfer`
+
+Move cash between subaccounts on one exchange shard. amount_cents is in cents (not centicents)
+
+**Risk:** `write`
+
+```ts
+await corsair.kalshi.api.portfolio.subaccounts.transfer({
+	client_transfer_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	from_subaccount: 1,
+	to_subaccount: 1,
+	amount_cents: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_transfer_id` | `string` | Yes | Unique client-provided transfer ID for idempotency. |
+| `from_subaccount` | `number` | Yes | Source subaccount number (0 for primary, 1-63 for numbered subaccounts). |
+| `to_subaccount` | `number` | Yes | Destination subaccount number (0 for primary, 1-63 for numbered subaccounts). |
+| `amount_cents` | `number` | Yes | Amount to transfer in cents. |
+| `exchange_index` | `number` | No | Identifier for an exchange shard. Defaults to 0 if unspecified. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## subaccounts.updateNetting
+
+`portfolio.subaccounts.updateNetting`
+
+Update Subaccount Netting
+
+**Risk:** `write`
+
+```ts
+await corsair.kalshi.api.portfolio.subaccounts.updateNetting({ subaccount_number: 1, enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subaccount_number` | `number` | Yes | Subaccount number (0 for primary, 1-63 for subaccounts). |
+| `enabled` | `boolean` | Yes | Whether netting is enabled for this subaccount. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kalshi accepted the call; it answered with no body. |
+
+
+
+---
+
+## targetAllocation.get
+
+`portfolio.targetAllocation.get`
+
+Get the target split of cash across exchange shards Kalshi rebalances to, if one is set
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.targetAllocation.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allocations` | `object[] \| null` | No | — |
+| `resting_margin_reservation` | `string \| null` | No | Collateral an automatic rebalance leaves behind for resting orders. `none` reserves no collateral for resting orders. `max` reserves the largest single market-side commitment. `sum` reserves the summed margin of every resting order. |
+
+<AccordionGroup>
+<Accordion title="allocations full type">
+
+```text
+{
+  exchange_index?: number | null,
+  percent?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## targetAllocation.set
+
+`portfolio.targetAllocation.set`
+
+Set the percent of cash Kalshi keeps on each exchange shard (must add up to 100); Kalshi then rebalances every 10 seconds when at least $100 needs to move. An empty allocations list turns it off
+
+**Risk:** `write`
+
+```ts
+await corsair.kalshi.api.portfolio.targetAllocation.set({
+	allocations: [{ exchange_index: 0, percent: 60 }, { exchange_index: 3, percent: 40 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allocations` | `object[]` | Yes | — |
+| `resting_margin_reservation` | `none \| max \| sum` | No | Defaults to `sum` when omitted. |
+
+<AccordionGroup>
+<Accordion title="allocations full type">
+
+```text
+{
+  exchange_index: number,
+  percent: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## transfers.create
+
+`portfolio.transfers.create`
+
+Move cash between exchange shards of your own account (Kalshi calls it an intra account transfer), e.g. from shard 0 to shard 3 before trading basketball markets. amount is in centicents: $1 = 10000. The transfer completes asynchronously; check it with portfolio.transfers.get
+
+**Risk:** `write`
+
+```ts
+await corsair.kalshi.api.portfolio.transfers.create({
+	source: 'event_contract',
+	destination: 'event_contract',
+	amount: 250000,
+	source_exchange_shard: 0,
+	destination_exchange_shard: 3,
+	client_transfer_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_transfer_id` | `string` | No | Client ID for duplicate prevention. Reuse only to retry the same request: if a transfer from the same source exchange instance and shard was already accepted with this ID, the request returns 409 and creates no new transfer. The returned transfer_id is always generated by Kalshi. Only supported for primary accounts. Transfers involving numbered subaccounts reject this field. If omitted, each request creates a new transfer. |
+| `source` | `event_contract \| margined` | Yes | The exchange instance type |
+| `destination` | `event_contract \| margined` | Yes | The exchange instance type |
+| `amount` | `number` | Yes | The amount to transfer in centicents |
+| `source_exchange_shard` | `number` | No | Source exchange shard index (default 0) |
+| `destination_exchange_shard` | `number` | No | Destination exchange shard index (default 0) |
+| `source_subaccount` | `number` | No | Source subaccount number (default 0 for the primary account). Only supported for event contract to event contract transfers. |
+| `destination_subaccount` | `number` | No | Destination subaccount number (default 0 for the primary account). Only supported for event contract to event contract transfers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_id` | `string \| null` | No | The ID of the transfer that was created |
+
+
+
+---
+
+## transfers.get
+
+`portfolio.transfers.get`
+
+Get one transfer between exchange shards, with its status (pending, complete or failed)
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.transfers.get({ transfer_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_id` | `string` | Yes | Transfer id returned by creation endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transfer full type">
+
+```text
+{
+  transfer_id?: string | null,
+  client_transfer_id?: string | null,
+  source?: string | null,
+  destination?: string | null,
+  source_exchange_shard?: number | null,
+  destination_exchange_shard?: number | null,
+  amount?: string | null,
+  status?: string | null,
+  created_ts?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transfers.list
+
+`portfolio.transfers.list`
+
+List transfers between exchange shards, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.transfers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 500. |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfers` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | Cursor for the next page of results. Omitted when there are no further pages. |
+
+<AccordionGroup>
+<Accordion title="transfers full type">
+
+```text
+{
+  transfer_id?: string | null,
+  client_transfer_id?: string | null,
+  source?: string | null,
+  destination?: string | null,
+  source_exchange_shard?: number | null,
+  destination_exchange_shard?: number | null,
+  amount?: string | null,
+  status?: string | null,
+  created_ts?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## withdrawals
+
+`portfolio.withdrawals`
+
+Get Withdrawals
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.portfolio.withdrawals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 500. |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `withdrawals` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="withdrawals full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  amount_cents?: number | null,
+  fee_cents?: number | null,
+  created_ts?: number | null,
+  finalized_ts?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,584 @@
+---
+title: "Honeycomb API: Environments"
+sidebarTitle: "Environments"
+description: "Honeycomb API reference for Environments: 8 `honeycomb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeycomb API reference](/plugins/honeycomb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`environments.create`
+
+Create an Environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.environments.create({
+	teamSlug: 'platform-team',
+	data: {
+		type: 'environments',
+		attributes: { name: 'Backend Observability' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: environments,
+  attributes: {
+    name: string,
+    description?: string,
+    color?: blue | green | gold | red | purple | lightBlue | lightGreen | lightGold | lightRed | lightPurple,
+    restricted?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    description?: string | null,
+    color?: string | string | null,
+    slug?: string | null,
+    restricted?: boolean | null,
+    settings?: {
+      delete_protected?: boolean | null
+    } | null,
+    timestamps?: {
+      created?: string | null,
+      updated?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## datasets.get
+
+`environments.datasets.get`
+
+Get a Dataset (GET /2/teams/&#123;teamSlug&#125;/environments/&#123;environmentID&#125;/datasets/&#123;ID&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.environments.datasets.get({ teamSlug: 'platform-team', environmentID: 'w8ZGxP6Dhw4', ID: 'w8ZGxP6Dhw4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `environmentID` | `string` | Yes | The ID of the Environment. |
+| `ID` | `string` | Yes | A unique identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    expand_json_depth?: number | null,
+    settings?: {
+      delete_protected?: boolean | null
+    } | null,
+    dataset_type?: string | null,
+    restricted?: boolean | null,
+    regular_columns_count?: number | null,
+    last_written_at?: string | null | null,
+    created_at?: string | null
+  } | null,
+  relationships?: {
+    environment?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## datasets.list
+
+`environments.datasets.list`
+
+List all Datasets in an Environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.environments.datasets.list({ teamSlug: 'platform-team', environmentID: 'w8ZGxP6Dhw4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `environmentID` | `string` | Yes | The ID of the Environment. |
+| `pageAfter` | `string` | No | The string value of the `next` attribute from a previous result page. The cursor value must be empty or omitted for the first request of a cursor-paginated query. |
+| `pageSize` | `number` | No | The number of entries to include per response. Maximum value is 100. |
+| `filter[slug]` | `string` | No | Returns only the dataset with this slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | Links to iterate through the pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    expand_json_depth?: number | null,
+    settings?: {
+      delete_protected?: boolean | null
+    } | null,
+    dataset_type?: string | null,
+    restricted?: boolean | null,
+    regular_columns_count?: number | null,
+    last_written_at?: string | null | null,
+    created_at?: string | null
+  } | null,
+  relationships?: {
+    environment?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## datasets.update
+
+`environments.datasets.update`
+
+Update a Dataset (PATCH /2/teams/&#123;teamSlug&#125;/environments/&#123;environmentID&#125;/datasets/&#123;ID&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.environments.datasets.update({
+	teamSlug: 'platform-team',
+	environmentID: 'w8ZGxP6Dhw4',
+	ID: 'w8ZGxP6Dhw4',
+	data: {
+		id: 'hcxik_01jbr4k2m7n8p9q0r1s2t3v4wx',
+		type: 'datasets',
+		attributes: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `environmentID` | `string` | Yes | The ID of the Environment. |
+| `ID` | `string` | Yes | A unique identifier |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: datasets,
+  attributes: {
+    restricted?: boolean,
+    description?: string,
+    expand_json_depth?: number,
+    settings?: {
+      delete_protected?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    expand_json_depth?: number | null,
+    settings?: {
+      delete_protected?: boolean | null
+    } | null,
+    dataset_type?: string | null,
+    restricted?: boolean | null,
+    regular_columns_count?: number | null,
+    last_written_at?: string | null | null,
+    created_at?: string | null
+  } | null,
+  relationships?: {
+    environment?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`environments.delete`
+
+Delete an Environment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeycomb.api.environments.delete({ teamSlug: 'platform-team', ID: 'w8ZGxP6Dhw4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `ID` | `string` | Yes | A unique identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Honeycomb accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`environments.get`
+
+Get an Environment (GET /2/teams/&#123;teamSlug&#125;/environments/&#123;ID&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.environments.get({ teamSlug: 'platform-team', ID: 'hcaen_01jbr4k2m7n8p9q0r1s2t3v4wx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `ID` | `string` | Yes | A unique identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    description?: string | null,
+    color?: string | string | null,
+    slug?: string | null,
+    restricted?: boolean | null,
+    settings?: {
+      delete_protected?: boolean | null
+    } | null,
+    timestamps?: {
+      created?: string | null,
+      updated?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+List all Environments.
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.environments.list({ teamSlug: 'platform-team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `pageAfter` | `string` | No | The string value of the `next` attribute from a previous result page. The cursor value must be empty or omitted for the first request of a cursor-paginated query. |
+| `pageSize` | `number` | No | The number of entries to include per response. Maximum value is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | Links to iterate through the pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    description?: string | null,
+    color?: string | string | null,
+    slug?: string | null,
+    restricted?: boolean | null,
+    settings?: {
+      delete_protected?: boolean | null
+    } | null,
+    timestamps?: {
+      created?: string | null,
+      updated?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`environments.update`
+
+Update an Environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.environments.update({
+	teamSlug: 'platform-team',
+	ID: 'w8ZGxP6Dhw4',
+	data: {
+		id: 'hcxik_01jbr4k2m7n8p9q0r1s2t3v4wx',
+		type: 'environments',
+		attributes: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `ID` | `string` | Yes | A unique identifier |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: environments,
+  attributes: {
+    description?: string,
+    color?: blue | green | gold | red | purple | lightBlue | lightGreen | lightGold | lightRed | lightPurple,
+    restricted?: boolean,
+    settings?: {
+      delete_protected?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    description?: string | null,
+    color?: string | string | null,
+    slug?: string | null,
+    restricted?: boolean | null,
+    settings?: {
+      delete_protected?: boolean | null
+    } | null,
+    timestamps?: {
+      created?: string | null,
+      updated?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

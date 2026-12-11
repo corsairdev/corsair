@@ -1,0 +1,315 @@
+---
+title: "Teamleader Focus API: Users"
+sidebarTitle: "Users"
+description: "Teamleader Focus API reference for Users: 4 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Get details for a single user. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.users.get({ id: 'cb8da52a-ce89-4bf6-8f7e-8ee6cb85e3b5', includes: 'external_rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includes` | `string` | No | when used, the response will include `external_rate` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    account?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    telephones?: {
+      type?: string | null,
+      number?: string | null
+    }[] | null,
+    language?: string & any | null,
+    function?: string | null,
+    time_zone?: string | null,
+    status?: string | null,
+    teams?: {
+      id?: string | null,
+      type?: string & string | null
+    }[] | null,
+    external_rate?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMe
+
+`users.getMe`
+
+Get the current authenticated user. Takes no fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.users.getMe({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    account?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    email_verification_status?: string | null,
+    telephones?: {
+      type?: string | null,
+      number?: string | null
+    }[] | null,
+    language?: string & any | null,
+    function?: string | null,
+    time_zone?: string | null,
+    preferences?: {
+      invoiceable?: boolean | null,
+      historic_time_tracking_limit?: {
+        unit?: string | null,
+        value?: number | null
+      } | null | null,
+      whitelabeling?: boolean | null
+    } | null,
+    teams?: {
+      id?: string | null,
+      type?: string & string | null
+    }[] | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+Get a list of all users. Takes `filter`, `sort`, `page`. Filters: `ids`, `term`, `status`. Paged with `page.size` (20 by default) and `page.number`. Sorts with `sort: [{ field, order }]`, field one of `first_name`, `last_name`, `email`, `function`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.users.list({
+	filter: {
+		ids: ['cb8da52a-ce89-4bf6-8f7e-8ee6cb85e3b5', 'f8a57a6f-dd1e-41a3-b8d3-428663f1d09e'],
+		term: 'John',
+		status: ['active', 'deactivated'],
+	},
+	sort: [{ field: 'first_name' }],
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  term?: string,
+  status?: (active | deactivated)[]
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & (first_name | last_name | email | function),
+  order?: asc | desc
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    account?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    telephones?: {
+      type?: string | null,
+      number?: string | null
+    }[] | null,
+    language?: string | null,
+    function?: string | null,
+    status?: string | null,
+    teams?: {
+      id?: string | null,
+      type?: string & string | null
+    }[] | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDaysOff
+
+`users.listDaysOff`
+
+Returns information about days off of a given user. Needs `id`. Filters: `starts_after`, `ends_before`. Paged with `page.size` (20 by default) and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.users.listDaysOff({
+	id: '87982c96-f2fe-4b05-838c-ff42c0525758',
+	filter: { starts_after: '2023-10-01', ends_before: '2023-10-30' },
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  starts_after?: string,
+  ends_before?: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    user?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    leave_type?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    status?: string | null
+  }[] | null,
+  meta?: {
+    page?: {
+      size?: number | null,
+      number?: number | null
+    } | null,
+    matches?: number | null
+  }& any | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

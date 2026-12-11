@@ -1,0 +1,1384 @@
+---
+title: "Square API: Custom Attributes"
+sidebarTitle: "Custom Attributes"
+description: "Square API reference for Custom Attributes: 17 `square.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Square API reference](/plugins/square/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## customer.bulkUpsert
+
+`customAttributes.customer.bulkUpsert`
+
+Creates or updates custom attributes for customer profiles as a bulk operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.customAttributes.customer.bulkUpsert({
+	values: {
+		example: {
+			customer_id: '<customer id>',
+			custom_attribute: {},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object` | Yes | A map containing 1 to 25 individual upsert requests. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+Record<string, {
+  customer_id: string,
+  custom_attribute: {
+    key?: string | null,
+    value?: JsonValue | null,
+    version?: number,
+    visibility?: VISIBILITY_HIDDEN | VISIBILITY_READ_ONLY | VISIBILITY_READ_WRITE_VALUES,
+    definition?: {
+      key?: string | null,
+      schema?: Record<string, any> | null,
+      name?: string | null,
+      description?: string | null,
+      visibility?: VISIBILITY_HIDDEN | VISIBILITY_READ_ONLY | VISIBILITY_READ_WRITE_VALUES,
+      version?: number,
+      updated_at?: string,
+      created_at?: string
+    },
+    updated_at?: string,
+    created_at?: string
+  },
+  idempotency_key?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+Record<string, {
+  customer_id?: string | null,
+  custom_attribute?: {
+    key?: string | null,
+    value?: JsonValue | null,
+    version?: number | null,
+    visibility?: string | null,
+    definition?: {
+      key?: string | null,
+      schema?: Record<string, any> | null,
+      name?: string | null,
+      description?: string | null,
+      visibility?: string | null,
+      version?: number | null,
+      updated_at?: string | null,
+      created_at?: string | null
+    } | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null,
+  errors?: {
+    category?: string | null,
+    code?: string | null,
+    detail?: string | null,
+    field?: string | null
+  }[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customer.delete
+
+`customAttributes.customer.delete`
+
+Deletes a custom attribute associated with a customer profile. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.customAttributes.customer.delete({ customer_id: '<customer id>', key: '<key>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The ID of the target customer profile. |
+| `key` | `string` | Yes | The key of the custom attribute to delete. This key must match the `key` of a custom attribute definition in the Square seller account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customer.get
+
+`customAttributes.customer.get`
+
+Retrieves a custom attribute associated with a customer profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.customAttributes.customer.get({ customer_id: '<customer id>', key: '<key>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The ID of the target customer profile. |
+| `key` | `string` | Yes | The key of the custom attribute to retrieve. This key must match the `key` of a custom attribute definition in the Square seller account. |
+| `with_definition` | `boolean` | No | Indicates whether to return the custom attribute definition in the `definition` field of the custom attribute. |
+| `version` | `number` | No | The current version of the custom attribute, which is used for strongly consistent reads to guarantee that you receive the most up-to-date data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attribute` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attribute full type">
+
+```text
+{
+  key?: string | null,
+  value?: JsonValue | null,
+  version?: number | null,
+  visibility?: string | null,
+  definition?: {
+    key?: string | null,
+    schema?: Record<string, any> | null,
+    name?: string | null,
+    description?: string | null,
+    visibility?: string | null,
+    version?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customer.list
+
+`customAttributes.customer.list`
+
+Lists the custom attributes associated with a customer profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.customAttributes.customer.list({ customer_id: '<customer id>', limit: 1, cursor: '<cursor>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The ID of the target customer profile. |
+| `limit` | `number` | No | The maximum number of results to return in a single paged response. This limit is advisory. The response might contain more or fewer results. |
+| `cursor` | `string` | No | The cursor returned in the paged response from the previous call to this endpoint. Provide this cursor to retrieve the next page of results for your original request. |
+| `with_definitions` | `boolean` | No | Indicates whether to return the custom attribute definition in the `definition` field of each custom attribute. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attributes` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  key?: string | null,
+  value?: JsonValue | null,
+  version?: number | null,
+  visibility?: string | null,
+  definition?: {
+    key?: string | null,
+    schema?: Record<string, any> | null,
+    name?: string | null,
+    description?: string | null,
+    visibility?: string | null,
+    version?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null,
+  updated_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customer.upsert
+
+`customAttributes.customer.upsert`
+
+Creates or updates a custom attribute for a customer profile. Pass the same idempotency_key to retry safely.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.customAttributes.customer.upsert({
+	customer_id: '<customer id>',
+	key: '<key>',
+	custom_attribute: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attribute` | `object` | Yes | The custom attribute to create or update, with the following fields: |
+| `idempotency_key` | `string \| null` | No | A unique identifier for this request, used to ensure idempotency. For more information, see Idempotency. |
+| `customer_id` | `string` | Yes | The ID of the target customer profile. |
+| `key` | `string` | Yes | The key of the custom attribute to create or update. This key must match the `key` of a custom attribute definition in the Square seller account. |
+
+<AccordionGroup>
+<Accordion title="custom_attribute full type">
+
+```text
+{
+  key?: string | null,
+  value?: JsonValue | null,
+  version?: number,
+  visibility?: VISIBILITY_HIDDEN | VISIBILITY_READ_ONLY | VISIBILITY_READ_WRITE_VALUES,
+  definition?: {
+    key?: string | null,
+    schema?: Record<string, any> | null,
+    name?: string | null,
+    description?: string | null,
+    visibility?: VISIBILITY_HIDDEN | VISIBILITY_READ_ONLY | VISIBILITY_READ_WRITE_VALUES,
+    version?: number,
+    updated_at?: string,
+    created_at?: string
+  },
+  updated_at?: string,
+  created_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attribute` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attribute full type">
+
+```text
+{
+  key?: string | null,
+  value?: JsonValue | null,
+  version?: number | null,
+  visibility?: string | null,
+  definition?: {
+    key?: string | null,
+    schema?: Record<string, any> | null,
+    name?: string | null,
+    description?: string | null,
+    visibility?: string | null,
+    version?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## location.bulkDelete
+
+`customAttributes.location.bulkDelete`
+
+Deletes custom attributes for locations as a bulk operation. To delete a custom attribute owned by another application, the `visibility` setting must be `VISIBILITY_READ_WRITE_VALUES`. Cannot be undone. Beta in Square's API; it may change.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.customAttributes.location.bulkDelete({
+	values: {
+		example: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object` | Yes | The data used to update the `CustomAttribute` objects. The keys must be unique and are used to map to the corresponding response. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+Record<string, {
+  key?: string,
+  location_id?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+Record<string, {
+  location_id?: string | null,
+  errors?: {
+    category?: string | null,
+    code?: string | null,
+    detail?: string | null,
+    field?: string | null
+  }[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## location.bulkUpsert
+
+`customAttributes.location.bulkUpsert`
+
+Creates or updates custom attributes for locations as a bulk operation. Use this endpoint to set the value of one or more custom attributes for one or more locations. Beta in Square's API; it may change.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.customAttributes.location.bulkUpsert({
+	values: {
+		example: {
+			location_id: '<location id>',
+			custom_attribute: {},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object` | Yes | A map containing 1 to 25 individual upsert requests. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+Record<string, {
+  location_id: string,
+  custom_attribute: {
+    key?: string | null,
+    value?: JsonValue | null,
+    version?: number,
+    visibility?: VISIBILITY_HIDDEN | VISIBILITY_READ_ONLY | VISIBILITY_READ_WRITE_VALUES,
+    definition?: {
+      key?: string | null,
+      schema?: Record<string, any> | null,
+      name?: string | null,
+      description?: string | null,
+      visibility?: VISIBILITY_HIDDEN | VISIBILITY_READ_ONLY | VISIBILITY_READ_WRITE_VALUES,
+      version?: number,
+      updated_at?: string,
+      created_at?: string
+    },
+    updated_at?: string,
+    created_at?: string
+  },
+  idempotency_key?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+Record<string, {
+  location_id?: string | null,
+  custom_attribute?: {
+    key?: string | null,
+    value?: JsonValue | null,
+    version?: number | null,
+    visibility?: string | null,
+    definition?: {
+      key?: string | null,
+      schema?: Record<string, any> | null,
+      name?: string | null,
+      description?: string | null,
+      visibility?: string | null,
+      version?: number | null,
+      updated_at?: string | null,
+      created_at?: string | null
+    } | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null,
+  errors?: {
+    category?: string | null,
+    code?: string | null,
+    detail?: string | null,
+    field?: string | null
+  }[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## location.delete
+
+`customAttributes.location.delete`
+
+Deletes a custom attribute associated with a location. To delete a custom attribute owned by another application, the `visibility` setting must be `VISIBILITY_READ_WRITE_VALUES`. Cannot be undone. Beta in Square's API; it may change.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.customAttributes.location.delete({ location_id: '<location id>', key: '<key>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | The ID of the target location. |
+| `key` | `string` | Yes | The key of the custom attribute to delete. This key must match the `key` of a custom attribute definition in the Square seller account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## location.get
+
+`customAttributes.location.get`
+
+Retrieves a custom attribute associated with a location. You can use the `with_definition` query parameter to also retrieve the custom attribute definition in the same call. Beta in Square's API; it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.customAttributes.location.get({ location_id: '<location id>', key: '<key>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | The ID of the target location. |
+| `key` | `string` | Yes | The key of the custom attribute to retrieve. This key must match the `key` of a custom attribute definition in the Square seller account. |
+| `with_definition` | `boolean` | No | Indicates whether to return the custom attribute definition in the `definition` field of the custom attribute. |
+| `version` | `number` | No | The current version of the custom attribute, which is used for strongly consistent reads to guarantee that you receive the most up-to-date data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attribute` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attribute full type">
+
+```text
+{
+  key?: string | null,
+  value?: JsonValue | null,
+  version?: number | null,
+  visibility?: string | null,
+  definition?: {
+    key?: string | null,
+    schema?: Record<string, any> | null,
+    name?: string | null,
+    description?: string | null,
+    visibility?: string | null,
+    version?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## location.list
+
+`customAttributes.location.list`
+
+Lists the custom attributes associated with a location. You can use the `with_definitions` query parameter to also retrieve custom attribute definitions in the same call. Beta in Square's API; it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.customAttributes.location.list({ location_id: '<location id>', limit: 1, cursor: '<cursor>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | The ID of the target location. |
+| `visibility_filter` | `ALL \| READ \| READ_WRITE` | No | Filters the `CustomAttributeDefinition` results by their `visibility` values. |
+| `limit` | `number` | No | The maximum number of results to return in a single paged response. This limit is advisory. The response might contain more or fewer results. |
+| `cursor` | `string` | No | The cursor returned in the paged response from the previous call to this endpoint. Provide this cursor to retrieve the next page of results for your original request. |
+| `with_definitions` | `boolean` | No | Indicates whether to return the custom attribute definition in the `definition` field of each custom attribute. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attributes` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  key?: string | null,
+  value?: JsonValue | null,
+  version?: number | null,
+  visibility?: string | null,
+  definition?: {
+    key?: string | null,
+    schema?: Record<string, any> | null,
+    name?: string | null,
+    description?: string | null,
+    visibility?: string | null,
+    version?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null,
+  updated_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## location.upsert
+
+`customAttributes.location.upsert`
+
+Creates or updates a custom attribute for a location. Use this endpoint to set the value of a custom attribute for a specified location. Pass the same idempotency_key to retry safely. Beta in Square's API; it may change.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.customAttributes.location.upsert({
+	location_id: '<location id>',
+	key: '<key>',
+	custom_attribute: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attribute` | `object` | Yes | The custom attribute to create or update, with the following fields: - `value`. This value must conform to the `schema` specified by the definition. |
+| `idempotency_key` | `string \| null` | No | A unique identifier for this request, used to ensure idempotency. For more information, see Idempotency. |
+| `location_id` | `string` | Yes | The ID of the target location. |
+| `key` | `string` | Yes | The key of the custom attribute to create or update. This key must match the `key` of a custom attribute definition in the Square seller account. |
+
+<AccordionGroup>
+<Accordion title="custom_attribute full type">
+
+```text
+{
+  key?: string | null,
+  value?: JsonValue | null,
+  version?: number,
+  visibility?: VISIBILITY_HIDDEN | VISIBILITY_READ_ONLY | VISIBILITY_READ_WRITE_VALUES,
+  definition?: {
+    key?: string | null,
+    schema?: Record<string, any> | null,
+    name?: string | null,
+    description?: string | null,
+    visibility?: VISIBILITY_HIDDEN | VISIBILITY_READ_ONLY | VISIBILITY_READ_WRITE_VALUES,
+    version?: number,
+    updated_at?: string,
+    created_at?: string
+  },
+  updated_at?: string,
+  created_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attribute` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attribute full type">
+
+```text
+{
+  key?: string | null,
+  value?: JsonValue | null,
+  version?: number | null,
+  visibility?: string | null,
+  definition?: {
+    key?: string | null,
+    schema?: Record<string, any> | null,
+    name?: string | null,
+    description?: string | null,
+    visibility?: string | null,
+    version?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merchant.bulkDelete
+
+`customAttributes.merchant.bulkDelete`
+
+Deletes custom attributes for a merchant as a bulk operation. To delete a custom attribute owned by another application, the `visibility` setting must be `VISIBILITY_READ_WRITE_VALUES`. Cannot be undone. Beta in Square's API; it may change.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.customAttributes.merchant.bulkDelete({
+	values: {
+		example: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object` | Yes | The data used to update the `CustomAttribute` objects. The keys must be unique and are used to map to the corresponding response. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+Record<string, {
+  key?: string,
+  merchant_id?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+Record<string, {
+  errors?: {
+    category?: string | null,
+    code?: string | null,
+    detail?: string | null,
+    field?: string | null
+  }[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merchant.bulkUpsert
+
+`customAttributes.merchant.bulkUpsert`
+
+Creates or updates custom attributes for a merchant as a bulk operation. Use this endpoint to set the value of one or more custom attributes for a merchant. Beta in Square's API; it may change.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.customAttributes.merchant.bulkUpsert({
+	values: {
+		example: {
+			merchant_id: '<merchant id>',
+			custom_attribute: {},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object` | Yes | A map containing 1 to 25 individual upsert requests. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+Record<string, {
+  merchant_id: string,
+  custom_attribute: {
+    key?: string | null,
+    value?: JsonValue | null,
+    version?: number,
+    visibility?: VISIBILITY_HIDDEN | VISIBILITY_READ_ONLY | VISIBILITY_READ_WRITE_VALUES,
+    definition?: {
+      key?: string | null,
+      schema?: Record<string, any> | null,
+      name?: string | null,
+      description?: string | null,
+      visibility?: VISIBILITY_HIDDEN | VISIBILITY_READ_ONLY | VISIBILITY_READ_WRITE_VALUES,
+      version?: number,
+      updated_at?: string,
+      created_at?: string
+    },
+    updated_at?: string,
+    created_at?: string
+  },
+  idempotency_key?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+Record<string, {
+  merchant_id?: string | null,
+  custom_attribute?: {
+    key?: string | null,
+    value?: JsonValue | null,
+    version?: number | null,
+    visibility?: string | null,
+    definition?: {
+      key?: string | null,
+      schema?: Record<string, any> | null,
+      name?: string | null,
+      description?: string | null,
+      visibility?: string | null,
+      version?: number | null,
+      updated_at?: string | null,
+      created_at?: string | null
+    } | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null,
+  errors?: {
+    category?: string | null,
+    code?: string | null,
+    detail?: string | null,
+    field?: string | null
+  }[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merchant.delete
+
+`customAttributes.merchant.delete`
+
+Deletes a custom attribute associated with a merchant. To delete a custom attribute owned by another application, the `visibility` setting must be `VISIBILITY_READ_WRITE_VALUES`. Cannot be undone. Beta in Square's API; it may change.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.customAttributes.merchant.delete({ merchant_id: '<merchant id>', key: '<key>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `string` | Yes | The ID of the target merchant. |
+| `key` | `string` | Yes | The key of the custom attribute to delete. This key must match the `key` of a custom attribute definition in the Square seller account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merchant.get
+
+`customAttributes.merchant.get`
+
+Retrieves a custom attribute associated with a merchant. You can use the `with_definition` query parameter to also retrieve the custom attribute definition in the same call. Beta in Square's API; it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.customAttributes.merchant.get({ merchant_id: '<merchant id>', key: '<key>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `string` | Yes | The ID of the target merchant. |
+| `key` | `string` | Yes | The key of the custom attribute to retrieve. This key must match the `key` of a custom attribute definition in the Square seller account. |
+| `with_definition` | `boolean` | No | Indicates whether to return the custom attribute definition in the `definition` field of the custom attribute. |
+| `version` | `number` | No | The current version of the custom attribute, which is used for strongly consistent reads to guarantee that you receive the most up-to-date data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attribute` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attribute full type">
+
+```text
+{
+  key?: string | null,
+  value?: JsonValue | null,
+  version?: number | null,
+  visibility?: string | null,
+  definition?: {
+    key?: string | null,
+    schema?: Record<string, any> | null,
+    name?: string | null,
+    description?: string | null,
+    visibility?: string | null,
+    version?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merchant.list
+
+`customAttributes.merchant.list`
+
+Lists the custom attributes associated with a merchant. You can use the `with_definitions` query parameter to also retrieve custom attribute definitions in the same call. Beta in Square's API; it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.customAttributes.merchant.list({ merchant_id: '<merchant id>', limit: 1, cursor: '<cursor>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `string` | Yes | The ID of the target merchant. |
+| `visibility_filter` | `ALL \| READ \| READ_WRITE` | No | Filters the `CustomAttributeDefinition` results by their `visibility` values. |
+| `limit` | `number` | No | The maximum number of results to return in a single paged response. This limit is advisory. The response might contain more or fewer results. |
+| `cursor` | `string` | No | The cursor returned in the paged response from the previous call to this endpoint. Provide this cursor to retrieve the next page of results for your original request. |
+| `with_definitions` | `boolean` | No | Indicates whether to return the custom attribute definition in the `definition` field of each custom attribute. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attributes` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  key?: string | null,
+  value?: JsonValue | null,
+  version?: number | null,
+  visibility?: string | null,
+  definition?: {
+    key?: string | null,
+    schema?: Record<string, any> | null,
+    name?: string | null,
+    description?: string | null,
+    visibility?: string | null,
+    version?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null,
+  updated_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merchant.upsert
+
+`customAttributes.merchant.upsert`
+
+Creates or updates a custom attribute for a merchant. Use this endpoint to set the value of a custom attribute for a specified merchant. Pass the same idempotency_key to retry safely. Beta in Square's API; it may change.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.customAttributes.merchant.upsert({
+	merchant_id: '<merchant id>',
+	key: '<key>',
+	custom_attribute: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attribute` | `object` | Yes | The custom attribute to create or update, with the following fields: - `value`. This value must conform to the `schema` specified by the definition. |
+| `idempotency_key` | `string \| null` | No | A unique identifier for this request, used to ensure idempotency. For more information, see Idempotency. |
+| `merchant_id` | `string` | Yes | The ID of the target merchant. |
+| `key` | `string` | Yes | The key of the custom attribute to create or update. This key must match the `key` of a custom attribute definition in the Square seller account. |
+
+<AccordionGroup>
+<Accordion title="custom_attribute full type">
+
+```text
+{
+  key?: string | null,
+  value?: JsonValue | null,
+  version?: number,
+  visibility?: VISIBILITY_HIDDEN | VISIBILITY_READ_ONLY | VISIBILITY_READ_WRITE_VALUES,
+  definition?: {
+    key?: string | null,
+    schema?: Record<string, any> | null,
+    name?: string | null,
+    description?: string | null,
+    visibility?: VISIBILITY_HIDDEN | VISIBILITY_READ_ONLY | VISIBILITY_READ_WRITE_VALUES,
+    version?: number,
+    updated_at?: string,
+    created_at?: string
+  },
+  updated_at?: string,
+  created_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attribute` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attribute full type">
+
+```text
+{
+  key?: string | null,
+  value?: JsonValue | null,
+  version?: number | null,
+  visibility?: string | null,
+  definition?: {
+    key?: string | null,
+    schema?: Record<string, any> | null,
+    name?: string | null,
+    description?: string | null,
+    visibility?: string | null,
+    version?: number | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

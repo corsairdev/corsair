@@ -1,0 +1,706 @@
+---
+title: "Zoho Projects API: Attachments"
+sidebarTitle: "Attachments"
+description: "Zoho Projects API reference for Attachments: 11 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addToComments
+
+`attachments.addToComments`
+
+Upload files within a comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.attachments.addToComments({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `img_file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="img_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## associateAttachment
+
+`attachments.associateAttachment`
+
+Associate an uploaded file with a specific module's entity in Zoho Projects.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.attachments.associateAttachment({
+	portal_id: '123456789',
+	entity_type: 'contacts',
+	entity_id: '123456789',
+	thirdparty_id: ['3888833000000114027'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `entity_type` | `string` | Yes | Enter the module name. |
+| `entity_id` | `string` | Yes | Enter the module ID. |
+| `thirdparty_id` | `string[]` | Yes | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the [WorkDrive Upload Large File API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile). Users without upload permission to the folder or team folder can upload files up to 20 MB only. |
+| `attachment_id` | `string[]` | No | Enter the attachment IDs to associate. You can obtain it from the [Get Task Attachments API](tasks#tasks-get_tasks_attachments) (the "attachment_id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  attachment_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  size?: string | null,
+  third_party_file_id?: string | null,
+  entity_id?: string | null,
+  entity_type?: string | null,
+  app_domain?: string | null,
+  app_id?: string | null,
+  app_name?: string | null,
+  created_by?: string | null,
+  created_time?: string | null,
+  associated_by?: string | null,
+  associated_time_long?: string | null,
+  uploadedZpuid?: string | null,
+  trashed?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## associateAttachments
+
+`attachments.associateAttachments`
+
+Associate attachments for all entities.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.attachments.associateAttachments({
+	portal_id: '123456789',
+	project_id: '123456789',
+	attachment_id: '123456789',
+	entity_type: 'contacts',
+	entity_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `attachment_id` | `string` | Yes | Identifier of an attachment. Obtained from the [Get Attachments API](attachments#attachments-get_project_attachments) - the "id" field in the response corresponds to attachment_id. |
+| `entity_type` | `string` | Yes | Name of the entity&lt;/br&gt; Available entities: &lt;code&gt;project_comment&lt;/code&gt;, &lt;code&gt;status&lt;/code&gt;, &lt;code&gt;status_comment&lt;/code&gt;, &lt;code&gt;milestone_comment&lt;/code&gt;, &lt;code&gt;tasklist_comment&lt;/code&gt;, &lt;code&gt;task&lt;/code&gt;, &lt;code&gt;task_comment&lt;/code&gt;, &lt;code&gt;bug&lt;/code&gt;, &lt;code&gt;bug_resolution&lt;/code&gt;, &lt;code&gt;bug_comment&lt;/code&gt;, &lt;code&gt;event&lt;/code&gt;, &lt;code&gt;event_comment&lt;/code&gt;, &lt;code&gt;forum&lt;/code&gt;, &lt;code&gt;forum_comment&lt;/code&gt;, &lt;code&gt;announcement_comment&lt;/code&gt;, &lt;code&gt;zoho_meeting_comment&lt;/code&gt; |
+| `entity_id` | `string` | Yes | Entity Id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attachment?: {
+    created_time?: string | null,
+    associated_time_long?: string | null,
+    third_party_file_id?: string | null,
+    app_domain?: string | null,
+    type?: string | null,
+    entity_id?: string | null,
+    created_by?: string | null,
+    uploadedZpuid?: string | null,
+    app_name?: string | null,
+    permanent_url?: string | null,
+    entity_type?: string | null,
+    size?: string | null,
+    associated_by?: string | null,
+    entityName?: string | null,
+    attachment_id?: string | null,
+    name?: string | null,
+    app_id?: string | null,
+    trashed?: boolean | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## associateMultipleAttachments
+
+`attachments.associateMultipleAttachments`
+
+Associate Multiple attachments for all entities.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.attachments.associateMultipleAttachments({
+	portal_id: '123456789',
+	entity_type: 'contacts',
+	entity_id: '123456789',
+	project_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `attachment_ids` | `string[]` | No | Unique Id's of the attachment You can obtain it from the [Get Task Attachments API](tasks#tasks-get_tasks_attachments) (the "attachment_id" field in the response). |
+| `entity_type` | `string` | Yes | Name of the Enity |
+| `entity_id` | `string` | Yes | Entity Id |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## attachFiles
+
+`attachments.attachFiles`
+
+Upload one or more files and associate them with a record (entity) in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.attachments.attachFiles({
+	portal_id: '123456789',
+	entity_type: 'contacts',
+	entity_id: '123456789',
+	upload_file: [{ base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `entity_type` | `string` | Yes | Enter the module name. Accepted values.&lt;/br&gt; Available entities:&lt;code&gt;project_comment&lt;/code&gt;,&lt;code&gt;statuses&lt;/code&gt;,&lt;code&gt;status_comment&lt;/code&gt;,&lt;code&gt;milestone_comment&lt;/code&gt;,&lt;code&gt;tasklist_comment&lt;/code&gt;,&lt;code&gt;task&lt;/code&gt;,&lt;code&gt;task_comment&lt;/code&gt;,&lt;code&gt;bug&lt;/code&gt;,&lt;code&gt;bug_resolution&lt;/code&gt;,&lt;code&gt;bug_comment&lt;/code&gt;,&lt;code&gt;event&lt;/code&gt;,&lt;code&gt;event_comment&lt;/code&gt;,&lt;code&gt;forum&lt;/code&gt;,&lt;code&gt;forum_comment&lt;/code&gt;,&lt;code&gt;announcement_comment&lt;/code&gt;,&lt;code&gt;zoho_meeting_comment&lt;/code&gt;.&lt;br&gt; For custom modules, use the [Get List of Modules](module_meta/modules#module_meta-modules-get_modules) API with the filter &lt;code&gt;is_customized = 'true'&lt;/code&gt; and use the returned &lt;code&gt;api_name&lt;/code&gt; value as the entity_type.&lt;br&gt; For comments under a custom module, use the format &lt;code&gt;'api_name'_cm_comment&lt;/code&gt;. |
+| `entity_id` | `string` | Yes | Enter the record ID. |
+| `folder_id` | `string` | No | Enter the folder ID. You can obtain it from the [Get Project Team Folder Details API](documents/team_folder#documents-team_folder-get_project_team_folder_settings) (the "workdrive_folder_id" field in the response) or the [Get Folders API](documents/folder#documents-folder-get_folders_details). |
+| `upload_file` | `object[]` | Yes | Specify the file(s) to be uploaded and associated using form-data. Between 1 and 10 files allowed; maximum size 20500 KB each. |
+
+<AccordionGroup>
+<Accordion title="upload_file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  size?: string | null,
+  created_by?: {
+    zpuid?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    zuid?: string | null
+  } | null,
+  created_time?: string | null,
+  associated_time_long?: string | null,
+  permanent_url?: string | null,
+  download_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disassociateAttachments
+
+`attachments.disassociateAttachments`
+
+Disassociate for all entities.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.attachments.disassociateAttachments({
+	portal_id: '123456789',
+	project_id: '123456789',
+	attachment_id: '123456789',
+	entity_type: 'contacts',
+	entity_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `attachment_id` | `string` | Yes | Identifier of an attachment. Obtained from the [Get Attachments API](attachments#attachments-get_project_attachments) - the "id" field in the response corresponds to attachment_id. |
+| `entity_type` | `string` | Yes | Enter the module name.&lt;/br&gt; Available entities: &lt;code&gt;project_comment&lt;/code&gt;, &lt;code&gt;status&lt;/code&gt;, &lt;code&gt;status_comment&lt;/code&gt;, &lt;code&gt;milestone_comment&lt;/code&gt;, &lt;code&gt;tasklist_comment&lt;/code&gt;, &lt;code&gt;task&lt;/code&gt;, &lt;code&gt;task_comment&lt;/code&gt;, &lt;code&gt;bug&lt;/code&gt;, &lt;code&gt;bug_resolution&lt;/code&gt;, &lt;code&gt;bug_comment&lt;/code&gt;, &lt;code&gt;event&lt;/code&gt;, &lt;code&gt;event_comment&lt;/code&gt;, &lt;code&gt;forum&lt;/code&gt;, &lt;code&gt;forum_comment&lt;/code&gt;, &lt;code&gt;announcement_comment&lt;/code&gt;, &lt;code&gt;zoho_meeting_comment&lt;/code&gt;.&lt;br&gt; For custom modules, use the [Get List of Modules](module_meta/modules#module_meta-modules-get_modules) API with the filter &lt;code&gt;is_customized = 'true'&lt;/code&gt; and use the returned &lt;code&gt;api_name&lt;/code&gt; value as the entity_type.&lt;br&gt; For comments under a custom module, use the format &lt;code&gt;'api_name'_cm_comment&lt;/code&gt;. |
+| `entity_id` | `string` | Yes | Entity Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## disassociateMultipleAttachments
+
+`attachments.disassociateMultipleAttachments`
+
+Disassociate Multiple attachments for all entities.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.attachments.disassociateMultipleAttachments({
+	portal_id: '123456789',
+	entity_type: 'contacts',
+	entity_id: '123456789',
+	project_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `attachment_ids` | `string[]` | No | Unique Id's of the attachment You can obtain it from the [Get Task Attachments API](tasks#tasks-get_tasks_attachments) (the "attachment_id" field in the response). |
+| `entity_type` | `string` | Yes | Name of the Enity |
+| `entity_id` | `string` | Yes | Entity Id |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`attachments.get`
+
+Get attachments details by attachment id.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.attachments.get({ portal_id: '123456789', project_id: '123456789', attachment_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `attachment_id` | `string` | Yes | Identifier of an attachment. Obtained from the [Get Attachments API](attachments#attachments-get_project_attachments) - the "id" field in the response corresponds to attachment_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  created_time?: string | null,
+  associated_time_long?: string | null,
+  third_party_file_id?: string | null,
+  app_domain?: string | null,
+  type?: string | null,
+  entity_id?: string | null,
+  created_by?: string | null,
+  uploadedZpuid?: string | null,
+  app_name?: string | null,
+  permanent_url?: string | null,
+  size?: string | null,
+  attachment_id?: string | null,
+  name?: string | null,
+  app_id?: string | null,
+  trashed?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+Get attachments details by Entity id.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.attachments.list({
+	portal_id: '123456789',
+	project_id: '123456789',
+	entity_type: 'contacts',
+	entity_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `entity_type` | `string` | Yes | Enter the module name.&lt;/br&gt; Available entities: &lt;code&gt;project_comment&lt;/code&gt;, &lt;code&gt;status&lt;/code&gt;, &lt;code&gt;status_comment&lt;/code&gt;, &lt;code&gt;milestone_comment&lt;/code&gt;, &lt;code&gt;tasklist_comment&lt;/code&gt;, &lt;code&gt;task&lt;/code&gt;, &lt;code&gt;task_comment&lt;/code&gt;, &lt;code&gt;bug&lt;/code&gt;, &lt;code&gt;bug_resolution&lt;/code&gt;, &lt;code&gt;bug_comment&lt;/code&gt;, &lt;code&gt;event&lt;/code&gt;, &lt;code&gt;event_comment&lt;/code&gt;, &lt;code&gt;forum&lt;/code&gt;, &lt;code&gt;forum_comment&lt;/code&gt;, &lt;code&gt;announcement_comment&lt;/code&gt;, &lt;code&gt;zoho_meeting_comment&lt;/code&gt;.&lt;br&gt; For custom modules, use the [Get List of Modules](module_meta/modules#module_meta-modules-get_modules) API with the filter &lt;code&gt;is_customized = 'true'&lt;/code&gt; and use the returned &lt;code&gt;api_name&lt;/code&gt; value as the entity_type.&lt;br&gt; For comments under a custom module, use the format &lt;code&gt;'api_name'_cm_comment&lt;/code&gt;. |
+| `entity_id` | `string` | Yes | Entity Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  created_time?: string | null,
+  associated_time_long?: string | null,
+  third_party_file_id?: string | null,
+  app_domain?: string | null,
+  type?: string | null,
+  entity_id?: string | null,
+  created_by?: string | null,
+  uploadedZpuid?: string | null,
+  app_name?: string | null,
+  permanent_url?: string | null,
+  entity_type?: string | null,
+  size?: string | null,
+  associated_by?: string | null,
+  attachment_id?: string | null,
+  name?: string | null,
+  associated_by_name?: string | null,
+  app_id?: string | null,
+  trashed?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadBase64Files
+
+`attachments.uploadBase64Files`
+
+Upload files to Zoho WorkDrive from Zoho Projects using Base64 encoded content.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.attachments.uploadBase64Files({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `workdrive_info` | `object` | No | Specify the WorkDrive location details for the uploaded files. |
+| `upload_files` | `object[]` | No | Specify the files to upload as an array of objects containing the file name and Base64 encoded content. |
+
+<AccordionGroup>
+<Accordion title="workdrive_info full type">
+
+```text
+{
+  location?: {
+    folder_id: string,
+    new_version?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="upload_files full type">
+
+```text
+{
+  name: string,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  uploaded_by?: {
+    zpuid?: string | null,
+    name?: string | null
+  } | null,
+  uploaded_time?: string | null,
+  permanent_url?: string | null,
+  third_party_file_id?: string | null,
+  size?: number | null,
+  name?: string | null,
+  id?: string | null,
+  type?: string | null,
+  preview_url?: string | null,
+  download_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadGlobalAttachments
+
+`attachments.uploadGlobalAttachments`
+
+Upload one or more files to the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.attachments.uploadGlobalAttachments({
+	portal_id: '123456789',
+	upload_file: [{ base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `attachment_details` | `object` | No | Storage and location details of the attachments |
+| `attachments` | `object[]` | No | Extra Details of the attachment |
+| `document_ids` | `string[]` | No | Unique Id's of the document |
+| `upload_file` | `object[]` | Yes | Specify the file(s) to be uploaded using form-data. Up to 10 files allowed; maximum size 128000 KB each. |
+
+<AccordionGroup>
+<Accordion title="attachment_details full type">
+
+```text
+{
+  storage_type?: string,
+  location_details?: {
+    folder_id?: string,
+    project_id?: string,
+    new_version?: boolean,
+    file_name?: string,
+    entity_id?: string,
+    entity_type?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  attachment_id?: string,
+  name?: string,
+  type?: string,
+  size?: number,
+  preview_url?: string,
+  download_url?: string,
+  permanent_url?: string,
+  created_by?: string,
+  created_time?: number,
+  third_party_file_id?: string,
+  app_domain?: string,
+  app_id?: string,
+  version?: string,
+  entity_id?: string,
+  entity_type?: string,
+  associated_by?: string,
+  extra_data?: {
+    set_by_record?: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="upload_file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  created_time?: string | null,
+  associated_time_long?: string | null,
+  third_party_file_id?: string | null,
+  app_domain?: string | null,
+  type?: string | null,
+  entity_id?: string | null,
+  created_by?: string | null,
+  uploadedZpuid?: string | null,
+  app_name?: string | null,
+  permanent_url?: string | null,
+  size?: string | null,
+  associated_by?: string | null,
+  attachment_id?: string | null,
+  name?: string | null,
+  app_id?: string | null,
+  trashed?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

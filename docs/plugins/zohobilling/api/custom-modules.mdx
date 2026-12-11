@@ -1,0 +1,817 @@
+---
+title: "Zoho Billing API: Custom Modules"
+sidebarTitle: "Custom Modules"
+description: "Zoho Billing API reference for Custom Modules: 12 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customModules.create`
+
+Create a custom module.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.customModules.create({ module_name: 'Contacts', plural_name: 'Zylker Orders', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `module_name` | `string` | Yes | Display name of the custom module. &lt;code&gt;Max-length [25]&lt;/code&gt; |
+| `plural_name` | `string` | Yes | Plural form of the module name. &lt;code&gt;Max-length [30]&lt;/code&gt; |
+| `parent_module_id` | `string` | No | ID of the parent module, if this is a sub-module. |
+| `record_name` | `string` | No | Label for the record name field. &lt;code&gt;Max-length [30]&lt;/code&gt; |
+| `description` | `string` | No | Description of the custom module. &lt;code&gt;Max-length [150]&lt;/code&gt; |
+| `shared_type` | `string` | No | Access level for the module. Allowed value: &lt;code&gt;read_write&lt;/code&gt; (all users can view and edit records). |
+| `custom_fields` | `object` | No | A custom field to be added to the module at creation time. Supported data types are &lt;code&gt;string&lt;/code&gt; (single-line text) and &lt;code&gt;autonumber&lt;/code&gt; (auto-generated sequential number). For &lt;code&gt;autonumber&lt;/code&gt; fields, &lt;code&gt;autonumber_prefix&lt;/code&gt;, &lt;code&gt;autonumber_start&lt;/code&gt;, and &lt;code&gt;autonumber_suffix&lt;/code&gt; are also accepted. |
+| `is_reporting_tags_supported` | `boolean` | No | Whether reporting tags are supported for this module. |
+| `can_edit_module` | `boolean` | No | Whether records in this module can be edited. |
+| `can_create_module` | `boolean` | No | Whether records can be created in this module. |
+| `can_delete_module` | `boolean` | No | Whether records can be deleted from this module. |
+| `can_bulk_update_module` | `boolean` | No | Whether bulk update is supported. |
+| `can_send_mail` | `boolean` | No | Whether sending mail is supported from this module. |
+| `can_bulk_send_mail` | `boolean` | No | Whether bulk mail sending is supported. |
+| `can_attach_documents` | `boolean` | No | Whether document attachment is supported. |
+| `can_show_pdf_view` | `boolean` | No | Whether PDF view is available. |
+| `can_allow_pdf_print` | `boolean` | No | Whether PDF print is allowed. |
+| `allow_forclone` | `boolean` | No | Whether cloning records is allowed. |
+| `can_lock_record` | `boolean` | No | Whether record locking is supported. |
+| `can_use_widget_for_custommodule` | `boolean` | No | Whether widgets can be used in this module. |
+| `can_show_custommodule_lhs` | `boolean` | No | Whether to show the module in the left-hand side navigation. |
+| `show_custommodule_in` | `object[]` | No | Where to show the custom module. Each item has a &lt;code&gt;show_in&lt;/code&gt; value. |
+| `module_permission` | `object[]` | No | Role-based permissions for the module. |
+| `module_visibility` | `object[]` | No | Visibility settings for the module in different contexts. |
+| `allowed_apps` | `string[]` | No | List of apps where this module is available. |
+| `default_customview_api_name` | `string` | No | API name of the default custom view for this module. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  data_type?: string | autonumber,
+  is_mandatory?: boolean,
+  show_on_pdf?: boolean,
+  is_unique?: boolean,
+  autonumber_prefix?: string,
+  autonumber_start?: string,
+  autonumber_suffix?: string
+}
+```
+</Accordion>
+
+<Accordion title="show_custommodule_in full type">
+
+```text
+{
+  show_in?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="module_permission full type">
+
+```text
+{
+  role_id?: string,
+  can_create?: boolean,
+  can_edit?: boolean,
+  can_view?: boolean,
+  can_delete?: boolean,
+  can_approve?: boolean,
+  full_access?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="module_visibility full type">
+
+```text
+{
+  type?: string,
+  is_hidden?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `module` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="module full type">
+
+```text
+{
+  module_id?: string | null,
+  module_name?: string | null,
+  module_api_name?: string | null,
+  is_active?: boolean | null,
+  singular_name?: string | null,
+  plural_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRecord
+
+`customModules.createRecord`
+
+Create a custom module record.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.customModules.createRecord({ module_name: 'Contacts', record_name: 'Warehouse', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_name` | `string` | Yes | Module Name |
+| `organization_id` | `string` | Yes | — |
+| `record_name` | `string` | Yes | Name of the record |
+| `cf_debt_amount` | `number` | No | Value of the custom Field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `module_record` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="module_record full type">
+
+```text
+{
+  module_record_id?: string | null,
+  module_api_name?: string | null,
+  last_modified_time?: string | null,
+  last_modified_time_formatted?: string | null,
+  created_time?: string | null,
+  created_time_formatted?: string | null,
+  created_by_id?: string | null,
+  last_modified_by_id?: string | null,
+  record_name?: string | null,
+  record_name_formatted?: string | null,
+  cf_debt_amount?: number | null,
+  cf_debt_amount_formatted?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customModules.delete`
+
+Delete a custom module.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.customModules.delete({ module_api_name: 'Contacts', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | API name of the custom module (e.g., &lt;code&gt;cm_debtor&lt;/code&gt;). |
+| `force_delete` | `boolean` | No | Force delete even if the module has existing records. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteCustomModuleRecord
+
+`customModules.deleteCustomModuleRecord`
+
+Delete a custom module record.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.customModules.deleteCustomModuleRecord({ module_name: 'Contacts', module_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_name` | `string` | Yes | Module Name |
+| `module_id` | `string` | Yes | Custom Module ID |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteMultipleCustomModuleRecords
+
+`customModules.deleteMultipleCustomModuleRecords`
+
+Delete custom module records.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.customModules.deleteMultipleCustomModuleRecords({ module_name: 'Contacts', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_name` | `string` | Yes | Module Name |
+| `record_ids` | `string` | No | Comma-separated list of record IDs to delete. Maximum 200 IDs. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`customModules.get`
+
+Get a custom module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.customModules.get({ module_api_name: 'Contacts', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | API name of the custom module (e.g., &lt;code&gt;cm_debtor&lt;/code&gt;). |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `module` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="module full type">
+
+```text
+{
+  module_id?: string | null,
+  module_name?: string | null,
+  module_api_name?: string | null,
+  is_active?: boolean | null,
+  singular_name?: string | null,
+  plural_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecord
+
+`customModules.getRecord`
+
+Get a custom module record.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.customModules.getRecord({ module_name: 'Contacts', module_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_name` | `string` | Yes | Module Name |
+| `module_id` | `string` | Yes | Custom Module ID |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `module_record` | `object \| null` | No | — |
+| `module_record_hash` | `object \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="module_record full type">
+
+```text
+{
+  module_plural_name?: string | null,
+  comments?: {
+    date?: string | null,
+    commented_by?: string | null,
+    operation_type?: string | null,
+    comment_type?: string | null,
+    date_formatted?: string | null,
+    description?: string | null,
+    time?: string | null,
+    comment_id?: string | null,
+    commented_by_id?: string | null
+  }[] | null,
+  module_api_name?: string | null,
+  shared_type?: string | null,
+  can_submit?: boolean | null,
+  approvers_list?: string | null,
+  can_approve?: boolean | null,
+  module_name?: string | null,
+  module_fields?: {
+    field_id?: string | null,
+    is_active?: boolean | null,
+    is_mandatory?: boolean | null,
+    label?: string | null,
+    api_name?: string | null,
+    data_type_formatted?: string | null,
+    value_formatted?: string | null,
+    data_type?: string | null,
+    pii_type?: string | null,
+    value?: string | null,
+    max_length?: number | null,
+    help_text?: string | null
+  }[] | null,
+  module_record_id?: string | null,
+  shared_to?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="module_record_hash full type">
+
+```text
+{
+  module_record_id?: string | null,
+  module_api_name?: string | null,
+  last_modified_time?: string | null,
+  last_modified_time_formatted?: string | null,
+  created_time?: string | null,
+  created_time_formatted?: string | null,
+  created_by_id?: string | null,
+  last_modified_by_id?: string | null,
+  record_name?: string | null,
+  record_name_formatted?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | null,
+  text?: string | null,
+  name?: string | null,
+  email?: string | null,
+  photo_url?: string | null,
+  is_current_user?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customModules.list`
+
+List custom modules.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.customModules.list({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_type` | `string` | No | Filter by portal type. Allowed values: &lt;code&gt;customer&lt;/code&gt;, &lt;code&gt;vendor&lt;/code&gt; and &lt;code&gt;employee&lt;/code&gt;. |
+| `sort_order` | `string` | No | Sort order. Allowed values: &lt;code&gt;ascending&lt;/code&gt; and &lt;code&gt;descending&lt;/code&gt;. |
+| `page` | `number` | No | Page number for pagination. |
+| `per_page` | `number` | No | Number of records per page. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `modules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="modules full type">
+
+```text
+{
+  module_id?: string | null,
+  module_name?: string | null,
+  module_api_name?: string | null,
+  is_active?: boolean | null,
+  singular_name?: string | null,
+  plural_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecords
+
+`customModules.listRecords`
+
+List custom module records.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.customModules.listRecords({ module_name: 'Contacts', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_name` | `string` | Yes | Module Name |
+| `customview_id` | `string` | No | Filter records based on a custom view. |
+| `filter_by` | `string` | No | Filter records by status. Allowed Values: &lt;code&gt;Status.All&lt;/code&gt;, &lt;code&gt;Status.Active&lt;/code&gt;, &lt;code&gt;Status.Inactive&lt;/code&gt; |
+| `search_text` | `string` | No | Search records by text. |
+| `sort_column` | `string` | No | Sort records by column. Allowed Values: &lt;code&gt;record_name&lt;/code&gt;, &lt;code&gt;created_time&lt;/code&gt;, &lt;code&gt;last_modified_time&lt;/code&gt; or any custom field API name (&lt;code&gt;cf_*&lt;/code&gt;). |
+| `sort_order` | `string` | No | Sort order. Allowed Values: &lt;code&gt;A&lt;/code&gt; (Ascending), &lt;code&gt;D&lt;/code&gt; (Descending) |
+| `page` | `number` | No | Page number for pagination. |
+| `per_page` | `number` | No | Number of records per page. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `module_record` | `object[] \| null` | No | — |
+| `page_context` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="module_record full type">
+
+```text
+{
+  module_record_id?: string | null,
+  module_api_name?: string | null,
+  last_modified_time?: string | null,
+  last_modified_time_formatted?: string | null,
+  created_time?: string | null,
+  created_time_formatted?: string | null,
+  created_by_id?: string | null,
+  last_modified_by_id?: string | null,
+  record_name?: string | null,
+  record_name_formatted?: string | null,
+  cf_debt_amount?: number | null,
+  cf_debt_amount_formatted?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_context full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  has_more_page?: boolean | null,
+  applied_filter?: string | null,
+  sort_column?: string | null,
+  sort_order?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customModules.update`
+
+Update a custom module.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.customModules.update({
+	module_api_name: 'Contacts',
+	module_name: 'Contacts',
+	plural_name: 'Zylker Orders',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | API name of the custom module (e.g., &lt;code&gt;cm_debtor&lt;/code&gt;). |
+| `organization_id` | `string` | Yes | — |
+| `module_name` | `string` | Yes | Display name of the custom module. &lt;code&gt;Max-length [25]&lt;/code&gt; |
+| `plural_name` | `string` | Yes | Plural form of the module name. &lt;code&gt;Max-length [30]&lt;/code&gt; |
+| `parent_module_id` | `string` | No | ID of the parent module, if this is a sub-module. |
+| `record_name` | `string` | No | Label for the record name field. &lt;code&gt;Max-length [30]&lt;/code&gt; |
+| `description` | `string` | No | Description of the custom module. &lt;code&gt;Max-length [150]&lt;/code&gt; |
+| `shared_type` | `string` | No | Sharing type for the module. Allowed Values: &lt;code&gt;private&lt;/code&gt;, &lt;code&gt;read_only&lt;/code&gt;, &lt;code&gt;read_write&lt;/code&gt; and &lt;code&gt;public&lt;/code&gt;. |
+| `is_reporting_tags_supported` | `boolean` | No | Whether reporting tags are supported for this module. |
+| `can_edit_module` | `boolean` | No | Whether records in this module can be edited. |
+| `can_bulk_update_module` | `boolean` | No | Whether bulk update is supported. |
+| `can_send_mail` | `boolean` | No | Whether sending mail is supported from this module. |
+| `can_bulk_send_mail` | `boolean` | No | Whether bulk mail sending is supported. |
+| `can_attach_documents` | `boolean` | No | Whether document attachment is supported. |
+| `can_show_pdf_view` | `boolean` | No | Whether PDF view is available. |
+| `can_allow_pdf_print` | `boolean` | No | Whether PDF print is allowed. |
+| `allow_forclone` | `boolean` | No | Whether cloning records is allowed. |
+| `can_lock_record` | `boolean` | No | Whether record locking is supported. |
+| `can_use_widget_for_custommodule` | `boolean` | No | Whether widgets can be used in this module. |
+| `can_show_custommodule_lhs` | `boolean` | No | Whether to show the module in the left-hand side navigation. |
+| `show_custommodule_in` | `object[]` | No | Where to show the custom module. Each item has a &lt;code&gt;show_in&lt;/code&gt; value. |
+| `module_permission` | `object[]` | No | Role-based permissions for the module. |
+| `module_visibility` | `object[]` | No | Visibility settings for the module in different contexts. |
+| `default_customview_api_name` | `string` | No | API name of the default custom view for this module. |
+
+<AccordionGroup>
+<Accordion title="show_custommodule_in full type">
+
+```text
+{
+  show_in?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="module_permission full type">
+
+```text
+{
+  role_id?: string,
+  can_create?: boolean,
+  can_edit?: boolean,
+  can_view?: boolean,
+  can_delete?: boolean,
+  can_approve?: boolean,
+  full_access?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="module_visibility full type">
+
+```text
+{
+  type?: string,
+  is_hidden?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `module` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="module full type">
+
+```text
+{
+  module_id?: string | null,
+  module_name?: string | null,
+  module_api_name?: string | null,
+  is_active?: boolean | null,
+  singular_name?: string | null,
+  plural_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMultipleCustomModuleRecords
+
+`customModules.updateMultipleCustomModuleRecords`
+
+Bulk update custom module records.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.customModules.updateMultipleCustomModuleRecords({ module_name: 'Contacts', record_name: 'Warehouse', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_name` | `string` | Yes | Module Name |
+| `organization_id` | `string` | Yes | — |
+| `cf_debt_amount` | `number` | No | Value of the custom Field |
+| `module_record_id` | `string` | No | Reeccord IDs |
+| `record_name` | `string` | Yes | Name of the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `module_record` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="module_record full type">
+
+```text
+{
+  module_record_id?: string | null,
+  module_api_name?: string | null,
+  last_modified_time?: string | null,
+  last_modified_time_formatted?: string | null,
+  created_time?: string | null,
+  created_time_formatted?: string | null,
+  created_by_id?: string | null,
+  last_modified_by_id?: string | null,
+  record_name?: string | null,
+  record_name_formatted?: string | null,
+  cf_debt_amount?: number | null,
+  cf_debt_amount_formatted?: string | null,
+  code?: number | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRecord
+
+`customModules.updateRecord`
+
+Update a custom module record.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.customModules.updateRecord({
+	module_name: 'Contacts',
+	module_id: '3888833000000114027',
+	record_name: 'Warehouse',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_name` | `string` | Yes | Module Name |
+| `module_id` | `string` | Yes | Custom Module ID |
+| `organization_id` | `string` | Yes | — |
+| `record_name` | `string` | Yes | Name of the record |
+| `cf_debt_amount` | `number` | No | Value of the custom Field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `module_record` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="module_record full type">
+
+```text
+{
+  module_record_id?: string | null,
+  module_api_name?: string | null,
+  last_modified_time?: string | null,
+  last_modified_time_formatted?: string | null,
+  created_time?: string | null,
+  created_time_formatted?: string | null,
+  created_by_id?: string | null,
+  last_modified_by_id?: string | null,
+  record_name?: string | null,
+  record_name_formatted?: string | null,
+  cf_debt_amount?: number | null,
+  cf_debt_amount_formatted?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

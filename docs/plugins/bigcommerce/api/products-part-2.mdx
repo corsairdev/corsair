@@ -1,0 +1,960 @@
+---
+title: "BigCommerce API: Products, part 2 of 2"
+sidebarTitle: "Products (2/2)"
+description: "BigCommerce API reference for Products, part 2 of 2: 9 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `products.updateMetafields` to `products.updateVideo`. Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updateMetafields
+
+`products.updateMetafields`
+
+Update Multiple Metafields. BigCommerce PUT /v3/catalog/products/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.products.updateMetafields({
+	body: [{ id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permission_set?: app_only | read | write | read_and_sf_access | write_and_sf_access,
+  namespace?: string,
+  key?: string,
+  value?: string,
+  description?: string,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Additional data about the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateModifier
+
+`products.updateModifier`
+
+Update Product Modifier. BigCommerce PUT /v3/catalog/products/&#123;product_id&#125;/modifiers/&#123;modifier_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.products.updateModifier({ product_id: 1, modifier_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number` | Yes | The ID of the product to which the resource belongs. |
+| `modifier_id` | `number` | Yes | The ID of the product modifier. |
+| `type` | `date \| checkbox \| file \| text \| multi_line_text \| numbers_only_text \| radio_buttons \| rectangles \| dropdown \| product_list \| product_list_with_images \| swatch` | No | BigCommerce API, which determines how it will display on the storefront. Acceptable values: `date`, `checkbox`, `file`, `text`, `multi_line_text`, `numbers_only_text`, `radio_buttons`, `rectangles`, `dropdown`, `product_list`, `product_list_with_images`, `swatch`. Required in a /POST. |
+| `required` | `boolean` | No | Whether or not this modifier is required at checkout. Required in a /POST. |
+| `sort_order` | `number` | No | The order the modifiers display on the product detail page. |
+| `config` | `object` | No | The values for option config can vary based on the Modifier created. See [Configs](#configs) to learn more about the type-specific `config` fields. |
+| `option_values` | `object[]` | No | Contains information about the values for modifier types with options. Certain fields are not used for specific modifier types. See [Option Values](#option-values) for more details. |
+| `display_name` | `string` | No | The name of the option shown on the storefront. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  default_value?: string,
+  checked_by_default?: boolean,
+  checkbox_label?: string,
+  date_limited?: boolean,
+  date_limit_mode?: earliest | range | latest,
+  date_earliest_value?: string,
+  date_latest_value?: string,
+  file_types_mode?: specific | all,
+  file_types_supported?: string[],
+  file_types_other?: string[],
+  file_max_size?: number,
+  text_characters_limited?: boolean,
+  text_min_length?: number,
+  text_max_length?: number,
+  text_lines_limited?: boolean,
+  text_max_lines?: number,
+  number_limited?: boolean,
+  number_limit_mode?: lowest | highest | range,
+  number_lowest_value?: number,
+  number_highest_value?: number,
+  number_integers_only?: boolean,
+  product_list_adjusts_inventory?: boolean,
+  product_list_adjusts_pricing?: boolean,
+  product_list_shipping_calc?: none | weight | package
+}
+```
+</Accordion>
+
+<Accordion title="option_values full type">
+
+```text
+{
+  is_default?: boolean,
+  label?: string,
+  sort_order?: number,
+  value_data?: {
+  } | null,
+  adjusters?: {
+    price?: {
+      adjuster?: relative | percentage | null,
+      adjuster_value?: number
+    },
+    weight?: {
+      adjuster?: relative | percentage | null,
+      adjuster_value?: number
+    },
+    purchasing_disabled?: {
+      status?: boolean,
+      message?: string
+    }
+  },
+  id?: number,
+  option_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Product modifier |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  required?: boolean | null,
+  sort_order?: number | null,
+  config?: {
+    default_value?: string | null,
+    checked_by_default?: boolean | null,
+    checkbox_label?: string | null,
+    date_limited?: boolean | null,
+    date_limit_mode?: string | null,
+    date_earliest_value?: string | null,
+    date_latest_value?: string | null,
+    file_types_mode?: string | null,
+    file_types_supported?: string[] | null,
+    file_types_other?: string[] | null,
+    file_max_size?: number | null,
+    text_characters_limited?: boolean | null,
+    text_min_length?: number | null,
+    text_max_length?: number | null,
+    text_lines_limited?: boolean | null,
+    text_max_lines?: number | null,
+    number_limited?: boolean | null,
+    number_limit_mode?: string | null,
+    number_lowest_value?: number | null,
+    number_highest_value?: number | null,
+    number_integers_only?: boolean | null,
+    product_list_adjusts_inventory?: boolean | null,
+    product_list_adjusts_pricing?: boolean | null,
+    product_list_shipping_calc?: string | null
+  } | null,
+  display_name?: string | null,
+  id?: number | null,
+  product_id?: number | null,
+  name?: string | null,
+  option_values?: {
+    is_default?: boolean | null,
+    label?: string | null,
+    sort_order?: number | null,
+    value_data?: {
+    } | null | null,
+    adjusters?: {
+      price?: {
+        adjuster?: string | null | null,
+        adjuster_value?: number | null
+      } | null,
+      weight?: {
+        adjuster?: string | null | null,
+        adjuster_value?: number | null
+      } | null,
+      image_url?: string | null,
+      purchasing_disabled?: {
+        status?: boolean | null,
+        message?: string | null
+      } | null
+    } | null,
+    id?: number | null,
+    option_id?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateModifierValue
+
+`products.updateModifierValue`
+
+Update Product Modifier Value. BigCommerce PUT /v3/catalog/products/&#123;product_id&#125;/modifiers/&#123;modifier_id&#125;/values/&#123;value_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.products.updateModifierValue({
+	product_id: 1,
+	modifier_id: 1,
+	value_id: 1,
+	label: 'Spring collection',
+	sort_order: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number` | Yes | The ID of the product to which the resource belongs. |
+| `modifier_id` | `number` | Yes | The ID of the product modifier. |
+| `value_id` | `number` | Yes | The ID of the product modifier value. |
+| `label` | `string` | Yes | The text display identifying the value on the storefront. Required in a /POST. |
+| `sort_order` | `number` | Yes | The order in which the value will be displayed on the product page. Required in a /POST. |
+| `value_data` | `object` | No | Extra data describing the value, based on the type of option or modifier with which the value is associated. See [Option Values](#option-values) for more details. |
+| `adjusters` | `object` | No | — |
+| `id` | `number` | No | The unique numeric ID of the value; increments sequentially. |
+
+<AccordionGroup>
+<Accordion title="value_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="adjusters full type">
+
+```text
+{
+  price?: {
+    adjuster?: relative | percentage | null,
+    adjuster_value?: number
+  },
+  weight?: {
+    adjuster?: relative | percentage | null,
+    adjuster_value?: number
+  },
+  image_url?: string,
+  purchasing_disabled?: {
+    status?: boolean,
+    message?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Product modifier `option_value`. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  is_default?: boolean | null,
+  label?: string | null,
+  sort_order?: number | null,
+  value_data?: {
+  } | null | null,
+  adjusters?: {
+    price?: {
+      adjuster?: string | null | null,
+      adjuster_value?: number | null
+    } | null,
+    weight?: {
+      adjuster?: string | null | null,
+      adjuster_value?: number | null
+    } | null,
+    image_url?: string | null,
+    purchasing_disabled?: {
+      status?: boolean | null,
+      message?: string | null
+    } | null
+  } | null,
+  id?: number | null,
+  option_id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateReview
+
+`products.updateReview`
+
+Update Product Review. BigCommerce PUT /v3/catalog/products/&#123;product_id&#125;/reviews/&#123;review_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.products.updateReview({
+	product_id: 1,
+	review_id: 1,
+	title: 'Spring arrivals',
+	date_reviewed: '2026-04-10T09:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number` | Yes | The ID of the `Product` to which the resource belongs. |
+| `review_id` | `number` | Yes | The ID of the `review` that is being operated on. |
+| `title` | `string` | Yes | The title for the product review. Required in /POST. |
+| `text` | `string` | No | The text for the product review. |
+| `status` | `string` | No | The status of the product review. Must be one of `approved`, `disapproved` or `pending`. |
+| `rating` | `number` | No | The rating of the product review. Must be one of 0, 1, 2, 3, 4, 5. |
+| `email` | `string` | No | The email of the reviewer. Must be a valid email, or an empty string. |
+| `name` | `string` | No | The name of the reviewer. |
+| `date_reviewed` | `string` | Yes | Date the product was reviewed. Required in /POST. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A product review model. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title?: string | null,
+  text?: string | null,
+  status?: string | null,
+  rating?: number | null,
+  email?: string | null,
+  name?: string | null,
+  date_reviewed?: string | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVariant
+
+`products.updateVariant`
+
+Update Product Variant. BigCommerce PUT /v3/catalog/products/&#123;product_id&#125;/variants/&#123;variant_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.products.updateVariant({ product_id: 1, variant_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number` | Yes | The ID of the `Product` to which the resource belongs. Product variant metafield endpoints that have the `product_id` in the request path are successful as long as the parameter is not empty. The `product_id` segment is there only for path consistency. |
+| `variant_id` | `number` | Yes | ID of the variant on a product, or on an associated Price List Record. |
+| `cost_price` | `number \| null` | No | The cost price of the variant. It is not affected by Price List prices. This value displays as null in the control panel when `cost_price` equals zero. |
+| `price` | `number \| null` | No | This variant’s base price on the storefront. If a Price List ID is used, the Price List value will be used. If a Price List ID is not used, and this value is `null`, the product’s default price (set in the Product resource’s `price` field) will be used as the base price. |
+| `sale_price` | `number \| null` | No | This variant’s sale price on the storefront. If a Price List ID is used, the Price List value will be used. If a Price List ID is not used, and this value is null, the product’s sale price (set in the Product resource’s `price` field) will be used as the sale price. |
+| `retail_price` | `number \| null` | No | This variant’s retail price on the storefront. If a Price List ID is used, the Price List value will be used. If a Price List ID is not used, and this value is null, the product’s retail price (set in the Product resource’s `price` field) will be used as the retail price. |
+| `weight` | `number \| null` | No | This variant’s base weight on the storefront. If this value is null, the product’s default weight (set in the Product resource’s weight field) will be used as the base weight. |
+| `width` | `number \| null` | No | Width of the variant, which can be used when calculating shipping costs. If this value is `null`, the productʼs default width (set in the Product resourceʼs `width` field) will be used as the base width. |
+| `height` | `number \| null` | No | Height of the variant, which can be used when calculating shipping costs. If this value is `null`, the productʼs default height (set in the Product resourceʼs `height` field) will be used as the base height. |
+| `depth` | `number \| null` | No | Depth of the variant, which can be used when calculating shipping costs. If this value is `null`, the productʼs default depth (set in the Product resourceʼs `depth` field) will be used as the base depth. |
+| `is_free_shipping` | `boolean` | No | Flag used to indicate whether the variant has free shipping. If `true`, the shipping cost for the variant will be zero. |
+| `fixed_cost_shipping_price` | `number \| null` | No | A fixed shipping cost for the variant. If defined, this value will be used during checkout instead of normal shipping-cost calculation. |
+| `purchasing_disabled` | `boolean` | No | If `true`, this variant will not be purchasable on the storefront. |
+| `purchasing_disabled_message` | `string` | No | If `purchasing_disabled` is `true`, this message should show on the storefront when the variant is selected. |
+| `upc` | `string \| null` | No | The UPC code used in feeds for shopping comparison sites and external channel integrations. |
+| `image_url` | `string` | No | Publicly available image url |
+| `inventory_level` | `number \| null` | No | Inventory level for the variant, which is used when the product’s inventory_tracking is set to `variant`. The Catalog API returns the inventory for only the default location. The inventory for a variant cannot exceed 2,147,483,647 in the catalog. The sum of the variant inventories, or the total inventory for a product, cannot exceed 2,147,483,647. If you exceed the limit, the store sets the variant inventory to the limit if no other variant inventories are set. If other variant inventories are set, the store does not save the variant inventory rather than setting the variant inventory to the remaining limit. The Catalog API handles limits in a different way than the Inventory API. For more information, see [Limit handling](/developer/docs/admin/catalog-and-inventory/inventory-adjustments#limit-handling-in-inventory-versus-catalog-api). |
+| `inventory_warning_level` | `number \| null` | No | When the variant hits this inventory level, it is considered low stock. |
+| `bin_picking_number` | `string \| null` | No | Identifies where in a warehouse the variant is located. |
+| `mpn` | `string \| null` | No | The Manufacturer Part Number (MPN) for the variant. |
+| `gtin` | `string \| null` | No | — |
+| `sku` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    cost_price?: number | null | null,
+    price?: number | null | null,
+    sale_price?: number | null | null,
+    retail_price?: number | null | null,
+    weight?: number | null | null,
+    width?: number | null | null,
+    height?: number | null | null,
+    depth?: number | null | null,
+    is_free_shipping?: boolean | null,
+    fixed_cost_shipping_price?: number | null | null,
+    purchasing_disabled?: boolean | null,
+    purchasing_disabled_message?: string | null,
+    upc?: string | null | null,
+    image_url?: string | null,
+    inventory_level?: number | null | null,
+    inventory_warning_level?: number | null | null,
+    bin_picking_number?: string | null | null,
+    mpn?: string | null | null,
+    gtin?: string | null | null,
+    id?: number | null,
+    product_id?: number | null,
+    sku?: string | null,
+    sku_id?: number | null | null,
+    option_values?: {
+      option_display_name?: string | null,
+      label?: string | null,
+      id?: number | null,
+      option_id?: number | null
+    }[] | null,
+    calculated_price?: number | null,
+    calculated_weight?: number | null
+  } | null,
+  meta?: {
+  } | null
+} | {
+  data?: {
+    cost_price?: number | null | null,
+    price?: number | null | null,
+    sale_price?: number | null | null,
+    retail_price?: number | null | null,
+    weight?: number | null | null,
+    width?: number | null | null,
+    height?: number | null | null,
+    depth?: number | null | null,
+    is_free_shipping?: boolean | null,
+    fixed_cost_shipping_price?: number | null | null,
+    purchasing_disabled?: boolean | null,
+    purchasing_disabled_message?: string | null,
+    upc?: string | null | null,
+    image_url?: string | null,
+    inventory_level?: number | null | null,
+    inventory_warning_level?: number | null | null,
+    bin_picking_number?: string | null | null,
+    mpn?: string | null | null,
+    gtin?: string | null | null,
+    id?: number | null,
+    product_id?: number | null,
+    sku?: string | null,
+    sku_id?: number | null | null,
+    option_values?: {
+      option_display_name?: string | null,
+      label?: string | null,
+      id?: number | null,
+      option_id?: number | null
+    }[] | null,
+    calculated_price?: number | null,
+    calculated_weight?: number | null
+  } | null,
+  errors?: {
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    errors?: {
+    } | null
+  } | null,
+  meta?: {
+    pagination?: {
+      total?: number | null,
+      count?: number | null,
+      per_page?: number | null,
+      current_page?: number | null,
+      total_pages?: number | null,
+      links?: {
+        previous?: string | null,
+        current?: string | null,
+        next?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateVariantMetafield
+
+`products.updateVariantMetafield`
+
+Update Product Variant Metafields. BigCommerce PUT /v3/catalog/products/&#123;product_id&#125;/variants/&#123;variant_id&#125;/metafields/&#123;metafield_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.products.updateVariantMetafield({
+	product_id: 1,
+	variant_id: 1,
+	metafield_id: 1,
+	key: 'material',
+	value: 'organic cotton',
+	namespace: 'catalog_specs',
+	permission_set: 'app_only',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number` | Yes | The ID of the `Product` to which the resource belongs. Product variant metafield endpoints that have the `product_id` in the request path are successful as long as the parameter is not empty. The `product_id` segment is there only for path consistency. |
+| `variant_id` | `number` | Yes | ID of the variant on a product, or on an associated Price List Record. |
+| `metafield_id` | `number` | Yes | The ID of the `Metafield`. |
+| `key` | `string` | Yes | The name of the field, for example: `location_id`, `color`. Required for POST. |
+| `value` | `string` | Yes | The value of the field, for example: `1`, `blue`. You must enter a JSON formatted string for [ShipperHQ](/developer/docs/admin/store-configuration/shipping/shipper-hq#shipperhq-object-properties) metafields. Required for POST. |
+| `namespace` | `string` | Yes | Namespace for the metafield, for organizational purposes. This is set by the developer. Required for POST. |
+| `permission_set` | `app_only \| read \| write \| read_and_sf_access \| write_and_sf_access` | Yes | Determines the visibility and writeability of the field by other API consumers. \|Value\|Description \|-\|-\| \|`app_only`\|Private to the app that owns the field\| \|`read`\|Visible to other API consumers\| \|`write`\|Open for reading and writing by other API consumers\| \|`read_and_sf_access`\|Visible to other API consumers, including on storefront\| \|`write_and_sf_access`\|Open for reading and writing by other API consumers, including on storefront\| |
+| `description` | `string` | No | Description for the metafields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  key?: string | null,
+  value?: string | null,
+  namespace?: string | null,
+  permission_set?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVariantOption
+
+`products.updateVariantOption`
+
+Update Product Variant Option. BigCommerce PUT /v3/catalog/products/&#123;product_id&#125;/options/&#123;option_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.products.updateVariantOption({ product_id: 1, option_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number` | Yes | The ID of the `Product` to which the resource belongs. |
+| `option_id` | `number` | Yes | The ID of the `Option`. |
+| `id` | `number \| null` | No | The unique numerical ID of the option, increments sequentially. |
+| `display_name` | `string` | No | The name of the option shown on the storefront. |
+| `type` | `radio_buttons \| rectangles \| dropdown \| product_list \| product_list_with_images \| swatch` | No | The type of option, which determines how it will display on the storefront. Acceptable values: `radio_buttons`, `rectangles`, `dropdown`, `product_list`, `product_list_with_images`, `swatch`. For reference, the former v2 API values are: RB = radio_buttons, RT = rectangles, S = dropdown, P = product_list, PI = product_list_with_images, CS = swatch. |
+| `config` | `object` | No | The values for option config can vary based on the Modifier created. |
+| `sort_order` | `number` | No | Order in which the option is displayed on the storefront. |
+| `option_values` | `object[]` | No | — |
+| `image_url` | `string` | No | Publicly available image url |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  default_value?: string,
+  checked_by_default?: boolean,
+  checkbox_label?: string,
+  date_limited?: boolean,
+  date_limit_mode?: earliest | range | latest,
+  date_earliest_value?: string,
+  date_latest_value?: string,
+  file_types_mode?: specific | all,
+  file_types_supported?: string[],
+  file_types_other?: string[],
+  file_max_size?: number,
+  text_characters_limited?: boolean,
+  text_min_length?: number,
+  text_max_length?: number,
+  text_lines_limited?: boolean,
+  text_max_lines?: number,
+  number_limited?: boolean,
+  number_limit_mode?: lowest | highest | range,
+  number_lowest_value?: number,
+  number_highest_value?: number,
+  number_integers_only?: boolean,
+  product_list_adjusts_inventory?: boolean,
+  product_list_adjusts_pricing?: boolean,
+  product_list_shipping_calc?: none | weight | package
+}
+```
+</Accordion>
+
+<Accordion title="option_values full type">
+
+```text
+{
+  is_default?: boolean,
+  label: string,
+  sort_order: number,
+  value_data?: {
+  },
+  id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  product_id?: number | null,
+  display_name?: string | null,
+  type?: string | null,
+  config?: {
+    default_value?: string | null,
+    checked_by_default?: boolean | null,
+    checkbox_label?: string | null,
+    date_limited?: boolean | null,
+    date_limit_mode?: string | null,
+    date_earliest_value?: string | null,
+    date_latest_value?: string | null,
+    file_types_mode?: string | null,
+    file_types_supported?: string[] | null,
+    file_types_other?: string[] | null,
+    file_max_size?: number | null,
+    text_characters_limited?: boolean | null,
+    text_min_length?: number | null,
+    text_max_length?: number | null,
+    text_lines_limited?: boolean | null,
+    text_max_lines?: number | null,
+    number_limited?: boolean | null,
+    number_limit_mode?: string | null,
+    number_lowest_value?: number | null,
+    number_highest_value?: number | null,
+    number_integers_only?: boolean | null,
+    product_list_adjusts_inventory?: boolean | null,
+    product_list_adjusts_pricing?: boolean | null,
+    product_list_shipping_calc?: string | null
+  } | null,
+  sort_order?: number | null,
+  option_values?: {
+    is_default?: boolean | null,
+    label?: string | null,
+    sort_order?: number | null,
+    value_data?: {
+    } | null,
+    id?: number | null
+  }[] | null,
+  image_url?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVariantOptionValue
+
+`products.updateVariantOptionValue`
+
+Update Product Variant Option Value. BigCommerce PUT /v3/catalog/products/&#123;product_id&#125;/options/&#123;option_id&#125;/values/&#123;value_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.products.updateVariantOptionValue({
+	product_id: 1,
+	option_id: 1,
+	value_id: 1,
+	label: 'Spring collection',
+	sort_order: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number` | Yes | The ID of the `Product` to which the resource belongs. |
+| `option_id` | `number` | Yes | The ID of the `Option`. |
+| `value_id` | `number` | Yes | The ID of the `Modifier/Option Value`. |
+| `label` | `string` | Yes | The text display identifying the value on the storefront. Required in a /POST. |
+| `sort_order` | `number` | Yes | The order in which the value will be displayed on the product page. Required in a /POST. |
+| `value_data` | `object` | No | Extra data describing the value, based on the type of option or modifier with which the value is associated. The `swatch` type option can accept an array of `colors`, with up to three hexidecimal color keys; or an `image_url`, which is a full image URL path including protocol. The `product list` type option requires a `product_id`. The `checkbox` type option requires a boolean flag, called `checked_value`, to determine which value is considered to be the checked state. |
+| `id` | `number` | No | The unique numeric ID of the value; increments sequentially. |
+
+<AccordionGroup>
+<Accordion title="value_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  is_default?: boolean | null,
+  label?: string | null,
+  sort_order?: number | null,
+  value_data?: {
+  } | null,
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVideo
+
+`products.updateVideo`
+
+Update Product Video. BigCommerce PUT /v3/catalog/products/&#123;product_id&#125;/videos/&#123;id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.products.updateVideo({ product_id: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number` | Yes | The ID of the `Product` to which the resource belongs. |
+| `id` | `number` | Yes | The BigCommerce ID of the `Video` |
+| `title` | `string` | No | The title for the video. If left blank, this will be filled in according to data on a host site. |
+| `description` | `string` | No | The description for the video. If left blank, this will be filled in according to data on a host site. |
+| `sort_order` | `number` | No | The order in which the video will be displayed on the product page. Higher integers give the video a lower priority. When updating, if the video is given a lower priority, all videos with a `sort_order` the same as or greater than the videoʼs new `sort_order` value will have their `sort_order`s reordered. |
+| `type` | `youtube` | No | The video type (a short name of a host site). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A product video model. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title?: string | null,
+  description?: string | null,
+  sort_order?: number | null,
+  type?: string | null,
+  id?: number | null,
+  video_id?: string | null,
+  product_id?: number | null,
+  length?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

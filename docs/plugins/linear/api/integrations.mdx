@@ -1,0 +1,1383 @@
+---
+title: "Linear API: Integrations"
+sidebarTitle: "Integrations"
+description: "Linear API reference for Integrations: 23 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`integrations.archive`
+
+Disconnects an integration that supports archiving while retaining its record for a later reconnect. You can archive your own personal connection; workspace connections generally require integration-creation permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linear.api.integrations.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the integration to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## connectAirbyte
+
+`integrations.connectAirbyte`
+
+Registers an export key for Airbyte. Requires integration-creation and export permissions and a plan with data export. The key can read private-team data.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.integrations.connectAirbyte({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Airbyte integration settings. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  apiKey: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitHub` | `object \| null` | No | GitHub-specific details for the operation. Populated by GitHub-related mutations only. |
+| `integration` | `object \| null` | No | The integration that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="gitHub full type">
+
+```text
+{
+  lostRepositoryNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectGitHubEnterpriseServer
+
+`integrations.connectGitHubEnterpriseServer`
+
+Starts a GitHub Enterprise Server connection for a GitHub organization or personal account. Open setupUrl to register the app, configure it with webhookSecret, then use installUrl to install it. Call verifyGitHubEnterpriseServerInstallation to check that the app has connected.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.integrations.connectGitHubEnterpriseServer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `githubUrl` | `string` | Yes | The base URL of the GitHub Enterprise Server installation. |
+| `organizationName` | `string` | Yes | GitHub organization login name. Use an empty string to create the app for a personal account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitHub` | `object \| null` | No | GitHub-specific details for the operation. Populated by GitHub-related mutations only. |
+| `installUrl` | `string \| null` | No | URL to install the registered GitHub App. |
+| `integration` | `object \| null` | No | The integration that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `setupUrl` | `string \| null` | No | URL to register the GitHub App on the Enterprise Server. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `webhookSecret` | `string \| null` | No | The webhook secret to provide to GitHub. |
+
+<AccordionGroup>
+<Accordion title="gitHub full type">
+
+```text
+{
+  lostRepositoryNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectGitlab
+
+`integrations.connectGitlab`
+
+Connects a self-hosted or GitLab.com instance after checking its access token, and returns the webhookSecret to configure on the GitLab webhook. Only one GitLab connection is allowed per workspace. A token or connectivity failure creates no connection and raises a LinearGraphQLError (status 409) carrying Linear's `error` text.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.integrations.connectGitlab({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessToken` | `string` | Yes | GitLab access token for the instance being connected. Linear validates it before saving the connection and uses its reported scopes and expiry when available. |
+| `expiresAt` | `string \| null` | No | ISO timestamp when the access token expires. Used as a fallback when `validationProjectPath` is set and `personal_access_tokens/self` is unreachable. |
+| `gitlabUrl` | `string` | Yes | Base URL of the GitLab instance, including its URL scheme. Linear uses this host for token validation and subsequent API requests. |
+| `readonly` | `boolean \| null` | No | Whether the access token is limited to a read-only scope. Used as a fallback when `validationProjectPath` is set and `personal_access_tokens/self` is unreachable. |
+| `validationProjectPath` | `string \| null` | No | Optional path or numeric ID of a project to use for the setup health check. Set this when the GitLab tenant blocks non-project API endpoints. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string \| null` | No | Error message if the connection failed. |
+| `errorRequest` | `string \| null` | No | Method and post-encoding upstream URI of the failed request, for debugging proxy allowlist rules (e.g. `GET /api/v4/projects/aire%2Fagents`). |
+| `errorResponseBody` | `string \| null` | No | Response body from GitLab for debugging. |
+| `errorResponseHeaders` | `string \| null` | No | Response headers from GitLab for debugging (JSON stringified). |
+| `gitHub` | `object \| null` | No | GitHub-specific details for the operation. Populated by GitHub-related mutations only. |
+| `integration` | `object \| null` | No | The integration that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `webhookSecret` | `string \| null` | No | The webhook secret to provide to GitLab. |
+
+<AccordionGroup>
+<Accordion title="gitHub full type">
+
+```text
+{
+  lostRepositoryNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectJiraPersonal
+
+`integrations.connectJiraPersonal`
+
+Links your Jira account to an existing workspace Jira integration. Supply either the OAuth authorization code for Jira Cloud or a personal access token for Jira Server. When the workspace has more than one possible Jira connection, supply workspaceIntegrationId to choose which one to link.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.integrations.connectJiraPersonal({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessToken` | `string \| null` | No | The Jira personal access token, when connecting using a PAT. |
+| `code` | `string \| null` | No | The Jira OAuth code, when connecting using OAuth. |
+| `workspaceIntegrationId` | `string \| null` | No | The workspace Jira integration to connect to. Required when the connection would otherwise be ambiguous. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitHub` | `object \| null` | No | GitHub-specific details for the operation. Populated by GitHub-related mutations only. |
+| `integration` | `object \| null` | No | The integration that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="gitHub full type">
+
+```text
+{
+  lostRepositoryNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectZendesk
+
+`integrations.connectZendesk`
+
+Connects Zendesk using an OAuth grant and creates or selects the user that authors internal notes. Requires the workspace's support integration plan feature. Reconnecting the same subdomain refreshes credentials and keeps existing settings; an archived connection is restored.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.integrations.connectZendesk({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessToken` | `string \| null` | No | Bearer token that authenticates API requests instead of a Zendesk OAuth token. Requires `customApiUrl`; no OAuth exchange is performed. |
+| `botUserId` | `string \| null` | No | The Zendesk user ID to use as the author of internal notes instead of creating a bot user. Omit to keep the configured user on reconnect, or pass null to create a new bot user. |
+| `botUserRole` | `string \| null` | No | Role for the Zendesk bot user Linear creates: end-user or agent. Omit to retain the role on reconnect; new connections default to end-user. Ignored when botUserId selects an existing user. |
+| `code` | `string \| null` | No | The Zendesk OAuth authorization code. |
+| `customApiUrl` | `string \| null` | No | Custom base URL for Zendesk API requests, such as a proxy in front of Zendesk. OAuth requests always use the standard subdomain URL. |
+| `redirectUri` | `string \| null` | No | The Zendesk OAuth redirect URI. Required when connecting with `code`. |
+| `scope` | `string \| null` | No | The Zendesk OAuth scopes. Required when connecting with `code`. |
+| `subdomain` | `string` | Yes | Zendesk subdomain, such as acme for acme.zendesk.com. Use letters, numbers, and dashes without a scheme or domain suffix. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitHub` | `object \| null` | No | GitHub-specific details for the operation. Populated by GitHub-related mutations only. |
+| `integration` | `object \| null` | No | The integration that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="gitHub full type">
+
+```text
+{
+  lostRepositoryNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`integrations.delete`
+
+Disconnects an integration that supports deletion and removes its connection record. You can remove your own personal connection; workspace connections require integration-creation permission, and team, project, or view connections follow the permissions for that resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.integrations.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the integration to delete. |
+| `skipInstallationDeletion` | `boolean \| null` | No | Whether to skip deleting the installation on the external service side. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`integrations.get`
+
+Retrieves an integration by UUID, including archived integrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.integrations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the integration to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `creator` | `object \| null` | No | The user that added the integration. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `organization` | `object \| null` | No | The workspace that the integration is associated with. |
+| `service` | `string \| null` | No | Service and connection type, such as slack, slackPersonal, github, or jira. |
+| `team` | `object \| null` | No | Team that owns the connection. Null for connections scoped to the workspace, a user, or another resource. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubCommitCreate
+
+`integrations.githubCommitCreate`
+
+Creates the workspace's GitHub commit integration and returns its webhook secret. Use the secret when configuring the webhook in GitHub; creating this record alone does not configure GitHub to send events.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.integrations.githubCommitCreate({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitHub` | `object \| null` | No | GitHub-specific details for the operation. Populated by GitHub-related mutations only. |
+| `integration` | `object \| null` | No | The integration that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `webhookSecret` | `string \| null` | No | The webhook secret to provide to GitHub. |
+
+<AccordionGroup>
+<Accordion title="gitHub full type">
+
+```text
+{
+  lostRepositoryNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubImportRefresh
+
+`integrations.githubImportRefresh`
+
+Queues a refresh of repositories and labels available to a GitHub import integration. Success confirms scheduling.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.integrations.githubImportRefresh({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the integration to update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitHub` | `object \| null` | No | GitHub-specific details for the operation. Populated by GitHub-related mutations only. |
+| `integration` | `object \| null` | No | The integration that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="gitHub full type">
+
+```text
+{
+  lostRepositoryNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubRemoveCodeAccess
+
+`integrations.githubRemoveCodeAccess`
+
+Removes repository code access from a GitHub connection. Check action in the response: Done means the change is complete, while InstallBasicApp means you need to finish installing the basic GitHub App before setup is complete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linear.api.integrations.githubRemoveCodeAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | The ID of the integration to remove code access from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string \| null` | No | Done if code access was removed; InstallBasicApp if the caller must complete the basic GitHub App installation flow. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+
+
+
+---
+
+## gitlabRotate
+
+`integrations.gitlabRotate`
+
+Rotates the GitLab token, revoking the previous token and saving its replacement.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.integrations.gitlabRotate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | UUID of the GitLab integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitHub` | `object \| null` | No | GitHub-specific details for the operation. Populated by GitHub-related mutations only. |
+| `integration` | `object \| null` | No | The integration that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="gitHub full type">
+
+```text
+{
+  lostRepositoryNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## gitlabTestConnection
+
+`integrations.gitlabTestConnection`
+
+Tests the stored access token against a self-hosted GitLab instance, using the validation project when one is configured. A successful check clears the connection's authentication and transient failure state. A failed check raises a LinearGraphQLError (status 409) carrying Linear's `error` text. Not for the GitLab.com OAuth connection.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.integrations.gitlabTestConnection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | The ID of the GitLab integration to test. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string \| null` | No | Error message if the connection test failed. |
+| `errorRequest` | `string \| null` | No | Method and post-encoding upstream URI of the failed request, for debugging proxy allowlist rules (e.g. `GET /api/v4/projects/aire%2Fagents`). |
+| `errorResponseBody` | `string \| null` | No | Response body from GitLab for debugging. |
+| `errorResponseHeaders` | `string \| null` | No | Response headers from GitLab for debugging (JSON stringified). |
+| `gitHub` | `object \| null` | No | GitHub-specific details for the operation. Populated by GitHub-related mutations only. |
+| `integration` | `object \| null` | No | The integration that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="gitHub full type">
+
+```text
+{
+  lostRepositoryNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## gitlabUpdateRotationSettings
+
+`integrations.gitlabUpdateRotationSettings`
+
+Enables or disables automatic self-rotation of the GitLab token.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.integrations.gitlabUpdateRotationSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | Whether Linear should automatically rotate the GitLab token. |
+| `integrationId` | `string` | Yes | UUID of the GitLab integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitHub` | `object \| null` | No | GitHub-specific details for the operation. Populated by GitHub-related mutations only. |
+| `integration` | `object \| null` | No | The integration that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="gitHub full type">
+
+```text
+{
+  lostRepositoryNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## gitlabUpdateToken
+
+`integrations.gitlabUpdateToken`
+
+Replaces a GitLab integration's access token after validating the replacement against its existing host and validation project. The connection and webhook stay in place. Supply readonly and expiresAt when the instance cannot report that token information.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.integrations.gitlabUpdateToken({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessToken` | `string` | Yes | Replacement GitLab access token. Validated before it replaces the current token. |
+| `expiresAt` | `string \| null` | No | The time at which the replacement token expires. Used when GitLab cannot return its expiry. |
+| `integrationId` | `string` | Yes | UUID of the GitLab integration. |
+| `readonly` | `boolean \| null` | No | Whether the replacement token has read-only access. Required when GitLab cannot return its scopes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitHub` | `object \| null` | No | GitHub-specific details for the operation. Populated by GitHub-related mutations only. |
+| `integration` | `object \| null` | No | The integration that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="gitHub full type">
+
+```text
+{
+  lostRepositoryNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hasScopes
+
+`integrations.hasScopes`
+
+Checks whether an active integration has every requested OAuth scope recorded on its connection. Use missingScopes to decide whether to request another authorization grant. This does not contact the provider or verify that the current token still works.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.integrations.hasScopes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | The integration ID. |
+| `scopes` | `string[]` | Yes | Required scopes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasAllScopes` | `boolean \| null` | No | Whether the integration has the required scopes. |
+| `missingScopes` | `string[] \| null` | No | Requested scopes not recorded on the integration. Empty when all requested scopes are present. |
+
+
+
+---
+
+## intercomDelete
+
+`integrations.intercomDelete`
+
+Uninstalls the Intercom connection and removes its Linear record. It also completes local cleanup when access was already revoked in Intercom. Calling this after the Linear connection has been removed returns an error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.integrations.intercomDelete({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitHub` | `object \| null` | No | GitHub-specific details for the operation. Populated by GitHub-related mutations only. |
+| `integration` | `object \| null` | No | The integration that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="gitHub full type">
+
+```text
+{
+  lostRepositoryNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`integrations.list`
+
+Integrations accessible to the caller, with cursor-based pagination. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.integrations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listArchived
+
+`integrations.listArchived`
+
+GitHub connections archived within the last 30 days, newest first. Connections dismissed from the reconnect list are omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.integrations.listArchived({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  archivedAt?: string | null,
+  codeAccess?: boolean | null,
+  enterpriseUrl?: string | null,
+  externalOrgId?: string | null,
+  id?: string | null,
+  orgAvatarUrl?: string | null,
+  orgLogin?: string | null,
+  service?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refreshGoogleSheetsData
+
+`integrations.refreshGoogleSheetsData`
+
+Queues a Google Sheets export refresh. Success confirms scheduling; the returned integration may still contain the previous export state.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.integrations.refreshGoogleSheetsData({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the Google Sheets integration to update. |
+| `type` | `string \| null` | No | Export type: issue, project, or initiative. Defaults to issue. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitHub` | `object \| null` | No | GitHub-specific details for the operation. Populated by GitHub-related mutations only. |
+| `integration` | `object \| null` | No | The integration that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="gitHub full type">
+
+```text
+{
+  lostRepositoryNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## request
+
+`integrations.request`
+
+Records interest in an integration that is not currently available. No authentication is required, and this does not create an integration or start an installation. Success means the request was accepted for analytics; it does not promise that the integration will be built.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.integrations.request({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Integration request details. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  email?: string | null,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## slackOrAsksUpdateSlackTeamName
+
+`integrations.slackOrAsksUpdateSlackTeamName`
+
+Fetches the current Slack workspace name and updates the name stored on an active Slack or Asks integration. This refreshes Linear's display name; it does not rename the workspace in Slack. A valid integration token is required.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.integrations.slackOrAsksUpdateSlackTeamName({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | The integration ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The current name of the Slack workspace. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## verifyGitHubEnterpriseServerInstallation
+
+`integrations.verifyGitHubEnterpriseServerInstallation`
+
+Checks whether Linear has received the first connection from the GitHub Enterprise Server app during this setup attempt.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.integrations.verifyGitHubEnterpriseServerInstallation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | The integration ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether Linear has received a connection from the app during this setup attempt. |
+
+
+
+---
+

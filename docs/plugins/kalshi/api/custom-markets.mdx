@@ -1,0 +1,324 @@
+---
+title: "Kalshi API: Custom Markets"
+sidebarTitle: "Custom Markets"
+description: "Kalshi API reference for Custom Markets: 6 `kalshi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kalshi API reference](/plugins/kalshi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## concertCancellation.availability
+
+`customMarkets.concertCancellation.availability`
+
+Get Concert Cancellation Market Availability
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.customMarkets.concertCancellation.availability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_from` | `string` | No | Count shows from this venue-local date, as YYYY-MM-DD. Omitted counts from today. |
+| `date_to` | `string` | No | Count shows up to this venue-local date, inclusive, as YYYY-MM-DD. Omitted for no end. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether concert cancellation markets are listed. It doesn't promise that they can be created: where concerts are listed before markets are offered, it is true and every create request returns 409. |
+| `covers` | `string[] \| null` | No | The covers on offer. A cover left out can't be created. |
+| `max_days_ahead` | `number \| null` | No | How many days ahead a show may be scheduled for a new market. |
+| `metros` | `object[] \| null` | No | The metros whose concerts are listed. |
+
+<AccordionGroup>
+<Accordion title="metros full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  upcoming_shows?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## concertCancellation.concerts
+
+`customMarkets.concertCancellation.concerts`
+
+Get Concerts
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.customMarkets.concertCancellation.concerts({ metro_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metro_id` | `string` | Yes | One of the metros from `GET /concert_cancellation_markets/availability`, such as `jambase:1`. |
+| `date_from` | `string` | No | List shows from this venue-local date, as YYYY-MM-DD. Omitted, or a date that has passed, lists from today. Pages count from it. |
+| `date_to` | `string` | No | List shows up to this venue-local date, inclusive, as YYYY-MM-DD. Must not be before `date_from`. Omitted for no end. |
+| `page` | `number` | No | Page to return, starting at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `concerts` | `object[] \| null` | No | — |
+| `page` | `number \| null` | No | The page returned. |
+| `total_pages` | `number \| null` | No | Pages available for this metro and these dates. |
+
+<AccordionGroup>
+<Accordion title="concerts full type">
+
+```text
+{
+  jambase_event_id?: string | null,
+  name?: string | null,
+  headliner?: string | null,
+  lineup?: string[] | null,
+  venue_name?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null,
+  timezone?: string | null,
+  scheduled_date?: string | null,
+  start_time?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  url?: string | null,
+  markets?: {
+    cover?: string | null,
+    event_ticker?: string | null,
+    market_ticker?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## concertCancellation.create
+
+`customMarkets.concertCancellation.create`
+
+Create Concert Cancellation Market
+
+**Risk:** `write`
+
+```ts
+await corsair.kalshi.api.customMarkets.concertCancellation.create({ jambase_event_id: 'example', scheduled_date: '2026-04-09', cover: 'postponed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jambase_event_id` | `string` | Yes | The show, as `jambase:`, from the concert listing or search. |
+| `scheduled_date` | `string` | Yes | The venue-local date the show is scheduled for, as YYYY-MM-DD. It must match the show's current listing. |
+| `cover` | `postponed \| cancelled \| either` | Yes | What a concert cancellation market pays on: what the show's listing first shows from the market's creation to the show's scheduled start (the market's close time is one minute before it), whatever the listing says afterwards. - `postponed`: Yes when the show is postponed, or moved to a later date. A new start time on the scheduled date, or within six hours of the scheduled start, is not a postponement, even when it falls on the next calendar day (11:30 PM moved to 12:30 AM). A cancellation alone doesn't count: a show that is canceled and not postponed resolves to No, and one that is canceled, reinstated and then postponed was postponed. - `cancelled`: Yes when the show is canceled, including after a postponement. - `either`: Yes in both of those cases. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cover` | `string \| null` | No | What a concert cancellation market pays on: what the show's listing first shows from the market's creation to the show's scheduled start (the market's close time is one minute before it), whatever the listing says afterwards. - `postponed`: Yes when the show is postponed, or moved to a later date. A new start time on the scheduled date, or within six hours of the scheduled start, is not a postponement, even when it falls on the next calendar day (11:30 PM moved to 12:30 AM). A cancellation alone doesn't count: a show that is canceled and not postponed resolves to No, and one that is canceled, reinstated and then postponed was postponed. - `cancelled`: Yes when the show is canceled, including after a postponement. - `either`: Yes in both of those cases. |
+| `event_ticker` | `string \| null` | No | Event ticker of the market. |
+| `market_ticker` | `string \| null` | No | Market ticker of the market. |
+| `created` | `boolean \| null` | No | False when a market for the same request already existed. |
+
+
+
+---
+
+## concertCancellation.searchConcerts
+
+`customMarkets.concertCancellation.searchConcerts`
+
+Search Concerts
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.customMarkets.concertCancellation.searchConcerts({ q: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The name to search for, or part of one. 2 to 80 characters; some searches need at least 3. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `concerts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="concerts full type">
+
+```text
+{
+  jambase_event_id?: string | null,
+  name?: string | null,
+  headliner?: string | null,
+  lineup?: string[] | null,
+  venue_name?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null,
+  timezone?: string | null,
+  scheduled_date?: string | null,
+  start_time?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  url?: string | null,
+  markets?: {
+    cover?: string | null,
+    event_ticker?: string | null,
+    market_ticker?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## weatherPoint.availability
+
+`customMarkets.weatherPoint.availability`
+
+Get Weather Point Market Availability
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.customMarkets.weatherPoint.availability({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether weather point markets can be created at all. |
+| `domains` | `object[] \| null` | No | The NOAA MRMS domains a location may lie in. |
+| `variables` | `object[] \| null` | No | The variables on offer and where. A variable left out can't be created. |
+| `max_window_days` | `number \| null` | No | How many local calendar days a new market's window may touch. 2 means a window may cross midnight into the next day (`end_date` on the create request); anything less means it must start and end on one day. Every offered variable follows it. |
+| `max_window_hours` | `number \| null` | No | The longest window that crosses midnight, in hours. A window within one day can be the whole day, which lasts 25 hours when clocks go back. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  name?: string | null,
+  north?: number | null,
+  south?: number | null,
+  west?: number | null,
+  east?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  variable?: string | null,
+  domains?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## weatherPoint.create
+
+`customMarkets.weatherPoint.create`
+
+Create Weather Point Market
+
+**Risk:** `write`
+
+```ts
+await corsair.kalshi.api.customMarkets.weatherPoint.create({
+	latitude: 1,
+	longitude: 1,
+	variable: 'precip_hours',
+	strike_type: 'greater',
+	date: 'example',
+	start_hour: 1,
+	end_hour: 1,
+	timezone: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | Latitude of the location in degrees. |
+| `longitude` | `number` | Yes | Longitude of the location in degrees. |
+| `variable` | `precip_hours \| precip_total \| max_temp \| min_temp` | Yes | What a weather point market measures over its window, and the unit and allowed range of its thresholds: - `precip_hours`: number of whole hours with at least 0.01 inch of precipitation. Whole hours, 0 to the length of the window. - `precip_total`: total precipitation. Hundredths of an inch, 0 to 2000 (so 25 is 0.25 inch). - `max_temp`: highest temperature. Whole °F, -80 to 140. - `min_temp`: lowest temperature. Whole °F, -80 to 140. |
+| `strike_type` | `greater \| less \| between` | Yes | How the measured value is compared to the thresholds: `greater` settles Yes strictly above `floor_value`, `less` strictly below `cap_value`, and `between` from `floor_value` to `cap_value` inclusive. |
+| `floor_value` | `number` | No | Lower threshold, in the variable's unit. Required for `greater` and `between`, and must be left out for `less`. For `precip_hours` with `greater` it must be below the number of hours in the window. |
+| `cap_value` | `number` | No | Upper threshold, in the variable's unit. Required for `less` and `between`, and must be left out for `greater`. For the precipitation variables with `less` it must be above 0. For `between` it must not be below `floor_value`. |
+| `date` | `string` | Yes | Local calendar date the window starts on, as YYYY-MM-DD in `timezone`. |
+| `end_date` | `string` | No | Local calendar date the window ends on, as YYYY-MM-DD in `timezone`. Leave it out, or repeat `date`, for a window within one day. Set it to the day after `date` for a window that crosses midnight in `timezone`; `end_hour` is then read on this date, and the window is at most 24 hours long. Any other date is refused. Whether a window across midnight is offered (`max_window_days` 2 in availability) doesn't go by this field. For a market that starts a new event it goes by the dates at the market's location; where `max_window_days` is 1, a request with `end_date` is accepted when the window lies within one date at the location, and one without it is refused when the window crosses midnight there. A threshold added to an event that already exists goes by the dates that event stores, which on an older event are those of its first request. |
+| `start_hour` | `number` | Yes | First local hour of the window (0-23). |
+| `end_hour` | `number` | Yes | Local hour the window ends at, exclusive (1-24). Within one day it must be after `start_hour`; 24 is the following midnight, so 0 to 24 is the whole day. With `end_date` the day after `date` it is an hour of that day and must not be after `start_hour`, so 23 to 3 is 11pm to 3am and 8 to 8 is 24 hours. |
+| `timezone` | `string` | Yes | IANA time zone that `date`, `end_date` and the hours are read in. It only says which span of time they mean, and needn't be the location's; the market's title and rules are written in the location's own time zone, whatever is sent here. The window must start and end on whole UTC hours, so zones offset by a fraction of an hour are refused. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_ticker` | `string \| null` | No | Event ticker of the market. |
+| `market_ticker` | `string \| null` | No | Market ticker of the market. |
+| `created` | `boolean \| null` | No | False when a market for the same request already existed. |
+| `latitude` | `number \| null` | No | Latitude of the market's location, the requested latitude to three decimal places. |
+| `longitude` | `number \| null` | No | Longitude of the market's location, the requested longitude to three decimal places. |
+
+
+
+---
+

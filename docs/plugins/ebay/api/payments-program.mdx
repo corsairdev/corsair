@@ -1,0 +1,89 @@
+---
+title: "eBay API: Payments Program"
+sidebarTitle: "Payments Program"
+description: "eBay API reference for Payments Program: 2 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`paymentsProgram.get`
+
+paymentsProgram.get. eBay GET /sell/account/v1/payments_program/&#123;marketplace_id&#125;/&#123;payments_program_type&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.paymentsProgram.get({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329', payments_program_type: 'northwind-paymentsprogramtype' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace of the payments program for which you want to retrieve the seller's status. |
+| `payments_program_type` | `string` | Yes | This path parameter specifies the payments program whose status is returned by the call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace to which the payment program applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `paymentsProgramType` | `string \| null` | No | This parameter specifies the payment program whose status is returned by the call. &lt;br&gt;&lt;br&gt;Currently the only supported payments program is &lt;code&gt;EBAY_PAYMENTS&lt;/code&gt;. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:PaymentsProgramType'&gt;eBay API documentation&lt;/a&gt; |
+| `status` | `string \| null` | No | The enumeration value returned in this field indicates whether or not the seller's account is enabled for the payments program. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:PaymentsProgramStatus'&gt;eBay API documentation&lt;/a&gt; |
+| `wasPreviouslyOptedIn` | `boolean \| null` | No | If returned as &lt;code&gt;true&lt;/code&gt;, the seller was at one point opted-in to the associated payment program, but they later opted out of the program. A value of &lt;code&gt;false&lt;/code&gt; indicates the seller never opted-in to the program or if they did opt-in to the program, they never opted-out of it. &lt;br&gt;&lt;br&gt;It's important to note that the setting of this field does not indicate the seller's current status regarding the payment program. It is possible for this field to return &lt;code&gt;true&lt;/code&gt; while the &lt;b&gt;status&lt;/b&gt; field returns &lt;code&gt;OPTED_IN&lt;/code&gt;. |
+
+
+
+---
+
+## getPaymentsProgramOnboarding
+
+`paymentsProgram.getPaymentsProgramOnboarding`
+
+paymentsProgram.getPaymentsProgramOnboarding. eBay GET /sell/account/v1/payments_program/&#123;marketplace_id&#125;/&#123;payments_program_type&#125;/onboarding.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.paymentsProgram.getPaymentsProgramOnboarding({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329', payments_program_type: 'northwind-paymentsprogramtype' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplace_id` | `string` | Yes | The eBay marketplace ID associated with the onboarding status to retrieve. |
+| `payments_program_type` | `string` | Yes | The type of payments program whose status is returned by the method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onboardingStatus` | `string \| null` | No | This enumeration value indicates the eligibility of payment onboarding for the registered site. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:PaymentsProgramOnboardingStatus'&gt;eBay API documentation&lt;/a&gt; |
+| `steps` | `object[] \| null` | No | An array of the active process steps for payment onboarding and the status of each step. This array includes the step &lt;strong&gt;name&lt;/strong&gt;, step &lt;strong&gt;status&lt;/strong&gt;, and a &lt;strong&gt;webUrl&lt;/strong&gt; to the &lt;code&gt;IN_PROGRESS&lt;/code&gt; step. The step names are returned in sequential order. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  webUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

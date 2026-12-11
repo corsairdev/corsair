@@ -1,0 +1,228 @@
+---
+title: "Dynatrace API: Network Zones"
+sidebarTitle: "Network Zones"
+description: "Dynatrace API reference for Network Zones: 6 `dynatrace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dynatrace API reference](/plugins/dynatrace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`networkZones.delete`
+
+A network zone (DELETE /api/v2/networkZones/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dynatrace.api.networkZones.delete({ id: 'primary' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the network zone to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dynatrace accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`networkZones.get`
+
+A network zone (GET /api/v2/networkZones/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.networkZones.get({ id: 'primary' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the required network zone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alternativeZones` | `string[] \| null` | No | A list of alternative network zones. |
+| `description` | `string \| null` | No | A short description of the network zone. |
+| `fallbackMode` | `string \| null` | No | The fallback mode of the network zone.The element can hold these valuesANY_ACTIVE_GATENONEONLY_DEFAULT_ZONE |
+| `id` | `string \| null` | No | The ID of the network zone. |
+| `numOfConfiguredActiveGates` | `number \| null` | No | The number of ActiveGates in the network zone. |
+| `numOfConfiguredOneAgents` | `number \| null` | No | The number of OneAgents that are configured to use the network zone as primary. |
+| `numOfOneAgentsFromOtherZones` | `number \| null` | No | The number of OneAgents from other network zones that are using ActiveGates in the network zone. This is a fraction of numOfOneAgentsUsing. One possible reason for switching to another zone is that a firewall is preventing a OneAgent from connecting to any ActiveGate in the preferred network zone. |
+| `numOfOneAgentsUsing` | `number \| null` | No | The number of OneAgents that are using ActiveGates in the network zone. |
+| `overridesGlobal` | `boolean \| null` | No | Indicates if a global network zone is overridden (managed only). |
+| `scope` | `string \| null` | No | Specifies the scope of the network zone (managed only). |
+
+
+
+---
+
+## getSettings
+
+`networkZones.getSettings`
+
+Global configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.networkZones.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkZonesEnabled` | `boolean \| null` | No | Network zones feature is enabled (true) or disabled (false). |
+
+
+
+---
+
+## list
+
+`networkZones.list`
+
+All network zones (GET /api/v2/networkZones).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.networkZones.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkZones` | `object[] \| null` | No | A list of network zones. |
+
+<AccordionGroup>
+<Accordion title="networkZones full type">
+
+```text
+{
+  alternativeZones?: string[] | null,
+  description?: string | null,
+  fallbackMode?: string | null,
+  id?: string | null,
+  numOfConfiguredActiveGates?: number | null,
+  numOfConfiguredOneAgents?: number | null,
+  numOfOneAgentsFromOtherZones?: number | null,
+  numOfOneAgentsUsing?: number | null,
+  overridesGlobal?: boolean | null,
+  scope?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`networkZones.replace`
+
+A network zone (PUT /api/v2/networkZones/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.dynatrace.api.networkZones.replace({ id: 'primary' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the network zone to be updated. If you set the ID in the body as well, it must match this ID. The ID is not case sensitive. Dynatrace stores the ID in lowercase. |
+| `alternativeZones` | `string[]` | No | A list of alternative network zones. |
+| `description` | `string` | No | A short description of the network zone. |
+| `fallbackMode` | `string` | No | The fallback mode of the network zone.The element can hold these valuesANY_ACTIVE_GATENONEONLY_DEFAULT_ZONE |
+| `numOfConfiguredActiveGates` | `number` | No | The number of ActiveGates in the network zone. |
+| `numOfConfiguredOneAgents` | `number` | No | The number of OneAgents that are configured to use the network zone as primary. |
+| `numOfOneAgentsFromOtherZones` | `number` | No | The number of OneAgents from other network zones that are using ActiveGates in the network zone. This is a fraction of numOfOneAgentsUsing. One possible reason for switching to another zone is that a firewall is preventing a OneAgent from connecting to any ActiveGate in the preferred network zone. |
+| `numOfOneAgentsUsing` | `number` | No | The number of OneAgents that are using ActiveGates in the network zone. |
+| `overridesGlobal` | `boolean` | No | Indicates if a global network zone is overridden (managed only). |
+| `scope` | `string` | No | Specifies the scope of the network zone (managed only). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string | null,
+  id?: string | null,
+  name?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSettings
+
+`networkZones.updateSettings`
+
+Global configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.dynatrace.api.networkZones.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkZonesEnabled` | `boolean` | No | Network zones feature is enabled (true) or disabled (false). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dynatrace accepted the call; it answered with no body. |
+
+
+
+---
+

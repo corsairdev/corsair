@@ -1,0 +1,1038 @@
+---
+title: "TikTok Ads API: Files"
+sidebarTitle: "Files"
+description: "TikTok Ads API reference for Files: 16 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkName
+
+`files.checkName`
+
+Use this endpoint to check whether one or more file names have been used for images or videos. Note: Images or videos under the same ad account (`advertiser_id`) cannot have duplicate file names. Permission scope: Creative Management &gt; File Name Check.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.files.checkName({ advertiser_id: '7012345678901234567', file_name: 'trail-gear-spring.jpg', file_type: 'VIDEO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `files` | `object[]` | No | - If you want to check whether a single file name has been used as video or image name, `file_name` and `file_type` are required. - If you want to check whether multiple file names have been used as video or image names, `files` is required. Information about the file names to check. Max size: 20. |
+| `file_name` | `string` | No | - If you want to check whether a single file name has been used as video or image name, `file_name` and `file_type` are required. - If you want to check whether multiple file names have been used as video or image names, `files` is required. File name. |
+| `file_type` | `string` | No | - If you want to check whether a single file name has been used as video or image name, `file_name` and `file_type` are required. - If you want to check whether multiple file names have been used as video or image names, `files` is required. File type. Enum values: `VIDEO` (video), `IMAGE` (image). |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  file_name?: string,
+  file_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  duplicate?: any | null,
+  duplicate_material_id?: any | null,
+  batch_results?: (
+    {
+      file_name?: any | null,
+      duplicate?: any | null,
+      duplicate_material_id?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## finishUpload
+
+`files.finishUpload`
+
+Use this endpoint to finish a chunk upload task.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.files.finishUpload({ advertiser_id: '7012345678901234567', upload_id: '57e492d8-0480-5264-b5a8-8b2d4c202f33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `upload_id` | `string` | Yes | The ID of the upload task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file_id?: any | null,
+  create_time?: any | null,
+  size?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getImageAd
+
+`files.getImageAd`
+
+Use this endpoint to obtain the information of images from the Asset Library. Permission scope: Creative Management &gt; Image Management &gt; Read Image Library.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.files.getImageAd({
+	advertiser_id: '7012345678901234567',
+	image_ids: ['ad-site-i18n-sg/202512085d0e7a1b'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `image_ids` | `string[]` | Yes | Image ID list. Up to 100 IDs per request. Note : If you obtain the image IDs of thumbnails for ads created on TikTok Ads Manager using the /ad/get/ endpoint, they are not supported. This is because these thumbnails have not been uploaded to the Asset Library and linked to your ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      image_id?: any | null,
+      material_id?: any | null,
+      is_carousel_usable?: any | null,
+      width?: any | null,
+      format?: any | null,
+      image_url?: any | null,
+      height?: any | null,
+      signature?: any | null,
+      size?: any | null,
+      file_name?: any | null,
+      create_time?: any | null,
+      modify_time?: any | null,
+      displayable?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMusic
+
+`files.getMusic`
+
+Use this endpoint to get the list of available music that can be used for video creation or Carousel Ads creation. The list will contain the music that the advertiser has uploaded as well as the music in the Audio Library (also known as Commercial Music Library). Permission scope: Creative Management &gt; Music management &gt; Read music library.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.files.getMusic({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `music_scene` | `string` | No | The scenario where the piece of music is used. Enum values: - `CREATIVE_ASSET`: Creative Tools. - `CAROUSEL_ADS`: Non-Shopping Ads - Carousel format. - `CATALOG_CAROUSEL`: Shopping Ads (VSA) - Carousel format. Default value: `CREATIVE_ASSET`. |
+| `search_type` | `string` | No | Required when `music_scene` is set to `CAROUSEL_ADS` or `CATALOG_CAROUSEL`. Not supported when `music_scene` is set to `CREATIVE_ASSET` or not passed. The type of music search that you want to perform. Enum values: - `SEARCH_BY_KEYWORD`: To fuzzy search for music via keyword. |
+| `filtering` | `object` | No | Filter condition. |
+| `page` | `number` | No | Current page number. Default value: 1. Value Range: ≥ 1. The product of `page` and `page_size` cannot exceed 100,000. |
+| `page_size` | `number` | No | Page size. Default value: 1,000. Value Range: 1-1,000. The product of `page` and `page_size` cannot exceed 100,000. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  keyword?: string,
+  image_urls?: string[],
+  music_ids?: string[],
+  catalog_id?: string,
+  catalog_authorized_bc_id?: string,
+  item_group_ids?: string[],
+  product_set_id?: string,
+  sku_ids?: string[],
+  carousel_image_index?: number,
+  material_ids?: string[],
+  styles?: string[],
+  sources?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  musics?: any | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVideoAd
+
+`files.getVideoAd`
+
+Use this endpoint to get the information about a list of videos that can be used in ads from the Asset Library. Permission scope: Creative Management &gt; Video Management &gt; Read Video Library.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.files.getVideoAd({
+	advertiser_id: '7012345678901234567',
+	video_ids: ['v10033g50000cp0trail0ridge0loop'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `video_ids` | `string[]` | Yes | Video ID list. Max size: 60. Note : If the video cannot be used in ads, the video ID will be ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVideoSuggestcover
+
+`files.getVideoSuggestcover`
+
+Use this endpoint to get a list of suggested video thumbnails based on a video creative. You can preview the thumbnails using the URLs in the response, and then you can set one of the images as the thumbnail for your video ad. Permission scope: Creative Management &gt; Video Management &gt; Generate Thumbnails for Videos.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.files.getVideoSuggestcover({ advertiser_id: '7012345678901234567', video_id: '0422d99f-b3c0-5f64-9e5b-6f208de0136f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `video_id` | `string` | Yes | Video ID. |
+| `poster_number` | `number` | No | Number of cover candidates you want to get. Range: `1-10`. Default value: `10` . If the total number of cover candidates is less than the number given, all candidates will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      width?: any | null,
+      height?: any | null,
+      id?: any | null,
+      url?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchImageAd
+
+`files.searchImageAd`
+
+Use this endpoint to search for image creatives in an advertising account's Asset Library. Only the first 10000 images (ordered by `modify_time`) will be returned. ## Comparing v1.2 and v1.3 The following table outlines the differences between v1.2 and v1.3 endpoints. Permission scope: Creative Management &gt; Image Management &gt;Read Image Library.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.files.searchImageAd({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `filtering` | `object` | No | Filters on the data. This parameter is an array of filter objects. |
+| `page` | `number` | No | Current page number. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 20. Value range: 1-100. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  height?: number,
+  image_ids?: string[],
+  material_ids?: string[],
+  ratio?: number[],
+  width?: number,
+  displayable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      image_id?: any | null,
+      material_id?: any | null,
+      is_carousel_usable?: any | null,
+      width?: any | null,
+      format?: any | null,
+      image_url?: any | null,
+      height?: any | null,
+      signature?: any | null,
+      size?: any | null,
+      file_name?: any | null,
+      create_time?: any | null,
+      modify_time?: any | null,
+      displayable?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchVideoAd
+
+`files.searchVideoAd`
+
+Use this endpoint to search for video creatives that can be used in ads in the Asset Library of an ad account. The response will only include the 10,000 most recently modified videos. ## Comparing v1.2 and v1.3 The following table outlines the differences between v1.2 and v1.3 endpoints. Permission scope: Creative Management &gt; Video Management &gt; Read Video Library.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.files.searchVideoAd({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `filtering` | `object` | No | Filters on the data. This parameter is an array of filter objects. |
+| `sort_field` | `string` | No | The sorting criteria for the video list. Enum values: - `CREATE_TIME`: To sort the results by video creation time in descending order, returning the most recently created videos at the top of the list. |
+| `page` | `number` | No | Current page number. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 20. Value range: 1-100. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  video_ids?: string[],
+  material_ids?: string[],
+  video_name?: string,
+  video_material_sources?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      video_id?: any | null,
+      video_cover_url?: any | null,
+      format?: any | null,
+      preview_url?: any | null,
+      preview_url_expire_time?: any | null,
+      duration?: any | null,
+      height?: any | null,
+      width?: any | null,
+      bit_rate?: any | null,
+      signature?: any | null,
+      size?: any | null,
+      material_id?: any | null,
+      allowed_placements?: any[] | null | null,
+      allow_download?: any | null,
+      file_name?: any | null,
+      create_time?: any | null,
+      modify_time?: any | null,
+      displayable?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startUpload
+
+`files.startUpload`
+
+Use this endpoint to initiate a file chunk upload task. After the task is created, use /file/transfer/upload/ to upload one chunk at a time.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.files.startUpload({ advertiser_id: '7012345678901234567', size: 1, content_type: 'image' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `size` | `number` | Yes | The size of the file that you want to upload, in Bytes. |
+| `content_type` | `string` | Yes | The content type of the file. Enum values: `image`, `video`, and `music`. |
+| `name` | `string` | No | The file name. The maximum length is 100 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upload_id?: any | null,
+  file_name?: any | null,
+  start_offset?: any | null,
+  end_offset?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateImageAd
+
+`files.updateImageAd`
+
+Use this endpoint to update the name of an image. ## Comparing v1.2 and v1.3 The following table outlines the differences between v1.2 and v1.3 endpoints. Permission scope: Creative Management &gt; Image Management &gt; Create and Update Images.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.files.updateImageAd({ advertiser_id: '7012345678901234567', file_name: 'northwind-catalog.csv', image_id: 'd0db18e4-3a79-5490-89f0-68711299d9ec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `file_name` | `string` | Yes | Image name. Length limit: 1 - 100 characters. If another image uses the same file name under the same `advertiser_id`, there will a millisecond timestamp added at the end. If the file name contains more than 100 characters, only the first 100 characters will be used. |
+| `image_id` | `string` | Yes | Image ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVideoAd
+
+`files.updateVideoAd`
+
+Use this endpoint to update the name of a video. Permission scope: Creative Management &gt; Video Management &gt; Create and Update Videos.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.files.updateVideoAd({ advertiser_id: '7012345678901234567', file_name: 'northwind-catalog.csv', video_id: '0422d99f-b3c0-5f64-9e5b-6f208de0136f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `file_name` | `string` | Yes | Video name. Length limit: 1 - 100 characters. If another video uses the same file name under the same `advertiser_id`, there will be a millisecond timestamp added at the end. If the file name contains more than 100 characters, only the first 100 characters will be used. |
+| `video_id` | `string` | Yes | Video ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadChunk
+
+`files.uploadChunk`
+
+Use this endpoint to transfer a file chunk. You need to segment your file to chunks based on the `start_offset` and `end_offset` values in the response of the /file/start/upload/ endpoint. When the `start_offset` value is equal to the `end_offset` value returned in the response of this endpoint, the last chunk has been uploaded.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.files.uploadChunk({
+	advertiser_id: '7012345678901234567',
+	upload_id: '57e492d8-0480-5264-b5a8-8b2d4c202f33',
+	signature: '9e107d9d372bb6826bd81d3542a419d6',
+	start_offset: 1,
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `upload_id` | `string` | Yes | The ID of the upload task. |
+| `signature` | `string` | Yes | The MD5 of the chunk, used as a checksum to verify data integrity. |
+| `start_offset` | `number` | Yes | The starting offset of the current chunk. |
+| `file` | `string \| object \| custom` | Yes | The file chunk |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  start_offset?: any | null,
+  end_offset?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadImageAd
+
+`files.uploadImageAd`
+
+Use this endpoint to upload pictures to the Asset Library and use the obtained image ID for creating ads. Request timeout for this endpoint is 10s, and the transmission speed depends on network bandwidth. Please make sure that the file size is reasonable. To learn about the steps of creating single image ads, refer to Create single image ads. Permission scope: Creative Management &gt; Image Management &gt; Create and Update Images.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.files.uploadImageAd({ advertiser_id: '7012345678901234567', upload_type: 'UPLOAD_BY_FILE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `file_name` | `string` | No | Image name. Length limit: 1-100 characters. The default value is the file name. If the final filename has more than 100 chars, it will be cut off. Important : Images under the same `advertiser_id` cannot have duplicated file names. |
+| `upload_type` | `string` | Yes | Image upload method. Default value: `UPLOAD_BY_FILE`. Enum values: `UPLOAD_BY_FILE`, `UPLOAD_BY_URL`, `UPLOAD_BY_FILE_ID`. |
+| `image_signature` | `string` | No | Required when `upload_type` is `UPLOAD_BY_FILE`. MD5 of the image (used for server verification). |
+| `image_url` | `any` | No | Required when `upload_type` is `UPLOAD_BY_URL`. Image url address. Example: http://xxx.xxx. |
+| `file_id` | `string` | No | Required when `upload_type` is `UPLOAD_BY_FILE_ID`. The `file_id` of the image that you want to upload. This field is for files that are uploaded to the file repository. You can get `file_id` via the Upload Files endpoints. |
+| `pre_review_enabled` | `boolean` | No | Whether to create a pre-review task for the image and any associated materials, which may include ad text and the landing page URL. |
+| `pre_review_info` | `object` | No | Required when `pre_review_enabled` is set to `true`. Additional details for the pre-review. |
+
+<AccordionGroup>
+<Accordion title="pre_review_info full type">
+
+```text
+{
+  landing_page_url?: string,
+  ad_text?: string,
+  location_codes?: string[],
+  is_ecommerce?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  image_id?: any | null,
+  material_id?: any | null,
+  is_carousel_usable?: any | null,
+  displayable?: any | null,
+  height?: any | null,
+  width?: any | null,
+  format?: any | null,
+  image_url?: any | null,
+  signature?: any | null,
+  size?: any | null,
+  file_name?: any | null,
+  create_time?: any | null,
+  modify_time?: any | null,
+  pre_review_task_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadMusic
+
+`files.uploadMusic`
+
+Use this endpoint to upload music and get the music ID, to add music to the Liked list or History list, or to remove music from the Liked list. Copyright Notice Please make sure you have the right to use the music. If you infringe the copyright of the author, all responsibilities will be carried by you. Permission scope: Creative Management &gt; Music management &gt; Upload music file.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.files.uploadMusic({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `music_scene` | `string` | No | The scenario where the piece of music is used. Enum values: - `CREATIVE_ASSET`: Creative Tools. - `CAROUSEL_ADS`: Non-Shopping Ads - Carousel format. - `CATALOG_CAROUSEL`: Shopping Ads (VSA) - Carousel format. Default value: `CREATIVE_ASSET`. |
+| `upload_type` | `string` | No | When `music_scene` is set to `CAROUSEL_ADS` or `CATALOG_CAROUSEL`, you need to pass in either `upload_type` or `material_action`. When `music_scene` is set to `CREATIVE_ASSET` or not passed, this field is optional and defaults to `UPLOAD_BY_FILE`. The way you upload your music. |
+| `material_action` | `string` | No | When `music_scene` is set to `CAROUSEL_ADS` or `CATALOG_CAROUSEL`, you need to pass in either `upload_type` or `material_action`. Not supported when `music_scene` is set to `CREATIVE_ASSET` or not passed. The type of operation you want to perform on a piece of music. |
+| `music_signature` | `string` | No | Required when `upload_type` is `UPLOAD_BY_FILE` or not specified. Music MD5 (used for server verification). |
+| `file_name` | `string` | No | Valid only when `upload_type` is passed. Music name. Length limit: 1-100 characters. The default is the local file name. |
+| `file_id` | `string` | No | Required when `upload_type` is `UPLOAD_BY_FILE_ID`. The `file_id` of the file that you want to upload. This field is for files that are uploaded to the file repository. You can get `file_id` via the Upload Files endpoints. |
+| `material_id` | `string` | No | Required when `music_scene` is set to `CAROUSEL_ADS` or `CATALOG_CAROUSEL` and `material_action` is passed. Not supported when `music_scene` is set to `CREATIVE_ASSET` or not passed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  music_id?: any | null,
+  material_id?: any | null,
+  sources?: any[] | null | null,
+  author?: any | null,
+  liked?: any | null,
+  cover_url?: any | null,
+  url?: any | null,
+  duration?: any | null,
+  style?: any | null,
+  signature?: any | null,
+  file_name?: any | null,
+  copyright?: any | null,
+  create_time?: any | null,
+  modify_time?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadTemporarily
+
+`files.uploadTemporarily`
+
+Use this endpoint to upload a file. The transfer speed is limited by your network bandwidth. The maximum size of a file that you can upload is 100 MB. After you upload a file to TikTok’s file repository, a `file_id` will be returned in the response. You can use the `file_id` to retrieve the file in the repository and transfer it to the Asset Library.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.files.uploadTemporarily({ advertiser_id: '7012345678901234567', upload_type: 'FILE', content_type: 'image' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `upload_type` | `string` | Yes | The upload type. Enum values:`FILE`, `URL` |
+| `content_type` | `string` | Yes | The file type. Enum values:`image`, `music`, `video`, `playable` |
+| `url` | `string` | No | The URL of the file that you want to upload, in the format of “http://xxx.xxx”. Required when `upload_type` is `URL`. |
+| `signature` | `string` | No | The MD5 value of the file, used as a checksum to check data integrity by the server side. Required when `upload_type` is `FILE`. |
+| `name` | `string` | No | The file name. Character limit is 100. Note : Each word in Chinese or Japanese counts as three characters, while each letter in English counts as one character. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file_id?: any | null,
+  signature?: any | null,
+  file_size?: any | null,
+  create_time?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadVideoAd
+
+`files.uploadVideoAd`
+
+Use this endpoint to upload a video to the Asset Library and use the obtained video ID for creating ads. Request timeout for this interface is 10s, and the transmission speed depends on network bandwidth. Please make sure that the file size is reasonable. Permission scope: Creative Management &gt; Video Management &gt; Create and Update Videos.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.files.uploadVideoAd({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `file_name` | `string` | No | Video name. Length limit: 1 - 100 characters. Default value: - When Smart Fix is not enabled (`flaw_detect` and `auto_fix_enabled` are set to `false`): - If you upload a local file, the default name will be the original file name. |
+| `upload_type` | `string` | No | Video upload method. Default value: `UPLOAD_BY_FILE` Enum values: `UPLOAD_BY_FILE`, `UPLOAD_BY_URL`, `UPLOAD_BY_FILE_ID`, `UPLOAD_BY_VIDEO_ID`. Note : If you set this field to `UPLOAD_BY_FILE`, `UPLOAD_BY_URL` or `UPLOAD_BY_FILE_ID`, a new video ID (`video_id`) will be returned. |
+| `video_signature` | `string` | No | Required when `upload_type` is `UPLOAD_BY_FILE`. Video MD5 (used for server verification). |
+| `video_url` | `string` | No | Required when `upload_type` is `UPLOAD_BY_URL`. Video URL address, such as http://xxx.xxx. (1) File size: better within 10MB. (2) Verification: We will verify `Content-Type` in the response header. A common invalid media type is text (`Content-Type` = text/*, such as text/html, text/plain). |
+| `file_id` | `string` | No | Required when `upload_type` is `UPLOAD_BY_FILE_ID`. The `file_id` of the file that you want to upload. This field is for files that are uploaded to the file repository. You can get `file_id` via the Upload Files endpoints. |
+| `video_id` | `string` | No | Required when `upload_type` is `UPLOAD_BY_VIDEO_ID`. Video ID. Note : You should pass in the `video_id` of the videos created on TikTok Ads Manager or through API . If you pass in the value from other sources, you may see an error message or cannot use the uploaded video for ad creation. |
+| `is_third_party` | `boolean` | No | The video is third party or not. |
+| `flaw_detect` | `boolean` | No | Whether to automatically detect an issue in your video. Default value: `false`. |
+| `auto_fix_enabled` | `boolean` | No | Whether to automatically fix the detected issue. Default value : `false`. If an issue is detected in your video: - When `auto_fix_enabled` is set to `false`, we'll return an error message with flaw types indicated. |
+| `auto_bind_enabled` | `boolean` | No | Valid only when `flaw_detect` = `true` and `auto_fix_enabled` = `true`. Whether to automatically upload the fixed video to your creative library. Default value : `false`. |
+| `pre_review_enabled` | `boolean` | No | Whether to create a pre-review task for the video and any associated materials, which may include ad text and the landing page URL. |
+| `pre_review_info` | `object` | No | Required when `pre_review_enabled` is set to `true`. Additional details for the pre-review. |
+
+<AccordionGroup>
+<Accordion title="pre_review_info full type">
+
+```text
+{
+  landing_page_url?: string,
+  ad_text?: string,
+  location_codes?: string[],
+  is_ecommerce?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    video_cover_url?: any | null,
+    format?: any | null,
+    preview_url?: any | null,
+    preview_url_expire_time?: any | null,
+    file_name?: any | null,
+    displayable?: any | null,
+    height?: any | null,
+    width?: any | null,
+    bit_rate?: any | null,
+    create_time?: any | null,
+    modify_time?: any | null,
+    signature?: any | null,
+    duration?: any | null,
+    video_id?: any | null,
+    size?: any | null,
+    material_id?: any | null,
+    allowed_placements?: any[] | null | null,
+    allow_download?: any | null,
+    fix_task_id?: any | null,
+    flaw_types?: any[] | null | null,
+    pre_review_task_id?: any | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

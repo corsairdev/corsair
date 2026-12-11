@@ -1,0 +1,243 @@
+---
+title: "GetResponse API: Categories"
+sidebarTitle: "Categories"
+description: "GetResponse API reference for Categories: 5 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`categories.create`
+
+Create shop category. You can pass the `parentId` parameter to create a sub-category of a given parent. Unlike most POST methods, this call is idempotent, that is: sending the same request 10 times will not create 10 new categories. Only one category will be created.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.categories.create({
+	shopId: 'pf3',
+	name: 'Headwear',
+	parentId: 'amh',
+	isDefault: true,
+	url: 'https://contoso.com/category/446',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `name` | `string` | Yes | The name of the category |
+| `parentId` | `string` | No | The parent category ID |
+| `isDefault` | `boolean` | No | This is a default category |
+| `url` | `string` | No | The external URL to the category |
+| `externalId` | `string` | No | The external ID is the identifying string or number of the category given by another software |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| null` | No | The category ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The name of the category |
+| `parentId` | `string \| null` | No | The parent category ID |
+| `isDefault` | `boolean \| null` | No | This is a default category |
+| `url` | `string \| null` | No | The external URL to the category |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the category given by another software |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+
+## delete
+
+`categories.delete`
+
+Delete category. Takes `shopId`, `categoryId`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.categories.delete({ shopId: 'pf3', categoryId: 'C3s' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `categoryId` | `string` | Yes | The category ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`categories.get`
+
+This method returns a category according to the given `categoryId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.categories.get({ shopId: 'pf3', categoryId: 'C3s' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `shopId` | `string` | Yes | The shop ID |
+| `categoryId` | `string` | Yes | The category ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| null` | No | The category ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The name of the category |
+| `parentId` | `string \| null` | No | The parent category ID |
+| `isDefault` | `boolean \| null` | No | This is a default category |
+| `url` | `string \| null` | No | The external URL to the category |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the category given by another software |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+
+## list
+
+`categories.list`
+
+Sending a GET request to this URL returns a collection of category resources that belong to the given shop. You can basically search by: *name * createdOn * parentId The `name` fields can be a pattern and we'll try to match this phrase. The `parentId` will search for sub-categories of a given parent category.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.categories.list({ shopId: 'pf3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search category by name |
+| `query[parentId]` | `string` | No | Search categories by their parent |
+| `query[externalId]` | `string` | No | Search categories by external ID |
+| `search[createdAt][from]` | `string` | No | Show categories starting from this date |
+| `search[createdAt][to]` | `string` | No | Show categories starting to this date |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[createdAt]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+| `shopId` | `string` | Yes | The shop ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  categoryId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  parentId?: string | null,
+  isDefault?: boolean | null,
+  url?: string | null,
+  externalId?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`categories.update`
+
+Update the properties of the shop category. You can specify a `parentId` to assign a category as sub-category for an existing category. You should send only those fields that need to be changed. The rest of the properties will stay the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.categories.update({
+	shopId: 'pf3',
+	categoryId: 'C3s',
+	name: 'Headwear',
+	parentId: 'amh',
+	isDefault: true,
+	url: 'https://contoso.com/category/446',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `categoryId` | `string` | Yes | The category ID |
+| `name` | `string` | No | The name of the category |
+| `parentId` | `string` | No | The parent category ID |
+| `isDefault` | `boolean` | No | This is a default category |
+| `url` | `string` | No | The external URL to the category |
+| `externalId` | `string` | No | The external ID is the identifying string or number of the category given by another software |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| null` | No | The category ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The name of the category |
+| `parentId` | `string \| null` | No | The parent category ID |
+| `isDefault` | `boolean \| null` | No | This is a default category |
+| `url` | `string \| null` | No | The external URL to the category |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the category given by another software |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+

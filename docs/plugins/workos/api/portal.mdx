@@ -1,0 +1,76 @@
+---
+title: "WorkOS API: Portal"
+sidebarTitle: "Portal"
+description: "WorkOS API reference for Portal: 2 `workos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generateLink.create
+
+`portal.generateLink.create`
+
+Generate a Portal Link.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.portal.generateLink.create({ organization: 'org_01EHZNVPK3SFK441A1RGBFSHRT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_url` | `string` | No | The URL to go to when an admin clicks on your logo in the Admin Portal. If not specified, the return URL configured on the [Admin Portal](https://dashboard.workos.com/admin-portal) page will be used. |
+| `success_url` | `string` | No | The URL to redirect the admin to when they finish setup. If not specified, the success URL configured on the [Admin Portal](https://dashboard.workos.com/admin-portal) page will be used. |
+| `organization` | `string` | Yes | An [Organization](/reference/organization) identifier. |
+| `external_user_id` | `string` | No | The ID of the user in your application the link is generated for. The link and any Admin Portal sessions started from it can later be revoked by this ID, for example when that user is deprovisioned from your application. |
+| `intent` | `sso \| dsync \| audit_logs \| log_streams \| domain_verification \| certificate_renewal \| bring_your_own_key` | No | The intent of the Admin Portal. - `sso` - Launch Admin Portal for creating SSO connections - `dsync` - Launch Admin Portal for creating Directory Sync connections - `audit_logs` - Launch Admin Portal for viewing Audit Logs - `log_streams` - Launch Admin Portal for creating Log Streams - `domain_verification` - Launch Admin Portal for Domain Verification - `certificate_renewal` - Launch Admin Portal for renewing SAML Certificates - `bring_your_own_key` - Launch Admin Portal for configuring Bring Your Own Key |
+| `it_contact_emails` | `string[]` | No | The email addresses of the IT contacts to grant access to the Admin Portal for the given organization. Accepts up to 20 emails. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link` | `string \| null` | No | An ephemeral link to initiate the Admin Portal. |
+
+
+
+---
+
+## revokeLink.create
+
+`portal.revokeLink.create`
+
+Revoke a Portal Link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.portal.revokeLink.create({ organization: 'org_01EHZNVPK3SFK441A1RGBFSHRT', external_user_id: 'user_12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | An [Organization](/reference/organization) identifier. |
+| `external_user_id` | `string` | Yes | The `external_user_id` the Portal Links were generated with for this organization. Every matching link is revoked, along with any Admin Portal sessions started from those links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+

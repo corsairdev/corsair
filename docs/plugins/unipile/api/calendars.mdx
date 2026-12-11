@@ -1,0 +1,227 @@
+---
+title: "Unipile API: Calendars"
+sidebarTitle: "Calendars"
+description: "Unipile API reference for Calendars: 5 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calendars.create`
+
+Create a calendar on the account
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.calendars.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `name` | `string` | Yes | Name of the new calendar |
+| `description` | `string` | No | Description of the calendar |
+| `background_color` | `string` | No | Background color of the calendar in hexadecimal format. |
+| `timezone` | `string` | No | Timezone used in this calendar (IANA, e.g. `Europe/Paris`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the calendar. |
+| `name` | `string` | Yes | Name of the calendar. |
+| `description` | `string \| null` | No | Description of the calendar. |
+| `is_read_only` | `boolean` | Yes | Indicates if the calendar is read-only or not. |
+| `is_owned_by_user` | `boolean` | Yes | Indicates if the user owns this calendar. |
+| `is_default` | `boolean` | Yes | Indicates if this is the primary calendar of the user. |
+| `background_color` | `string` | Yes | Background color of the calendar in hexadecimal format. |
+| `text_color` | `string \| null` | No | Foreground color of the calendar in hexadecimal format. |
+| `timezone` | `string \| null` | No | Timezone used in this calendar. |
+| `specifics` | `any \| null` | No | Object containing provider-specific calendar data. |
+
+
+
+---
+
+## delete
+
+`calendars.delete`
+
+Delete a calendar and permanently delete all its events. The default calendar cannot be deleted
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.unipile.api.calendars.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | ID of the calendar to delete. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`calendars.get`
+
+Get one calendar: name, timezone, colour, and whether it is the default or read-only
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.calendars.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | Identifier of the calendar to retrieve |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the calendar. |
+| `name` | `string` | Yes | Name of the calendar. |
+| `description` | `string \| null` | No | Description of the calendar. |
+| `is_read_only` | `boolean` | Yes | Indicates if the calendar is read-only or not. |
+| `is_owned_by_user` | `boolean` | Yes | Indicates if the user owns this calendar. |
+| `is_default` | `boolean` | Yes | Indicates if this is the primary calendar of the user. |
+| `background_color` | `string` | Yes | Background color of the calendar in hexadecimal format. |
+| `text_color` | `string \| null` | No | Foreground color of the calendar in hexadecimal format. |
+| `timezone` | `string \| null` | No | Timezone used in this calendar. |
+| `specifics` | `any \| null` | No | Object containing provider-specific calendar data. |
+
+
+
+---
+
+## list
+
+`calendars.list`
+
+List the account's calendars, owned and shared (Google Calendar or Outlook)
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.calendars.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  name: string,
+  description?: string | null,
+  is_read_only: boolean,
+  is_owned_by_user: boolean,
+  is_default: boolean,
+  background_color: string,
+  text_color?: string | null,
+  timezone?: string | null,
+  specifics?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`calendars.update`
+
+Rename or change a calendar
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.calendars.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | ID of the Calendar to update. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `name` | `string` | No | Name of the new calendar |
+| `description` | `string` | No | Description of the calendar |
+| `background_color` | `string` | No | Background color of the calendar in hexadecimal format. |
+| `timezone` | `string` | No | Timezone used in this calendar (IANA, e.g. `Europe/Paris`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the calendar. |
+| `name` | `string` | Yes | Name of the calendar. |
+| `description` | `string \| null` | No | Description of the calendar. |
+| `is_read_only` | `boolean` | Yes | Indicates if the calendar is read-only or not. |
+| `is_owned_by_user` | `boolean` | Yes | Indicates if the user owns this calendar. |
+| `is_default` | `boolean` | Yes | Indicates if this is the primary calendar of the user. |
+| `background_color` | `string` | Yes | Background color of the calendar in hexadecimal format. |
+| `text_color` | `string \| null` | No | Foreground color of the calendar in hexadecimal format. |
+| `timezone` | `string \| null` | No | Timezone used in this calendar. |
+| `specifics` | `any \| null` | No | Object containing provider-specific calendar data. |
+
+
+
+---
+

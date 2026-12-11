@@ -1,0 +1,121 @@
+---
+title: "Wistia API: Deleted Media"
+sidebarTitle: "Deleted Media"
+description: "Wistia API reference for Deleted Media: 2 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`deletedMedia.list`
+
+Lists media that has been soft-deleted and is still inside the account's restore window.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.deletedMedia.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashed_ids[]` | `string[]` | No | Restrict the results to the deleted media with these hashed IDs. |
+| `sort_by` | `id \| deleted \| name \| type \| created` | No | Field to order by. When omitted, results are ordered most-recently-deleted first. |
+| `sort_direction` | `0 \| 1` | No | Direction to order by. (0 = desc, 1 = asc; default is 1) |
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+| `cursor` | `object` | No | Cursor pagination. When cursor pagination is enabled, each record returned has a `cursor`: pass the last one as `cursor[after]` for the next page, or the first one as `cursor[before]` for the previous page. A cursor only works with the `sort_by` it was fetched with. For example, you cannot fetch using `sort_by` id and then pass that cursor value to a `sort_by` name. Setting `cursor[enabled]` to 1 fetches the first page with cursor pagination on, up to `per_page` records. Setting `cursor[before]` or `cursor[after]` turns it on too. |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  enabled?: 0 | 1,
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hashed_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  duration?: number | null | null,
+  deleted_at?: string | null,
+  restore_expires_at?: string | null,
+  folder?: {
+    hashed_id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`deletedMedia.restore`
+
+Restore Deleted Media.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.deletedMedia.restore({
+	media_hashed_ids: ['northwind-mediahashedids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_hashed_ids` | `string[]` | Yes | The hashed ids of the soft-deleted media to restore. Up to 1000 at a time. |
+| `folder_id` | `string` | No | Optional hashed id of the folder to restore the media into. If omitted, each media returns to the folder it was deleted from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `background_job_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="background_job_status full type">
+
+```text
+{
+  id?: number | null,
+  hashed_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

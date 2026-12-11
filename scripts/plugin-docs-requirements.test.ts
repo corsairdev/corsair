@@ -6,6 +6,7 @@ import { describe, it } from 'node:test';
 import { parse as parseYaml } from 'yaml';
 import {
 	listPluginDirs,
+	pluginCategoryProblems,
 	pluginDocsProblemsIn,
 	pluginDocsYamlProblems,
 	starterPluginDocsYaml,
@@ -93,7 +94,7 @@ describe('pluginDocsProblemsIn and listPluginDirs', () => {
 		}
 		fs.writeFileSync(
 			path.join(root, 'good', 'plugin-docs.yaml'),
-			'displayName: Good\ndescription: Good API for widgets, gadgets and the rest of it.\n',
+			'displayName: Good\ndescription: Good API for widgets, gadgets and the rest of it.\ncategory: developer\n',
 		);
 		assert.deepEqual(listPluginDirs(root).sort(), ['good', 'missing']);
 		assert.deepEqual(pluginDocsProblemsIn(path.join(root, 'good')), []);
@@ -101,5 +102,39 @@ describe('pluginDocsProblemsIn and listPluginDirs', () => {
 			'Missing plugin-docs.yaml',
 		]);
 		fs.rmSync(root, { recursive: true, force: true });
+	});
+});
+
+describe('pluginCategoryProblems', () => {
+	const file = {
+		categories: [
+			{ id: 'chat', label: 'Chat and messaging' },
+			{ id: 'other', label: 'Other' },
+		],
+		plugins: { slack: 'chat' },
+	};
+	it('accepts a plugin already in plugin-categories.json', () => {
+		assert.deepEqual(pluginCategoryProblems('slack', undefined, file), []);
+	});
+	it('accepts a known category in plugin-docs.yaml', () => {
+		assert.deepEqual(pluginCategoryProblems('pumble', 'chat', file), []);
+	});
+	it('asks a new plugin for a category, naming the ids', () => {
+		const [problem] = pluginCategoryProblems('pumble', undefined, file);
+		assert.match(problem ?? '', /needs a category.*chat, other/);
+	});
+	it('refuses an unknown or placeholder category', () => {
+		assert.match(
+			pluginCategoryProblems('pumble', 'TODO', file)[0] ?? '',
+			/not one of: chat, other/,
+		);
+		assert.match(
+			pluginCategoryProblems('slack', 'chats', file)[0] ?? '',
+			/not one of/,
+		);
+	});
+	it('the starter file fails until a category is picked', () => {
+		const text = starterPluginDocsYaml('Pumble');
+		assert.match(text, /^category: TODO$/m);
 	});
 });

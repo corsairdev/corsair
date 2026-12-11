@@ -1,0 +1,203 @@
+---
+title: "Sentry API: Service Hooks"
+sidebarTitle: "Service Hooks"
+description: "Sentry API reference for Service Hooks: 5 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`serviceHooks.create`
+
+Register a new service hook on a project. Events include: - event.alert: An alert is generated for an event (via rules). - event.created: A new event has been processed. This endpoint requires the 'servicehooks' feature to be enabled for your project. Token scopes (any one): project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.serviceHooks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the client keys belong to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the client keys belong to. |
+| `url` | `string` | Yes | The URL for the webhook. |
+| `events` | `string[]` | Yes | The events to subscribe to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateCreated` | `string \| null` | No | When the service hook was created (ISO 8601). |
+| `events` | `(string \| null)[] \| null` | No | The events the service hook is subscribed to, such as `event.alert` and `event.created`. |
+| `id` | `string \| null` | No | The ID of the service hook. |
+| `secret` | `string \| null` | No | The secret used to sign the requests that Sentry sends to the hook URL. |
+| `status` | `string \| null` | No | The status of the service hook, such as `active` or `disabled`. |
+| `url` | `string \| null` | No | The URL that receives the service hook requests. |
+
+
+
+---
+
+## delete
+
+`serviceHooks.delete`
+
+Remove a service hook. Token scopes (any one): project:admin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.serviceHooks.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the client keys belong to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the client keys belong to. |
+| `hook_id` | `string` | Yes | The GUID of the service hook. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`serviceHooks.get`
+
+Return a service hook bound to a project. Token scopes (any one): project:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.serviceHooks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the client keys belong to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the client keys belong to. |
+| `hook_id` | `string` | Yes | The GUID of the service hook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateCreated` | `string \| null` | No | When the service hook was created (ISO 8601). |
+| `events` | `(string \| null)[] \| null` | No | The events the service hook is subscribed to, such as `event.alert` and `event.created`. |
+| `id` | `string \| null` | No | The ID of the service hook. |
+| `secret` | `string \| null` | No | The secret used to sign the requests that Sentry sends to the hook URL. |
+| `status` | `string \| null` | No | The status of the service hook, such as `active` or `disabled`. |
+| `url` | `string \| null` | No | The URL that receives the service hook requests. |
+
+
+
+---
+
+## list
+
+`serviceHooks.list`
+
+Return a list of service hooks bound to a project. Token scopes (any one): project:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.serviceHooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the client keys belong to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the client keys belong to. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    dateCreated?: string | null,
+    events?: (string | null)[] | null,
+    id?: string | null,
+    secret?: string | null,
+    status?: string | null,
+    url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`serviceHooks.update`
+
+Update a service hook. Token scopes (any one): project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.serviceHooks.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the client keys belong to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the client keys belong to. |
+| `hook_id` | `string` | Yes | The GUID of the service hook. |
+| `url` | `string` | Yes | The URL for the webhook. |
+| `events` | `string[]` | Yes | The events to subscribe to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateCreated` | `string \| null` | No | When the service hook was created (ISO 8601). |
+| `events` | `(string \| null)[] \| null` | No | The events the service hook is subscribed to, such as `event.alert` and `event.created`. |
+| `id` | `string \| null` | No | The ID of the service hook. |
+| `secret` | `string \| null` | No | The secret used to sign the requests that Sentry sends to the hook URL. |
+| `status` | `string \| null` | No | The status of the service hook, such as `active` or `disabled`. |
+| `url` | `string \| null` | No | The URL that receives the service hook requests. |
+
+
+
+---
+

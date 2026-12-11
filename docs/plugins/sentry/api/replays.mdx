@@ -1,0 +1,799 @@
+---
+title: "Sentry API: Replays"
+sidebarTitle: "Replays"
+description: "Sentry API reference for Replays: 12 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`replays.count`
+
+Retrieve a Count of Replays for a Given Issue or Transaction. Return a count of replays for a list of issue or transaction IDs. The `query` parameter is required. It is a search query that includes exactly one of `issue.id`, `transaction`, or `replay_id` (string or list of strings). Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.replays.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `query` | `string` | Yes | Filters results by using [query syntax](/product/sentry-basics/search/). Example: `query=(transaction:foo AND release:abc) OR (transaction:[bar,baz] AND release:def)` |
+| `data_source` | `errors \| search_issues \| spans` | Yes | The data source to query replays from. * `errors` * `search_issues` * `spans` |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `project_id_or_slug` | `string[] \| string` | No | The legacy project slug filter. Prefer `project`, which accepts project IDs or slugs. Use `$all` to include all available projects. For example, the following are valid parameters: - `/?projectSlug=$all` - `/?projectSlug=android&projectSlug=javascript-react` |
+| `returnIds` | `boolean` | No | If true, return issue IDs rather than counts. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createDeletionJob
+
+`replays.createDeletionJob`
+
+Create Replay Batch Deletion Job. Create a new replay deletion job. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.replays.createDeletionJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rangeStart: string,
+  rangeEnd: string,
+  environments: string[],
+  query: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The deletion job |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null,
+  rangeStart?: string | null,
+  rangeEnd?: string | null,
+  environments?: (string | null)[] | null,
+  status?: string | null,
+  query?: string | null,
+  countDeleted?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`replays.delete`
+
+Delete a Replay Instance. Delete a replay. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.replays.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `replay_id` | `string` | Yes | The ID of the replay you'd like to retrieve. It is a 32-character hexadecimal string. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`replays.get`
+
+Retrieve a Replay Instance. Return details on an individual replay. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.replays.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `replay_id` | `string` | Yes | The ID of the replay you'd like to retrieve. It is a 32-character hexadecimal string. |
+| `statsPeriod` | `string` | No | This defines the range of the time series, relative to now. The range is given in a `` format. For example `1d` for a one day range. Possible units are `m` for minutes, `h` for hours, `d` for days and `w` for weeks. You must either provide a `statsPeriod`, or a `start` and `end`. |
+| `start` | `string` | No | This defines the start of the time series range as an explicit datetime, either in UTC ISO8601 or epoch seconds. Use along with `end` instead of `statsPeriod`. |
+| `end` | `string` | No | This defines the inclusive end of the time series range as an explicit datetime, either in UTC ISO8601 or epoch seconds. Use along with `start` instead of `statsPeriod`. |
+| `field` | `(activity \| browser \| clicks \| count_dead_clicks \| count_errors \| count_infos \| count_rage_clicks \| count_segments \| count_urls \| count_warnings \| device \| dist \| duration \| environment \| error_ids \| finished_at \| has_viewed \| id \| is_archived \| os \| ota_updates \| platform \| project_id \| releases \| replay_type \| sdk \| segment_names \| started_at \| tags \| trace_ids \| urls \| user)[] \| activity \| browser \| clicks \| count_dead_clicks \| count_errors \| count_infos \| count_rage_clicks \| count_segments \| count_urls \| count_warnings \| device \| dist \| duration \| environment \| error_ids \| finished_at \| has_viewed \| id \| is_archived \| os \| ota_updates \| platform \| project_id \| releases \| replay_type \| sdk \| segment_names \| started_at \| tags \| trace_ids \| urls \| user` | No | Specifies a field that should be marshaled in the output. Invalid fields will be rejected. |
+| `project` | `(number \| string)[] \| number \| string` | No | A list of project IDs or slugs to filter by. |
+| `projectSlug` | `string[] \| string` | No | A list of project slugs to filter your results by. |
+| `environment` | `string[] \| string` | No | The environments to filter by. |
+| `sort` | `string` | No | The field to sort the output by. |
+| `sortBy` | `string` | No | The field to sort the output by. |
+| `orderBy` | `string` | No | The field to sort the output by. |
+| `query` | `string` | No | A structured query string to filter the output by. |
+| `queryReferrer` | `string` | No | Internal referrer identifier used for query tracing. |
+| `per_page` | `number \| string` | No | Limit the number of rows to return in the result. |
+| `cursor` | `string` | No | The cursor parameter is used to paginate results. See here (https://docs.sentry.io/api/pagination/) for how to use this query parameter |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The replay |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  project_id?: string | null,
+  trace_ids?: (string | null)[] | null,
+  error_ids?: (string | null)[] | null,
+  environment?: string | null | null,
+  tags?: {
+  } | (string | null)[] | null,
+  user?: {
+    id?: string | null | null,
+    username?: string | null | null,
+    email?: string | null | null,
+    ip?: string | null | null,
+    display_name?: string | null | null,
+    geo?: {
+      city?: string | null | null,
+      country_code?: string | null | null,
+      region?: string | null | null,
+      subdivision?: string | null | null
+    } | null
+  } | null,
+  sdk?: {
+    name?: string | null | null,
+    version?: string | null | null
+  } | null,
+  os?: {
+    name?: string | null | null,
+    version?: string | null | null
+  } | null,
+  browser?: {
+    name?: string | null | null,
+    version?: string | null | null
+  } | null,
+  device?: {
+    name?: string | null | null,
+    brand?: string | null | null,
+    model?: string | null | null,
+    family?: string | null | null
+  } | null,
+  ota_updates?: {
+    channel?: string | null | null,
+    runtime_version?: string | null | null,
+    update_id?: string | null | null
+  } | null,
+  is_archived?: boolean | null | null,
+  urls?: (string | null)[] | null | null,
+  segment_names?: (string | null)[] | null | null,
+  clicks?: (
+    {
+      click.alt?: string | null | null,
+      click.label?: string | null | null,
+      click.classes?: (string | null)[] | null | null,
+      click.component_name?: string | null | null,
+      click.id?: string | null | null,
+      click.role?: string | null | null,
+      click.tag?: string | null | null,
+      click.testid?: string | null | null,
+      click.text?: string | null | null,
+      click.title?: string | null | null
+    } | null
+  )[] | null,
+  count_dead_clicks?: number | null | null,
+  count_rage_clicks?: number | null | null,
+  count_errors?: number | null | null,
+  duration?: number | null | null,
+  finished_at?: string | null | null,
+  started_at?: string | null | null,
+  activity?: number | null | null,
+  count_urls?: number | null | null,
+  replay_type?: string | null,
+  count_segments?: number | null | null,
+  platform?: string | null | null,
+  releases?: (string | null)[] | null,
+  dist?: string | null | null,
+  count_warnings?: number | null | null,
+  count_infos?: number | null | null,
+  has_viewed?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeletionJob
+
+`replays.getDeletionJob`
+
+Retrieve a Replay Batch-Deletion Job. Fetch a replay delete job instance. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.replays.getDeletionJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `job_id` | `number \| string` | Yes | The ID of the replay deletion job you'd like to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The deletion job |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null,
+  rangeStart?: string | null,
+  rangeEnd?: string | null,
+  environments?: (string | null)[] | null,
+  status?: string | null,
+  query?: string | null,
+  countDeleted?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecordingSegment
+
+`replays.getRecordingSegment`
+
+Retrieve a Recording Segment. Return a replay recording segment. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.replays.getRecordingSegment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `replay_id` | `string` | Yes | The ID of the replay you'd like to retrieve. It is a 32-character hexadecimal string. |
+| `segment_id` | `number \| string` | Yes | The ID of the segment you'd like to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Metadata of the recording segment |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  replayId?: string | null,
+  segmentId?: number | null,
+  projectId?: string | null,
+  dateAdded?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`replays.list`
+
+List an Organization's Replays. Return a list of replays belonging to an organization. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.replays.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `statsPeriod` | `string` | No | This defines the range of the time series, relative to now. The range is given in a `` format. For example `1d` for a one day range. Possible units are `m` for minutes, `h` for hours, `d` for days and `w` for weeks. You must either provide a `statsPeriod`, or a `start` and `end`. |
+| `start` | `string` | No | This defines the start of the time series range as an explicit datetime, either in UTC ISO8601 or epoch seconds. Use along with `end` instead of `statsPeriod`. |
+| `end` | `string` | No | This defines the inclusive end of the time series range as an explicit datetime, either in UTC ISO8601 or epoch seconds. Use along with `start` instead of `statsPeriod`. |
+| `field` | `(activity \| browser \| clicks \| count_dead_clicks \| count_errors \| count_infos \| count_rage_clicks \| count_segments \| count_urls \| count_warnings \| device \| dist \| duration \| environment \| error_ids \| finished_at \| has_viewed \| id \| is_archived \| os \| ota_updates \| platform \| project_id \| releases \| replay_type \| sdk \| segment_names \| started_at \| tags \| trace_ids \| urls \| user)[] \| activity \| browser \| clicks \| count_dead_clicks \| count_errors \| count_infos \| count_rage_clicks \| count_segments \| count_urls \| count_warnings \| device \| dist \| duration \| environment \| error_ids \| finished_at \| has_viewed \| id \| is_archived \| os \| ota_updates \| platform \| project_id \| releases \| replay_type \| sdk \| segment_names \| started_at \| tags \| trace_ids \| urls \| user` | No | Specifies a field that should be marshaled in the output. Invalid fields will be rejected. |
+| `project` | `(number \| string)[] \| number \| string` | No | A list of project IDs or slugs to filter by. |
+| `projectSlug` | `string[] \| string` | No | A list of project slugs to filter your results by. |
+| `environment` | `string[] \| string` | No | The environments to filter by. |
+| `sort` | `string` | No | The field to sort the output by. |
+| `sortBy` | `string` | No | The field to sort the output by. |
+| `orderBy` | `string` | No | The field to sort the output by. |
+| `query` | `string` | No | A structured query string to filter the output by. |
+| `queryReferrer` | `string` | No | Internal referrer identifier used for query tracing. |
+| `per_page` | `number \| string` | No | Limit the number of rows to return in the result. |
+| `cursor` | `string` | No | The cursor parameter is used to paginate results. See here (https://docs.sentry.io/api/pagination/) for how to use this query parameter |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Replays that match the query |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    trace_ids?: (string | null)[] | null,
+    error_ids?: (string | null)[] | null,
+    environment?: string | null | null,
+    tags?: {
+    } | (string | null)[] | null,
+    user?: {
+      id?: string | null | null,
+      username?: string | null | null,
+      email?: string | null | null,
+      ip?: string | null | null,
+      display_name?: string | null | null,
+      geo?: {
+        city?: string | null | null,
+        country_code?: string | null | null,
+        region?: string | null | null,
+        subdivision?: string | null | null
+      } | null
+    } | null,
+    sdk?: {
+      name?: string | null | null,
+      version?: string | null | null
+    } | null,
+    os?: {
+      name?: string | null | null,
+      version?: string | null | null
+    } | null,
+    browser?: {
+      name?: string | null | null,
+      version?: string | null | null
+    } | null,
+    device?: {
+      name?: string | null | null,
+      brand?: string | null | null,
+      model?: string | null | null,
+      family?: string | null | null
+    } | null,
+    ota_updates?: {
+      channel?: string | null | null,
+      runtime_version?: string | null | null,
+      update_id?: string | null | null
+    } | null,
+    is_archived?: boolean | null | null,
+    urls?: (string | null)[] | null | null,
+    segment_names?: (string | null)[] | null | null,
+    clicks?: (
+      {
+        click.alt?: string | null | null,
+        click.label?: string | null | null,
+        click.classes?: (string | null)[] | null | null,
+        click.component_name?: string | null | null,
+        click.id?: string | null | null,
+        click.role?: string | null | null,
+        click.tag?: string | null | null,
+        click.testid?: string | null | null,
+        click.text?: string | null | null,
+        click.title?: string | null | null
+      } | null
+    )[] | null,
+    count_dead_clicks?: number | null | null,
+    count_rage_clicks?: number | null | null,
+    count_errors?: number | null | null,
+    duration?: number | null | null,
+    finished_at?: string | null | null,
+    started_at?: string | null | null,
+    activity?: number | null | null,
+    count_urls?: number | null | null,
+    replay_type?: string | null,
+    count_segments?: number | null | null,
+    platform?: string | null | null,
+    releases?: (string | null)[] | null,
+    dist?: string | null | null,
+    count_warnings?: number | null | null,
+    count_infos?: number | null | null,
+    has_viewed?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClicks
+
+`replays.listClicks`
+
+List Clicked Nodes. Retrieve a collection of RRWeb DOM node-ids and the timestamp they were clicked. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.replays.listClicks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `replay_id` | `string` | Yes | The ID of the replay you'd like to retrieve. It is a 32-character hexadecimal string. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `per_page` | `number \| string` | No | Limit the number of rows to return in the result. Default and maximum allowed is 100. |
+| `query` | `string` | No | Filters results by using [query syntax](/product/sentry-basics/search/). Example: `query=(transaction:foo AND release:abc) OR (transaction:[bar,baz] AND release:def)` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Clicks that match the query, in time order |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    node_id?: number | null,
+    timestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeletionJobs
+
+`replays.listDeletionJobs`
+
+List Replay Batch-Deletion Jobs. Retrieve a collection of replay delete jobs. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.replays.listDeletionJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Deletion jobs of the project |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    dateCreated?: string | null,
+    dateUpdated?: string | null,
+    rangeStart?: string | null,
+    rangeEnd?: string | null,
+    environments?: (string | null)[] | null,
+    status?: string | null,
+    query?: string | null,
+    countDeleted?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecordingSegments
+
+`replays.listRecordingSegments`
+
+List Recording Segments. Return a collection of replay recording segments. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.replays.listRecordingSegments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `replay_id` | `string` | Yes | The ID of the replay you'd like to retrieve. It is a 32-character hexadecimal string. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+| `per_page` | `number \| string` | No | Limit the number of rows to return in the result. Default and maximum allowed is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+((
+  {
+  } | null
+)[] | null)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSelectors
+
+`replays.listSelectors`
+
+List an Organization's Selectors. Return a list of selectors for a given organization. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.replays.listSelectors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `environment` | `string[] \| string` | No | The environment to filter by. |
+| `statsPeriod` | `string` | No | This defines the range of the time series, relative to now. The range is given in a `` format. For example `1d` for a one day range. Possible units are `m` for minutes, `h` for hours, `d` for days and `w` for weeks.You must either provide a `statsPeriod`, or a `start` and `end`. |
+| `start` | `string` | No | This defines the start of the time series range as an explicit datetime, either in UTC ISO8601 or epoch seconds.Use along with `end` instead of `statsPeriod`. |
+| `end` | `string` | No | This defines the inclusive end of the time series range as an explicit datetime, either in UTC ISO8601 or epoch seconds.Use along with `start` instead of `statsPeriod`. |
+| `project` | `(number \| string)[] \| number \| string` | No | A list of project IDs or slugs to filter by. |
+| `projectSlug` | `string[] \| string` | No | A list of project slugs to filter your results by. |
+| `sort` | `string` | No | The field to sort the output by. |
+| `sortBy` | `string` | No | The field to sort the output by. |
+| `orderBy` | `string` | No | The field to sort the output by. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+| `per_page` | `number \| string` | No | Limit the number of rows to return in the result. Default and maximum allowed is 100. |
+| `query` | `string` | No | Filters results by using [query syntax](/product/sentry-basics/search/). Example: `query=(transaction:foo AND release:abc) OR (transaction:[bar,baz] AND release:def)` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Selectors of clicked elements that match the query |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    count_dead_clicks?: number | null,
+    count_rage_clicks?: number | null,
+    dom_element?: string | null,
+    element?: {
+      alt?: string | null,
+      aria_label?: string | null,
+      class?: (string | null)[] | null,
+      component_name?: string | null,
+      id?: string | null,
+      role?: string | null,
+      tag?: string | null,
+      testid?: string | null,
+      title?: string | null
+    } | null,
+    project_id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listViewedBy
+
+`replays.listViewedBy`
+
+List Users Who Have Viewed a Replay. Return a list of users who have viewed a replay. Token scopes (any one): event:admin, event:read, event:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.replays.listViewedBy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `replay_id` | `string` | Yes | The ID of the replay you'd like to retrieve. It is a 32-character hexadecimal string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Viewers of the replay |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  viewed_by?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      avatar?: {
+        avatarType?: letter_avatar | upload | gravatar | string | null,
+        avatarUuid?: string | null | null,
+        avatarUrl?: string | null | null
+      } | null,
+      isActive?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null,
+      type?: user | string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

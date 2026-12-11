@@ -1,0 +1,307 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Bitly's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Bitly
+domain: bitly.com
+description: "Shorten and manage Bitly links, custom back-halves, QR codes, campaigns and channels, Link-in-bio pages (Bitly Sites), groups, organizations, custom domains and webhooks, and read click, scan and view metrics through the Bitly API v4."
+recommendedAuth: api_key
+overviewNote: |
+  Covers the Bitly API v4 for the user who connects: short links (shorten, create with a title, tags and deeplinks, update, expand, archive), custom back-halves, link clicks and engagements by country, city, device and referrer, QR codes (create, update, image, scans), campaigns and channels, groups with their preferences, tags and usage, organizations with shorten counts and plan limits, custom domains (add, settings, DNS records) and registering a new domain, Bitly Sites (Link-in-bio pages: blocks, appearance, templates, publishing, metrics), bulk uploads, and webhooks. Most routes take a `group_guid`: `user.get` returns the user's `default_group_guid`, and `groups.list` lists the others. A bitlink id is the short link without its scheme, such as `bit.ly/12a4b6c`. Connect with an access token from Bitly's API settings (`api_key`, the default), or with your own Bitly OAuth app (`oauth_2`): Bitly has no scopes, and its tokens act as the user who signed in and don't expire. Many metrics routes (clicks, scans, engagements, top links), campaigns and webhooks need a paid plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`, and each such operation says so. Bitly limits API calls per hour, per minute (a tenth of the hourly limit) and per month: a 429 `RATE_LIMIT_EXCEEDED` clears after a minute or an hour and `API_USAGE_LIMIT_EXCEEDED` means the month's calls are spent, so neither is retried. Plans also cap the links, custom back-halves and QR codes created each month (`organizations.getPlanLimits`, `user.getPlatformLimits`). Inbound webhook events aren't handled: Bitly signs nothing, and a receiver authenticates deliveries with its own key in the callback URL, basic auth, or its own OAuth server.
+examples:
+  read:
+    path: bitlinks.get
+    title: Read a short link
+    args: {"bitlink": "bit.ly/12a4b6c"}
+  write:
+    path: bitlinks.shorten
+    title: Shorten a link
+    args: {"long_url": "https://dev.bitly.com", "domain": "bit.ly", "group_guid": "Ba1bc23dE4F"}
+apiExamples:
+  bitlinks.create:
+    args: {"long_url": "https://dev.bitly.com", "domain": "yourdomain.co", "group_guid": "Ba1bc23dE4F", "keyword": "new-link"}
+  bitlinks.delete:
+    args: {"bitlink": "bit.ly/12a4b6c"}
+  bitlinks.expand:
+    args: {"bitlink_id": "bit.ly/12a4b6c"}
+  bitlinks.get:
+    args: {"bitlink": "bit.ly/12a4b6c"}
+  bitlinks.getAgenticTraffic:
+    args: {"bitlink": "bit.ly/12a4b6c", "unit": "month", "units": 1}
+  bitlinks.getClicks:
+    args: {"bitlink": "bit.ly/12a4b6c", "unit": "month", "units": 1}
+  bitlinks.getClicksSummary:
+    args: {"bitlink": "bit.ly/12a4b6c", "unit": "month", "units": 1}
+  bitlinks.getEngagements:
+    args: {"bitlink": "bit.ly/12a4b6c", "unit": "month", "units": 1}
+  bitlinks.getEngagementsSummary:
+    args: {"bitlink": "bit.ly/12a4b6c", "unit": "month", "units": 1}
+  bitlinks.getMetricsByCity:
+    args: {"bitlink": "bit.ly/12a4b6c", "unit": "month", "units": 1}
+  bitlinks.getMetricsByCountry:
+    args: {"bitlink": "bit.ly/12a4b6c", "unit": "month", "units": 1}
+  bitlinks.getMetricsByDevice:
+    args: {"bitlink": "bit.ly/12a4b6c", "unit": "month", "units": 1}
+  bitlinks.getMetricsByReferrer:
+    args: {"bitlink": "bit.ly/12a4b6c", "unit": "month", "units": 1}
+  bitlinks.getMetricsByReferrerName:
+    args: {"bitlink": "bit.ly/12a4b6c", "unit": "month", "units": 1}
+  bitlinks.getMetricsByReferringDomain:
+    args: {"bitlink": "bit.ly/12a4b6c", "unit": "month", "units": 1}
+  bitlinks.getReferrersByDomain:
+    args: {"bitlink": "bit.ly/12a4b6c", "unit": "month", "units": 1}
+  bitlinks.list:
+    args: {"group_guid": "Ba1bc23dE4F"}
+  bitlinks.listSorted:
+    args: {"group_guid": "Ba1bc23dE4F", "sort": "clicks"}
+  bitlinks.shorten:
+    args: {"long_url": "https://dev.bitly.com", "domain": "bit.ly", "group_guid": "Ba1bc23dE4F"}
+  bitlinks.update:
+    args: {"bitlink": "bit.ly/12a4b6c", "long_url": "https://www.newdestination.com"}
+  bitlinks.updateMany:
+    args: {"group_guid": "Ba1bc23dE4F", "action": "edit_tags", "add_tags": ["tag1", "tag2"], "links": ["bit.ly/1234abcd", "bit.ly/5678efgh"]}
+  bulkUploads.create:
+    args: {"organization_guid": "Oa1bcd234eF", "group_guid": "Ba1bc23dE4F", "filename": "links.csv", "upload_type": "link", "domain": "chauncey.ly"}
+  bulkUploads.get:
+    args: {"organization_guid": "Oa1bcd234eF", "bulk_upload_id": "Ua1bc23dE4F"}
+  bulkUploads.list:
+    args: {"organization_guid": "Oa1bcd234eF"}
+  campaigns.create:
+    args: {"group_guid": "Ba1bc23dE4F", "name": "My Campaign", "description": "my new campaign", "channel_guids": ["Ha1bc2DefGj", "Ha1bc2DefGk"]}
+  campaigns.get:
+    args: {"campaign_guid": "Ca1bcd2EFGh"}
+  campaigns.list:
+    args: {"group_guid": "Ba1bc23dE4F"}
+  campaigns.update:
+    args: {"campaign_guid": "Ca1bcd2EFGh", "group_guid": "Ba1bc23dE4F", "name": "My Campaign", "description": "my new campaign", "channel_guids": ["Ha1bc2DefGj", "Ha1bc2DefGk"]}
+  channels.addBitlinks:
+    args: {"channel_guid": "Ha1bc2DefGh", "campaign_guid": "Ca1bcd2EFGh", "bitlinks": ["bit.ly/1234abcd", "bit.ly/5678efgh"]}
+  channels.create:
+    args: {"name": "My Channel", "group_guid": "Ba1bc23dE4F", "bitlinks": [{"campaign_guid": "Ca1bcd2EFGh", "bitlink_id": "bit.ly/1234abcd"}]}
+  channels.get:
+    args: {"channel_guid": "Ha1bc2DefGh"}
+  channels.list:
+    args: {"group_guid": "Ba1bc23dE4F"}
+  channels.update:
+    args: {"channel_guid": "Ha1bc2DefGh", "name": "My Channel", "guid": "Ha1bc2DefGh", "group_guid": "Ba1bc23dE4F", "bitlinks": [{"campaign_guid": "Ca1bcd2EFGh", "bitlink_id": "bit.ly/1234abcd"}]}
+  customBitlinks.create:
+    args: {"custom_bitlink": "chauncey.ly/documentation", "bitlink_id": "chauncey.ly/1234abcd"}
+  customBitlinks.get:
+    args: {"custom_bitlink": "chauncey.ly/chauncey"}
+  customBitlinks.getClicks:
+    args: {"custom_bitlink": "chauncey.ly/chauncey", "unit": "month", "units": 1}
+  customBitlinks.getClicksByDestination:
+    args: {"custom_bitlink": "chauncey.ly/chauncey", "unit": "month", "units": 1}
+  customBitlinks.update:
+    args: {"custom_bitlink": "chauncey.ly/chauncey", "bitlink_id": "chauncey.ly/1234abcd"}
+  customDomains.create:
+    args: {"organization_guid": "Oa1bcd234eF", "custom_domain": "chauncey.ly", "group_guids": ["Ba1bc23dE4F"], "prevalidate": true}
+  customDomains.get:
+    args: {"custom_domain": "chauncey.ly"}
+  customDomains.getDns:
+    args: {"custom_domain": "chauncey.ly", "organization_guid": "Oa1bcd234eF"}
+  customDomains.list:
+    args: {"organization_guid": "Oa1bcd234eF"}
+  customDomains.update:
+    args: {"custom_domain": "chauncey.ly", "root_redirect": "https://dev.bitly.com", "https_enabled": true}
+  domains.getAgreements:
+    args: {"domain": "bit.ly"}
+  domains.listShortenable:
+    args: {}
+  domains.purchase:
+    args: {"organization_guid": "Oa1bcd234eF", "domain": "chauncey.ly"}
+  domains.search:
+    args: {"query": "acme"}
+  groups.createExport:
+    args: {"group_guid": "Ba1bc23dE4F", "export_type": "links_list"}
+  groups.get:
+    args: {"group_guid": "Ba1bc23dE4F"}
+  groups.getAgenticTrafficRollup:
+    args: {"group_guid": "Ba1bc23dE4F"}
+  groups.getClicks:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getEngagementsOverTime:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getFeatureUsage:
+    args: {"group_guid": "Ba1bc23dE4F"}
+  groups.getHistoricalUsage:
+    args: {"group_guid": "Ba1bc23dE4F"}
+  groups.getLinkClicksByCity:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getLinkClicksByCountry:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getLinkClicksByDevice:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getLinkClicksByReferrer:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getLinkClicksOverTime:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getMetricsByCity:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getMetricsByCountry:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getMetricsByDevice:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getMetricsByReferrer:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getMetricsByReferringNetwork:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getPreferences:
+    args: {"group_guid": "Ba1bc23dE4F"}
+  groups.getScansByCity:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getScansByCountry:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getScansOverTime:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getShortenCounts:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getTopLinksAndQrCodes:
+    args: {"group_guid": "Ba1bc23dE4F"}
+  groups.getTopLinksByClicks:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getTopLinksByEngagement:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.getTopQrCodesByScans:
+    args: {"group_guid": "Ba1bc23dE4F", "unit": "month", "units": 1}
+  groups.list:
+    args: {"organization_guid": "Oa1bcd234eF"}
+  groups.listTags:
+    args: {"group_guid": "Ba1bc23dE4F"}
+  groups.update:
+    args: {"group_guid": "Ba1bc23dE4F", "name": "My New Group", "organization_guid": "Oa1bcd234eF", "bsds": ["chauncey.ly"]}
+  groups.updatePreferences:
+    args: {"group_guid": "Ba1bc23dE4F", "domain_preference": "chauncey.ly"}
+  oauthApps.get:
+    args: {"client_id": "1234a56b789cd0e123456fg7h8901j123km45n6p"}
+  organizations.get:
+    args: {"organization_guid": "Oa1bcd234eF"}
+  organizations.getPlanLimits:
+    args: {"organization_guid": "Oa1bcd234eF"}
+  organizations.getShortenCounts:
+    args: {"organization_guid": "Oa1bcd234eF", "unit": "month", "units": 1}
+  organizations.getShortenCountsByGroup:
+    args: {"organization_guid": "Oa1bcd234eF"}
+  organizations.list:
+    args: {}
+  qrCodes.create:
+    args: {"title": "Minimal QR Code", "group_guid": "Ba1bc23dE4F", "destination": {"bitlink_id": "bit.ly/abc123"}, "tags": ["tag1", "tag2"]}
+  qrCodes.delete:
+    args: {"qrcode_id": "Qabcde12345"}
+  qrCodes.get:
+    args: {"qrcode_id": "Qabcde12345"}
+  qrCodes.getImage:
+    args: {"qrcode_id": "Qabcde12345"}
+  qrCodes.getScans:
+    args: {"qrcode_id": "Qabcde12345", "unit": "month", "units": 1}
+  qrCodes.getScansByBrowser:
+    args: {"qrcode_id": "Qabcde12345", "unit": "month", "units": 1}
+  qrCodes.getScansByCity:
+    args: {"qrcode_id": "Qabcde12345", "unit": "month", "units": 1}
+  qrCodes.getScansByCountry:
+    args: {"qrcode_id": "Qabcde12345", "unit": "month", "units": 1}
+  qrCodes.getScansByDeviceOs:
+    args: {"qrcode_id": "Qabcde12345", "unit": "month", "units": 1}
+  qrCodes.getScansSummary:
+    args: {"qrcode_id": "Qabcde12345", "unit": "month", "units": 1}
+  qrCodes.list:
+    args: {"group_guid": "Ba1bc23dE4F"}
+  qrCodes.redirect:
+    args: {"qrcode_id": "Qabcde12345", "long_url": "https://www.google.com"}
+  qrCodes.update:
+    args: {"qrcode_id": "Qabc123", "title": "Minimal QR Code Updated", "tags": ["tag1", "tag2"]}
+  qrCodes.updateMany:
+    args: {"group_guid": "Ba1bc23dE4F", "action": "edit_tags", "add_tags": ["tag1", "tag2"], "qr_code_ids": ["Qo9id25UxtOcnns", "Qb1a2c3d4e5f6g7"]}
+  qrCodes.upgradeToBitlink:
+    args: {"qrcode_id": "Qabcde12345"}
+  siteMetrics.getButtonClicksByCity:
+    args: {"site": ["M0123456789"], "unit": "month", "units": 1}
+  siteMetrics.getButtonClicksByCountry:
+    args: {"site": ["M0123456789"], "unit": "month", "units": 1}
+  siteMetrics.getButtonClicksByDevice:
+    args: {"site": ["M0123456789"], "unit": "month", "units": 1}
+  siteMetrics.getButtonClicksOverTime:
+    args: {"site": ["M0123456789"], "unit": "month", "units": 1}
+  siteMetrics.getCardDownloadsOverTime:
+    args: {"site": ["M0123456789"], "unit": "month", "units": 1}
+  siteMetrics.getOverview:
+    args: {"site": ["M0123456789"], "unit": "month", "units": 1}
+  siteMetrics.getTopButtons:
+    args: {"site": ["M0123456789"], "unit": "month", "units": 1}
+  siteMetrics.getViewsByCity:
+    args: {"site": ["M0123456789"], "unit": "month", "units": 1}
+  siteMetrics.getViewsByCountry:
+    args: {"site": ["M0123456789"], "unit": "month", "units": 1}
+  siteMetrics.getViewsByDevice:
+    args: {"site": ["M0123456789"], "unit": "month", "units": 1}
+  siteMetrics.getViewsByReferrer:
+    args: {"site": ["M0123456789"], "unit": "month", "units": 1}
+  siteMetrics.getViewsOverTime:
+    args: {"site": ["M0123456789"], "unit": "month", "units": 1}
+  sites.addImage:
+    args: {"site_id": "M0000guid01", "image_guid": "Ia1bcd234eF", "url": "https://example.com/image.png", "image_use": "profile", "crop": "{\"Min\": {\"X\": 0, \"Y\": 0}, \"Max\": {\"X\": 1, \"Y\": 1}}"}
+  sites.applyTemplate:
+    args: {"site_id": "M0000guid01", "template_guid": "T1234567890"}
+  sites.clone:
+    args: {"site_id": "M0000guid01", "uri": "bit.ly/m/mysite-copy"}
+  sites.create:
+    args: {"group_guid": "Ba1bc23dE4F", "domain": "bit.ly", "keyword": "mysite", "uri": "bit.ly/m/mysite"}
+  sites.createBlock:
+    args: {"site_id": "M0000guid01", "type": "bitlink", "content": {"bitlink_id": "bit.ly/GzmMT6", "link_title": "Short links, big results", "description": "my description"}, "is_active": true}
+  sites.createContainer:
+    args: {"site_id": "M0000guid01", "type": "grid"}
+  sites.delete:
+    args: {"site_id": "M0000guid01"}
+  sites.deleteBlock:
+    args: {"site_id": "M0000guid01", "block_id": "La1bcd234eF"}
+  sites.deleteRedirect:
+    args: {"site_id": "M0000guid01", "domain": "es.pn", "keyword": "promo"}
+  sites.discardDraft:
+    args: {"site_id": "M0000guid01"}
+  sites.get:
+    args: {"site_id": "M0000guid01"}
+  sites.getLinkPerformance:
+    args: {"site_id": "M0000guid01", "units": 1}
+  sites.getMetricsByCity:
+    args: {"site_id": "M0000guid01", "units": 1}
+  sites.getMetricsByCountry:
+    args: {"site_id": "M0000guid01", "units": 1}
+  sites.getMetricsByDevice:
+    args: {"site_id": "M0000guid01", "units": 1}
+  sites.getMetricsByReferrer:
+    args: {"site_id": "M0000guid01", "units": 1}
+  sites.getViews:
+    args: {"site_id": "M0000guid01", "units": 1}
+  sites.getViewsSummary:
+    args: {"site_id": "M0000guid01", "units": 1}
+  sites.list:
+    args: {"group_guid": "Ba1bc23dE4F"}
+  sites.listTemplates:
+    args: {"category": "Digital business card"}
+  sites.prevalidateYoutubeVideo:
+    args: {"launchpad_id": "Sa1bcd234eF", "video_id": "dQw4w9WgXcQ"}
+  sites.publish:
+    args: {"site_id": "M0000guid01"}
+  sites.update:
+    args: {"site_id": "M0000guid01", "uri": "bit.ly/m/bitlySocial", "display_name": "Bitly Social", "description": "All of our social links in one place", "qr_code_id": "Qabc123"}
+  sites.updateAppearance:
+    args: {"site_id": "M0000guid01", "theme_id": 1, "layout": "default", "font": "Inter", "hide_bitly_logo": false, "style_preference": "theme", "background_color": "#ffffff", "bottom_background_color": "#f5f5f5", "text_color": "#000000", "description_color": "#333333", "default_button_background_color": "#000000", "default_button_text_color": "#ffffff", "default_button_shape": "rounded"}
+  sites.updateBlock:
+    args: {"site_id": "M0000guid01", "block_id": "La1bcd234eF", "content": {"text": "Updated text content"}, "appearance": {"alignment": "center", "font_size": "large"}, "is_active": true, "is_pinned": true}
+  user.get:
+    args: {}
+  user.getPlatformLimits:
+    args: {"path": "/organizations/{organization_guid}"}
+  user.update:
+    args: {"name": "Chauncey McPufferson", "default_group_guid": "Ba1bc23dE4F"}
+  webhooks.create:
+    args: {"is_active": true, "organization_guid": "Oa1bcd234eF", "group_guid": "Ba1bc23dE4F", "name": "My Webhook", "event": "decodes", "url": "https://bitly.com/webhooks", "oauth_url": "https://fake.com/oauth", "client_id": "fakeclientid123", "client_secret": "itsasecreticanttellyou"}
+  webhooks.delete:
+    args: {"webhook_guid": "Wa1bcDefG23"}
+  webhooks.get:
+    args: {"webhook_guid": "Wa1bcDefG23"}
+  webhooks.list:
+    args: {"organization_guid": "Oa1bcd234eF"}
+  webhooks.update:
+    args: {"webhook_guid": "Wa1bcDefG23", "guid": "Wa1bcDefG23", "is_active": true, "organization_guid": "Oa1bcd234eF", "group_guid": "Ba1bc23dE4F", "name": "My Webhook", "event": "decodes", "url": "https://bitly.com/webhooks", "oauth_url": "https://fake.com/oauth", "client_id": "fakeclientid123", "client_secret": "itsasecreticanttellyou"}
+  webhooks.verify:
+    args: {"webhook_guid": "Wa1bcDefG23"}

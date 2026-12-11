@@ -1,0 +1,109 @@
+---
+title: "Amazon Selling Partner API: Tracking"
+sidebarTitle: "Tracking"
+description: "Amazon Selling Partner API reference for Tracking: 1 `amazonsellingpartner.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getShipmentTracking
+
+`tracking.getShipmentTracking`
+
+Returns tracking information for a shipment. Query: id, acsin, aftn, containerNumber, houseBillOfLadingNumber, proNumber, carrierTracking.trackingNumber, carrierTracking.carrierCode. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::shipments:track), not the seller's, so it needs the app's client secret on the integration.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.tracking.getShipmentTracking({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The unique tracking request identifier. |
+| `acsin` | `string` | No | The Air Cargo Shipment Identification Number. |
+| `aftn` | `string` | No | The Amazon Fulfillment Tracking Number. |
+| `containerNumber` | `string` | No | The container number provided by the Logistics Service Provider. |
+| `houseBillOfLadingNumber` | `string` | No | The House Bill of Lading (HBL) number. |
+| `proNumber` | `string` | No | The PRO number assigned by the freight carrier |
+| `carrierTracking.trackingNumber` | `string` | No | The tracking number assigned by the carrier. |
+| `carrierTracking.carrierCode` | `string` | No | The carrier code associated with the carrier tracking number. |
+| `acceptLanguage` | `string` | No | The preferred natural language and locale of the client, in POSIX locale format. Currently supports `en-US` only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackingDetail` | `object \| null` | No | Current and historical tracking information for a shipment. |
+
+<AccordionGroup>
+<Accordion title="trackingDetail full type">
+
+```text
+{
+  identifier?: {
+    id?: string | null,
+    carrierTracking?: {
+      trackingNumber?: string | null,
+      carrierCode?: string | null
+    } | null,
+    acsin?: string | null,
+    aftn?: string | null,
+    containerNumber?: string | null,
+    houseBillOfLadingNumber?: string | null,
+    proNumber?: string | null
+  } | null,
+  trackingUrl?: string | null,
+  trackingEstimates?: {
+    type?: string | null,
+    estimatedInterval?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    lastUpdatedTime?: string | null
+  }[] | null,
+  latestMilestone?: {
+    status?: {
+      code?: string | null,
+      subCode?: string | null,
+      description?: string | null
+    } | null,
+    location?: {
+      address?: {
+        city?: string | null,
+        region?: string | null,
+        countryCode?: string | null
+      } | null
+    } | null,
+    occurredAt?: string | null
+  } | null,
+  milestoneHistory?: {
+    status?: {
+      code?: string | null,
+      subCode?: string | null,
+      description?: string | null
+    } | null,
+    location?: {
+      address?: {
+        city?: string | null,
+        region?: string | null,
+        countryCode?: string | null
+      } | null
+    } | null,
+    occurredAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

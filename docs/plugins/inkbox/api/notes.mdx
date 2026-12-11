@@ -1,0 +1,359 @@
+---
+title: "Inkbox API: Notes"
+sidebarTitle: "Notes"
+description: "Inkbox API reference for Notes: 8 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## access.grant
+
+`notes.access.grant`
+
+Grants an agent identity (`identity_id`) read and edit access to a note.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.notes.access.grant({ note_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `identity_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `note_id` | `string \| null` | No | — |
+| `identity_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## access.list
+
+`notes.access.list`
+
+Lists the agent identities that have been granted access to a note.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.notes.access.list({ note_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  note_id?: string | null,
+  identity_id?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## access.revoke
+
+`notes.access.revoke`
+
+Revokes an agent identity's access to a note.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.notes.access.revoke({ note_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `identity_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## create
+
+`notes.create`
+
+Creates a note with a `body` and optional `title`; the creator is recorded from the API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.notes.create({ title: 'Escalation policy', body: 'Refunds over $500 need a human approval.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `title` | `string \| null` | No | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `access` | `object[] \| null` | No | Raw ``note_access`` rows for this note, inlined so the console can skip a follow-up ``GET /notes/{id}/access`` per row. Empty when the note has zero grants (typical for human-authored notes); not a 'not loaded' sentinel — every response path populates this field. |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  id?: string | null,
+  note_id?: string | null,
+  identity_id?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Deletes a note. Any caller who can see the note can delete it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.notes.delete({ note_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`notes.get`
+
+Returns one note by `note_id`, with its body and access grants.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.notes.get({ note_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `access` | `object[] \| null` | No | Raw ``note_access`` rows for this note, inlined so the console can skip a follow-up ``GET /notes/{id}/access`` per row. Empty when the note has zero grants (typical for human-authored notes); not a 'not loaded' sentinel — every response path populates this field. |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  id?: string | null,
+  note_id?: string | null,
+  identity_id?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+Lists notes visible to the caller, with full-text search `q` over title and body, an `identity_id` filter and ordering.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.notes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string \| null` | No | Full-text query against title + body. |
+| `identity_id` | `string \| null` | No | Filter to notes granted to this identity (joins against the note_access table). |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order` | `recent \| created` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  created_by?: string | null,
+  title?: string | null | null,
+  body?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    note_id?: string | null,
+    identity_id?: string | null,
+    created_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`notes.update`
+
+Updates a note's `title` and/or `body`. Any caller who can see the note can edit it.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.notes.update({ note_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `title` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `access` | `object[] \| null` | No | Raw ``note_access`` rows for this note, inlined so the console can skip a follow-up ``GET /notes/{id}/access`` per row. Empty when the note has zero grants (typical for human-authored notes); not a 'not loaded' sentinel — every response path populates this field. |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  id?: string | null,
+  note_id?: string | null,
+  identity_id?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,309 @@
+---
+title: "Phrase Strings API: Custom Metadata Properties"
+sidebarTitle: "Custom Metadata Properties"
+description: "Phrase Strings API reference for Custom Metadata Properties: 5 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customMetadataProperties.create`
+
+Create a new custom metadata property.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.customMetadataProperties.create({ account_id: 'abcd1234', name: 'checkout-flow', data_type: 'boolean' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `name` | `string` | Yes | name of the property |
+| `data_type` | `boolean \| date \| link \| multi_select \| number \| single_select \| string \| text` | Yes | data type of the property |
+| `project_ids` | `string[]` | No | ids of projects that the property belongs to |
+| `description` | `string` | No | description of property |
+| `value_options` | `string[]` | No | value options of property (only applies to single or multi select properties) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `data_type` | `string \| null` | No | data type of the property |
+| `user` | `object \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+| `value_options` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customMetadataProperties.delete`
+
+Destroy a custom metadata property of an account. This endpoint is only available to accounts with advanced plans or above.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.customMetadataProperties.delete({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customMetadataProperties.get`
+
+Get details of a single custom property.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.customMetadataProperties.get({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `data_type` | `string \| null` | No | data type of the property |
+| `user` | `object \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+| `value_options` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customMetadataProperties.list`
+
+List all custom metadata properties for an account. This endpoint is only available to accounts with advanced plans or above.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.customMetadataProperties.list({ account_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `data_type` | `boolean \| date \| link \| multi_select \| number \| single_select \| string \| text` | No | data type of the property |
+| `project_id` | `string` | No | id of project that the properties belong to |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `q` | `string` | No | query to find a property by name |
+| `sort` | `string` | No | Sort criteria. Can be one of: name, data_type, created_at. |
+| `order` | `string` | No | Order direction. Can be one of: asc, desc. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  data_type?: string | null,
+  user?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  projects?: {
+    id?: string | null,
+    name?: string | null,
+    main_format?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  value_options?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customMetadataProperties.update`
+
+Update an existing custom metadata property.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.customMetadataProperties.update({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+| `name` | `string` | No | name of the property |
+| `project_ids` | `string[]` | No | ids of projects that the property belongs to |
+| `description` | `string \| null` | No | description of property. Send an empty string or `null` to clear the value; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `value_options` | `string[]` | No | value options of property (only applies to single or multi select properties) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `data_type` | `string \| null` | No | data type of the property |
+| `user` | `object \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+| `value_options` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

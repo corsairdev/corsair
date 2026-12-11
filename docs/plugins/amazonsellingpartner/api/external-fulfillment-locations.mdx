@@ -1,0 +1,60 @@
+---
+title: "Amazon Selling Partner API: External Fulfillment Locations"
+sidebarTitle: "External Fulfillment Locations"
+description: "Amazon Selling Partner API reference for External Fulfillment Locations: 1 `amazonsellingpartner.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSandboxLocation
+
+`externalFulfillmentLocations.createSandboxLocation`
+
+Creates a sandbox location and merchant in the test environment. This operation is available only in the sandbox environment and is used for onboarding test locations. Idempotency is ensured on locationName. Body: merchantIds (required), marketplaceId (required), channels, locationName (required). Sandbox only (externalFulfillmentLocations API): answers only with environment sandbox; the plugin refuses it in production.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentLocations.createSandboxLocation({
+	merchantIds: ['MERCHANT_ID_1'],
+	marketplaceId: 'A21TJRUUN4KGV',
+	channels: ['FBA', 'MFN'],
+	locationName: 'TestWarehouse1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantIds` | `string[]` | Yes | The list of merchant identifiers to create the location for. This list will have more than one entry only in case of MSF (Multi-Seller Fulfillment) location creation. In other cases, only one merchant should be passed in. |
+| `marketplaceId` | `string` | Yes | The identifier for the marketplace. Refer to Marketplace IDs for the full list of supported marketplace IDs. |
+| `channels` | `(FBA \| MFN)[]` | No | The list of channels to enable for the location. Defaults to ["FBA", "MFN"] if not specified. |
+| `locationName` | `string` | Yes | The name for the sandbox location. Idempotency is ensured on this field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationIds` | `object \| null` | No | A map of channel to location identifier. |
+
+<AccordionGroup>
+<Accordion title="locationIds full type">
+
+```text
+{
+  FBA?: string | null,
+  MFN?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

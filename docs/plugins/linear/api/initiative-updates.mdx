@@ -1,0 +1,524 @@
+---
+title: "Linear API: Initiative Updates"
+sidebarTitle: "Initiative Updates"
+description: "Linear API reference for Initiative Updates: 6 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`initiativeUpdates.archive`
+
+Archives an update and recalculates the initiative’s health from the remaining updates. You must be the author or have permission to manage workspace entities. Use initiativeUpdateUnarchive to restore it.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.initiativeUpdates.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the initiative update to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  body?: string | null,
+  commentCount?: number | null,
+  createdAt?: string | null,
+  diff?: any | null,
+  diffMarkdown?: string | null,
+  editedAt?: string | null,
+  health?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isDiffHidden?: boolean | null,
+  isStale?: boolean | null,
+  reactionData?: any | null,
+  reactions?: {
+    id?: string | null
+  }[] | null,
+  slugId?: string | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`initiativeUpdates.create`
+
+Publishes an update, records the current user as author, captures the initiative’s projects, and refreshes its health. Provide the written message in input.body.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.initiativeUpdates.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The initiative update object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  body?: string | null,
+  health?: atRisk | offTrack | onTrack | null,
+  id?: string | null,
+  initiativeId: string,
+  isDiffHidden?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `initiativeUpdate` | `object \| null` | No | The initiative update that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="initiativeUpdate full type">
+
+```text
+{
+  archivedAt?: string | null,
+  body?: string | null,
+  commentCount?: number | null,
+  createdAt?: string | null,
+  diff?: any | null,
+  diffMarkdown?: string | null,
+  editedAt?: string | null,
+  health?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isDiffHidden?: boolean | null,
+  isStale?: boolean | null,
+  reactionData?: any | null,
+  reactions?: {
+    id?: string | null
+  }[] | null,
+  slugId?: string | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`initiativeUpdates.get`
+
+Returns a single initiative update by its identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.initiativeUpdates.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the initiative update to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `body` | `string \| null` | No | The update content in markdown format. |
+| `commentCount` | `number \| null` | No | Number of comments associated with the initiative update. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `diff` | `any \| null` | No | Changes between the project snapshots captured by this initiative update and the previous update. These are changes at publication time, rather than changes since your last API request. Null if snapshot data is unavailable. |
+| `diffMarkdown` | `string \| null` | No | Changes in the initiative's project snapshots since the previous update, in Markdown. Null if snapshot data is unavailable. |
+| `editedAt` | `string \| null` | No | The time the update was edited. |
+| `health` | `string \| null` | No | The health of the initiative at the time this update was posted. Possible values are onTrack, atRisk, or offTrack. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `initiative` | `object \| null` | No | The initiative that this status update was posted to. |
+| `isDiffHidden` | `boolean \| null` | No | Whether the diff between this update and the previous one should be hidden in the UI. Only used for legacy updates. Not settable in the UI. |
+| `isStale` | `boolean \| null` | No | Whether this update's health is outdated based on its age and the initiative's update reminder schedule. |
+| `reactionData` | `any \| null` | No | Emoji reaction summary, grouped by emoji type. |
+| `reactions` | `object[] \| null` | No | Reactions associated with the initiative update. |
+| `slugId` | `string \| null` | No | The update's unique URL slug. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `url` | `string \| null` | No | The URL to the initiative update. |
+| `user` | `object \| null` | No | The user who wrote the update. |
+
+<AccordionGroup>
+<Accordion title="initiative full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`initiativeUpdates.list`
+
+Returns all initiative status updates in the workspace, with optional filtering. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.initiativeUpdates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filter returned initiative updates. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  initiative?: Record<string, any> | null,
+  or?: Record<string, any>[] | null,
+  reactions?: Record<string, any> | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  user?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  body?: string | null,
+  commentCount?: number | null,
+  createdAt?: string | null,
+  diff?: any | null,
+  diffMarkdown?: string | null,
+  editedAt?: string | null,
+  health?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isDiffHidden?: boolean | null,
+  isStale?: boolean | null,
+  reactionData?: any | null,
+  reactions?: {
+    id?: string | null
+  }[] | null,
+  slugId?: string | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`initiativeUpdates.unarchive`
+
+Restores an archived update and recalculates the initiative’s health. You must be the author or have permission to manage workspace entities.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.initiativeUpdates.unarchive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the initiative update to unarchive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  body?: string | null,
+  commentCount?: number | null,
+  createdAt?: string | null,
+  diff?: any | null,
+  diffMarkdown?: string | null,
+  editedAt?: string | null,
+  health?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isDiffHidden?: boolean | null,
+  isStale?: boolean | null,
+  reactionData?: any | null,
+  reactions?: {
+    id?: string | null
+  }[] | null,
+  slugId?: string | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`initiativeUpdates.update`
+
+Edits an update’s message or health. You must be the author or have permission to manage workspace entities. Editing the latest update while it is less than one hour old also refreshes its project snapshots.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.initiativeUpdates.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the initiative update to update. |
+| `input` | `object` | Yes | The properties of the initiative update to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  body?: string | null,
+  health?: atRisk | offTrack | onTrack | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `initiativeUpdate` | `object \| null` | No | The initiative update that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="initiativeUpdate full type">
+
+```text
+{
+  archivedAt?: string | null,
+  body?: string | null,
+  commentCount?: number | null,
+  createdAt?: string | null,
+  diff?: any | null,
+  diffMarkdown?: string | null,
+  editedAt?: string | null,
+  health?: string | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isDiffHidden?: boolean | null,
+  isStale?: boolean | null,
+  reactionData?: any | null,
+  reactions?: {
+    id?: string | null
+  }[] | null,
+  slugId?: string | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

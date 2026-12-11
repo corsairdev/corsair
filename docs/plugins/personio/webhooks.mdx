@@ -1,0 +1,841 @@
+---
+title: "Personio webhooks"
+sidebarTitle: "Webhooks"
+description: "Personio incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Personio plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/personio/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `absencePeriodCreated` (`events.absencePeriodCreated`)
+  - `absencePeriodDeleted` (`events.absencePeriodDeleted`)
+  - `absencePeriodUpdatedStatus` (`events.absencePeriodUpdatedStatus`)
+  - `absencePeriodUpdatedTimerange` (`events.absencePeriodUpdatedTimerange`)
+  - `attendancePeriodCreated` (`events.attendancePeriodCreated`)
+  - `attendancePeriodDeleted` (`events.attendancePeriodDeleted`)
+  - `attendancePeriodUpdated` (`events.attendancePeriodUpdated`)
+  - `documentCreated` (`events.documentCreated`)
+  - `documentDeleted` (`events.documentDeleted`)
+  - `documentSigned` (`events.documentSigned`)
+  - `documentUpdated` (`events.documentUpdated`)
+  - `employmentCreated` (`events.employmentCreated`)
+  - `employmentDeleted` (`events.employmentDeleted`)
+  - `employmentStarted` (`events.employmentStarted`)
+  - `employmentTerminated` (`events.employmentTerminated`)
+  - `employmentUpdated` (`events.employmentUpdated`)
+  - `employmentUpdatedCostCenters` (`events.employmentUpdatedCostCenters`)
+  - `personCreated` (`events.personCreated`)
+  - `personDeleted` (`events.personDeleted`)
+  - `personUpdated` (`events.personUpdated`)
+- `registration`
+  - `ping` (`registration.ping`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Absence Period Created
+
+`events.absencePeriodCreated`
+
+Personio webhook for absence-period.created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `absence-period.created` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            absencePeriodCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Absence Period Deleted
+
+`events.absencePeriodDeleted`
+
+Personio webhook for absence-period.deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `absence-period.deleted` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            absencePeriodDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Absence Period Updated Status
+
+`events.absencePeriodUpdatedStatus`
+
+Personio webhook for absence-period.updated.status.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `absence-period.updated.status` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            absencePeriodUpdatedStatus: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Absence Period Updated Timerange
+
+`events.absencePeriodUpdatedTimerange`
+
+Personio webhook for absence-period.updated.timerange.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `absence-period.updated.timerange` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            absencePeriodUpdatedTimerange: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Attendance Period Created
+
+`events.attendancePeriodCreated`
+
+Personio webhook for attendance-period.created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `attendance-period.created` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            attendancePeriodCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Attendance Period Deleted
+
+`events.attendancePeriodDeleted`
+
+Personio webhook for attendance-period.deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `attendance-period.deleted` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            attendancePeriodDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Attendance Period Updated
+
+`events.attendancePeriodUpdated`
+
+Personio webhook for attendance-period.updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `attendance-period.updated` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            attendancePeriodUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Document Created
+
+`events.documentCreated`
+
+Personio webhook for document.created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `document.created` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            documentCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Document Deleted
+
+`events.documentDeleted`
+
+Personio webhook for document.deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `document.deleted` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            documentDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Document Signed
+
+`events.documentSigned`
+
+Personio webhook for document.signed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `document.signed` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            documentSigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Document Updated
+
+`events.documentUpdated`
+
+Personio webhook for document.updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `document.updated` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            documentUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Employment Created
+
+`events.employmentCreated`
+
+Personio webhook for employment.created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `employment.created` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            employmentCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Employment Deleted
+
+`events.employmentDeleted`
+
+Personio webhook for employment.deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `employment.deleted` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            employmentDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Employment Started
+
+`events.employmentStarted`
+
+Personio webhook for employment.started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `employment.started` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            employmentStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Employment Terminated
+
+`events.employmentTerminated`
+
+Personio webhook for employment.terminated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `employment.terminated` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            employmentTerminated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Employment Updated
+
+`events.employmentUpdated`
+
+Personio webhook for employment.updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `employment.updated` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            employmentUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Employment Updated Cost Centers
+
+`events.employmentUpdatedCostCenters`
+
+Personio webhook for employment.updated.cost-centers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `employment.updated.cost-centers` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            employmentUpdatedCostCenters: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Person Created
+
+`events.personCreated`
+
+Personio webhook for person.created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `person.created` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            personCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Person Deleted
+
+`events.personDeleted`
+
+Personio webhook for person.deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `person.deleted` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            personDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Person Updated
+
+`events.personUpdated`
+
+Personio webhook for person.updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `person.updated` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        events: {
+            personUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Registration
+
+### Ping
+
+`registration.ping`
+
+Acknowledge Personio’s registration ping.
+
+**Payload:** `undefined`
+
+
+**`webhookHooks` example**
+
+```ts
+personio({
+    webhookHooks: {
+        registration: {
+            ping: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

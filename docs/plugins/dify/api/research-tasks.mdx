@@ -1,0 +1,703 @@
+---
+title: "Dify API: Research Tasks"
+sidebarTitle: "Research Tasks"
+description: "Dify API reference for Research Tasks: 6 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`researchTasks.cancel`
+
+Cancels a research task that has not finished and returns it with `stage` `canceled`. The record is kept and results already written stay readable with List Research Task Results. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.researchTasks.cancel({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', research_task_id: '8e9f0a1b-2c3d-4e5f-a6b7-c8d9e0f1a2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `research_task_id` | `string` | Yes | Research task ID. From [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_usd` | `number \| null \| null` | No | Spend ceiling from the request in USD. `null` when none was set. |
+| `completed_at` | `number \| null \| null` | No | When the task reached `completed`, `failed`, or `canceled`, in epoch milliseconds. `null` while the task is running. |
+| `cost` | `object \| null` | No | Spend recorded so far. |
+| `created_at` | `number \| null` | No | Epoch milliseconds when the task was created. |
+| `error` | `string \| null \| null` | No | Failure code, the same value as `failure.code`. Present only when `stage` is `failed`, and `null` otherwise, including for canceled tasks. On a failed research task, `failure.code` is one of `RESEARCH_TASK_CAPABILITY_REVOKED`, `RESEARCH_TASK_DISPATCH_DEAD`, `RESEARCH_TASK_EXECUTION_ATTEMPTS_EXHAUSTED`, `RESEARCH_TASK_FAILED`, `RESEARCH_TASK_PERMISSION_SNAPSHOT_INVALID`, or `RESEARCH_TASK_RUNTIME_SNAPSHOT_INVALID`. |
+| `failure` | `object \| null` | No | Error details. Present only when `stage` is `failed`, and `null` otherwise. Members without a value are `null` here. `traceId` is the task ID. When `action` is `retry`, create a new task with [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task). |
+| `id` | `string \| null` | No | Research task ID. Use it as `research_task_id` in the task operations. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `limits` | `object \| null` | No | Limits from the request, with snake_case keys. `null` when the request carried no `limits`. A member that was not sent is `null`. Convert the keys back to camelCase before sending them to [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task) again. |
+| `metadata` | `object \| null` | No | The `metadata` object sent at creation, without keys that start with `__knowledgeFs`. |
+| `mode` | `string \| null \| null` | No | Retrieval depth of the task: `fast`, `deep`, or `research`. |
+| `query` | `string \| null` | No | The research question as stored. |
+| `query_images` | `object[] \| null` | No | Images used in the original query. Omitted for text-only queries. |
+| `stage` | `string \| null` | No | Where the task is in its lifecycle. Tasks move forward one stage at a time: - `queued`: accepted, waiting for a worker. - `planning`: resolving the retrieval plan. - `retrieving`: searching the knowledge base. A retrieval checkpoint may be written. - `analyzing`: reading and weighing the retrieved chunks. - `generating`: writing the answer. The final result is written during this stage. - `completed`: finished. Read its results with [List Research Task Results](https://docs.dify.ai/en/api-reference/research-tasks/list-research-task-results). - `failed`: stopped with an error. See `error` and `failure`. - `canceled`: stopped by [Cancel Research Task](https://docs.dify.ai/en/api-reference/research-tasks/cancel-research-task) or by the budget. - `paused`: The task is paused. Check any failure details with the deployment operator, or cancel it. `completed`, `failed`, and `canceled` are terminal. |
+| `top_k` | `number \| null \| null` | No | Maximum number of chunks kept after the search results are merged and reranked: the request's `topK`, or the knowledge base's **TOP K** when omitted. |
+| `updated_at` | `number \| null` | No | Epoch milliseconds of the last update to the task record, including internal checkpoints and retry scheduling. |
+
+<AccordionGroup>
+<Accordion title="cost full type">
+
+```text
+{
+  budgetExceeded?: boolean | null,
+  budgetUsd?: number | null,
+  entries?: {
+    costUsd?: number | null,
+    provider?: string | null,
+    recordedAt?: number | null,
+    step?: string | null,
+    usage?: {
+    } | null
+  }[] | null,
+  totalUsd?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failure full type">
+
+```text
+{
+  action?: string | null | null,
+  category?: string | null,
+  code?: string | null,
+  message?: string | null,
+  parameters?: {
+  } | null | null,
+  retryPolicy?: string | null,
+  stage?: string | null | null,
+  traceId?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  max_retrieval_steps?: number | null | null,
+  max_scanned_resources?: number | null | null,
+  max_tool_calls?: number | null | null,
+  timeout_ms?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="query_images full type">
+
+```text
+{
+  byte_size?: number | null | null,
+  mime_type?: string | null | null,
+  name?: string | null | null,
+  preview_url?: string | null | null,
+  upload_file_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`researchTasks.create`
+
+Creates a research task for a question and returns it with `stage` `queued`. The task then runs in the background. For the plan, create, poll, and read flow, see Run a Research Task. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.researchTasks.create({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', idempotencyKey: 'research-password-reset-2026-12-08', query: 'How do I reset my password?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `idempotencyKey` | `string` | No | Optional key that makes creation safe to retry. Use 8 to 255 printable ASCII characters without leading or trailing whitespace; a malformed key answers `400`. Repeating the same key and body with the same API key returns the original task, in its current state, with `202` instead of creating another. Keys are unique within the workspace: reusing a key with a different body, from another API key, in another knowledge base, or for another operation answers `409`. |
+| `budgetUsd` | `number \| null` | No | Spend ceiling in USD. Enforced while the task runs, not at creation. The task is accepted even when the [Plan Research Task](https://docs.dify.ai/en/api-reference/research-tasks/plan-research-task) estimate exceeds it. Before each model call, the task checks the call's worst-case cost against the budget, and it is canceled instead of making a call that could pass the budget. A call can still cost more than its worst-case estimate, so `cost.totalUsd` can end above `budgetUsd`. A budget cancellation before the `generating` stage leaves the task with no answer. Worst-case costs usually run well above the plan's estimates, so when you need an answer, set the ceiling well above `estimates.costUsd.max`, and higher still for a large `topK`. A task stopped by its budget ends in stage `canceled`. |
+| `limits` | `object \| null` | No | Checked once, at creation, against the plan's estimates. A task whose estimates exceed a limit is rejected with `422`. Omitting `limits` skips these checks. Use `budgetUsd` to bound spending while the task runs. An estimate equal to its limit passes. Size these against the `estimates` from [Plan Research Task](https://docs.dify.ai/en/api-reference/research-tasks/plan-research-task). |
+| `metadata` | `object` | No | Free-form object stored with the task and returned as `metadata`. Keys that start with `__knowledgeFs` are reserved and dropped. Include a unique value such as `client_request_id` to recognize the task if the creation response is lost. This helps you find the task. To make a retry return the original task instead of creating another, send `Idempotency-Key`. |
+| `mode` | `fast \| deep \| research \| null` | No | Retrieval depth: `fast`, `deep`, or `research` (see [Retrieval Depth](https://docs.dify.ai/en/cloud/use-dify/knowledge-base/retrieval-settings#retrieval-depth)). Omit it to use the knowledge base's default depth, `retrieval.default_mode` in [Get Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/get-knowledge-base-settings). |
+| `query` | `string` | Yes | The question. Use a nonblank query. Also limited to 16,384 UTF-8 bytes. |
+| `topK` | `number \| null` | No | Maximum number of chunks kept after the search results are merged and reranked. Explicit values must be between 1 and 50. If omitted, uses the knowledge base's published **TOP K** setting, which can be up to 100. Higher values give the model more context and more noise. Lower values stay focused and can miss relevant chunks. |
+
+<AccordionGroup>
+<Accordion title="limits full type">
+
+```text
+{
+  maxRetrievalSteps?: number | null,
+  maxScannedResources?: number | null,
+  maxToolCalls?: number | null,
+  timeoutMs?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_usd` | `number \| null \| null` | No | Spend ceiling from the request in USD. `null` when none was set. |
+| `completed_at` | `number \| null \| null` | No | When the task reached `completed`, `failed`, or `canceled`, in epoch milliseconds. `null` while the task is running. |
+| `cost` | `object \| null` | No | Spend recorded so far. |
+| `created_at` | `number \| null` | No | Epoch milliseconds when the task was created. |
+| `error` | `string \| null \| null` | No | Failure code, the same value as `failure.code`. Present only when `stage` is `failed`, and `null` otherwise, including for canceled tasks. On a failed research task, `failure.code` is one of `RESEARCH_TASK_CAPABILITY_REVOKED`, `RESEARCH_TASK_DISPATCH_DEAD`, `RESEARCH_TASK_EXECUTION_ATTEMPTS_EXHAUSTED`, `RESEARCH_TASK_FAILED`, `RESEARCH_TASK_PERMISSION_SNAPSHOT_INVALID`, or `RESEARCH_TASK_RUNTIME_SNAPSHOT_INVALID`. |
+| `failure` | `object \| null` | No | Error details. Present only when `stage` is `failed`, and `null` otherwise. Members without a value are `null` here. `traceId` is the task ID. When `action` is `retry`, create a new task with [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task). |
+| `id` | `string \| null` | No | Research task ID. Use it as `research_task_id` in the task operations. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `limits` | `object \| null` | No | Limits from the request, with snake_case keys. `null` when the request carried no `limits`. A member that was not sent is `null`. Convert the keys back to camelCase before sending them to [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task) again. |
+| `metadata` | `object \| null` | No | The `metadata` object sent at creation, without keys that start with `__knowledgeFs`. |
+| `mode` | `string \| null \| null` | No | Retrieval depth of the task: `fast`, `deep`, or `research`. |
+| `query` | `string \| null` | No | The research question as stored. |
+| `query_images` | `object[] \| null` | No | Images used in the original query. Omitted for text-only queries. |
+| `stage` | `string \| null` | No | Where the task is in its lifecycle. Tasks move forward one stage at a time: - `queued`: accepted, waiting for a worker. - `planning`: resolving the retrieval plan. - `retrieving`: searching the knowledge base. A retrieval checkpoint may be written. - `analyzing`: reading and weighing the retrieved chunks. - `generating`: writing the answer. The final result is written during this stage. - `completed`: finished. Read its results with [List Research Task Results](https://docs.dify.ai/en/api-reference/research-tasks/list-research-task-results). - `failed`: stopped with an error. See `error` and `failure`. - `canceled`: stopped by [Cancel Research Task](https://docs.dify.ai/en/api-reference/research-tasks/cancel-research-task) or by the budget. - `paused`: The task is paused. Check any failure details with the deployment operator, or cancel it. `completed`, `failed`, and `canceled` are terminal. |
+| `top_k` | `number \| null \| null` | No | Maximum number of chunks kept after the search results are merged and reranked: the request's `topK`, or the knowledge base's **TOP K** when omitted. |
+| `updated_at` | `number \| null` | No | Epoch milliseconds of the last update to the task record, including internal checkpoints and retry scheduling. |
+
+<AccordionGroup>
+<Accordion title="cost full type">
+
+```text
+{
+  budgetExceeded?: boolean | null,
+  budgetUsd?: number | null,
+  entries?: {
+    costUsd?: number | null,
+    provider?: string | null,
+    recordedAt?: number | null,
+    step?: string | null,
+    usage?: {
+    } | null
+  }[] | null,
+  totalUsd?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failure full type">
+
+```text
+{
+  action?: string | null | null,
+  category?: string | null,
+  code?: string | null,
+  message?: string | null,
+  parameters?: {
+  } | null | null,
+  retryPolicy?: string | null,
+  stage?: string | null | null,
+  traceId?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  max_retrieval_steps?: number | null | null,
+  max_scanned_resources?: number | null | null,
+  max_tool_calls?: number | null | null,
+  timeout_ms?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="query_images full type">
+
+```text
+{
+  byte_size?: number | null | null,
+  mime_type?: string | null | null,
+  name?: string | null | null,
+  preview_url?: string | null | null,
+  upload_file_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`researchTasks.get`
+
+Returns the current state of a research task: `stage`, cost so far, limits, timestamps, and error details when it failed. Poll until `stage` is `completed`, `failed`, or `canceled`. The answer is not on this object. For the plan, create, poll, and read flow, see Run a Research Task. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.researchTasks.get({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', research_task_id: '8e9f0a1b-2c3d-4e5f-a6b7-c8d9e0f1a2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `research_task_id` | `string` | Yes | Research task ID. From [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_usd` | `number \| null \| null` | No | Spend ceiling from the request in USD. `null` when none was set. |
+| `completed_at` | `number \| null \| null` | No | When the task reached `completed`, `failed`, or `canceled`, in epoch milliseconds. `null` while the task is running. |
+| `cost` | `object \| null` | No | Spend recorded so far. |
+| `created_at` | `number \| null` | No | Epoch milliseconds when the task was created. |
+| `error` | `string \| null \| null` | No | Failure code, the same value as `failure.code`. Present only when `stage` is `failed`, and `null` otherwise, including for canceled tasks. On a failed research task, `failure.code` is one of `RESEARCH_TASK_CAPABILITY_REVOKED`, `RESEARCH_TASK_DISPATCH_DEAD`, `RESEARCH_TASK_EXECUTION_ATTEMPTS_EXHAUSTED`, `RESEARCH_TASK_FAILED`, `RESEARCH_TASK_PERMISSION_SNAPSHOT_INVALID`, or `RESEARCH_TASK_RUNTIME_SNAPSHOT_INVALID`. |
+| `failure` | `object \| null` | No | Error details. Present only when `stage` is `failed`, and `null` otherwise. Members without a value are `null` here. `traceId` is the task ID. When `action` is `retry`, create a new task with [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task). |
+| `id` | `string \| null` | No | Research task ID. Use it as `research_task_id` in the task operations. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `limits` | `object \| null` | No | Limits from the request, with snake_case keys. `null` when the request carried no `limits`. A member that was not sent is `null`. Convert the keys back to camelCase before sending them to [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task) again. |
+| `metadata` | `object \| null` | No | The `metadata` object sent at creation, without keys that start with `__knowledgeFs`. |
+| `mode` | `string \| null \| null` | No | Retrieval depth of the task: `fast`, `deep`, or `research`. |
+| `query` | `string \| null` | No | The research question as stored. |
+| `query_images` | `object[] \| null` | No | Images used in the original query. Omitted for text-only queries. |
+| `stage` | `string \| null` | No | Where the task is in its lifecycle. Tasks move forward one stage at a time: - `queued`: accepted, waiting for a worker. - `planning`: resolving the retrieval plan. - `retrieving`: searching the knowledge base. A retrieval checkpoint may be written. - `analyzing`: reading and weighing the retrieved chunks. - `generating`: writing the answer. The final result is written during this stage. - `completed`: finished. Read its results with [List Research Task Results](https://docs.dify.ai/en/api-reference/research-tasks/list-research-task-results). - `failed`: stopped with an error. See `error` and `failure`. - `canceled`: stopped by [Cancel Research Task](https://docs.dify.ai/en/api-reference/research-tasks/cancel-research-task) or by the budget. - `paused`: The task is paused. Check any failure details with the deployment operator, or cancel it. `completed`, `failed`, and `canceled` are terminal. |
+| `top_k` | `number \| null \| null` | No | Maximum number of chunks kept after the search results are merged and reranked: the request's `topK`, or the knowledge base's **TOP K** when omitted. |
+| `updated_at` | `number \| null` | No | Epoch milliseconds of the last update to the task record, including internal checkpoints and retry scheduling. |
+
+<AccordionGroup>
+<Accordion title="cost full type">
+
+```text
+{
+  budgetExceeded?: boolean | null,
+  budgetUsd?: number | null,
+  entries?: {
+    costUsd?: number | null,
+    provider?: string | null,
+    recordedAt?: number | null,
+    step?: string | null,
+    usage?: {
+    } | null
+  }[] | null,
+  totalUsd?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failure full type">
+
+```text
+{
+  action?: string | null | null,
+  category?: string | null,
+  code?: string | null,
+  message?: string | null,
+  parameters?: {
+  } | null | null,
+  retryPolicy?: string | null,
+  stage?: string | null | null,
+  traceId?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  max_retrieval_steps?: number | null | null,
+  max_scanned_resources?: number | null | null,
+  max_tool_calls?: number | null | null,
+  timeout_ms?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="query_images full type">
+
+```text
+{
+  byte_size?: number | null | null,
+  mime_type?: string | null | null,
+  name?: string | null | null,
+  preview_url?: string | null | null,
+  upload_file_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`researchTasks.list`
+
+Lists the research tasks a knowledge base holds for the calling API key, newest first. Tasks created with another key, or from Dify, never appear. There is no stage or date filter. Keep the `id` from each Create Research Task response to follow the tasks that are still running. For the plan, create, poll, and read flow, see Run a Research Task. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.researchTasks.list({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `cursor` | `string` | No | Cursor from the previous page's `next_cursor`. |
+| `limit` | `number` | No | Tasks per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Research tasks, newest first. Each item is the same object as [Get Research Task](https://docs.dify.ai/en/api-reference/research-tasks/get-research-task). The answer is not on it. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or `null` on the last page. Send it back as `cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  budget_usd?: number | null | null,
+  completed_at?: number | null | null,
+  cost?: {
+    budgetExceeded?: boolean | null,
+    budgetUsd?: number | null,
+    entries?: {
+      costUsd?: number | null,
+      provider?: string | null,
+      recordedAt?: number | null,
+      step?: string | null,
+      usage?: {
+      } | null
+    }[] | null,
+    totalUsd?: number | null
+  } | null,
+  created_at?: number | null,
+  error?: string | null | null,
+  failure?: {
+    action?: string | null | null,
+    category?: string | null,
+    code?: string | null,
+    message?: string | null,
+    parameters?: {
+    } | null | null,
+    retryPolicy?: string | null,
+    stage?: string | null | null,
+    traceId?: string | null | null
+  } | null | null,
+  id?: string | null,
+  knowledge_space_id?: string | null,
+  limits?: {
+    max_retrieval_steps?: number | null | null,
+    max_scanned_resources?: number | null | null,
+    max_tool_calls?: number | null | null,
+    timeout_ms?: number | null | null
+  } | null | null,
+  metadata?: {
+  } | null,
+  mode?: string | null | null,
+  query?: string | null,
+  query_images?: {
+    byte_size?: number | null | null,
+    mime_type?: string | null | null,
+    name?: string | null | null,
+    preview_url?: string | null | null,
+    upload_file_id?: string | null
+  }[] | null,
+  stage?: string | null,
+  top_k?: number | null | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPartials
+
+`researchTasks.listPartials`
+
+Lists the results a research task has written so far, in ascending `sequence`. A task writes at most two results: a retrieval checkpoint when available, followed by a final result. Check the last result for `answer`. A task that stops early may have no results. For the plan, create, poll, and read flow, see Run a Research Task. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.researchTasks.listPartials({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', research_task_id: '8e9f0a1b-2c3d-4e5f-a6b7-c8d9e0f1a2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `research_task_id` | `string` | Yes | Research task ID. From [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task). |
+| `cursor` | `string` | No | Opaque cursor: send the previous page's `next_cursor` unchanged. |
+| `limit` | `number` | No | Entries per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Results in ascending `sequence`. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or `null` on the last page. Send it back as `cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  answer?: string | null | null,
+  evidence_bundle?: {
+    createdAt?: string | null,
+    id?: string | null,
+    items?: {
+      citations?: {
+        artifactHash?: string | null,
+        documentAssetId?: string | null,
+        documentVersion?: number | null,
+        endOffset?: number | null,
+        pageNumber?: number | null,
+        sectionPath?: string[] | null,
+        startOffset?: number | null
+      }[] | null,
+      conflicts?: {
+        reason?: string | null,
+        severity?: string | null,
+        withNodeId?: string | null
+      }[] | null,
+      freshness?: {
+        observedAt?: string | null,
+        sourceUpdatedAt?: string | null,
+        status?: string | null
+      } | null,
+      metadata?: {
+      } | null,
+      nodeId?: string | null,
+      score?: number | null,
+      scores?: {
+        final?: number | null,
+        freshness?: number | null,
+        rerank?: number | null,
+        retrieval?: number | null
+      } | null,
+      text?: string | null
+    }[] | null,
+    missingEvidence?: {
+      expectedEvidenceId?: string | null,
+      metadata?: {
+      } | null,
+      reason?: string | null,
+      text?: string | null
+    }[] | null,
+    query?: string | null,
+    retrievalQuery?: string | null,
+    state?: string | null,
+    traceId?: string | null
+  } | null,
+  knowledge_space_id?: string | null,
+  research_task_job_id?: string | null,
+  sequence?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## plan
+
+`researchTasks.plan`
+
+Estimates a research task without creating it. Returns the resolved retrieval depth and estimates of cost, latency, and work, including whether they fit the proposed budget. For the plan, create, poll, and read flow, see Run a Research Task. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.researchTasks.plan({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', query: 'How do I reset my password?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `budgetUsd` | `number \| null` | No | Spend ceiling in USD to compare with the cost estimate. Sets `budget.exceeds_budget` and `budget.remaining_budget_usd` in the response. |
+| `mode` | `fast \| deep \| research \| null` | No | Retrieval depth: `fast`, `deep`, or `research` (see [Retrieval Depth](https://docs.dify.ai/en/cloud/use-dify/knowledge-base/retrieval-settings#retrieval-depth)). Omit it to use the knowledge base's default depth, `retrieval.default_mode` in [Get Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/get-knowledge-base-settings). |
+| `query` | `string` | Yes | The question. Use a nonblank query. Also limited to 16,384 UTF-8 bytes. |
+| `topK` | `number \| null` | No | Maximum number of chunks kept after the search results are merged and reranked. Explicit values must be between 1 and 50. If omitted, uses the knowledge base's published **TOP K** setting, which can be up to 100. Higher values give the model more context and more noise. Lower values stay focused and can miss relevant chunks. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget` | `object \| null` | No | Verdict of the cost estimate against the request's `budgetUsd`. |
+| `estimates` | `object \| null` | No | Work, cost, and latency estimates for the task. Compare them with the `limits` you intend to send to [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task). |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `query` | `string \| null` | No | The question with surrounding whitespace removed. |
+| `retrieval_plan` | `object \| null` | No | How the search would be run. |
+| `steps` | `object[] \| null` | No | Per-step estimates, in execution order. |
+| `strategy_version` | `string \| null` | No | Version of the estimator. |
+
+<AccordionGroup>
+<Accordion title="budget full type">
+
+```text
+{
+  budget_usd?: number | null | null,
+  exceeds_budget?: boolean | null,
+  remaining_budget_usd?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="estimates full type">
+
+```text
+{
+  cacheHitProbability?: number | null,
+  costUsd?: {
+    currency?: string | null,
+    estimated?: number | null,
+    max?: number | null,
+    min?: number | null
+  } | null,
+  inputTokens?: number | null,
+  latencyMs?: {
+    p50?: number | null,
+    p95?: number | null
+  } | null,
+  outputTokens?: number | null,
+  retrievalSteps?: number | null,
+  scannedResources?: number | null,
+  toolCalls?: number | null,
+  totalTokens?: number | null,
+  workBounds?: {
+    modelCalls?: {
+      estimated?: number | null,
+      max?: number | null,
+      min?: number | null
+    } | null,
+    openedResources?: {
+      estimated?: number | null,
+      max?: number | null,
+      min?: number | null
+    } | null,
+    retrievalSteps?: {
+      estimated?: number | null,
+      max?: number | null,
+      min?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retrieval_plan full type">
+
+```text
+{
+  dense_top_k?: number | null,
+  fts_top_k?: number | null,
+  fusion_limit?: number | null,
+  query_language?: string | null,
+  requested_mode?: string | null,
+  rerank_candidate_limit?: number | null,
+  resolved_mode?: string | null,
+  strategy_version?: string | null,
+  top_k?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  estimatedCostUsd?: number | null,
+  estimatedInputTokens?: number | null,
+  estimatedLatencyMs?: number | null,
+  estimatedOutputTokens?: number | null,
+  estimatedToolCalls?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

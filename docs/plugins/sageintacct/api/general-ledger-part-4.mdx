@@ -1,0 +1,493 @@
+---
+title: "Sage Intacct API: General Ledger, part 4 of 4"
+sidebarTitle: "General Ledger (4/4)"
+description: "Sage Intacct API reference for General Ledger, part 4 of 4: 4 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `generalLedger.updateTaxAdjustmentJournal` to `generalLedger.updateUserDefinedJournal`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updateTaxAdjustmentJournal
+
+`generalLedger.updateTaxAdjustmentJournal`
+
+Update a tax adjustment journal. Updates an existing tax adjustment journal by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.updateTaxAdjustmentJournal({
+	key: '44',
+	name: 'Tax Adjustment Journal - 26Q1',
+	status: 'active',
+	isBillable: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the tax adjustment journal. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Name for the tax adjustment journal. |
+| `isBillable` | `boolean \| true \| false` | No | Indicates whether entries in this tax adjustment journal are billable. If true, journal entries are billable, but individual entry lines can still be non-billable. Requires a Projects subscription and billable General Ledger (GL) transactions. |
+| `bookId` | `any` | No | Set by Intacct; left out when sent. |
+| `bookType` | `accrual \| cash \| cashAndAccrual \| consolidation` | No | Reporting method classification for the tax adjustment journal, typically `accrual`. |
+| `disallowDirectPosting` | `boolean \| true \| false` | No | Indicates whether direct posting to the tax adjustment journal is disallowed. If `true`, entries must be posted through subledger journals. Requires dual-method reporting for the tax adjustment journal. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTxnAllocationTemplate
+
+`generalLedger.updateTxnAllocationTemplate`
+
+Update a transaction allocation template. Updates an existing transaction allocation template by setting field values. This operation can also update transaction allocation template lines.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.updateTxnAllocationTemplate({
+	key: '2',
+	description: 'All Shop Allocation',
+	lines: [{ key: '3', valueType: 'amount', value: '95' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the transaction allocation template. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Description of the transaction allocation template. |
+| `allocateBy` | `percentage \| exactAmount \| fixedAmount` | No | Method for splitting transaction allocations across the dimensions included in a transaction.<br /><br />* Use `percentage` to specify entries as percentages (default)<br />* Use `exactAmount` to specify entries as fixed amounts<br />* Use `fixedAmount` for a combination of both. Exact amounts are distributed first, based on the `lineNumber` values in each transaction allocation template line. Any remaining amount is distributed using the percentage allocations. Entries for exact amounts must have lower line numbers than entries for percentages, and percentages must always total 100%. (Use the `valueType` parameter on each entry to specify an amount or percent.) |
+| `documentNumber` | `string \| number` | No | Reference number or name for a specific document, such as a contract, used to define the transaction allocation template formula. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `attachment` | `object` | No | Attachment associated with the transaction allocation template. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `lines` | `object[]` | No | Lines for the transaction allocation template. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  value?: string | number,
+  valueType?: amount | percent,
+  lineNumber?: number | string,
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  href?: any,
+  txnAllocationTemplate?: {
+    key?: any,
+    id?: any,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateUserDefinedBook
+
+`generalLedger.updateUserDefinedBook`
+
+Update a user-defined book. Updates an existing user-defined book by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.updateUserDefinedBook({ key: '23', description: 'IFRS 9 Adjustments Book for Q1', isManagementReporting: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the user-defined book. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Description of the user-defined book. |
+| `isManagementReporting` | `boolean \| true \| false` | No | Indicates whether the user-defined book is used for management reporting. Management reporting books do not affect actual books, bypass closed periods, and can be stacked on top of actual books in reports. User-defined journals and the Software Digital Board Book can post only to management reporting books. Subledgers such as Accounts Payable cannot post to management reporting books. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateUserDefinedJournal
+
+`generalLedger.updateUserDefinedJournal`
+
+Update a user-defined journal. Updates an existing user-defined journal by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.updateUserDefinedJournal({
+	key: '46',
+	name: 'Intercompany Adjustment Journal',
+	status: 'active',
+	isBillable: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for a user-defined journal. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Name of the user-defined journal. |
+| `isBillable` | `boolean \| true \| false` | No | Indicates whether journal entries in this journal are billable. When this is `true`, individual entry lines can still be non-billable. Requires a Projects subscription and billable General Ledger (GL) transactions. |
+| `userDefinedBook` | `object` | No | — |
+| `bookType` | `accrual \| cash \| cashAndAccrual \| consolidation` | No | Reporting method classification for the user-defined journal. For most companies, this is `accrual`. |
+| `disallowDirectPosting` | `boolean \| true \| false` | No | Indicates whether entries must be posted through subledger journals. When this is `true`, direct posting is disabled. Requires dual-method reporting. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="userDefinedBook full type">
+
+```text
+{
+  id?: any,
+  key?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

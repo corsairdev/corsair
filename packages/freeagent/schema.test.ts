@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { AccountKeyManagerFor } from 'corsair/core';
 import { AccountingEndpointSchemas } from './endpoints/accounting';
@@ -707,10 +707,20 @@ describe('FreeAgent schemas', () => {
 	});
 
 	it('documents invoice item request and response shapes separately', () => {
-		const apiDocs = readFileSync(
-			join(__dirname, '../../docs/plugins/freeagent/api.mdx'),
-			'utf8',
-		);
+		// api.mdx, plus the api/<resource>.mdx pages when the reference is split.
+		const docsDir = join(__dirname, '../../docs/plugins/freeagent');
+		const splitDir = join(docsDir, 'api');
+		const apiDocs = [
+			join(docsDir, 'api.mdx'),
+			...(existsSync(splitDir)
+				? readdirSync(splitDir)
+						.filter((f) => f.endsWith('.mdx'))
+						.sort()
+						.map((f) => join(splitDir, f))
+				: []),
+		]
+			.map((page) => readFileSync(page, 'utf8'))
+			.join('\n');
 		for (const operation of [
 			'invoices.create',
 			'invoices.duplicate',

@@ -1,0 +1,948 @@
+---
+title: "Procore API: Forms"
+sidebarTitle: "Forms"
+description: "Procore API reference for Forms: 8 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`forms.create`
+
+Create Form. Create a new Form associated with the specified Project. Needs approval: it can change who can see the record (private).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.forms.create({
+	project_id: 6778,
+	form: {
+		name: 'Daily Inspection Form',
+		description: 'This is a description',
+		form_template_id: 1,
+		fillable_pdf_prostore_file_id: 5432,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `form` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="form full type">
+
+```text
+{
+  name: string,
+  description: string,
+  form_template_id: number,
+  private?: boolean,
+  fillable_pdf_prostore_file_id: number,
+  fillable_pdf_upload_id?: string,
+  prostore_file_ids?: number[],
+  upload_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `form_template_id` | `number \| string \| null` | No | — |
+| `form_template_name` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `fillable_pdf` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `thumbnail_url` | `string \| number \| null` | No | — |
+| `viewable` | `boolean \| null` | No | — |
+| `viewable_document_id` | `number \| string \| null \| null` | No | — |
+| `holder_class` | `string \| number \| null` | No | — |
+| `download_all_uuid` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fillable_pdf full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  name?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  name?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="download_all_uuid full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_edit?: boolean | null,
+  can_view_change_history?: boolean | null,
+  can_view_download_log?: boolean | null,
+  can_email?: boolean | null,
+  can_destroy?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`forms.delete`
+
+Delete Form. Delete the specified Form. Takes `project_id`, `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.forms.delete({ project_id: 6778, id: 614167 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Form ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`forms.get`
+
+Show Form. Return detailed information on the specified Form.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.forms.get({ project_id: 6778, id: 614167 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Form ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `form_template_id` | `number \| string \| null` | No | — |
+| `form_template_name` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `fillable_pdf` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `thumbnail_url` | `string \| number \| null` | No | — |
+| `viewable` | `boolean \| null` | No | — |
+| `viewable_document_id` | `number \| string \| null \| null` | No | — |
+| `holder_class` | `string \| number \| null` | No | — |
+| `download_all_uuid` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fillable_pdf full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  name?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  name?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="download_all_uuid full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_edit?: boolean | null,
+  can_view_change_history?: boolean | null,
+  can_view_download_log?: boolean | null,
+  can_email?: boolean | null,
+  can_destroy?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecycledForProject
+
+`forms.getRecycledForProject`
+
+Show Recycled Project Form. Returns the details for a specified recycled Project Form.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.forms.getRecycledForProject({ id: 614167, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Project Form ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `form_template_id` | `number \| string \| null` | No | — |
+| `form_template_name` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `fillable_pdf` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `thumbnail_url` | `string \| number \| null` | No | — |
+| `viewable` | `boolean \| null` | No | — |
+| `viewable_document_id` | `number \| string \| null \| null` | No | — |
+| `holder_class` | `string \| number \| null` | No | — |
+| `download_all_uuid` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fillable_pdf full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  name?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  name?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="download_all_uuid full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_edit?: boolean | null,
+  can_view_change_history?: boolean | null,
+  can_view_download_log?: boolean | null,
+  can_email?: boolean | null,
+  can_destroy?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOnProject
+
+`forms.listOnProject`
+
+List Forms on a project. Return a list of all Forms from a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.forms.listOnProject({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `created_by \| description \| name \| created_at \| updated_at` | No | — |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  private?: boolean,
+  created_by_id?: number[],
+  form_template_id?: number[],
+  search?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | number | null,
+  description?: string | number | null,
+  form_template_id?: number | string | null,
+  form_template_name?: string | number | null,
+  name?: string | number | null,
+  private?: boolean | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updated_at?: string | number | null,
+  fillable_pdf?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    name?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null
+  } | null,
+  attachments?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    name?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null
+  }[] | null,
+  thumbnail_url?: string | number | null,
+  viewable?: boolean | null,
+  viewable_document_id?: number | string | null | null,
+  holder_class?: string | number | null,
+  download_all_uuid?: {
+  } | null | null,
+  attachment?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null
+  } | null,
+  permissions?: {
+    can_edit?: boolean | null,
+    can_view_change_history?: boolean | null,
+    can_view_download_log?: boolean | null,
+    can_email?: boolean | null,
+    can_destroy?: boolean | null
+  } | null,
+  deleted?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecycledForProject
+
+`forms.listRecycledForProject`
+
+List Recycled Project Forms. Returns a collection of Recycled Forms for a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.forms.listRecycledForProject({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | number | null,
+  description?: string | number | null,
+  form_template_id?: number | string | null,
+  form_template_name?: string | number | null,
+  name?: string | number | null,
+  private?: boolean | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updated_at?: string | number | null,
+  fillable_pdf?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    name?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null
+  } | null,
+  attachments?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    name?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null
+  }[] | null,
+  thumbnail_url?: string | number | null,
+  viewable?: boolean | null,
+  viewable_document_id?: number | string | null | null,
+  holder_class?: string | number | null,
+  download_all_uuid?: {
+  } | null | null,
+  attachment?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null
+  } | null,
+  permissions?: {
+    can_edit?: boolean | null,
+    can_view_change_history?: boolean | null,
+    can_view_download_log?: boolean | null,
+    can_email?: boolean | null,
+    can_destroy?: boolean | null
+  } | null,
+  deleted?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreForProject
+
+`forms.restoreForProject`
+
+Restore Project Form. Restores the specified Form from Recycle Bin. Needs approval: its action (restore) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.forms.restoreForProject({ id: 614167, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Project Form ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `form_template_id` | `number \| string \| null` | No | — |
+| `form_template_name` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `fillable_pdf` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `thumbnail_url` | `string \| number \| null` | No | — |
+| `viewable` | `boolean \| null` | No | — |
+| `viewable_document_id` | `number \| string \| null \| null` | No | — |
+| `holder_class` | `string \| number \| null` | No | — |
+| `download_all_uuid` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fillable_pdf full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  name?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  name?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="download_all_uuid full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_edit?: boolean | null,
+  can_view_change_history?: boolean | null,
+  can_view_download_log?: boolean | null,
+  can_email?: boolean | null,
+  can_destroy?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`forms.update`
+
+Update Form. Update the specified Form. Takes `project_id`, `id`, `form`; optional `send_emails`. Needs approval: it can change who can see the record (private).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.forms.update({
+	project_id: 6778,
+	id: 614167,
+	form: { name: 'Daily Inspection Form' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Form ID |
+| `send_emails` | `boolean` | No | Designates whether or not emails will be sent (default false) |
+| `form` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="form full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  private?: boolean,
+  fillable_pdf_prostore_file_id?: number,
+  fillable_pdf_upload_id?: string,
+  prostore_file_ids?: number[],
+  upload_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `form_template_id` | `number \| string \| null` | No | — |
+| `form_template_name` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `fillable_pdf` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `thumbnail_url` | `string \| number \| null` | No | — |
+| `viewable` | `boolean \| null` | No | — |
+| `viewable_document_id` | `number \| string \| null \| null` | No | — |
+| `holder_class` | `string \| number \| null` | No | — |
+| `download_all_uuid` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fillable_pdf full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  name?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  name?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="download_all_uuid full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_edit?: boolean | null,
+  can_view_change_history?: boolean | null,
+  can_view_download_log?: boolean | null,
+  can_email?: boolean | null,
+  can_destroy?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

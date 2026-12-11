@@ -1,0 +1,578 @@
+---
+title: "OpenSEO API: Rank Tracking"
+sidebarTitle: "Rank Tracking"
+description: "OpenSEO API reference for Rank Tracking: 8 `openseo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenSEO API reference](/plugins/openseo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addKeywords
+
+`rankTracking.addKeywords`
+
+Add keywords to a rank tracker
+
+**Risk:** `write`
+
+```ts
+await corsair.openseo.api.rankTracking.addKeywords({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	trackerId: 'a9d2f4b6-7c1e-4e38-b5a0-3d8c6f2e1b94',
+	keywords: ['coffee subscription', 'best coffee beans'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `trackerId` | `string` | Yes | Rank tracker ID from get_rank_tracker. |
+| `keywords` | `string[]` | Yes | Keywords to track. Existing and repeated keywords are skipped. |
+| `matchCase` | `boolean` | No | Track the keywords exactly as typed instead of lowercasing them. Defaults to false. Use for brand names where Google's results differ by capitalization; a cased keyword is tracked and billed separately from its lowercase form. |
+| `maxEstimatedScheduledCheckCredits` | `number` | No | Most credits per scheduled check, including retries, that the user approved after seeing estimate_rank_tracker_cost with additionalKeywords. Required for scheduled trackers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackerId` | `string \| null` | No | — |
+| `requested` | `number \| null` | No | — |
+| `added` | `number \| null` | No | — |
+| `addedIds` | `string[] \| null` | No | — |
+| `scheduledEstimate` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheduledEstimate full type">
+
+```text
+{
+  scheduleInterval?: string | null,
+  costUsd?: number | null,
+  costCredits?: number | null,
+  checksPerMonth?: number | null,
+  monthlyCostUsd?: number | null,
+  monthlyCostCredits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`rankTracking.create`
+
+Create a rank tracker for a project
+
+**Risk:** `write`
+
+```ts
+await corsair.openseo.api.rankTracking.create({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', devices: 'desktop', scheduleInterval: 'manual' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `domain` | `string` | No | Domain to track. Defaults to the project's domain. Accepts a hostname or URL and stores the normalized hostname. |
+| `locationCode` | `number` | No | DataForSEO country location code (e.g. 2840 United States, 2826 United Kingdom). Defaults to the project's default market (see list_projects; editable in project settings). See dataforseo.com/help-center/locations. Some countries (e.g. Iceland, 2352) are served from Google Ads data: keyword volume/CPC/trends work, but keyword difficulty, search intent, and domain analytics are unavailable. |
+| `languageCode` | `string` | No | Language code (e.g. 'en', 'es', 'vi'). Defaults to the project's default market language (see list_projects). |
+| `locationName` | `string` | No | Exact DataForSEO location name for local rank tracking, e.g. "Catonsville,Maryland,United States". Must come from search_serp_locations; free-form names like "Catonsville, MD" are rejected. |
+| `devices` | `desktop \| mobile \| both` | No | Devices to track. Defaults to mobile. |
+| `serpDepth` | `number` | No | Number of Google results to inspect. Defaults to 40. |
+| `scheduleInterval` | `manual \| daily \| weekly \| monthly` | No | Check schedule. Defaults to manual so creating a tracker cannot cause future credit spend. Scheduled checks may use credits later. |
+| `scheduleTime` | `object` | No | When scheduled checks run. Pass the user's timeZone with it so their local time is converted for you; the schedule is then fixed in UTC and shifts an hour when their clocks change. Omit it unless the user asks for a specific time: the default spreads checks across quiet hours. Daily runs at this time every day, weekly on the given weekday, monthly at this time on the last day of the month. Checks start within about 15 minutes of the chosen time. Not valid with a manual schedule. |
+
+<AccordionGroup>
+<Accordion title="scheduleTime full type">
+
+```text
+{
+  weekday?: number,
+  hour: number,
+  minute: number,
+  timeZone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackerId` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## estimateCost
+
+`rankTracking.estimateCost`
+
+Estimate what a rank check costs without running it
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.rankTracking.estimateCost({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	trackerId: 'a9d2f4b6-7c1e-4e38-b5a0-3d8c6f2e1b94',
+	additionalKeywords: ['coffee gift box'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `trackerId` | `string` | Yes | Rank tracker ID from get_rank_tracker. |
+| `additionalKeywordCount` | `number` | No | Number of keywords you plan to add, priced as plain keywords. Prefer additionalKeywords when you know them. |
+| `additionalKeywords` | `string[]` | No | Keywords you plan to add. Include these before adding to a scheduled tracker so the response projects its recurring per-check and monthly cost; keywords with search operators such as site: cost 5x. Overrides additionalKeywordCount. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackerId` | `string \| null` | No | — |
+| `costUsd` | `number \| null` | No | — |
+| `costCredits` | `number \| null` | No | — |
+| `keywordCount` | `number \| null` | No | — |
+| `devicesCount` | `number \| null` | No | — |
+| `totalChecks` | `number \| null` | No | — |
+| `existingKeywordCount` | `number \| null` | No | — |
+| `additionalKeywordCount` | `number \| null` | No | — |
+| `scheduledEstimate` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheduledEstimate full type">
+
+```text
+{
+  scheduleInterval?: string | null,
+  costUsd?: number | null,
+  costCredits?: number | null,
+  checksPerMonth?: number | null,
+  monthlyCostUsd?: number | null,
+  monthlyCostCredits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`rankTracking.get`
+
+List a project's rank trackers or get one with its latest Google positions
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.rankTracking.get({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `trackerId` | `string` | No | Rank tracker config ID. If omitted, lists all rank trackers in the project. |
+| `offset` | `number` | No | Keyword row offset when trackerId is provided. Defaults to 0. |
+| `limit` | `number` | No | Keyword rows per page when trackerId is provided. Defaults to 100. Lower this if the text is truncated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configs` | `object[] \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `results` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configs full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  rows?: {
+  }[] | null,
+  totalCount?: number | null,
+  offset?: number | null,
+  limit?: number | null,
+  nextOffset?: number | null | null,
+  run?: {
+    id?: string | null,
+    lastCheckedAt?: string | null | null,
+    completedAt?: string | null | null,
+    status?: string | null,
+    errorMessage?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## history
+
+`rankTracking.history`
+
+Get the position history of a rank tracker's keywords
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.rankTracking.history({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	trackerId: 'a9d2f4b6-7c1e-4e38-b5a0-3d8c6f2e1b94',
+	device: 'desktop',
+	runs: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `trackerId` | `string` | Yes | Rank tracker config ID from get_rank_tracker. |
+| `device` | `desktop \| mobile` | No | Device to read. Defaults to desktop, or mobile for a mobile-only tracker. |
+| `runs` | `number` | No | How many of the latest completed checks to return. Defaults to 12. |
+| `trackingKeywordId` | `string` | No | Only return this keyword's history. IDs come from get_rank_tracker. |
+| `offset` | `number` | No | Keyword row offset. Defaults to 0. |
+| `limit` | `number` | No | Keyword rows per page. Defaults to 100. Lower this if the text is truncated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackerId` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `device` | `string \| null` | No | — |
+| `runs` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `nextOffset` | `number \| null \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  runId?: string | null,
+  checkedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  trackingKeywordId?: string | null,
+  keyword?: string | null,
+  pinned?: boolean | null,
+  history?: {
+    runId?: string | null,
+    checkedAt?: string | null,
+    position?: number | null | null,
+    checked?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pinKeywords
+
+`rankTracking.pinKeywords`
+
+Pin or unpin tracked keywords
+
+**Risk:** `write`
+
+```ts
+await corsair.openseo.api.rankTracking.pinKeywords({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	trackerId: 'a9d2f4b6-7c1e-4e38-b5a0-3d8c6f2e1b94',
+	keywordIds: ['d1e5a3c7-9b4f-4d26-8e0a-6c2b8f4d1a57'],
+	pinned: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `trackerId` | `string` | Yes | Rank tracker ID from get_rank_tracker. |
+| `keywordIds` | `string[]` | Yes | Tracking keyword IDs to pin or unpin. Use `trackingKeywordId` values returned by get_rank_tracker. |
+| `pinned` | `boolean` | Yes | true pins the keywords to the top. false unpins them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackerId` | `string \| null` | No | — |
+| `pinned` | `boolean \| null` | No | — |
+| `requested` | `number \| null` | No | — |
+| `updated` | `number \| null` | No | — |
+| `updatedIds` | `string[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeKeywords
+
+`rankTracking.removeKeywords`
+
+Stop tracking keywords in a rank tracker
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openseo.api.rankTracking.removeKeywords({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	trackerId: 'a9d2f4b6-7c1e-4e38-b5a0-3d8c6f2e1b94',
+	keywordIds: ['d1e5a3c7-9b4f-4d26-8e0a-6c2b8f4d1a57'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `trackerId` | `string` | Yes | Rank tracker ID from get_rank_tracker. |
+| `keywordIds` | `string[]` | Yes | Tracking keyword IDs to remove. Use `trackingKeywordId` values returned by get_rank_tracker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackerId` | `string \| null` | No | — |
+| `requested` | `number \| null` | No | — |
+| `removed` | `number \| null` | No | — |
+| `removedIds` | `string[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`rankTracking.run`
+
+Start a paid rank check now for every keyword in a tracker
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openseo.api.rankTracking.run({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', trackerId: 'a9d2f4b6-7c1e-4e38-b5a0-3d8c6f2e1b94', maxCostCredits: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `trackerId` | `string` | Yes | Rank tracker ID from get_rank_tracker. |
+| `maxCostCredits` | `number` | Yes | Maximum credits the user approved after seeing estimate_rank_tracker_cost. The run is rejected if its fresh estimate is higher. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackerId` | `string \| null` | No | — |
+| `started` | `boolean \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `blockingRunId` | `string \| null \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

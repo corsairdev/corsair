@@ -1,0 +1,849 @@
+---
+title: "Looker API: Lookml Models"
+sidebarTitle: "Lookml Models"
+description: "Looker API reference for Lookml Models: 6 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lookmlModels.create`
+
+Create LookML Model (POST /lookml_models).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.lookmlModels.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed_db_connection_names` | `string[] \| null` | No | Array of names of connections this model is allowed to use |
+| `name` | `string \| null` | No | Name of the model. Also used as the unique identifier |
+| `project_name` | `string \| null` | No | Name of project containing the model |
+| `unlimited_db_connections` | `boolean` | No | Is this model allowed to use all current and future connections |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `allowed_db_connection_names` | `string[] \| null \| null` | No | Array of names of connections this model is allowed to use |
+| `explores` | `object[] \| null` | No | Array of explores (if has_content) |
+| `has_content` | `boolean \| null` | No | Does this model declaration have have lookml content? |
+| `label` | `string \| null \| null` | No | UI-friendly name for this model |
+| `name` | `string \| null \| null` | No | Name of the model. Also used as the unique identifier |
+| `project_name` | `string \| null \| null` | No | Name of project containing the model |
+| `unlimited_db_connections` | `boolean \| null` | No | Is this model allowed to use all current and future connections |
+
+<AccordionGroup>
+<Accordion title="explores full type">
+
+```text
+{
+  name?: string | null | null,
+  description?: string | null | null,
+  label?: string | null | null,
+  hidden?: boolean | null,
+  group_label?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`lookmlModels.delete`
+
+Delete LookML Model (DELETE /lookml_models/&#123;lookml_model_name&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.lookmlModels.delete({ lookml_model_name: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookml_model_name` | `string` | Yes | Name of lookml model. |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## explores.get
+
+`lookmlModels.explores.get`
+
+Get LookML Model Explore.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.lookmlModels.explores.get({ lookml_model_name: 'ecommerce', explore_name: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookml_model_name` | `string` | Yes | Name of lookml model. |
+| `explore_name` | `string` | Yes | Name of explore. |
+| `fields` | `string` | No | Requested fields. |
+| `add_drills_metadata` | `boolean` | No | Whether response should include drill field metadata. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Fully qualified explore name (model name plus explore name) |
+| `name` | `string \| null \| null` | No | Explore name |
+| `description` | `string \| null \| null` | No | Description |
+| `label` | `string \| null \| null` | No | Label |
+| `title` | `string \| null \| null` | No | Explore title |
+| `scopes` | `string[] \| null \| null` | No | Scopes |
+| `can_total` | `boolean \| null` | No | Can Total |
+| `can_develop` | `boolean \| null` | No | Can Develop LookML |
+| `can_see_lookml` | `boolean \| null` | No | Can See LookML |
+| `lookml_link` | `string \| null \| null` | No | A URL linking to the definition of this explore in the LookML IDE. |
+| `can_save` | `boolean \| null` | No | Can Save |
+| `can_explain` | `boolean \| null` | No | Can Explain |
+| `can_pivot_in_db` | `boolean \| null` | No | Can pivot in the DB |
+| `can_subtotal` | `boolean \| null` | No | Can use subtotals |
+| `has_timezone_support` | `boolean \| null` | No | Has timezone support |
+| `self_service_explore_data` | `object \| null` | No | — |
+| `supports_cost_estimate` | `boolean \| null` | No | Cost estimates supported |
+| `connection_name` | `string \| null \| null` | No | Connection name |
+| `dialect_name` | `string \| null \| null` | No | Dialect name |
+| `null_sort_treatment` | `string \| null \| null` | No | How nulls are sorted, possible values are "low", "high", "first" and "last" |
+| `files` | `string[] \| null \| null` | No | List of model source files |
+| `source_file` | `string \| null \| null` | No | Primary source_file file |
+| `project_name` | `string \| null \| null` | No | Name of project |
+| `model_name` | `string \| null \| null` | No | Name of model |
+| `view_name` | `string \| null \| null` | No | Name of view |
+| `hidden` | `boolean \| null` | No | Is hidden |
+| `sql_table_name` | `string \| null \| null` | No | A sql_table_name expression that defines what sql table the view/explore maps onto. Example: "prod_orders2 AS orders" in a view named orders. |
+| `access_filter_fields` | `string[] \| null \| null` | No | (DEPRECATED) Array of access filter field names |
+| `access_filters` | `object[] \| null` | No | Access filters |
+| `aliases` | `object[] \| null` | No | Aliases |
+| `always_filter` | `object[] \| null` | No | Always filter |
+| `conditionally_filter` | `object[] \| null` | No | Conditionally filter |
+| `index_fields` | `string[] \| null \| null` | No | Array of index fields |
+| `sets` | `object[] \| null` | No | Sets |
+| `tags` | `string[] \| null \| null` | No | An array of arbitrary string tags provided in the model for this explore. |
+| `errors` | `object[] \| null` | No | Errors |
+| `fields` | `object \| null` | No | — |
+| `joins` | `object[] \| null` | No | Views joined into this explore |
+| `group_label` | `string \| null \| null` | No | Label used to group explores in the navigation menus |
+| `supported_measure_types` | `object[] \| null` | No | An array of items describing which custom measure types are supported for creating a custom measure 'based_on' each possible dimension type. |
+| `always_join` | `string[] \| null \| null` | No | An array of joins that will always be included in the SQL for this explore, even if the user has not selected a field from the joined view. |
+
+<AccordionGroup>
+<Accordion title="self_service_explore_data full type">
+
+```text
+{
+  upload_type?: string | null | null,
+  drive_url?: string | null | null,
+  owner_id?: string | null | null,
+  canvas_guid?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="access_filters full type">
+
+```text
+{
+  field?: string | null | null,
+  user_attribute?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="aliases full type">
+
+```text
+{
+  name?: string | null | null,
+  value?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="always_filter full type">
+
+```text
+{
+  name?: string | null | null,
+  value?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="conditionally_filter full type">
+
+```text
+{
+  name?: string | null | null,
+  value?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="sets full type">
+
+```text
+{
+  name?: string | null | null,
+  value?: string[] | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  message?: string | null | null,
+  details?: any | null | null,
+  error_pos?: string | null | null,
+  field_error?: boolean | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  dimensions?: {
+    align?: string | null,
+    available_custom_timeframes?: string[] | null | null,
+    timeframe_labels?: Record<string, string> | null | null,
+    can_filter?: boolean | null,
+    category?: string | null | null,
+    default_filter_value?: string | null | null,
+    description?: string | null | null,
+    dimension_group?: string | null | null,
+    drill_fields?: string[] | null | null,
+    enumerations?: {
+      label?: string | null | null,
+      value?: any | null | null
+    }[] | null | null,
+    error?: string | null | null,
+    field_group_label?: string | null | null,
+    field_group_variant?: string | null | null,
+    fill_style?: string | null | null,
+    fiscal_month_offset?: number | null,
+    has_allowed_values?: boolean | null,
+    has_drills_metadata?: boolean | null,
+    hidden?: boolean | null,
+    is_filter?: boolean | null,
+    is_fiscal?: boolean | null,
+    is_numeric?: boolean | null,
+    is_timeframe?: boolean | null,
+    can_time_filter?: boolean | null,
+    time_interval?: {
+      name?: string | null,
+      count?: number | null
+    } | null,
+    label?: string | null,
+    label_from_parameter?: string | null | null,
+    label_short?: string | null,
+    lookml_link?: string | null | null,
+    links?: {
+      label?: string | null,
+      url?: string | null,
+      icon_url?: string | null | null
+    }[] | null | null,
+    map_layer?: {
+      url?: string | null,
+      name?: string | null,
+      feature_key?: string | null | null,
+      property_key?: string | null | null,
+      property_label_key?: string | null | null,
+      projection?: string | null | null,
+      format?: string | null,
+      extents_json_url?: string | null | null,
+      max_zoom_level?: number | null | null,
+      min_zoom_level?: number | null | null
+    } | null,
+    measure?: boolean | null,
+    name?: string | null,
+    strict_value_format?: boolean | null,
+    parameter?: boolean | null,
+    period_over_period_params?: {
+      based_on?: string | null,
+      based_on_time?: string | null,
+      period?: string | null,
+      kind?: string | null,
+      value_to_date?: boolean | null
+    } | null,
+    permanent?: boolean | null | null,
+    primary_key?: boolean | null,
+    project_name?: string | null | null,
+    requires_refresh_on_sort?: boolean | null,
+    scope?: string | null,
+    sortable?: boolean | null,
+    source_file?: string | null,
+    source_file_path?: string | null,
+    sql?: string | null | null,
+    sql_case?: {
+      value?: string | null | null,
+      condition?: string | null | null
+    }[] | null | null,
+    filters?: {
+      field?: string | null | null,
+      condition?: string | null | null
+    }[] | null | null,
+    suggest_dimension?: string | null,
+    suggest_explore?: string | null,
+    suggestable?: boolean | null,
+    suggestions?: string[] | null | null,
+    synonyms?: string[] | null | null,
+    tags?: string[] | null,
+    type?: string | null,
+    user_attribute_filter_types?: string | null,
+    value_format?: string | null | null,
+    value_format_name?: string | null | null,
+    view?: string | null,
+    view_label?: string | null,
+    dynamic?: boolean | null,
+    week_start_day?: string | null,
+    times_used?: number | null,
+    original_view?: string | null,
+    datatype?: string | null | null,
+    convert_tz?: boolean | null | null
+  }[] | null | null,
+  measures?: {
+    align?: string | null,
+    available_custom_timeframes?: string[] | null | null,
+    timeframe_labels?: Record<string, string> | null | null,
+    can_filter?: boolean | null,
+    category?: string | null | null,
+    default_filter_value?: string | null | null,
+    description?: string | null | null,
+    dimension_group?: string | null | null,
+    drill_fields?: string[] | null | null,
+    enumerations?: {
+      label?: string | null | null,
+      value?: any | null | null
+    }[] | null | null,
+    error?: string | null | null,
+    field_group_label?: string | null | null,
+    field_group_variant?: string | null | null,
+    fill_style?: string | null | null,
+    fiscal_month_offset?: number | null,
+    has_allowed_values?: boolean | null,
+    has_drills_metadata?: boolean | null,
+    hidden?: boolean | null,
+    is_filter?: boolean | null,
+    is_fiscal?: boolean | null,
+    is_numeric?: boolean | null,
+    is_timeframe?: boolean | null,
+    can_time_filter?: boolean | null,
+    time_interval?: {
+      name?: string | null,
+      count?: number | null
+    } | null,
+    label?: string | null,
+    label_from_parameter?: string | null | null,
+    label_short?: string | null,
+    lookml_link?: string | null | null,
+    links?: {
+      label?: string | null,
+      url?: string | null,
+      icon_url?: string | null | null
+    }[] | null | null,
+    map_layer?: {
+      url?: string | null,
+      name?: string | null,
+      feature_key?: string | null | null,
+      property_key?: string | null | null,
+      property_label_key?: string | null | null,
+      projection?: string | null | null,
+      format?: string | null,
+      extents_json_url?: string | null | null,
+      max_zoom_level?: number | null | null,
+      min_zoom_level?: number | null | null
+    } | null,
+    measure?: boolean | null,
+    name?: string | null,
+    strict_value_format?: boolean | null,
+    parameter?: boolean | null,
+    period_over_period_params?: {
+      based_on?: string | null,
+      based_on_time?: string | null,
+      period?: string | null,
+      kind?: string | null,
+      value_to_date?: boolean | null
+    } | null,
+    permanent?: boolean | null | null,
+    primary_key?: boolean | null,
+    project_name?: string | null | null,
+    requires_refresh_on_sort?: boolean | null,
+    scope?: string | null,
+    sortable?: boolean | null,
+    source_file?: string | null,
+    source_file_path?: string | null,
+    sql?: string | null | null,
+    sql_case?: {
+      value?: string | null | null,
+      condition?: string | null | null
+    }[] | null | null,
+    filters?: {
+      field?: string | null | null,
+      condition?: string | null | null
+    }[] | null | null,
+    suggest_dimension?: string | null,
+    suggest_explore?: string | null,
+    suggestable?: boolean | null,
+    suggestions?: string[] | null | null,
+    synonyms?: string[] | null | null,
+    tags?: string[] | null,
+    type?: string | null,
+    user_attribute_filter_types?: string | null,
+    value_format?: string | null | null,
+    value_format_name?: string | null | null,
+    view?: string | null,
+    view_label?: string | null,
+    dynamic?: boolean | null,
+    week_start_day?: string | null,
+    times_used?: number | null,
+    original_view?: string | null,
+    datatype?: string | null | null,
+    convert_tz?: boolean | null | null
+  }[] | null | null,
+  filters?: {
+    align?: string | null,
+    available_custom_timeframes?: string[] | null | null,
+    timeframe_labels?: Record<string, string> | null | null,
+    can_filter?: boolean | null,
+    category?: string | null | null,
+    default_filter_value?: string | null | null,
+    description?: string | null | null,
+    dimension_group?: string | null | null,
+    drill_fields?: string[] | null | null,
+    enumerations?: {
+      label?: string | null | null,
+      value?: any | null | null
+    }[] | null | null,
+    error?: string | null | null,
+    field_group_label?: string | null | null,
+    field_group_variant?: string | null | null,
+    fill_style?: string | null | null,
+    fiscal_month_offset?: number | null,
+    has_allowed_values?: boolean | null,
+    has_drills_metadata?: boolean | null,
+    hidden?: boolean | null,
+    is_filter?: boolean | null,
+    is_fiscal?: boolean | null,
+    is_numeric?: boolean | null,
+    is_timeframe?: boolean | null,
+    can_time_filter?: boolean | null,
+    time_interval?: {
+      name?: string | null,
+      count?: number | null
+    } | null,
+    label?: string | null,
+    label_from_parameter?: string | null | null,
+    label_short?: string | null,
+    lookml_link?: string | null | null,
+    links?: {
+      label?: string | null,
+      url?: string | null,
+      icon_url?: string | null | null
+    }[] | null | null,
+    map_layer?: {
+      url?: string | null,
+      name?: string | null,
+      feature_key?: string | null | null,
+      property_key?: string | null | null,
+      property_label_key?: string | null | null,
+      projection?: string | null | null,
+      format?: string | null,
+      extents_json_url?: string | null | null,
+      max_zoom_level?: number | null | null,
+      min_zoom_level?: number | null | null
+    } | null,
+    measure?: boolean | null,
+    name?: string | null,
+    strict_value_format?: boolean | null,
+    parameter?: boolean | null,
+    period_over_period_params?: {
+      based_on?: string | null,
+      based_on_time?: string | null,
+      period?: string | null,
+      kind?: string | null,
+      value_to_date?: boolean | null
+    } | null,
+    permanent?: boolean | null | null,
+    primary_key?: boolean | null,
+    project_name?: string | null | null,
+    requires_refresh_on_sort?: boolean | null,
+    scope?: string | null,
+    sortable?: boolean | null,
+    source_file?: string | null,
+    source_file_path?: string | null,
+    sql?: string | null | null,
+    sql_case?: {
+      value?: string | null | null,
+      condition?: string | null | null
+    }[] | null | null,
+    filters?: {
+      field?: string | null | null,
+      condition?: string | null | null
+    }[] | null | null,
+    suggest_dimension?: string | null,
+    suggest_explore?: string | null,
+    suggestable?: boolean | null,
+    suggestions?: string[] | null | null,
+    synonyms?: string[] | null | null,
+    tags?: string[] | null,
+    type?: string | null,
+    user_attribute_filter_types?: string | null,
+    value_format?: string | null | null,
+    value_format_name?: string | null | null,
+    view?: string | null,
+    view_label?: string | null,
+    dynamic?: boolean | null,
+    week_start_day?: string | null,
+    times_used?: number | null,
+    original_view?: string | null,
+    datatype?: string | null | null,
+    convert_tz?: boolean | null | null
+  }[] | null | null,
+  parameters?: {
+    align?: string | null,
+    available_custom_timeframes?: string[] | null | null,
+    timeframe_labels?: Record<string, string> | null | null,
+    can_filter?: boolean | null,
+    category?: string | null | null,
+    default_filter_value?: string | null | null,
+    description?: string | null | null,
+    dimension_group?: string | null | null,
+    drill_fields?: string[] | null | null,
+    enumerations?: {
+      label?: string | null | null,
+      value?: any | null | null
+    }[] | null | null,
+    error?: string | null | null,
+    field_group_label?: string | null | null,
+    field_group_variant?: string | null | null,
+    fill_style?: string | null | null,
+    fiscal_month_offset?: number | null,
+    has_allowed_values?: boolean | null,
+    has_drills_metadata?: boolean | null,
+    hidden?: boolean | null,
+    is_filter?: boolean | null,
+    is_fiscal?: boolean | null,
+    is_numeric?: boolean | null,
+    is_timeframe?: boolean | null,
+    can_time_filter?: boolean | null,
+    time_interval?: {
+      name?: string | null,
+      count?: number | null
+    } | null,
+    label?: string | null,
+    label_from_parameter?: string | null | null,
+    label_short?: string | null,
+    lookml_link?: string | null | null,
+    links?: {
+      label?: string | null,
+      url?: string | null,
+      icon_url?: string | null | null
+    }[] | null | null,
+    map_layer?: {
+      url?: string | null,
+      name?: string | null,
+      feature_key?: string | null | null,
+      property_key?: string | null | null,
+      property_label_key?: string | null | null,
+      projection?: string | null | null,
+      format?: string | null,
+      extents_json_url?: string | null | null,
+      max_zoom_level?: number | null | null,
+      min_zoom_level?: number | null | null
+    } | null,
+    measure?: boolean | null,
+    name?: string | null,
+    strict_value_format?: boolean | null,
+    parameter?: boolean | null,
+    period_over_period_params?: {
+      based_on?: string | null,
+      based_on_time?: string | null,
+      period?: string | null,
+      kind?: string | null,
+      value_to_date?: boolean | null
+    } | null,
+    permanent?: boolean | null | null,
+    primary_key?: boolean | null,
+    project_name?: string | null | null,
+    requires_refresh_on_sort?: boolean | null,
+    scope?: string | null,
+    sortable?: boolean | null,
+    source_file?: string | null,
+    source_file_path?: string | null,
+    sql?: string | null | null,
+    sql_case?: {
+      value?: string | null | null,
+      condition?: string | null | null
+    }[] | null | null,
+    filters?: {
+      field?: string | null | null,
+      condition?: string | null | null
+    }[] | null | null,
+    suggest_dimension?: string | null,
+    suggest_explore?: string | null,
+    suggestable?: boolean | null,
+    suggestions?: string[] | null | null,
+    synonyms?: string[] | null | null,
+    tags?: string[] | null,
+    type?: string | null,
+    user_attribute_filter_types?: string | null,
+    value_format?: string | null | null,
+    value_format_name?: string | null | null,
+    view?: string | null,
+    view_label?: string | null,
+    dynamic?: boolean | null,
+    week_start_day?: string | null,
+    times_used?: number | null,
+    original_view?: string | null,
+    datatype?: string | null | null,
+    convert_tz?: boolean | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="joins full type">
+
+```text
+{
+  name?: string | null | null,
+  dependent_fields?: string[] | null | null,
+  fields?: string[] | null | null,
+  foreign_key?: string | null | null,
+  from?: string | null | null,
+  outer_only?: boolean | null | null,
+  relationship?: string | null | null,
+  required_joins?: string[] | null | null,
+  sql_foreign_key?: string | null | null,
+  sql_on?: string | null | null,
+  sql_table_name?: string | null | null,
+  type?: string | null | null,
+  view_label?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="supported_measure_types full type">
+
+```text
+{
+  dimension_type?: string | null | null,
+  measure_types?: string[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`lookmlModels.get`
+
+Get LookML Model (GET /lookml_models/&#123;lookml_model_name&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.lookmlModels.get({ lookml_model_name: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookml_model_name` | `string` | Yes | Name of lookml model. |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `allowed_db_connection_names` | `string[] \| null \| null` | No | Array of names of connections this model is allowed to use |
+| `explores` | `object[] \| null` | No | Array of explores (if has_content) |
+| `has_content` | `boolean \| null` | No | Does this model declaration have have lookml content? |
+| `label` | `string \| null \| null` | No | UI-friendly name for this model |
+| `name` | `string \| null \| null` | No | Name of the model. Also used as the unique identifier |
+| `project_name` | `string \| null \| null` | No | Name of project containing the model |
+| `unlimited_db_connections` | `boolean \| null` | No | Is this model allowed to use all current and future connections |
+
+<AccordionGroup>
+<Accordion title="explores full type">
+
+```text
+{
+  name?: string | null | null,
+  description?: string | null | null,
+  label?: string | null | null,
+  hidden?: boolean | null,
+  group_label?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lookmlModels.list`
+
+Get All LookML Models.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.lookmlModels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Requested fields. |
+| `limit` | `number` | No | Number of results to return. (can be used with offset) |
+| `offset` | `number` | No | Number of results to skip before returning any. (Defaults to 0 if not set when limit is used) |
+| `exclude_empty` | `boolean` | No | Whether or not to exclude models with no explores from the response (Defaults to false) |
+| `exclude_hidden` | `boolean` | No | Whether or not to exclude hidden explores from the response (Defaults to false) |
+| `include_internal` | `boolean` | No | Whether or not to include built-in models such as System Activity (Defaults to false) |
+| `include_self_service` | `boolean` | No | Whether or not to include self service models (Defaults to false) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  allowed_db_connection_names?: string[] | null | null,
+  explores?: {
+    name?: string | null | null,
+    description?: string | null | null,
+    label?: string | null | null,
+    hidden?: boolean | null,
+    group_label?: string | null | null
+  }[] | null | null,
+  has_content?: boolean | null,
+  label?: string | null | null,
+  name?: string | null | null,
+  project_name?: string | null | null,
+  unlimited_db_connections?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`lookmlModels.update`
+
+Update LookML Model (PATCH /lookml_models/&#123;lookml_model_name&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.lookmlModels.update({ lookml_model_name: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookml_model_name` | `string` | Yes | Name of lookml model. |
+| `allowed_db_connection_names` | `string[] \| null` | No | Array of names of connections this model is allowed to use |
+| `name` | `string \| null` | No | Name of the model. Also used as the unique identifier |
+| `project_name` | `string \| null` | No | Name of project containing the model |
+| `unlimited_db_connections` | `boolean` | No | Is this model allowed to use all current and future connections |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `allowed_db_connection_names` | `string[] \| null \| null` | No | Array of names of connections this model is allowed to use |
+| `explores` | `object[] \| null` | No | Array of explores (if has_content) |
+| `has_content` | `boolean \| null` | No | Does this model declaration have have lookml content? |
+| `label` | `string \| null \| null` | No | UI-friendly name for this model |
+| `name` | `string \| null \| null` | No | Name of the model. Also used as the unique identifier |
+| `project_name` | `string \| null \| null` | No | Name of project containing the model |
+| `unlimited_db_connections` | `boolean \| null` | No | Is this model allowed to use all current and future connections |
+
+<AccordionGroup>
+<Accordion title="explores full type">
+
+```text
+{
+  name?: string | null | null,
+  description?: string | null | null,
+  label?: string | null | null,
+  hidden?: boolean | null,
+  group_label?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

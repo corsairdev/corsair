@@ -1,0 +1,420 @@
+---
+title: "Stripe API: Account Sessions"
+sidebarTitle: "Account Sessions"
+description: "Stripe API reference for Account Sessions: 1 `stripe.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accountSessions.create`
+
+Create an Account Session. Creates an AccountSession object that includes a single-use token that the platform can use on their front-end to grant client-side API access.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.accountSessions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | The identifier of the account to create an Account Session for. |
+| `components` | `object` | Yes | Each key of the dictionary represents an embedded component, and each embedded component maps to its configuration (e.g. whether it has been enabled or not). |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  account_management?: {
+    enabled: boolean,
+    features?: {
+      disable_stripe_user_authentication?: boolean,
+      external_account_collection?: boolean
+    }
+  },
+  account_onboarding?: {
+    enabled: boolean,
+    features?: {
+      disable_stripe_user_authentication?: boolean,
+      external_account_collection?: boolean
+    }
+  },
+  balance_report?: {
+    enabled: boolean,
+    features?: {
+    }
+  },
+  balances?: {
+    enabled: boolean,
+    features?: {
+      disable_stripe_user_authentication?: boolean,
+      edit_payout_schedule?: boolean,
+      external_account_collection?: boolean,
+      instant_payouts?: boolean,
+      standard_payouts?: boolean
+    }
+  },
+  disputes_list?: {
+    enabled: boolean,
+    features?: {
+      capture_payments?: boolean,
+      destination_on_behalf_of_charge_management?: boolean,
+      dispute_management?: boolean,
+      refund_management?: boolean,
+      smart_disputes_management?: boolean
+    }
+  },
+  documents?: {
+    enabled: boolean,
+    features?: {
+    }
+  },
+  financial_account?: {
+    enabled: boolean,
+    features?: {
+      disable_stripe_user_authentication?: boolean,
+      external_account_collection?: boolean,
+      send_money?: boolean,
+      transfer_balance?: boolean
+    }
+  },
+  financial_account_transactions?: {
+    enabled: boolean,
+    features?: {
+      card_spend_dispute_management?: boolean
+    }
+  },
+  instant_payouts_promotion?: {
+    enabled: boolean,
+    features?: {
+      disable_stripe_user_authentication?: boolean,
+      external_account_collection?: boolean,
+      instant_payouts?: boolean
+    }
+  },
+  issuing_card?: {
+    enabled: boolean,
+    features?: {
+      card_management?: boolean,
+      card_spend_dispute_management?: boolean,
+      cardholder_management?: boolean,
+      spend_control_management?: boolean
+    }
+  },
+  issuing_cards_list?: {
+    enabled: boolean,
+    features?: {
+      card_management?: boolean,
+      card_spend_dispute_management?: boolean,
+      cardholder_management?: boolean,
+      disable_stripe_user_authentication?: boolean,
+      spend_control_management?: boolean
+    }
+  },
+  notification_banner?: {
+    enabled: boolean,
+    features?: {
+      disable_stripe_user_authentication?: boolean,
+      external_account_collection?: boolean
+    }
+  },
+  payment_details?: {
+    enabled: boolean,
+    features?: {
+      capture_payments?: boolean,
+      destination_on_behalf_of_charge_management?: boolean,
+      dispute_management?: boolean,
+      refund_management?: boolean,
+      smart_disputes_management?: boolean
+    }
+  },
+  payment_disputes?: {
+    enabled: boolean,
+    features?: {
+      destination_on_behalf_of_charge_management?: boolean,
+      dispute_management?: boolean,
+      refund_management?: boolean,
+      smart_disputes_management?: boolean
+    }
+  },
+  payment_method_settings?: {
+    enabled: boolean,
+    features?: {
+      disable_stripe_user_authentication?: boolean
+    }
+  },
+  payments?: {
+    enabled: boolean,
+    features?: {
+      capture_payments?: boolean,
+      destination_on_behalf_of_charge_management?: boolean,
+      dispute_management?: boolean,
+      refund_management?: boolean,
+      smart_disputes_management?: boolean
+    }
+  },
+  payout_details?: {
+    enabled: boolean,
+    features?: {
+    }
+  },
+  payout_reconciliation_report?: {
+    enabled: boolean,
+    features?: {
+    }
+  },
+  payouts?: {
+    enabled: boolean,
+    features?: {
+      disable_stripe_user_authentication?: boolean,
+      edit_payout_schedule?: boolean,
+      external_account_collection?: boolean,
+      instant_payouts?: boolean,
+      standard_payouts?: boolean
+    }
+  },
+  payouts_list?: {
+    enabled: boolean,
+    features?: {
+    }
+  },
+  reporting_chart?: {
+    enabled: boolean,
+    features?: {
+    }
+  },
+  tax_registrations?: {
+    enabled: boolean,
+    features?: {
+    }
+  },
+  tax_settings?: {
+    enabled: boolean,
+    features?: {
+    }
+  },
+  terminal_hardware_orders?: {
+    enabled: boolean,
+    features?: {
+    }
+  },
+  terminal_hardware_shop?: {
+    enabled: boolean,
+    features?: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | The ID of the account the AccountSession was created for |
+| `client_secret` | `string \| null` | No | The client secret of this AccountSession. Used on the client to set up secure access to the given `account`. The client secret can be used to provide access to `account` from your frontend. It should not be stored, logged, or exposed to anyone other than the connected account. Make sure that you have TLS enabled on any page that includes the client secret. Refer to our docs to [setup Connect embedded components](https://docs.stripe.com/connect/get-started-connect-embedded-components) and learn about how `client_secret` should be handled. |
+| `components` | `object \| null` | No | — |
+| `expires_at` | `number \| null` | No | The timestamp at which this AccountSession will expire. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `account_session \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  account_management?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  account_onboarding?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  balance_report?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  balances?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  disputes_list?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  documents?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  financial_account?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  financial_account_transactions?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  instant_payouts_promotion?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  issuing_card?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  issuing_cards_list?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  notification_banner?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  payment_details?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  payment_disputes?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  payment_method_settings?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  payments?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  payout_details?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  payout_reconciliation_report?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  payouts?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  payouts_list?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  reporting_chart?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  tax_registrations?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  tax_settings?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  terminal_hardware_orders?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  terminal_hardware_shop?: {
+    enabled?: boolean | null,
+    features?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

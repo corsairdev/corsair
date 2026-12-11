@@ -1,0 +1,327 @@
+---
+title: "TikTok Ads API: Custom Conversions"
+sidebarTitle: "Custom Conversions"
+description: "TikTok Ads API reference for Custom Conversions: 5 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customConversions.create`
+
+Use this endpoint to create a Custom Conversion for a Pixel or an App. Note: - You can create a maximum of 1,000 Custom Conversions within an ad account. - For a Pixel or an App, you can create a maximum of 100 Custom Conversions. Permission scope: Custom Conversion Management &gt; Create and Update Custom Conversion.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.customConversions.create({
+	advertiser_id: '7012345678901234567',
+	name: 'Trail gear spring push',
+	description: 'Spring trail gear from Northwind Outfitters',
+	event_source_type: 'PIXEL',
+	event_source_id: '7012345678901230000',
+	optimization_event: 'BUTTON',
+	rules: [{
+		operator: 'EQUAL',
+		parameter: 'CURRENCY',
+		values: ['AED', 'AMD', 'ARS', 'AZN', 'BDT'],
+	}, {
+		operator: 'NOT_CONTAIN',
+		parameter: 'SEARCH_STRING',
+		values: ['Trail gear spring push', 'Trail gear spring push'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `name` | `string` | Yes | The name of the Custom Conversion. The name must start with a letter and can include letters, numbers, spaces, underscores, or hyphens. Length limit: 50 characters and cannot contain emoji. Note : - Do not specify the name of a standard event. |
+| `description` | `string` | No | The description of the Custom Conversion. Length limit: 500 characters and cannot contain emoji. |
+| `event_source_type` | `string` | Yes | Event source type. Enum values: - `PIXEL`: Pixel. - `APP`: App. |
+| `event_source_id` | `string` | Yes | Event source ID. - When `event_source_type` is `PIXEL`, specify a Pixel ID. - To obtain IDs of Pixels within your ad account, use /pixel/list/ and check the returned `pixel_id`. - When `event_source_type` is `APP`, specify the app platform ID of a Self Attribution Network (SAN) App. |
+| `optimization_event` | `string` | No | - Required in any of the following scenarios: - When `event_source_type` is `PIXEL`. - When `event_source_type` is `APP` and you are creating a custom conversion using a standard event. |
+| `custom_event_type` | `string` | No | Valid only when the Custom Event has been configured for the App or Pixel (`event_source_id`). The Custom Event to associate with the Custom Conversion. |
+| `rules` | `object[]` | Yes | Details of the conversion rules for the Custom Conversion. Only actions that meet these conditions will count as Custom Conversions. Size range: 1-10. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  parameter: string,
+  operator: string,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  custom_conversion_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customConversions.delete`
+
+Use this endpoint to delete a Custom Conversion for a Pixel or an App. Permission scope: Custom Conversion Management &gt; Create and Update Custom Conversion.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.customConversions.delete({ advertiser_id: '7012345678901234567', custom_conversion_id: '7012345678901230000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `custom_conversion_id` | `string` | Yes | The ID of the Custom Conversion. To obtain the list of Custom Conversions associated with a Pixel or an App, use /custom_conversion/list/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customConversions.list`
+
+Use this endpoint to retrieve the Custom Conversions associated with a Pixel or an App. Permission scope: Custom Conversion Management &gt; Read Custom Conversion.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.customConversions.list({ advertiser_id: '7012345678901234567', event_source_type: 'PIXEL', event_source_id: '6d58ba47-8859-5fde-935c-703d27853d6b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `event_source_type` | `string` | Yes | Event source type. Enum values: - `PIXEL`: Pixel. - `APP`: App. |
+| `event_source_id` | `string` | Yes | Event source ID. - When `event_source_type` is `PIXEL`, specify a Pixel ID. - To obtain IDs of Pixels within your ad account, use /pixel/list/ and check the returned `pixel_id`. - When `event_source_type` is `APP`, specify the app platform ID of a Self Attribution Network (SAN) App. |
+| `search_keyword` | `string` | No | The keyword to search for Custom Conversions by. You can search by Custom Conversion name or Custom Conversion ID. - When you search by Custom Conversion name, fuzzy matches are supported. - When you search by Custom Conversion ID, exact matches are supported. |
+| `sort_field` | `string` | No | Sorting field. Enum values: - `CREATE_TIME`: The time when the Custom Conversion was created. - `TOTAL_COUNT`: The total conversion count for the Custom Conversion. Default value: `CREATE_TIME`. |
+| `sort_type` | `string` | No | Sorting type. Enum values: - `DESC`: descending. - `ASC`: ascending. Default value: `DESC`. |
+| `page` | `number` | No | Current page number. Value range: ≥ 1. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-1,000. Default value: 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      custom_conversion_id?: any | null,
+      name?: any | null,
+      description?: any | null,
+      event_source_type?: any | null,
+      event_source_id?: any | null,
+      activity_info?: {
+        activity_status?: any | null,
+        total_count?: any | null,
+        last_record_time?: any | null
+      } | null | null,
+      optimization_event?: any | null,
+      rules?: (
+        {
+          parameter?: any | null,
+          operator?: any | null,
+          values?: any[] | null | null,
+          create_time?: any | null,
+          update_time?: any | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomConversion
+
+`customConversions.listCustomConversion`
+
+Use this endpoint to retrieve the details of a Custom Conversion associated with a Pixel or an App. Permission scope: Custom Conversion Management &gt; Read Custom Conversion.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.customConversions.listCustomConversion({
+	advertiser_id: '7012345678901234567',
+	event_source_type: 'PIXEL',
+	event_source_id: '7012345678901230000',
+	custom_conversion_id: '7012345678901230000',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `custom_conversion_id` | `string` | Yes | The ID of the Custom Conversion. To obtain the list of Custom Conversions associated with a Pixel or an App, use /custom_conversion/list/. |
+| `event_source_type` | `string` | Yes | Event source type. Enum values: - `PIXEL`: Pixel. - `APP`: App. |
+| `event_source_id` | `string` | Yes | Event source ID. - When `event_source_type` is `PIXEL`, specify a Pixel ID. - To obtain IDs of Pixels within your ad account, use /pixel/list/ and check the returned `pixel_id`. - When `event_source_type` is `APP`, specify the app platform ID of a Self Attribution Network (SAN) App. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  custom_conversion_id?: any | null,
+  name?: any | null,
+  description?: any | null,
+  event_source_type?: any | null,
+  event_source_id?: any | null,
+  activity_status?: any | null,
+  optimization_event?: any | null,
+  rules?: (
+    {
+      parameter?: any | null,
+      operator?: any | null,
+      values?: any[] | null | null,
+      create_time?: any | null,
+      update_time?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customConversions.update`
+
+Use this endpoint to update a Custom Conversion for a Pixel or an App. Permission scope: Custom Conversion Management &gt; Create and Update Custom Conversion.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.customConversions.update({ advertiser_id: '7012345678901234567', custom_conversion_id: '7012345678901230000', name: 'Trail gear spring push' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `custom_conversion_id` | `string` | Yes | The ID of the Custom Conversion. To obtain the list of Custom Conversions associated with a Pixel or an App, use /custom_conversion/list/. |
+| `name` | `string` | No | The new name of the Custom Conversion. The name must start with a letter and can include letters, numbers, spaces, underscores, or hyphens. Length limit: 50 characters and cannot contain emoji. Note : - Do not specify the name of a standard event. |
+| `description` | `string` | No | The new description of the Custom Conversion. Length limit: 500 characters and cannot contain emoji. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

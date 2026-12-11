@@ -1,0 +1,486 @@
+---
+title: "Crustdata API: Social Posts"
+sidebarTitle: "Social Posts"
+description: "Crustdata API reference for Social Posts: 3 `crustdata.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crustdata API reference](/plugins/crustdata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enrich
+
+`socialPosts.enrich`
+
+Fetch social posts by person, post URL, or company.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.socialPosts.enrich({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `professional_network_profile_url` | `string` | No | Professional network profile URL of a person. |
+| `social_post_url` | `string` | No | Direct URL of a single social post. When provided, the response contains exactly one post and pagination is ignored. |
+| `company_name` | `string` | No | Company name, matched loosely: a name that shares a word with a real company, or is close to one, resolves to the best match and returns that company's posts, billed as usual. Provide only one company identifier per request. |
+| `company_domain` | `string` | No | Company web domain. Provide only one company identifier per request. |
+| `crustdata_company_id` | `number` | No | Crustdata company ID. Provide only one company identifier per request. |
+| `company_professional_network_url` | `string` | No | Company professional network page URL. Provide only one company identifier per request. |
+| `page` | `number` | No | Page number (1-20). Mutually exclusive with `limit`. Each page returns up to 5 posts. |
+| `limit` | `number` | No | Number of posts to return (1-100). Mutually exclusive with `page`. |
+| `fields` | `string` | No | Comma-separated list of response fields to include. Acts as a strict selector — only the listed fields are returned per post. Include `reactors` and/or `comments` to opt into those payloads (paired with `max_reactors` / `max_comments`). |
+| `post_types` | `string \| (original \| repost)[]` | No | Filter by post type. Accepts a comma-separated string or an array. Valid values - `original`, `repost`. |
+| `max_reactors` | `number` | No | Maximum number of reactors to fetch per post. Requires `reactors` in `fields`. Range 0-5000. Profiles include full enrichment when this is 100 or fewer; otherwise basic engagement data only. |
+| `max_comments` | `number` | No | Maximum number of comments to fetch per post. Requires `comments` in `fields`. Range 0-5000. Comments include full commenter enrichment when this is 100 or fewer; otherwise basic engagement data only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[] \| null` | No | List of social posts. Empty array when no posts are found. |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  actor?: {
+    actor_type?: string | null | null,
+    name?: string | null | null,
+    headline?: string | null | null,
+    professional_network_url?: string | null | null,
+    professional_network_urn?: string | null | null,
+    profile_picture_url?: string | null | null
+  } | null | null,
+  reposter?: {
+    actor_type?: string | null | null,
+    name?: string | null | null,
+    headline?: string | null | null,
+    professional_network_url?: string | null | null,
+    professional_network_urn?: string | null | null,
+    profile_picture_url?: string | null | null
+  } | null | null,
+  backend_urn?: string | null | null,
+  share_urn?: string | null | null,
+  share_url?: string | null | null,
+  text?: string | null | null,
+  date_posted?: string | null | null,
+  post_type?: string | null | null,
+  has_video?: boolean | null | null,
+  hyperlinks?: {
+    company_professional_network_urls?: string[] | null | null,
+    person_professional_network_urls?: string[] | null | null,
+    other_urls?: string[] | null | null,
+    media_urls?: string[] | null | null
+  } | null | null,
+  engagement?: {
+    total_reactions?: number | null | null,
+    total_comments?: number | null | null,
+    num_shares?: number | null | null,
+    reactions_by_type?: {
+      LIKE?: number | null | null,
+      PRAISE?: number | null | null,
+      EMPATHY?: number | null | null,
+      INTEREST?: number | null | null,
+      APPRECIATION?: number | null | null,
+      ENTERTAINMENT?: number | null | null
+    } | null | null
+  } | null | null,
+  reactors?: {
+    reaction_type?: string | null | null,
+    reactor?: {
+      actor_type?: string | null | null,
+      name?: string | null | null,
+      headline?: string | null | null,
+      professional_network_url?: string | null | null,
+      professional_network_urn?: string | null | null,
+      profile_picture_url?: string | null | null
+    } | null | null
+  }[] | null | null,
+  comments?: {
+    comment_urn?: string | null | null,
+    comment_text?: string | null | null,
+    permalink?: string | null | null,
+    created_at?: string | null | null,
+    comment_reactions?: Record<string, number> | null | null,
+    commenter?: {
+      actor_type?: string | null | null,
+      name?: string | null | null,
+      headline?: string | null | null,
+      professional_network_url?: string | null | null,
+      professional_network_urn?: string | null | null,
+      profile_picture_url?: string | null | null
+    } | null | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`socialPosts.search`
+
+Search the social post dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.socialPosts.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | A single `SocialPostDbSearchCondition` or a nested `SocialPostDbSearchConditionGroup`. Omit to match every indexed post. |
+| `cursor` | `string` | No | Opaque cursor from a prior response's `next_cursor`. Send the same `filters` and `sorts` with it; a cursor issued for different `filters` or `sorts` is rejected with `Cursor is invalid for this query`. You can change `fields` between pages. A cursor that cannot be decoded is rejected with a `400`. |
+| `limit` | `number` | No | Posts per page. `0` returns `total_count` alone and costs nothing. |
+| `sorts` | `object[]` | No | Ordering rules applied in array order. Defaults to `date_posted` descending. |
+| `fields` | `string[]` | No | Dot-paths to include in each returned post, for example `actor.name` or a whole group such as `engagement`. Omit to return everything. `actor.location` and `reposter.location` are selected whole; their sub-keys are filterable but not selectable. `reactors` and `comments` are returned in full and can be long, so leave them out unless you need them. Filter-only fields (`content_type`, `materialized_at`) are rejected here. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  type: = | != | < | =< |> | => | in | not_in | is_null | is_not_null | (.) | [
+    .
+  ] | geo_distance | geo_exclude | geo_polygon | has_all,
+  value: any
+} | {
+  op: and | or | all_of,
+  conditions: (
+    {
+      field: string,
+      type: = | != | < | =< |> | => | in | not_in | is_null | is_not_null | (.) | [
+        .
+      ] | geo_distance | geo_exclude | geo_polygon | has_all,
+      value: any
+    } | {
+      op: and | or | all_of,
+      conditions: (
+        {
+          field: string,
+          type: = | != | < | =< |> | => | in | not_in | is_null | is_not_null | (.) | [
+            .
+          ] | geo_distance | geo_exclude | geo_polygon | has_all,
+          value: any
+        } | (recursive)
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  field: string,
+  order: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[] \| null` | No | Matching posts for the current page. Empty when `limit` is 0 or nothing matches. |
+| `next_cursor` | `string \| null \| null` | No | Opaque cursor for the next page. `null` on the last page and on `limit: 0` queries. |
+| `total_count` | `number \| null` | No | Total number of posts matching the filter across all pages. |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  share_urn?: string | null,
+  backend_urn?: string | null | null,
+  entity_urn?: string | null | null,
+  parent_post_urn?: string | null | null,
+  share_url?: string | null | null,
+  text?: string | null | null,
+  post_type?: string | null,
+  is_edited?: boolean | null | null,
+  has_video?: boolean | null | null,
+  date_posted?: string | null | null,
+  hashtags?: string[] | null | null,
+  content_types?: string[] | null,
+  actor?: {
+    actor_type?: string | null,
+    crustdata_entity_id?: number | null,
+    linkedin_id?: string | null,
+    professional_network_urn?: string | null,
+    professional_network_url?: string | null,
+    name?: string | null,
+    headline?: string | null,
+    title?: string | null,
+    company_name?: string | null,
+    industry?: string | null,
+    location?: {
+      raw?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      continent?: string | null
+    } | null,
+    profile_picture_url?: string | null
+  } | null,
+  reposter?: {
+    actor_type?: string | null,
+    crustdata_entity_id?: number | null,
+    linkedin_id?: string | null,
+    professional_network_urn?: string | null,
+    professional_network_url?: string | null,
+    name?: string | null,
+    headline?: string | null,
+    title?: string | null,
+    company_name?: string | null,
+    industry?: string | null,
+    location?: {
+      raw?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      continent?: string | null
+    } | null,
+    profile_picture_url?: string | null
+  } | null,
+  engagement?: {
+    total_reactions?: number | null | null,
+    total_comments?: number | null | null,
+    num_shares?: number | null | null,
+    reactions_by_type?: {
+      LIKE?: number | null,
+      PRAISE?: number | null,
+      EMPATHY?: number | null,
+      INTEREST?: number | null,
+      APPRECIATION?: number | null,
+      ENTERTAINMENT?: number | null
+    } | null
+  } | null,
+  hyperlinks?: {
+    company_professional_network_urls?: string[] | null | null,
+    person_professional_network_urls?: string[] | null | null,
+    other_urls?: string[] | null | null,
+    media_urls?: string[] | null | null
+  } | null,
+  mentions?: {
+    person_ids?: number[] | null | null,
+    company_ids?: number[] | null | null
+  } | null,
+  document?: {
+    title?: string | null | null,
+    url?: string | null | null,
+    page_count?: number | null | null
+  } | null | null,
+  article?: {
+    title?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  poll?: {
+    question?: string | null | null,
+    multi_select?: boolean | null | null,
+    total_voters?: number | null | null,
+    closed?: boolean | null | null,
+    options?: string[] | null | null
+  } | null | null,
+  reactors?: {
+    reaction_type?: string | null | null,
+    reactor?: {
+      actor_type?: string | null,
+      crustdata_entity_id?: number | null,
+      linkedin_id?: string | null,
+      professional_network_urn?: string | null,
+      professional_network_url?: string | null,
+      name?: string | null,
+      headline?: string | null,
+      location?: string | null,
+      title?: string | null,
+      company?: string | null,
+      industry?: string | null,
+      profile_picture_url?: string | null
+    } | null
+  }[] | null | null,
+  comments?: {
+    comment_urn?: string | null | null,
+    comment_text?: string | null | null,
+    permalink?: string | null | null,
+    created_at?: string | null | null,
+    commenter?: {
+      actor_type?: string | null,
+      crustdata_entity_id?: number | null,
+      linkedin_id?: string | null,
+      professional_network_urn?: string | null,
+      professional_network_url?: string | null,
+      name?: string | null,
+      headline?: string | null,
+      location?: string | null,
+      title?: string | null,
+      company?: string | null,
+      industry?: string | null,
+      profile_picture_url?: string | null
+    } | null,
+    comment_reactions?: {
+      LIKE?: number | null,
+      PRAISE?: number | null,
+      EMPATHY?: number | null,
+      INTEREST?: number | null,
+      APPRECIATION?: number | null,
+      ENTERTAINMENT?: number | null
+    } | null
+  }[] | null | null,
+  metadata?: {
+    data_updated_at?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchLive
+
+`socialPosts.searchLive`
+
+Search social posts by keyword and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.socialPosts.searchLive({ keyword: 'data infrastructure', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | No | Keyword or phrase to search for. Supports Boolean OR/AND with up to 6 terms (e.g., `AI OR Documentation OR ai-safety`). Optional — when omitted, results are scoped by `filters[]` alone. |
+| `page` | `number` | No | Page number, 1 to 100. Each page returns 5 posts. Send exactly one of `page` and `limit`. |
+| `limit` | `number` | No | Number of posts returned in one response, 1 to 500. Send exactly one of `page` and `limit`. Required when `exact_keyword_match` is true. |
+| `date_posted` | `past-24h \| past-week \| past-month \| past-quarter \| past-year` | No | Recency filter for posts. Defaults to `past-month`, so a request without it covers the past month. |
+| `content_type` | `(photos \| jobs \| collaborativeArticles \| videos \| documents \| liveVideos)[]` | No | Filter by post content type. |
+| `sort_by` | `relevance \| date_posted` | No | Currently has no effect. Results are always ordered by relevance, whichever value you send. A value outside this list is still refused with a `400`. |
+| `exact_keyword_match` | `boolean` | No | When true, only return posts containing the exact keyword phrase. Use `limit` (not `page`) - the API scans the first N posts and returns only those that match exactly. Costs the same 1 credit per post. |
+| `filters` | `object[] \| null` | No | Additional filter conditions combined with AND logic. Each post must satisfy every filter. A `COMPANY` filter cannot be combined with an `AUTHOR_COMPANY`, `PROFESSIONAL_NETWORK_MEMBER`, `AUTHOR_TITLE`, or `AUTHOR_INDUSTRY` filter. The API returns `400`. |
+| `fields` | `string \| string[]` | No | Response keys to return for each post. Takes an array or a comma-separated string. This is a strict selector: each post holds only the keys you name, so also name `text`, `actor`, and any other key you need. Name `reactors` and `comments` to get who reacted to and who commented on each post. Omit `fields` to get the base post keys without `reactors` or `comments`. An unknown name returns `400`, and the error `metadata` lists every accepted name. |
+| `max_reactors` | `number` | No | Maximum number of reactors to return per post. Requires `reactors` in `fields`. Range 0-5000. When `reactors` is in `fields` and this is omitted or `0`, the API fetches up to 100. A post can come back with fewer reactors than the maximum. |
+| `max_comments` | `number` | No | Maximum number of comments to return per post. Requires `comments` in `fields`. Range 0-5000. When `comments` is in `fields` and this is omitted or `0`, the API fetches up to 100. A post can come back with fewer comments than the maximum. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: PROFESSIONAL_NETWORK_MEMBER | MENTIONING_PROFESSIONAL_NETWORK_MEMBER | COMPANY | MENTIONING_COMPANY | AUTHOR_INDUSTRY | AUTHOR_COMPANY | AUTHOR_TITLE,
+  value: string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  actor?: {
+    actor_type?: string | null | null,
+    name?: string | null | null,
+    headline?: string | null | null,
+    professional_network_url?: string | null | null,
+    professional_network_urn?: string | null | null,
+    profile_picture_url?: string | null | null
+  } | null | null,
+  reposter?: {
+    actor_type?: string | null | null,
+    name?: string | null | null,
+    headline?: string | null | null,
+    professional_network_url?: string | null | null,
+    professional_network_urn?: string | null | null,
+    profile_picture_url?: string | null | null
+  } | null | null,
+  backend_urn?: string | null | null,
+  share_urn?: string | null | null,
+  share_url?: string | null | null,
+  text?: string | null | null,
+  date_posted?: string | null | null,
+  post_type?: string | null | null,
+  has_video?: boolean | null | null,
+  hyperlinks?: {
+    company_professional_network_urls?: string[] | null | null,
+    person_professional_network_urls?: string[] | null | null,
+    other_urls?: string[] | null | null,
+    media_urls?: string[] | null | null
+  } | null | null,
+  engagement?: {
+    total_reactions?: number | null | null,
+    total_comments?: number | null | null,
+    num_shares?: number | null | null,
+    reactions_by_type?: {
+      LIKE?: number | null | null,
+      PRAISE?: number | null | null,
+      EMPATHY?: number | null | null,
+      INTEREST?: number | null | null,
+      APPRECIATION?: number | null | null,
+      ENTERTAINMENT?: number | null | null
+    } | null | null
+  } | null | null,
+  reactors?: {
+    reaction_type?: string | null | null,
+    reactor?: {
+      actor_type?: string | null | null,
+      name?: string | null | null,
+      headline?: string | null | null,
+      professional_network_url?: string | null | null,
+      professional_network_urn?: string | null | null,
+      profile_picture_url?: string | null | null
+    } | null | null
+  }[] | null | null,
+  comments?: {
+    comment_urn?: string | null | null,
+    comment_text?: string | null | null,
+    permalink?: string | null | null,
+    created_at?: string | null | null,
+    comment_reactions?: Record<string, number> | null | null,
+    commenter?: {
+      actor_type?: string | null | null,
+      name?: string | null | null,
+      headline?: string | null | null,
+      professional_network_url?: string | null | null,
+      professional_network_urn?: string | null | null,
+      profile_picture_url?: string | null | null
+    } | null | null
+  }[] | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

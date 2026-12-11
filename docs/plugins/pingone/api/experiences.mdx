@@ -1,0 +1,1073 @@
+---
+title: "PingOne API: Experiences"
+sidebarTitle: "Experiences"
+description: "PingOne API reference for Experiences: 5 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`experiences.create`
+
+Creates a user sign-on experience, either for all users or for a particular set of users. Needs the PingOne permission `experiences:create:experience`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.experiences.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	flowType: 'USERNAME_AND_PASSWORD',
+	name: 'newUserPasswordFlow',
+	description: '',
+	firstFactor: {
+		passwordless: {
+			enabled: false,
+			usernameFirst: false,
+			passkeyPolicies: [],
+		},
+		passkeyOrBioMetric: {
+			enabled: false,
+			passkeyPolicies: [],
+		},
+		identityProviders: {
+			enabled: true,
+			socialProviders: [{ id: '0c9268fd-492e-4cd5-bdc8-33b1273521e1', name: 'OPENID_CONNECT', type: 'OPENID_CONNECT' }],
+		},
+		rememberMe: true,
+		sessionTimeout: { enabled: true, unit: 'HH', value: '128' },
+	},
+	mfa: {
+		enabled: true,
+		accessPolicies: [{ type: 'STANDARD_MFA' }],
+		sessionTimeout: { enabled: true, unit: 'HH', value: '128' },
+		enrollment: {
+			enabled: true,
+			required: false,
+			policies: [{ type: 'STANDARD_MFA' }],
+		},
+	},
+	accountRecovery: {
+		enabled: false,
+		accessPolicies: [],
+	},
+	registration: {
+		enabled: true,
+		population: { id: 'c575f2e6-96eb-50c0-bf3f-0fc812c87ea9' },
+		enrollment: {
+			enabled: true,
+			required: false,
+			policies: [{ type: 'STANDARD_MFA' }],
+		},
+		attributeList: [{ name: 'email', required: true }, { name: 'password', required: true }],
+		requireAccountVerification: true,
+		botDetection: {
+			enabled: false,
+			accessPolicies: [],
+		},
+		termsOfService: {
+			enabled: true,
+			agreementPolicy: { id: '43198d6f-96aa-5c1b-ba95-262d541a39f8' },
+		},
+	},
+	theme: { id: 'a3ff39a8-10c6-5c07-82a1-dfe820ffe5e6' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `flowType` | `string` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `firstFactor` | `object` | No | — |
+| `mfa` | `object` | No | — |
+| `accountRecovery` | `object` | No | — |
+| `registration` | `object` | No | — |
+| `theme` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="firstFactor full type">
+
+```text
+{
+  passwordless?: {
+    enabled?: boolean,
+    usernameFirst?: boolean,
+    passkeyPolicies?: any[]
+  },
+  passkeyOrBioMetric?: {
+    enabled?: boolean,
+    passkeyPolicies?: any[]
+  },
+  identityProviders?: {
+    enabled?: boolean,
+    socialProviders?: {
+      id?: string,
+      name?: string,
+      type?: string
+    }[]
+  },
+  rememberMe?: boolean,
+  sessionTimeout?: {
+    enabled?: boolean,
+    unit?: string,
+    value?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="mfa full type">
+
+```text
+{
+  enabled?: boolean,
+  accessPolicies?: {
+    id?: any,
+    type?: string
+  }[],
+  sessionTimeout?: {
+    enabled?: boolean,
+    unit?: string,
+    value?: string
+  },
+  enrollment?: {
+    enabled?: boolean,
+    required?: boolean,
+    policies?: {
+      id?: any,
+      type?: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="accountRecovery full type">
+
+```text
+{
+  enabled?: boolean,
+  accessPolicies?: any[]
+}
+```
+</Accordion>
+
+<Accordion title="registration full type">
+
+```text
+{
+  enabled?: boolean,
+  population?: {
+    id?: string
+  },
+  enrollment?: {
+    enabled?: boolean,
+    required?: boolean,
+    policies?: {
+      id?: any,
+      type?: string
+    }[]
+  },
+  attributeList?: {
+    name?: string,
+    required?: boolean
+  }[],
+  requireAccountVerification?: boolean,
+  botDetection?: {
+    enabled?: boolean,
+    accessPolicies?: any[]
+  },
+  termsOfService?: {
+    enabled?: boolean,
+    agreementPolicy?: {
+      id?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="theme full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `flowType` | `string \| null` | No | — |
+| `firstFactor` | `object \| null` | No | — |
+| `mfa` | `object \| null` | No | — |
+| `accountRecovery` | `object \| null` | No | — |
+| `registration` | `object \| null` | No | — |
+| `theme` | `object \| null` | No | — |
+| `davinciFlowId` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  theme?: {
+    href?: string | null
+  } | null,
+  identityProviders.socialProviders.0?: {
+    href?: string | null
+  } | null,
+  mfa.accessPolicies.0?: {
+    href?: string | null
+  } | null,
+  mfa.enrollment.policies.0?: {
+    href?: string | null
+  } | null,
+  population?: {
+    href?: string | null
+  } | null,
+  registration.enrollment.policies.0?: {
+    href?: string | null
+  } | null,
+  termsOfServiceAgreement?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="firstFactor full type">
+
+```text
+{
+  passwordless?: {
+    enabled?: boolean | null,
+    usernameFirst?: boolean | null,
+    passkeyPolicies?: any[] | null
+  } | null,
+  passkeyOrBioMetric?: {
+    enabled?: boolean | null,
+    passkeyPolicies?: any[] | null
+  } | null,
+  identityProviders?: {
+    enabled?: boolean | null,
+    socialProviders?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  rememberMe?: boolean | null,
+  sessionTimeout?: {
+    unit?: string | null,
+    value?: string | null,
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mfa full type">
+
+```text
+{
+  enabled?: boolean | null,
+  accessPolicies?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  sessionTimeout?: {
+    unit?: string | null,
+    value?: string | null,
+    enabled?: boolean | null
+  } | null,
+  enrollment?: {
+    enabled?: boolean | null,
+    required?: boolean | null,
+    policies?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="accountRecovery full type">
+
+```text
+{
+  enabled?: boolean | null,
+  accessPolicies?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="registration full type">
+
+```text
+{
+  enabled?: boolean | null,
+  attributeList?: {
+    name?: string | null,
+    required?: boolean | null
+  }[] | null,
+  enrollment?: {
+    enabled?: boolean | null,
+    required?: boolean | null,
+    policies?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  botDetection?: {
+    enabled?: boolean | null,
+    accessPolicies?: any[] | null
+  } | null,
+  termsOfService?: {
+    enabled?: boolean | null,
+    agreementPolicy?: {
+      id?: string | null
+    } | null
+  } | null,
+  requireAccountVerification?: boolean | null,
+  population?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="theme full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`experiences.delete`
+
+Deletes the specified user experience. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `experiences:delete:experience`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.experiences.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', experienceID: '49e2355a-190e-573c-a0a8-cf099ff72971' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `experienceID` | `string` | Yes | The ID of the experience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`experiences.get`
+
+Returns the user experience identified by the specified ID. Needs the PingOne permission `experiences:read:experience`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.experiences.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', experienceID: '49e2355a-190e-573c-a0a8-cf099ff72971' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `experienceID` | `string` | Yes | The ID of the experience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `flowType` | `string \| null` | No | — |
+| `firstFactor` | `object \| null` | No | — |
+| `mfa` | `object \| null` | No | — |
+| `accountRecovery` | `object \| null` | No | — |
+| `registration` | `object \| null` | No | — |
+| `theme` | `object \| null` | No | — |
+| `davinciFlowId` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  theme?: {
+    href?: string | null
+  } | null,
+  mfa.accessPolicies.0?: {
+    href?: string | null
+  } | null,
+  mfa.enrollment.policies.0?: {
+    href?: string | null
+  } | null,
+  population?: {
+    href?: string | null
+  } | null,
+  termsOfServiceAgreement?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="firstFactor full type">
+
+```text
+{
+  passwordless?: {
+    enabled?: boolean | null,
+    usernameFirst?: boolean | null,
+    passkeyPolicies?: any[] | null
+  } | null,
+  passkeyOrBioMetric?: {
+    enabled?: boolean | null,
+    passkeyPolicies?: any[] | null
+  } | null,
+  identityProviders?: {
+    enabled?: boolean | null,
+    socialProviders?: any[] | null
+  } | null,
+  rememberMe?: boolean | null,
+  sessionTimeout?: {
+    unit?: string | null,
+    value?: string | null,
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mfa full type">
+
+```text
+{
+  enabled?: boolean | null,
+  accessPolicies?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  sessionTimeout?: {
+    unit?: string | null,
+    value?: string | null,
+    enabled?: boolean | null
+  } | null,
+  enrollment?: {
+    enabled?: boolean | null,
+    required?: boolean | null,
+    policies?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="accountRecovery full type">
+
+```text
+{
+  enabled?: boolean | null,
+  accessPolicies?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="registration full type">
+
+```text
+{
+  enabled?: boolean | null,
+  attributeList?: {
+    name?: string | null,
+    required?: boolean | null
+  }[] | null,
+  botDetection?: {
+    enabled?: boolean | null,
+    accessPolicies?: any[] | null
+  } | null,
+  termsOfService?: {
+    enabled?: boolean | null,
+    agreementPolicy?: {
+      id?: string | null
+    } | null
+  } | null,
+  requireAccountVerification?: boolean | null,
+  population?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="theme full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`experiences.list`
+
+Returns all configured user experiences. Needs the PingOne permission `experiences:read:experience`. The reference documents these request shapes: Read all experiences; Read one experience by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.experiences.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', limit: '100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `limit` | `string` | No | (1-100) |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  environment?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  experiences?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null,
+      environment?: {
+        href?: string | null
+      } | null,
+      theme?: {
+        href?: string | null
+      } | null,
+      mfa.accessPolicies.0?: {
+        href?: string | null
+      } | null,
+      mfa.enrollment.policies.0?: {
+        href?: string | null
+      } | null,
+      population?: {
+        href?: string | null
+      } | null,
+      termsOfServiceAgreement?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    flowType?: string | null,
+    firstFactor?: {
+      passwordless?: {
+        enabled?: boolean | null,
+        usernameFirst?: boolean | null,
+        passkeyPolicies?: any[] | null
+      } | null,
+      passkeyOrBioMetric?: {
+        enabled?: boolean | null,
+        passkeyPolicies?: any[] | null
+      } | null,
+      identityProviders?: {
+        enabled?: boolean | null,
+        socialProviders?: any[] | null
+      } | null,
+      rememberMe?: boolean | null,
+      sessionTimeout?: {
+        unit?: string | null,
+        value?: string | null,
+        enabled?: boolean | null
+      } | null
+    } | null,
+    mfa?: {
+      enabled?: boolean | null,
+      accessPolicies?: {
+        id?: string | null,
+        type?: string | null
+      }[] | null,
+      sessionTimeout?: {
+        unit?: string | null,
+        value?: string | null,
+        enabled?: boolean | null
+      } | null,
+      enrollment?: {
+        enabled?: boolean | null,
+        required?: boolean | null,
+        policies?: {
+          id?: string | null,
+          type?: string | null
+        }[] | null
+      } | null
+    } | null,
+    accountRecovery?: {
+      enabled?: boolean | null,
+      accessPolicies?: any[] | null
+    } | null,
+    registration?: {
+      enabled?: boolean | null,
+      attributeList?: {
+        name?: string | null,
+        required?: boolean | null
+      }[] | null,
+      botDetection?: {
+        enabled?: boolean | null,
+        accessPolicies?: any[] | null
+      } | null,
+      termsOfService?: {
+        enabled?: boolean | null,
+        agreementPolicy?: {
+          id?: string | null
+        } | null
+      } | null,
+      requireAccountVerification?: boolean | null,
+      population?: {
+        id?: string | null
+      } | null
+    } | null,
+    theme?: {
+      id?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    davinciFlowId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`experiences.update`
+
+Updates the configuration for the specified user experience. Needs the PingOne permission `experiences:update:experience`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.experiences.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	experienceID: '49e2355a-190e-573c-a0a8-cf099ff72971',
+	flowType: 'USERNAME_AND_PASSWORD',
+	name: 'userPasswordFlow2',
+	description: '',
+	firstFactor: {
+		passwordless: {
+			enabled: false,
+			usernameFirst: false,
+			passkeyPolicies: [],
+		},
+		passkeyOrBioMetric: {
+			enabled: false,
+			passkeyPolicies: [],
+		},
+		identityProviders: {
+			enabled: false,
+			socialProviders: [],
+		},
+		rememberMe: true,
+		sessionTimeout: { enabled: true, unit: 'HH', value: '8' },
+	},
+	mfa: {
+		enabled: true,
+		accessPolicies: [{ type: 'STANDARD_MFA' }],
+		sessionTimeout: { enabled: true, unit: 'HH', value: '128' },
+		enrollment: {
+			enabled: false,
+			required: false,
+			policies: [{ id: 'policy-id', type: 'STANDARD_MFA' }],
+		},
+	},
+	accountRecovery: {
+		enabled: false,
+		accessPolicies: [],
+	},
+	registration: {
+		enabled: true,
+		population: { id: 'c575f2e6-96eb-50c0-bf3f-0fc812c87ea9' },
+		attributeList: [{ name: 'email', required: true }, { name: 'password', required: true }],
+		requireAccountVerification: true,
+		botDetection: {
+			enabled: false,
+			accessPolicies: [],
+		},
+		termsOfService: {
+			enabled: true,
+			agreementPolicy: { id: '43198d6f-96aa-5c1b-ba95-262d541a39f8' },
+		},
+	},
+	theme: { id: 'a3ff39a8-10c6-5c07-82a1-dfe820ffe5e6' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `experienceID` | `string` | Yes | The ID of the experience. |
+| `flowType` | `string` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `firstFactor` | `object` | No | — |
+| `mfa` | `object` | No | — |
+| `accountRecovery` | `object` | No | — |
+| `registration` | `object` | No | — |
+| `theme` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="firstFactor full type">
+
+```text
+{
+  passwordless?: {
+    enabled?: boolean,
+    usernameFirst?: boolean,
+    passkeyPolicies?: any[]
+  },
+  passkeyOrBioMetric?: {
+    enabled?: boolean,
+    passkeyPolicies?: any[]
+  },
+  identityProviders?: {
+    enabled?: boolean,
+    socialProviders?: any[]
+  },
+  rememberMe?: boolean,
+  sessionTimeout?: {
+    enabled?: boolean,
+    unit?: string,
+    value?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="mfa full type">
+
+```text
+{
+  enabled?: boolean,
+  accessPolicies?: {
+    id?: any,
+    type?: string
+  }[],
+  sessionTimeout?: {
+    enabled?: boolean,
+    unit?: string,
+    value?: string
+  },
+  enrollment?: {
+    enabled?: boolean,
+    required?: boolean,
+    policies?: {
+      id?: string,
+      type?: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="accountRecovery full type">
+
+```text
+{
+  enabled?: boolean,
+  accessPolicies?: any[]
+}
+```
+</Accordion>
+
+<Accordion title="registration full type">
+
+```text
+{
+  enabled?: boolean,
+  population?: {
+    id?: string
+  },
+  attributeList?: {
+    name?: string,
+    required?: boolean
+  }[],
+  requireAccountVerification?: boolean,
+  botDetection?: {
+    enabled?: boolean,
+    accessPolicies?: any[]
+  },
+  termsOfService?: {
+    enabled?: boolean,
+    agreementPolicy?: {
+      id?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="theme full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `flowType` | `string \| null` | No | — |
+| `firstFactor` | `object \| null` | No | — |
+| `mfa` | `object \| null` | No | — |
+| `accountRecovery` | `object \| null` | No | — |
+| `registration` | `object \| null` | No | — |
+| `theme` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  theme?: {
+    href?: string | null
+  } | null,
+  mfa.accessPolicies.0?: {
+    href?: string | null
+  } | null,
+  mfa.enrollment.policies.0?: {
+    href?: string | null
+  } | null,
+  population?: {
+    href?: string | null
+  } | null,
+  termsOfServiceAgreement?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="firstFactor full type">
+
+```text
+{
+  passwordless?: {
+    enabled?: boolean | null,
+    usernameFirst?: boolean | null,
+    passkeyPolicies?: any[] | null
+  } | null,
+  passkeyOrBioMetric?: {
+    enabled?: boolean | null,
+    passkeyPolicies?: any[] | null
+  } | null,
+  identityProviders?: {
+    enabled?: boolean | null,
+    socialProviders?: any[] | null
+  } | null,
+  rememberMe?: boolean | null,
+  sessionTimeout?: {
+    unit?: string | null,
+    value?: string | null,
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mfa full type">
+
+```text
+{
+  enabled?: boolean | null,
+  accessPolicies?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  sessionTimeout?: {
+    unit?: string | null,
+    value?: string | null,
+    enabled?: boolean | null
+  } | null,
+  enrollment?: {
+    enabled?: boolean | null,
+    required?: boolean | null,
+    policies?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="accountRecovery full type">
+
+```text
+{
+  enabled?: boolean | null,
+  accessPolicies?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="registration full type">
+
+```text
+{
+  enabled?: boolean | null,
+  attributeList?: {
+    name?: string | null,
+    required?: boolean | null
+  }[] | null,
+  botDetection?: {
+    enabled?: boolean | null,
+    accessPolicies?: any[] | null
+  } | null,
+  termsOfService?: {
+    enabled?: boolean | null,
+    agreementPolicy?: {
+      id?: string | null
+    } | null
+  } | null,
+  requireAccountVerification?: boolean | null,
+  population?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="theme full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

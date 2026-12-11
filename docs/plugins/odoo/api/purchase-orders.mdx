@@ -1,0 +1,328 @@
+---
+title: "Odoo API: Purchase Orders"
+sidebarTitle: "Purchase Orders"
+description: "Odoo API reference for Purchase Orders: 7 `odoo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Odoo API reference](/plugins/odoo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelMany
+
+`purchaseOrders.cancelMany`
+
+Cancels the given requests for quotation or purchase orders (`button_cancel`, the Cancel button). Odoo deletes a purchase order only once it is cancelled (seen live: deleting a draft answered 422 "In order to delete a purchase order, you must cancel it first."). Odoo answers null.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.odoo.api.purchaseOrders.cancelMany({
+	ids: [10],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | The ids of the purchase orders. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## count
+
+`purchaseOrders.count`
+
+Returns the number of requests for quotation and purchase orders (`purchase.order`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
+
+**Risk:** `read`
+
+```ts
+await corsair.odoo.api.purchaseOrders.count({
+	domain: [['state', 'in', ['draft', 'sent']]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `(& \| \| \| ! \| JsonValue[])[]` | Yes | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
+| `limit` | `number` | No | Stop counting at this many records. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number`
+
+
+---
+
+## createMany
+
+`purchaseOrders.createMany`
+
+Creates new requests for quotation and purchase orders (`purchase.order`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Setting `user_id` (the buyer) to another user makes Odoo notify that user by email or in Odoo (seen live).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.odoo.api.purchaseOrders.createMany({
+	vals_list: [{
+		partner_id: 10,
+		order_line: [[0, 0, { product_id: 27, product_qty: 10 }]],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vals_list` | `object[]` | Yes | One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="vals_list full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number[]`
+
+
+---
+
+## deleteMany
+
+`purchaseOrders.deleteMany`
+
+Deletes the given requests for quotation and purchase orders (`purchase.order`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{"active": false}`) keeps the record where the model has `active`. Cancel the order first with purchaseOrders.cancelMany (seen live: 422 "In order to delete a purchase order, you must cancel it first.").
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.odoo.api.purchaseOrders.deleteMany({
+	ids: [10],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | The ids of the requests for quotation and purchase orders. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## getMany
+
+`purchaseOrders.getMany`
+
+Reads the requested `fields` of the given requests for quotation and purchase orders (`purchase.order`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).
+
+**Risk:** `read`
+
+```ts
+await corsair.odoo.api.purchaseOrders.getMany({
+	ids: [10],
+	fields: ['name', 'partner_id', 'amount_total', 'state'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | The ids of the requests for quotation and purchase orders. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`purchaseOrders.list`
+
+Searches the requests for quotation and purchase orders (`purchase.order`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
+
+**Risk:** `read`
+
+```ts
+await corsair.odoo.api.purchaseOrders.list({
+	domain: [['state', 'in', ['draft', 'sent']]],
+	fields: ['name', 'partner_id', 'amount_total', 'state'],
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `(& \| \| \| ! \| JsonValue[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
+| `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
+| `offset` | `number` | No | Number of records to skip. |
+| `order` | `string` | No | Sort string, such as `name asc, id desc`. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`purchaseOrders.updateMany`
+
+Updates all the given requests for quotation and purchase orders (`purchase.order`) with the same `vals` (`write`). Returns true. Setting `user_id` (the buyer) to another user makes Odoo notify that user by email or in Odoo (seen live).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.odoo.api.purchaseOrders.updateMany({
+	ids: [10],
+	vals: { partner_ref: 'Q-2231' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | The ids of the requests for quotation and purchase orders. |
+| `vals` | `object` | Yes | — |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="vals full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+

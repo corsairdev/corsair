@@ -1,0 +1,361 @@
+---
+title: "Cal.com API: Calendars"
+sidebarTitle: "Calendars"
+description: "Cal.com API reference for Calendars: 8 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkConnection
+
+`calendars.checkConnection`
+
+Check a calendar connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.calendars.checkConnection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar` | `apple \| google \| office365` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## checkIcsFeed
+
+`calendars.checkIcsFeed`
+
+Check an ICS feed.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.calendars.checkIcsFeed({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## disconnect
+
+`calendars.disconnect`
+
+Disconnect a calendar.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.calendars.disconnect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar` | `apple \| google \| office365` | Yes | — |
+| `id` | `number` | Yes | Credential ID of the calendar to delete, as returned by the /calendars endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  userId?: number | null | null,
+  teamId?: number | null | null,
+  appId?: string | null | null,
+  invalid?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectUrl
+
+`calendars.getConnectUrl`
+
+Get OAuth connect URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.calendars.getConnectUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar` | `office365 \| google` | Yes | — |
+| `isDryRun` | `boolean` | Yes | — |
+| `redir` | `string` | No | Redirect URL after successful calendar authorization. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`calendars.list`
+
+Get all calendars.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.calendars.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  connectedCalendars?: (
+    {
+      integration?: {
+        appData?: {
+        } | null | null,
+        dirName?: string | null,
+        __template?: string | null,
+        name?: string | null,
+        description?: string | null,
+        installed?: boolean | null,
+        type?: string | null,
+        title?: string | null,
+        variant?: string | null,
+        category?: string | null,
+        categories?: (string | null)[] | null,
+        logo?: string | null,
+        publisher?: string | null,
+        slug?: string | null,
+        url?: string | null,
+        email?: string | null,
+        locationOption?: {
+          label?: string | null,
+          value?: string | null,
+          icon?: string | null,
+          disabled?: boolean | null
+        } | null | null
+      } | null,
+      credentialId?: number | null,
+      delegationCredentialId?: string | null | null,
+      primary?: {
+        externalId?: string | null,
+        integration?: string | null,
+        name?: string | null,
+        primary?: boolean | null | null,
+        readOnly?: boolean | null,
+        email?: string | null,
+        isSelected?: boolean | null,
+        credentialId?: number | null,
+        delegationCredentialId?: string | null | null
+      } | null,
+      calendars?: (
+        {
+          externalId?: string | null,
+          integration?: string | null,
+          name?: string | null,
+          primary?: boolean | null | null,
+          readOnly?: boolean | null,
+          email?: string | null,
+          isSelected?: boolean | null,
+          credentialId?: number | null,
+          delegationCredentialId?: string | null | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  destinationCalendar?: {
+    id?: number | null,
+    integration?: string | null,
+    externalId?: string | null,
+    primaryEmail?: string | null | null,
+    userId?: number | null | null,
+    eventTypeId?: number | null | null,
+    credentialId?: number | null | null,
+    delegationCredentialId?: string | null | null,
+    name?: string | null | null,
+    primary?: boolean | null,
+    readOnly?: boolean | null,
+    email?: string | null,
+    integrationTitle?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBusyTimes
+
+`calendars.listBusyTimes`
+
+Get the busy times of one or more connected calendars between two dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.calendars.listBusyTimes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loggedInUsersTz` | `string` | No | Deprecated: Use timeZone instead. The timezone of the user represented as a string |
+| `timeZone` | `string` | No | The timezone for the busy times query represented as a string |
+| `dateFrom` | `string` | Yes | The starting date for the busy times query |
+| `dateTo` | `string` | Yes | The ending date for the busy times query |
+| `calendar` | `string[]` | Yes | Calendar to load busy times from, formatted as credentialId,externalId. Repeat the parameter to load multiple calendars, e.g. calendar=135,alice@example.com&calendar=200,bob@example.com. At least one calendar is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    start?: string | null,
+    end?: string | null,
+    source?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveCredentials
+
+`calendars.saveCredentials`
+
+Save Apple calendar credentials.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.calendars.saveCredentials({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar` | `apple` | Yes | — |
+| `username` | `string` | Yes | — |
+| `password` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## saveIcsFeed
+
+`calendars.saveIcsFeed`
+
+Save an ICS feed.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.calendars.saveIcsFeed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `string[]` | Yes | An array of ICS URLs |
+| `readOnly` | `boolean` | No | Whether to allowing writing to the calendar or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  userId?: number | null | null,
+  teamId?: number | null | null,
+  appId?: string | null | null,
+  invalid?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

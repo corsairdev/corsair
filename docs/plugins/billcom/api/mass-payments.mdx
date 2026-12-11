@@ -1,0 +1,153 @@
+---
+title: "BILL API: Mass Payments"
+sidebarTitle: "Mass Payments"
+description: "BILL API reference for Mass Payments: 2 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`massPayments.create`
+
+Create a mass payment request for up to 2000 bills. BILL processes each payment in the mass payment request asynchronously. In the response, a BILL-generated payment batch ID is available. You can track the current status of each payment in a mass payment batch with `GET /v3/payments/mass/{paymentBatchId}`. **Note**: Creating payments needs a BILL developer app with the "Full access" scope; "Accounting data access" excludes payment creation and funding account updates. A payment funded by a card account carries BILL card fees: payments.listOptions shows them per vendor (`feeInfo`, "Estimated card account fees").
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.massPayments.create({
+	processDate: '2026-12-16',
+	fundingAccount: { type: 'BANK_ACCOUNT', id: 'bac01JZQWKXRTLPM4h8d' },
+	payments: [{ billId: '00n01JNHWMHHHZIJ0e27', amount: 228.99 }, { billId: '00n01KQZWRXTLPJM3v8b', amount: 142 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | No | BILL-generated ID of the vendor to be paid. The value begins with `009`. * If `vendorId` is set, it must match each bill’s vendor ID. * Do not set `vendorId` when you are paying multiple vendors with one request. |
+| `description` | `string` | No | Bill payment description. This value is included in the check memo or in the bank descriptor for electronic payments. |
+| `processDate` | `string` | No | Payment process date in the `yyyy-MM-dd` format. On this date, BILL starts processing the payment and starts withdrawing funds from the sender's funding account. When the vendor bill currency is not `USD` (For example, `EUR`), the payment `processDate` for this vendor must be the next US business day. If the funding account `type` is set as `WALLET` or `AP_CARD`, `processDate` is required. For other funding account types, if `processDate` is not set, the date is automatically set as the next US business day. **Note**: When you add a vendor bank account in the production environment, BILL requires 2 business days to complete a one-time verification of the bank account. To pay such a vendor, you must set a `processDate` that is 2 business days from the current date. |
+| `exchangeRateBatchId` | `number` | No | Exchange rate batch ID. This field is required for paying international vendors when the vendor bill currency is not `USD`. Get the current BILL exchange rate and exchange rate batch ID with `GET /v3/payments/exchange-rate` or `POST /v3/payments/exchange-rate` (for multiple international vendors). |
+| `fundingAccount` | `object` | Yes | Payment funding information |
+| `payments` | `object[]` | No | — |
+| `processingOptions` | `object` | No | Payment processing options |
+| `transactionNumber` | `string` | No | Payment transaction reference used as an external identifier. You can set this field as a unique alphanumeric value for your system to track the payment transaction. The value must be 50 characters or fewer. If you do not set `transactionNumber`, BILL sets this field as a unique alphanumeric payment identification value. |
+| `cardFundingPurpose` | `string` | No | Card funding purpose. This field is required for the `CARD_ACCOUNT` funding account `type` if BILL cannot identify the vendor industry. See [Get card funding purpose](https://developer.bill.com/reference/listcardfundingpurposes) for more information. |
+
+<AccordionGroup>
+<Accordion title="fundingAccount full type">
+
+```text
+{
+  type: BANK_ACCOUNT | CARD_ACCOUNT | WALLET | AP_CARD,
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  billId: string,
+  amount: number,
+  vendorCredits?: {
+    id: string,
+    amount: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  requestPayFaster?: boolean,
+  requestCheckDeliveryType?: STANDARD | UPS_1DAY | UPS_2DAY | UPS_3DAY | RTP_DELIVERY
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentBatchId` | `string \| null` | No | BILL-generated ID of the mass payment batch. The value begins with `bbq`. |
+
+
+
+---
+
+## get
+
+`massPayments.get`
+
+Get details about an existing mass payment batch. In the response, you get the status of each payment in the mass payment batch. Each payment is either `scheduled`, `completed`, or `failed`. In addition, you get the `count` for the total number of payments in the mass payments batch. **Note**: From the list of `completed` payments in the response, BILL begins processing payments based on the payment `processDate`.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.massPayments.get({ paymentBatchId: 'bbq01ZKQWRXTLPJM1k4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentBatchId` | `string` | Yes | BILL-generated ID of the mass payment batch. The value begins with `bbq`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of payments in the mass payment batch |
+| `scheduled` | `object[] \| null` | No | Scheduled payments. For each payment in the list, BILL has not started generating a payment `id` value and API response. |
+| `completed` | `object[] \| null` | No | Completed payments. For each payment in the list, BILL has successfully generated a payment `id` value and API response. In the response, if the payment `id` is the same for multiple bills, the vendor has `combinePayments` set as `true`. **Note**: From the list of `completed` payments, BILL begins processing payments based on the payment `processDate`. |
+| `failed` | `object[] \| null` | No | Failed payments. An error response is available for each failed payment. |
+
+<AccordionGroup>
+<Accordion title="scheduled full type">
+
+```text
+{
+  billId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="completed full type">
+
+```text
+{
+  billId?: string | null,
+  paymentId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  billId?: string | null,
+  errorCode?: string | null,
+  errorMessage?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

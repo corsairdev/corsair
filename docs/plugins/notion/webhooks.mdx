@@ -13,8 +13,12 @@ The Notion plugin handles incoming webhooks. Point your provider’s subscriptio
 ## Webhook map
 
 - `databasePages`
+  - `pageContentUpdated` (`databasePages.pageContentUpdated`)
   - `pageCreated` (`databasePages.pageCreated`)
-  - `pageUpdated` (`databasePages.pageUpdated`)
+  - `pageDeleted` (`databasePages.pageDeleted`)
+  - `pageMoved` (`databasePages.pageMoved`)
+  - `pagePropertiesUpdated` (`databasePages.pagePropertiesUpdated`)
+  - `pageUndeleted` (`databasePages.pageUndeleted`)
 - `verification` (`verification`)
 
 ## HTTP handler setup
@@ -49,11 +53,11 @@ export async function POST(request: Request) {
 
 ## Database Pages
 
-### Page Created
+### Page Content Updated
 
-`databasePages.pageCreated`
+`databasePages.pageContentUpdated`
 
-A page was created in a database
+A page's content was edited (aggregated, up to a minute late)
 
 **Payload**
 
@@ -62,57 +66,44 @@ A page was created in a database
 | `id` | `string` | Yes | — |
 | `timestamp` | `string` | Yes | — |
 | `workspace_id` | `string` | Yes | — |
-| `subscription_id` | `string` | Yes | — |
-| `integration_id` | `string` | Yes | — |
-| `type` | `page.created` | Yes | — |
-| `authors` | `object[]` | Yes | — |
-| `accessible_by` | `object[]` | Yes | — |
+| `workspace_name` | `string` | No | — |
+| `subscription_id` | `string` | No | — |
+| `integration_id` | `string` | No | — |
+| `api_version` | `string` | No | — |
+| `type` | `page.created \| page.content_updated \| page.properties_updated \| page.deleted \| page.moved \| page.undeleted` | Yes | — |
+| `authors` | `object[]` | No | — |
+| `accessible_by` | `object[]` | No | — |
+| `attempt_number` | `number` | No | — |
 | `entity` | `object` | Yes | — |
-| `data` | `object` | Yes | — |
+| `data` | `Record<string, any>` | No | — |
 
 <AccordionGroup>
 <Accordion title="authors full type">
 
-```ts
+```text
 {
   id: string,
-  object: string,
-  type?: string,
-  name?: string,
-  avatar_url?: string
+  type?: string
 }[]
 ```
 </Accordion>
 
 <Accordion title="accessible_by full type">
 
-```ts
+```text
 {
   id: string,
-  object: string,
-  type?: string,
-  name?: string,
-  avatar_url?: string
+  type?: string
 }[]
 ```
 </Accordion>
 
 <Accordion title="entity full type">
 
-```ts
+```text
 {
   id: string,
-  object: string
-}
-```
-</Accordion>
-
-<Accordion title="data full type">
-
-```ts
-{
-  page_id: string,
-  database_id: string
+  type: string
 }
 ```
 </Accordion>
@@ -123,36 +114,140 @@ A page was created in a database
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   id: string,
   timestamp: string,
   workspace_id: string,
-  subscription_id: string,
-  integration_id: string,
-  type: page.created,
-  authors: {
+  workspace_name?: string,
+  subscription_id?: string,
+  integration_id?: string,
+  api_version?: string,
+  type: page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted,
+  authors?: {
     id: string,
-    object: string,
-    type?: string,
-    name?: string,
-    avatar_url?: string
+    type?: string
   }[],
-  accessible_by: {
+  accessible_by?: {
     id: string,
-    object: string,
-    type?: string,
-    name?: string,
-    avatar_url?: string
+    type?: string
   }[],
+  attempt_number?: number,
   entity: {
     id: string,
-    object: string
+    type: string
   },
-  data: {
-    page_id: string,
-    database_id: string
-  }
+  data?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+notion({
+    webhookHooks: {
+        databasePages: {
+            pageContentUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Page Created
+
+`databasePages.pageCreated`
+
+A page was created
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `workspace_name` | `string` | No | — |
+| `subscription_id` | `string` | No | — |
+| `integration_id` | `string` | No | — |
+| `api_version` | `string` | No | — |
+| `type` | `page.created \| page.content_updated \| page.properties_updated \| page.deleted \| page.moved \| page.undeleted` | Yes | — |
+| `authors` | `object[]` | No | — |
+| `accessible_by` | `object[]` | No | — |
+| `attempt_number` | `number` | No | — |
+| `entity` | `object` | Yes | — |
+| `data` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  id: string,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="accessible_by full type">
+
+```text
+{
+  id: string,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  timestamp: string,
+  workspace_id: string,
+  workspace_name?: string,
+  subscription_id?: string,
+  integration_id?: string,
+  api_version?: string,
+  type: page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted,
+  authors?: {
+    id: string,
+    type?: string
+  }[],
+  accessible_by?: {
+    id: string,
+    type?: string
+  }[],
+  attempt_number?: number,
+  entity: {
+    id: string,
+    type: string
+  },
+  data?: Record<string, any>
 }
 ```
 </Accordion>
@@ -178,11 +273,11 @@ notion({
 
 ---
 
-### Page Updated
+### Page Deleted
 
-`databasePages.pageUpdated`
+`databasePages.pageDeleted`
 
-A page was updated in a database
+A page was moved to trash
 
 **Payload**
 
@@ -191,57 +286,44 @@ A page was updated in a database
 | `id` | `string` | Yes | — |
 | `timestamp` | `string` | Yes | — |
 | `workspace_id` | `string` | Yes | — |
-| `subscription_id` | `string` | Yes | — |
-| `integration_id` | `string` | Yes | — |
-| `type` | `page.updated` | Yes | — |
-| `authors` | `object[]` | Yes | — |
-| `accessible_by` | `object[]` | Yes | — |
+| `workspace_name` | `string` | No | — |
+| `subscription_id` | `string` | No | — |
+| `integration_id` | `string` | No | — |
+| `api_version` | `string` | No | — |
+| `type` | `page.created \| page.content_updated \| page.properties_updated \| page.deleted \| page.moved \| page.undeleted` | Yes | — |
+| `authors` | `object[]` | No | — |
+| `accessible_by` | `object[]` | No | — |
+| `attempt_number` | `number` | No | — |
 | `entity` | `object` | Yes | — |
-| `data` | `object` | Yes | — |
+| `data` | `Record<string, any>` | No | — |
 
 <AccordionGroup>
 <Accordion title="authors full type">
 
-```ts
+```text
 {
   id: string,
-  object: string,
-  type?: string,
-  name?: string,
-  avatar_url?: string
+  type?: string
 }[]
 ```
 </Accordion>
 
 <Accordion title="accessible_by full type">
 
-```ts
+```text
 {
   id: string,
-  object: string,
-  type?: string,
-  name?: string,
-  avatar_url?: string
+  type?: string
 }[]
 ```
 </Accordion>
 
 <Accordion title="entity full type">
 
-```ts
+```text
 {
   id: string,
-  object: string
-}
-```
-</Accordion>
-
-<Accordion title="data full type">
-
-```ts
-{
-  page_id: string,
-  database_id: string
+  type: string
 }
 ```
 </Accordion>
@@ -252,36 +334,30 @@ A page was updated in a database
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   id: string,
   timestamp: string,
   workspace_id: string,
-  subscription_id: string,
-  integration_id: string,
-  type: page.updated,
-  authors: {
+  workspace_name?: string,
+  subscription_id?: string,
+  integration_id?: string,
+  api_version?: string,
+  type: page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted,
+  authors?: {
     id: string,
-    object: string,
-    type?: string,
-    name?: string,
-    avatar_url?: string
+    type?: string
   }[],
-  accessible_by: {
+  accessible_by?: {
     id: string,
-    object: string,
-    type?: string,
-    name?: string,
-    avatar_url?: string
+    type?: string
   }[],
+  attempt_number?: number,
   entity: {
     id: string,
-    object: string
+    type: string
   },
-  data: {
-    page_id: string,
-    database_id: string
-  }
+  data?: Record<string, any>
 }
 ```
 </Accordion>
@@ -293,7 +369,337 @@ A page was updated in a database
 notion({
     webhookHooks: {
         databasePages: {
-            pageUpdated: {
+            pageDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Page Moved
+
+`databasePages.pageMoved`
+
+A page was moved to another parent
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `workspace_name` | `string` | No | — |
+| `subscription_id` | `string` | No | — |
+| `integration_id` | `string` | No | — |
+| `api_version` | `string` | No | — |
+| `type` | `page.created \| page.content_updated \| page.properties_updated \| page.deleted \| page.moved \| page.undeleted` | Yes | — |
+| `authors` | `object[]` | No | — |
+| `accessible_by` | `object[]` | No | — |
+| `attempt_number` | `number` | No | — |
+| `entity` | `object` | Yes | — |
+| `data` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  id: string,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="accessible_by full type">
+
+```text
+{
+  id: string,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  timestamp: string,
+  workspace_id: string,
+  workspace_name?: string,
+  subscription_id?: string,
+  integration_id?: string,
+  api_version?: string,
+  type: page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted,
+  authors?: {
+    id: string,
+    type?: string
+  }[],
+  accessible_by?: {
+    id: string,
+    type?: string
+  }[],
+  attempt_number?: number,
+  entity: {
+    id: string,
+    type: string
+  },
+  data?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+notion({
+    webhookHooks: {
+        databasePages: {
+            pageMoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Page Properties Updated
+
+`databasePages.pagePropertiesUpdated`
+
+A page's properties were edited
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `workspace_name` | `string` | No | — |
+| `subscription_id` | `string` | No | — |
+| `integration_id` | `string` | No | — |
+| `api_version` | `string` | No | — |
+| `type` | `page.created \| page.content_updated \| page.properties_updated \| page.deleted \| page.moved \| page.undeleted` | Yes | — |
+| `authors` | `object[]` | No | — |
+| `accessible_by` | `object[]` | No | — |
+| `attempt_number` | `number` | No | — |
+| `entity` | `object` | Yes | — |
+| `data` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  id: string,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="accessible_by full type">
+
+```text
+{
+  id: string,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  timestamp: string,
+  workspace_id: string,
+  workspace_name?: string,
+  subscription_id?: string,
+  integration_id?: string,
+  api_version?: string,
+  type: page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted,
+  authors?: {
+    id: string,
+    type?: string
+  }[],
+  accessible_by?: {
+    id: string,
+    type?: string
+  }[],
+  attempt_number?: number,
+  entity: {
+    id: string,
+    type: string
+  },
+  data?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+notion({
+    webhookHooks: {
+        databasePages: {
+            pagePropertiesUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Page Undeleted
+
+`databasePages.pageUndeleted`
+
+A page was restored from trash
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `workspace_name` | `string` | No | — |
+| `subscription_id` | `string` | No | — |
+| `integration_id` | `string` | No | — |
+| `api_version` | `string` | No | — |
+| `type` | `page.created \| page.content_updated \| page.properties_updated \| page.deleted \| page.moved \| page.undeleted` | Yes | — |
+| `authors` | `object[]` | No | — |
+| `accessible_by` | `object[]` | No | — |
+| `attempt_number` | `number` | No | — |
+| `entity` | `object` | Yes | — |
+| `data` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  id: string,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="accessible_by full type">
+
+```text
+{
+  id: string,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  timestamp: string,
+  workspace_id: string,
+  workspace_name?: string,
+  subscription_id?: string,
+  integration_id?: string,
+  api_version?: string,
+  type: page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted,
+  authors?: {
+    id: string,
+    type?: string
+  }[],
+  accessible_by?: {
+    id: string,
+    type?: string
+  }[],
+  attempt_number?: number,
+  entity: {
+    id: string,
+    type: string
+  },
+  data?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+notion({
+    webhookHooks: {
+        databasePages: {
+            pageUndeleted: {
                 before(ctx, args) {
                     return { ctx, args };
                 },
@@ -326,7 +732,7 @@ Notion URL verification — respond to confirm the webhook endpoint
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: url_verification,
   verification_token: string

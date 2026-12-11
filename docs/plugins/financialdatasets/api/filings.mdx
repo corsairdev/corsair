@@ -1,0 +1,319 @@
+---
+title: "Financial Datasets API: Filings"
+sidebarTitle: "Filings"
+description: "Financial Datasets API reference for Filings: 7 `financialdatasets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Financial Datasets API reference](/plugins/financialdatasets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFilingItemsRequestResult
+
+`filings.getFilingItemsRequestResult`
+
+Get the result of an accepted filing items request.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.filings.getFilingItemsRequestResult({ request_id: '48805604-29b5-431f-ae85-7a405d576984' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | The request_id from the 202 Accepted response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  request_id?: string | null,
+  accession_number?: string | null,
+  estimated_ready_at?: string | null,
+  retryAfterMs?: number | null
+} | {
+  resource?: string | null,
+  ticker?: string | null,
+  cik?: string | null,
+  filing_type?: string | null,
+  accession_number?: string | null,
+  year?: number | null,
+  quarter?: number | null,
+  items?: {
+    number?: string | null,
+    name?: string | null,
+    text?: string | null,
+    exhibits?: {
+      number?: string | null,
+      description?: string | null,
+      url?: string | null,
+      text?: string | null
+    }[] | null
+  }[] | null
+} | {
+  status?: string | null,
+  request_id?: string | null,
+  accession_number?: string | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getItems
+
+`filings.getItems`
+
+Get SEC filing items.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.filings.getItems({ ticker: 'AAPL', filing_type: '10-K', year: 2024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | The ticker symbol. |
+| `filing_type` | `10-K \| 10-Q \| 8-K` | Yes | The type of filing. |
+| `year` | `number` | Yes | The year of the filing. |
+| `quarter` | `number` | No | The quarter of the filing if 10-Q. |
+| `item` | `Item-1 \| Item-1A \| Item-1B \| Item-2 \| Item-3 \| Item-4 \| Item-5 \| Item-6 \| Item-7 \| Item-7A \| Item-8 \| Item-9 \| Item-9A \| Item-9B \| Item-10 \| Item-11 \| Item-12 \| Item-13 \| Item-14 \| Item-15 \| Item-16 \| Item-1.01 \| Item-1.02 \| Item-1.03 \| Item-1.04 \| Item-2.01 \| Item-2.02 \| Item-2.03 \| Item-2.04 \| Item-2.05 \| Item-2.06 \| Item-3.01 \| Item-3.02 \| Item-3.03 \| Item-4.01 \| Item-4.02 \| Item-5.01 \| Item-5.02 \| Item-5.03 \| Item-5.04 \| Item-5.05 \| Item-5.06 \| Item-5.07 \| Item-5.08 \| Item-6.01 \| Item-6.02 \| Item-6.03 \| Item-6.04 \| Item-6.05 \| Item-7.01 \| Item-8.01 \| Item-9.01` | No | The item to get. |
+| `accession_number` | `string` | No | The accession number of the filing if 8-K. |
+| `include_exhibits` | `boolean` | No | Whether to include the raw text from linked exhibits. Only applicable for 8-K filings. When true, exhibit objects will include the 'text' field containing the full exhibit content. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  resource?: string | null,
+  ticker?: string | null,
+  cik?: string | null,
+  filing_type?: string | null,
+  accession_number?: string | null,
+  year?: number | null,
+  quarter?: number | null,
+  items?: {
+    number?: string | null,
+    name?: string | null,
+    text?: string | null,
+    exhibits?: {
+      number?: string | null,
+      description?: string | null,
+      url?: string | null,
+      text?: string | null
+    }[] | null
+  }[] | null
+} | {
+  status?: string | null,
+  request_id?: string | null,
+  result_url?: string | null,
+  estimated_ready_at?: string | null,
+  accession_number?: string | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`filings.list`
+
+Get SEC filings from Financial Datasets.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.filings.list({});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  cik?: string,
+  ticker?: string,
+  filing_type?: (10-K | 10-Q | 8-K | 20-F | 6-K)[],
+  limit?: number,
+  cursor?: string
+} | {
+  cik?: string,
+  ticker?: string,
+  filing_type?: (10-K | 10-Q | 8-K | 20-F | 6-K)[],
+  limit?: number,
+  cursor: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filings` | `object[] \| null` | No | — |
+| `next_page_url` | `string \| null` | No | Absolute URL of the next page of results. Present only when more results remain; request it as-is to continue. Each page holds up to 10 records. |
+
+<AccordionGroup>
+<Accordion title="filings full type">
+
+```text
+{
+  cik?: number | null,
+  accession_number?: string | null,
+  filing_type?: string | null,
+  report_date?: string | null,
+  filing_date?: string | null,
+  ticker?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCiks
+
+`filings.listCiks`
+
+Available CIKs for SEC filings.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.filings.listCiks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | The resource type identifier. |
+| `ciks` | `string[] \| null` | No | List of available CIK codes. |
+
+
+
+---
+
+## listItemTypes
+
+`filings.listItemTypes`
+
+Available filing item types.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.filings.listItemTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filing_type` | `string` | No | Optional filter by filing type (e.g., 10-K, 10-Q). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  title?: string | null,
+  description?: string | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTickers
+
+`filings.listTickers`
+
+Available tickers for SEC filings.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.filings.listTickers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | The resource type identifier. |
+| `tickers` | `string[] \| null` | No | List of available ticker symbols. |
+
+
+
+---
+
+## listTypes
+
+`filings.listTypes`
+
+Available SEC filing types.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.filings.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filing_types` | `string[] \| null` | No | — |
+
+
+
+---
+

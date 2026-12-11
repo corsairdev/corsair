@@ -1,0 +1,321 @@
+---
+title: "Avalara API: Global Compliance"
+sidebarTitle: "Global Compliance"
+description: "Avalara API reference for Global Compliance: 5 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTaxRegion
+
+`globalCompliance.getTaxRegion`
+
+This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database. Needs one of these Avalara subscriptions: Mrs, MRSComplianceManager, AvaTaxCsp, ARA, ARAManaged.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.globalCompliance.getTaxRegion({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the tax region to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxRegionId` | `number \| null` | No | The id of the tax region. |
+| `country` | `string \| null` | No | Name or ISO 3166 code identifying the country of this tax region. |
+| `state` | `string \| null` | No | Name or ISO 3166 code identifying the region within the country. |
+| `county` | `string \| null` | No | The name of the county. |
+| `city` | `string \| null` | No | The name of the city. |
+| `taxRegionName` | `string \| null` | No | The name of the tax region. |
+| `taxRegionSignatureCode` | `string \| null` | No | The tax region signature code. |
+| `effDate` | `string \| null` | No | The date this tax region starts to take effect. |
+| `endDate` | `string \| null` | No | The date this tax region stops to take effect. |
+| `createDate` | `string \| null` | No | The date this tax region was created (UTC). |
+| `jurisdictions` | `object[] \| null` | No | List of jurisdictions associated with this tax region. Only populated when `$include=Jurisdictions` is requested. |
+
+<AccordionGroup>
+<Accordion title="jurisdictions full type">
+
+```text
+{
+  jurisdictionId?: number | null,
+  jurisdictionCode?: string | null,
+  jurisdictionTypeId?: string | null,
+  longName?: string | null,
+  shortName?: string | null,
+  country?: string | null,
+  state?: string | null,
+  county?: string | null,
+  city?: string | null,
+  effDate?: string | null,
+  endDate?: string | null,
+  signatureCode?: string | null,
+  reportLevel?: number | null,
+  createDate?: string | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStateConfigs
+
+`globalCompliance.listStateConfigs`
+
+This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database. Needs one of these Avalara subscriptions: Mrs, MRSComplianceManager, AvaTaxCsp, ARA, ARAManaged.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.globalCompliance.listStateConfigs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* endDate, hasBoundary, createDate |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  state?: string | null,
+  stateName?: string | null,
+  country?: string | null,
+  effDate?: string | null,
+  endDate?: string | null,
+  hasBoundary?: boolean | null,
+  createDate?: string | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTaxRates
+
+`globalCompliance.listTaxRates`
+
+This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database. Needs one of these Avalara subscriptions: Mrs, MRSComplianceManager, AvaTaxCsp, ARA, ARAManaged.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.globalCompliance.listTaxRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* createDate, source, currencyCode, uomId |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  taxRateId?: number | null,
+  rate?: number | null,
+  jurisdictionId?: number | null,
+  taxRegionId?: number | null,
+  effDate?: string | null,
+  endDate?: string | null,
+  rateTypeId?: string | null,
+  taxTypeId?: string | null,
+  taxName?: string | null,
+  unitOfBasisId?: number | null,
+  rateTypeTaxTypeMappingId?: number | null,
+  createDate?: string | null,
+  source?: string | null,
+  currencyCode?: string | null,
+  uomId?: number | null,
+  modifiedDate?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTaxRegionJurisdictions
+
+`globalCompliance.listTaxRegionJurisdictions`
+
+This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database. Needs one of these Avalara subscriptions: Mrs, MRSComplianceManager, AvaTaxCsp, ARA, ARAManaged.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.globalCompliance.listTaxRegionJurisdictions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* createDate |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  jurisdictionId?: number | null,
+  taxRegionId?: number | null,
+  effDate?: string | null,
+  endDate?: string | null,
+  signatureCode?: string | null,
+  reportLevel?: number | null,
+  createDate?: string | null,
+  modifiedDate?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTaxRegions
+
+`globalCompliance.listTaxRegions`
+
+This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database. Needs one of these Avalara subscriptions: Mrs, MRSComplianceManager, AvaTaxCsp, ARA, ARAManaged.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.globalCompliance.listTaxRegions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* county, city, taxRegionSignatureCode, effDate, endDate, createDate, jurisdictions |
+| `include` | `string` | No | A comma separated list of objects to fetch underneath this tax region. Supports "Jurisdictions". |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  taxRegionId?: number | null,
+  country?: string | null,
+  state?: string | null,
+  county?: string | null,
+  city?: string | null,
+  taxRegionName?: string | null,
+  taxRegionSignatureCode?: string | null,
+  effDate?: string | null,
+  endDate?: string | null,
+  createDate?: string | null,
+  jurisdictions?: {
+    jurisdictionId?: number | null,
+    jurisdictionCode?: string | null,
+    jurisdictionTypeId?: string | null,
+    longName?: string | null,
+    shortName?: string | null,
+    country?: string | null,
+    state?: string | null,
+    county?: string | null,
+    city?: string | null,
+    effDate?: string | null,
+    endDate?: string | null,
+    signatureCode?: string | null,
+    reportLevel?: number | null,
+    createDate?: string | null,
+    modifiedDate?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

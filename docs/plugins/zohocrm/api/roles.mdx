@@ -1,0 +1,380 @@
+---
+title: "Zoho CRM API: Roles"
+sidebarTitle: "Roles"
+description: "Zoho CRM API reference for Roles: 6 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Create a role. Creates a new role in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.roles.create({
+	roles: [{
+		name: 'example',
+		reporting_to: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[]` | Yes | Specify the array of role objects to create. You can include exactly one object per request (bulk create/update is not supported). |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  reporting_to: {
+    id?: string
+  },
+  share_with_peers?: boolean | null,
+  description?: string | null,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[] \| null` | No | Represents the list of role creation results. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Delete a role. Deletes a role in your Zoho CRM organization and moves its users to another role. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.roles.delete({ role: 1, transfer_to_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `number \| string` | Yes | The unique ID of the role. |
+| `transfer_to_id` | `number \| string` | Yes | The unique ID of the role to which subordinate records are transferred before the deletion. Refer to the [Get Roles](roles.yaml#$.paths./settings/roles.get) resource for valid values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[] \| null` | No | Represents the list containing the role deletion result. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`roles.get`
+
+Get a role. Returns the details of a single role, specified by its ID in the URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.roles.get({ role: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string` | Yes | Specify the unique ID of the role for which you want to retrieve the details. Refer to the [Get Roles](roles.yaml#$.paths./settings/roles.get) resource for valid values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  roles?: {
+    display_label?: string | null,
+    forecast_manager?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    reporting_to?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    api_name?: string | null,
+    share_with_peers?: boolean | null,
+    description?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    created_by__s?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    modified_by__s?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    modified_time__s?: string | null | null,
+    created_time__s?: string | null | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`roles.list`
+
+Get all roles. Returns the list of all roles configured in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.roles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  roles?: {
+    display_label?: string | null,
+    forecast_manager?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    reporting_to?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    api_name?: string | null,
+    share_with_peers?: boolean | null,
+    description?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    created_by__s?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    modified_by__s?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    modified_time__s?: string | null | null,
+    created_time__s?: string | null | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`roles.update`
+
+Update a role. Updates a single role, specified by its ID in the URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.roles.update({
+	role: 1,
+	roles: [{ name: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `number \| string` | Yes | The unique ID of the role. |
+| `roles` | `object[]` | Yes | Specify the array containing the role object to update. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  reporting_to?: {
+    id?: string
+  },
+  share_with_peers?: boolean,
+  description?: string | null,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[] \| null` | No | Represents the list containing the role update result. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`roles.updateMany`
+
+Update a role. Updates an existing role in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.roles.updateMany({
+	roles: [{ id: '4876876000000333001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[]` | Yes | Specify the array of role objects to update. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  id: string,
+  reporting_to?: {
+    id?: string
+  },
+  forecast_manager?: {
+    id?: string,
+    name?: string | null
+  },
+  share_with_peers?: boolean,
+  description?: string | null,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[] \| null` | No | Represents the role update result. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

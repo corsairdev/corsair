@@ -1,0 +1,437 @@
+---
+title: "Stripe API: Reporting"
+sidebarTitle: "Reporting"
+description: "Stripe API reference for Reporting: 5 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## reportRuns.create
+
+`reporting.reportRuns.create`
+
+Create a Report Run. Creates a new object and begin running the report. (Certain report types require a live-mode API key.)
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.reporting.reportRuns.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `parameters` | `object` | No | Parameters specifying how the report should be run. Different Report Types have different required and optional parameters, listed in the [API Access to Reports](https://docs.stripe.com/reporting/statements/api) documentation. |
+| `report_type` | `string` | Yes | The ID of the [report type](https://docs.stripe.com/reporting/statements/api#report-types) to run, such as `"balance.summary.1"`. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  columns?: string[],
+  connected_account?: string,
+  currency?: string,
+  interval_end?: number,
+  interval_start?: number,
+  payout?: string,
+  reporting_category?: advance | advance_funding | anticipation_repayment | charge | charge_failure | climate_order_purchase | climate_order_refund | connect_collection_transfer | connect_reserved_funds | contribution | dispute | dispute_reversal | fee | financing_paydown | financing_paydown_reversal | financing_payout | financing_payout_reversal | issuing_authorization_hold | issuing_authorization_release | issuing_dispute | issuing_transaction | network_cost | other_adjustment | partial_capture_reversal | payout | payout_reversal | platform_earning | platform_earning_refund | refund | refund_failure | risk_reserved_funds | tax | topup | topup_reversal | transfer | transfer_reversal | unreconciled_customer_funds,
+  tax_invoice_month?: string,
+  timezone?: Africa/Abidjan | Africa/Accra | Africa/Addis_Ababa | Africa/Algiers | Africa/Asmara | Africa/Asmera | Africa/Bamako | Africa/Bangui | Africa/Banjul | Africa/Bissau | Africa/Blantyre | Africa/Brazzaville | Africa/Bujumbura | Africa/Cairo | Africa/Casablanca | Africa/Ceuta | Africa/Conakry | Africa/Dakar | Africa/Dar_es_Salaam | Africa/Djibouti | Africa/Douala | Africa/El_Aaiun | Africa/Freetown | Africa/Gaborone | Africa/Harare | Africa/Johannesburg | Africa/Juba | Africa/Kampala | Africa/Khartoum | Africa/Kigali | Africa/Kinshasa | Africa/Lagos | Africa/Libreville | Africa/Lome | Africa/Luanda | Africa/Lubumbashi | Africa/Lusaka | Africa/Malabo | Africa/Maputo | Africa/Maseru | Africa/Mbabane | Africa/Mogadishu | Africa/Monrovia | Africa/Nairobi | Africa/Ndjamena | Africa/Niamey | Africa/Nouakchott | Africa/Ouagadougou | Africa/Porto-Novo | Africa/Sao_Tome | Africa/Timbuktu | Africa/Tripoli | Africa/Tunis | Africa/Windhoek | America/Adak | America/Anchorage | America/Anguilla | America/Antigua | America/Araguaina | America/Argentina/Buenos_Aires | America/Argentina/Catamarca | America/Argentina/ComodRivadavia | America/Argentina/Cordoba | America/Argentina/Jujuy | America/Argentina/La_Rioja | America/Argentina/Mendoza | America/Argentina/Rio_Gallegos | America/Argentina/Salta | America/Argentina/San_Juan | America/Argentina/San_Luis | America/Argentina/Tucuman | America/Argentina/Ushuaia | America/Aruba | America/Asuncion | America/Atikokan | America/Atka | America/Bahia | America/Bahia_Banderas | America/Barbados | America/Belem | America/Belize | America/Blanc-Sablon | America/Boa_Vista | America/Bogota | America/Boise | America/Buenos_Aires | America/Cambridge_Bay | America/Campo_Grande | America/Cancun | America/Caracas | America/Catamarca | America/Cayenne | America/Cayman | America/Chicago | America/Chihuahua | America/Ciudad_Juarez | America/Coral_Harbour | America/Cordoba | America/Costa_Rica | America/Coyhaique | America/Creston | America/Cuiaba | America/Curacao | America/Danmarkshavn | America/Dawson | America/Dawson_Creek | America/Denver | America/Detroit | America/Dominica | America/Edmonton | America/Eirunepe | America/El_Salvador | America/Ensenada | America/Fort_Nelson | America/Fort_Wayne | America/Fortaleza | America/Glace_Bay | America/Godthab | America/Goose_Bay | America/Grand_Turk | America/Grenada | America/Guadeloupe | America/Guatemala | America/Guayaquil | America/Guyana | America/Halifax | America/Havana | America/Hermosillo | America/Indiana/Indianapolis | America/Indiana/Knox | America/Indiana/Marengo | America/Indiana/Petersburg | America/Indiana/Tell_City | America/Indiana/Vevay | America/Indiana/Vincennes | America/Indiana/Winamac | America/Indianapolis | America/Inuvik | America/Iqaluit | America/Jamaica | America/Jujuy | America/Juneau | America/Kentucky/Louisville | America/Kentucky/Monticello | America/Knox_IN | America/Kralendijk | America/La_Paz | America/Lima | America/Los_Angeles | America/Louisville | America/Lower_Princes | America/Maceio | America/Managua | America/Manaus | America/Marigot | America/Martinique | America/Matamoros | America/Mazatlan | America/Mendoza | America/Menominee | America/Merida | America/Metlakatla | America/Mexico_City | America/Miquelon | America/Moncton | America/Monterrey | America/Montevideo | America/Montreal | America/Montserrat | America/Nassau | America/New_York | America/Nipigon | America/Nome | America/Noronha | America/North_Dakota/Beulah | America/North_Dakota/Center | America/North_Dakota/New_Salem | America/Nuuk | America/Ojinaga | America/Panama | America/Pangnirtung | America/Paramaribo | America/Phoenix | America/Port-au-Prince | America/Port_of_Spain | America/Porto_Acre | America/Porto_Velho | America/Puerto_Rico | America/Punta_Arenas | America/Rainy_River | America/Rankin_Inlet | America/Recife | America/Regina | America/Resolute | America/Rio_Branco | America/Rosario | America/Santa_Isabel | America/Santarem | America/Santiago | America/Santo_Domingo | America/Sao_Paulo | America/Scoresbysund | America/Shiprock | America/Sitka | America/St_Barthelemy | America/St_Johns | America/St_Kitts | America/St_Lucia | America/St_Thomas | America/St_Vincent | America/Swift_Current | America/Tegucigalpa | America/Thule | America/Thunder_Bay | America/Tijuana | America/Toronto | America/Tortola | America/Vancouver | America/Virgin | America/Whitehorse | America/Winnipeg | America/Yakutat | America/Yellowknife | Antarctica/Casey | Antarctica/Davis | Antarctica/DumontDUrville | Antarctica/Macquarie | Antarctica/Mawson | Antarctica/McMurdo | Antarctica/Palmer | Antarctica/Rothera | Antarctica/South_Pole | Antarctica/Syowa | Antarctica/Troll | Antarctica/Vostok | Arctic/Longyearbyen | Asia/Aden | Asia/Almaty | Asia/Amman | Asia/Anadyr | Asia/Aqtau | Asia/Aqtobe | Asia/Ashgabat | Asia/Ashkhabad | Asia/Atyrau | Asia/Baghdad | Asia/Bahrain | Asia/Baku | Asia/Bangkok | Asia/Barnaul | Asia/Beirut | Asia/Bishkek | Asia/Brunei | Asia/Calcutta | Asia/Chita | Asia/Choibalsan | Asia/Chongqing | Asia/Chungking | Asia/Colombo | Asia/Dacca | Asia/Damascus | Asia/Dhaka | Asia/Dili | Asia/Dubai | Asia/Dushanbe | Asia/Famagusta | Asia/Gaza | Asia/Harbin | Asia/Hebron | Asia/Ho_Chi_Minh | Asia/Hong_Kong | Asia/Hovd | Asia/Irkutsk | Asia/Istanbul | Asia/Jakarta | Asia/Jayapura | Asia/Jerusalem | Asia/Kabul | Asia/Kamchatka | Asia/Karachi | Asia/Kashgar | Asia/Kathmandu | Asia/Katmandu | Asia/Khandyga | Asia/Kolkata | Asia/Krasnoyarsk | Asia/Kuala_Lumpur | Asia/Kuching | Asia/Kuwait | Asia/Macao | Asia/Macau | Asia/Magadan | Asia/Makassar | Asia/Manila | Asia/Muscat | Asia/Nicosia | Asia/Novokuznetsk | Asia/Novosibirsk | Asia/Omsk | Asia/Oral | Asia/Phnom_Penh | Asia/Pontianak | Asia/Pyongyang | Asia/Qatar | Asia/Qostanay | Asia/Qyzylorda | Asia/Rangoon | Asia/Riyadh | Asia/Saigon | Asia/Sakhalin | Asia/Samarkand | Asia/Seoul | Asia/Shanghai | Asia/Singapore | Asia/Srednekolymsk | Asia/Taipei | Asia/Tashkent | Asia/Tbilisi | Asia/Tehran | Asia/Tel_Aviv | Asia/Thimbu | Asia/Thimphu | Asia/Tokyo | Asia/Tomsk | Asia/Ujung_Pandang | Asia/Ulaanbaatar | Asia/Ulan_Bator | Asia/Urumqi | Asia/Ust-Nera | Asia/Vientiane | Asia/Vladivostok | Asia/Yakutsk | Asia/Yangon | Asia/Yekaterinburg | Asia/Yerevan | Atlantic/Azores | Atlantic/Bermuda | Atlantic/Canary | Atlantic/Cape_Verde | Atlantic/Faeroe | Atlantic/Faroe | Atlantic/Jan_Mayen | Atlantic/Madeira | Atlantic/Reykjavik | Atlantic/South_Georgia | Atlantic/St_Helena | Atlantic/Stanley | Australia/ACT | Australia/Adelaide | Australia/Brisbane | Australia/Broken_Hill | Australia/Canberra | Australia/Currie | Australia/Darwin | Australia/Eucla | Australia/Hobart | Australia/LHI | Australia/Lindeman | Australia/Lord_Howe | Australia/Melbourne | Australia/NSW | Australia/North | Australia/Perth | Australia/Queensland | Australia/South | Australia/Sydney | Australia/Tasmania | Australia/Victoria | Australia/West | Australia/Yancowinna | Brazil/Acre | Brazil/DeNoronha | Brazil/East | Brazil/West | CET | CST6CDT | Canada/Atlantic | Canada/Central | Canada/Eastern | Canada/Mountain | Canada/Newfoundland | Canada/Pacific | Canada/Saskatchewan | Canada/Yukon | Chile/Continental | Chile/EasterIsland | Cuba | EET | EST | EST5EDT | Egypt | Eire | Etc/GMT | Etc/GMT+0 | Etc/GMT+1 | Etc/GMT+10 | Etc/GMT+11 | Etc/GMT+12 | Etc/GMT+2 | Etc/GMT+3 | Etc/GMT+4 | Etc/GMT+5 | Etc/GMT+6 | Etc/GMT+7 | Etc/GMT+8 | Etc/GMT+9 | Etc/GMT-0 | Etc/GMT-1 | Etc/GMT-10 | Etc/GMT-11 | Etc/GMT-12 | Etc/GMT-13 | Etc/GMT-14 | Etc/GMT-2 | Etc/GMT-3 | Etc/GMT-4 | Etc/GMT-5 | Etc/GMT-6 | Etc/GMT-7 | Etc/GMT-8 | Etc/GMT-9 | Etc/GMT0 | Etc/Greenwich | Etc/UCT | Etc/UTC | Etc/Universal | Etc/Zulu | Europe/Amsterdam | Europe/Andorra | Europe/Astrakhan | Europe/Athens | Europe/Belfast | Europe/Belgrade | Europe/Berlin | Europe/Bratislava | Europe/Brussels | Europe/Bucharest | Europe/Budapest | Europe/Busingen | Europe/Chisinau | Europe/Copenhagen | Europe/Dublin | Europe/Gibraltar | Europe/Guernsey | Europe/Helsinki | Europe/Isle_of_Man | Europe/Istanbul | Europe/Jersey | Europe/Kaliningrad | Europe/Kiev | Europe/Kirov | Europe/Kyiv | Europe/Lisbon | Europe/Ljubljana | Europe/London | Europe/Luxembourg | Europe/Madrid | Europe/Malta | Europe/Mariehamn | Europe/Minsk | Europe/Monaco | Europe/Moscow | Europe/Nicosia | Europe/Oslo | Europe/Paris | Europe/Podgorica | Europe/Prague | Europe/Riga | Europe/Rome | Europe/Samara | Europe/San_Marino | Europe/Sarajevo | Europe/Saratov | Europe/Simferopol | Europe/Skopje | Europe/Sofia | Europe/Stockholm | Europe/Tallinn | Europe/Tirane | Europe/Tiraspol | Europe/Ulyanovsk | Europe/Uzhgorod | Europe/Vaduz | Europe/Vatican | Europe/Vienna | Europe/Vilnius | Europe/Volgograd | Europe/Warsaw | Europe/Zagreb | Europe/Zaporozhye | Europe/Zurich | Factory | GB | GB-Eire | GMT | GMT+0 | GMT-0 | GMT0 | Greenwich | HST | Hongkong | Iceland | Indian/Antananarivo | Indian/Chagos | Indian/Christmas | Indian/Cocos | Indian/Comoro | Indian/Kerguelen | Indian/Mahe | Indian/Maldives | Indian/Mauritius | Indian/Mayotte | Indian/Reunion | Iran | Israel | Jamaica | Japan | Kwajalein | Libya | MET | MST | MST7MDT | Mexico/BajaNorte | Mexico/BajaSur | Mexico/General | NZ | NZ-CHAT | Navajo | PRC | PST8PDT | Pacific/Apia | Pacific/Auckland | Pacific/Bougainville | Pacific/Chatham | Pacific/Chuuk | Pacific/Easter | Pacific/Efate | Pacific/Enderbury | Pacific/Fakaofo | Pacific/Fiji | Pacific/Funafuti | Pacific/Galapagos | Pacific/Gambier | Pacific/Guadalcanal | Pacific/Guam | Pacific/Honolulu | Pacific/Johnston | Pacific/Kanton | Pacific/Kiritimati | Pacific/Kosrae | Pacific/Kwajalein | Pacific/Majuro | Pacific/Marquesas | Pacific/Midway | Pacific/Nauru | Pacific/Niue | Pacific/Norfolk | Pacific/Noumea | Pacific/Pago_Pago | Pacific/Palau | Pacific/Pitcairn | Pacific/Pohnpei | Pacific/Ponape | Pacific/Port_Moresby | Pacific/Rarotonga | Pacific/Saipan | Pacific/Samoa | Pacific/Tahiti | Pacific/Tarawa | Pacific/Tongatapu | Pacific/Truk | Pacific/Wake | Pacific/Wallis | Pacific/Yap | Poland | Portugal | ROC | ROK | Singapore | Turkey | UCT | US/Alaska | US/Aleutian | US/Arizona | US/Central | US/East-Indiana | US/Eastern | US/Hawaii | US/Indiana-Starke | US/Michigan | US/Mountain | US/Pacific | US/Pacific-New | US/Samoa | UTC | Universal | W-SU | WET | Zulu
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `error` | `string \| null \| null` | No | If something should go wrong during the run, a message about the failure (populated when `status=failed`). |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | `true` if the report is run on live mode data and `false` if it is run on test mode data. |
+| `object` | `reporting.report_run \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `parameters` | `object \| null` | No | — |
+| `report_type` | `string \| null` | No | The ID of the [report type](https://docs.stripe.com/reports/report-types) to run, such as `"balance.summary.1"`. |
+| `result` | `object \| null` | No | The file object representing the result of the report run (populated when `status=succeeded`). |
+| `status` | `string \| null` | No | Status of this report run. This will be `pending` when the run is initially created. When the run finishes, this will be set to `succeeded` and the `result` field will be populated. Rarely, we may encounter an error, at which point this will be set to `failed` and the `error` field will be populated. |
+| `succeeded_at` | `number \| null \| null` | No | Timestamp at which this run successfully finished (populated when `status=succeeded`). Measured in seconds since the Unix epoch. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  columns?: (string | null)[] | null,
+  connected_account?: string | null,
+  currency?: string | null,
+  interval_end?: number | null,
+  interval_start?: number | null,
+  payout?: string | null,
+  reporting_category?: string | null,
+  tax_invoice_month?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  created?: number | null,
+  expires_at?: number | null | null,
+  filename?: string | null | null,
+  id?: string | null,
+  links?: {
+    data?: (
+      {
+        created?: number | null,
+        expired?: boolean | null,
+        expires_at?: number | null | null,
+        file?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        id?: string | null,
+        livemode?: boolean | null,
+        metadata?: {
+        } | null,
+        object?: file_link | string | null,
+        url?: string | null | null
+      } | null
+    )[] | null,
+    has_more?: boolean | null,
+    object?: list | string | null,
+    url?: string | null
+  } | null | null,
+  object?: file | string | null,
+  purpose?: account_requirement | additional_verification | business_icon | business_logo | customer_signature | dispute_evidence | document_provider_identity_document | finance_report_run | financial_account_statement | identity_document | identity_document_downloadable | issuing_regulatory_reporting | pci_document | platform_terms_of_service | selfie | sigma_scheduled_query | tax_document_user_upload | terminal_android_apk | terminal_reader_splashscreen | terminal_wifi_certificate | terminal_wifi_private_key | string | null,
+  size?: number | null,
+  title?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportRuns.get
+
+`reporting.reportRuns.get`
+
+Retrieve a Report Run. Retrieves the details of an existing Report Run.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.reporting.reportRuns.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `report_run` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `error` | `string \| null \| null` | No | If something should go wrong during the run, a message about the failure (populated when `status=failed`). |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | `true` if the report is run on live mode data and `false` if it is run on test mode data. |
+| `object` | `reporting.report_run \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `parameters` | `object \| null` | No | — |
+| `report_type` | `string \| null` | No | The ID of the [report type](https://docs.stripe.com/reports/report-types) to run, such as `"balance.summary.1"`. |
+| `result` | `object \| null` | No | The file object representing the result of the report run (populated when `status=succeeded`). |
+| `status` | `string \| null` | No | Status of this report run. This will be `pending` when the run is initially created. When the run finishes, this will be set to `succeeded` and the `result` field will be populated. Rarely, we may encounter an error, at which point this will be set to `failed` and the `error` field will be populated. |
+| `succeeded_at` | `number \| null \| null` | No | Timestamp at which this run successfully finished (populated when `status=succeeded`). Measured in seconds since the Unix epoch. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  columns?: (string | null)[] | null,
+  connected_account?: string | null,
+  currency?: string | null,
+  interval_end?: number | null,
+  interval_start?: number | null,
+  payout?: string | null,
+  reporting_category?: string | null,
+  tax_invoice_month?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  created?: number | null,
+  expires_at?: number | null | null,
+  filename?: string | null | null,
+  id?: string | null,
+  links?: {
+    data?: (
+      {
+        created?: number | null,
+        expired?: boolean | null,
+        expires_at?: number | null | null,
+        file?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        id?: string | null,
+        livemode?: boolean | null,
+        metadata?: {
+        } | null,
+        object?: file_link | string | null,
+        url?: string | null | null
+      } | null
+    )[] | null,
+    has_more?: boolean | null,
+    object?: list | string | null,
+    url?: string | null
+  } | null | null,
+  object?: file | string | null,
+  purpose?: account_requirement | additional_verification | business_icon | business_logo | customer_signature | dispute_evidence | document_provider_identity_document | finance_report_run | financial_account_statement | identity_document | identity_document_downloadable | issuing_regulatory_reporting | pci_document | platform_terms_of_service | selfie | sigma_scheduled_query | tax_document_user_upload | terminal_android_apk | terminal_reader_splashscreen | terminal_wifi_certificate | terminal_wifi_private_key | string | null,
+  size?: number | null,
+  title?: string | null | null,
+  type?: string | null | null,
+  url?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportRuns.list
+
+`reporting.reportRuns.list`
+
+List all Report Runs. Returns a list of Report Runs, with the most recent appearing first.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.reporting.reportRuns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `object \| number` | No | Only return Report Runs that were created during the given date interval. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+} | number
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    created?: number | null,
+    error?: string | null | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    object?: reporting.report_run | string | null,
+    parameters?: {
+      columns?: (string | null)[] | null,
+      connected_account?: string | null,
+      currency?: string | null,
+      interval_end?: number | null,
+      interval_start?: number | null,
+      payout?: string | null,
+      reporting_category?: string | null,
+      tax_invoice_month?: string | null,
+      timezone?: string | null
+    } | null,
+    report_type?: string | null,
+    result?: {
+      created?: number | null,
+      expires_at?: number | null | null,
+      filename?: string | null | null,
+      id?: string | null,
+      links?: {
+        data?: (
+          {
+            created?: number | null,
+            expired?: boolean | null,
+            expires_at?: number | null | null,
+            file?: string | {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            id?: string | null,
+            livemode?: boolean | null,
+            metadata?: {
+            } | null,
+            object?: file_link | string | null,
+            url?: string | null | null
+          } | null
+        )[] | null,
+        has_more?: boolean | null,
+        object?: list | string | null,
+        url?: string | null
+      } | null | null,
+      object?: file | string | null,
+      purpose?: account_requirement | additional_verification | business_icon | business_logo | customer_signature | dispute_evidence | document_provider_identity_document | finance_report_run | financial_account_statement | identity_document | identity_document_downloadable | issuing_regulatory_reporting | pci_document | platform_terms_of_service | selfie | sigma_scheduled_query | tax_document_user_upload | terminal_android_apk | terminal_reader_splashscreen | terminal_wifi_certificate | terminal_wifi_private_key | string | null,
+      size?: number | null,
+      title?: string | null | null,
+      type?: string | null | null,
+      url?: string | null | null
+    } | null | null,
+    status?: string | null,
+    succeeded_at?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportTypes.get
+
+`reporting.reportTypes.get`
+
+Retrieve a Report Type. Retrieves the details of a Report Type. (Certain report types require a live-mode API key.)
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.reporting.reportTypes.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `report_type` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_available_end` | `number \| null` | No | Most recent time for which this Report Type is available. Measured in seconds since the Unix epoch. |
+| `data_available_start` | `number \| null` | No | Earliest time for which this Report Type is available. Measured in seconds since the Unix epoch. |
+| `default_columns` | `(string \| null)[] \| null \| null` | No | List of column names that are included by default when this Report Type gets run. (If the Report Type doesn't support the `columns` parameter, this will be null.) |
+| `id` | `string \| null` | No | The [ID of the Report Type](https://docs.stripe.com/reporting/statements/api#available-report-types), such as `balance.summary.1`. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `name` | `string \| null` | No | Human-readable name of the Report Type |
+| `object` | `reporting.report_type \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `updated` | `number \| null` | No | When this Report Type was latest updated. Measured in seconds since the Unix epoch. |
+| `version` | `number \| null` | No | Version of the Report Type. Different versions report with the same ID will have the same purpose, but may take different run parameters or have different result schemas. |
+
+
+
+---
+
+## reportTypes.list
+
+`reporting.reportTypes.list`
+
+List all Report Types. Returns a full list of Report Types.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.reporting.reportTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    data_available_end?: number | null,
+    data_available_start?: number | null,
+    default_columns?: (string | null)[] | null | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    name?: string | null,
+    object?: reporting.report_type | string | null,
+    updated?: number | null,
+    version?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

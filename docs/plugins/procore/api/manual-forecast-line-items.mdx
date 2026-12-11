@@ -1,0 +1,240 @@
+---
+title: "Procore API: Manual Forecast Line Items"
+sidebarTitle: "Manual Forecast Line Items"
+description: "Procore API reference for Manual Forecast Line Items: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`manualForecastLineItems.create`
+
+Create a manual forecast line item for a budget line item. This switches the row's forecast to manual line items (itemized), so its forecast to complete becomes the sum of its line amounts. When `async: true` and Budget Columns 2.0 is enabled, the response is `202 Accepted` with a `receipt_id`. When `async: false` (default) or Budget Columns 2.0 is disabled, the response is `201 Created`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.manualForecastLineItems.create({ project_id: 6778, budget_line_item_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `async` | `boolean` | No | Request asynchronous processing. When `true`, Budget Columns 2.0 must be enabled or the request will return `422`. On success returns `202 Accepted` with a `receipt_id`. |
+| `budget_line_item_id` | `number` | No | Identifier of the parent budget line item. NOTE - budget line item id or wbs code id is required |
+| `wbs_code_id` | `number` | No | Wbs code id of the parent budget line item. NOTE - budget line item id or wbs code id is required |
+| `description` | `string` | No | Free-text label for the forecast line item, typically the resource or role being forecast. |
+| `quantity` | `number` | No | Number of units being forecast, in the given unit of measure. Defaults to 1. |
+| `uom` | `string` | No | Unit of measure for the forecast quantity. Must be in the company's Units of Measure list; defaults to the company's default unit. |
+| `unit_cost` | `number` | No | Cost per unit. Defaults to 0. |
+| `amount` | `number` | No | Forecast amount for this line, stored as sent; it is not computed from quantity and unit_cost. Defaults to 0. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number | string | null,
+    budget_line_item_id?: number | string | null,
+    wbs_code_id?: number | string | null,
+    budget_forecast_id?: number | string | null,
+    project_id?: number | string | null,
+    company_id?: number | string | null,
+    description?: string | number | null,
+    quantity?: number | string | null,
+    uom?: string | number | null,
+    unit_cost?: string | number | null,
+    amount?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    currency_configuration?: {
+      currency_iso_code?: string | number | null | null
+    } | null
+  } | null
+} | {
+  data?: {
+    receipt_id?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`manualForecastLineItems.delete`
+
+Delete a manual forecast line item for a budget line item. This also switches the row's forecast to manual line items (itemized). When `async: true` and Budget Columns 2.0 is enabled, the response is `202 Accepted` with a `receipt_id`. When `async: false` (default) or Budget Columns 2.0 is disabled, the response is `204 No Content`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.manualForecastLineItems.delete({ project_id: 6778, id: 359121, budget_line_item_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier for the manual forecast line item. |
+| `budget_line_item_id` | `number` | No | Identifier of the parent budget line item. NOTE - budget line item id or wbs code id is required |
+| `wbs_code_id` | `number` | No | Wbs code id of the parent budget line item. NOTE - budget line item id or wbs code id is required |
+| `async` | `boolean` | No | Request asynchronous processing. When `true`, Budget Columns 2.0 must be enabled or the request will return `422`. On success returns `202 Accepted` with a `receipt_id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    receipt_id?: string | number | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`manualForecastLineItems.list`
+
+List Manual Forecast Line Items. Returns a list of Manual Forecast Line Items on a given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.manualForecastLineItems.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  budget_line_item_id?: number | string | null,
+  wbs_code_id?: number | string | null,
+  budget_forecast_id?: number | string | null,
+  project_id?: number | string | null,
+  company_id?: number | string | null,
+  description?: string | number | null,
+  quantity?: number | string | null,
+  uom?: string | number | null,
+  unit_cost?: string | number | null,
+  amount?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  currency_configuration?: {
+    currency_iso_code?: string | number | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`manualForecastLineItems.update`
+
+Update a manual forecast line item for a budget line item. This switches the row's forecast to manual line items (itemized); budget_line_item_id or wbs_code_id is required, as on create. When `async: true` and Budget Columns 2.0 is enabled, the response is `202 Accepted` with a `receipt_id`. When `async: false` (default) or Budget Columns 2.0 is disabled, the response is `200 OK`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.manualForecastLineItems.update({ project_id: 6778, id: 359121, budget_line_item_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier for the manual forecast line item. |
+| `async` | `boolean` | No | Request asynchronous processing. When `true`, Budget Columns 2.0 must be enabled or the request will return `422`. On success returns `202 Accepted` with a `receipt_id`. |
+| `budget_line_item_id` | `number` | No | Identifier of the parent budget line item. NOTE - budget line item id or wbs code id is required |
+| `wbs_code_id` | `number` | No | Wbs code id of the parent budget line item. NOTE - budget line item id or wbs code id is required |
+| `description` | `string` | No | Free-text label for the forecast line item, typically the resource or role being forecast. |
+| `quantity` | `number` | No | Number of units being forecast, in the given unit of measure. Defaults to 1. |
+| `uom` | `string` | No | Unit of measure for the forecast quantity. Must be in the company's Units of Measure list; defaults to the company's default unit. |
+| `unit_cost` | `number` | No | Cost per unit. Defaults to 0. |
+| `amount` | `number` | No | Forecast amount for this line, stored as sent; it is not computed from quantity and unit_cost. Defaults to 0. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number | string | null,
+    budget_line_item_id?: number | string | null,
+    wbs_code_id?: number | string | null,
+    budget_forecast_id?: number | string | null,
+    project_id?: number | string | null,
+    company_id?: number | string | null,
+    description?: string | number | null,
+    quantity?: number | string | null,
+    uom?: string | number | null,
+    unit_cost?: string | number | null,
+    amount?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    currency_configuration?: {
+      currency_iso_code?: string | number | null | null
+    } | null
+  } | null
+} | {
+  data?: {
+    receipt_id?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,870 @@
+---
+title: "Google Cloud API: Billing"
+sidebarTitle: "Billing"
+description: "Google Cloud API reference for Billing: 18 `googlecloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Cloud API reference](/plugins/googlecloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## billingAccounts.create
+
+`billing.billingAccounts.create`
+
+This method creates [billing subaccounts](https://cloud.google.com/billing/docs/concepts#subaccounts). Google Cloud resellers should use the Channel Services APIs, [accounts.customers.create](https://cloud.google.com/channel/docs/reference/rest/v1/accounts.customers/create) and...
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.billing.billingAccounts.create({ displayName: 'Acme', masterBillingAccount: 'billingAccounts/000000-000000-000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | No | Optional. The parent to create a billing account from. Format: - `billingAccounts/{billing_account_id}`, for example, `billingAccounts/012345-567890-ABCDEF` |
+| `masterBillingAccount` | `string` | No | If this account is a [subaccount](https://cloud.google.com/billing/docs/concepts), then this will be the resource name of the parent billing account that it is being resold through. Otherwise this will be empty. |
+| `currencyCode` | `string` | No | Optional. The currency in which the billing account is billed and charged, represented as an ISO 4217 code such as `USD`. Billing account currency is determined at the time of billing account creation and cannot be updated subsequently, so this field should not be set on update requests. In addition, a subaccount always matches the currency of its parent billing account, so this field should not be set on subaccount creation requests. Clients can read this field to determine the currency of an existing billing account. |
+| `displayName` | `string` | No | The display name given to the billing account, such as `My Billing Account`. This name is displayed in the Google Cloud Console. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `masterBillingAccount` | `string \| null` | No | If this account is a [subaccount](https://cloud.google.com/billing/docs/concepts), then this will be the resource name of the parent billing account that it is being resold through. Otherwise this will be empty. |
+| `open` | `boolean \| null` | No | Output only. True if the billing account is open, and will therefore be charged for any usage on associated projects. False if the billing account is closed, and therefore projects associated with it are unable to use paid services. |
+| `currencyCode` | `string \| null` | No | Optional. The currency in which the billing account is billed and charged, represented as an ISO 4217 code such as `USD`. Billing account currency is determined at the time of billing account creation and cannot be updated subsequently, so this field should not be set on update requests. In addition, a subaccount always matches the currency of its parent billing account, so this field should not be set on subaccount creation requests. Clients can read this field to determine the currency of an existing billing account. |
+| `name` | `string \| null` | No | Output only. The resource name of the billing account. The resource name has the form `billingAccounts/{billing_account_id}`. For example, `billingAccounts/012345-567890-ABCDEF` would be the resource name for billing account `012345-567890-ABCDEF`. |
+| `parent` | `string \| null` | No | Output only. The billing account's parent resource identifier. Use the `MoveBillingAccount` method to update the account's parent resource if it is a organization. Format: - `organizations/{organization_id}`, for example, `organizations/12345678` - `billingAccounts/{billing_account_id}`, for example, `billingAccounts/012345-567890-ABCDEF` |
+| `displayName` | `string \| null` | No | The display name given to the billing account, such as `My Billing Account`. This name is displayed in the Google Cloud Console. |
+
+
+
+---
+
+## billingAccounts.get
+
+`billing.billingAccounts.get`
+
+Gets information about a billing account. The current authenticated user must be a [viewer of the billing account](https://cloud.google.com/billing/docs/how-to/billing-access)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.billing.billingAccounts.get({ name: 'billingAccounts/000000-000000-000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the billing account to retrieve. For example, `billingAccounts/012345-567890-ABCDEF`. Format: `billingAccounts/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `masterBillingAccount` | `string \| null` | No | If this account is a [subaccount](https://cloud.google.com/billing/docs/concepts), then this will be the resource name of the parent billing account that it is being resold through. Otherwise this will be empty. |
+| `open` | `boolean \| null` | No | Output only. True if the billing account is open, and will therefore be charged for any usage on associated projects. False if the billing account is closed, and therefore projects associated with it are unable to use paid services. |
+| `currencyCode` | `string \| null` | No | Optional. The currency in which the billing account is billed and charged, represented as an ISO 4217 code such as `USD`. Billing account currency is determined at the time of billing account creation and cannot be updated subsequently, so this field should not be set on update requests. In addition, a subaccount always matches the currency of its parent billing account, so this field should not be set on subaccount creation requests. Clients can read this field to determine the currency of an existing billing account. |
+| `name` | `string \| null` | No | Output only. The resource name of the billing account. The resource name has the form `billingAccounts/{billing_account_id}`. For example, `billingAccounts/012345-567890-ABCDEF` would be the resource name for billing account `012345-567890-ABCDEF`. |
+| `parent` | `string \| null` | No | Output only. The billing account's parent resource identifier. Use the `MoveBillingAccount` method to update the account's parent resource if it is a organization. Format: - `organizations/{organization_id}`, for example, `organizations/12345678` - `billingAccounts/{billing_account_id}`, for example, `billingAccounts/012345-567890-ABCDEF` |
+| `displayName` | `string \| null` | No | The display name given to the billing account, such as `My Billing Account`. This name is displayed in the Google Cloud Console. |
+
+
+
+---
+
+## billingAccounts.getIamPolicy
+
+`billing.billingAccounts.getIamPolicy`
+
+Gets the access control policy for a billing account. The caller must have the `billing.accounts.getIamPolicy` permission on the account, which is often given to billing account [viewers](https://cloud.google.com/billing/docs/how-to/billing-access)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.billing.billingAccounts.getIamPolicy({ resource: 'billingAccounts/000000-000000-000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `billingAccounts/<id>`. |
+| `options.requestedPolicyVersion` | `number` | No | Optional. The maximum policy version that will be used to format the policy. Valid values are 0, 1, and 3. Requests specifying an invalid value will be rejected. Requests for policies with any conditional role bindings must specify version 3. Policies with no conditional role bindings may specify any valid value or leave the field unset. The policy in the response might use the policy version that you specified, or it might use a lower policy version. For example, if you specify version 3, but the policy has no conditional role bindings, the response uses version 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. (base64) |
+| `auditConfigs` | `object[] \| null` | No | Specifies cloud audit logging configuration for this policy. |
+| `bindings` | `object[] \| null` | No | Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`. |
+| `version` | `number \| null` | No | Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. |
+
+<AccordionGroup>
+<Accordion title="auditConfigs full type">
+
+```text
+{
+  service?: string | null,
+  auditLogConfigs?: {
+    exemptedMembers?: string[] | null,
+    logType?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bindings full type">
+
+```text
+{
+  condition?: {
+    expression?: string | null,
+    title?: string | null,
+    description?: string | null,
+    location?: string | null
+  } | null,
+  role?: string | null,
+  members?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## billingAccounts.list
+
+`billing.billingAccounts.list`
+
+Lists the billing accounts that the current authenticated user has permission to [view](https://cloud.google.com/billing/docs/how-to/billing-access) (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.billing.billingAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | A token identifying a page of results to return. This should be a `next_page_token` value returned from a previous `ListBillingAccounts` call. If unspecified, the first page of results is returned. |
+| `filter` | `string` | No | Options for how to filter the returned billing accounts. This only supports filtering for [subaccounts](https://cloud.google.com/billing/docs/concepts) under a single provided parent billing account. (for example, `master_billing_account=billingAccounts/012345-678901-ABCDEF`). Boolean algebra and other fields are not currently supported. |
+| `parent` | `string` | No | Optional. The parent resource to list billing accounts from. Format: - `organizations/{organization_id}`, for example, `organizations/12345678` - `billingAccounts/{billing_account_id}`, for example, `billingAccounts/012345-567890-ABCDEF` |
+| `pageSize` | `number` | No | Requested page size. The maximum page size is 100; this is also the default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billingAccounts` | `object[] \| null` | No | A list of billing accounts. |
+| `nextPageToken` | `string \| null` | No | A token to retrieve the next page of results. To retrieve the next page, call `ListBillingAccounts` again with the `page_token` field set to this value. This field is empty if there are no more results to retrieve. |
+
+<AccordionGroup>
+<Accordion title="billingAccounts full type">
+
+```text
+{
+  masterBillingAccount?: string | null,
+  open?: boolean | null,
+  currencyCode?: string | null,
+  name?: string | null,
+  parent?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## billingAccounts.move
+
+`billing.billingAccounts.move`
+
+Changes which parent organization a billing account belongs to
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.billing.billingAccounts.move({ name: 'billingAccounts/000000-000000-000000', destinationParent: 'organizations/123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the billing account to move. Must be of the form `billingAccounts/{billing_account_id}`. The specified billing account cannot be a subaccount, since a subaccount always belongs to the same organization as its parent account. Format: `billingAccounts/<id>`. |
+| `destinationParent` | `string` | No | Required. The resource name of the Organization to move the billing account under. Must be of the form `organizations/{organization_id}`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `masterBillingAccount` | `string \| null` | No | If this account is a [subaccount](https://cloud.google.com/billing/docs/concepts), then this will be the resource name of the parent billing account that it is being resold through. Otherwise this will be empty. |
+| `open` | `boolean \| null` | No | Output only. True if the billing account is open, and will therefore be charged for any usage on associated projects. False if the billing account is closed, and therefore projects associated with it are unable to use paid services. |
+| `currencyCode` | `string \| null` | No | Optional. The currency in which the billing account is billed and charged, represented as an ISO 4217 code such as `USD`. Billing account currency is determined at the time of billing account creation and cannot be updated subsequently, so this field should not be set on update requests. In addition, a subaccount always matches the currency of its parent billing account, so this field should not be set on subaccount creation requests. Clients can read this field to determine the currency of an existing billing account. |
+| `name` | `string \| null` | No | Output only. The resource name of the billing account. The resource name has the form `billingAccounts/{billing_account_id}`. For example, `billingAccounts/012345-567890-ABCDEF` would be the resource name for billing account `012345-567890-ABCDEF`. |
+| `parent` | `string \| null` | No | Output only. The billing account's parent resource identifier. Use the `MoveBillingAccount` method to update the account's parent resource if it is a organization. Format: - `organizations/{organization_id}`, for example, `organizations/12345678` - `billingAccounts/{billing_account_id}`, for example, `billingAccounts/012345-567890-ABCDEF` |
+| `displayName` | `string \| null` | No | The display name given to the billing account, such as `My Billing Account`. This name is displayed in the Google Cloud Console. |
+
+
+
+---
+
+## billingAccounts.patch
+
+`billing.billingAccounts.patch`
+
+Updates a billing account's fields. Currently the only field that can be edited is `display_name`
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.billing.billingAccounts.patch({ name: 'billingAccounts/000000-000000-000000', updateMask: 'displayName', displayName: 'Acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | The update mask applied to the resource. Only "display_name" is currently supported. |
+| `name` | `string` | Yes | Required. The name of the billing account resource to be updated. Format: `billingAccounts/<id>`. |
+| `masterBillingAccount` | `string` | No | If this account is a [subaccount](https://cloud.google.com/billing/docs/concepts), then this will be the resource name of the parent billing account that it is being resold through. Otherwise this will be empty. |
+| `currencyCode` | `string` | No | Optional. The currency in which the billing account is billed and charged, represented as an ISO 4217 code such as `USD`. Billing account currency is determined at the time of billing account creation and cannot be updated subsequently, so this field should not be set on update requests. In addition, a subaccount always matches the currency of its parent billing account, so this field should not be set on subaccount creation requests. Clients can read this field to determine the currency of an existing billing account. |
+| `displayName` | `string` | No | The display name given to the billing account, such as `My Billing Account`. This name is displayed in the Google Cloud Console. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `masterBillingAccount` | `string \| null` | No | If this account is a [subaccount](https://cloud.google.com/billing/docs/concepts), then this will be the resource name of the parent billing account that it is being resold through. Otherwise this will be empty. |
+| `open` | `boolean \| null` | No | Output only. True if the billing account is open, and will therefore be charged for any usage on associated projects. False if the billing account is closed, and therefore projects associated with it are unable to use paid services. |
+| `currencyCode` | `string \| null` | No | Optional. The currency in which the billing account is billed and charged, represented as an ISO 4217 code such as `USD`. Billing account currency is determined at the time of billing account creation and cannot be updated subsequently, so this field should not be set on update requests. In addition, a subaccount always matches the currency of its parent billing account, so this field should not be set on subaccount creation requests. Clients can read this field to determine the currency of an existing billing account. |
+| `name` | `string \| null` | No | Output only. The resource name of the billing account. The resource name has the form `billingAccounts/{billing_account_id}`. For example, `billingAccounts/012345-567890-ABCDEF` would be the resource name for billing account `012345-567890-ABCDEF`. |
+| `parent` | `string \| null` | No | Output only. The billing account's parent resource identifier. Use the `MoveBillingAccount` method to update the account's parent resource if it is a organization. Format: - `organizations/{organization_id}`, for example, `organizations/12345678` - `billingAccounts/{billing_account_id}`, for example, `billingAccounts/012345-567890-ABCDEF` |
+| `displayName` | `string \| null` | No | The display name given to the billing account, such as `My Billing Account`. This name is displayed in the Google Cloud Console. |
+
+
+
+---
+
+## billingAccounts.projects.list
+
+`billing.billingAccounts.projects.list`
+
+Lists the projects associated with a billing account. The current authenticated user must have the `billing.resourceAssociations.list` IAM permission, which is often given to billing account [viewers](https://cloud.google.com/billing/docs/how-to/billing-access) (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.billing.billingAccounts.projects.list({ name: 'billingAccounts/000000-000000-000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | A token identifying a page of results to be returned. This should be a `next_page_token` value returned from a previous `ListProjectBillingInfo` call. If unspecified, the first page of results is returned. |
+| `name` | `string` | Yes | Required. The resource name of the billing account associated with the projects that you want to list. For example, `billingAccounts/012345-567890-ABCDEF`. Format: `billingAccounts/<id>`. |
+| `pageSize` | `number` | No | Requested page size. The maximum page size is 100; this is also the default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectBillingInfo` | `object[] \| null` | No | A list of `ProjectBillingInfo` resources representing the projects associated with the billing account. |
+| `nextPageToken` | `string \| null` | No | A token to retrieve the next page of results. To retrieve the next page, call `ListProjectBillingInfo` again with the `page_token` field set to this value. This field is empty if there are no more results to retrieve. |
+
+<AccordionGroup>
+<Accordion title="projectBillingInfo full type">
+
+```text
+{
+  name?: string | null,
+  billingEnabled?: boolean | null,
+  billingAccountName?: string | null,
+  projectId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## billingAccounts.setIamPolicy
+
+`billing.billingAccounts.setIamPolicy`
+
+Sets the access control policy for a billing account. Replaces any existing policy
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.billing.billingAccounts.setIamPolicy({
+	resource: 'billingAccounts/000000-000000-000000',
+	policy: {
+		bindings: [{
+			role: 'roles/billing.viewer',
+			members: ['user:ada@example.com'],
+		}],
+		etag: 'BwYzQ1w2X3Y=',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy is being specified. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `billingAccounts/<id>`. |
+| `updateMask` | `string` | No | OPTIONAL: A FieldMask specifying which fields of the policy to modify. Only the fields in the mask will be modified. If no mask is provided, the following default mask is used: `paths: "bindings, etag"` |
+| `policy` | `object` | No | An Identity and Access Management (IAM) policy, which specifies access controls for Google Cloud resources. A `Policy` is a collection of `bindings`. A `binding` binds one or more `members`, or principals, to a single `role`. Principals can be user accounts, service accounts, Google groups, and domains (such as G Suite). A `role` is a named list of permissions; each `role` can be an IAM predefined role or a user-created custom role. |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  etag?: string,
+  auditConfigs?: {
+    service?: string,
+    auditLogConfigs?: {
+      exemptedMembers?: string[],
+      logType?: LOG_TYPE_UNSPECIFIED | ADMIN_READ | DATA_WRITE | DATA_READ
+    }[]
+  }[],
+  bindings?: {
+    condition?: {
+      expression?: string,
+      title?: string,
+      description?: string,
+      location?: string
+    },
+    role?: string,
+    members?: string[]
+  }[],
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. (base64) |
+| `auditConfigs` | `object[] \| null` | No | Specifies cloud audit logging configuration for this policy. |
+| `bindings` | `object[] \| null` | No | Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`. |
+| `version` | `number \| null` | No | Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. |
+
+<AccordionGroup>
+<Accordion title="auditConfigs full type">
+
+```text
+{
+  service?: string | null,
+  auditLogConfigs?: {
+    exemptedMembers?: string[] | null,
+    logType?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bindings full type">
+
+```text
+{
+  condition?: {
+    expression?: string | null,
+    title?: string | null,
+    description?: string | null,
+    location?: string | null
+  } | null,
+  role?: string | null,
+  members?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## billingAccounts.subAccounts.create
+
+`billing.billingAccounts.subAccounts.create`
+
+This method creates [billing subaccounts](https://cloud.google.com/billing/docs/concepts#subaccounts). Google Cloud resellers should use the Channel Services APIs, [accounts.customers.create](https://cloud.google.com/channel/docs/reference/rest/v1/accounts.customers/create) and...
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.billing.billingAccounts.subAccounts.create({ parent: 'billingAccounts/000000-000000-000000', displayName: 'Acme team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Optional. The parent to create a billing account from. Format: - `billingAccounts/{billing_account_id}`, for example, `billingAccounts/012345-567890-ABCDEF` Format: `billingAccounts/<id>`. |
+| `masterBillingAccount` | `string` | No | If this account is a [subaccount](https://cloud.google.com/billing/docs/concepts), then this will be the resource name of the parent billing account that it is being resold through. Otherwise this will be empty. |
+| `currencyCode` | `string` | No | Optional. The currency in which the billing account is billed and charged, represented as an ISO 4217 code such as `USD`. Billing account currency is determined at the time of billing account creation and cannot be updated subsequently, so this field should not be set on update requests. In addition, a subaccount always matches the currency of its parent billing account, so this field should not be set on subaccount creation requests. Clients can read this field to determine the currency of an existing billing account. |
+| `displayName` | `string` | No | The display name given to the billing account, such as `My Billing Account`. This name is displayed in the Google Cloud Console. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `masterBillingAccount` | `string \| null` | No | If this account is a [subaccount](https://cloud.google.com/billing/docs/concepts), then this will be the resource name of the parent billing account that it is being resold through. Otherwise this will be empty. |
+| `open` | `boolean \| null` | No | Output only. True if the billing account is open, and will therefore be charged for any usage on associated projects. False if the billing account is closed, and therefore projects associated with it are unable to use paid services. |
+| `currencyCode` | `string \| null` | No | Optional. The currency in which the billing account is billed and charged, represented as an ISO 4217 code such as `USD`. Billing account currency is determined at the time of billing account creation and cannot be updated subsequently, so this field should not be set on update requests. In addition, a subaccount always matches the currency of its parent billing account, so this field should not be set on subaccount creation requests. Clients can read this field to determine the currency of an existing billing account. |
+| `name` | `string \| null` | No | Output only. The resource name of the billing account. The resource name has the form `billingAccounts/{billing_account_id}`. For example, `billingAccounts/012345-567890-ABCDEF` would be the resource name for billing account `012345-567890-ABCDEF`. |
+| `parent` | `string \| null` | No | Output only. The billing account's parent resource identifier. Use the `MoveBillingAccount` method to update the account's parent resource if it is a organization. Format: - `organizations/{organization_id}`, for example, `organizations/12345678` - `billingAccounts/{billing_account_id}`, for example, `billingAccounts/012345-567890-ABCDEF` |
+| `displayName` | `string \| null` | No | The display name given to the billing account, such as `My Billing Account`. This name is displayed in the Google Cloud Console. |
+
+
+
+---
+
+## billingAccounts.subAccounts.list
+
+`billing.billingAccounts.subAccounts.list`
+
+Lists the billing accounts that the current authenticated user has permission to [view](https://cloud.google.com/billing/docs/how-to/billing-access) (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.billing.billingAccounts.subAccounts.list({ parent: 'billingAccounts/000000-000000-000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Requested page size. The maximum page size is 100; this is also the default. |
+| `parent` | `string` | Yes | Optional. The parent resource to list billing accounts from. Format: - `organizations/{organization_id}`, for example, `organizations/12345678` - `billingAccounts/{billing_account_id}`, for example, `billingAccounts/012345-567890-ABCDEF` Format: `billingAccounts/<id>`. |
+| `filter` | `string` | No | Options for how to filter the returned billing accounts. This only supports filtering for [subaccounts](https://cloud.google.com/billing/docs/concepts) under a single provided parent billing account. (for example, `master_billing_account=billingAccounts/012345-678901-ABCDEF`). Boolean algebra and other fields are not currently supported. |
+| `pageToken` | `string` | No | A token identifying a page of results to return. This should be a `next_page_token` value returned from a previous `ListBillingAccounts` call. If unspecified, the first page of results is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billingAccounts` | `object[] \| null` | No | A list of billing accounts. |
+| `nextPageToken` | `string \| null` | No | A token to retrieve the next page of results. To retrieve the next page, call `ListBillingAccounts` again with the `page_token` field set to this value. This field is empty if there are no more results to retrieve. |
+
+<AccordionGroup>
+<Accordion title="billingAccounts full type">
+
+```text
+{
+  masterBillingAccount?: string | null,
+  open?: boolean | null,
+  currencyCode?: string | null,
+  name?: string | null,
+  parent?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## billingAccounts.testIamPermissions
+
+`billing.billingAccounts.testIamPermissions`
+
+Tests the access control policy for a billing account. This method takes the resource and a set of permissions as input and returns the subset of the input permissions that the caller is allowed for that resource
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.billing.billingAccounts.testIamPermissions({
+	resource: 'billingAccounts/000000-000000-000000',
+	permissions: ['billing.accounts.get'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy detail is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `billingAccounts/<id>`. |
+| `permissions` | `string[]` | No | The set of permissions to check for the `resource`. Permissions with wildcards (such as `*` or `storage.*`) are not allowed. For more information see [IAM Overview](https://cloud.google.com/iam/docs/overview#permissions). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `string[] \| null` | No | A subset of `TestPermissionsRequest.permissions` that the caller is allowed. |
+
+
+
+---
+
+## organizations.billingAccounts.create
+
+`billing.organizations.billingAccounts.create`
+
+This method creates [billing subaccounts](https://cloud.google.com/billing/docs/concepts#subaccounts). Google Cloud resellers should use the Channel Services APIs, [accounts.customers.create](https://cloud.google.com/channel/docs/reference/rest/v1/accounts.customers/create) and...
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.billing.organizations.billingAccounts.create({ parent: 'organizations/123456789012', displayName: 'Acme', masterBillingAccount: 'billingAccounts/000000-000000-000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Optional. The parent to create a billing account from. Format: - `billingAccounts/{billing_account_id}`, for example, `billingAccounts/012345-567890-ABCDEF` Format: `organizations/<id>`. |
+| `masterBillingAccount` | `string` | No | If this account is a [subaccount](https://cloud.google.com/billing/docs/concepts), then this will be the resource name of the parent billing account that it is being resold through. Otherwise this will be empty. |
+| `currencyCode` | `string` | No | Optional. The currency in which the billing account is billed and charged, represented as an ISO 4217 code such as `USD`. Billing account currency is determined at the time of billing account creation and cannot be updated subsequently, so this field should not be set on update requests. In addition, a subaccount always matches the currency of its parent billing account, so this field should not be set on subaccount creation requests. Clients can read this field to determine the currency of an existing billing account. |
+| `displayName` | `string` | No | The display name given to the billing account, such as `My Billing Account`. This name is displayed in the Google Cloud Console. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `masterBillingAccount` | `string \| null` | No | If this account is a [subaccount](https://cloud.google.com/billing/docs/concepts), then this will be the resource name of the parent billing account that it is being resold through. Otherwise this will be empty. |
+| `open` | `boolean \| null` | No | Output only. True if the billing account is open, and will therefore be charged for any usage on associated projects. False if the billing account is closed, and therefore projects associated with it are unable to use paid services. |
+| `currencyCode` | `string \| null` | No | Optional. The currency in which the billing account is billed and charged, represented as an ISO 4217 code such as `USD`. Billing account currency is determined at the time of billing account creation and cannot be updated subsequently, so this field should not be set on update requests. In addition, a subaccount always matches the currency of its parent billing account, so this field should not be set on subaccount creation requests. Clients can read this field to determine the currency of an existing billing account. |
+| `name` | `string \| null` | No | Output only. The resource name of the billing account. The resource name has the form `billingAccounts/{billing_account_id}`. For example, `billingAccounts/012345-567890-ABCDEF` would be the resource name for billing account `012345-567890-ABCDEF`. |
+| `parent` | `string \| null` | No | Output only. The billing account's parent resource identifier. Use the `MoveBillingAccount` method to update the account's parent resource if it is a organization. Format: - `organizations/{organization_id}`, for example, `organizations/12345678` - `billingAccounts/{billing_account_id}`, for example, `billingAccounts/012345-567890-ABCDEF` |
+| `displayName` | `string \| null` | No | The display name given to the billing account, such as `My Billing Account`. This name is displayed in the Google Cloud Console. |
+
+
+
+---
+
+## organizations.billingAccounts.list
+
+`billing.organizations.billingAccounts.list`
+
+Lists the billing accounts that the current authenticated user has permission to [view](https://cloud.google.com/billing/docs/how-to/billing-access) (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.billing.organizations.billingAccounts.list({ parent: 'organizations/123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | A token identifying a page of results to return. This should be a `next_page_token` value returned from a previous `ListBillingAccounts` call. If unspecified, the first page of results is returned. |
+| `pageSize` | `number` | No | Requested page size. The maximum page size is 100; this is also the default. |
+| `parent` | `string` | Yes | Optional. The parent resource to list billing accounts from. Format: - `organizations/{organization_id}`, for example, `organizations/12345678` - `billingAccounts/{billing_account_id}`, for example, `billingAccounts/012345-567890-ABCDEF` Format: `organizations/<id>`. |
+| `filter` | `string` | No | Options for how to filter the returned billing accounts. This only supports filtering for [subaccounts](https://cloud.google.com/billing/docs/concepts) under a single provided parent billing account. (for example, `master_billing_account=billingAccounts/012345-678901-ABCDEF`). Boolean algebra and other fields are not currently supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billingAccounts` | `object[] \| null` | No | A list of billing accounts. |
+| `nextPageToken` | `string \| null` | No | A token to retrieve the next page of results. To retrieve the next page, call `ListBillingAccounts` again with the `page_token` field set to this value. This field is empty if there are no more results to retrieve. |
+
+<AccordionGroup>
+<Accordion title="billingAccounts full type">
+
+```text
+{
+  masterBillingAccount?: string | null,
+  open?: boolean | null,
+  currencyCode?: string | null,
+  name?: string | null,
+  parent?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## organizations.billingAccounts.move
+
+`billing.organizations.billingAccounts.move`
+
+Changes which parent organization a billing account belongs to
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.billing.organizations.billingAccounts.move({ destinationParent: 'organizations/123456789012', name: 'billingAccounts/000000-000000-000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationParent` | `string` | Yes | Required. The resource name of the Organization to move the billing account under. Must be of the form `organizations/{organization_id}`. Format: `organizations/<id>`. |
+| `name` | `string` | Yes | Required. The resource name of the billing account to move. Must be of the form `billingAccounts/{billing_account_id}`. The specified billing account cannot be a subaccount, since a subaccount always belongs to the same organization as its parent account. Format: `billingAccounts/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `masterBillingAccount` | `string \| null` | No | If this account is a [subaccount](https://cloud.google.com/billing/docs/concepts), then this will be the resource name of the parent billing account that it is being resold through. Otherwise this will be empty. |
+| `open` | `boolean \| null` | No | Output only. True if the billing account is open, and will therefore be charged for any usage on associated projects. False if the billing account is closed, and therefore projects associated with it are unable to use paid services. |
+| `currencyCode` | `string \| null` | No | Optional. The currency in which the billing account is billed and charged, represented as an ISO 4217 code such as `USD`. Billing account currency is determined at the time of billing account creation and cannot be updated subsequently, so this field should not be set on update requests. In addition, a subaccount always matches the currency of its parent billing account, so this field should not be set on subaccount creation requests. Clients can read this field to determine the currency of an existing billing account. |
+| `name` | `string \| null` | No | Output only. The resource name of the billing account. The resource name has the form `billingAccounts/{billing_account_id}`. For example, `billingAccounts/012345-567890-ABCDEF` would be the resource name for billing account `012345-567890-ABCDEF`. |
+| `parent` | `string \| null` | No | Output only. The billing account's parent resource identifier. Use the `MoveBillingAccount` method to update the account's parent resource if it is a organization. Format: - `organizations/{organization_id}`, for example, `organizations/12345678` - `billingAccounts/{billing_account_id}`, for example, `billingAccounts/012345-567890-ABCDEF` |
+| `displayName` | `string \| null` | No | The display name given to the billing account, such as `My Billing Account`. This name is displayed in the Google Cloud Console. |
+
+
+
+---
+
+## projects.getBillingInfo
+
+`billing.projects.getBillingInfo`
+
+Gets the billing information for a project. The current authenticated user must have the `resourcemanager.projects.get` permission for the project, which can be granted by assigning the [Project Viewer](https://cloud.google.com/iam/docs/understanding-roles#predefined_roles) role
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.billing.projects.getBillingInfo({ name: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the project for which billing information is retrieved. For example, `projects/tokyo-rain-123`. Format: `projects/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Output only. The resource name for the `ProjectBillingInfo`; has the form `projects/{project_id}/billingInfo`. For example, the resource name for the billing information for project `tokyo-rain-123` would be `projects/tokyo-rain-123/billingInfo`. |
+| `billingEnabled` | `boolean \| null` | No | Output only. True if the project is associated with an open billing account, to which usage on the project is charged. False if the project is associated with a closed billing account, or no billing account at all, and therefore cannot use paid services. |
+| `billingAccountName` | `string \| null` | No | The resource name of the billing account associated with the project, if any. For example, `billingAccounts/012345-567890-ABCDEF`. |
+| `projectId` | `string \| null` | No | Output only. The ID of the project that this `ProjectBillingInfo` represents, such as `tokyo-rain-123`. This is a convenience field so that you don't need to parse the `name` field to obtain a project ID. |
+
+
+
+---
+
+## projects.updateBillingInfo
+
+`billing.projects.updateBillingInfo`
+
+Sets or updates the billing account associated with a project. You specify the new billing account by setting the `billing_account_name` in the `ProjectBillingInfo` resource to the resource name of a billing account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.billing.projects.updateBillingInfo({ name: 'projects/demo-project', billingAccountName: 'billingAccounts/000000-000000-000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the project associated with the billing information that you want to update. For example, `projects/tokyo-rain-123`. Format: `projects/<id>`. |
+| `billingAccountName` | `string` | No | The resource name of the billing account associated with the project, if any. For example, `billingAccounts/012345-567890-ABCDEF`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Output only. The resource name for the `ProjectBillingInfo`; has the form `projects/{project_id}/billingInfo`. For example, the resource name for the billing information for project `tokyo-rain-123` would be `projects/tokyo-rain-123/billingInfo`. |
+| `billingEnabled` | `boolean \| null` | No | Output only. True if the project is associated with an open billing account, to which usage on the project is charged. False if the project is associated with a closed billing account, or no billing account at all, and therefore cannot use paid services. |
+| `billingAccountName` | `string \| null` | No | The resource name of the billing account associated with the project, if any. For example, `billingAccounts/012345-567890-ABCDEF`. |
+| `projectId` | `string \| null` | No | Output only. The ID of the project that this `ProjectBillingInfo` represents, such as `tokyo-rain-123`. This is a convenience field so that you don't need to parse the `name` field to obtain a project ID. |
+
+
+
+---
+
+## services.list
+
+`billing.services.list`
+
+Lists all public cloud services (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.billing.services.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Requested page size. Defaults to 5000. |
+| `pageToken` | `string` | No | A token identifying a page of results to return. This should be a `next_page_token` value returned from a previous `ListServices` call. If unspecified, the first page of results is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | A token to retrieve the next page of results. To retrieve the next page, call `ListServices` again with the `page_token` field set to this value. This field is empty if there are no more results to retrieve. |
+| `services` | `object[] \| null` | No | A list of services. |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  name?: string | null,
+  serviceId?: string | null,
+  displayName?: string | null,
+  businessEntityName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## services.skus.list
+
+`billing.services.skus.list`
+
+Lists all publicly available SKUs for a given cloud service (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.billing.services.skus.list({ parent: 'services/6F81-5844-456A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The name of the service. Example: "services/6F81-5844-456A" Format: `services/<id>`. |
+| `startTime` | `string` | No | Optional inclusive start time of the time range for which the pricing versions will be returned. Timestamps in the future are not allowed. The time range has to be within a single calendar month in America/Los_Angeles timezone. Time range as a whole is optional. If not specified, the latest pricing will be returned (up to 12 hours old at most). |
+| `endTime` | `string` | No | Optional exclusive end time of the time range for which the pricing versions will be returned. Timestamps in the future are not allowed. The time range has to be within a single calendar month in America/Los_Angeles timezone. Time range as a whole is optional. If not specified, the latest pricing will be returned (up to 12 hours old at most). |
+| `pageSize` | `number` | No | Requested page size. Defaults to 5000. |
+| `currencyCode` | `string` | No | The ISO 4217 currency code for the pricing info in the response proto. Will use the conversion rate as of start_time. Optional. If not specified USD will be used. |
+| `pageToken` | `string` | No | A token identifying a page of results to return. This should be a `next_page_token` value returned from a previous `ListSkus` call. If unspecified, the first page of results is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | A token to retrieve the next page of results. To retrieve the next page, call `ListSkus` again with the `page_token` field set to this value. This field is empty if there are no more results to retrieve. |
+| `skus` | `object[] \| null` | No | The list of public SKUs of the given service. |
+
+<AccordionGroup>
+<Accordion title="skus full type">
+
+```text
+{
+  pricingInfo?: {
+    pricingExpression?: {
+      baseUnit?: string | null,
+      usageUnit?: string | null,
+      baseUnitConversionFactor?: number | null,
+      baseUnitDescription?: string | null,
+      tieredRates?: {
+        startUsageAmount?: number | null,
+        unitPrice?: {
+          currencyCode?: string | null,
+          nanos?: number | null,
+          units?: string | number | null
+        } | null
+      }[] | null,
+      displayQuantity?: number | null,
+      usageUnitDescription?: string | null
+    } | null,
+    aggregationInfo?: {
+      aggregationCount?: number | null,
+      aggregationLevel?: string | null,
+      aggregationInterval?: string | null
+    } | null,
+    effectiveTime?: string | null,
+    summary?: string | null,
+    currencyConversionRate?: number | null
+  }[] | null,
+  geoTaxonomy?: {
+    regions?: string[] | null,
+    type?: string | null
+  } | null,
+  category?: {
+    resourceFamily?: string | null,
+    usageType?: string | null,
+    serviceDisplayName?: string | null,
+    resourceGroup?: string | null
+  } | null,
+  description?: string | null,
+  serviceProviderName?: string | null,
+  skuId?: string | null,
+  serviceRegions?: string[] | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

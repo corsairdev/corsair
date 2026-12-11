@@ -1,0 +1,1677 @@
+---
+title: "HighLevel API: Conversation Ai"
+sidebarTitle: "Conversation Ai"
+description: "HighLevel API reference for Conversation Ai: 11 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## agents.create
+
+`conversationAi.agents.create`
+
+Create an Agent (POST /conversation-ai/agents).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversationAi.agents.create({
+	name: 'Quarterly planning',
+	personality: 'Friendly and helpful',
+	goal: 'Assist customers with inquiries.',
+	instructions: 'Provide  customer service.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the agent. |
+| `businessName` | `string` | No | Name of the business the agent represents. |
+| `mode` | `off \| suggestive \| auto-pilot` | No | Mode of operation - OFF, SUGGESTIVE, or AUTO_PILOT |
+| `channels` | `(IG \| FB \| SMS \| WebChat \| WhatsApp \| Live_Chat)[]` | No | Communication channels the agent can operate on |
+| `isPrimary` | `boolean` | No | Indicates if this agent is a primary agent. |
+| `waitTime` | `number` | No | Wait time before agent responds (max 5 for minutes, 300 for seconds) |
+| `waitTimeUnit` | `minutes \| seconds` | No | Unit for wait time - SECONDS or MINUTES |
+| `sleepEnabled` | `boolean` | No | Indicates if sleep functionality is enabled. |
+| `sleepTime` | `number \| null` | No | Duration of sleep period (required if sleepEnabled is true). Set to null for indefinite sleep. (max 2880 for minutes, 172800 for seconds, 48 for hours) |
+| `sleepTimeUnit` | `hours \| minutes \| seconds \| null` | No | Unit of sleep time - HOURS, MINUTES, or SECONDS (required if sleepEnabled is true). Set to null for indefinite sleep. |
+| `personality` | `string` | Yes | Personality traits of the agent. |
+| `goal` | `string` | Yes | The goal of the agent. |
+| `instructions` | `string` | Yes | Instructions for the agent. |
+| `autoPilotMaxMessages` | `number` | No | Maximum number of messages in auto-pilot mode before requiring human intervention. (max: 100, min: 1) |
+| `knowledgeBaseIds` | `string[]` | No | Array of knowledge base IDs associated with this agent. |
+| `respondToImages` | `boolean` | No | Allow agent to respond to images |
+| `respondToAudio` | `boolean` | No | Allow agent to respond to audio |
+| `sleepOnManualMessage` | `boolean` | No | Enable sleep when a manual outbound message is sent. |
+| `sleepOnWorkflowMessage` | `boolean` | No | Enable sleep when a workflow outbound message is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the agent. |
+| `name` | `string \| null` | No | Name of the agent. |
+| `businessName` | `string \| null` | No | Name of the business the agent represents. |
+| `mode` | `string \| null` | No | Current operating mode of the agent. |
+| `channels` | `string[] \| null` | No | Communication channels the agent operates on. |
+| `waitTime` | `number \| null` | No | Wait time before agent responds. |
+| `waitTimeUnit` | `string \| null` | No | Unit for wait time. |
+| `sleepEnabled` | `boolean \| null` | No | Indicates if sleep functionality is enabled. |
+| `sleepTime` | `number \| null` | No | Duration of sleep period. |
+| `sleepTimeUnit` | `string \| null` | No | Unit of sleep time. |
+| `actions` | `object[] \| null` | No | List of actions associated with this agent. |
+| `isPrimary` | `boolean \| null` | No | Indicates if this agent is a primary agent. |
+| `autoPilotMaxMessages` | `number \| null` | No | Maximum number of messages in auto-pilot mode before requiring human intervention. |
+| `goal` | `string \| null` | No | The goal of the agent. |
+| `personality` | `string \| null` | No | Personality traits of the agent. |
+| `instructions` | `string \| null` | No | Instructions for the agent. |
+| `knowledgeBaseIds` | `string[] \| null` | No | Array of knowledge base IDs associated with this agent. |
+| `sleepOnManualMessage` | `boolean \| null` | No | Whether the bot sleeps on manual outbound messages. |
+| `sleepOnWorkflowMessage` | `boolean \| null` | No | Whether the bot sleeps on workflow outbound messages. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.get
+
+`conversationAi.agents.get`
+
+Get Agent (GET /conversation-ai/agents/&#123;agentId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversationAi.agents.get({ agentId: 'p1q2r3s4t5u6v7w8x9y0z1a2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Conversations AI agent id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the agent. |
+| `name` | `string \| null` | No | Name of the agent. |
+| `businessName` | `string \| null` | No | Name of the business the agent represents. |
+| `mode` | `string \| null` | No | Current operating mode of the agent. |
+| `channels` | `string[] \| null` | No | Communication channels the agent operates on. |
+| `waitTime` | `number \| null` | No | Wait time before agent responds. |
+| `waitTimeUnit` | `string \| null` | No | Unit for wait time. |
+| `sleepEnabled` | `boolean \| null` | No | Indicates if sleep functionality is enabled. |
+| `sleepOnManualMessage` | `boolean \| null` | No | Whether the bot sleeps on manual outbound messages. |
+| `sleepOnWorkflowMessage` | `boolean \| null` | No | Whether the bot sleeps on workflow outbound messages. |
+| `sleepTime` | `number \| null` | No | Duration of sleep period. |
+| `sleepTimeUnit` | `string \| null` | No | Unit of sleep time. |
+| `emailWaitTime` | `number \| null` | No | Email-specific wait time (max 12 hours). |
+| `emailWaitTimeUnit` | `string \| null` | No | Unit for email wait time. |
+| `emailSettings` | `object \| null` | No | Email channel formatting settings. |
+| `actions` | `object[] \| null` | No | List of actions associated with this agent. |
+| `isPrimary` | `boolean \| null` | No | Indicates if this agent is a primary agent. |
+| `autoPilotMaxMessages` | `number \| null` | No | Maximum number of messages in auto-pilot mode before requiring human intervention. |
+| `goal` | `string \| null` | No | The goal of the agent. |
+| `personality` | `string \| null` | No | Personality traits of the agent. |
+| `instructions` | `string \| null` | No | Instructions for the agent. |
+| `fullPrompt` | `string \| null` | No | Complete agent prompt when stored; when set and non-empty, used as the source of truth at generation time. |
+| `knowledgeBaseIds` | `string[] \| null` | No | Array of knowledge base IDs associated with this agent. |
+| `knowledgeBaseTriggers` | `object[] \| null` | No | Knowledge base trigger configurations |
+| `workingHours` | `object \| null` | No | Working-hours schedule for this agent, or null when not configured. Manage it via the /working-hours routes. |
+
+<AccordionGroup>
+<Accordion title="emailSettings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="knowledgeBaseTriggers full type">
+
+```text
+{
+  id?: string | null,
+  mode?: string | null,
+  knowledgeBaseIds?: string[] | null,
+  triggerCondition?: string | null,
+  priority?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="workingHours full type">
+
+```text
+{
+  enabled?: boolean | null,
+  channels?: string[] | null,
+  timezoneMode?: string | null,
+  schedule?: {
+    mon?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null,
+    tue?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null,
+    wed?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null,
+    thu?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null,
+    fri?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null,
+    sat?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null,
+    sun?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null
+  } | null,
+  continueConversations?: {
+    enabled?: boolean | null,
+    inactivityTimeout?: {
+      value?: number | null,
+      unit?: string | null
+    } | null
+  } | null,
+  offHoursAutoReply?: {
+    enabled?: boolean | null,
+    message?: string | null,
+    sendNotification?: boolean | null,
+    notificationConfig?: {
+      emailNotification?: {
+        enabled?: boolean | null,
+        notifyAdmins?: boolean | null,
+        notifyAllUsers?: boolean | null,
+        notifyAssignedUser?: boolean | null,
+        notifySpecificUsers?: boolean | null,
+        specificUserIds?: string[] | null,
+        notifyCustomEmail?: boolean | null,
+        customEmail?: string | null
+      } | null,
+      contactTags?: string[] | null
+    } | null | null
+  } | null,
+  followUp?: {
+    enabled?: boolean | null,
+    message?: string | null
+  } | null,
+  employeeId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.search
+
+`conversationAi.agents.search`
+
+Search Agents (GET /conversation-ai/agents/search).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversationAi.agents.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startAfter` | `string` | No | Start after is the agent id to start after, Serving as skip, send empty when first page |
+| `limit` | `number` | No | Records per page |
+| `query` | `string` | No | query to search on agent name, must be provided in lowercase |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | List of agents matching the search criteria. |
+| `totalCount` | `number \| null` | No | Total number of agents in the location (unfiltered count). |
+| `count` | `number \| null` | No | Number of agents in the current response (filtered/paginated count). |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  businessName?: string | null,
+  mode?: string | null,
+  channels?: string[] | null,
+  waitTime?: number | null,
+  waitTimeUnit?: string | null,
+  sleepEnabled?: boolean | null,
+  sleepOnManualMessage?: boolean | null,
+  sleepOnWorkflowMessage?: boolean | null,
+  sleepTime?: number | null,
+  sleepTimeUnit?: string | null,
+  actions?: {
+  }[] | null,
+  isPrimary?: boolean | null,
+  autoPilotMaxMessages?: number | null,
+  goal?: {
+  } | null,
+  knowledgeBaseIds?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agents.update
+
+`conversationAi.agents.update`
+
+Update Agent (PUT /conversation-ai/agents/&#123;agentId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversationAi.agents.update({ agentId: 'p1q2r3s4t5u6v7w8x9y0z1a2', autoPilotMaxMessages: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Conversations AI agent id |
+| `name` | `string` | No | Name of the agent. |
+| `businessName` | `string` | No | Name of the business the agent represents. |
+| `mode` | `off \| suggestive \| auto-pilot` | No | Mode of operation for the agent, required if primary is enabled. |
+| `channels` | `(IG \| FB \| SMS \| WebChat \| WhatsApp \| Live_Chat \| Email)[]` | No | Channels the agent can use. |
+| `isPrimary` | `boolean` | No | Indicates if this agent is a primary agent. |
+| `waitTime` | `number` | No | Wait time before agent responds (max 5 for minutes, 300 for seconds). |
+| `waitTimeUnit` | `minutes \| seconds` | No | Unit for wait time - SECONDS or MINUTES |
+| `sleepEnabled` | `boolean` | No | Indicates if sleep functionality is enabled. |
+| `sleepOnManualMessage` | `boolean` | No | Enable sleep when a manual outbound message is sent. |
+| `sleepOnWorkflowMessage` | `boolean` | No | Enable sleep when a workflow outbound message is sent. |
+| `sleepTime` | `number \| null` | No | Duration of sleep period (required if sleepEnabled is true). Set to null for indefinite sleep. (max 2880 for minutes, 172800 for seconds, 48 for hours) |
+| `sleepTimeUnit` | `hours \| minutes \| seconds \| null` | No | Unit of sleep time - HOURS, MINUTES, or SECONDS (required if sleepEnabled is true). Set to null for indefinite sleep. |
+| `personality` | `string` | No | Personality traits of the agent. |
+| `goal` | `string` | No | The goal of the agent. |
+| `instructions` | `string` | No | Instructions for the agent. |
+| `fullPrompt` | `string` | No | Complete agent prompt. When set and non-empty, used as the source of truth at generation time instead of personality, goal, and instructions. |
+| `autoPilotMaxMessages` | `number` | Yes | Maximum number of messages in auto-pilot mode before requiring human intervention. (max: 100, min: 1) |
+| `knowledgeBaseIds` | `string[]` | No | Array of knowledge base IDs associated with this agent. |
+| `respondToImages` | `boolean` | No | Allow agent to respond to images |
+| `respondToAudio` | `boolean` | No | Allow agent to respond to audio |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the agent. |
+| `name` | `string \| null` | No | Name of the agent. |
+| `businessName` | `string \| null` | No | Name of the business the agent represents. |
+| `mode` | `string \| null` | No | Current operating mode of the agent. |
+| `channels` | `string[] \| null` | No | Communication channels the agent operates on. |
+| `waitTime` | `number \| null` | No | Wait time before agent responds. |
+| `waitTimeUnit` | `string \| null` | No | Unit for wait time. |
+| `sleepEnabled` | `boolean \| null` | No | Indicates if sleep functionality is enabled. |
+| `sleepOnManualMessage` | `boolean \| null` | No | Whether the bot sleeps on manual outbound messages. |
+| `sleepOnWorkflowMessage` | `boolean \| null` | No | Whether the bot sleeps on workflow outbound messages. |
+| `sleepTime` | `number \| null` | No | Duration of sleep period. |
+| `sleepTimeUnit` | `string \| null` | No | Unit of sleep time. |
+| `emailWaitTime` | `number \| null` | No | Email-specific wait time (max 12 hours). |
+| `emailWaitTimeUnit` | `string \| null` | No | Unit for email wait time. |
+| `emailSettings` | `object \| null` | No | Email channel formatting settings. |
+| `actions` | `object[] \| null` | No | List of actions associated with this agent. |
+| `isPrimary` | `boolean \| null` | No | Indicates if this agent is a primary agent. |
+| `autoPilotMaxMessages` | `number \| null` | No | Maximum number of messages in auto-pilot mode before requiring human intervention. |
+| `goal` | `string \| null` | No | The goal of the agent. |
+| `personality` | `string \| null` | No | Personality traits of the agent. |
+| `instructions` | `string \| null` | No | Instructions for the agent. |
+| `fullPrompt` | `string \| null` | No | Complete agent prompt when stored; when set and non-empty, used as the source of truth at generation time. |
+| `knowledgeBaseIds` | `string[] \| null` | No | Array of knowledge base IDs associated with this agent. |
+| `knowledgeBaseTriggers` | `object[] \| null` | No | Knowledge base trigger configurations |
+| `workingHours` | `object \| null` | No | Working-hours schedule for this agent, or null when not configured. Manage it via the /working-hours routes. |
+
+<AccordionGroup>
+<Accordion title="emailSettings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="knowledgeBaseTriggers full type">
+
+```text
+{
+  id?: string | null,
+  mode?: string | null,
+  knowledgeBaseIds?: string[] | null,
+  triggerCondition?: string | null,
+  priority?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="workingHours full type">
+
+```text
+{
+  enabled?: boolean | null,
+  channels?: string[] | null,
+  timezoneMode?: string | null,
+  schedule?: {
+    mon?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null,
+    tue?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null,
+    wed?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null,
+    thu?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null,
+    fri?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null,
+    sat?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null,
+    sun?: {
+      enabled?: boolean | null,
+      slots?: {
+        startHour?: number | null,
+        startMinute?: number | null,
+        endHour?: number | null,
+        endMinute?: number | null
+      }[] | null
+    } | null
+  } | null,
+  continueConversations?: {
+    enabled?: boolean | null,
+    inactivityTimeout?: {
+      value?: number | null,
+      unit?: string | null
+    } | null
+  } | null,
+  offHoursAutoReply?: {
+    enabled?: boolean | null,
+    message?: string | null,
+    sendNotification?: boolean | null,
+    notificationConfig?: {
+      emailNotification?: {
+        enabled?: boolean | null,
+        notifyAdmins?: boolean | null,
+        notifyAllUsers?: boolean | null,
+        notifyAssignedUser?: boolean | null,
+        notifySpecificUsers?: boolean | null,
+        specificUserIds?: string[] | null,
+        notifyCustomEmail?: boolean | null,
+        customEmail?: string | null
+      } | null,
+      contactTags?: string[] | null
+    } | null | null
+  } | null,
+  followUp?: {
+    enabled?: boolean | null,
+    message?: string | null
+  } | null,
+  employeeId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agentsActions.create
+
+`conversationAi.agentsActions.create`
+
+Attach Action to Agent.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversationAi.agentsActions.create({
+	agentId: 'p1q2r3s4t5u6v7w8x9y0z1a2',
+	type: 'triggerWorkflow',
+	name: 'Quarterly planning',
+	details: {
+		workflowIds: ['f5a2ab74-4c1c-4ede-9c43-2ef1e01e0b38'],
+		triggerCondition: 'When user requests appointment',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The unique identifier of the AI agent |
+| `type` | `triggerWorkflow \| updateContactField \| appointmentBooking \| stopBot \| humanHandOver \| advancedFollowup \| transferBot \| customApi` | Yes | Type of action to perform |
+| `name` | `string` | Yes | Name of the action (3-50 characters) |
+| `details` | `object` | Yes | Action-specific details. The structure depends on the action type. For TRIGGER_WORKFLOW use triggerWorkflowDto, for UPDATE_CONTACT_FIELD use updateContactFieldDto, for APPOINTMENT_BOOKING use appointmentBookingDto, for STOP_BOT use stopBotDto, for HUMAN_HAND_OVER use humanHandOverDto, for ADVANCED_FOLLOWUP use advancedFollowupDto, for TRANSFER_BOT use transferBotDto, and for CUSTOM_API use CustomApiDetailsDTO (the API Call config). |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  workflowIds: string[],
+  triggerCondition: string,
+  triggerMessage?: string
+} | {
+  contactFieldId: string,
+  description: string,
+  contactUpdateExamples?: string[]
+} | {
+  actionId?: string,
+  calendarId: string,
+  onlySendLink: boolean,
+  triggerWorkflow: boolean,
+  workflowIds?: string[],
+  sleepAfterBooking: boolean,
+  sleepTimeUnit?: days | hours | minutes,
+  sleepTime?: number,
+  transferBot: boolean,
+  transferAgent?: string,
+  rescheduleEnabled: boolean,
+  cancelEnabled: boolean
+} | {
+  stopBotDetectionType: Goodbye | Custom,
+  stopBotTriggerCondition: string,
+  reactivateEnabled: boolean,
+  sleepTimeUnit?: days | hours | minutes,
+  sleepTime?: number,
+  enabled: boolean,
+  stopBotExamples: string[],
+  finalMessage: string,
+  tags?: string[]
+} | {
+  enabled: boolean,
+  triggerCondition: string,
+  examples?: string[],
+  assignToUserId?: string,
+  skipAssignToUser?: boolean,
+  createTask?: boolean,
+  reactivateEnabled: boolean,
+  sleepTimeUnit?: days | hours | minutes,
+  sleepTime?: number,
+  finalMessage: string,
+  tags?: string[],
+  handoverType: contactRequest | lackOfInformation | failedToResolveIssue | custom
+} | {
+  enabled: boolean,
+  scenarioId: contactStoppedReplying | contactIsBusy | contactRequested,
+  followupSequence: {
+    id: number,
+    followupTimeUnit: days | hours | minutes,
+    followupTime: number,
+    aiEnabledMessage?: boolean,
+    triggerWorkflow?: boolean,
+    customMessage?: string,
+    workflowId?: string,
+    contactRequested?: boolean
+  }[],
+  followupSettings?: {
+    dynamicChannelSwitching: boolean,
+    followUpHours?: boolean,
+    workingHours?: {
+      dayOfTheWeek: number,
+      intervals?: {
+        startHour: number,
+        startMinute: number,
+        endHour: number,
+        endMinute: number
+      }[]
+    }[],
+    timezoneToUse?: contact | business
+  }
+} | {
+  transferBotType: Default | Custom,
+  transferToBot: string,
+  enabled: boolean,
+  transferBotTriggerCondition?: string,
+  transferBotExamples?: string[]
+} | {
+  triggerCondition?: string,
+  description?: string,
+  postActionPrompt?: string,
+  apiConfig?: {
+    url?: string,
+    method?: GET | POST | PUT | PATCH | DELETE,
+    headers?: Record<string, string>,
+    queryParams?: Record<string, string>,
+    bodyTemplate?: {
+    },
+    parameters?: {
+    },
+    authentication?: {
+    },
+    timeoutMs?: number,
+    retryOnFailure?: boolean,
+    useSimpleRequestBody?: boolean,
+    outputFields?: string[],
+    sampleResponse?: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Created action details (classic action or customApi API Call action) |
+| `success` | `boolean \| null` | No | Success status of the request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  agentId?: string | null,
+  details?: {
+    workflowIds?: string[] | null,
+    triggerCondition?: string | null,
+    triggerMessage?: string | null
+  } | {
+    contactFieldId?: string | null,
+    description?: string | null,
+    contactUpdateExamples?: string[] | null
+  } | {
+    actionId?: string | null,
+    calendarId?: string | null,
+    onlySendLink?: boolean | null,
+    triggerWorkflow?: boolean | null,
+    workflowIds?: string[] | null,
+    sleepAfterBooking?: boolean | null,
+    sleepTimeUnit?: string | null,
+    sleepTime?: number | null,
+    transferBot?: boolean | null,
+    transferAgent?: string | null,
+    rescheduleEnabled?: boolean | null,
+    cancelEnabled?: boolean | null
+  } | {
+    stopBotDetectionType?: string | null,
+    stopBotTriggerCondition?: string | null,
+    reactivateEnabled?: boolean | null,
+    sleepTimeUnit?: string | null,
+    sleepTime?: number | null,
+    enabled?: boolean | null,
+    stopBotExamples?: string[] | null,
+    finalMessage?: string | null,
+    tags?: string[] | null
+  } | {
+    enabled?: boolean | null,
+    triggerCondition?: string | null,
+    examples?: string[] | null,
+    assignToUserId?: string | null,
+    skipAssignToUser?: boolean | null,
+    createTask?: boolean | null,
+    reactivateEnabled?: boolean | null,
+    sleepTimeUnit?: string | null,
+    sleepTime?: number | null,
+    finalMessage?: string | null,
+    tags?: string[] | null,
+    handoverType?: string | null
+  } | {
+    enabled?: boolean | null,
+    scenarioId?: string | null,
+    followupSequence?: {
+      id?: number | null,
+      followupTimeUnit?: string | null,
+      followupTime?: number | null,
+      aiEnabledMessage?: boolean | null,
+      triggerWorkflow?: boolean | null,
+      customMessage?: string | null,
+      workflowId?: string | null,
+      contactRequested?: boolean | null
+    }[] | null,
+    followupSettings?: {
+      dynamicChannelSwitching?: boolean | null,
+      followUpHours?: boolean | null,
+      workingHours?: {
+        dayOfTheWeek?: number | null,
+        intervals?: {
+          startHour?: number | null,
+          startMinute?: number | null,
+          endHour?: number | null,
+          endMinute?: number | null
+        }[] | null
+      }[] | null,
+      timezoneToUse?: string | null
+    } | null
+  } | {
+    transferBotType?: string | null,
+    transferToBot?: string | null,
+    enabled?: boolean | null,
+    transferBotTriggerCondition?: string | null,
+    transferBotExamples?: string[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  agentId?: string | null,
+  details?: {
+    triggerCondition?: string | null,
+    description?: string | null,
+    postActionPrompt?: string | null,
+    apiConfig?: {
+      url?: string | null,
+      method?: string | null,
+      headers?: Record<string, string> | null,
+      queryParams?: Record<string, string> | null,
+      bodyTemplate?: {
+      } | null,
+      parameters?: {
+      } | null,
+      authentication?: {
+      } | null,
+      timeoutMs?: number | null,
+      retryOnFailure?: boolean | null,
+      useSimpleRequestBody?: boolean | null,
+      outputFields?: string[] | null,
+      sampleResponse?: {
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agentsActions.delete
+
+`conversationAi.agentsActions.delete`
+
+Remove Action from Agent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.conversationAi.agentsActions.delete({ actionId: '6578278e879ad2646715ba9c', agentId: 'p1q2r3s4t5u6v7w8x9y0z1a2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | The unique identifier of the action ID Attached to the agent |
+| `agentId` | `string` | Yes | The unique identifier of the AI agent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Deleted action information |
+| `success` | `boolean \| null` | No | Success status of the request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agentsActions.get
+
+`conversationAi.agentsActions.get`
+
+Get Action by ID (GET /conversation-ai/agents/&#123;agentId&#125;/actions/&#123;actionId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversationAi.agentsActions.get({ actionId: '6578278e879ad2646715ba9c', agentId: 'p1q2r3s4t5u6v7w8x9y0z1a2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | The unique identifier of the action ID Attached to the agent |
+| `agentId` | `string` | Yes | The unique identifier of the AI agent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Action details (classic action or customApi API Call action) |
+| `success` | `boolean \| null` | No | Success status of the request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  agentId?: string | null,
+  details?: {
+    workflowIds?: string[] | null,
+    triggerCondition?: string | null,
+    triggerMessage?: string | null
+  } | {
+    contactFieldId?: string | null,
+    description?: string | null,
+    contactUpdateExamples?: string[] | null
+  } | {
+    actionId?: string | null,
+    calendarId?: string | null,
+    onlySendLink?: boolean | null,
+    triggerWorkflow?: boolean | null,
+    workflowIds?: string[] | null,
+    sleepAfterBooking?: boolean | null,
+    sleepTimeUnit?: string | null,
+    sleepTime?: number | null,
+    transferBot?: boolean | null,
+    transferAgent?: string | null,
+    rescheduleEnabled?: boolean | null,
+    cancelEnabled?: boolean | null
+  } | {
+    stopBotDetectionType?: string | null,
+    stopBotTriggerCondition?: string | null,
+    reactivateEnabled?: boolean | null,
+    sleepTimeUnit?: string | null,
+    sleepTime?: number | null,
+    enabled?: boolean | null,
+    stopBotExamples?: string[] | null,
+    finalMessage?: string | null,
+    tags?: string[] | null
+  } | {
+    enabled?: boolean | null,
+    triggerCondition?: string | null,
+    examples?: string[] | null,
+    assignToUserId?: string | null,
+    skipAssignToUser?: boolean | null,
+    createTask?: boolean | null,
+    reactivateEnabled?: boolean | null,
+    sleepTimeUnit?: string | null,
+    sleepTime?: number | null,
+    finalMessage?: string | null,
+    tags?: string[] | null,
+    handoverType?: string | null
+  } | {
+    enabled?: boolean | null,
+    scenarioId?: string | null,
+    followupSequence?: {
+      id?: number | null,
+      followupTimeUnit?: string | null,
+      followupTime?: number | null,
+      aiEnabledMessage?: boolean | null,
+      triggerWorkflow?: boolean | null,
+      customMessage?: string | null,
+      workflowId?: string | null,
+      contactRequested?: boolean | null
+    }[] | null,
+    followupSettings?: {
+      dynamicChannelSwitching?: boolean | null,
+      followUpHours?: boolean | null,
+      workingHours?: {
+        dayOfTheWeek?: number | null,
+        intervals?: {
+          startHour?: number | null,
+          startMinute?: number | null,
+          endHour?: number | null,
+          endMinute?: number | null
+        }[] | null
+      }[] | null,
+      timezoneToUse?: string | null
+    } | null
+  } | {
+    transferBotType?: string | null,
+    transferToBot?: string | null,
+    enabled?: boolean | null,
+    transferBotTriggerCondition?: string | null,
+    transferBotExamples?: string[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  agentId?: string | null,
+  details?: {
+    triggerCondition?: string | null,
+    description?: string | null,
+    postActionPrompt?: string | null,
+    apiConfig?: {
+      url?: string | null,
+      method?: string | null,
+      headers?: Record<string, string> | null,
+      queryParams?: Record<string, string> | null,
+      bodyTemplate?: {
+      } | null,
+      parameters?: {
+      } | null,
+      authentication?: {
+      } | null,
+      timeoutMs?: number | null,
+      retryOnFailure?: boolean | null,
+      useSimpleRequestBody?: boolean | null,
+      outputFields?: string[] | null,
+      sampleResponse?: {
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agentsActions.update
+
+`conversationAi.agentsActions.update`
+
+Update Action (PUT /conversation-ai/agents/&#123;agentId&#125;/actions/&#123;actionId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversationAi.agentsActions.update({
+	actionId: '6578278e879ad2646715ba9c',
+	agentId: 'p1q2r3s4t5u6v7w8x9y0z1a2',
+	type: 'triggerWorkflow',
+	name: 'Quarterly planning',
+	details: {
+		workflowIds: ['f5a2ab74-4c1c-4ede-9c43-2ef1e01e0b38'],
+		triggerCondition: 'When user requests appointment',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | The unique identifier of the action ID Attached to the agent |
+| `agentId` | `string` | Yes | The unique identifier of the AI agent |
+| `type` | `triggerWorkflow \| updateContactField \| appointmentBooking \| stopBot \| humanHandOver \| advancedFollowup \| transferBot \| customApi` | Yes | Type of action to perform |
+| `name` | `string` | Yes | Name of the action (3-50 characters) |
+| `details` | `object` | Yes | Action-specific details. The structure depends on the action type. For TRIGGER_WORKFLOW use triggerWorkflowDto, for UPDATE_CONTACT_FIELD use updateContactFieldDto, for APPOINTMENT_BOOKING use appointmentBookingDto, for STOP_BOT use stopBotDto, for HUMAN_HAND_OVER use humanHandOverDto, for ADVANCED_FOLLOWUP use advancedFollowupDto, for TRANSFER_BOT use transferBotDto, and for CUSTOM_API use CustomApiDetailsDTO (the API Call config). |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  workflowIds: string[],
+  triggerCondition: string,
+  triggerMessage?: string
+} | {
+  contactFieldId: string,
+  description: string,
+  contactUpdateExamples?: string[]
+} | {
+  actionId?: string,
+  calendarId: string,
+  onlySendLink: boolean,
+  triggerWorkflow: boolean,
+  workflowIds?: string[],
+  sleepAfterBooking: boolean,
+  sleepTimeUnit?: days | hours | minutes,
+  sleepTime?: number,
+  transferBot: boolean,
+  transferAgent?: string,
+  rescheduleEnabled: boolean,
+  cancelEnabled: boolean
+} | {
+  stopBotDetectionType: Goodbye | Custom,
+  stopBotTriggerCondition: string,
+  reactivateEnabled: boolean,
+  sleepTimeUnit?: days | hours | minutes,
+  sleepTime?: number,
+  enabled: boolean,
+  stopBotExamples: string[],
+  finalMessage: string,
+  tags?: string[]
+} | {
+  enabled: boolean,
+  triggerCondition: string,
+  examples?: string[],
+  assignToUserId?: string,
+  skipAssignToUser?: boolean,
+  createTask?: boolean,
+  reactivateEnabled: boolean,
+  sleepTimeUnit?: days | hours | minutes,
+  sleepTime?: number,
+  finalMessage: string,
+  tags?: string[],
+  handoverType: contactRequest | lackOfInformation | failedToResolveIssue | custom
+} | {
+  enabled: boolean,
+  scenarioId: contactStoppedReplying | contactIsBusy | contactRequested,
+  followupSequence: {
+    id: number,
+    followupTimeUnit: days | hours | minutes,
+    followupTime: number,
+    aiEnabledMessage?: boolean,
+    triggerWorkflow?: boolean,
+    customMessage?: string,
+    workflowId?: string,
+    contactRequested?: boolean
+  }[],
+  followupSettings?: {
+    dynamicChannelSwitching: boolean,
+    followUpHours?: boolean,
+    workingHours?: {
+      dayOfTheWeek: number,
+      intervals?: {
+        startHour: number,
+        startMinute: number,
+        endHour: number,
+        endMinute: number
+      }[]
+    }[],
+    timezoneToUse?: contact | business
+  }
+} | {
+  transferBotType: Default | Custom,
+  transferToBot: string,
+  enabled: boolean,
+  transferBotTriggerCondition?: string,
+  transferBotExamples?: string[]
+} | {
+  triggerCondition?: string,
+  description?: string,
+  postActionPrompt?: string,
+  apiConfig?: {
+    url?: string,
+    method?: GET | POST | PUT | PATCH | DELETE,
+    headers?: Record<string, string>,
+    queryParams?: Record<string, string>,
+    bodyTemplate?: {
+    },
+    parameters?: {
+    },
+    authentication?: {
+    },
+    timeoutMs?: number,
+    retryOnFailure?: boolean,
+    useSimpleRequestBody?: boolean,
+    outputFields?: string[],
+    sampleResponse?: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Updated action details (classic action or customApi API Call action) |
+| `success` | `boolean \| null` | No | Success status of the request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  agentId?: string | null,
+  details?: {
+    workflowIds?: string[] | null,
+    triggerCondition?: string | null,
+    triggerMessage?: string | null
+  } | {
+    contactFieldId?: string | null,
+    description?: string | null,
+    contactUpdateExamples?: string[] | null
+  } | {
+    actionId?: string | null,
+    calendarId?: string | null,
+    onlySendLink?: boolean | null,
+    triggerWorkflow?: boolean | null,
+    workflowIds?: string[] | null,
+    sleepAfterBooking?: boolean | null,
+    sleepTimeUnit?: string | null,
+    sleepTime?: number | null,
+    transferBot?: boolean | null,
+    transferAgent?: string | null,
+    rescheduleEnabled?: boolean | null,
+    cancelEnabled?: boolean | null
+  } | {
+    stopBotDetectionType?: string | null,
+    stopBotTriggerCondition?: string | null,
+    reactivateEnabled?: boolean | null,
+    sleepTimeUnit?: string | null,
+    sleepTime?: number | null,
+    enabled?: boolean | null,
+    stopBotExamples?: string[] | null,
+    finalMessage?: string | null,
+    tags?: string[] | null
+  } | {
+    enabled?: boolean | null,
+    triggerCondition?: string | null,
+    examples?: string[] | null,
+    assignToUserId?: string | null,
+    skipAssignToUser?: boolean | null,
+    createTask?: boolean | null,
+    reactivateEnabled?: boolean | null,
+    sleepTimeUnit?: string | null,
+    sleepTime?: number | null,
+    finalMessage?: string | null,
+    tags?: string[] | null,
+    handoverType?: string | null
+  } | {
+    enabled?: boolean | null,
+    scenarioId?: string | null,
+    followupSequence?: {
+      id?: number | null,
+      followupTimeUnit?: string | null,
+      followupTime?: number | null,
+      aiEnabledMessage?: boolean | null,
+      triggerWorkflow?: boolean | null,
+      customMessage?: string | null,
+      workflowId?: string | null,
+      contactRequested?: boolean | null
+    }[] | null,
+    followupSettings?: {
+      dynamicChannelSwitching?: boolean | null,
+      followUpHours?: boolean | null,
+      workingHours?: {
+        dayOfTheWeek?: number | null,
+        intervals?: {
+          startHour?: number | null,
+          startMinute?: number | null,
+          endHour?: number | null,
+          endMinute?: number | null
+        }[] | null
+      }[] | null,
+      timezoneToUse?: string | null
+    } | null
+  } | {
+    transferBotType?: string | null,
+    transferToBot?: string | null,
+    enabled?: boolean | null,
+    transferBotTriggerCondition?: string | null,
+    transferBotExamples?: string[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  agentId?: string | null,
+  details?: {
+    triggerCondition?: string | null,
+    description?: string | null,
+    postActionPrompt?: string | null,
+    apiConfig?: {
+      url?: string | null,
+      method?: string | null,
+      headers?: Record<string, string> | null,
+      queryParams?: Record<string, string> | null,
+      bodyTemplate?: {
+      } | null,
+      parameters?: {
+      } | null,
+      authentication?: {
+      } | null,
+      timeoutMs?: number | null,
+      retryOnFailure?: boolean | null,
+      useSimpleRequestBody?: boolean | null,
+      outputFields?: string[] | null,
+      sampleResponse?: {
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agentsActionsList.list
+
+`conversationAi.agentsActionsList.list`
+
+List Actions for an Agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversationAi.agentsActionsList.list({ agentId: 'p1q2r3s4t5u6v7w8x9y0z1a2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The unique identifier of the AI agent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Actions for the agent — classic actions and customApi (API Call) actions |
+| `success` | `boolean \| null` | No | Success status of the request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    agentId?: string | null,
+    details?: {
+      workflowIds?: string[] | null,
+      triggerCondition?: string | null,
+      triggerMessage?: string | null
+    } | {
+      contactFieldId?: string | null,
+      description?: string | null,
+      contactUpdateExamples?: string[] | null
+    } | {
+      actionId?: string | null,
+      calendarId?: string | null,
+      onlySendLink?: boolean | null,
+      triggerWorkflow?: boolean | null,
+      workflowIds?: string[] | null,
+      sleepAfterBooking?: boolean | null,
+      sleepTimeUnit?: string | null,
+      sleepTime?: number | null,
+      transferBot?: boolean | null,
+      transferAgent?: string | null,
+      rescheduleEnabled?: boolean | null,
+      cancelEnabled?: boolean | null
+    } | {
+      stopBotDetectionType?: string | null,
+      stopBotTriggerCondition?: string | null,
+      reactivateEnabled?: boolean | null,
+      sleepTimeUnit?: string | null,
+      sleepTime?: number | null,
+      enabled?: boolean | null,
+      stopBotExamples?: string[] | null,
+      finalMessage?: string | null,
+      tags?: string[] | null
+    } | {
+      enabled?: boolean | null,
+      triggerCondition?: string | null,
+      examples?: string[] | null,
+      assignToUserId?: string | null,
+      skipAssignToUser?: boolean | null,
+      createTask?: boolean | null,
+      reactivateEnabled?: boolean | null,
+      sleepTimeUnit?: string | null,
+      sleepTime?: number | null,
+      finalMessage?: string | null,
+      tags?: string[] | null,
+      handoverType?: string | null
+    } | {
+      enabled?: boolean | null,
+      scenarioId?: string | null,
+      followupSequence?: {
+        id?: number | null,
+        followupTimeUnit?: string | null,
+        followupTime?: number | null,
+        aiEnabledMessage?: boolean | null,
+        triggerWorkflow?: boolean | null,
+        customMessage?: string | null,
+        workflowId?: string | null,
+        contactRequested?: boolean | null
+      }[] | null,
+      followupSettings?: {
+        dynamicChannelSwitching?: boolean | null,
+        followUpHours?: boolean | null,
+        workingHours?: {
+          dayOfTheWeek?: number | null,
+          intervals?: {
+            startHour?: number | null,
+            startMinute?: number | null,
+            endHour?: number | null,
+            endMinute?: number | null
+          }[] | null
+        }[] | null,
+        timezoneToUse?: string | null
+      } | null
+    } | {
+      transferBotType?: string | null,
+      transferToBot?: string | null,
+      enabled?: boolean | null,
+      transferBotTriggerCondition?: string | null,
+      transferBotExamples?: string[] | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    agentId?: string | null,
+    details?: {
+      triggerCondition?: string | null,
+      description?: string | null,
+      postActionPrompt?: string | null,
+      apiConfig?: {
+        url?: string | null,
+        method?: string | null,
+        headers?: Record<string, string> | null,
+        queryParams?: Record<string, string> | null,
+        bodyTemplate?: {
+        } | null,
+        parameters?: {
+        } | null,
+        authentication?: {
+        } | null,
+        timeoutMs?: number | null,
+        retryOnFailure?: boolean | null,
+        useSimpleRequestBody?: boolean | null,
+        outputFields?: string[] | null,
+        sampleResponse?: {
+        } | null
+      } | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agentsFollowupSettings.update
+
+`conversationAi.agentsFollowupSettings.update`
+
+Update Followup Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversationAi.agentsFollowupSettings.update({
+	agentId: 'p1q2r3s4t5u6v7w8x9y0z1a2',
+	actionIds: ['6578278e879ad2646715ba9c'],
+	followupSettings: { dynamicChannelSwitching: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The unique identifier of the AI agent |
+| `actionIds` | `string[]` | Yes | Array of action IDs to update followup settings for |
+| `followupSettings` | `object` | Yes | Followup settings configuration to apply to the specified actions |
+
+<AccordionGroup>
+<Accordion title="followupSettings full type">
+
+```text
+{
+  dynamicChannelSwitching: boolean,
+  followUpHours?: boolean,
+  workingHours?: {
+    dayOfTheWeek: number,
+    intervals?: {
+      startHour: number,
+      startMinute: number,
+      endHour: number,
+      endMinute: number
+    }[]
+  }[],
+  timezoneToUse?: contact | business
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Updated action details (classic action or customApi API Call action) |
+| `success` | `boolean \| null` | No | Success status of the request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  agentId?: string | null,
+  details?: {
+    workflowIds?: string[] | null,
+    triggerCondition?: string | null,
+    triggerMessage?: string | null
+  } | {
+    contactFieldId?: string | null,
+    description?: string | null,
+    contactUpdateExamples?: string[] | null
+  } | {
+    actionId?: string | null,
+    calendarId?: string | null,
+    onlySendLink?: boolean | null,
+    triggerWorkflow?: boolean | null,
+    workflowIds?: string[] | null,
+    sleepAfterBooking?: boolean | null,
+    sleepTimeUnit?: string | null,
+    sleepTime?: number | null,
+    transferBot?: boolean | null,
+    transferAgent?: string | null,
+    rescheduleEnabled?: boolean | null,
+    cancelEnabled?: boolean | null
+  } | {
+    stopBotDetectionType?: string | null,
+    stopBotTriggerCondition?: string | null,
+    reactivateEnabled?: boolean | null,
+    sleepTimeUnit?: string | null,
+    sleepTime?: number | null,
+    enabled?: boolean | null,
+    stopBotExamples?: string[] | null,
+    finalMessage?: string | null,
+    tags?: string[] | null
+  } | {
+    enabled?: boolean | null,
+    triggerCondition?: string | null,
+    examples?: string[] | null,
+    assignToUserId?: string | null,
+    skipAssignToUser?: boolean | null,
+    createTask?: boolean | null,
+    reactivateEnabled?: boolean | null,
+    sleepTimeUnit?: string | null,
+    sleepTime?: number | null,
+    finalMessage?: string | null,
+    tags?: string[] | null,
+    handoverType?: string | null
+  } | {
+    enabled?: boolean | null,
+    scenarioId?: string | null,
+    followupSequence?: {
+      id?: number | null,
+      followupTimeUnit?: string | null,
+      followupTime?: number | null,
+      aiEnabledMessage?: boolean | null,
+      triggerWorkflow?: boolean | null,
+      customMessage?: string | null,
+      workflowId?: string | null,
+      contactRequested?: boolean | null
+    }[] | null,
+    followupSettings?: {
+      dynamicChannelSwitching?: boolean | null,
+      followUpHours?: boolean | null,
+      workingHours?: {
+        dayOfTheWeek?: number | null,
+        intervals?: {
+          startHour?: number | null,
+          startMinute?: number | null,
+          endHour?: number | null,
+          endMinute?: number | null
+        }[] | null
+      }[] | null,
+      timezoneToUse?: string | null
+    } | null
+  } | {
+    transferBotType?: string | null,
+    transferToBot?: string | null,
+    enabled?: boolean | null,
+    transferBotTriggerCondition?: string | null,
+    transferBotExamples?: string[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  agentId?: string | null,
+  details?: {
+    triggerCondition?: string | null,
+    description?: string | null,
+    postActionPrompt?: string | null,
+    apiConfig?: {
+      url?: string | null,
+      method?: string | null,
+      headers?: Record<string, string> | null,
+      queryParams?: Record<string, string> | null,
+      bodyTemplate?: {
+      } | null,
+      parameters?: {
+      } | null,
+      authentication?: {
+      } | null,
+      timeoutMs?: number | null,
+      retryOnFailure?: boolean | null,
+      useSimpleRequestBody?: boolean | null,
+      outputFields?: string[] | null,
+      sampleResponse?: {
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generations.get
+
+`conversationAi.generations.get`
+
+Get the generation details.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversationAi.generations.get({ messageId: 'messageId123', source: 'conversation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | Message Id |
+| `source` | `conversation \| workflow` | Yes | Source of the AI message - conversation or workflow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string \| null` | No | The complete prompt used for the AI response. |
+| `intent` | `string \| null` | No | The intent/goal extracted from location prompt. |
+| `responseMessage` | `string \| null` | No | The response message generated by the AI. |
+| `faqs` | `any[] \| null` | No | FAQ chunks used in generating the response from fine-tuned data. |
+| `website` | `any[] \| null` | No | Website content chunks used in generating the response. |
+| `agentId` | `string \| null` | No | ID of the employee/agent that generated the response. |
+| `input` | `string \| null` | No | The original input message that triggered this response. |
+| `actionLogs` | `any[] \| null` | No | List of actions taken during this interaction. |
+| `history` | `any[] \| null` | No | Conversation history leading up to this response. |
+| `mode` | `string \| null` | No | Mode of operation during this interaction. |
+
+
+
+---
+

@@ -1,0 +1,403 @@
+---
+title: "Railway API: Sandboxes"
+sidebarTitle: "Sandboxes"
+description: "Railway API reference for Sandboxes: 7 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buildTemplate
+
+`sandboxes.buildTemplate`
+
+Build a sandbox template into a bootable checkpoint
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.sandboxes.buildTemplate({
+	environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  instructions?: string[],
+  name?: string,
+  region?: string,
+  variables?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | The template's resolved-content hash. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`sandboxes.create`
+
+Create a sandbox in an environment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.sandboxes.create({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId: string,
+  idleTimeoutMinutes?: number,
+  networkIsolation?: ISOLATED | PRIVATE,
+  publicDomains?: {
+    port: number,
+    prefix?: string
+  }[],
+  region?: string,
+  resources?: {
+    cpu?: number,
+    memoryGB?: number
+  },
+  sourceSandboxId?: string,
+  template?: {
+    instructions?: string[],
+    name?: string,
+    region?: string,
+    variables?: Record<string, string>
+  },
+  variables?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `domains` | `object[] \| null` | No | Railway-provided public HTTP domains whose routes have been published. |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `idleTimeoutMinutes` | `number \| null` | No | Minutes of inactivity before the sandbox is destroyed. 0 means it never idles out; null means unknown, including for a destroyed sandbox. |
+| `networkIsolation` | `string \| null` | No | Controls a sandbox's access to the environment's private network. |
+| `privateDomain` | `string \| null` | No | Hostname on the environment's private network, e.g. &lt;name&gt;.railway.internal, reachable on any port from services in that environment. Null when the VM is isolated or its private endpoint isn't registered yet. |
+| `region` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | null,
+  port?: number | null,
+  prefix?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## destroy
+
+`sandboxes.destroy`
+
+Destroy a sandbox
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.sandboxes.destroy({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `domains` | `object[] \| null` | No | Railway-provided public HTTP domains whose routes have been published. |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `idleTimeoutMinutes` | `number \| null` | No | Minutes of inactivity before the sandbox is destroyed. 0 means it never idles out; null means unknown, including for a destroyed sandbox. |
+| `networkIsolation` | `string \| null` | No | Controls a sandbox's access to the environment's private network. |
+| `privateDomain` | `string \| null` | No | Hostname on the environment's private network, e.g. &lt;name&gt;.railway.internal, reachable on any port from services in that environment. Null when the VM is isolated or its private endpoint isn't registered yet. |
+| `region` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | null,
+  port?: number | null,
+  prefix?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sandboxes.get`
+
+Get a sandbox by id
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.sandboxes.get({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `domains` | `object[] \| null` | No | Railway-provided public HTTP domains whose routes have been published. |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `idleTimeoutMinutes` | `number \| null` | No | Minutes of inactivity before the sandbox is destroyed. 0 means it never idles out; null means unknown, including for a destroyed sandbox. |
+| `networkIsolation` | `string \| null` | No | Controls a sandbox's access to the environment's private network. |
+| `privateDomain` | `string \| null` | No | Hostname on the environment's private network, e.g. &lt;name&gt;.railway.internal, reachable on any port from services in that environment. Null when the VM is isolated or its private endpoint isn't registered yet. |
+| `region` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | null,
+  port?: number | null,
+  prefix?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## heartbeat
+
+`sandboxes.heartbeat`
+
+Extend a sandbox's lifetime
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.sandboxes.heartbeat({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `domains` | `object[] \| null` | No | Railway-provided public HTTP domains whose routes have been published. |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `idleTimeoutMinutes` | `number \| null` | No | Minutes of inactivity before the sandbox is destroyed. 0 means it never idles out; null means unknown, including for a destroyed sandbox. |
+| `networkIsolation` | `string \| null` | No | Controls a sandbox's access to the environment's private network. |
+| `privateDomain` | `string \| null` | No | Hostname on the environment's private network, e.g. &lt;name&gt;.railway.internal, reachable on any port from services in that environment. Null when the VM is isolated or its private endpoint isn't registered yet. |
+| `region` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | null,
+  port?: number | null,
+  prefix?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sandboxes.list`
+
+List sandboxes in an environment, newest first. Passing first/after paginates; omitting them returns the full list, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.sandboxes.list({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | true = live sandboxes only (excludes destroyed; FAILED and transitional states are still included), false = destroyed only, omitted = all. |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `environmentId` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `last` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  createdAt?: string | null,
+  domains?: {
+    domain?: string | null,
+    port?: number | null,
+    prefix?: string | null
+  }[] | null,
+  environmentId?: string | null,
+  id?: string | null,
+  idleTimeoutMinutes?: number | null,
+  networkIsolation?: string | null,
+  privateDomain?: string | null,
+  region?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templateBuild
+
+`sandboxes.templateBuild`
+
+Get a template's build state by id (the recipe content hash). READY once its checkpoint exists; BUILDING/FAILED reflect the build workflow
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.sandboxes.templateBuild({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | The template's resolved-content hash. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

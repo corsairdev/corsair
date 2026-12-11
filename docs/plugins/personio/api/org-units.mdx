@@ -1,0 +1,165 @@
+---
+title: "Personio API: Org Units"
+sidebarTitle: "Org Units"
+description: "Personio API reference for Org Units: 2 `personio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Personio API reference](/plugins/personio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`orgUnits.get`
+
+- Returns the requested Org Unit. - Always includes the `leads` of the Org Unit. An empty array means the Org Unit has no leads. - Supports enriching the response by providing options via query params, e.g. include_ancestors.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.orgUnits.get({ id: 1, type: 'department' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the Org Unit to be retrieved, e.g. the Org Unit ID associated with an Employment OR the Parent ID of another Org Unit. |
+| `type` | `string` | Yes | The type of the Org Unit to be retrieved, e.g. team or department. |
+| `include_parent_chain` | `boolean` | No | - Whether or not to include the Parent Org Unit Chain of the requested Org Unit in the response. - When used on the single-resource endpoint, each Org Unit in the chain includes full details (e.g. name, description, abbreviation). When used on the list endpoint, only the Org Unit IDs are returned. - Starts from the requested Org Unit's parent to the last chained Org Unit. - The `parent_id` property can be used to assert the link between Org Units. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The Internal ID of this OrgUnit. |
+| `type` | `string \| null` | No | The type of this OrgUnit. Currently supporting team and department. |
+| `name` | `string \| null` | No | The name of this OrgUnit. |
+| `resource_uri` | `string \| null` | No | The resource link of this OrgUnit. |
+| `abbreviation` | `string \| null` | No | The abbreviation of this OrgUnit. |
+| `description` | `string \| null` | No | The description of this OrgUnit. |
+| `parent_id` | `string \| null` | No | The ID of the parent of this org unit. |
+| `create_time` | `string \| null` | No | The creation time of this org unit. |
+| `parent_chain` | `object[] \| null` | No | The ordered Org Unit (all-details) chain starting from the requested Org Unit's parent. |
+| `leads` | `object[] \| null` | No | The leads of this Org Unit, ordered by the time they were assigned. Returned only by the single-resource endpoint. |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="parent_chain full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  resource_uri?: string | null,
+  abbreviation?: string | null,
+  description?: string | null,
+  parent_id?: string | null,
+  create_time?: string | null,
+  _meta?: {
+    links?: Record<string, {
+      href?: string | null
+    }> | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="leads full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orgUnits.list`
+
+Returns a paginated list of Org Units for the authenticated company. - Use the `type` parameter to filter by Org Unit type (e.g. `department` or `team`). - Use `limit` and `cursor` to paginate through large result sets. - Use `sort` to control the order of results by `name` or `id`, in ascending or descending order. - Optionally include the ancestor chain for each Org Unit by setting `include_parent_chain=true`.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.orgUnits.list({ type: 'department' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | The type of the Org Unit to be retrieved, e.g. team or department. |
+| `include_parent_chain` | `boolean` | No | - Whether or not to include the Parent Org Unit Chain of the requested Org Unit in the response. - When used on the single-resource endpoint, each Org Unit in the chain includes full details (e.g. name, description, abbreviation). When used on the list endpoint, only the Org Unit IDs are returned. - Starts from the requested Org Unit's parent to the last chained Org Unit. - The `parent_id` property can be used to assert the link between Org Units. |
+| `sort` | `name \| -name \| id \| -id` | No | Defines the sort order of results. - Use field names for ascending (e.g., `name`) - Use a minus sign for descending (e.g., `-name`) - Supported sort fields are `name` and `id`. - If no sort is provided, results are returned sorted by `id` in ascending order. |
+| `limit` | `number` | No | The number of Org Units to be returned per request. It can range between 1 and 100, and the default is 20. |
+| `cursor` | `string` | No | The pagination cursor to navigate to the next list of resources. If cursor is missing, the first page is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  resource_uri?: string | null,
+  abbreviation?: string | null,
+  description?: string | null,
+  parent_id?: string | null,
+  create_time?: string | null,
+  parent_chain?: string[] | null,
+  _meta?: {
+    links?: Record<string, {
+      href?: string | null
+    }> | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

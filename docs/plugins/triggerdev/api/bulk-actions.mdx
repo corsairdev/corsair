@@ -1,0 +1,228 @@
+---
+title: "Trigger.dev API: Bulk Actions"
+sidebarTitle: "Bulk Actions"
+description: "Trigger.dev API reference for Bulk Actions: 4 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## abortBulkAction
+
+`bulkActions.abortBulkAction`
+
+Abort bulk action in Trigger.dev.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.bulkActions.abortBulkAction({ bulkActionId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulkActionId` | `string` | Yes | The ID of a bulk action, starts with `bulk_`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## createBulkAction
+
+`bulkActions.createBulkAction`
+
+Create bulk action in Trigger.dev.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.bulkActions.createBulkAction({ action: 'cancel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `cancel \| replay` | Yes | — |
+| `filter` | `object` | No | Selects runs using SDK-style run-list filter fields, excluding pagination fields. In HTTP requests these fields are sent as JSON body properties, so time fields are top-level (`from`, `to`, `period`) instead of nested under `createdAt`. Provide at least one property. |
+| `name` | `string` | No | — |
+| `runIds` | `string[]` | No | — |
+| `targetRegion` | `string` | No | Region identifier to replay runs in. When omitted, each replay keeps the original run's region. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  status?: PENDING_VERSION | QUEUED | EXECUTING | REATTEMPTING | FROZEN | COMPLETED | CANCELED | FAILED | CRASHED | INTERRUPTED | SYSTEM_FAILURE | (PENDING_VERSION | QUEUED | EXECUTING | REATTEMPTING | FROZEN | COMPLETED | CANCELED | FAILED | CRASHED | INTERRUPTED | SYSTEM_FAILURE)[],
+  taskIdentifier?: string | string[],
+  version?: string | string[],
+  from?: string | number,
+  to?: string | number,
+  period?: string,
+  bulkAction?: string,
+  tag?: string | string[],
+  schedule?: string,
+  isTest?: boolean,
+  batch?: string,
+  queue?: {
+    type: task | custom,
+    name: string
+  } | {
+    type: task | custom,
+    name: string
+  }[],
+  machine?: string | string[],
+  region?: string | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## getBulkAction
+
+`bulkActions.getBulkAction`
+
+Retrieve bulk action.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.bulkActions.getBulkAction({ bulkActionId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulkActionId` | `string` | Yes | The ID of a bulk action, starts with `bulk_`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The bulk action ID, prefixed with `bulk_`. |
+| `name` | `string \| null` | No | The name provided when the bulk action was created. |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  success?: number | null,
+  failure?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBulkActions
+
+`bulkActions.listBulkActions`
+
+List bulk actions in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.bulkActions.listBulkActions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | Use this parameter to paginate bulk actions. Pass `page[after]` or `page[before]` using the cursor returned in the previous response. |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  after?: string,
+  before?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  counts?: {
+    total?: number | null,
+    success?: number | null,
+    failure?: number | null
+  } | null,
+  createdAt?: string | null,
+  completedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

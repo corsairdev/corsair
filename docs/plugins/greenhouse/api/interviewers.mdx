@@ -1,0 +1,94 @@
+---
+title: "Greenhouse API: Interviewers"
+sidebarTitle: "Interviewers"
+description: "Greenhouse API reference for Interviewers: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`interviewers.list`
+
+Lists the panel members on interviews, one row per interviewer on each interview, whether a user or an external email. A row with a `user_id` and a null `scorecard_id` has no submitted scorecard. That scorecard is due only when the interview's `status` on `GET /v3/interviews` is `awaiting_feedback` or `received`. To read the default panel for an interview kit, use `GET /v3/default_interviewers`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:interviewers:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.interviewers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `interview_ids` | `number[]` | No | Comma separated list |
+| `user_ids` | `number[]` | No | Return only interviewer rows for these Greenhouse user ids (the users serving on the panel). |
+| `scorecard_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(created_at \| email \| id \| interview_id \| response_status \| scorecard_id \| updated_at \| user_id)[]` | No | Comma separated list of fields to return |
+| `response_status` | `needs_action \| declined \| tentative \| accepted` | No | Filter by the panel member's calendar RSVP. `needs_action` is the default until the invitee responds; `accepted`, `tentative`, and `declined` mirror the calendar response. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  interview_id?: number | null,
+  user_id?: number | null | null,
+  scorecard_id?: number | null | null,
+  email?: string | null | null,
+  response_status?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,633 @@
+---
+title: "Shippo API: Batches"
+sidebarTitle: "Batches"
+description: "Shippo API reference for Batches: 5 `shippo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Shippo API reference](/plugins/shippo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addShipments
+
+`batches.addShipments`
+
+Add shipments to a batch that is still validating or valid
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.batches.addShipments({ batch_id: '0f1e2d3c4b5a69788796a5b4c3d2e1f0', shipments: [{ shipment: 'adcfdddf8ec64b84ad22772bce3ea37a', servicelevel_token: 'usps_priority' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The batch to add to. Must still be `VALIDATING` or `VALID`. |
+| `shipments` | `object[]` | Yes | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+<AccordionGroup>
+<Accordion title="shipments full type">
+
+```text
+{
+  shipment: string | {
+    address_from: {
+      name?: string,
+      company?: string,
+      street1?: string,
+      street2?: string,
+      street3?: string,
+      street_no?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country: string,
+      phone?: string,
+      email?: string,
+      is_residential?: boolean,
+      metadata?: string
+    } | string,
+    address_to: {
+      name?: string,
+      company?: string,
+      street1?: string,
+      street2?: string,
+      street3?: string,
+      street_no?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country: string,
+      phone?: string,
+      email?: string,
+      is_residential?: boolean,
+      metadata?: string
+    } | string,
+    address_return?: {
+      name?: string,
+      company?: string,
+      street1?: string,
+      street2?: string,
+      street3?: string,
+      street_no?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country: string,
+      phone?: string,
+      email?: string,
+      is_residential?: boolean,
+      metadata?: string
+    } | string,
+    parcels: (
+      {
+        length: string,
+        width: string,
+        height: string,
+        distance_unit: cm | in | ft | m | mm | yd,
+        weight: string,
+        mass_unit: g | kg | lb | oz,
+        metadata?: string,
+        extra?: {
+          insurance?: {
+            amount?: string,
+            content?: string,
+            currency?: string,
+            provider?: FEDEX | UPS | ONTRAC
+          },
+          reference_1?: string,
+          reference_2?: string,
+          COD?: {
+            amount?: string,
+            currency?: string,
+            payment_method?: SECURED_FUNDS | CASH | ANY
+          }
+        }
+      } | string
+    )[],
+    async?: boolean,
+    carrier_accounts?: string[],
+    customs_declaration?: string | Record<string, any>,
+    shipment_date?: string,
+    metadata?: string,
+    extra?: {
+      insurance?: {
+        amount?: string,
+        currency?: string,
+        content?: string,
+        provider?: string
+      },
+      signature_confirmation?: STANDARD | ADULT | CERTIFIED | INDIRECT | CARRIER_CONFIRMATION | NO_SIGNATURE,
+      authority_to_leave?: boolean,
+      bypass_address_validation?: boolean,
+      saturday_delivery?: boolean,
+      use_insured_shipping?: boolean,
+      alcohol?: Record<string, any>
+    }
+  },
+  carrier_account?: string,
+  servicelevel_token?: string,
+  metadata?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `VALIDATING`, `VALID`, `INVALID`, `PURCHASING`, `PURCHASED` or `PURCHASE_FAILED`. Creation and purchase are both asynchronous. |
+| `default_carrier_account` | `string \| null` | No | — |
+| `default_servicelevel_token` | `string \| null` | No | — |
+| `label_filetype` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `label_url` | `string[] \| null` | No | One merged PDF per 100 labels once the purchase finishes. The URLs expire. |
+| `batch_shipments` | `object \| null` | No | — |
+| `object_results` | `object \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="batch_shipments full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null,
+  results?: {
+    object_id?: string | null,
+    shipment?: string | null,
+    transaction?: string | null,
+    status?: string | null,
+    carrier_account?: string | null,
+    servicelevel_token?: string | null,
+    messages?: (string | {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null
+    })[] | null,
+    metadata?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="object_results full type">
+
+```text
+{
+  purchase_failed?: number | null,
+  purchase_succeeded?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`batches.create`
+
+Create a batch of shipments to buy labels for together. Validation runs asynchronously
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.batches.create({ default_carrier_account: '078870331023437cb917f5187429b093', default_servicelevel_token: 'usps_priority', batch_shipments: [{ shipment: 'adcfdddf8ec64b84ad22772bce3ea37a' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_carrier_account` | `string` | No | — |
+| `default_servicelevel_token` | `string` | No | — |
+| `label_filetype` | `PNG \| PNG_2.3x7.5 \| PDF \| PDF_2.3x7.5 \| PDF_4x6 \| PDF_4x8 \| PDF_A4 \| PDF_A5 \| PDF_A6 \| ZPLII` | No | — |
+| `metadata` | `string` | No | — |
+| `batch_shipments` | `object[]` | Yes | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+Each shipment needs a carrier and a servicelevel, from the entry or the batch defaults. Those two resolve independently.
+
+<AccordionGroup>
+<Accordion title="batch_shipments full type">
+
+```text
+{
+  shipment: string | {
+    address_from: {
+      name?: string,
+      company?: string,
+      street1?: string,
+      street2?: string,
+      street3?: string,
+      street_no?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country: string,
+      phone?: string,
+      email?: string,
+      is_residential?: boolean,
+      metadata?: string
+    } | string,
+    address_to: {
+      name?: string,
+      company?: string,
+      street1?: string,
+      street2?: string,
+      street3?: string,
+      street_no?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country: string,
+      phone?: string,
+      email?: string,
+      is_residential?: boolean,
+      metadata?: string
+    } | string,
+    address_return?: {
+      name?: string,
+      company?: string,
+      street1?: string,
+      street2?: string,
+      street3?: string,
+      street_no?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country: string,
+      phone?: string,
+      email?: string,
+      is_residential?: boolean,
+      metadata?: string
+    } | string,
+    parcels: (
+      {
+        length: string,
+        width: string,
+        height: string,
+        distance_unit: cm | in | ft | m | mm | yd,
+        weight: string,
+        mass_unit: g | kg | lb | oz,
+        metadata?: string,
+        extra?: {
+          insurance?: {
+            amount?: string,
+            content?: string,
+            currency?: string,
+            provider?: FEDEX | UPS | ONTRAC
+          },
+          reference_1?: string,
+          reference_2?: string,
+          COD?: {
+            amount?: string,
+            currency?: string,
+            payment_method?: SECURED_FUNDS | CASH | ANY
+          }
+        }
+      } | string
+    )[],
+    async?: boolean,
+    carrier_accounts?: string[],
+    customs_declaration?: string | Record<string, any>,
+    shipment_date?: string,
+    metadata?: string,
+    extra?: {
+      insurance?: {
+        amount?: string,
+        currency?: string,
+        content?: string,
+        provider?: string
+      },
+      signature_confirmation?: STANDARD | ADULT | CERTIFIED | INDIRECT | CARRIER_CONFIRMATION | NO_SIGNATURE,
+      authority_to_leave?: boolean,
+      bypass_address_validation?: boolean,
+      saturday_delivery?: boolean,
+      use_insured_shipping?: boolean,
+      alcohol?: Record<string, any>
+    }
+  },
+  carrier_account?: string,
+  servicelevel_token?: string,
+  metadata?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `VALIDATING`, `VALID`, `INVALID`, `PURCHASING`, `PURCHASED` or `PURCHASE_FAILED`. Creation and purchase are both asynchronous. |
+| `default_carrier_account` | `string \| null` | No | — |
+| `default_servicelevel_token` | `string \| null` | No | — |
+| `label_filetype` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `label_url` | `string[] \| null` | No | One merged PDF per 100 labels once the purchase finishes. The URLs expire. |
+| `batch_shipments` | `object \| null` | No | — |
+| `object_results` | `object \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="batch_shipments full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null,
+  results?: {
+    object_id?: string | null,
+    shipment?: string | null,
+    transaction?: string | null,
+    status?: string | null,
+    carrier_account?: string | null,
+    servicelevel_token?: string | null,
+    messages?: (string | {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null
+    })[] | null,
+    metadata?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="object_results full type">
+
+```text
+{
+  purchase_failed?: number | null,
+  purchase_succeeded?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`batches.get`
+
+Read a batch: its status, per-shipment results and the merged label URLs once purchased
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.batches.get({ batch_id: '0f1e2d3c4b5a69788796a5b4c3d2e1f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The batch `object_id`. |
+| `page` | `number` | No | Page number, starting at 1. Defaults to 1. |
+| `results` | `number` | No | Results per page. Defaults to 25, except addresses which default to 5. Maximum 100. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `VALIDATING`, `VALID`, `INVALID`, `PURCHASING`, `PURCHASED` or `PURCHASE_FAILED`. Creation and purchase are both asynchronous. |
+| `default_carrier_account` | `string \| null` | No | — |
+| `default_servicelevel_token` | `string \| null` | No | — |
+| `label_filetype` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `label_url` | `string[] \| null` | No | One merged PDF per 100 labels once the purchase finishes. The URLs expire. |
+| `batch_shipments` | `object \| null` | No | — |
+| `object_results` | `object \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="batch_shipments full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null,
+  results?: {
+    object_id?: string | null,
+    shipment?: string | null,
+    transaction?: string | null,
+    status?: string | null,
+    carrier_account?: string | null,
+    servicelevel_token?: string | null,
+    messages?: (string | {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null
+    })[] | null,
+    metadata?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="object_results full type">
+
+```text
+{
+  purchase_failed?: number | null,
+  purchase_succeeded?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## purchase
+
+`batches.purchase`
+
+Buy every label in a batch: spends money per shipment and answers 202, so the labels arrive through `batches.get`
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.batches.purchase({ batch_id: '0f1e2d3c4b5a69788796a5b4c3d2e1f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The batch `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+Charges once per shipment and answers 202, so the merged label URLs arrive through `batches.get`, one PDF per 100 labels.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `VALIDATING`, `VALID`, `INVALID`, `PURCHASING`, `PURCHASED` or `PURCHASE_FAILED`. Creation and purchase are both asynchronous. |
+| `default_carrier_account` | `string \| null` | No | — |
+| `default_servicelevel_token` | `string \| null` | No | — |
+| `label_filetype` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `label_url` | `string[] \| null` | No | One merged PDF per 100 labels once the purchase finishes. The URLs expire. |
+| `batch_shipments` | `object \| null` | No | — |
+| `object_results` | `object \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="batch_shipments full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null,
+  results?: {
+    object_id?: string | null,
+    shipment?: string | null,
+    transaction?: string | null,
+    status?: string | null,
+    carrier_account?: string | null,
+    servicelevel_token?: string | null,
+    messages?: (string | {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null
+    })[] | null,
+    metadata?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="object_results full type">
+
+```text
+{
+  purchase_failed?: number | null,
+  purchase_succeeded?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeShipments
+
+`batches.removeShipments`
+
+Remove shipments from a batch before it is purchased
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.batches.removeShipments({ batch_id: '0f1e2d3c4b5a69788796a5b4c3d2e1f0', shipments: ['adcfdddf8ec64b84ad22772bce3ea37a'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The batch to remove from. |
+| `shipments` | `string[]` | Yes | Shipment `object_id`s to remove. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `VALIDATING`, `VALID`, `INVALID`, `PURCHASING`, `PURCHASED` or `PURCHASE_FAILED`. Creation and purchase are both asynchronous. |
+| `default_carrier_account` | `string \| null` | No | — |
+| `default_servicelevel_token` | `string \| null` | No | — |
+| `label_filetype` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `label_url` | `string[] \| null` | No | One merged PDF per 100 labels once the purchase finishes. The URLs expire. |
+| `batch_shipments` | `object \| null` | No | — |
+| `object_results` | `object \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="batch_shipments full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null,
+  results?: {
+    object_id?: string | null,
+    shipment?: string | null,
+    transaction?: string | null,
+    status?: string | null,
+    carrier_account?: string | null,
+    servicelevel_token?: string | null,
+    messages?: (string | {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null
+    })[] | null,
+    metadata?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="object_results full type">
+
+```text
+{
+  purchase_failed?: number | null,
+  purchase_succeeded?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

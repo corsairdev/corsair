@@ -1,0 +1,202 @@
+---
+title: "Follow Up Boss API: Appointment Outcomes"
+sidebarTitle: "Appointment Outcomes"
+description: "Follow Up Boss API reference for Appointment Outcomes: 5 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appointmentOutcomes.create`
+
+Create an appointment outcome with an optional sort order
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.appointmentOutcomes.create({ name: 'Met at property', orderWeight: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the appointment outcome. |
+| `orderWeight` | `number` | No | Set this value to enforce a specific sort order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `orderWeight` | `number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`appointmentOutcomes.delete`
+
+Delete an appointment outcome after reassigning its appointments to another outcome
+
+**Risk:** `destructive`
+
+```ts
+await corsair.followupboss.api.appointmentOutcomes.delete({ id: 4, assignOutcomeId: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the appointment outcome to delete. |
+| `assignOutcomeId` | `number` | Yes | The outcome id that existing appointments are reassigned to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`appointmentOutcomes.get`
+
+Get one appointment outcome by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.appointmentOutcomes.get({ id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The appointment outcome ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `orderWeight` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`appointmentOutcomes.list`
+
+List the outcomes that appointments can be closed with
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.appointmentOutcomes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+| `sort` | `string` | No | Sorts by `id`, `name` or `orderWeight`; prefix with `-` for descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentoutcomes` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="appointmentoutcomes full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  orderWeight?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`appointmentOutcomes.update`
+
+Update an appointment outcome's name or sort order
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.appointmentOutcomes.update({ id: 4, name: 'Met at property (completed)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The appointment outcome ID. |
+| `name` | `string` | No | — |
+| `orderWeight` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `orderWeight` | `number \| null` | No | — |
+
+
+
+---
+

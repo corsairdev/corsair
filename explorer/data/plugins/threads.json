@@ -1,0 +1,1920 @@
+{
+  "id": "threads",
+  "displayName": "Threads",
+  "description": "Publish, read, search and moderate Threads posts and replies, and read profile, post and account insights through the Threads API.",
+  "npmPackageName": "@corsair-dev/threads",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 26,
+    "webhooks": 5,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "token_fingerprint"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "threads.api.containers.create",
+      "shortPath": "containers.create",
+      "description": "Creates a media container for a text, image, video or carousel post, a reply (`reply_to_id`) or a quote (`quote_post_id`), with optional polls, spoilers, text attachments, GIFs, topic tags, location tags and reply controls. Publish it with containers.publish; with `auto_publish_text` a text post is published at once. Each type needs its payload: `text` for TEXT, `image_url` for IMAGE, `video_url` for VIDEO and `children` (2 to 20 item containers) for CAROUSEL.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_user_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user."
+          },
+          {
+            "key": "media_type",
+            "optional": false,
+            "type": "TEXT | IMAGE | VIDEO | CAROUSEL",
+            "description": "Container type."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Post text. Required for text-only posts."
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string",
+            "description": "Public URL of the image (media_type IMAGE)."
+          },
+          {
+            "key": "video_url",
+            "optional": true,
+            "type": "string",
+            "description": "Public URL of the video (media_type VIDEO)."
+          },
+          {
+            "key": "is_made_with_ai",
+            "optional": true,
+            "type": "boolean",
+            "description": "Show the AI info label."
+          },
+          {
+            "key": "is_carousel_item",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when this container is a carousel item."
+          },
+          {
+            "key": "children",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated container IDs of the carousel items (media_type CAROUSEL)."
+          },
+          {
+            "key": "reply_to_id",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the post to reply to."
+          },
+          {
+            "key": "reply_control",
+            "optional": true,
+            "type": "everyone | accounts_you_follow | mentioned_only | parent_post_author_only | followers_only",
+            "description": "Who can reply."
+          },
+          {
+            "key": "allowlisted_country_codes",
+            "optional": true,
+            "type": "string[]",
+            "description": "ISO 3166-1 alpha-2 codes where the post is shown."
+          },
+          {
+            "key": "alt_text",
+            "optional": true,
+            "type": "string",
+            "description": "Accessibility text for the image or video (max 1,000 characters)."
+          },
+          {
+            "key": "link_attachment",
+            "optional": true,
+            "type": "string",
+            "description": "URL attached to the post."
+          },
+          {
+            "key": "quote_post_id",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the post to quote."
+          },
+          {
+            "key": "poll_attachment",
+            "optional": true,
+            "type": "{ option_a: string, option_b: string, option_c?: string, option_d?: string }",
+            "description": "Poll options (2-4, 1-25 characters each; text posts only)."
+          },
+          {
+            "key": "auto_publish_text",
+            "optional": true,
+            "type": "boolean",
+            "description": "Publish a text post right away, without threads_publish."
+          },
+          {
+            "key": "topic_tag",
+            "optional": true,
+            "type": "string",
+            "description": "Topic tag (no periods or ampersands)."
+          },
+          {
+            "key": "is_spoiler_media",
+            "optional": true,
+            "type": "boolean",
+            "description": "Mark the image or video as a spoiler."
+          },
+          {
+            "key": "text_entities",
+            "optional": true,
+            "type": "{ entity_type: string, offset: number, length: number }[]",
+            "description": "Spoiler ranges in the text (max 10)."
+          },
+          {
+            "key": "text_attachment",
+            "optional": true,
+            "type": "{ plaintext: string, link_attachment_url?: string, text_with_styling_info?: { offset?: number, length?: number, styling_info?: string[] }[] }",
+            "description": "Long-form text attachment (up to 10,000 characters)."
+          },
+          {
+            "key": "gif_attachment",
+            "optional": true,
+            "type": "{ gif_id: string, provider: string }",
+            "description": "GIF to attach."
+          },
+          {
+            "key": "is_ghost_post",
+            "optional": true,
+            "type": "boolean",
+            "description": "Create a ghost post."
+          },
+          {
+            "key": "enable_reply_approvals",
+            "optional": true,
+            "type": "boolean",
+            "description": "Hold replies for approval."
+          },
+          {
+            "key": "crossreshare_to_ig",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also share to the linked Instagram account as a Story."
+          },
+          {
+            "key": "crossreshare_to_ig_dark_mode",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use dark mode for that Story."
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the location to tag (see locations.search)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.containers.get",
+      "shortPath": "containers.get",
+      "description": "Reads a media container's publishing status: IN_PROGRESS, FINISHED, PUBLISHED, ERROR (with `error_message`) or EXPIRED (not published within 24 hours). Meta recommends checking once a minute for no more than 5 minutes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_container_id",
+            "optional": false,
+            "type": "string",
+            "description": "Media container ID."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, status, error_message."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "EXPIRED, ERROR, FINISHED, IN_PROGRESS or PUBLISHED."
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Why the container failed, when status is ERROR."
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.containers.publish",
+      "shortPath": "containers.publish",
+      "description": "Publishes a media container created with containers.create and returns the new post's id. Profiles can publish 250 posts and 1,000 replies in a rolling 24-hour window (users.getPublishingLimit reads the usage); Meta suggests waiting about 30 seconds after creating a container before publishing it. Needs threads_content_publish.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_user_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user."
+          },
+          {
+            "key": "creation_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the media container to publish."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.insights.getMedia",
+      "shortPath": "insights.getMedia",
+      "description": "Reads a post's metrics: views, likes, replies, reposts, quotes and shares (`metric`, comma-separated).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_media_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads media ID."
+          },
+          {
+            "key": "metric",
+            "optional": false,
+            "type": "string",
+            "description": "Comma-separated metrics: views, likes, replies, reposts, quotes, shares."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, period?: string | null, values?: { value?: number | null, end_time?: string | null }[] | null, total_value?: { value?: number | null, breakdowns?: any | null } | null, link_total_values?: { value?: number | null, link_url?: string | null }[] | null, title?: string | null, description?: string | null, id?: string | null }[] | null"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null, next?: string | null, previous?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.insights.getUser",
+      "shortPath": "insights.getUser",
+      "description": "Reads the user's account metrics: views, likes, replies, reposts, quotes, clicks, followers_count and follower demographics, optionally between `since` and `until`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_user_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user."
+          },
+          {
+            "key": "metric",
+            "optional": false,
+            "type": "string",
+            "description": "Comma-separated metrics: views, likes, replies, reposts, quotes, clicks, followers_count, follower_demographics."
+          },
+          {
+            "key": "breakdown",
+            "optional": true,
+            "type": "country | city | age | gender",
+            "description": "Breakdown for follower_demographics."
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD)."
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, period?: string | null, values?: { value?: number | null, end_time?: string | null }[] | null, total_value?: { value?: number | null, breakdowns?: any | null } | null, link_total_values?: { value?: number | null, link_url?: string | null }[] | null, title?: string | null, description?: string | null, id?: string | null }[] | null"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null, next?: string | null, previous?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.locations.get",
+      "shortPath": "locations.get",
+      "description": "Reads a location by id: name, address, city, country, postal code and coordinates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads location ID."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, name, address, city, country, latitude, longitude, postal_code."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "postal_code",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.locations.search",
+      "shortPath": "locations.search",
+      "description": "Searches locations to tag in a post by text (`q`), by `latitude` and `longitude` together, or both. A profile can run 500 location searches in a rolling 24-hour window. Needs threads_location_tagging; with standard access Meta answers a fixed search (\"Menlo Park\") instead of the query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Text to search for (required unless latitude and longitude are given)."
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number",
+            "description": "Latitude (with longitude; both or neither)."
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number",
+            "description": "Longitude (with latitude; both or neither)."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, name, address, city, country, latitude, longitude, postal_code."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, address?: string | null, city?: string | null, country?: string | null, latitude?: number | null, longitude?: number | null, postal_code?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.oembed.get",
+      "shortPath": "oembed.get",
+      "description": "Returns embed HTML for a public Threads post or profile URL (`https://www.threads.com/@{username}/post/{shortcode}` or the profile link), with an optional `maxwidth` between 320 and 658 pixels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Permanent link to the Threads post or profile."
+          },
+          {
+            "key": "maxwidth",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum width in pixels (320-658)."
+          },
+          {
+            "key": "theme",
+            "optional": true,
+            "type": "light | dark | auto",
+            "description": "Display mode."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "provider_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "provider_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.posts.delete",
+      "shortPath": "posts.delete",
+      "description": "Deletes one of the user's posts and returns `{ success, deleted_id }`. A profile can delete 100 posts in a rolling 24-hour window. Needs threads_delete.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_media_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads media ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "deleted_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.posts.get",
+      "shortPath": "posts.get",
+      "description": "Reads one Threads post, reply or repost by id: text, media type and URL, permalink, owner, timestamp, quote and reply flags, poll, topic tag, location and the other fields named in `fields`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_media_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads media ID."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The media's ID."
+          },
+          {
+            "key": "media_product_type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Surface where the media is published (`THREADS`)."
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "string | null",
+            "description": "TEXT_POST, IMAGE, VIDEO, CAROUSEL_ALBUM, AUDIO or REPOST_FACADE."
+          },
+          {
+            "key": "media_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The post's media URL."
+          },
+          {
+            "key": "permalink",
+            "optional": true,
+            "type": "string | null",
+            "description": "Permanent link to the post."
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: string | null } | null",
+            "description": "The Threads user who created the post (top-level posts you own)."
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null",
+            "description": "Username of the post's author."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Text of the post."
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null",
+            "description": "Publish time, ISO 8601."
+          },
+          {
+            "key": "shortcode",
+            "optional": true,
+            "type": "string | null",
+            "description": "Shortcode of the media."
+          },
+          {
+            "key": "thumbnail_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Thumbnail URL (video posts)."
+          },
+          {
+            "key": "children",
+            "optional": true,
+            "type": "{ data?: { id?: string | null }[] | null } | null",
+            "description": "Carousel items."
+          },
+          {
+            "key": "is_quote_post",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the media is a quote post."
+          },
+          {
+            "key": "quoted_post",
+            "optional": true,
+            "type": "{ id?: string | null } | null"
+          },
+          {
+            "key": "reposted_post",
+            "optional": true,
+            "type": "{ id?: string | null } | null"
+          },
+          {
+            "key": "alt_text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Accessibility text for an image or video."
+          },
+          {
+            "key": "link_attachment_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "URL attached to the post."
+          },
+          {
+            "key": "has_replies",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_reply",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_reply_owned_by_me",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "root_post",
+            "optional": true,
+            "type": "{ id?: string | null } | null"
+          },
+          {
+            "key": "replied_to",
+            "optional": true,
+            "type": "{ id?: string | null } | null"
+          },
+          {
+            "key": "hide_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Hide status of a reply."
+          },
+          {
+            "key": "reply_audience",
+            "optional": true,
+            "type": "string | null",
+            "description": "Who can reply to the post."
+          },
+          {
+            "key": "gif_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "URL of an attached GIF."
+          },
+          {
+            "key": "poll_attachment",
+            "optional": true,
+            "type": "{ option_a?: string | null, option_b?: string | null, option_c?: string | null, option_d?: string | null, option_a_votes_percentage?: number | null, option_b_votes_percentage?: number | null, option_c_votes_percentage?: number | null, option_d_votes_percentage?: number | null, total_votes?: number | null, expiration_timestamp?: string | null } | null",
+            "description": "Poll attached to the post."
+          },
+          {
+            "key": "topic_tag",
+            "optional": true,
+            "type": "string | null",
+            "description": "Topic tag in the post's header."
+          },
+          {
+            "key": "is_spoiler_media",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "text_entities",
+            "optional": true,
+            "type": "any | null",
+            "description": "Spoiler ranges in the post's text."
+          },
+          {
+            "key": "text_attachment",
+            "optional": true,
+            "type": "{ plaintext?: string | null, link_attachment_url?: string | null, text_with_styling_info?: { offset?: number | null, length?: number | null, styling_info?: string[] | null }[] | null } | null",
+            "description": "Long-form text attachment."
+          },
+          {
+            "key": "ghost_post_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "ACTIVE or ARCHIVED (ghost posts only)."
+          },
+          {
+            "key": "ghost_post_expiration_timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the tagged location."
+          },
+          {
+            "key": "is_verified",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the author's profile is verified."
+          },
+          {
+            "key": "profile_picture_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Author's profile picture URL."
+          },
+          {
+            "key": "reply_approval_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Approval status of a pending reply."
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.posts.repost",
+      "shortPath": "posts.repost",
+      "description": "Reposts a Threads post to the user's profile and returns the repost's id. Needs threads_content_publish; without advanced access an app can only act for its Threads testers.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_media_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads media ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.posts.search",
+      "shortPath": "posts.search",
+      "description": "Searches public Threads posts by keyword (`search_mode=KEYWORD`) or topic tag (`TAG`), ranked by `search_type` TOP or RECENT, optionally filtered by media type, author username or date range. Search results leave out `owner`. A user can send 2,200 queries in a rolling 24-hour window. Needs threads_keyword_search; under standard access it only returns the user's own posts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Keyword or keywords to search for."
+          },
+          {
+            "key": "search_type",
+            "optional": true,
+            "type": "TOP | RECENT",
+            "description": "TOP (default) or RECENT."
+          },
+          {
+            "key": "search_mode",
+            "optional": true,
+            "type": "KEYWORD | TAG",
+            "description": "KEYWORD (default) or TAG."
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "TEXT | IMAGE | VIDEO",
+            "description": "Only this media type."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url."
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD)."
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page (default 25, max 100)."
+          },
+          {
+            "key": "author_username",
+            "optional": true,
+            "type": "string",
+            "description": "Only posts by this username (no @)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, media_product_type?: string | null, media_type?: string | null, media_url?: string | null, permalink?: string | null, owner?: { id?: string | null } | null, username?: string | null, text?: string | null, timestamp?: string | null, shortcode?: string | null, thumbnail_url?: string | null, children?: { data?: { id?: string | null }[] | null } | null, is_quote_post?: boolean | null, quoted_post?: { id?: string | null } | null, reposted_post?: { id?: string | null } | null, alt_text?: string | null, link_attachment_url?: string | null, has_replies?: boolean | null, is_reply?: boolean | null, is_reply_owned_by_me?: boolean | null, root_post?: { id?: string | null } | null, replied_to?: { id?: string | null } | null, hide_status?: string | null, reply_audience?: string | null, gif_url?: string | null, poll_attachment?: { option_a?: string | null, option_b?: string | null, option_c?: string | null, option_d?: string | null, option_a_votes_percentage?: number | null, option_b_votes_percentage?: number | null, option_c_votes_percentage?: number | null, option_d_votes_percentage?: number | null, total_votes?: number | null, expiration_timestamp?: string | null } | null, topic_tag?: string | null, is_spoiler_media?: boolean | null, text_entities?: any | null, text_attachment?: { plaintext?: string | null, link_attachment_url?: string | null, text_with_styling_info?: { offset?: number | null, length?: number | null, styling_info?: string[] | null }[] | null } | null, ghost_post_status?: string | null, ghost_post_expiration_timestamp?: string | null, location_id?: string | null, is_verified?: boolean | null, profile_picture_url?: string | null, reply_approval_status?: string | null }[] | null"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null, next?: string | null, previous?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.profiles.listPosts",
+      "shortPath": "profiles.listPosts",
+      "description": "Lists the public posts of a Threads profile by username, with cursor paging and an optional date range. Needs threads_profile_discovery.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Exact Threads username."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url."
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD)."
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page (default 25, max 100)."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the previous page."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the next page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, media_product_type?: string | null, media_type?: string | null, media_url?: string | null, permalink?: string | null, owner?: { id?: string | null } | null, username?: string | null, text?: string | null, timestamp?: string | null, shortcode?: string | null, thumbnail_url?: string | null, children?: { data?: { id?: string | null }[] | null } | null, is_quote_post?: boolean | null, quoted_post?: { id?: string | null } | null, reposted_post?: { id?: string | null } | null, alt_text?: string | null, link_attachment_url?: string | null, has_replies?: boolean | null, is_reply?: boolean | null, is_reply_owned_by_me?: boolean | null, root_post?: { id?: string | null } | null, replied_to?: { id?: string | null } | null, hide_status?: string | null, reply_audience?: string | null, gif_url?: string | null, poll_attachment?: { option_a?: string | null, option_b?: string | null, option_c?: string | null, option_d?: string | null, option_a_votes_percentage?: number | null, option_b_votes_percentage?: number | null, option_c_votes_percentage?: number | null, option_d_votes_percentage?: number | null, total_votes?: number | null, expiration_timestamp?: string | null } | null, topic_tag?: string | null, is_spoiler_media?: boolean | null, text_entities?: any | null, text_attachment?: { plaintext?: string | null, link_attachment_url?: string | null, text_with_styling_info?: { offset?: number | null, length?: number | null, styling_info?: string[] | null }[] | null } | null, ghost_post_status?: string | null, ghost_post_expiration_timestamp?: string | null, location_id?: string | null, is_verified?: boolean | null, profile_picture_url?: string | null, reply_approval_status?: string | null }[] | null"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null, next?: string | null, previous?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.profiles.lookup",
+      "shortPath": "profiles.lookup",
+      "description": "Looks up a public Threads profile by username: name, biography, verification, follower count and engagement totals. A user can send 1,000 profile discovery requests in a rolling 24-hour window. Needs threads_profile_discovery.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Exact Threads username."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "profile_picture_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "biography",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_verified",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "follower_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "likes_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Likes on the user's posts in the past 7 days."
+          },
+          {
+            "key": "quotes_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "replies_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reposts_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "views_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.replies.list",
+      "shortPath": "replies.list",
+      "description": "Lists the top-level replies to a post, newest first (`reverse=false` for oldest first), with cursor paging: send `before` or `after`, not both.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_media_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads media ID."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url."
+          },
+          {
+            "key": "reverse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Reverse chronological order (default true)."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the previous page (not with `after`)."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the next page (not with `before`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, media_product_type?: string | null, media_type?: string | null, media_url?: string | null, permalink?: string | null, owner?: { id?: string | null } | null, username?: string | null, text?: string | null, timestamp?: string | null, shortcode?: string | null, thumbnail_url?: string | null, children?: { data?: { id?: string | null }[] | null } | null, is_quote_post?: boolean | null, quoted_post?: { id?: string | null } | null, reposted_post?: { id?: string | null } | null, alt_text?: string | null, link_attachment_url?: string | null, has_replies?: boolean | null, is_reply?: boolean | null, is_reply_owned_by_me?: boolean | null, root_post?: { id?: string | null } | null, replied_to?: { id?: string | null } | null, hide_status?: string | null, reply_audience?: string | null, gif_url?: string | null, poll_attachment?: { option_a?: string | null, option_b?: string | null, option_c?: string | null, option_d?: string | null, option_a_votes_percentage?: number | null, option_b_votes_percentage?: number | null, option_c_votes_percentage?: number | null, option_d_votes_percentage?: number | null, total_votes?: number | null, expiration_timestamp?: string | null } | null, topic_tag?: string | null, is_spoiler_media?: boolean | null, text_entities?: any | null, text_attachment?: { plaintext?: string | null, link_attachment_url?: string | null, text_with_styling_info?: { offset?: number | null, length?: number | null, styling_info?: string[] | null }[] | null } | null, ghost_post_status?: string | null, ghost_post_expiration_timestamp?: string | null, location_id?: string | null, is_verified?: boolean | null, profile_picture_url?: string | null, reply_approval_status?: string | null }[] | null"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null, next?: string | null, previous?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.replies.listConversation",
+      "shortPath": "replies.listConversation",
+      "description": "Lists every reply in a post's conversation, nested replies included, as one flattened list with cursor paging: send `before` or `after`, not both.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_media_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads media ID."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url."
+          },
+          {
+            "key": "reverse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Reverse chronological order (default true)."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the previous page (not with `after`)."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the next page (not with `before`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, media_product_type?: string | null, media_type?: string | null, media_url?: string | null, permalink?: string | null, owner?: { id?: string | null } | null, username?: string | null, text?: string | null, timestamp?: string | null, shortcode?: string | null, thumbnail_url?: string | null, children?: { data?: { id?: string | null }[] | null } | null, is_quote_post?: boolean | null, quoted_post?: { id?: string | null } | null, reposted_post?: { id?: string | null } | null, alt_text?: string | null, link_attachment_url?: string | null, has_replies?: boolean | null, is_reply?: boolean | null, is_reply_owned_by_me?: boolean | null, root_post?: { id?: string | null } | null, replied_to?: { id?: string | null } | null, hide_status?: string | null, reply_audience?: string | null, gif_url?: string | null, poll_attachment?: { option_a?: string | null, option_b?: string | null, option_c?: string | null, option_d?: string | null, option_a_votes_percentage?: number | null, option_b_votes_percentage?: number | null, option_c_votes_percentage?: number | null, option_d_votes_percentage?: number | null, total_votes?: number | null, expiration_timestamp?: string | null } | null, topic_tag?: string | null, is_spoiler_media?: boolean | null, text_entities?: any | null, text_attachment?: { plaintext?: string | null, link_attachment_url?: string | null, text_with_styling_info?: { offset?: number | null, length?: number | null, styling_info?: string[] | null }[] | null } | null, ghost_post_status?: string | null, ghost_post_expiration_timestamp?: string | null, location_id?: string | null, is_verified?: boolean | null, profile_picture_url?: string | null, reply_approval_status?: string | null }[] | null"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null, next?: string | null, previous?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.replies.listPending",
+      "shortPath": "replies.listPending",
+      "description": "Lists the replies waiting for approval on a post created with `enable_reply_approvals`, each with its `reply_approval_status`, with cursor paging: send `before` or `after`, not both.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_media_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads media ID."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url, reply_approval_status."
+          },
+          {
+            "key": "reverse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Reverse chronological order (default true)."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the previous page (not with `after`)."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the next page (not with `before`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, media_product_type?: string | null, media_type?: string | null, media_url?: string | null, permalink?: string | null, owner?: { id?: string | null } | null, username?: string | null, text?: string | null, timestamp?: string | null, shortcode?: string | null, thumbnail_url?: string | null, children?: { data?: { id?: string | null }[] | null } | null, is_quote_post?: boolean | null, quoted_post?: { id?: string | null } | null, reposted_post?: { id?: string | null } | null, alt_text?: string | null, link_attachment_url?: string | null, has_replies?: boolean | null, is_reply?: boolean | null, is_reply_owned_by_me?: boolean | null, root_post?: { id?: string | null } | null, replied_to?: { id?: string | null } | null, hide_status?: string | null, reply_audience?: string | null, gif_url?: string | null, poll_attachment?: { option_a?: string | null, option_b?: string | null, option_c?: string | null, option_d?: string | null, option_a_votes_percentage?: number | null, option_b_votes_percentage?: number | null, option_c_votes_percentage?: number | null, option_d_votes_percentage?: number | null, total_votes?: number | null, expiration_timestamp?: string | null } | null, topic_tag?: string | null, is_spoiler_media?: boolean | null, text_entities?: any | null, text_attachment?: { plaintext?: string | null, link_attachment_url?: string | null, text_with_styling_info?: { offset?: number | null, length?: number | null, styling_info?: string[] | null }[] | null } | null, ghost_post_status?: string | null, ghost_post_expiration_timestamp?: string | null, location_id?: string | null, is_verified?: boolean | null, profile_picture_url?: string | null, reply_approval_status?: string | null }[] | null"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null, next?: string | null, previous?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.replies.reviewPending",
+      "shortPath": "replies.reviewPending",
+      "description": "Approves (`approve: true`) a pending reply, which makes it public, or ignores it (`approve: false`).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_reply_id",
+            "optional": false,
+            "type": "string",
+            "description": "Media ID of the reply."
+          },
+          {
+            "key": "approve",
+            "optional": false,
+            "type": "boolean",
+            "description": "true approves the reply, false ignores it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.replies.setHidden",
+      "shortPath": "replies.setHidden",
+      "description": "Hides (`hide: true`) or unhides (`hide: false`) a reply to one of the user's posts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_reply_id",
+            "optional": false,
+            "type": "string",
+            "description": "Media ID of the reply."
+          },
+          {
+            "key": "hide",
+            "optional": false,
+            "type": "boolean",
+            "description": "true hides the reply, false unhides it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.tokens.debug",
+      "shortPath": "tokens.debug",
+      "description": "Inspects an access token issued by the same app: whether it is an app or user token, the app, validity, scopes, user id, and when the token and the app's data access expire.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input_token",
+            "optional": false,
+            "type": "string",
+            "description": "The access token to inspect."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ type?: string | null, application?: string | null, data_access_expires_at?: number | null, expires_at?: number | null, is_valid?: boolean | null, issued_at?: number | null, scopes?: string[] | null, user_id?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.users.get",
+      "shortPath": "users.get",
+      "description": "Reads the connected user's Threads profile: id, username, name, profile picture, biography and verification. Only the app-scoped user (the token's owner, or `me`) can be read; use profiles.lookup for other public profiles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_user_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, username, name, threads_profile_picture_url, threads_biography, is_verified, recently_searched_keywords."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Threads user ID."
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Display name."
+          },
+          {
+            "key": "threads_profile_picture_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "threads_biography",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_verified",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recently_searched_keywords",
+            "optional": true,
+            "type": "any | null",
+            "description": "The user's recent keyword searches."
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.users.getPublishingLimit",
+      "shortPath": "users.getPublishingLimit",
+      "description": "Reads the user's usage against Threads' rolling 24-hour quotas: posts (`quota_usage`/`config`), replies, deletes and location searches, each with its total and window.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_user_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: quota_usage, config, reply_quota_usage, reply_config, delete_quota_usage, delete_config, location_search_quota_usage, location_search_config."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ quota_usage?: number | null, config?: { quota_total?: number | null, quota_duration?: number | null } | null, reply_quota_usage?: number | null, reply_config?: { quota_total?: number | null, quota_duration?: number | null } | null, delete_quota_usage?: number | null, delete_config?: { quota_total?: number | null, quota_duration?: number | null } | null, location_search_quota_usage?: number | null, location_search_config?: { quota_total?: number | null, quota_duration?: number | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.users.listGhostPosts",
+      "shortPath": "users.listGhostPosts",
+      "description": "Lists the user's ghost posts (text posts archived automatically after 24 hours) with their `ghost_post_status`, ACTIVE or ARCHIVED.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_user_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url, ghost_post_status, ghost_post_expiration_timestamp."
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD)."
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page (default 25, max 100)."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the previous page."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the next page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, media_product_type?: string | null, media_type?: string | null, media_url?: string | null, permalink?: string | null, owner?: { id?: string | null } | null, username?: string | null, text?: string | null, timestamp?: string | null, shortcode?: string | null, thumbnail_url?: string | null, children?: { data?: { id?: string | null }[] | null } | null, is_quote_post?: boolean | null, quoted_post?: { id?: string | null } | null, reposted_post?: { id?: string | null } | null, alt_text?: string | null, link_attachment_url?: string | null, has_replies?: boolean | null, is_reply?: boolean | null, is_reply_owned_by_me?: boolean | null, root_post?: { id?: string | null } | null, replied_to?: { id?: string | null } | null, hide_status?: string | null, reply_audience?: string | null, gif_url?: string | null, poll_attachment?: { option_a?: string | null, option_b?: string | null, option_c?: string | null, option_d?: string | null, option_a_votes_percentage?: number | null, option_b_votes_percentage?: number | null, option_c_votes_percentage?: number | null, option_d_votes_percentage?: number | null, total_votes?: number | null, expiration_timestamp?: string | null } | null, topic_tag?: string | null, is_spoiler_media?: boolean | null, text_entities?: any | null, text_attachment?: { plaintext?: string | null, link_attachment_url?: string | null, text_with_styling_info?: { offset?: number | null, length?: number | null, styling_info?: string[] | null }[] | null } | null, ghost_post_status?: string | null, ghost_post_expiration_timestamp?: string | null, location_id?: string | null, is_verified?: boolean | null, profile_picture_url?: string | null, reply_approval_status?: string | null }[] | null"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null, next?: string | null, previous?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.users.listMentions",
+      "shortPath": "users.listMentions",
+      "description": "Lists public posts that mention the user, with cursor paging and an optional date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_user_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url."
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD)."
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page (default 25, max 100)."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the previous page."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the next page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, media_product_type?: string | null, media_type?: string | null, media_url?: string | null, permalink?: string | null, owner?: { id?: string | null } | null, username?: string | null, text?: string | null, timestamp?: string | null, shortcode?: string | null, thumbnail_url?: string | null, children?: { data?: { id?: string | null }[] | null } | null, is_quote_post?: boolean | null, quoted_post?: { id?: string | null } | null, reposted_post?: { id?: string | null } | null, alt_text?: string | null, link_attachment_url?: string | null, has_replies?: boolean | null, is_reply?: boolean | null, is_reply_owned_by_me?: boolean | null, root_post?: { id?: string | null } | null, replied_to?: { id?: string | null } | null, hide_status?: string | null, reply_audience?: string | null, gif_url?: string | null, poll_attachment?: { option_a?: string | null, option_b?: string | null, option_c?: string | null, option_d?: string | null, option_a_votes_percentage?: number | null, option_b_votes_percentage?: number | null, option_c_votes_percentage?: number | null, option_d_votes_percentage?: number | null, total_votes?: number | null, expiration_timestamp?: string | null } | null, topic_tag?: string | null, is_spoiler_media?: boolean | null, text_entities?: any | null, text_attachment?: { plaintext?: string | null, link_attachment_url?: string | null, text_with_styling_info?: { offset?: number | null, length?: number | null, styling_info?: string[] | null }[] | null } | null, ghost_post_status?: string | null, ghost_post_expiration_timestamp?: string | null, location_id?: string | null, is_verified?: boolean | null, profile_picture_url?: string | null, reply_approval_status?: string | null }[] | null"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null, next?: string | null, previous?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.users.listReplies",
+      "shortPath": "users.listReplies",
+      "description": "Lists the replies the user wrote, newest first, with cursor paging and an optional date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_user_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url."
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD)."
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page (default 25, max 100)."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the previous page."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the next page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, media_product_type?: string | null, media_type?: string | null, media_url?: string | null, permalink?: string | null, owner?: { id?: string | null } | null, username?: string | null, text?: string | null, timestamp?: string | null, shortcode?: string | null, thumbnail_url?: string | null, children?: { data?: { id?: string | null }[] | null } | null, is_quote_post?: boolean | null, quoted_post?: { id?: string | null } | null, reposted_post?: { id?: string | null } | null, alt_text?: string | null, link_attachment_url?: string | null, has_replies?: boolean | null, is_reply?: boolean | null, is_reply_owned_by_me?: boolean | null, root_post?: { id?: string | null } | null, replied_to?: { id?: string | null } | null, hide_status?: string | null, reply_audience?: string | null, gif_url?: string | null, poll_attachment?: { option_a?: string | null, option_b?: string | null, option_c?: string | null, option_d?: string | null, option_a_votes_percentage?: number | null, option_b_votes_percentage?: number | null, option_c_votes_percentage?: number | null, option_d_votes_percentage?: number | null, total_votes?: number | null, expiration_timestamp?: string | null } | null, topic_tag?: string | null, is_spoiler_media?: boolean | null, text_entities?: any | null, text_attachment?: { plaintext?: string | null, link_attachment_url?: string | null, text_with_styling_info?: { offset?: number | null, length?: number | null, styling_info?: string[] | null }[] | null } | null, ghost_post_status?: string | null, ghost_post_expiration_timestamp?: string | null, location_id?: string | null, is_verified?: boolean | null, profile_picture_url?: string | null, reply_approval_status?: string | null }[] | null"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null, next?: string | null, previous?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threads.api.users.listThreads",
+      "shortPath": "users.listThreads",
+      "description": "Lists the posts the user created, newest first, with cursor paging (`before`/`after`), an optional `since`/`until` date range and `limit` (default 25, max 100). `fields` picks the media fields returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threads_user_id",
+            "optional": false,
+            "type": "string",
+            "description": "Threads user ID, or `me` for the connected user."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url."
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the range: Unix timestamp or date (YYYY-MM-DD)."
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the range: Unix timestamp or date (YYYY-MM-DD)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page (default 25, max 100)."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the previous page."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for the next page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, media_product_type?: string | null, media_type?: string | null, media_url?: string | null, permalink?: string | null, owner?: { id?: string | null } | null, username?: string | null, text?: string | null, timestamp?: string | null, shortcode?: string | null, thumbnail_url?: string | null, children?: { data?: { id?: string | null }[] | null } | null, is_quote_post?: boolean | null, quoted_post?: { id?: string | null } | null, reposted_post?: { id?: string | null } | null, alt_text?: string | null, link_attachment_url?: string | null, has_replies?: boolean | null, is_reply?: boolean | null, is_reply_owned_by_me?: boolean | null, root_post?: { id?: string | null } | null, replied_to?: { id?: string | null } | null, hide_status?: string | null, reply_audience?: string | null, gif_url?: string | null, poll_attachment?: { option_a?: string | null, option_b?: string | null, option_c?: string | null, option_d?: string | null, option_a_votes_percentage?: number | null, option_b_votes_percentage?: number | null, option_c_votes_percentage?: number | null, option_d_votes_percentage?: number | null, total_votes?: number | null, expiration_timestamp?: string | null } | null, topic_tag?: string | null, is_spoiler_media?: boolean | null, text_entities?: any | null, text_attachment?: { plaintext?: string | null, link_attachment_url?: string | null, text_with_styling_info?: { offset?: number | null, length?: number | null, styling_info?: string[] | null }[] | null } | null, ghost_post_status?: string | null, ghost_post_expiration_timestamp?: string | null, location_id?: string | null, is_verified?: boolean | null, profile_picture_url?: string | null, reply_approval_status?: string | null }[] | null"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null, next?: string | null, previous?: string | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "threads.webhooks.delete",
+      "shortPath": "delete",
+      "description": "A post the connected user deleted (needs threads_delete).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "target_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "has_uid_field",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ value: { id: string | number, owner?: { owner_id?: string | number }, deleted_at?: string, timestamp?: string, username?: string }, field: delete }"
+          }
+        ]
+      },
+      "responseType": "{ app_id: string | number, topic: string, target_id: string | number, time: number, subscription_id?: string | number, has_uid_field?: boolean, values: { value: { id: string | number, owner?: { owner_id?: string | number }, deleted_at?: string, timestamp?: string, username?: string }, field: delete } }",
+      "usageExample": "threads({\n    webhookHooks: {\n        delete: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "threads.webhooks.mentions",
+      "shortPath": "mentions",
+      "description": "A public post that mentions the connected user (needs threads_manage_mentions).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "target_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "has_uid_field",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ value: { id: string | number, username?: string, text?: string, media_type?: string, media_product_type?: string, media_url?: string, permalink?: string, shortcode?: string, timestamp?: string, thumbnail_url?: string, alt_text?: string, gif_url?: string, has_replies?: boolean, is_quote_post?: boolean, is_reply?: boolean, is_verified?: boolean, profile_picture_url?: string, replied_to?: { id?: string | number }, quoted_post?: { id?: string | number }, reposted_post?: { id?: string | number }, root_post?: { id?: string | number, owner_id?: string | number, username?: string }, poll_attachment?: Record<string, any> }, field: mentions }"
+          }
+        ]
+      },
+      "responseType": "{ app_id: string | number, topic: string, target_id: string | number, time: number, subscription_id?: string | number, has_uid_field?: boolean, values: { value: { id: string | number, username?: string, text?: string, media_type?: string, media_product_type?: string, media_url?: string, permalink?: string, shortcode?: string, timestamp?: string, thumbnail_url?: string, alt_text?: string, gif_url?: string, has_replies?: boolean, is_quote_post?: boolean, is_reply?: boolean, is_verified?: boolean, profile_picture_url?: string, replied_to?: { id?: string | number }, quoted_post?: { id?: string | number }, reposted_post?: { id?: string | number }, root_post?: { id?: string | number, owner_id?: string | number, username?: string }, poll_attachment?: Record<string, any> }, field: mentions } }",
+      "usageExample": "threads({\n    webhookHooks: {\n        mentions: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "threads.webhooks.publish",
+      "shortPath": "publish",
+      "description": "A post or reply the connected user published.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "target_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "has_uid_field",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ value: { id: string | number, username?: string, text?: string, media_type?: string, media_product_type?: string, media_url?: string, permalink?: string, shortcode?: string, timestamp?: string, thumbnail_url?: string, alt_text?: string, gif_url?: string, has_replies?: boolean, is_quote_post?: boolean, is_reply?: boolean, is_verified?: boolean, profile_picture_url?: string, replied_to?: { id?: string | number }, quoted_post?: { id?: string | number }, reposted_post?: { id?: string | number }, root_post?: { id?: string | number, owner_id?: string | number, username?: string }, poll_attachment?: Record<string, any> }, field: publish }"
+          }
+        ]
+      },
+      "responseType": "{ app_id: string | number, topic: string, target_id: string | number, time: number, subscription_id?: string | number, has_uid_field?: boolean, values: { value: { id: string | number, username?: string, text?: string, media_type?: string, media_product_type?: string, media_url?: string, permalink?: string, shortcode?: string, timestamp?: string, thumbnail_url?: string, alt_text?: string, gif_url?: string, has_replies?: boolean, is_quote_post?: boolean, is_reply?: boolean, is_verified?: boolean, profile_picture_url?: string, replied_to?: { id?: string | number }, quoted_post?: { id?: string | number }, reposted_post?: { id?: string | number }, root_post?: { id?: string | number, owner_id?: string | number, username?: string }, poll_attachment?: Record<string, any> }, field: publish } }",
+      "usageExample": "threads({\n    webhookHooks: {\n        publish: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "threads.webhooks.replies",
+      "shortPath": "replies",
+      "description": "A reply on one of the connected user's posts (needs threads_read_replies).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "target_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "has_uid_field",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ value: { id: string | number, username?: string, text?: string, media_type?: string, media_product_type?: string, media_url?: string, permalink?: string, shortcode?: string, timestamp?: string, thumbnail_url?: string, alt_text?: string, gif_url?: string, has_replies?: boolean, is_quote_post?: boolean, is_reply?: boolean, is_verified?: boolean, profile_picture_url?: string, replied_to?: { id?: string | number }, quoted_post?: { id?: string | number }, reposted_post?: { id?: string | number }, root_post?: { id?: string | number, owner_id?: string | number, username?: string }, poll_attachment?: Record<string, any> }, field: replies }"
+          }
+        ]
+      },
+      "responseType": "{ app_id: string | number, topic: string, target_id: string | number, time: number, subscription_id?: string | number, has_uid_field?: boolean, values: { value: { id: string | number, username?: string, text?: string, media_type?: string, media_product_type?: string, media_url?: string, permalink?: string, shortcode?: string, timestamp?: string, thumbnail_url?: string, alt_text?: string, gif_url?: string, has_replies?: boolean, is_quote_post?: boolean, is_reply?: boolean, is_verified?: boolean, profile_picture_url?: string, replied_to?: { id?: string | number }, quoted_post?: { id?: string | number }, reposted_post?: { id?: string | number }, root_post?: { id?: string | number, owner_id?: string | number, username?: string }, poll_attachment?: Record<string, any> }, field: replies } }",
+      "usageExample": "threads({\n    webhookHooks: {\n        replies: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "threads.webhooks.verification",
+      "shortPath": "verification",
+      "description": "Meta's subscription check: echoes hub.challenge when hub.verify_token matches.",
+      "payload": {
+        "kind": "inline",
+        "type": "any"
+      },
+      "responseType": "{ mode: subscribe, challenge: string }",
+      "usageExample": "threads({\n    webhookHooks: {\n        verification: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "social"
+}

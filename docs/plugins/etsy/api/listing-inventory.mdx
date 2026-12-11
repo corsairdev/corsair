@@ -1,0 +1,337 @@
+---
+title: "Etsy API: Listing Inventory"
+sidebarTitle: "Listing Inventory"
+description: "Etsy API reference for Listing Inventory: 3 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`listingInventory.get`
+
+Retrieves the inventory record for a listing. Listings you did not edit using the Etsy.com inventory tools have no inventory records. Only the owner of the listing may retrieve its inventory record.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listingInventory.get({ listing_id: 192837465 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `show_deleted` | `boolean` | No | A boolean value for inventory whether to include deleted products and their offerings. Default value is false. |
+| `includes` | `Listing` | No | An enumerated string that attaches a valid association. Default value is null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[] \| null` | No | A JSON array of products available in a listing, even if only one product. All field names in the JSON blobs are lowercase. |
+| `price_on_property` | `number[] \| null` | No | An array of unique [listing property](/documentation/reference#operation/getListingInventory) ID integers for the properties that change product prices, if any. For example, if you charge specific prices for different sized products in the same listing, then this array contains the property ID for size. |
+| `quantity_on_property` | `number[] \| null` | No | An array of unique [listing property](/documentation/reference#operation/getListingInventory) ID integers for the properties that change the quantity of the products, if any. For example, if you stock specific quantities of different colored products in the same listing, then this array contains the property ID for color. |
+| `sku_on_property` | `number[] \| null` | No | An array of unique [listing property](/documentation/reference#operation/getListingInventory) ID integers for the properties that change the product SKU, if any. For example, if you use specific skus for different colored products in the same listing, then this array contains the property ID for color. |
+| `readiness_state_on_property` | `number[] \| null` | No | An array of unique [listing property](/documentation/reference#operation/getListingInventory) ID integers for the properties that change processing profile, if any. For example, if you need specific processing profiles for different colored products in the same listing, then this array contains the property ID for color. |
+| `listing` | `object \| null` | No | An enumerated string that attaches a valid association. Default value is null. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  product_id?: number | null,
+  sku?: string | null,
+  is_deleted?: boolean | null,
+  offerings?: {
+    offering_id?: number | null,
+    quantity?: number | null,
+    is_enabled?: boolean | null,
+    is_deleted?: boolean | null,
+    price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    readiness_state_id?: number | null | null
+  }[] | null,
+  property_values?: {
+    property_id?: number | null,
+    property_name?: string | null | null,
+    scale_id?: number | null | null,
+    scale_name?: string | null | null,
+    value_ids?: number[] | null,
+    values?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="listing full type">
+
+```text
+{
+  listing_id?: number | null,
+  user_id?: number | null,
+  shop_id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  state?: string | null,
+  creation_timestamp?: number | null,
+  created_timestamp?: number | null,
+  ending_timestamp?: number | null,
+  original_creation_timestamp?: number | null,
+  last_modified_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  state_timestamp?: number | null | null,
+  quantity?: number | null,
+  shop_section_id?: number | null | null,
+  featured_rank?: number | null,
+  url?: string | null,
+  num_favorers?: number | null,
+  non_taxable?: boolean | null,
+  is_taxable?: boolean | null,
+  is_customizable?: boolean | null,
+  is_personalizable?: boolean | null,
+  listing_type?: string | null,
+  tags?: string[] | null,
+  materials?: string[] | null,
+  shipping_profile_id?: number | null | null,
+  return_policy_id?: number | null | null,
+  processing_min?: number | null | null,
+  processing_max?: number | null | null,
+  who_made?: string | null | null,
+  when_made?: string | null | null,
+  is_supply?: boolean | null | null,
+  item_weight?: number | null | null,
+  item_weight_unit?: string | null | null,
+  item_length?: number | null | null,
+  item_width?: number | null | null,
+  item_height?: number | null | null,
+  item_dimensions_unit?: string | null | null,
+  is_private?: boolean | null,
+  style?: string[] | null,
+  file_data?: string | null | null,
+  has_variations?: boolean | null,
+  should_auto_renew?: boolean | null,
+  language?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  converted_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  taxonomy_id?: number | null | null,
+  readiness_state_id?: number | null | null,
+  suggested_title?: string | null | null,
+  ecgt_garan_brand?: string | null | null,
+  ecgt_garan_years?: number | null | null,
+  ecgt_garan_model?: string | null | null,
+  ecgt_garan_guarantee_details?: string | null | null,
+  ecgt_other_commercial_guarantee_details?: string | null | null,
+  ecgt_after_sales_service_info?: string | null | null,
+  ecgt_software_update_details?: string | null | null,
+  ecgt_commercial_guarantee_enabled?: boolean | null | null,
+  gpsr_manufacturer_type?: string | null | null,
+  gpsr_manufacturer_id?: number | null | null,
+  gpsr_responsible_person_type?: string | null | null,
+  gpsr_responsible_person_id?: number | null | null,
+  gpsr_serial_number?: string | null | null,
+  gpsr_safety_warnings?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProduct
+
+`listingInventory.getProduct`
+
+Open API V3 endpoint to retrieve a ListingProduct by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listingInventory.getProduct({ listing_id: 192837465, product_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number` | Yes | The listing to return a ListingProduct for. |
+| `product_id` | `number` | Yes | The numeric ID for a specific [product](/documentation/reference#tag/ShopListing-Product) purchased from a listing. |
+| `legacy` | `boolean` | No | This parameter is needed to enable new parameters and response values related to processing profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number \| null` | No | The numeric ID for a specific [product](/documentation/reference#tag/ShopListing-Product) purchased from a listing. |
+| `sku` | `string \| null` | No | The SKU string for the product |
+| `is_deleted` | `boolean \| null` | No | When true, someone deleted this product. |
+| `offerings` | `object[] \| null` | No | A list of product offering entries for this product. |
+| `property_values` | `object[] \| null` | No | A list of property value entries for this product. Note: parenthesis characters (`(` and `)`) are not allowed. |
+
+<AccordionGroup>
+<Accordion title="offerings full type">
+
+```text
+{
+  offering_id?: number | null,
+  quantity?: number | null,
+  is_enabled?: boolean | null,
+  is_deleted?: boolean | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  readiness_state_id?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="property_values full type">
+
+```text
+{
+  property_id?: number | null,
+  property_name?: string | null | null,
+  scale_id?: number | null | null,
+  scale_name?: string | null | null,
+  value_ids?: number[] | null,
+  values?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`listingInventory.update`
+
+Replaces the inventory of a listing: every product with its SKU, property values and offerings (price, quantity, enabled), and which properties set price, quantity, SKU or processing profile (`*_on_property`). Products left out are removed, and new prices show on a live listing at once. The update fails if the SKUs, quantities, prices or processing profiles don't fit the `*_on_property` fields. Prices are floats: the amount divided by the divisor of Etsy's Money resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.listingInventory.update({
+	listing_id: 192837465,
+	products: [{
+		offerings: [{
+			price: 1,
+			quantity: 1,
+			is_enabled: true,
+			readiness_state_id: 18201076875,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `max_variations_supported` | `2 \| 3` | No | This parameter determines whether a third variation can be added to or updated for a listing. It accepts values of 2 or 3, where 3 enables third-variation support. |
+| `enable_scale_validation` | `boolean` | No | This temporary parameter indicates whether scale validation should be enabled for the request. It will be removed in the near future, at which point scale validation will be mandatory for all requests. |
+| `products` | `object[]` | Yes | A JSON array of products available in a listing, even if only one product. All field names in the JSON blobs are lowercase. |
+| `price_on_property` | `number[]` | No | An array of unique [listing property](/documentation/reference#operation/getListingInventory) ID integers for the properties that change product prices, if any. For example, if you charge specific prices for different sized products in the same listing, then this array contains the property ID for size. |
+| `quantity_on_property` | `number[]` | No | An array of unique [listing property](/documentation/reference#operation/getListingInventory) ID integers for the properties that change the quantity of the products, if any. For example, if you stock specific quantities of different colored products in the same listing, then this array contains the property ID for color. |
+| `sku_on_property` | `number[]` | No | An array of unique [listing property](/documentation/reference#operation/getListingInventory) ID integers for the properties that change the product SKU, if any. For example, if you use specific skus for different colored products in the same listing, then this array contains the property ID for color. |
+| `readiness_state_on_property` | `number[] \| null` | No | An array of unique [listing property](/documentation/reference#operation/getListingInventory) ID integers for the properties that change processing profile, if any. For example, if you need specific processing profiles for different colored products in the same listing, then this array contains the property ID for color. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  sku?: string | null,
+  property_values?: {
+    property_id: number,
+    value_ids: number[],
+    scale_id?: number | null,
+    property_name?: string,
+    values: string[]
+  }[],
+  offerings: {
+    price: number,
+    quantity: number,
+    is_enabled: boolean,
+    readiness_state_id: number | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[] \| null` | No | A JSON array of products available in a listing, even if only one product. All field names in the JSON blobs are lowercase. |
+| `price_on_property` | `number[] \| null` | No | An array of unique [listing property](/documentation/reference#operation/getListingInventory) ID integers for the properties that change product prices, if any. For example, if you charge specific prices for different sized products in the same listing, then this array contains the property ID for size. |
+| `quantity_on_property` | `number[] \| null` | No | An array of unique [listing property](/documentation/reference#operation/getListingInventory) ID integers for the properties that change the quantity of the products, if any. For example, if you stock specific quantities of different colored products in the same listing, then this array contains the property ID for color. |
+| `sku_on_property` | `number[] \| null` | No | An array of unique [listing property](/documentation/reference#operation/getListingInventory) ID integers for the properties that change the product SKU, if any. For example, if you use specific skus for different colored products in the same listing, then this array contains the property ID for color. |
+| `readiness_state_on_property` | `number[] \| null` | No | An array of unique [listing property](/documentation/reference#operation/getListingInventory) ID integers for the properties that change processing profile, if any. For example, if you need specific processing profiles for different colored products in the same listing, then this array contains the property ID for color. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  product_id?: number | null,
+  sku?: string | null,
+  is_deleted?: boolean | null,
+  offerings?: {
+    offering_id?: number | null,
+    quantity?: number | null,
+    is_enabled?: boolean | null,
+    is_deleted?: boolean | null,
+    price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    readiness_state_id?: number | null | null
+  }[] | null,
+  property_values?: {
+    property_id?: number | null,
+    property_name?: string | null | null,
+    scale_id?: number | null | null,
+    scale_name?: string | null | null,
+    value_ids?: number[] | null,
+    values?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,746 @@
+---
+title: "PlanetScale API: Dedicated Read Replicas"
+sidebarTitle: "Dedicated Read Replicas"
+description: "PlanetScale API reference for Dedicated Read Replicas: 6 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dedicatedReadReplicas.create`
+
+Create a dedicated read replica.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.dedicatedReadReplicas.create({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	name: 'feature-invoices',
+	region: 'us-east',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `name` | `string` | Yes | The dedicated read replica name |
+| `region` | `string` | Yes | The region slug for the dedicated read replica |
+| `replicas` | `number` | No | The number of instances serving reads. Defaults to 1. |
+| `cluster_size` | `string` | No | The cluster size SKU name. Defaults to the primary cluster size. |
+| `storage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  minimum_storage_bytes?: number,
+  maximum_storage_bytes?: number,
+  storage_autoscaling?: boolean,
+  storage_iops?: number,
+  storage_throughput_mibs?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the dedicated read replica |
+| `name` | `string \| null` | No | The name of the dedicated read replica |
+| `state` | `string \| null` | No | The state of the dedicated read replica: pending, ready, or deleting |
+| `replicas` | `number \| null` | No | The number of instances serving reads in this dedicated read replica |
+| `cluster_name` | `string \| null` | No | The SKU representing the cluster size of the dedicated read replica |
+| `cluster_display_name` | `string \| null` | No | The SKU representing the cluster size of the dedicated read replica, for display |
+| `access_host_url` | `string \| null` | No | The database connection host for the dedicated read replica |
+| `private_access_host_url` | `string \| null` | No | The private database connection host for the dedicated read replica |
+| `private_connection_service_name` | `string \| null \| null` | No | The service name to set up private connectivity for the dedicated read replica |
+| `minimum_storage_bytes` | `number \| null \| null` | No | The minimum storage size in bytes |
+| `maximum_storage_bytes` | `number \| null \| null` | No | The maximum storage size in bytes |
+| `storage_autoscaling` | `boolean \| null \| null` | No | Whether storage autoscaling is enabled |
+| `storage_type` | `string \| null \| null` | No | The storage type |
+| `storage_iops` | `number \| null \| null` | No | The storage IOPS |
+| `storage_throughput_mibs` | `number \| null \| null` | No | The storage throughput in MiB/s |
+| `volume_modifications_blocked_until` | `string \| null \| null` | No | When volume modifications will be allowed again |
+| `created_at` | `string \| null` | No | When the dedicated read replica was created |
+| `updated_at` | `string \| null` | No | When the dedicated read replica was last updated |
+| `ready_at` | `string \| null \| null` | No | When the dedicated read replica was ready to serve queries |
+| `ready` | `boolean \| null` | No | Whether or not the dedicated read replica is ready to serve queries |
+| `actor` | `object \| null` | No | — |
+| `region` | `object \| null` | No | — |
+| `parameters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null,
+  display_name?: string | null,
+  namespace?: string | null,
+  advanced?: boolean | null,
+  internal?: boolean | null,
+  category?: string | null | null,
+  description?: string | null,
+  parameter_type?: string | null,
+  default_value?: string | null | null,
+  disabled?: boolean | null,
+  requires_update?: string | null | null,
+  value?: string | null | null,
+  required?: boolean | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  restart?: boolean | null,
+  max?: string | null | null,
+  min?: string | null | null,
+  options?: string[] | null | null,
+  units?: string[] | null | null,
+  url?: string | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dedicatedReadReplicas.delete`
+
+Delete a dedicated read replica.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planetscale.api.dedicatedReadReplicas.delete({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	dedicated_read_replica: 'reader-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `dedicated_read_replica` | `string` | Yes | The name of the dedicated read replica |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## detachDedicatedReadReplica
+
+`dedicatedReadReplicas.detachDedicatedReadReplica`
+
+Detach a dedicated read replica.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.dedicatedReadReplicas.detachDedicatedReadReplica({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	dedicated_read_replica: 'reader-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `dedicated_read_replica` | `string` | Yes | The name of the dedicated read replica |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the branch |
+| `name` | `string \| null` | No | The name of the branch |
+| `created_at` | `string \| null` | No | When the branch was created |
+| `updated_at` | `string \| null` | No | When the branch was last updated |
+| `deleted_at` | `string \| null \| null` | No | When the branch was deleted |
+| `restore_checklist_completed_at` | `string \| null \| null` | No | When a user last marked a backup restore checklist as completed |
+| `schema_last_updated_at` | `string \| null \| null` | No | When the schema for the branch was last updated |
+| `kind` | `string \| null` | No | The kind of branch |
+| `mysql_address` | `string \| null \| null` | No | The MySQL address for the branch |
+| `mysql_edge_address` | `string \| null \| null` | No | The address of the MySQL provider for the branch |
+| `state` | `string \| null` | No | The current state of the branch |
+| `direct_vtgate` | `boolean \| null \| null` | No | True if the branch allows passwords to connect directly to a vtgate, bypassing load balancers |
+| `vtgate_size` | `string \| null \| null` | No | The size of the vtgate cluster for the branch |
+| `vtgate_name` | `string \| null \| null` | No | The public SKU representing the VTGate size |
+| `vtgate_count` | `number \| null \| null` | No | The number of vtgate instances in the branch |
+| `vtgate_autoscaling` | `boolean \| null \| null` | No | Whether VTGate autoscaling is enabled |
+| `vtgate_max_count` | `number \| null \| null` | No | The maximum number of VTGate instances when autoscaling is enabled |
+| `vtgate_target_cpu_utilization` | `number \| null \| null` | No | The target CPU utilization for VTGate autoscaling |
+| `cluster_name` | `string \| null` | No | The SKU representing the branch's cluster size |
+| `cluster_iops` | `number \| null \| null` | No | IOPS for the cluster |
+| `ready` | `boolean \| null` | No | Whether or not the branch is ready to serve queries |
+| `schema_ready` | `boolean \| null \| null` | No | Whether or not the schema is ready for queries |
+| `metal` | `boolean \| null` | No | Whether or not this is a metal database |
+| `production` | `boolean \| null` | No | Whether or not the branch is a production branch |
+| `safe_migrations` | `boolean \| null` | No | Whether or not the branch has safe migrations enabled |
+| `deletion_protected` | `boolean \| null` | No | Whether deletion protection is enabled for the branch |
+| `sharded` | `boolean \| null` | No | Whether or not the branch is sharded |
+| `shard_count` | `number \| null \| null` | No | The number of shards in the branch |
+| `keyspace_count` | `number \| null` | No | The number of keyspaces in the branch |
+| `stale_schema` | `boolean \| null` | No | Whether or not the branch has a stale schema |
+| `actor` | `object \| null` | No | — |
+| `restored_from_branch` | `object \| null` | No | — |
+| `private_edge_connectivity` | `boolean \| null` | No | True if private connections are enabled |
+| `has_replicas` | `boolean \| null` | No | True if the branch has replica servers |
+| `has_read_only_replicas` | `boolean \| null` | No | True if the branch has servers dedicated to read traffic |
+| `html_url` | `string \| null` | No | Planetscale app URL for the branch |
+| `url` | `string \| null` | No | Planetscale API URL for the branch |
+| `region` | `object \| null` | No | — |
+| `parent_branch` | `string \| null \| null` | No | The name of the parent branch from which the branch was created |
+| `encryption_key_id` | `string \| null \| null` | No | Beta: for PostgreSQL branches, the ARN of the multi-region KMS key that encrypts the database's backups and EBS volumes (on Metal, backups only) |
+| `vtgate_options` | `object \| null` | No | VTGate configuration options |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="restored_from_branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vtgate_options full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`dedicatedReadReplicas.get`
+
+Get a dedicated read replica.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.dedicatedReadReplicas.get({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	dedicated_read_replica: 'reader-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `dedicated_read_replica` | `string` | Yes | The name of the dedicated read replica |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the dedicated read replica |
+| `name` | `string \| null` | No | The name of the dedicated read replica |
+| `state` | `string \| null` | No | The state of the dedicated read replica: pending, ready, or deleting |
+| `replicas` | `number \| null` | No | The number of instances serving reads in this dedicated read replica |
+| `cluster_name` | `string \| null` | No | The SKU representing the cluster size of the dedicated read replica |
+| `cluster_display_name` | `string \| null` | No | The SKU representing the cluster size of the dedicated read replica, for display |
+| `access_host_url` | `string \| null` | No | The database connection host for the dedicated read replica |
+| `private_access_host_url` | `string \| null` | No | The private database connection host for the dedicated read replica |
+| `private_connection_service_name` | `string \| null \| null` | No | The service name to set up private connectivity for the dedicated read replica |
+| `minimum_storage_bytes` | `number \| null \| null` | No | The minimum storage size in bytes |
+| `maximum_storage_bytes` | `number \| null \| null` | No | The maximum storage size in bytes |
+| `storage_autoscaling` | `boolean \| null \| null` | No | Whether storage autoscaling is enabled |
+| `storage_type` | `string \| null \| null` | No | The storage type |
+| `storage_iops` | `number \| null \| null` | No | The storage IOPS |
+| `storage_throughput_mibs` | `number \| null \| null` | No | The storage throughput in MiB/s |
+| `volume_modifications_blocked_until` | `string \| null \| null` | No | When volume modifications will be allowed again |
+| `created_at` | `string \| null` | No | When the dedicated read replica was created |
+| `updated_at` | `string \| null` | No | When the dedicated read replica was last updated |
+| `ready_at` | `string \| null \| null` | No | When the dedicated read replica was ready to serve queries |
+| `ready` | `boolean \| null` | No | Whether or not the dedicated read replica is ready to serve queries |
+| `actor` | `object \| null` | No | — |
+| `region` | `object \| null` | No | — |
+| `parameters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null,
+  display_name?: string | null,
+  namespace?: string | null,
+  advanced?: boolean | null,
+  internal?: boolean | null,
+  category?: string | null | null,
+  description?: string | null,
+  parameter_type?: string | null,
+  default_value?: string | null | null,
+  disabled?: boolean | null,
+  requires_update?: string | null | null,
+  value?: string | null | null,
+  required?: boolean | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  restart?: boolean | null,
+  max?: string | null | null,
+  min?: string | null | null,
+  options?: string[] | null | null,
+  units?: string[] | null | null,
+  url?: string | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dedicatedReadReplicas.list`
+
+List dedicated read replicas.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.dedicatedReadReplicas.list({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  state?: string | null,
+  replicas?: number | null,
+  cluster_name?: string | null,
+  cluster_display_name?: string | null,
+  access_host_url?: string | null,
+  private_access_host_url?: string | null,
+  private_connection_service_name?: string | null | null,
+  minimum_storage_bytes?: number | null | null,
+  maximum_storage_bytes?: number | null | null,
+  storage_autoscaling?: boolean | null | null,
+  storage_type?: string | null | null,
+  storage_iops?: number | null | null,
+  storage_throughput_mibs?: number | null | null,
+  volume_modifications_blocked_until?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ready_at?: string | null | null,
+  ready?: boolean | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null,
+  region?: {
+    id?: string | null,
+    provider?: string | null,
+    enabled?: boolean | null,
+    public_ip_addresses?: string[] | null,
+    display_name?: string | null,
+    location?: string | null,
+    slug?: string | null,
+    current_default?: boolean | null,
+    mysql_supported?: boolean | null,
+    postgresql_supported?: boolean | null,
+    neki_supported?: boolean | null,
+    tenancy?: string | null,
+    available?: boolean | null | null,
+    availability_zones?: {
+      name?: string | null,
+      id?: string | null | null,
+      default?: boolean | null
+    }[] | null | null
+  } | null,
+  parameters?: {
+    id?: string | null | null,
+    name?: string | null,
+    display_name?: string | null,
+    namespace?: string | null,
+    advanced?: boolean | null,
+    internal?: boolean | null,
+    category?: string | null | null,
+    description?: string | null,
+    parameter_type?: string | null,
+    default_value?: string | null | null,
+    disabled?: boolean | null,
+    requires_update?: string | null | null,
+    value?: string | null | null,
+    required?: boolean | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    restart?: boolean | null,
+    max?: string | null | null,
+    min?: string | null | null,
+    options?: string[] | null | null,
+    units?: string[] | null | null,
+    url?: string | null,
+    actor?: {
+      id?: string | null,
+      display_name?: string | null,
+      avatar_url?: string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`dedicatedReadReplicas.update`
+
+Update a dedicated read replica.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.dedicatedReadReplicas.update({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	dedicated_read_replica: 'reader-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `dedicated_read_replica` | `string` | Yes | The name of the dedicated read replica |
+| `replicas` | `number` | No | The number of instances serving reads |
+| `cluster_size` | `string` | No | The cluster size SKU name |
+| `parameters` | `object` | No | Configuration parameters nested by namespace (e.g., &#123;"pgconf": &#123;"max_connections": "300"&#125;&#125;). Values must be greater than or equal to the primary's. |
+| `storage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="storage full type">
+
+```text
+{
+  minimum_storage_bytes?: number,
+  maximum_storage_bytes?: number,
+  storage_autoscaling?: boolean,
+  storage_iops?: number,
+  storage_throughput_mibs?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the dedicated read replica |
+| `name` | `string \| null` | No | The name of the dedicated read replica |
+| `state` | `string \| null` | No | The state of the dedicated read replica: pending, ready, or deleting |
+| `replicas` | `number \| null` | No | The number of instances serving reads in this dedicated read replica |
+| `cluster_name` | `string \| null` | No | The SKU representing the cluster size of the dedicated read replica |
+| `cluster_display_name` | `string \| null` | No | The SKU representing the cluster size of the dedicated read replica, for display |
+| `access_host_url` | `string \| null` | No | The database connection host for the dedicated read replica |
+| `private_access_host_url` | `string \| null` | No | The private database connection host for the dedicated read replica |
+| `private_connection_service_name` | `string \| null \| null` | No | The service name to set up private connectivity for the dedicated read replica |
+| `minimum_storage_bytes` | `number \| null \| null` | No | The minimum storage size in bytes |
+| `maximum_storage_bytes` | `number \| null \| null` | No | The maximum storage size in bytes |
+| `storage_autoscaling` | `boolean \| null \| null` | No | Whether storage autoscaling is enabled |
+| `storage_type` | `string \| null \| null` | No | The storage type |
+| `storage_iops` | `number \| null \| null` | No | The storage IOPS |
+| `storage_throughput_mibs` | `number \| null \| null` | No | The storage throughput in MiB/s |
+| `volume_modifications_blocked_until` | `string \| null \| null` | No | When volume modifications will be allowed again |
+| `created_at` | `string \| null` | No | When the dedicated read replica was created |
+| `updated_at` | `string \| null` | No | When the dedicated read replica was last updated |
+| `ready_at` | `string \| null \| null` | No | When the dedicated read replica was ready to serve queries |
+| `ready` | `boolean \| null` | No | Whether or not the dedicated read replica is ready to serve queries |
+| `actor` | `object \| null` | No | — |
+| `region` | `object \| null` | No | — |
+| `parameters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null,
+  display_name?: string | null,
+  namespace?: string | null,
+  advanced?: boolean | null,
+  internal?: boolean | null,
+  category?: string | null | null,
+  description?: string | null,
+  parameter_type?: string | null,
+  default_value?: string | null | null,
+  disabled?: boolean | null,
+  requires_update?: string | null | null,
+  value?: string | null | null,
+  required?: boolean | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  restart?: boolean | null,
+  max?: string | null | null,
+  min?: string | null | null,
+  options?: string[] | null | null,
+  units?: string[] | null | null,
+  url?: string | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

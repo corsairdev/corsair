@@ -1,0 +1,258 @@
+---
+title: "Greenhouse API: Job Posts"
+sidebarTitle: "Job Posts"
+description: "Greenhouse API reference for Job Posts: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobPosts.create`
+
+Creates a job post by copying an existing post onto a job board, on the same job as the original. Requires harvest:job_posts:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.jobPosts.create({ template_job_post_id: 1, job_board_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_job_post_id` | `number` | Yes | Id of an existing job post to duplicate, from `GET /v3/job_posts`. The new post is created on the same parent job as the template and copies its content, questions, and configuration. The template post itself is unchanged. |
+| `title` | `string` | No | Public-facing title for the new post. When omitted, it is `Copy of ` followed by the template post's title, cut to 255 characters. |
+| `content` | `string \| null` | No | HTML body of the post shown to candidates. Sanitized server-side — only a limited element/attribute allowlist (including `iframe`, `video`, `source`) survives. Pass `null` or omit to inherit the template's content. |
+| `internal` | `boolean \| null` | No | If `true`, create the post on the organization's internal job board (employees only). If `false` or `null`, the post is external. Must be consistent with `job_board_id` — internal job boards only accept internal posts. |
+| `status` | `draft \| live` | No | Initial publication status. Use `live` to publish immediately or `draft` to save as an unpublished working copy. Defaults to `draft`. |
+| `demographic_question_set_id` | `number \| null` | No | Id of the demographic question set for the new post. From `GET /v3/demographic_question_sets`. When omitted or `null`, the post keeps the template's set. |
+| `job_board_id` | `number` | Yes | Id of the `job_board` to publish the post to. A single post belongs to one board at a time; resolve available boards via `GET /v3/job_boards`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `title` | `string \| null` | No | Public-facing title shown to candidates on the job board (e.g. `Senior Backend Engineer, Remote`). Distinct from the internal `job.name` — a single job can have several posts with different titles, one per board, language, or geography. |
+| `internal` | `boolean \| null` | No | If `true`, the post lives on an internal job board and is visible only to existing employees signed in to the internal board. If `false`, the post is external and lives on a public-facing `job_board`. Set by the board the post is associated with at create time. |
+| `active` | `boolean \| null` | No | If `true`, the post has not been deleted. Deleted posts are excluded by default; pass `active=false` on the list endpoint to retrieve them. |
+| `live` | `boolean \| null` | No | If `true`, the post is published (`job_application_status` is `live`) and its job board is also live. A post on an unpublished board is **not** `live` — its `public_url` returns a 404 until the board is enabled. |
+| `featured` | `boolean \| null` | No | If `true`, the post is currently featured on the organization's internal job board and surfaces in the weekly internal-jobs email. Only internal posts can be featured, and at most three can be featured at a time. |
+| `first_published_at` | `string \| null \| null` | No | Timestamp the post first transitioned to `live`, in ISO 8601. `null` for posts that have never been published. |
+| `content` | `string \| null \| null` | No | HTML body of the post. For posts on an internal job board, this is the internal-only body; for external posts, this is the body shown to candidates. Sanitized server-side — only a limited element/attribute allowlist (including `iframe`, `video`, `source`) survives. `null` while the post is still being scaffolded. Excludes the board's standardized `introduction` and `conclusion` and the post's pay ranges; fetch those from `GET /v3/job_boards` and `GET /v3/pay_input_ranges`. |
+| `language` | `string \| null \| null` | No | ISO 639-1 locale of the post, used to render the candidate-facing application form in the matching language (e.g. `en`, `fr`, `ja`). `null` when no locale has been chosen. |
+| `public_url` | `string \| null \| null` | No | Canonical public URL of the post on its job board, including the `gh_jid` tracking parameter. `null` when the post has no associated job board or the board has no public URL configured. |
+| `demographic_question_set_id` | `number \| null \| null` | No | Id of the demographic question set surfaced to candidates on this post for diversity, equity, and inclusion (DE&I) reporting. `null` when the post does not collect demographic data. |
+| `job_id` | `number \| null` | No | Id of the parent job (requisition) this post belongs to. A single job can have multiple posts; the job is the source of truth for the hiring team, openings, and interview plan. |
+| `job_board_id` | `number \| null` | No | Id of the `job_board` this post is published to. Resolves to either an external (careers site, syndicated board) or internal job board depending on `internal`. Each post belongs to exactly one board at a time. |
+| `questions` | `object[] \| null` | No | Application form questions presented to candidates on this post, including default questions (resume, cover letter, basic info) and any custom questions configured by the hiring team. Ordered as they appear on the form. |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  id?: number | null | null,
+  description?: string | null | null,
+  answer_type?: string | null,
+  required?: boolean | null | null,
+  private?: boolean | null,
+  label?: string | null,
+  name?: string | null,
+  options?: {
+    id?: number | null,
+    label?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobPosts.list`
+
+Lists job posts, the candidate-facing listings of jobs, each published to one job board. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:job_posts:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.jobPosts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `job_ids` | `number[]` | No | Return only posts belonging to these job (hiring plan) ids. Each job post is published against a single job. |
+| `job_board_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(active \| content \| created_at \| demographic_question_set_id \| featured \| first_published_at \| id \| internal \| internal_content \| job_board_id \| job_id \| language \| live \| public_url \| questions \| title \| updated_at)[]` | No | Comma separated list of fields to return |
+| `active` | `boolean` | No | Filter by whether the post is active (not deleted). Defaults to `true`; pass `false` to retrieve soft-deleted posts. |
+| `featured` | `boolean` | No | Filter by featured status on the organization's internal job board. Only internal posts can be featured. |
+| `live` | `boolean` | No | When `true`, return only posts that are published and whose job board is also live — equivalent to posts whose `public_url` is reachable. When `false`, return posts that are not published or whose board is not live. |
+| `internal` | `boolean` | No | Filter by post visibility. `true` returns posts on internal job boards (visible to employees); `false` returns external posts on public job boards. Omit to return both. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  title?: string | null,
+  internal?: boolean | null,
+  active?: boolean | null,
+  live?: boolean | null,
+  featured?: boolean | null,
+  first_published_at?: string | null | null,
+  content?: string | null | null,
+  language?: string | null | null,
+  public_url?: string | null | null,
+  demographic_question_set_id?: number | null | null,
+  job_id?: number | null,
+  job_board_id?: number | null,
+  questions?: {
+    id?: number | null | null,
+    description?: string | null | null,
+    answer_type?: string | null,
+    required?: boolean | null | null,
+    private?: boolean | null,
+    label?: string | null,
+    name?: string | null,
+    options?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jobPosts.update`
+
+Updates a job post's title or content. Use `job_application_status` to publish the post or return it to draft. Requires harvest:job_posts:update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.jobPosts.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `title` | `string` | No | New public-facing title for the post. Limited to 255 characters. |
+| `content` | `string \| null` | No | Replacement HTML body for the post. For internal posts this updates `internal_content`; for external posts it updates `content`. Sanitized server-side — only a limited element/attribute allowlist (including `iframe`, `video`, `source`) survives. |
+| `internal` | `boolean \| null` | No | Deprecated. This field is no longer in use. A post's internal/external visibility is fixed by the job board it belongs to. |
+| `job_application_status` | `draft \| live` | No | Transition the post's publication status. `live` publishes the post (subject to its job board also being live); `draft` returns it to an unpublished working state. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `title` | `string \| null` | No | Public-facing title shown to candidates on the job board (e.g. `Senior Backend Engineer, Remote`). Distinct from the internal `job.name` — a single job can have several posts with different titles, one per board, language, or geography. |
+| `internal` | `boolean \| null` | No | If `true`, the post lives on an internal job board and is visible only to existing employees signed in to the internal board. If `false`, the post is external and lives on a public-facing `job_board`. Set by the board the post is associated with at create time. |
+| `active` | `boolean \| null` | No | If `true`, the post has not been deleted. Deleted posts are excluded by default; pass `active=false` on the list endpoint to retrieve them. |
+| `live` | `boolean \| null` | No | If `true`, the post is published (`job_application_status` is `live`) and its job board is also live. A post on an unpublished board is **not** `live` — its `public_url` returns a 404 until the board is enabled. |
+| `featured` | `boolean \| null` | No | If `true`, the post is currently featured on the organization's internal job board and surfaces in the weekly internal-jobs email. Only internal posts can be featured, and at most three can be featured at a time. |
+| `first_published_at` | `string \| null \| null` | No | Timestamp the post first transitioned to `live`, in ISO 8601. `null` for posts that have never been published. |
+| `content` | `string \| null \| null` | No | HTML body of the post. For posts on an internal job board, this is the internal-only body; for external posts, this is the body shown to candidates. Sanitized server-side — only a limited element/attribute allowlist (including `iframe`, `video`, `source`) survives. `null` while the post is still being scaffolded. Excludes the board's standardized `introduction` and `conclusion` and the post's pay ranges; fetch those from `GET /v3/job_boards` and `GET /v3/pay_input_ranges`. |
+| `language` | `string \| null \| null` | No | ISO 639-1 locale of the post, used to render the candidate-facing application form in the matching language (e.g. `en`, `fr`, `ja`). `null` when no locale has been chosen. |
+| `public_url` | `string \| null \| null` | No | Canonical public URL of the post on its job board, including the `gh_jid` tracking parameter. `null` when the post has no associated job board or the board has no public URL configured. |
+| `demographic_question_set_id` | `number \| null \| null` | No | Id of the demographic question set surfaced to candidates on this post for diversity, equity, and inclusion (DE&I) reporting. `null` when the post does not collect demographic data. |
+| `job_id` | `number \| null` | No | Id of the parent job (requisition) this post belongs to. A single job can have multiple posts; the job is the source of truth for the hiring team, openings, and interview plan. |
+| `job_board_id` | `number \| null` | No | Id of the `job_board` this post is published to. Resolves to either an external (careers site, syndicated board) or internal job board depending on `internal`. Each post belongs to exactly one board at a time. |
+| `questions` | `object[] \| null` | No | Application form questions presented to candidates on this post, including default questions (resume, cover letter, basic info) and any custom questions configured by the hiring team. Ordered as they appear on the form. |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  id?: number | null | null,
+  description?: string | null | null,
+  answer_type?: string | null,
+  required?: boolean | null | null,
+  private?: boolean | null,
+  label?: string | null,
+  name?: string | null,
+  options?: {
+    id?: number | null,
+    label?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

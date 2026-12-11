@@ -1,0 +1,2085 @@
+---
+title: "Adyen API: Stores"
+sidebarTitle: "Stores"
+description: "Adyen API reference for Stores: 10 `adyen.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adyen API reference](/plugins/adyen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`stores.create`
+
+Create a store (POST /v3/stores).
+
+**Risk:** `write`
+
+```ts
+await corsair.adyen.api.stores.create({
+	address: { country: 'NL' },
+	description: 'The numeric value of the amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes#minor-units).',
+	merchantId: 'YOUR_MERCHANT_ACCOUNT_ID',
+	phoneNumber: '+13123456789',
+	shopperStatement: 'Springfield Shop',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object` | Yes | — |
+| `businessLineIds` | `string[]` | No | The unique identifiers of the [business lines](https://docs.adyen.com/api-explorer/legalentity/latest/post/businessLines#responses-200-id) that the store is associated with. If not specified, the business line of the merchant account is used. Required when there are multiple business lines under the merchant account. |
+| `description` | `string` | Yes | Your description of the store. |
+| `externalReferenceId` | `string` | No | The unique identifier of the store, used by certain payment methods and tax authorities. Required for CNPJ in Brazil, in the format 00.000.000/0000-00 separated by dots, slashes, hyphens, or without separators. Optional for SIRET in France, up to 14 digits. Optional for Zip in Australia, up to 50 digits. |
+| `localizedInformation` | `object` | No | — |
+| `merchantId` | `string` | Yes | The unique identifier of the merchant account that the store belongs to. |
+| `phoneNumber` | `string` | Yes | The phone number of the store in [E.164](https://en.wikipedia.org/wiki/E.164) format: a plus sign (`+`), the country code, and the phone number. For example, **+13123456789**. You can include spaces, hyphens, or brackets, such as **+1 (312) 345-6789**. We reject phone numbers that do not start with `+` and the country code, such as **3123456789** or **0031201234567**. The phone number can be from a different country than the store address. |
+| `reference` | `string` | No | Your reference to recognize the store by. Also known as the store code. Allowed characters: lowercase and uppercase letters without diacritics, numbers 0 through 9, hyphen (-), and underscore (_). If you do not provide a reference in your POST request, it is populated with the Adyen-generated [id](https://docs.adyen.com/api-explorer/Management/latest/post/stores#responses-200-id). |
+| `shopperStatement` | `string` | Yes | The store name to be shown on the shopper's bank or credit card statement and on the shopper receipt. Maximum length: 22 characters; can't be all numbers. |
+| `splitConfiguration` | `object` | No | — |
+| `subMerchantData` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city?: string,
+  country: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  postalCode?: string,
+  stateOrProvince?: string
+}
+```
+</Accordion>
+
+<Accordion title="localizedInformation full type">
+
+```text
+{
+  localShopperStatement: {
+    script: string,
+    value: string
+  }[],
+  localStoreName?: {
+    script: string,
+    value: string
+  }[],
+  localizedAddress?: {
+    fields: {
+      building?: string,
+      city: string,
+      district?: string,
+      line1: string,
+      postalCode?: string,
+      prefecture: string
+    },
+    script: ja-Kana | ja-Hani
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="splitConfiguration full type">
+
+```text
+{
+  balanceAccountId?: string,
+  splitConfigurationId?: string
+}
+```
+</Accordion>
+
+<Accordion title="subMerchantData full type">
+
+```text
+{
+  email: string,
+  id: string,
+  mcc: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `businessLineIds` | `string[] \| null` | No | The unique identifiers of the [business lines](https://docs.adyen.com/api-explorer/#/legalentity/latest/post/businesslines__resParam_id) that the store is associated with. If not specified, the business line of the merchant account is used. Required when there are multiple business lines under the merchant account. |
+| `description` | `string \| null` | No | The description of the store. |
+| `externalReferenceId` | `string \| null` | No | The unique identifier of the store, used by certain payment methods and tax authorities. Required for CNPJ in Brazil, in the format 00.000.000/0000-00 separated by dots, slashes, hyphens, or without separators. Optional for SIRET in France, up to 14 digits. Optional for Zip in Australia, up to 50 digits. |
+| `id` | `string \| null` | No | The unique identifier of the store. This value is generated by Adyen. |
+| `localizedInformation` | `object \| null` | No | — |
+| `merchantId` | `string \| null` | No | The unique identifier of the merchant account that the store belongs to. |
+| `phoneNumber` | `string \| null` | No | The phone number of the store, including '+' and country code in the [E.164](https://en.wikipedia.org/wiki/E.164) format. |
+| `reference` | `string \| null` | No | A reference to recognize the store by. Also known as the store code. Allowed characters: lowercase and uppercase letters without diacritics, numbers 0 through 9, hyphen (-), and underscore (_) |
+| `shopperStatement` | `string \| null` | No | The store name shown on the shopper's bank or credit card statement and on the shopper receipt. |
+| `splitConfiguration` | `object \| null` | No | — |
+| `status` | `string \| null` | No | The status of the store. Possible values are: - **active**. This value is assigned automatically when a store is created. - **inactive**. The terminals under the store are blocked from accepting new transactions, but capturing outstanding transactions is still possible. - **closed**. This status is irreversible. The terminals under the store are reassigned to the merchant inventory. |
+| `subMerchantData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  line3?: string | null,
+  postalCode?: string | null,
+  stateOrProvince?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="localizedInformation full type">
+
+```text
+{
+  localShopperStatement?: {
+    script?: string | null,
+    value?: string | null
+  }[] | null,
+  localStoreName?: {
+    script?: string | null,
+    value?: string | null
+  }[] | null,
+  localizedAddress?: {
+    fields?: {
+      building?: string | null,
+      city?: string | null,
+      district?: string | null,
+      line1?: string | null,
+      postalCode?: string | null,
+      prefecture?: string | null
+    } | null,
+    script?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="splitConfiguration full type">
+
+```text
+{
+  balanceAccountId?: string | null,
+  splitConfigurationId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subMerchantData full type">
+
+```text
+{
+  email?: string | null,
+  id?: string | null,
+  mcc?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`stores.get`
+
+Get a store (GET /v3/stores/&#123;storeId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.adyen.api.stores.get({ storeId: 'YOUR_STORE_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | The unique identifier of the store. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `businessLineIds` | `string[] \| null` | No | The unique identifiers of the [business lines](https://docs.adyen.com/api-explorer/#/legalentity/latest/post/businesslines__resParam_id) that the store is associated with. If not specified, the business line of the merchant account is used. Required when there are multiple business lines under the merchant account. |
+| `description` | `string \| null` | No | The description of the store. |
+| `externalReferenceId` | `string \| null` | No | The unique identifier of the store, used by certain payment methods and tax authorities. Required for CNPJ in Brazil, in the format 00.000.000/0000-00 separated by dots, slashes, hyphens, or without separators. Optional for SIRET in France, up to 14 digits. Optional for Zip in Australia, up to 50 digits. |
+| `id` | `string \| null` | No | The unique identifier of the store. This value is generated by Adyen. |
+| `localizedInformation` | `object \| null` | No | — |
+| `merchantId` | `string \| null` | No | The unique identifier of the merchant account that the store belongs to. |
+| `phoneNumber` | `string \| null` | No | The phone number of the store, including '+' and country code in the [E.164](https://en.wikipedia.org/wiki/E.164) format. |
+| `reference` | `string \| null` | No | A reference to recognize the store by. Also known as the store code. Allowed characters: lowercase and uppercase letters without diacritics, numbers 0 through 9, hyphen (-), and underscore (_) |
+| `shopperStatement` | `string \| null` | No | The store name shown on the shopper's bank or credit card statement and on the shopper receipt. |
+| `splitConfiguration` | `object \| null` | No | — |
+| `status` | `string \| null` | No | The status of the store. Possible values are: - **active**. This value is assigned automatically when a store is created. - **inactive**. The terminals under the store are blocked from accepting new transactions, but capturing outstanding transactions is still possible. - **closed**. This status is irreversible. The terminals under the store are reassigned to the merchant inventory. |
+| `subMerchantData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  line3?: string | null,
+  postalCode?: string | null,
+  stateOrProvince?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="localizedInformation full type">
+
+```text
+{
+  localShopperStatement?: {
+    script?: string | null,
+    value?: string | null
+  }[] | null,
+  localStoreName?: {
+    script?: string | null,
+    value?: string | null
+  }[] | null,
+  localizedAddress?: {
+    fields?: {
+      building?: string | null,
+      city?: string | null,
+      district?: string | null,
+      line1?: string | null,
+      postalCode?: string | null,
+      prefecture?: string | null
+    } | null,
+    script?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="splitConfiguration full type">
+
+```text
+{
+  balanceAccountId?: string | null,
+  splitConfigurationId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subMerchantData full type">
+
+```text
+{
+  email?: string | null,
+  id?: string | null,
+  mcc?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stores.list`
+
+Get a list of stores.
+
+**Risk:** `read`
+
+```ts
+await corsair.adyen.api.stores.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The number of the page to fetch. |
+| `pageSize` | `number` | No | The number of items to have on a page, maximum 100. The default is 10 items on a page. |
+| `reference` | `string` | No | The reference of the store. |
+| `merchantId` | `string` | No | The unique identifier of the merchant account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | List of stores |
+| `itemsTotal` | `number \| null` | No | Total number of items. |
+| `pagesTotal` | `number \| null` | No | Total number of pages. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  first?: {
+    href?: string | null
+  } | null,
+  last?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  prev?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null,
+  address?: {
+    city?: string | null,
+    country?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    postalCode?: string | null,
+    stateOrProvince?: string | null
+  } | null,
+  businessLineIds?: string[] | null,
+  description?: string | null,
+  externalReferenceId?: string | null,
+  id?: string | null,
+  localizedInformation?: {
+    localShopperStatement?: {
+      script?: string | null,
+      value?: string | null
+    }[] | null,
+    localStoreName?: {
+      script?: string | null,
+      value?: string | null
+    }[] | null,
+    localizedAddress?: {
+      fields?: {
+        building?: string | null,
+        city?: string | null,
+        district?: string | null,
+        line1?: string | null,
+        postalCode?: string | null,
+        prefecture?: string | null
+      } | null,
+      script?: string | null
+    }[] | null
+  } | null,
+  merchantId?: string | null,
+  phoneNumber?: string | null,
+  reference?: string | null,
+  shopperStatement?: string | null,
+  splitConfiguration?: {
+    balanceAccountId?: string | null,
+    splitConfigurationId?: string | null
+  } | null,
+  status?: string | null,
+  subMerchantData?: {
+    email?: string | null,
+    id?: string | null,
+    mcc?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terminalLogos.get
+
+`stores.terminalLogos.get`
+
+Get the terminal logo.
+
+**Risk:** `read`
+
+```ts
+await corsair.adyen.api.stores.terminalLogos.get({ storeId: 'YOUR_STORE_ID', model: 'AMS1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | The unique identifier of the store. |
+| `model` | `string` | Yes | The terminal model. Possible values: E355, VX675WIFIBT, VX680, VX690, VX700, VX820, M400, MX925, P400Plus, UX300, UX410, V200cPlus, V240mPlus, V400cPlus, V400m, e280, e285, e285p, S1E, S1EL, S1F2, S1L, S1U, S7T. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string \| null` | No | The image file, converted to a Base64-encoded string, of the logo to be shown on the terminal. |
+
+
+
+---
+
+## terminalLogos.update
+
+`stores.terminalLogos.update`
+
+Update the terminal logo.
+
+**Risk:** `write`
+
+```ts
+await corsair.adyen.api.stores.terminalLogos.update({ data: 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNCIgZmlsbD0iIzE1NjU0MyIvPjwvc3ZnPg==', storeId: 'ST3227C223222B5BPCMFXD2XG', model: 'S1F2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | The unique identifier of the store. |
+| `model` | `string` | Yes | The terminal model. Possible values: E355, VX675WIFIBT, VX680, VX690, VX700, VX820, M400, MX925, P400Plus, UX300, UX410, V200cPlus, V240mPlus, V400cPlus, V400m, e280, e285, e285p, S1E, S1EL, S1F2, S1L, S1U, S7T. |
+| `data` | `string` | No | The image file, converted to a Base64-encoded string, of the logo to be shown on the terminal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string \| null` | No | The image file, converted to a Base64-encoded string, of the logo to be shown on the terminal. |
+
+
+
+---
+
+## terminalSettings.get
+
+`stores.terminalSettings.get`
+
+Get terminal settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adyen.api.stores.terminalSettings.get({ storeId: 'YOUR_STORE_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | The unique identifier of the store. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardholderReceipt` | `object \| null` | No | — |
+| `connectivity` | `object \| null` | No | — |
+| `dcc` | `object \| null` | No | — |
+| `gratuities` | `object[] \| null` | No | Settings for tipping with or without predefined options to choose from. The maximum number of predefined options is four, or three plus the option to enter a custom tip. |
+| `hardware` | `object \| null` | No | — |
+| `homeScreen` | `object \| null` | No | — |
+| `kioskMode` | `object \| null` | No | — |
+| `localization` | `object \| null` | No | — |
+| `moto` | `object \| null` | No | — |
+| `nexo` | `object \| null` | No | — |
+| `offlineProcessing` | `object \| null` | No | — |
+| `opi` | `object \| null` | No | — |
+| `passcodes` | `object \| null` | No | — |
+| `payAtTable` | `object \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+| `receiptOptions` | `object \| null` | No | — |
+| `receiptPrinting` | `object \| null` | No | — |
+| `refunds` | `object \| null` | No | — |
+| `showCalculatedPercentageTippingAmount` | `boolean \| null \| null` | No | Show the tipping amount calculated from the percentage next to each tipping percentage option on the terminal screen, for example `10 % \| 10 EUR` for a 100 EUR payment. |
+| `signature` | `object \| null` | No | — |
+| `skipTipConfirmationOnTerminal` | `boolean \| null \| null` | No | Skip the tip confirmation step of the Adyen payment app on the terminal. Set to **true** only if your own app that handles tipping is installed on the same terminal. If your app is not installed on the terminal, set to **false**. |
+| `standalone` | `object \| null` | No | — |
+| `storeAndForward` | `object \| null` | No | — |
+| `surcharge` | `object \| null` | No | — |
+| `tapToPay` | `object \| null` | No | — |
+| `terminalInstructions` | `object \| null` | No | — |
+| `timeouts` | `object \| null` | No | — |
+| `wifiProfiles` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cardholderReceipt full type">
+
+```text
+{
+  headerForAuthorizedReceipt?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="connectivity full type">
+
+```text
+{
+  simcardStatus?: string | null,
+  terminalIPAddressURL?: {
+    eventLocalUrls?: {
+      encrypted?: boolean | null,
+      password?: string | null,
+      url?: string | null,
+      username?: string | null
+    }[] | null,
+    eventPublicUrls?: {
+      encrypted?: boolean | null,
+      password?: string | null,
+      url?: string | null,
+      username?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="dcc full type">
+
+```text
+{
+  enableDcc?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="gratuities full type">
+
+```text
+{
+  allowCustomAmount?: boolean | null,
+  currency?: string | null,
+  predefinedTipEntries?: string[] | null,
+  usePredefinedTipEntries?: boolean | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="hardware full type">
+
+```text
+{
+  displayMaximumBackLight?: number | null,
+  resetTotalsHour?: number | null,
+  restartHour?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="homeScreen full type">
+
+```text
+{
+  hideNavigationBar?: boolean | null,
+  showPaymentsMenu?: boolean | null,
+  showSettingsMenu?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="kioskMode full type">
+
+```text
+{
+  allowedAppsInKioskMode?: string[] | null,
+  kioskAppOnStartup?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="localization full type">
+
+```text
+{
+  language?: string | null,
+  secondaryLanguage?: string | null,
+  timezone?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="moto full type">
+
+```text
+{
+  enableMoto?: boolean | null,
+  maxAmount?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="nexo full type">
+
+```text
+{
+  displayUrls?: {
+    localUrls?: {
+      encrypted?: boolean | null,
+      password?: string | null,
+      url?: string | null,
+      username?: string | null
+    }[] | null,
+    publicUrls?: {
+      encrypted?: boolean | null,
+      password?: string | null,
+      url?: string | null,
+      username?: string | null
+    }[] | null
+  } | null,
+  encryptionKey?: {
+    identifier?: string | null,
+    passphrase?: string | null,
+    version?: number | null
+  } | null,
+  eventUrls?: {
+    eventLocalUrls?: {
+      encrypted?: boolean | null,
+      password?: string | null,
+      url?: string | null,
+      username?: string | null
+    }[] | null,
+    eventPublicUrls?: {
+      encrypted?: boolean | null,
+      password?: string | null,
+      url?: string | null,
+      username?: string | null
+    }[] | null
+  } | null,
+  nexoEventUrls?: string[] | null,
+  notification?: {
+    category?: string | null,
+    details?: string | null,
+    enabled?: boolean | null,
+    showButton?: boolean | null,
+    title?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="offlineProcessing full type">
+
+```text
+{
+  chipFloorLimit?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="opi full type">
+
+```text
+{
+  enablePayAtTable?: boolean | null,
+  payAtTableStoreNumber?: string | null,
+  payAtTableURL?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="passcodes full type">
+
+```text
+{
+  adminMenuPin?: string | null,
+  refundPin?: string | null,
+  screenLockPin?: string | null,
+  txMenuPin?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payAtTable full type">
+
+```text
+{
+  authenticationMethod?: string | null,
+  enablePayAtTable?: boolean | null,
+  paymentInstrument?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  contactlessCurrency?: string | null,
+  hideMinorUnitsInCurrencies?: string[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="receiptOptions full type">
+
+```text
+{
+  headerLine1?: string | null,
+  headerLine2?: string | null,
+  logo?: string | null,
+  promptBeforePrinting?: boolean | null,
+  qrCodeData?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="receiptPrinting full type">
+
+```text
+{
+  merchantApproved?: boolean | null,
+  merchantCancelled?: boolean | null,
+  merchantCaptureApproved?: boolean | null,
+  merchantCaptureRefused?: boolean | null,
+  merchantRefundApproved?: boolean | null,
+  merchantRefundRefused?: boolean | null,
+  merchantRefused?: boolean | null,
+  merchantVoid?: boolean | null,
+  shopperApproved?: boolean | null,
+  shopperCancelled?: boolean | null,
+  shopperCaptureApproved?: boolean | null,
+  shopperCaptureRefused?: boolean | null,
+  shopperRefundApproved?: boolean | null,
+  shopperRefundRefused?: boolean | null,
+  shopperRefused?: boolean | null,
+  shopperVoid?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  referenced?: {
+    enableStandaloneRefunds?: boolean | null
+  } | null,
+  unreferenced?: {
+    enableUnreferencedRefunds?: boolean | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="signature full type">
+
+```text
+{
+  askSignatureOnScreen?: boolean | null,
+  deviceName?: string | null,
+  deviceSlogan?: string | null,
+  skipSignature?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="standalone full type">
+
+```text
+{
+  currencyCode?: string | null,
+  enableGratuities?: boolean | null,
+  enableStandalone?: boolean | null,
+  merchantReference?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="storeAndForward full type">
+
+```text
+{
+  maxAmount?: {
+    amount?: number | null,
+    currencyCode?: string | null
+  }[] | null,
+  maxPayments?: number | null,
+  supportedCardTypes?: {
+    credit?: boolean | null,
+    debit?: boolean | null,
+    deferredDebit?: boolean | null,
+    prepaid?: boolean | null,
+    unknown?: boolean | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="surcharge full type">
+
+```text
+{
+  askConfirmation?: boolean | null,
+  configurations?: {
+    brand?: string | null,
+    commercial?: boolean | null,
+    country?: string[] | null,
+    currencies?: {
+      amount?: number | null,
+      currencyCode?: string | null,
+      maxAmount?: number | null,
+      percentage?: number | null
+    }[] | null,
+    sources?: string[] | null
+  }[] | null,
+  disclosureOnPresentCard?: boolean | null,
+  excludeGratuityFromSurcharge?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tapToPay full type">
+
+```text
+{
+  merchantDisplayName?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="terminalInstructions full type">
+
+```text
+{
+  adyenAppRestart?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="timeouts full type">
+
+```text
+{
+  fromActiveToSleep?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="wifiProfiles full type">
+
+```text
+{
+  profiles?: {
+    authType?: string | null,
+    autoWifi?: boolean | null,
+    bssType?: string | null,
+    channel?: number | null,
+    defaultProfile?: boolean | null,
+    domainSuffix?: string | null,
+    eap?: string | null,
+    eapCaCert?: {
+      data?: string | null,
+      name?: string | null
+    } | null,
+    eapClientCert?: {
+      data?: string | null,
+      name?: string | null
+    } | null,
+    eapClientKey?: {
+      data?: string | null,
+      name?: string | null
+    } | null,
+    eapClientPwd?: string | null,
+    eapIdentity?: string | null,
+    eapIntermediateCert?: {
+      data?: string | null,
+      name?: string | null
+    } | null,
+    eapPwd?: string | null,
+    hiddenSsid?: boolean | null,
+    name?: string | null,
+    psk?: string | null,
+    ssid?: string | null,
+    wsec?: string | null
+  }[] | null,
+  settings?: {
+    band?: string | null,
+    roaming?: boolean | null,
+    timeout?: number | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terminalSettings.update
+
+`stores.terminalSettings.update`
+
+Update terminal settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adyen.api.stores.terminalSettings.update({ storeId: 'YOUR_STORE_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | The unique identifier of the store. |
+| `cardholderReceipt` | `object \| null` | No | — |
+| `connectivity` | `object \| null` | No | — |
+| `dcc` | `object \| null` | No | — |
+| `gratuities` | `object[] \| null` | No | Settings for tipping with or without predefined options to choose from. The maximum number of predefined options is four, or three plus the option to enter a custom tip. |
+| `hardware` | `object \| null` | No | — |
+| `homeScreen` | `object \| null` | No | — |
+| `kioskMode` | `object \| null` | No | — |
+| `localization` | `object \| null` | No | — |
+| `moto` | `object \| null` | No | — |
+| `nexo` | `object \| null` | No | — |
+| `offlineProcessing` | `object \| null` | No | — |
+| `opi` | `object \| null` | No | — |
+| `passcodes` | `object \| null` | No | — |
+| `payAtTable` | `object \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+| `receiptOptions` | `object \| null` | No | — |
+| `receiptPrinting` | `object \| null` | No | — |
+| `refunds` | `object \| null` | No | — |
+| `showCalculatedPercentageTippingAmount` | `boolean \| null` | No | Show the tipping amount calculated from the percentage next to each tipping percentage option on the terminal screen, for example `10 % \| 10 EUR` for a 100 EUR payment. |
+| `signature` | `object \| null` | No | — |
+| `skipTipConfirmationOnTerminal` | `boolean \| null` | No | Skip the tip confirmation step of the Adyen payment app on the terminal. Set to **true** only if your own app that handles tipping is installed on the same terminal. If your app is not installed on the terminal, set to **false**. |
+| `standalone` | `object \| null` | No | — |
+| `storeAndForward` | `object \| null` | No | — |
+| `surcharge` | `object \| null` | No | — |
+| `tapToPay` | `object \| null` | No | — |
+| `terminalInstructions` | `object \| null` | No | — |
+| `timeouts` | `object \| null` | No | — |
+| `wifiProfiles` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cardholderReceipt full type">
+
+```text
+{
+  headerForAuthorizedReceipt?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="connectivity full type">
+
+```text
+{
+  simcardStatus?: ACTIVATED | INVENTORY,
+  terminalIPAddressURL?: {
+    eventLocalUrls?: {
+      encrypted?: boolean,
+      password?: string,
+      url?: string,
+      username?: string
+    }[],
+    eventPublicUrls?: {
+      encrypted?: boolean,
+      password?: string,
+      url?: string,
+      username?: string
+    }[]
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="dcc full type">
+
+```text
+{
+  enableDcc?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="gratuities full type">
+
+```text
+{
+  allowCustomAmount?: boolean,
+  currency?: string,
+  predefinedTipEntries?: string[],
+  usePredefinedTipEntries?: boolean
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hardware full type">
+
+```text
+{
+  displayMaximumBackLight?: number,
+  resetTotalsHour?: number,
+  restartHour?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="homeScreen full type">
+
+```text
+{
+  hideNavigationBar?: boolean,
+  showPaymentsMenu?: boolean,
+  showSettingsMenu?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="kioskMode full type">
+
+```text
+{
+  allowedAppsInKioskMode?: string[],
+  kioskAppOnStartup?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="localization full type">
+
+```text
+{
+  language?: string,
+  secondaryLanguage?: string,
+  timezone?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="moto full type">
+
+```text
+{
+  enableMoto?: boolean,
+  maxAmount?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="nexo full type">
+
+```text
+{
+  displayUrls?: {
+    localUrls?: {
+      encrypted?: boolean,
+      password?: string,
+      url?: string,
+      username?: string
+    }[],
+    publicUrls?: {
+      encrypted?: boolean,
+      password?: string,
+      url?: string,
+      username?: string
+    }[]
+  },
+  encryptionKey?: {
+    identifier?: string,
+    passphrase?: string,
+    version?: number
+  },
+  eventUrls?: {
+    eventLocalUrls?: {
+      encrypted?: boolean,
+      password?: string,
+      url?: string,
+      username?: string
+    }[],
+    eventPublicUrls?: {
+      encrypted?: boolean,
+      password?: string,
+      url?: string,
+      username?: string
+    }[]
+  },
+  nexoEventUrls?: string[],
+  notification?: {
+    category?: SaleWakeUp | KeyPressed | "",
+    details?: string,
+    enabled?: boolean,
+    showButton?: boolean,
+    title?: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="offlineProcessing full type">
+
+```text
+{
+  chipFloorLimit?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="opi full type">
+
+```text
+{
+  enablePayAtTable?: boolean,
+  payAtTableStoreNumber?: string,
+  payAtTableURL?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="passcodes full type">
+
+```text
+{
+  adminMenuPin?: string,
+  refundPin?: string,
+  screenLockPin?: string,
+  txMenuPin?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="payAtTable full type">
+
+```text
+{
+  authenticationMethod?: MAGSWIPE | MKE,
+  enablePayAtTable?: boolean,
+  paymentInstrument?: Cash | Card | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  contactlessCurrency?: string,
+  hideMinorUnitsInCurrencies?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="receiptOptions full type">
+
+```text
+{
+  headerLine1?: string,
+  headerLine2?: string,
+  logo?: string,
+  promptBeforePrinting?: boolean,
+  qrCodeData?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="receiptPrinting full type">
+
+```text
+{
+  merchantApproved?: boolean,
+  merchantCancelled?: boolean,
+  merchantCaptureApproved?: boolean,
+  merchantCaptureRefused?: boolean,
+  merchantRefundApproved?: boolean,
+  merchantRefundRefused?: boolean,
+  merchantRefused?: boolean,
+  merchantVoid?: boolean,
+  shopperApproved?: boolean,
+  shopperCancelled?: boolean,
+  shopperCaptureApproved?: boolean,
+  shopperCaptureRefused?: boolean,
+  shopperRefundApproved?: boolean,
+  shopperRefundRefused?: boolean,
+  shopperRefused?: boolean,
+  shopperVoid?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  referenced?: {
+    enableStandaloneRefunds?: boolean
+  },
+  unreferenced?: {
+    enableUnreferencedRefunds?: boolean
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="signature full type">
+
+```text
+{
+  askSignatureOnScreen?: boolean,
+  deviceName?: string,
+  deviceSlogan?: string,
+  skipSignature?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="standalone full type">
+
+```text
+{
+  currencyCode?: string,
+  enableGratuities?: boolean,
+  enableStandalone?: boolean,
+  merchantReference?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="storeAndForward full type">
+
+```text
+{
+  maxAmount?: {
+    amount?: number,
+    currencyCode?: string
+  }[],
+  maxPayments?: number,
+  supportedCardTypes?: {
+    credit?: boolean,
+    debit?: boolean,
+    deferredDebit?: boolean,
+    prepaid?: boolean,
+    unknown?: boolean
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="surcharge full type">
+
+```text
+{
+  askConfirmation?: boolean,
+  configurations?: {
+    brand: string,
+    commercial?: boolean,
+    country?: string[],
+    currencies: {
+      amount?: number,
+      currencyCode: string,
+      maxAmount?: number,
+      percentage?: number
+    }[],
+    sources?: string[]
+  }[],
+  disclosureOnPresentCard?: boolean,
+  excludeGratuityFromSurcharge?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="tapToPay full type">
+
+```text
+{
+  merchantDisplayName?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="terminalInstructions full type">
+
+```text
+{
+  adyenAppRestart?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="timeouts full type">
+
+```text
+{
+  fromActiveToSleep?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="wifiProfiles full type">
+
+```text
+{
+  profiles?: {
+    authType: string,
+    autoWifi?: boolean,
+    bssType: string,
+    channel?: number,
+    defaultProfile?: boolean,
+    domainSuffix?: string,
+    eap?: string,
+    eapCaCert?: {
+      data: string,
+      name: string
+    },
+    eapClientCert?: {
+      data: string,
+      name: string
+    },
+    eapClientKey?: {
+      data: string,
+      name: string
+    },
+    eapClientPwd?: string,
+    eapIdentity?: string,
+    eapIntermediateCert?: {
+      data: string,
+      name: string
+    },
+    eapPwd?: string,
+    hiddenSsid?: boolean,
+    name?: string,
+    psk?: string,
+    ssid: string,
+    wsec: string
+  }[],
+  settings?: {
+    band?: string,
+    roaming?: boolean,
+    timeout?: number
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardholderReceipt` | `object \| null` | No | — |
+| `connectivity` | `object \| null` | No | — |
+| `dcc` | `object \| null` | No | — |
+| `gratuities` | `object[] \| null` | No | Settings for tipping with or without predefined options to choose from. The maximum number of predefined options is four, or three plus the option to enter a custom tip. |
+| `hardware` | `object \| null` | No | — |
+| `homeScreen` | `object \| null` | No | — |
+| `kioskMode` | `object \| null` | No | — |
+| `localization` | `object \| null` | No | — |
+| `moto` | `object \| null` | No | — |
+| `nexo` | `object \| null` | No | — |
+| `offlineProcessing` | `object \| null` | No | — |
+| `opi` | `object \| null` | No | — |
+| `passcodes` | `object \| null` | No | — |
+| `payAtTable` | `object \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+| `receiptOptions` | `object \| null` | No | — |
+| `receiptPrinting` | `object \| null` | No | — |
+| `refunds` | `object \| null` | No | — |
+| `showCalculatedPercentageTippingAmount` | `boolean \| null \| null` | No | Show the tipping amount calculated from the percentage next to each tipping percentage option on the terminal screen, for example `10 % \| 10 EUR` for a 100 EUR payment. |
+| `signature` | `object \| null` | No | — |
+| `skipTipConfirmationOnTerminal` | `boolean \| null \| null` | No | Skip the tip confirmation step of the Adyen payment app on the terminal. Set to **true** only if your own app that handles tipping is installed on the same terminal. If your app is not installed on the terminal, set to **false**. |
+| `standalone` | `object \| null` | No | — |
+| `storeAndForward` | `object \| null` | No | — |
+| `surcharge` | `object \| null` | No | — |
+| `tapToPay` | `object \| null` | No | — |
+| `terminalInstructions` | `object \| null` | No | — |
+| `timeouts` | `object \| null` | No | — |
+| `wifiProfiles` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cardholderReceipt full type">
+
+```text
+{
+  headerForAuthorizedReceipt?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="connectivity full type">
+
+```text
+{
+  simcardStatus?: string | null,
+  terminalIPAddressURL?: {
+    eventLocalUrls?: {
+      encrypted?: boolean | null,
+      password?: string | null,
+      url?: string | null,
+      username?: string | null
+    }[] | null,
+    eventPublicUrls?: {
+      encrypted?: boolean | null,
+      password?: string | null,
+      url?: string | null,
+      username?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="dcc full type">
+
+```text
+{
+  enableDcc?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="gratuities full type">
+
+```text
+{
+  allowCustomAmount?: boolean | null,
+  currency?: string | null,
+  predefinedTipEntries?: string[] | null,
+  usePredefinedTipEntries?: boolean | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="hardware full type">
+
+```text
+{
+  displayMaximumBackLight?: number | null,
+  resetTotalsHour?: number | null,
+  restartHour?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="homeScreen full type">
+
+```text
+{
+  hideNavigationBar?: boolean | null,
+  showPaymentsMenu?: boolean | null,
+  showSettingsMenu?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="kioskMode full type">
+
+```text
+{
+  allowedAppsInKioskMode?: string[] | null,
+  kioskAppOnStartup?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="localization full type">
+
+```text
+{
+  language?: string | null,
+  secondaryLanguage?: string | null,
+  timezone?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="moto full type">
+
+```text
+{
+  enableMoto?: boolean | null,
+  maxAmount?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="nexo full type">
+
+```text
+{
+  displayUrls?: {
+    localUrls?: {
+      encrypted?: boolean | null,
+      password?: string | null,
+      url?: string | null,
+      username?: string | null
+    }[] | null,
+    publicUrls?: {
+      encrypted?: boolean | null,
+      password?: string | null,
+      url?: string | null,
+      username?: string | null
+    }[] | null
+  } | null,
+  encryptionKey?: {
+    identifier?: string | null,
+    passphrase?: string | null,
+    version?: number | null
+  } | null,
+  eventUrls?: {
+    eventLocalUrls?: {
+      encrypted?: boolean | null,
+      password?: string | null,
+      url?: string | null,
+      username?: string | null
+    }[] | null,
+    eventPublicUrls?: {
+      encrypted?: boolean | null,
+      password?: string | null,
+      url?: string | null,
+      username?: string | null
+    }[] | null
+  } | null,
+  nexoEventUrls?: string[] | null,
+  notification?: {
+    category?: string | null,
+    details?: string | null,
+    enabled?: boolean | null,
+    showButton?: boolean | null,
+    title?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="offlineProcessing full type">
+
+```text
+{
+  chipFloorLimit?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="opi full type">
+
+```text
+{
+  enablePayAtTable?: boolean | null,
+  payAtTableStoreNumber?: string | null,
+  payAtTableURL?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="passcodes full type">
+
+```text
+{
+  adminMenuPin?: string | null,
+  refundPin?: string | null,
+  screenLockPin?: string | null,
+  txMenuPin?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payAtTable full type">
+
+```text
+{
+  authenticationMethod?: string | null,
+  enablePayAtTable?: boolean | null,
+  paymentInstrument?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  contactlessCurrency?: string | null,
+  hideMinorUnitsInCurrencies?: string[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="receiptOptions full type">
+
+```text
+{
+  headerLine1?: string | null,
+  headerLine2?: string | null,
+  logo?: string | null,
+  promptBeforePrinting?: boolean | null,
+  qrCodeData?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="receiptPrinting full type">
+
+```text
+{
+  merchantApproved?: boolean | null,
+  merchantCancelled?: boolean | null,
+  merchantCaptureApproved?: boolean | null,
+  merchantCaptureRefused?: boolean | null,
+  merchantRefundApproved?: boolean | null,
+  merchantRefundRefused?: boolean | null,
+  merchantRefused?: boolean | null,
+  merchantVoid?: boolean | null,
+  shopperApproved?: boolean | null,
+  shopperCancelled?: boolean | null,
+  shopperCaptureApproved?: boolean | null,
+  shopperCaptureRefused?: boolean | null,
+  shopperRefundApproved?: boolean | null,
+  shopperRefundRefused?: boolean | null,
+  shopperRefused?: boolean | null,
+  shopperVoid?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  referenced?: {
+    enableStandaloneRefunds?: boolean | null
+  } | null,
+  unreferenced?: {
+    enableUnreferencedRefunds?: boolean | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="signature full type">
+
+```text
+{
+  askSignatureOnScreen?: boolean | null,
+  deviceName?: string | null,
+  deviceSlogan?: string | null,
+  skipSignature?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="standalone full type">
+
+```text
+{
+  currencyCode?: string | null,
+  enableGratuities?: boolean | null,
+  enableStandalone?: boolean | null,
+  merchantReference?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="storeAndForward full type">
+
+```text
+{
+  maxAmount?: {
+    amount?: number | null,
+    currencyCode?: string | null
+  }[] | null,
+  maxPayments?: number | null,
+  supportedCardTypes?: {
+    credit?: boolean | null,
+    debit?: boolean | null,
+    deferredDebit?: boolean | null,
+    prepaid?: boolean | null,
+    unknown?: boolean | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="surcharge full type">
+
+```text
+{
+  askConfirmation?: boolean | null,
+  configurations?: {
+    brand?: string | null,
+    commercial?: boolean | null,
+    country?: string[] | null,
+    currencies?: {
+      amount?: number | null,
+      currencyCode?: string | null,
+      maxAmount?: number | null,
+      percentage?: number | null
+    }[] | null,
+    sources?: string[] | null
+  }[] | null,
+  disclosureOnPresentCard?: boolean | null,
+  excludeGratuityFromSurcharge?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tapToPay full type">
+
+```text
+{
+  merchantDisplayName?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="terminalInstructions full type">
+
+```text
+{
+  adyenAppRestart?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="timeouts full type">
+
+```text
+{
+  fromActiveToSleep?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="wifiProfiles full type">
+
+```text
+{
+  profiles?: {
+    authType?: string | null,
+    autoWifi?: boolean | null,
+    bssType?: string | null,
+    channel?: number | null,
+    defaultProfile?: boolean | null,
+    domainSuffix?: string | null,
+    eap?: string | null,
+    eapCaCert?: {
+      data?: string | null,
+      name?: string | null
+    } | null,
+    eapClientCert?: {
+      data?: string | null,
+      name?: string | null
+    } | null,
+    eapClientKey?: {
+      data?: string | null,
+      name?: string | null
+    } | null,
+    eapClientPwd?: string | null,
+    eapIdentity?: string | null,
+    eapIntermediateCert?: {
+      data?: string | null,
+      name?: string | null
+    } | null,
+    eapPwd?: string | null,
+    hiddenSsid?: boolean | null,
+    name?: string | null,
+    psk?: string | null,
+    ssid?: string | null,
+    wsec?: string | null
+  }[] | null,
+  settings?: {
+    band?: string | null,
+    roaming?: boolean | null,
+    timeout?: number | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terminalThemesApply.create
+
+`stores.terminalThemesApply.create`
+
+Apply a terminal theme.
+
+**Risk:** `write`
+
+```ts
+await corsair.adyen.api.stores.terminalThemesApply.create({ storeId: 'YOUR_STORE_ID', id: 'CC_28C8D8EA0BA0303D793FD392ECF9D09ED865C6E' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | The unique identifier of the store. |
+| `id` | `string` | Yes | The unique identifier of the terminal theme. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Adyen accepted the call; it answered with no body. |
+
+
+
+---
+
+## terminalThemesUnapply.create
+
+`stores.terminalThemesUnapply.create`
+
+Unapply a terminal theme.
+
+**Risk:** `write`
+
+```ts
+await corsair.adyen.api.stores.terminalThemesUnapply.create({ storeId: 'YOUR_STORE_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | The unique identifier of the store. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`stores.update`
+
+Update a store (PATCH /v3/stores/&#123;storeId&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adyen.api.stores.update({ storeId: 'YOUR_STORE_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | The unique identifier of the store. |
+| `address` | `object` | No | — |
+| `businessLineIds` | `string[]` | No | The unique identifiers of the [business lines](https://docs.adyen.com/api-explorer/#/legalentity/latest/post/businessLines__resParam_id) that the store is associated with. |
+| `description` | `string` | No | The description of the store. |
+| `externalReferenceId` | `string` | No | The unique identifier of the store, used by certain payment methods and tax authorities. Required for CNPJ in Brazil, in the format 00.000.000/0000-00 separated by dots, slashes, hyphens, or without separators. Optional for SIRET in France, up to 14 digits. Optional for Zip in Australia, up to 50 digits. |
+| `phoneNumber` | `string` | No | The phone number of the store in [E.164](https://en.wikipedia.org/wiki/E.164) format: a plus sign (`+`), the country code, and the phone number. For example, **+13123456789**. You can include spaces, hyphens, or brackets, such as **+1 (312) 345-6789**. We reject phone numbers that do not start with `+` and the country code, such as **3123456789** or **0031201234567**. The phone number can be from a different country than the store address. |
+| `splitConfiguration` | `object` | No | — |
+| `status` | `active \| closed \| inactive` | No | The status of the store. Possible values are: - **active**: This value is assigned automatically when a store is created. - **inactive**: The maximum [transaction limits and number of Store-and-Forward transactions](https://docs.adyen.com/point-of-sale/determine-account-structure/configure-features#payment-features) for the store are set to 0. This blocks new transactions, but captures are still possible. - **closed**: The terminals of the store are reassigned to the merchant inventory, so they can't process payments. You can change the status from **active** to **inactive**, and from **inactive** to **active** or **closed**. Once **closed**, a store can't be reopened. |
+| `subMerchantData` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  postalCode?: string,
+  stateOrProvince?: string
+}
+```
+</Accordion>
+
+<Accordion title="splitConfiguration full type">
+
+```text
+{
+  balanceAccountId?: string,
+  splitConfigurationId?: string
+}
+```
+</Accordion>
+
+<Accordion title="subMerchantData full type">
+
+```text
+{
+  email: string,
+  id: string,
+  mcc: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `businessLineIds` | `string[] \| null` | No | The unique identifiers of the [business lines](https://docs.adyen.com/api-explorer/#/legalentity/latest/post/businesslines__resParam_id) that the store is associated with. If not specified, the business line of the merchant account is used. Required when there are multiple business lines under the merchant account. |
+| `description` | `string \| null` | No | The description of the store. |
+| `externalReferenceId` | `string \| null` | No | The unique identifier of the store, used by certain payment methods and tax authorities. Required for CNPJ in Brazil, in the format 00.000.000/0000-00 separated by dots, slashes, hyphens, or without separators. Optional for SIRET in France, up to 14 digits. Optional for Zip in Australia, up to 50 digits. |
+| `id` | `string \| null` | No | The unique identifier of the store. This value is generated by Adyen. |
+| `localizedInformation` | `object \| null` | No | — |
+| `merchantId` | `string \| null` | No | The unique identifier of the merchant account that the store belongs to. |
+| `phoneNumber` | `string \| null` | No | The phone number of the store, including '+' and country code in the [E.164](https://en.wikipedia.org/wiki/E.164) format. |
+| `reference` | `string \| null` | No | A reference to recognize the store by. Also known as the store code. Allowed characters: lowercase and uppercase letters without diacritics, numbers 0 through 9, hyphen (-), and underscore (_) |
+| `shopperStatement` | `string \| null` | No | The store name shown on the shopper's bank or credit card statement and on the shopper receipt. |
+| `splitConfiguration` | `object \| null` | No | — |
+| `status` | `string \| null` | No | The status of the store. Possible values are: - **active**. This value is assigned automatically when a store is created. - **inactive**. The terminals under the store are blocked from accepting new transactions, but capturing outstanding transactions is still possible. - **closed**. This status is irreversible. The terminals under the store are reassigned to the merchant inventory. |
+| `subMerchantData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  line3?: string | null,
+  postalCode?: string | null,
+  stateOrProvince?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="localizedInformation full type">
+
+```text
+{
+  localShopperStatement?: {
+    script?: string | null,
+    value?: string | null
+  }[] | null,
+  localStoreName?: {
+    script?: string | null,
+    value?: string | null
+  }[] | null,
+  localizedAddress?: {
+    fields?: {
+      building?: string | null,
+      city?: string | null,
+      district?: string | null,
+      line1?: string | null,
+      postalCode?: string | null,
+      prefecture?: string | null
+    } | null,
+    script?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="splitConfiguration full type">
+
+```text
+{
+  balanceAccountId?: string | null,
+  splitConfigurationId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subMerchantData full type">
+
+```text
+{
+  email?: string | null,
+  id?: string | null,
+  mcc?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,306 @@
+---
+title: "Printful API: Legacy Mockups"
+sidebarTitle: "Legacy Mockups"
+description: "Printful API reference for Legacy Mockups: 4 `printful.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Printful API reference](/plugins/printful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createGeneratorTask
+
+`legacyMockups.createGeneratorTask`
+
+Create a mockup generation task. Printful POST /mockup-generator/create-task/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.printful.api.legacyMockups.createGeneratorTask({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Product ID. |
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `variant_ids` | `number[]` | No | List of variant ids you want to generate. |
+| `format` | `jpg \| png` | No | Generated file format. PNG will have a transparent background, JPG will have a smaller file size. |
+| `width` | `number` | No | Width of the resulting mockup images (min 50, max 2000, default is 1000) |
+| `product_options` | `object` | No | Key-value list of product options (embroidery thread, stitch colors). Product options can be found in Catalog API endpoint. [See examples](#tag/Common/Options) |
+| `option_groups` | `string[]` | No | List of option group names you want to generate. Product's option groups can be found in printfile API request. |
+| `options` | `string[]` | No | List of option names you want to generate. Product's options can be found in printfile API request. |
+| `files` | `object[]` | No | — |
+| `product_template_id` | `number` | No | Product template ID. Use instead of files parameter. |
+
+<AccordionGroup>
+<Accordion title="product_options full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  placement?: string,
+  image_url?: string,
+  position?: {
+    area_width?: number | null,
+    area_height?: number | null,
+    width?: number,
+    height?: number,
+    top?: number,
+    left?: number
+  },
+  options?: {
+    id: string,
+    value: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | GenerationTask |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  task_key?: string | null,
+  status?: string | null,
+  error?: string | null,
+  mockups?: {
+    placement?: string | null,
+    display_name?: string | null,
+    variant_ids?: number[] | null,
+    extra?: {
+      title?: string | null,
+      url?: string | null,
+      option?: string | null,
+      option_group?: string | null
+    }[] | null
+  }[] | null,
+  printfiles?: {
+    variant_ids?: number[] | null,
+    placement?: string | null,
+    url?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrintfiles
+
+`legacyMockups.getPrintfiles`
+
+Retrieve product variant printfiles. Printful GET /mockup-generator/printfiles/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.legacyMockups.getPrintfiles({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Product ID. |
+| `orientation` | `horizontal \| vertical` | No | Optional orientation for wall art product printfiles. Allowed values: horizontal, vertical |
+| `technique` | `string` | No | Optional technique for product. This can be used in cases where product supports multiple techniques like DTG and embroidery |
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | Printfile info |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  product_id?: number | null,
+  available_placements?: {
+  } | null,
+  printfiles?: {
+    printfile_id?: number | null,
+    width?: number | null,
+    height?: number | null,
+    dpi?: number | null,
+    fill_mode?: string | null,
+    can_rotate?: boolean | null
+  }[] | null,
+  variant_printfiles?: {
+    variant_id?: number | null,
+    placements?: {
+    } | null
+  }[] | null,
+  option_groups?: string[] | null,
+  options?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTask
+
+`legacyMockups.getTask`
+
+Mockup generation task result. Printful GET /mockup-generator/task.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.legacyMockups.getTask({ task_key: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_key` | `string` | Yes | Task key retrieved when creating the generation task. |
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | GenerationTask |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  task_key?: string | null,
+  status?: string | null,
+  error?: string | null,
+  mockups?: {
+    placement?: string | null,
+    display_name?: string | null,
+    variant_ids?: number[] | null,
+    extra?: {
+      title?: string | null,
+      url?: string | null,
+      option?: string | null,
+      option_group?: string | null
+    }[] | null
+  }[] | null,
+  printfiles?: {
+    variant_ids?: number[] | null,
+    placement?: string | null,
+    url?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTemplates
+
+`legacyMockups.getTemplates`
+
+Layout templates. Printful GET /mockup-generator/templates/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.legacyMockups.getTemplates({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Product ID. |
+| `orientation` | `horizontal \| vertical` | No | Optional orientation for wall art product printfiles. Allowed values: horizontal, vertical |
+| `technique` | `string` | No | Optional technique for product. This can be used in cases where product supports multiple techniques like DTG and embroidery |
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | Product Template |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  version?: number | null,
+  min_dpi?: number | null,
+  variant_mapping?: {
+    variant_id?: number | null,
+    templates?: {
+      placement?: string | null,
+      template_id?: number | null
+    }[] | null
+  }[] | null,
+  templates?: {
+    template_id?: number | null,
+    image_url?: string | null,
+    background_url?: string | null | null,
+    background_color?: number | null | null,
+    printfile_id?: number | null,
+    template_width?: number | null,
+    template_height?: number | null,
+    print_area_width?: number | null,
+    print_area_height?: number | null,
+    print_area_top?: number | null,
+    print_area_left?: number | null,
+    is_template_on_front?: boolean | null,
+    orientation?: string | null
+  }[] | null,
+  conflicting_placements?: {
+    placement?: string | null,
+    conflicts?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

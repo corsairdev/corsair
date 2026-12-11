@@ -1,0 +1,224 @@
+---
+title: "Microsoft Advertising API: Editorial"
+sidebarTitle: "Editorial"
+description: "Microsoft Advertising API reference for Editorial: 2 `microsoftadvertising.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Advertising API reference](/plugins/microsoftadvertising/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## appealRejections
+
+`editorial.appealRejections`
+
+Appeals ads or keywords that failed editorial review.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.editorial.appealRejections({
+	EntityIdToParentIdAssociations: [{ EntityId: '930201736', ParentId: '440205917' }],
+	EntityType: 'Campaign',
+	JustificationText: 'Our trail shoe ads describe products we sell and link to their product pages.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `EntityIdToParentIdAssociations` | `object[] \| null` | No | A list of unique identifiers of the ads or keywords that failed editorial review. The list can contain a maximum of 1,000 EntityIdToParentIdAssociation objects. You submit each ad or keyword identifier with their respective ad group parent identifier in a EntityIdToParentIdAssociation object. |
+| `EntityType` | `None \| Campaign \| AdGroup \| Ad \| Keyword \| AssetGroup \| TextAsset \| ImageAsset \| null` | No | The type of entity that the entity to parent list contains. The supported entity type values are Ad, AdGroup, AssetGroup, Campaign, ImageAsset, Keyword, and TextAsset. |
+| `JustificationText` | `string \| null` | No | The justification for the appeal. The string can contain a maximum of 1,000 characters. The justification applies to all of the specified entities. |
+
+<AccordionGroup>
+<Accordion title="EntityIdToParentIdAssociations full type">
+
+```text
+(
+  {
+    EntityId?: string | null,
+    ParentId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReasonsByIds
+
+`editorial.listReasonsByIds`
+
+Gets the reasons why the specified entities failed editorial review and whether the issue is appealable.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.editorial.listReasonsByIds({
+	AccountId: '180512345',
+	EntityIdToParentIdAssociations: [{ EntityId: '930201736', ParentId: '440205917' }],
+	EntityType: 'Campaign',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AccountId` | `string \| null` | No | The identifier of the account that contains the specified entities. |
+| `EntityIdToParentIdAssociations` | `object[] \| null` | No | A list of EntityIdToParentIdAssociation objects that each contain the unique system identifier of an entity such as *Ad*, *Keyword*, *ImageAsset*, or *TextAsset*, and the identifier of its parent. An ad group is the parent of an ad or keyword. |
+| `EntityType` | `None \| Campaign \| AdGroup \| Ad \| Keyword \| AssetGroup \| TextAsset \| ImageAsset \| null` | No | The type of entities that the entity list contains. The supported entity type values are Ad, Keyword, ImageAsset, and TextAsset. |
+
+<AccordionGroup>
+<Accordion title="EntityIdToParentIdAssociations full type">
+
+```text
+(
+  {
+    EntityId?: string | null,
+    ParentId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EditorialReasons` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EditorialReasons full type">
+
+```text
+(
+  {
+    AdOrKeywordId?: string | null | null,
+    AdGroupId?: string | null | null,
+    Reasons?: (
+      {
+        ReasonCode?: number | null | null,
+        Location?: string | null | null,
+        Term?: string | null | null,
+        PublisherCountries?: string[] | null | null
+      } | null
+    )[] | null | null,
+    AppealStatus?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

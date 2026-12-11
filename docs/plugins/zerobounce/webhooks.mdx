@@ -1,0 +1,200 @@
+---
+title: "ZeroBounce webhooks"
+sidebarTitle: "Webhooks"
+description: "ZeroBounce incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The ZeroBounce plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/zerobounce/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `warmup`
+  - `seedsUpdated` (`warmup.seedsUpdated`)
+  - `test` (`warmup.test`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Warmup
+
+### Seeds Updated
+
+`warmup.seedsUpdated`
+
+The Warmup seed list changed: new_seeds and replaced_seeds, each a seed address and its provider. Paced by the endpoint’s interval_minutes.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | `evt_…`; the same for every retry. |
+| `type` | `seeds.updated` | Yes | — |
+| `api_version` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | UTC, ISO 8601. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  new_seeds: {
+    seed: string,
+    provider?: string | null
+  }[],
+  replaced_seeds: {
+    seed: string,
+    provider?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: seeds.updated,
+  api_version?: string | null,
+  occurred_at?: string | null,
+  data: {
+    new_seeds: {
+      seed: string,
+      provider?: string | null
+    }[],
+    replaced_seeds: {
+      seed: string,
+      provider?: string | null
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zerobounce({
+    webhookHooks: {
+        warmup: {
+            seedsUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Test
+
+`warmup.test`
+
+A test delivery: sent once after registering (any 2xx activates the endpoint) and on warmupWebhooks.sendTest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | `evt_…`; the same for every retry. |
+| `type` | `webhook.test` | Yes | — |
+| `api_version` | `string \| null` | No | — |
+| `occurred_at` | `string \| null` | No | UTC, ISO 8601. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  requested_by?: string | null,
+  webhook_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: webhook.test,
+  api_version?: string | null,
+  occurred_at?: string | null,
+  data: {
+    message?: string | null,
+    requested_by?: string | null,
+    webhook_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zerobounce({
+    webhookHooks: {
+        warmup: {
+            test: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

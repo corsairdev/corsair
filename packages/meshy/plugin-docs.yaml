@@ -1,0 +1,73 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Meshy's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Meshy
+domain: meshy.ai
+description: "Generate and prepare 3D models with Meshy: text, image and multi-image to 3D, remesh, convert, resize, UV unwrap, model edit, retexture, rigging and animation, text and video to motion, text to image and image to image, and 3D printing (multi-color, printability analysis and repair, auto split, relief), plus tasks, credit balance and usage, through the Meshy API v2."
+recommendedAuth: api_key
+overviewNote: |
+  Every call uses one Meshy API key, sent as a Bearer token. A tenant holds one stored key: connecting another key, or `keys.set_api_key`, replaces the stored one. A key passed to the plugin (`meshy({ key })`) serves the default tenant ahead of its stored key, so `keys.set_api_key` changes what the default tenant uses only once that option is removed or updated; the same holds for `webhookSecret` and the stored webhook secret. Each create (textTo3d.create, imageTo3d.create, remesh.create, rigging.create, print.repair and the rest) starts a task and returns it at once, usually with `status` `PENDING`. Check `status` before you poll: print.analyze of a model Meshy has already analyzed at the same printer type and print size returns `SUCCEEDED` with the result. Read a pending task with tasks.get about every 5 seconds (Meshy's own wait when it sends no `Retry-After`; Corsair returns the task, not its headers) until `status` is `SUCCEEDED`, `FAILED` or `CANCELED`, or receive it by webhook; the results are in `output`, whose fields depend on the task `type`. Chain steps from a `SUCCEEDED` task: send its `id` as `input_task_id` (Image to 3D, then Remesh, then Rigging), and a succeeded rig's `id` as `rig_task_id` to animations.create. Every create except print.analyze spends credits (balance.get shows them): a failed task is refunded, and tasks.delete on a `PENDING` task refunds it. On the Free plan, creates return 402 `plan_upgrade_required`, except print.analyze, which is free on every plan. The download URLs in `output` are signed and stop working at `expires_at`, 3 days after the task finishes. `expires_at` is `null` for the three Text to 3D task types and on Enterprise plans, whose files are kept. Download what you need, and send `input_task_id` rather than a stored URL. `metadata` sends Meshy's `X-Meshy-Metadata` header (W3C Baggage `key=value` pairs); Meshy keeps it only for Studio and Enterprise team keys, on usage.listTasks. Webhooks: Meshy POSTs each task update to the Payload URL set on its Webhooks page (https://www.meshy.ai/developers/webhooks), with the webhook's secret in a header. Store that secret with `keys.set_webhook_signature`, and route deliveries by the `tenantId` on the URL or by the Meshy user id each delivery carries (`keys.set_tenant_external_id`).
+examples:
+  read:
+    path: tasks.list
+    title: List recent tasks
+    args: {"page_size": 10}
+  write:
+    path: imageTo3d.create
+    title: Turn a photo into a textured 3D model
+    args: {"image_url": "https://docs.meshy.ai/images/api/quick-start/source-photo.webp", "texture_model": "meshy-7"}
+apiExamples:
+  animations.create:
+    args: {"rig_task_id": "018a210d-8ba4-705c-b111-1f1776f7f578", "action_id": 28}
+  animations.listLibrary:
+    args: {"search": "wave"}
+  balance.get:
+    args: {}
+  convert.create:
+    args: {"input_task_id": "018a210d-8ba4-705c-b111-1f1776f7f578", "target_formats": ["fbx", "usdz"]}
+  imageTo3d.create:
+    args: {"image_url": "https://docs.meshy.ai/images/api/quick-start/source-photo.webp", "texture_model": "meshy-7"}
+  imageToImage.create:
+    args: {"ai_model": "nano-banana", "prompt": "turn it into a clay figurine", "reference_image_urls": ["https://docs.meshy.ai/images/api/quick-start/source-photo.webp"]}
+  modelEdit.create:
+    args: {"input_task_id": "018a210d-8ba4-705c-b111-1f1776f7f578", "prompt": "Add a short horn to the top of the head", "selection_face_indices": [1204, 1205, 1206, 1311, 1312]}
+  multiImageTo3d.create:
+    args: {"image_urls": ["https://docs.meshy.ai/images/api/quick-start/source-photo.webp", "https://docs.meshy.ai/images/api/quick-start/source-photo.webp"], "texture_model": "meshy-7"}
+  print.analyze:
+    args: {"model_url": "https://cdn.meshy.ai/model/example_model_2.glb"}
+  print.createMultiColor:
+    args: {"model_url": "https://cdn.meshy.ai/model/example_model_2.glb", "max_colors": 6}
+  print.repair:
+    args: {"model_url": "https://cdn.meshy.ai/model/example_model_2.glb"}
+  print.split:
+    args: {"input_task_id": "018a210d-8ba4-705c-b111-1f1776f7f578"}
+  relief.create:
+    args: {"image_url": "https://docs.meshy.ai/images/api/quick-start/source-photo.webp"}
+  remesh.create:
+    args: {"model_url": "https://cdn.meshy.ai/model/example_model_2.glb", "topology": "quad", "target_polycount": 10000, "target_formats": ["obj", "fbx"]}
+  resize.create:
+    args: {"input_task_id": "018a210d-8ba4-705c-b111-1f1776f7f578", "resize_height": 1.8}
+  retexture.create:
+    args: {"model_url": "https://cdn.meshy.ai/model/example_model_2.glb", "texture_model": "meshy-7", "texture_prompt": "weathered bronze with green patina"}
+  rigging.check:
+    args: {"input_task_id": "018a210d-8ba4-705c-b111-1f1776f7f578"}
+  rigging.create:
+    args: {"input_task_id": "018a210d-8ba4-705c-b111-1f1776f7f578", "height_meters": 1.8}
+  tasks.delete:
+    args: {"id": "018a210d-8ba4-705c-b111-1f1776f7f578"}
+  tasks.get:
+    args: {"id": "018a210d-8ba4-705c-b111-1f1776f7f578"}
+  tasks.list:
+    args: {"type": "image-to-3d", "page_size": 2}
+  textTo3d.create:
+    args: {"prompt": "a small wooden treasure chest with iron bands", "should_texture": true, "texture_model": "meshy-7", "target_formats": ["glb", "fbx"]}
+  textToImage.create:
+    args: {"ai_model": "nano-banana", "prompt": "a small brass robot, full body"}
+  textToMotion.create:
+    args: {"prompt": "A person waves with the right hand, then takes a bow", "duration": 3}
+  usage.listTasks:
+    args: {"page_size": 50, "start_time": "2026-09-01T00:00:00Z", "end_time": "2026-10-01T00:00:00Z"}
+  uvUnwrap.create:
+    args: {"input_task_id": "018a210d-8ba4-705c-b111-1f1776f7f578"}
+  videoToMotion.create:
+    args: {"video_url": "https://example.com/videos/dance.mp4"}

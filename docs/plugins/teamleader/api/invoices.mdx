@@ -1,0 +1,1482 @@
+---
+title: "Teamleader Focus API: Invoices"
+sidebarTitle: "Invoices"
+description: "Teamleader Focus API reference for Invoices: 15 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## book
+
+`invoices.book`
+
+Book a draft invoice. Booking gives the invoice its legal number; a booked invoice cannot be deleted, only credited. Needs `id`, `on`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.invoices.book({ id: '7abb325c-e063-42a4-8fb4-1b730759645a', on: '2016-02-04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `on` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## copy
+
+`invoices.copy`
+
+Creates a new draft invoice based on another invoice. Needs `id`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.invoices.copy({ id: 'b7023c11-455e-4fa5-bb96-87f37dbc7d07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credit
+
+`invoices.credit`
+
+Credit an invoice completely. Creates a credit note for the whole invoice. Needs `id`. Answers with the new record's `id` and `type`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.invoices.credit({ id: 'd885e5d5-bacb-4607-bde9-abc4a04a901b', credit_note_date: '2016-02-04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credit_note_date` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## creditPartially
+
+`invoices.creditPartially`
+
+Credit an invoice partially. Creates a credit note for part of the invoice. Needs `id`, `grouped_lines`. Answers with the new record's `id` and `type`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.invoices.creditPartially({
+	id: 'd885e5d5-bacb-4607-bde9-abc4a04a901b',
+	grouped_lines: [{
+		section: { title: '' },
+		line_items: [{
+			quantity: 3,
+			description: 'An awesome product',
+			extended_description: 'Some more information about this awesome product',
+			unit_of_measure_id: 'f79d3e04-b8dc-0637-8f18-ca7c8fc63b71',
+			unit_price: { amount: 123.3, tax: 'excluding' },
+			tax_rate_id: 'c0c03f1e-77e3-402c-a713-30ea1c585823',
+			withholding_tax_rate_id: 'c0c03f1e-77e3-402c-a713-30ea1c585824',
+			discount: { value: 10, type: 'percentage' },
+			product_category_id: 'e2314517-3cab-4aa9-8471-450e73449041',
+			product_id: 'd905ff57-e866-0f59-9d1e-1fd4538bfae1',
+		}],
+	}],
+	credit_note_date: '2016-02-04',
+	discounts: [{ type: 'percentage', value: 15.5, description: 'winter promotion' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credit_note_date` | `string` | No | — |
+| `grouped_lines` | `object[]` | Yes | — |
+| `discounts` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="grouped_lines full type">
+
+```text
+{
+  section?: {
+    title: string
+  },
+  line_items: {
+    quantity: number,
+    description: string,
+    extended_description?: string | null,
+    unit_of_measure_id?: string | null,
+    unit_price?: {
+      amount: number,
+      tax: excluding
+    },
+    tax_rate_id: string,
+    discount?: {
+      value: number,
+      type: percentage
+    },
+    product_id?: string,
+    withholding_tax_rate_id?: string,
+    product_category_id?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  type?: percentage,
+  value?: number,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Delete an existing invoice. Only possible for draft invoices or the last booked invoice. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.invoices.delete({ id: '7517d21c-75c1-4b89-8956-0e67f46c8532' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`invoices.download`
+
+Download an invoice in a specific format. Needs `id`, `format`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.invoices.download({ id: 'd885e5d5-bacb-4607-bde9-abc4a04a901b', format: 'pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `format` | `(pdf \| ubl/e-fff \| ubl/peppol_bis_3 \| ubl/xrechnung) & any` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    location?: string | null,
+    expires?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## draft
+
+`invoices.draft`
+
+Draft a new invoice. Needs `invoicee`, `department_id`, `payment_term`, `grouped_lines`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.invoices.draft({
+	invoicee: {
+		customer: { type: 'contact', id: 'f29abf48-337d-44b4-aad4-585f5277a456' },
+		for_attention_of: { name: 'Finance Dept.' },
+	},
+	department_id: 'cef01135-7e51-4f6f-a6eb-6e5e5a885ac7',
+	payment_term: { type: 'cash', days: 0 },
+	grouped_lines: [{
+		section: { title: 'Hardware' },
+		line_items: [{
+			quantity: 3,
+			description: 'An awesome product',
+			extended_description: 'Some more information about this awesome product',
+			unit_of_measure_id: 'f79d3e04-b8dc-0637-8f18-ca7c8fc63b71',
+			unit_price: { amount: 123.3, tax: 'excluding' },
+			tax_rate_id: 'c0c03f1e-77e3-402c-a713-30ea1c585823',
+			discount: { value: 10, type: 'percentage' },
+			product_id: 'd905ff57-e866-0f59-9d1e-1fd4538bfae1',
+			withholding_tax_rate_id: 'c0c03f1e-77e3-402c-a713-30ea1c585824',
+			product_category_id: 'e2314517-3cab-4aa9-8471-450e73449041',
+		}],
+	}],
+	currency: { code: 'BAM', exchange_rate: 1.1238 },
+	project_id: '624ca743-8998-4f8c-add1-c427bb022166',
+	purchase_order_number: '000023',
+	quotation_id: '0be7d809-ff5d-4702-9dc1-2afa9de71a43',
+	invoice_date: '2016-02-04',
+	discounts: [{ type: 'percentage', value: 15.5, description: 'winter promotion' }],
+	note: 'Invoice comments',
+	invoice_content: 'goods_and_services',
+	expected_payment_method: { method: 'credit_card', reference: 'AB1234' },
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+	document_template_id: '179e1564-493b-4305-8c54-a34fc80920fc',
+	delivery_date: '2025-12-08',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoicee` | `object` | Yes | — |
+| `department_id` | `string` | Yes | — |
+| `payment_term` | `object` | Yes | — |
+| `currency` | `object` | No | — |
+| `project_id` | `string` | No | — |
+| `purchase_order_number` | `string` | No | — |
+| `quotation_id` | `string` | No | Links the created invoice to the source quotation and its deal, marking the deal as won. |
+| `grouped_lines` | `object[]` | Yes | — |
+| `invoice_date` | `string` | No | — |
+| `discounts` | `object[]` | No | — |
+| `note` | `string` | No | This is the remarks field |
+| `invoice_content` | `(goods \| services \| goods_and_services \| null) & any` | No | — |
+| `expected_payment_method` | `object \| null` | No | — |
+| `custom_fields` | `object[]` | No | — |
+| `document_template_id` | `string` | No | — |
+| `delivery_date` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoicee full type">
+
+```text
+{
+  customer: {
+    type: contact | company,
+    id: string
+  },
+  for_attention_of?: {
+    name: string
+  } | {
+    contact_id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payment_term full type">
+
+```text
+{
+  type?: cash | end_of_month | after_invoice_date,
+  days?: number
+}
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  code: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR,
+  exchange_rate?: number
+}
+```
+</Accordion>
+
+<Accordion title="grouped_lines full type">
+
+```text
+{
+  section?: {
+    title: string
+  },
+  line_items: {
+    quantity: number,
+    description: string,
+    extended_description?: string | null,
+    unit_of_measure_id?: string | null,
+    unit_price?: {
+      amount: number,
+      tax: excluding
+    },
+    tax_rate_id: string,
+    discount?: {
+      value: number,
+      type: percentage
+    },
+    product_id?: string,
+    withholding_tax_rate_id?: string,
+    product_category_id?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  type?: percentage,
+  value?: number,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="expected_payment_method full type">
+
+```text
+{
+  method?: direct_debit | credit_card,
+  reference?: string | null
+} | {
+  method?: cash | cheque | bankers_draft | bank_transfer | payment_card
+} | {
+  method?: sepa_direct_debit,
+  reference: string
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`invoices.get`
+
+Get details for a single invoice. Takes `id`, `includes`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.invoices.get({ id: '27300f09-6250-4a23-8557-d84c52f99ecf', includes: 'late_fees' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `includes` | `string` | No | when used, the response will include `totals.due_incasso_inclusive`, `totals.fixed_late_fee` and `totals.interest` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  department?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  invoice_number?: string | null | null,
+  invoice_date?: string | null | null,
+  status?: string | null,
+  due_on?: string | null | null,
+  paid?: boolean | null,
+  paid_at?: string | null | null,
+  sent?: boolean | null,
+  purchase_order_number?: string | null | null,
+  invoicee?: {
+    name?: string | null,
+    vat_number?: string | null | null,
+    customer?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    for_attention_of?: {
+      name?: string | null | null,
+      contact?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null
+    } | null | null,
+    email?: string | null | null,
+    national_identification_number?: string | null | null
+  } | null,
+  discounts?: {
+    type?: string | null,
+    value?: number | null,
+    description?: string | null
+  }[] | null,
+  grouped_lines?: {
+    section?: {
+      title?: string | null
+    } | null,
+    line_items?: {
+      product?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null,
+      quantity?: number | null,
+      description?: string | null,
+      extended_description?: string | null | null,
+      unit?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null,
+      unit_price?: {
+        amount?: number | null,
+        tax?: string | null
+      } | null,
+      tax?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      discount?: {
+        value?: number | null,
+        type?: string | null
+      } | null | null,
+      total?: {
+        tax_exclusive?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        tax_exclusive_before_discount?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        tax_inclusive?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        tax_inclusive_before_discount?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      } | null,
+      product_category?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null,
+      withheld_tax?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null
+    }[] | null
+  }[] | null,
+  total?: {
+    tax_exclusive?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    tax_exclusive_before_discount?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    tax_inclusive?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    tax_inclusive_before_discount?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    taxes?: {
+      rate?: number | null,
+      taxable?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      tax?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    }[] | null,
+    withheld_taxes?: {
+      id?: string | null,
+      taxable?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      withheld?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    }[] | null,
+    payable?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    due?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    due_incasso_inclusive?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    fixed_late_fee?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    interest?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  payment_term?: {
+    type?: string | null,
+    days?: number | null
+  } | null,
+  payments?: {
+    paid_at?: string | null,
+    payment?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  payment_reference?: string | null | null,
+  note?: string | null | null,
+  invoice_content?: (string | null)& any | null,
+  currency?: string | null,
+  currency_exchange_rate?: {
+    from?: string & any | null,
+    to?: string & any | null,
+    rate?: number | null
+  } | null,
+  expected_payment_method?: {
+    method?: string | null,
+    reference?: string | null | null
+  } | {
+    method?: string | null
+  } | {
+    method?: string | null,
+    reference?: string | null
+  } | null | null,
+  file?: {
+    id?: string | null,
+    type?: string | null
+  } | null | null,
+  deal?: {
+    id?: string | null,
+    type?: string | null
+  } | null | null,
+  project?: {
+    id?: string | null,
+    type?: string | null
+  } | null | null,
+  on_hold_since?: string | null | null,
+  custom_fields?: {
+    definition?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    value?: string | number | string[] | boolean | {
+      id?: string | null,
+      type?: string & string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  document_template?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  delivery_date?: string | null | null,
+  peppol_status?: (string | null)& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+Get a list of invoices. Takes `filter`, `page`, `sort`, `includes`. Filters: `ids`, `term`, `invoice_number`, `department_id`, `deal_id`, `project_id`, `subscription_id`, `status` and more. Paged with `page.size` (20 by default) and `page.number`. Sorts with `sort: [{ field, order }]`, field one of `invoice_number`, `invoice_date`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.invoices.list({
+	filter: {
+		ids: ['cb8da52a-ce89-4bf6-8f7e-8ee6cb85e3b5', 'f8a57a6f-dd1e-41a3-b8d3-428663f1d09e'],
+		term: 'Interesting invoice',
+		invoice_number: '2017 / 5',
+		department_id: 'af48fe9e-d44c-0eac-8813-8be051b10921',
+		deal_id: '4a219dae-7b80-4c79-97d2-bdadbab299ba',
+		project_id: 'ba7d9731-c7d0-43d3-af95-fd7b3e818dbc',
+		subscription_id: '8631bbbf-bead-4f6e-a2ab-58ec9bbd997a',
+		status: ['draft', 'outstanding', 'matched'],
+		updated_since: '2016-02-04T16:44:33+00:00',
+		purchase_order_number: '000023',
+		payment_reference: '+++084/2613/66074+++',
+		invoice_date_after: '2020-01-01',
+		invoice_date_before: '2022-01-01',
+		customer: { type: 'company', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+	},
+	page: { size: 20, number: 1 },
+	sort: [{ field: 'invoice_number' }],
+	includes: 'late_fees',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+| `includes` | `string` | No | when used, the response will include `totals.due_incasso_inclusive`, `totals.fixed_late_fee` and `totals.interest` |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  term?: string,
+  invoice_number?: string,
+  department_id?: string,
+  deal_id?: string,
+  project_id?: string,
+  subscription_id?: string,
+  status?: (draft | outstanding | matched)[],
+  updated_since?: string,
+  purchase_order_number?: string,
+  payment_reference?: string,
+  invoice_date_after?: string,
+  invoice_date_before?: string,
+  customer?: {
+    type: contact | company,
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & (invoice_number | invoice_date),
+  order?: (asc | desc)& ((asc | desc)& any)
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    department?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    invoice_number?: string | null | null,
+    invoice_date?: string | null | null,
+    status?: string | null,
+    due_on?: string | null | null,
+    paid?: boolean | null,
+    paid_at?: string | null | null,
+    sent?: boolean | null,
+    purchase_order_number?: string | null | null,
+    payment_reference?: string | null | null,
+    invoicee?: {
+      name?: string | null,
+      vat_number?: string | null | null,
+      customer?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      for_attention_of?: {
+        name?: string | null | null,
+        contact?: {
+          id?: string | null,
+          type?: string | null
+        } | null | null
+      } | null | null
+    } | null,
+    total?: {
+      tax_exclusive?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      tax_inclusive?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      payable?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      taxes?: {
+        rate?: number | null,
+        taxable?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        tax?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      }[] | null,
+      due?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      due_incasso_inclusive?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      fixed_late_fee?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      interest?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    currency_exchange_rate?: {
+      from?: string & any | null,
+      to?: string & any | null,
+      rate?: number | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    web_url?: string | null,
+    file?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    deal?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    project?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    subscription?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    delivery_date?: string | null | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## registerPayment
+
+`invoices.registerPayment`
+
+Register a payment for an invoice. Needs `id`, `payment`, `paid_at`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.invoices.registerPayment({
+	id: '7abb325c-e063-42a4-8fb4-1b730759645a',
+	payment: { amount: 123.3, currency: 'EUR' },
+	paid_at: '2016-03-03T16:44:33+00:00',
+	payment_method_id: 'bb9589ec-6e08-0d5f-9b23-7be9b9c3ea2d',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `payment` | `object` | Yes | — |
+| `paid_at` | `string` | Yes | — |
+| `payment_method_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## removePayments
+
+`invoices.removePayments`
+
+Marks an invoice as unpaid and removes all linked payments. This will also trigger a re-rendering of the invoice PDF. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.invoices.removePayments({ id: 'd885e5d5-bacb-4607-bde9-abc4a04a901b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## send
+
+`invoices.send`
+
+Send an invoice via e-mail. Teamleader emails the invoice to the recipients given. Needs `id`, `content`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.invoices.send({
+	id: 'd885e5d5-bacb-4607-bde9-abc4a04a901b',
+	content: { subject: 'Invoice', body: 'Please find your invoice attached to this mail', mail_template_id: '045cd6a9-7527-09c9-aa16-fd5ac7953e71' },
+	recipients: {
+		to: [{
+			customer: { type: 'company', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+			email: 'info@teamleader.eu',
+		}],
+		cc: [{
+			customer: { type: 'company', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+			email: 'info@teamleader.eu',
+		}],
+		bcc: [{
+			customer: { type: 'company', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+			email: 'info@teamleader.eu',
+		}],
+	},
+	attachments: ['e76d381a-f7ea-04d1-9a32-14aab27bc1e2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `content` | `object` | Yes | — |
+| `recipients` | `object` | No | — |
+| `attachments` | `string[]` | No | an array of file ids |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  subject: string,
+  body: string,
+  mail_template_id?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  to?: {
+    customer?: {
+      type: contact | company,
+      id: string
+    } | null,
+    email: string
+  }[],
+  cc?: {
+    customer?: {
+      type: contact | company,
+      id: string
+    } | null,
+    email: string
+  }[],
+  bcc?: {
+    customer?: {
+      type: contact | company,
+      id: string
+    } | null,
+    email: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendViaPeppol
+
+`invoices.sendViaPeppol`
+
+Send an invoice via the Peppol network. Delivers the booked invoice to the customer over the Peppol network. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.invoices.sendViaPeppol({ id: '018d5965-19fb-701a-af11-e80451931551' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Update a draft invoice. Booked invoices cannot be updated. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.invoices.update({
+	id: 'b7023c11-455e-4fa5-bb96-87f37dbc7d07',
+	invoicee: {
+		customer: { type: 'contact', id: 'f29abf48-337d-44b4-aad4-585f5277a456' },
+		for_attention_of: { name: 'Finance Dept.' },
+	},
+	payment_term: { type: 'cash', days: 0 },
+	currency: { code: 'BAM', exchange_rate: 1.1238 },
+	project_id: '624ca743-8998-4f8c-add1-c427bb022166',
+	purchase_order_number: '000023',
+	grouped_lines: [{
+		section: { title: 'Hardware' },
+		line_items: [{
+			quantity: 3,
+			description: 'An awesome product',
+			extended_description: 'Some more information about this awesome product',
+			unit_of_measure_id: 'f79d3e04-b8dc-0637-8f18-ca7c8fc63b71',
+			unit_price: { amount: 123.3, tax: 'excluding' },
+			tax_rate_id: 'c0c03f1e-77e3-402c-a713-30ea1c585823',
+			discount: { value: 10, type: 'percentage' },
+			product_id: 'd905ff57-e866-0f59-9d1e-1fd4538bfae1',
+			withholding_tax_rate_id: 'c0c03f1e-77e3-402c-a713-30ea1c585824',
+			product_category_id: 'e2314517-3cab-4aa9-8471-450e73449041',
+		}],
+	}],
+	invoice_date: '2016-02-04',
+	note: 'Some comments about the invoice',
+	invoice_content: 'goods_and_services',
+	discounts: [{ type: 'percentage', value: 15.5, description: 'winter promotion' }],
+	expected_payment_method: { method: 'credit_card', reference: 'AB1234' },
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+	document_template_id: '179e1564-493b-4305-8c54-a34fc80920fc',
+	delivery_date: '2025-12-08',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `invoicee` | `object` | No | — |
+| `payment_term` | `object \| null` | No | — |
+| `currency` | `object` | No | — |
+| `project_id` | `string` | No | — |
+| `purchase_order_number` | `string` | No | — |
+| `grouped_lines` | `object[]` | No | — |
+| `invoice_date` | `string` | No | — |
+| `note` | `string \| null` | No | This is the remarks field |
+| `invoice_content` | `(goods \| services \| goods_and_services \| null) & any` | No | — |
+| `discounts` | `object[]` | No | — |
+| `expected_payment_method` | `object \| null` | No | — |
+| `custom_fields` | `object[]` | No | — |
+| `document_template_id` | `string` | No | — |
+| `delivery_date` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoicee full type">
+
+```text
+{
+  customer: {
+    type: contact | company,
+    id: string
+  },
+  for_attention_of?: {
+    name: string
+  } | {
+    contact_id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payment_term full type">
+
+```text
+{
+  type?: cash | end_of_month | after_invoice_date,
+  days?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  code: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR,
+  exchange_rate?: number
+}
+```
+</Accordion>
+
+<Accordion title="grouped_lines full type">
+
+```text
+{
+  section?: {
+    title: string
+  },
+  line_items: {
+    quantity: number,
+    description: string,
+    extended_description?: string | null,
+    unit_of_measure_id?: string | null,
+    unit_price?: {
+      amount: number,
+      tax: excluding
+    },
+    tax_rate_id: string,
+    discount?: {
+      value: number,
+      type: percentage
+    },
+    product_id?: string,
+    withholding_tax_rate_id?: string,
+    product_category_id?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  type?: percentage,
+  value?: number,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="expected_payment_method full type">
+
+```text
+{
+  method?: direct_debit | credit_card,
+  reference?: string | null
+} | {
+  method?: cash | cheque | bankers_draft | bank_transfer | payment_card
+} | {
+  method?: sepa_direct_debit,
+  reference: string
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateBooked
+
+`invoices.updateBooked`
+
+Update a booked invoice. Only available when editing booked invoices is allowed through the settings. Changes an invoice that is already booked. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.invoices.updateBooked({
+	id: 'b7023c11-455e-4fa5-bb96-87f37dbc7d07',
+	invoicee: {
+		customer: { type: 'contact', id: 'f29abf48-337d-44b4-aad4-585f5277a456' },
+		for_attention_of: { name: 'Finance Dept.' },
+	},
+	payment_term: { type: 'cash', days: 0 },
+	project_id: '624ca743-8998-4f8c-add1-c427bb022166',
+	grouped_lines: [{
+		section: { title: 'Hardware' },
+		line_items: [{
+			quantity: 3,
+			description: 'An awesome product',
+			extended_description: 'Some more information about this awesome product',
+			unit_of_measure_id: 'f79d3e04-b8dc-0637-8f18-ca7c8fc63b71',
+			unit_price: { amount: 123.3, tax: 'excluding' },
+			tax_rate_id: 'c0c03f1e-77e3-402c-a713-30ea1c585823',
+			discount: { value: 10, type: 'percentage' },
+			product_id: 'd905ff57-e866-0f59-9d1e-1fd4538bfae1',
+			withholding_tax_rate_id: 'c0c03f1e-77e3-402c-a713-30ea1c585824',
+			product_category_id: 'e2314517-3cab-4aa9-8471-450e73449041',
+		}],
+	}],
+	invoice_date: '2016-02-04',
+	note: 'Some comments about the invoice',
+	invoice_content: 'goods_and_services',
+	expected_payment_method: { method: 'credit_card', reference: 'AB1234' },
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `invoicee` | `object` | No | — |
+| `payment_term` | `object \| null` | No | — |
+| `project_id` | `string` | No | — |
+| `grouped_lines` | `object[]` | No | — |
+| `invoice_date` | `string` | No | — |
+| `note` | `string \| null` | No | — |
+| `invoice_content` | `(goods \| services \| goods_and_services \| null) & any` | No | — |
+| `expected_payment_method` | `object \| null` | No | — |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoicee full type">
+
+```text
+{
+  customer: {
+    type: contact | company,
+    id: string
+  },
+  for_attention_of?: {
+    name: string
+  } | {
+    contact_id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payment_term full type">
+
+```text
+{
+  type?: cash | end_of_month | after_invoice_date,
+  days?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="grouped_lines full type">
+
+```text
+{
+  section?: {
+    title: string
+  },
+  line_items: {
+    quantity: number,
+    description: string,
+    extended_description?: string | null,
+    unit_of_measure_id?: string | null,
+    unit_price?: {
+      amount: number,
+      tax: excluding
+    },
+    tax_rate_id: string,
+    discount?: {
+      value: number,
+      type: percentage
+    },
+    product_id?: string,
+    withholding_tax_rate_id?: string,
+    product_category_id?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="expected_payment_method full type">
+
+```text
+{
+  method?: direct_debit | credit_card,
+  reference?: string | null
+} | {
+  method?: cash | cheque | bankers_draft | bank_transfer | payment_card
+} | {
+  method?: sepa_direct_debit,
+  reference: string
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

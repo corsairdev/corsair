@@ -1,0 +1,212 @@
+---
+title: "Maritime API: Swarms"
+sidebarTitle: "Swarms"
+description: "Maritime API reference for Swarms: 7 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`swarms.cancel`
+
+Cancel swarm
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.swarms.cancel({ swarm_id: 'swm_8d2k4p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `swarm_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## create
+
+`swarms.create`
+
+Start a swarm: many virtual machines running one command on a rented swarm server ($1 a minute while rented; Scale plan and up)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.swarms.create({
+	command: 'example',
+	size: { vcpus: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Idempotency-Key header: a retry with the same key returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `name` | `string \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `size` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `command` | `string \| string[]` | Yes | — |
+| `inputs` | `object[] \| null` | No | — |
+| `timeoutSeconds` | `number` | No | — |
+| `concurrency` | `number \| null` | No | — |
+| `resultPath` | `string \| null` | No | — |
+| `idempotencyKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="size full type">
+
+```text
+{
+  vcpus?: number,
+  memoryGb?: number
+}
+```
+</Accordion>
+
+<Accordion title="inputs full type">
+
+```text
+{
+  args?: string[],
+  env?: Record<string, string>,
+  files?: Record<string, string>
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`swarms.get`
+
+One run with every sandbox's status, exit code and output tail
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.swarms.get({ swarm_id: 'swm_8d2k4p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `swarm_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getAccess
+
+`swarms.getAccess`
+
+Whether the account may start swarms, and when it asked for access
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.swarms.getAccess({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`swarms.list`
+
+The account's runs, newest first, with progress and cost
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.swarms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## requestAccess
+
+`swarms.requestAccess`
+
+Asks for Swarms
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.swarms.requestAccess({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## results
+
+`swarms.results`
+
+Every sandbox's outcome as JSON Lines, one sandbox per line, in input order
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.swarms.results({ swarm_id: 'swm_8d2k4p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `swarm_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+

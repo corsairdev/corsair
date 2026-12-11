@@ -1,0 +1,232 @@
+---
+title: "Amazon Selling Partner API: Transfers"
+sidebarTitle: "Transfers"
+description: "Amazon Selling Partner API reference for Transfers: 4 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPaymentMethods
+
+`transfers.getPaymentMethods`
+
+Returns the list of payment methods for the seller, which can be filtered by method type. Query: marketplaceId (required), paymentMethodTypes. Amazon allows getPaymentMethods 30 calls a minute (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.transfers.getPaymentMethods({ marketplaceId: 'ATVPDKIKX0DER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The identifier of the Amazon store from which you want to retrieve payment methods. For the list of store identifiers, refer to Store Identifiers. |
+| `paymentMethodTypes` | `(BANK_ACCOUNT \| CARD \| SELLER_WALLET)[]` | No | A comma-separated list of the payment method types you want to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethods` | `object[] \| null` | No | The list of payment methods with payment method details. |
+
+<AccordionGroup>
+<Accordion title="paymentMethods full type">
+
+```text
+{
+  accountHolderName?: string | null,
+  paymentMethodId?: string | null,
+  tail?: string | null,
+  expiryDate?: {
+    month?: string | null,
+    year?: string | null
+  } | null,
+  countryCode?: string | null,
+  paymentMethodType?: string | null,
+  assignmentType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## initiatePayout
+
+`transfers.initiatePayout`
+
+Initiates an on-demand payout to the seller's default deposit method in Seller Central for the given `marketplaceId` and `accountType`, if eligible. You can only initiate one on-demand payout for each marketplace and account type within a 24-hour period. Body: marketplaceId (required), accountType (required). Sends the seller's available balance to their deposit account now; one payout per marketplace and account type a day. Amazon allows initiatePayout 1 call a minute (burst 2).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.transfers.initiatePayout({ marketplaceId: 'A1PA6795UKMFR9', accountType: 'Standard Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The identifier of the Amazon store. This API supports the following stores: DE, FR, IT, ES, SE, NL, PL, and BE. For a list of possible store IDs, refer to Store Identifiers. |
+| `accountType` | `string` | Yes | The account type in the selected marketplace for which a payout must be initiated. For supported EU marketplaces, the only account type is `Standard Orders`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payoutReferenceId` | `string \| null` | No | The financial event group ID for a successfully initiated payout. You can use this ID to track payout information. |
+
+
+
+---
+
+## listExpectedPayouts
+
+`transfers.listExpectedPayouts`
+
+Returns the upcoming expected payouts from Amazon associated with a partner's account for the specified parameters. Query: marketplaceIds, accountType, nextToken. Amazon allows listExpectedPayouts 30 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.transfers.listExpectedPayouts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceIds` | `string[]` | No | The Amazon stores from which to retrieve payouts. The Amazon store ID is a globally unique identifier assigned to each Amazon store. If omitted, the response includes payouts from all applicable stores. To find the Amazon store ID for your region, refer to Store Identifiers. |
+| `accountType` | `string` | No | The response only includes the accounts of the specified account type. |
+| `nextToken` | `string` | No | The response includes `nextToken` when the number of results exceeds the specified page size. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expectedPayouts` | `object[] \| null` | No | A list of expected payouts for all of the selling partner's accounts matching the filters. |
+| `nextToken` | `string \| null` | No | The response includes `nextToken` when the number of results exceeds the specified page size. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+<AccordionGroup>
+<Accordion title="expectedPayouts full type">
+
+```text
+{
+  partnerMetadata?: {
+    partnerId?: string | null,
+    accountType?: string | null,
+    marketplaceId?: string | null
+  } | null,
+  amount?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  status?: string | null,
+  period?: {
+    startDate?: string | null,
+    endDate?: string | null
+  } | null,
+  scheduledDate?: string | null,
+  accountTail?: string | null,
+  paymentMethod?: string | null,
+  relatedIdentifiers?: {
+    relatedIdentifierName?: string | null,
+    relatedIdentifierValue?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayouts
+
+`transfers.listPayouts`
+
+Retrieve a list of payouts for the selling partner's account. You can filter results by `marketplaceIds`, `accountType`, date range (`createdAfter` and `createdBefore`), or a specific `payoutId`. By default, the response includes payouts for all available marketplaces and account types. Results are grouped by the seller's account groups. Within each account group results are sorted by their creation date, with the most recent appearing first. Query: marketplaceIds, createdAfter, createdBefore, payoutId, accountType, nextToken. Amazon allows listPayouts 30 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.transfers.listPayouts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceIds` | `string[]` | No | The Amazon stores from which to retrieve payouts. The Amazon store ID is a globally unique identifier assigned to each Amazon store. If omitted, the response includes payouts from all applicable stores. To find the Amazon store ID for your region, refer to Store Identifiers. |
+| `createdAfter` | `string` | No | The response only includes payouts created on or after this date-time. The value must be formatted in ISO 8601 date-time format. If omitted, no start date filter is applied. |
+| `createdBefore` | `string` | No | The response only includes payouts created before this date-time. The value must be formatted in ISO 8601 date-time format. If omitted, no end date filter is applied. |
+| `payoutId` | `string` | No | The response only includes the payout matching the specified identifier. |
+| `accountType` | `string` | No | The response only includes payouts associated with the specified account type. |
+| `nextToken` | `string` | No | The response includes `nextToken` when the number of results exceeds the page size. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payouts` | `object[] \| null` | No | A list of payouts matching the request criteria. |
+| `nextToken` | `string \| null` | No | The response includes `nextToken` when the number of results exceeds the specified page size. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+<AccordionGroup>
+<Accordion title="payouts full type">
+
+```text
+{
+  id?: string | null,
+  partnerMetadata?: {
+    partnerId?: string | null,
+    accountType?: string | null,
+    marketplaceId?: string | null
+  } | null,
+  currentStatus?: string | null,
+  statusHistory?: {
+    status?: string | null,
+    lastUpdatedDate?: string | null,
+    failureReason?: string | null
+  }[] | null,
+  type?: string | null,
+  amount?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  accountTail?: string | null,
+  paymentMethod?: string | null,
+  creationDate?: string | null,
+  paymentRail?: string | null,
+  traceId?: string | null,
+  period?: {
+    startDate?: string | null,
+    endDate?: string | null
+  } | null,
+  relatedIdentifiers?: {
+    relatedIdentifierName?: string | null,
+    relatedIdentifierValue?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2135 @@
+---
+title: "Baseten API: Training"
+sidebarTitle: "Training"
+description: "Baseten API reference for Training: 25 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCapacity
+
+`training.getCapacity`
+
+Gets training GPU capacity. Returns on-demand and spot GPU quotas and current usage for the teams you can view, plus organization-wide totals when you have organization-level access.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.getCapacity({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gpu_capacities` | `object[] \| null` | No | Organization GPU quotas and current usage per GPU type |
+| `team_gpu_capacities` | `object[] \| null` | No | Per-team GPU quotas and current usage per GPU type |
+| `spot_enabled` | `boolean \| null` | No | Whether the organization can submit spot training jobs. |
+
+<AccordionGroup>
+<Accordion title="gpu_capacities full type">
+
+```text
+{
+  gpu_type?: string | null,
+  baseline?: number | null,
+  limit?: number | null,
+  on_demand_quota?: number | null,
+  spot_quota?: number | null | null,
+  usage_count?: number | null,
+  dedicated_usage_count?: number | null,
+  spot_usage_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="team_gpu_capacities full type">
+
+```text
+{
+  team_id?: string | null,
+  team_name?: string | null,
+  gpu_type?: string | null,
+  baseline?: number | null,
+  limit?: number | null,
+  usage_count?: number | null,
+  dedicated_usage_count?: number | null,
+  spot_usage_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.create
+
+`training.jobs.create`
+
+Creates a training job. Creates a training job with the specified configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.training.jobs.create({
+	training_project_id: 'example',
+	training_job: {
+		image: { base_image: 'example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job` | `object` | Yes | Configuration for a training job. |
+
+<AccordionGroup>
+<Accordion title="training_job full type">
+
+```text
+{
+  bdn?: {
+    mounts?: {
+      source: string,
+      path: string,
+      include?: string[],
+      exclude?: string[]
+    }[]
+  },
+  image: {
+    base_image: string,
+    docker_auth?: {
+      registry: string,
+      auth_method: GCP_SERVICE_ACCOUNT_JSON | AWS_IAM | AWS_OIDC | GCP_OIDC | REGISTRY_SECRET | AWS_ASSUME_ROLE,
+      gcp_service_account_json_docker_auth?: {
+        service_account_json_secret_ref: {
+          name: string
+        }
+      } | null,
+      aws_iam_docker_auth?: {
+        access_key_secret_ref: {
+          name: string
+        },
+        secret_access_key_secret_ref: {
+          name: string
+        }
+      } | null,
+      aws_oidc_docker_auth?: {
+        role_arn: string,
+        region: string
+      } | null,
+      gcp_oidc_docker_auth?: {
+        service_account: string,
+        workload_identity_provider: string
+      } | null,
+      registry_secret_docker_auth?: {
+        secret_ref: {
+          name: string
+        }
+      } | null,
+      aws_assume_role_docker_auth?: {
+        role_arn: string,
+        region: string
+      } | null
+    } | null
+  },
+  compute?: {
+    node_count?: number,
+    cpu_count?: number,
+    memory?: string,
+    accelerator?: {
+      accelerator: string,
+      count: number
+    } | null,
+    availability_model?: standard | spot
+  },
+  runtime?: {
+    start_commands?: string[],
+    environment_variables?: Record<string, string | {
+      name: string
+    }>,
+    artifacts?: {
+      s3_bucket: string,
+      s3_key: string
+    }[],
+    enable_cache?: boolean | null,
+    cache_config?: {
+      enable_legacy_hf_mount?: boolean,
+      enabled?: boolean,
+      require_cache_affinity?: boolean,
+      mount_base_path?: string,
+      persistent_home?: boolean
+    } | null,
+    checkpointing_config?: {
+      enabled?: boolean,
+      checkpoint_path?: string | null,
+      volume_size_gib?: number | null
+    },
+    load_checkpoint_config?: {
+      enabled?: boolean,
+      download_folder?: string,
+      checkpoints?: (
+        {
+          project_name?: string | null,
+          job_id?: string | null,
+          typ?: baseten_latest_checkpoint
+        } | {
+          checkpoint_name: string,
+          project_name?: string | null,
+          job_id?: string | null,
+          typ?: baseten_named_checkpoint
+        } | {
+          run_id: string,
+          checkpoint_name: string,
+          target?: trainer | sampler,
+          typ?: loops_checkpoint
+        }
+      )[]
+    } | null
+  },
+  name?: string | null,
+  truss_user_env?: {
+    truss_client_version?: string | null,
+    python_version?: string | null,
+    pydantic_version?: string | null,
+    mypy_version?: string | null,
+    is_library_deployment?: boolean,
+    is_frontend_deployment?: boolean,
+    git_info?: {
+      latest_commit_sha: string,
+      latest_tag: string | null,
+      commits_since_tag: number | null,
+      has_uncommitted_changes: boolean
+    } | null
+  } | null,
+  interactive_session?: {
+    trigger?: on_startup | on_failure | on_demand,
+    timeout_minutes?: number,
+    session_provider?: vs_code | cursor | ssh,
+    auth_provider?: github | microsoft
+  } | null,
+  weights?: {
+    source: string,
+    mount_location: string,
+    allow_patterns?: string[] | null,
+    ignore_patterns?: string[] | null,
+    auth_secret_name?: string | null,
+    auth?: {
+      auth_method: CUSTOM_SECRET | AWS_OIDC | GCP_OIDC | HUGGING_FACE_OIDC | AWS_ASSUME_ROLE,
+      auth_secret_name?: string | null,
+      aws_oidc_role_arn?: string | null,
+      aws_oidc_region?: string | null,
+      gcp_oidc_service_account?: string | null,
+      gcp_oidc_workload_id_provider?: string | null,
+      aws_assume_role_arn?: string | null,
+      aws_assume_role_region?: string | null
+    } | null
+  }[],
+  enable_baseten_workdir?: boolean,
+  priority?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="training_job full type">
+
+```text
+{
+  bdn?: {
+    mounts?: {
+      source?: string | null,
+      path?: string | null,
+      include?: string[] | null,
+      exclude?: string[] | null
+    }[] | null
+  } | null,
+  id?: string | null,
+  created_at?: string | null,
+  current_status?: string | null,
+  error_message?: string | null | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  node_count?: number | null,
+  updated_at?: string | null,
+  training_project_id?: string | null,
+  training_project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null | null,
+  checkpoint_sync_status?: string | null | null,
+  priority?: number | null,
+  availability_model?: string | null,
+  user?: {
+    email?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.delete
+
+`training.jobs.delete`
+
+Deletes a training job. Deletes a training job. Stops it first if still running. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.training.jobs.delete({ training_project_id: 'example', training_job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the training job |
+| `deleted` | `boolean \| null` | No | Whether the training job was deleted |
+| `training_project_id` | `string \| null` | No | Unique identifier of the training project |
+
+
+
+---
+
+## jobs.get
+
+`training.jobs.get`
+
+Gets a training job. Gets the details of an existing training job.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.jobs.get({ training_project_id: 'example', training_job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project` | `object \| null` | No | — |
+| `training_job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="training_project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  project_accelerator?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  team_name?: string | null | null,
+  latest_job?: {
+    bdn?: {
+      mounts?: {
+        source?: string | null,
+        path?: string | null,
+        include?: string[] | null,
+        exclude?: string[] | null
+      }[] | null
+    } | null,
+    id?: string | null,
+    created_at?: string | null,
+    current_status?: string | null,
+    error_message?: string | null | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null,
+    node_count?: number | null,
+    updated_at?: string | null,
+    training_project_id?: string | null,
+    training_project?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null | null,
+    checkpoint_sync_status?: string | null | null,
+    priority?: number | null,
+    availability_model?: string | null,
+    user?: {
+      email?: string | null | null
+    } | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="training_job full type">
+
+```text
+{
+  bdn?: {
+    mounts?: {
+      source?: string | null,
+      path?: string | null,
+      include?: string[] | null,
+      exclude?: string[] | null
+    }[] | null
+  } | null,
+  id?: string | null,
+  created_at?: string | null,
+  current_status?: string | null,
+  error_message?: string | null | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  node_count?: number | null,
+  updated_at?: string | null,
+  training_project_id?: string | null,
+  training_project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null | null,
+  checkpoint_sync_status?: string | null | null,
+  priority?: number | null,
+  availability_model?: string | null,
+  user?: {
+    email?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.getAuthCodes
+
+`training.jobs.getAuthCodes`
+
+Gets auth codes for a training job. Gets authentication codes for all nodes of a training job's interactive sessions.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.jobs.getAuthCodes({ training_project_id: 'example', training_job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_codes` | `object[] \| null` | No | List of auth codes for each node that has an active interactive session. |
+
+<AccordionGroup>
+<Accordion title="auth_codes full type">
+
+```text
+{
+  session_id?: string | null,
+  replica_id?: string | null,
+  auth_code?: string | null,
+  auth_url?: string | null,
+  generated_at?: string | null | null,
+  tunnel_name?: string | null | null,
+  expires_at?: string | null | null,
+  working_directory?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.getCheckpointFiles
+
+`training.jobs.getCheckpointFiles`
+
+Gets training job checkpoint files. Gets presigned URLs for all checkpoint files for a training job.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.jobs.getCheckpointFiles({ training_project_id: 'example', training_job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+| `page_size` | `number` | No | Max files per page (default 1000). |
+| `page_token` | `number` | No | Offset into the file list (default 0). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presigned_urls` | `object[] \| null` | No | List of presigned URLs for checkpoint files. |
+| `next_page_token` | `number \| null \| null` | No | Token to use for fetching the next page of results. None when there are no more results. |
+| `total_count` | `number \| null` | No | Total number of checkpoint files available. |
+
+<AccordionGroup>
+<Accordion title="presigned_urls full type">
+
+```text
+{
+  url?: string | null,
+  relative_file_name?: string | null,
+  node_rank?: number | null,
+  size_bytes?: number | null,
+  last_modified?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.getDownloadUrls
+
+`training.jobs.getDownloadUrls`
+
+Gets presigned URLs for a training job's artifacts. Returns presigned S3 URLs for the artifacts uploaded by a training job.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.jobs.getDownloadUrls({ training_project_id: 'example', training_job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artifact_presigned_urls` | `string[] \| null` | No | Presigned URLs for the job's uploaded artifacts. |
+
+
+
+---
+
+## jobs.getLogs
+
+`training.jobs.getLogs`
+
+Gets the logs for a training job. Gets the logs for a training job with the provided filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.jobs.getLogs({ training_project_id: 'example', training_job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+| `start_epoch_millis` | `number \| null` | No | Epoch milliseconds at which to start fetching logs. Defaults to 30 minutes before the end. The window from start to end must not exceed 7 days. |
+| `end_epoch_millis` | `number \| null` | No | Epoch milliseconds at which to stop fetching logs. Defaults to the current time. |
+| `direction` | `asc \| desc \| null` | No | Sort order for logs |
+| `limit` | `number \| null` | No | Limit of logs to fetch in a single request |
+| `min_level` | `DEBUG \| INFO \| WARNING \| ERROR \| null` | No | Minimum log severity to include. Omit to return all log lines, including lines that have no level. Any explicit value returns lines at or above that severity and drops lines without a level. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[] \| null` | No | Logs for a specific entity. |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  timestamp?: string | null,
+  message?: string | null,
+  replica?: string | null | null,
+  request_id?: string | null | null,
+  level?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.getMetrics
+
+`training.jobs.getMetrics`
+
+Gets the metrics for a training job. (GET /v1/training_projects/&#123;training_project_id&#125;/jobs/&#123;training_job_id&#125;/metrics)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.jobs.getMetrics({ training_project_id: 'example', training_job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+| `end_epoch_millis` | `number \| null` | No | Epoch millis timestamp to end fetching metrics |
+| `start_epoch_millis` | `number \| null` | No | Epoch millis timestamp to start fetching metrics. |
+| `step_seconds` | `number \| null` | No | Resolution of the returned series, in seconds. When omitted, a step is derived from the time range so large windows return fewer points. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gpu_memory_usage_bytes` | `object \| null` | No | A map of GPU rank to memory usage for the training job. At the top level of a multinode job this is the leader node; under per_node_metrics it is that node. |
+| `gpu_utilization` | `object \| null` | No | A map of GPU rank to the share of time the GPU's streaming multiprocessors have work assigned, from 0 to 1. This counts any GPU work, not only tensor core math; see gpu_tensor_core_utilization for that. At the top level of a multinode job this is the leader node; under per_node_metrics it is that node. |
+| `gpu_temperature_celsius` | `object \| null` | No | A map of GPU rank to GPU temperature in degrees Celsius. At the top level of a multinode job this is the leader node; under per_node_metrics it is that node. |
+| `gpu_power_usage_watts` | `object \| null` | No | A map of GPU rank to GPU power draw in watts. At the top level of a multinode job this is the leader node; under per_node_metrics it is that node. |
+| `gpu_tensor_core_utilization` | `object \| null` | No | A map of GPU rank to the share of time the GPU tensor cores are active, from 0 to 1. At the top level of a multinode job this is the leader node; under per_node_metrics it is that node. |
+| `gpu_memory_bandwidth_utilization` | `object \| null` | No | A map of GPU rank to the share of cycles GPU memory is actively reading or writing, from 0 to 1. At the top level of a multinode job this is the leader node; under per_node_metrics it is that node. |
+| `cpu_usage` | `object[] \| null` | No | The CPU usage measured in cores. At the top level of a multinode job this is the leader node; under per_node_metrics it is that node. |
+| `cpu_memory_usage_bytes` | `object[] \| null` | No | The CPU memory usage for the training job. At the top level of a multinode job this is the leader node; under per_node_metrics it is that node. |
+| `ephemeral_storage` | `object \| null` | No | A metric for a training job. |
+| `training_job` | `object \| null` | No | — |
+| `cache` | `object \| null` | No | The storage usage for the read-write cache. |
+| `per_node_metrics` | `object[] \| null` | No | The metrics for each node in the training job. |
+
+<AccordionGroup>
+<Accordion title="gpu_memory_usage_bytes full type">
+
+```text
+Record<string, {
+  value?: number | null,
+  timestamp?: string | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="gpu_utilization full type">
+
+```text
+Record<string, {
+  value?: number | null,
+  timestamp?: string | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="gpu_temperature_celsius full type">
+
+```text
+Record<string, {
+  value?: number | null,
+  timestamp?: string | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="gpu_power_usage_watts full type">
+
+```text
+Record<string, {
+  value?: number | null,
+  timestamp?: string | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="gpu_tensor_core_utilization full type">
+
+```text
+Record<string, {
+  value?: number | null,
+  timestamp?: string | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="gpu_memory_bandwidth_utilization full type">
+
+```text
+Record<string, {
+  value?: number | null,
+  timestamp?: string | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="cpu_usage full type">
+
+```text
+{
+  value?: number | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cpu_memory_usage_bytes full type">
+
+```text
+{
+  value?: number | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ephemeral_storage full type">
+
+```text
+{
+  usage_bytes?: {
+    value?: number | null,
+    timestamp?: string | null
+  }[] | null,
+  utilization?: {
+    value?: number | null,
+    timestamp?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="training_job full type">
+
+```text
+{
+  bdn?: {
+    mounts?: {
+      source?: string | null,
+      path?: string | null,
+      include?: string[] | null,
+      exclude?: string[] | null
+    }[] | null
+  } | null,
+  id?: string | null,
+  created_at?: string | null,
+  current_status?: string | null,
+  error_message?: string | null | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  node_count?: number | null,
+  updated_at?: string | null,
+  training_project_id?: string | null,
+  training_project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null | null,
+  checkpoint_sync_status?: string | null | null,
+  priority?: number | null,
+  availability_model?: string | null,
+  user?: {
+    email?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cache full type">
+
+```text
+{
+  usage_bytes?: {
+    value?: number | null,
+    timestamp?: string | null
+  }[] | null,
+  utilization?: {
+    value?: number | null,
+    timestamp?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="per_node_metrics full type">
+
+```text
+{
+  node_id?: string | null,
+  metrics?: {
+    gpu_memory_usage_bytes?: Record<string, {
+      value?: number | null,
+      timestamp?: string | null
+    }[]> | null,
+    gpu_utilization?: Record<string, {
+      value?: number | null,
+      timestamp?: string | null
+    }[]> | null,
+    gpu_temperature_celsius?: Record<string, {
+      value?: number | null,
+      timestamp?: string | null
+    }[]> | null,
+    gpu_power_usage_watts?: Record<string, {
+      value?: number | null,
+      timestamp?: string | null
+    }[]> | null,
+    gpu_tensor_core_utilization?: Record<string, {
+      value?: number | null,
+      timestamp?: string | null
+    }[]> | null,
+    gpu_memory_bandwidth_utilization?: Record<string, {
+      value?: number | null,
+      timestamp?: string | null
+    }[]> | null,
+    cpu_usage?: {
+      value?: number | null,
+      timestamp?: string | null
+    }[] | null,
+    cpu_memory_usage_bytes?: {
+      value?: number | null,
+      timestamp?: string | null
+    }[] | null,
+    ephemeral_storage?: {
+      usage_bytes?: {
+        value?: number | null,
+        timestamp?: string | null
+      }[] | null,
+      utilization?: {
+        value?: number | null,
+        timestamp?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.getQueueContext
+
+`training.jobs.getQueueContext`
+
+Reconstructs queue context for a training job. Returns the (org, gpu_type) capacity pool the job was gated by, jobs that were holding GPU capacity in that pool when this job was submitted, and every TrainingJobStatus event in [submitted_at, released_at] for those jobs, useful for understanding why a job sat in PENDING.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.jobs.getQueueContext({ training_job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_job_id` | `string \| null` | No | Hashid of the target training job |
+| `target_job_name` | `string \| null \| null` | No | Target job's name |
+| `gpu_type` | `string \| null` | No | GPU type the target requested |
+| `requested_gpus` | `number \| null` | No | GPUs the target requested (gpu_count * effective_node_count) |
+| `submitted_at` | `string \| null` | No | When the job row was inserted (= API POST time) |
+| `released_at` | `string \| null \| null` | No | When the job's TRAINING_JOB_CREATED status was set, i.e. the moment it was released from PENDING. None if still PENDING. |
+| `pending_seconds` | `number \| null \| null` | No | released_at - submitted_at in seconds. None if still PENDING. |
+| `org_capacity` | `object \| null` | No | Org-level cap for (org, gpu_type). None if no cap is configured. |
+| `team_capacity` | `object \| null` | No | Team-level cap for (team, gpu_type). None if no team cap is configured. |
+| `active_at_submit` | `object[] \| null` | No | Jobs in the same (org, gpu_type) pool that were holding capacity at submitted_at |
+| `pending_ahead_at_submit` | `object[] \| null` | No | PENDING jobs in the same (org, gpu_type) pool that were ahead of the target in dequeue FIFO order at submitted_at (priority DESC then created ASC). These also block the target's release. |
+| `events` | `object[] \| null` | No | Every status event in [submitted_at, events_window_end] for the target job, every job in active_at_submit, and every job in pending_ahead_at_submit, oldest first. |
+| `events_window_end` | `string \| null` | No | released_at if set, else 'now' (events ongoing) |
+
+<AccordionGroup>
+<Accordion title="org_capacity full type">
+
+```text
+{
+  gpu_type?: string | null,
+  max_gpus?: number | null,
+  min_gpus?: number | null | null,
+  last_modified?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="team_capacity full type">
+
+```text
+{
+  gpu_type?: string | null,
+  max_gpus?: number | null,
+  min_gpus?: number | null | null,
+  last_modified?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="active_at_submit full type">
+
+```text
+{
+  training_job_id?: string | null,
+  training_job_name?: string | null | null,
+  instance_type_name?: string | null,
+  total_gpus?: number | null,
+  workload_plane_name?: string | null,
+  status_at_submit?: string | null,
+  status_set_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pending_ahead_at_submit full type">
+
+```text
+{
+  training_job_id?: string | null,
+  training_job_name?: string | null | null,
+  instance_type_name?: string | null,
+  requested_gpus?: number | null,
+  priority?: number | null,
+  submitted_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  training_job_id?: string | null,
+  training_job_name?: string | null | null,
+  status?: string | null,
+  created?: string | null,
+  event_message?: string | null | null,
+  exit_code?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.list
+
+`training.jobs.list`
+
+Lists training jobs. Lists the training project's jobs, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.jobs.list({ training_project_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | Opaque cursor from the pagination.cursor field of a previous response. Omit both cursor and limit to get every job in one response. |
+| `limit` | `number \| null` | No | Maximum number of jobs to return, newest first, up to 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project` | `object \| null` | No | — |
+| `training_jobs` | `object[] \| null` | No | List of training jobs. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="training_project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  project_accelerator?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  team_name?: string | null | null,
+  latest_job?: {
+    bdn?: {
+      mounts?: {
+        source?: string | null,
+        path?: string | null,
+        include?: string[] | null,
+        exclude?: string[] | null
+      }[] | null
+    } | null,
+    id?: string | null,
+    created_at?: string | null,
+    current_status?: string | null,
+    error_message?: string | null | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null,
+    node_count?: number | null,
+    updated_at?: string | null,
+    training_project_id?: string | null,
+    training_project?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null | null,
+    checkpoint_sync_status?: string | null | null,
+    priority?: number | null,
+    availability_model?: string | null,
+    user?: {
+      email?: string | null | null
+    } | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="training_jobs full type">
+
+```text
+{
+  bdn?: {
+    mounts?: {
+      source?: string | null,
+      path?: string | null,
+      include?: string[] | null,
+      exclude?: string[] | null
+    }[] | null
+  } | null,
+  id?: string | null,
+  created_at?: string | null,
+  current_status?: string | null,
+  error_message?: string | null | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  node_count?: number | null,
+  updated_at?: string | null,
+  training_project_id?: string | null,
+  training_project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null | null,
+  checkpoint_sync_status?: string | null | null,
+  priority?: number | null,
+  availability_model?: string | null,
+  user?: {
+    email?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.listCheckpoints
+
+`training.jobs.listCheckpoints`
+
+Gets training job checkpoints. Gets the checkpoints for a training job.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.jobs.listCheckpoints({ training_project_id: 'example', training_job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_job` | `object \| null` | No | — |
+| `checkpoints` | `object[] \| null` | No | The checkpoints for the training job. |
+
+<AccordionGroup>
+<Accordion title="training_job full type">
+
+```text
+{
+  bdn?: {
+    mounts?: {
+      source?: string | null,
+      path?: string | null,
+      include?: string[] | null,
+      exclude?: string[] | null
+    }[] | null
+  } | null,
+  id?: string | null,
+  created_at?: string | null,
+  current_status?: string | null,
+  error_message?: string | null | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  node_count?: number | null,
+  updated_at?: string | null,
+  training_project_id?: string | null,
+  training_project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null | null,
+  checkpoint_sync_status?: string | null | null,
+  priority?: number | null,
+  availability_model?: string | null,
+  user?: {
+    email?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkpoints full type">
+
+```text
+{
+  checkpoint_id?: string | null,
+  checkpoint_name?: string | null,
+  created_at?: string | null,
+  checkpoint_type?: string | null,
+  base_model?: string | null | null,
+  lora_adapter_config?: {
+  } | null | null,
+  size_bytes?: number | null,
+  sync_status?: string | null | null,
+  id?: string | null,
+  training_job_id?: string | null,
+  expires_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.recreate
+
+`training.jobs.recreate`
+
+Recreates a training job. Creates a new training job with the same configuration as an existing training job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.training.jobs.recreate({ training_project_id: 'example', training_job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="training_job full type">
+
+```text
+{
+  bdn?: {
+    mounts?: {
+      source?: string | null,
+      path?: string | null,
+      include?: string[] | null,
+      exclude?: string[] | null
+    }[] | null
+  } | null,
+  id?: string | null,
+  created_at?: string | null,
+  current_status?: string | null,
+  error_message?: string | null | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  node_count?: number | null,
+  updated_at?: string | null,
+  training_project_id?: string | null,
+  training_project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null | null,
+  checkpoint_sync_status?: string | null | null,
+  priority?: number | null,
+  availability_model?: string | null,
+  user?: {
+    email?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.search
+
+`training.jobs.search`
+
+Searches training jobs. Searches training jobs for the organization. Send the same filters with every page.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.jobs.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of items to return. |
+| `project_id` | `string \| null` | No | Filter the training jobs by project ID. |
+| `job_id` | `string \| null` | No | Filter the training jobs by job ID. |
+| `statuses` | `string[] \| null` | No | Filter the training jobs by status. |
+| `order_by` | `object[]` | No | Order the training jobs by a field. Currently supports created_at |
+
+<AccordionGroup>
+<Accordion title="order_by full type">
+
+```text
+{
+  field: string,
+  order: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_jobs` | `object[] \| null` | No | List of training jobs. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="training_jobs full type">
+
+```text
+{
+  bdn?: {
+    mounts?: {
+      source?: string | null,
+      path?: string | null,
+      include?: string[] | null,
+      exclude?: string[] | null
+    }[] | null
+  } | null,
+  id?: string | null,
+  created_at?: string | null,
+  current_status?: string | null,
+  error_message?: string | null | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  node_count?: number | null,
+  updated_at?: string | null,
+  training_project_id?: string | null,
+  training_project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null | null,
+  checkpoint_sync_status?: string | null | null,
+  priority?: number | null,
+  availability_model?: string | null,
+  user?: {
+    email?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.setCheckpointTtl
+
+`training.jobs.setCheckpointTtl`
+
+Sets a training job checkpoint's TTL. Sets when a training job checkpoint expires, counted from now, or removes its TTL so it never expires. Once a job stops, a TTL can be set only after its checkpoint upload is confirmed as finished, which usually takes a few minutes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.training.jobs.setCheckpointTtl({
+	training_project_id: 'example',
+	training_job_id: 'example',
+	checkpoint_id: 'example',
+	ttl_seconds: 3600,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+| `checkpoint_id` | `string` | Yes | — |
+| `ttl_seconds` | `number \| null` | Yes | Seconds from now until the checkpoint expires and is deleted, from 3600 (1 hour) to 315360000 (10 years). Null removes the TTL, so the checkpoint never expires. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint_id` | `string \| null` | No | Deprecated: use `checkpoint_name`, which has the same value. |
+| `checkpoint_name` | `string \| null` | No | The checkpoint's name, for example `checkpoint-500`. To refer to the checkpoint in a URL, use its `id`. |
+| `created_at` | `string \| null` | No | The timestamp of the checkpoint in ISO 8601 format. |
+| `checkpoint_type` | `string \| null` | No | The type of checkpoint. |
+| `base_model` | `string \| null \| null` | No | The base model of the checkpoint. |
+| `lora_adapter_config` | `object \| null` | No | The adapter config of the checkpoint. |
+| `size_bytes` | `number \| null` | No | The size of the checkpoint in bytes. |
+| `sync_status` | `string \| null \| null` | No | Sync state of the checkpoint: SYNCING or COMPLETE. |
+| `id` | `string \| null` | No | The checkpoint's unique ID, used in checkpoint URLs. |
+| `training_job_id` | `string \| null` | No | The ID of the training job. |
+| `expires_at` | `string \| null \| null` | No | When the checkpoint expires and is deleted. Null means it never expires. |
+
+<AccordionGroup>
+<Accordion title="lora_adapter_config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.signSshCertificate
+
+`training.jobs.signSshCertificate`
+
+Signs an SSH certificate for a training job. Signs a short-lived SSH certificate granting access to a specific training job pod. Returns the signed SSH certificate, a JWT token for SSH proxy authentication, the proxy address to connect through, and the certificate expiry time.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.training.jobs.signSshCertificate({ training_project_id: 'example', training_job_id: 'example', public_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+| `public_key` | `string` | Yes | The user's SSH public key (e.g., 'ssh-ed25519 AAAA... user@host'). |
+| `replica_id` | `string \| null` | No | The replica to connect to. Required for training jobs (e.g. '0'). Optional for inference (server picks a running replica if omitted). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ssh_certificate` | `string \| null` | No | The signed SSH certificate in OpenSSH format. |
+| `jwt` | `string \| null` | No | Signed JWT (ES256) for SSH proxy authorization. |
+| `proxy_address` | `string \| null` | No | Address of the SSH proxy to connect to (host:port). |
+| `ssh_cert_expires_at` | `string \| null` | No | When the certificate expires, in ISO 8601 format. |
+
+
+
+---
+
+## jobs.stop
+
+`training.jobs.stop`
+
+Stops a training job. (POST /v1/training_projects/&#123;training_project_id&#125;/jobs/&#123;training_job_id&#125;/stop)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.training.jobs.stop({ training_project_id: 'example', training_job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="training_job full type">
+
+```text
+{
+  bdn?: {
+    mounts?: {
+      source?: string | null,
+      path?: string | null,
+      include?: string[] | null,
+      exclude?: string[] | null
+    }[] | null
+  } | null,
+  id?: string | null,
+  created_at?: string | null,
+  current_status?: string | null,
+  error_message?: string | null | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  node_count?: number | null,
+  updated_at?: string | null,
+  training_project_id?: string | null,
+  training_project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null | null,
+  checkpoint_sync_status?: string | null | null,
+  priority?: number | null,
+  availability_model?: string | null,
+  user?: {
+    email?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.update
+
+`training.jobs.update`
+
+Updates a training job. Updates mutable fields on a PENDING training job: the queue priority (higher priorities are dequeued first) and the availability model (standard or spot capacity). Changes take effect on the next queue evaluation, which is triggered immediately.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.training.jobs.update({ training_project_id: 'example', training_job_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+| `priority` | `number \| null` | No | New queue priority for a PENDING training job. Higher values are dequeued first. Only jobs in the PENDING state can have their priority changed. |
+| `availability_model` | `standard \| spot \| null` | No | New capacity guarantee for a PENDING training job. 'standard' runs on capacity that is not preempted. 'spot' runs on interruptible capacity that may be preempted; you are responsible for checkpointing your own progress. Only jobs in the PENDING state can have their availability model changed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="training_job full type">
+
+```text
+{
+  bdn?: {
+    mounts?: {
+      source?: string | null,
+      path?: string | null,
+      include?: string[] | null,
+      exclude?: string[] | null
+    }[] | null
+  } | null,
+  id?: string | null,
+  created_at?: string | null,
+  current_status?: string | null,
+  error_message?: string | null | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  node_count?: number | null,
+  updated_at?: string | null,
+  training_project_id?: string | null,
+  training_project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null | null,
+  checkpoint_sync_status?: string | null | null,
+  priority?: number | null,
+  availability_model?: string | null,
+  user?: {
+    email?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.updateInteractiveSession
+
+`training.jobs.updateInteractiveSession`
+
+Patches an interactive session. Updates specific fields on a training job's interactive session. Only provided (non-null) fields are updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.training.jobs.updateInteractiveSession({ training_project_id: 'example', training_job_id: 'example', session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+| `training_job_id` | `string` | Yes | — |
+| `session_id` | `string` | Yes | — |
+| `timeout_minutes` | `number \| null` | No | For on_startup sessions, minutes to add to the expiration. For on_demand/on_failure sessions, minutes to add to the timeout. Use -1 for infinite timeout (bumps by 10 years). |
+| `trigger` | `on_startup \| on_failure \| on_demand \| null` | No | Update when the interactive session is created. Cannot be changed if the session trigger is 'on_startup'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interactive_session` | `object \| null` | No | Representation of a training job interactive session. |
+| `message` | `string \| null` | No | Human-readable summary of what was updated. |
+
+<AccordionGroup>
+<Accordion title="interactive_session full type">
+
+```text
+{
+  id?: string | null,
+  trigger?: string | null,
+  timeout_minutes?: number | null,
+  session_provider?: string | null,
+  auth_provider?: string | null,
+  pod_name?: string | null,
+  expires_at?: string | null | null,
+  tunnel_name?: string | null | null,
+  auth_code?: string | null | null,
+  auth_url?: string | null | null,
+  auth_code_generated_at?: string | null | null,
+  authenticated_at?: string | null | null,
+  working_directory?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.delete
+
+`training.projects.delete`
+
+Deletes a training project. Deletes a training project and all associated training jobs. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.training.projects.delete({ training_project_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the training project |
+| `deleted` | `boolean \| null` | No | Whether the training project was deleted |
+
+
+
+---
+
+## projects.get
+
+`training.projects.get`
+
+Gets a training project. Gets the details of an existing training project.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.projects.get({ training_project_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="training_project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  project_accelerator?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  team_name?: string | null | null,
+  latest_job?: {
+    bdn?: {
+      mounts?: {
+        source?: string | null,
+        path?: string | null,
+        include?: string[] | null,
+        exclude?: string[] | null
+      }[] | null
+    } | null,
+    id?: string | null,
+    created_at?: string | null,
+    current_status?: string | null,
+    error_message?: string | null | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null,
+    node_count?: number | null,
+    updated_at?: string | null,
+    training_project_id?: string | null,
+    training_project?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null | null,
+    checkpoint_sync_status?: string | null | null,
+    priority?: number | null,
+    availability_model?: string | null,
+    user?: {
+      email?: string | null | null
+    } | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.getCacheSummary
+
+`training.projects.getCacheSummary`
+
+Gets training project cache summary. Gets the cache summary for the most recent training job in the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.projects.getCacheSummary({ training_project_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `string \| null` | No | Timestamp when the cache summary was captured |
+| `project_id` | `string \| null` | No | Project ID associated with the cache |
+| `file_summaries` | `object[] \| null` | No | List of files in the cache |
+
+<AccordionGroup>
+<Accordion title="file_summaries full type">
+
+```text
+{
+  path?: string | null,
+  size_bytes?: number | null,
+  modified?: string | null,
+  file_type?: string | null,
+  permissions?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.list
+
+`training.projects.list`
+
+Lists training projects. Lists the organization's training projects, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.training.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Return only the project with this exact name. |
+| `cursor` | `string \| null` | No | Opaque cursor from the pagination.cursor field of a previous response. Omit both cursor and limit to get every project in one response. |
+| `limit` | `number \| null` | No | Maximum number of projects to return, up to 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_projects` | `object[] \| null` | No | List of training projects. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="training_projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  project_accelerator?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  team_name?: string | null | null,
+  latest_job?: {
+    bdn?: {
+      mounts?: {
+        source?: string | null,
+        path?: string | null,
+        include?: string[] | null,
+        exclude?: string[] | null
+      }[] | null
+    } | null,
+    id?: string | null,
+    created_at?: string | null,
+    current_status?: string | null,
+    error_message?: string | null | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null,
+    node_count?: number | null,
+    updated_at?: string | null,
+    training_project_id?: string | null,
+    training_project?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null | null,
+    checkpoint_sync_status?: string | null | null,
+    priority?: number | null,
+    availability_model?: string | null,
+    user?: {
+      email?: string | null | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.upsert
+
+`training.projects.upsert`
+
+Upserts a training project. Upserts a training project with the specified metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.training.projects.upsert({
+	training_project: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project` | `object` | Yes | Fields that can be upserted on a training project. |
+
+<AccordionGroup>
+<Accordion title="training_project full type">
+
+```text
+{
+  name: string,
+  project_accelerator?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="training_project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  project_accelerator?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  team_name?: string | null | null,
+  latest_job?: {
+    bdn?: {
+      mounts?: {
+        source?: string | null,
+        path?: string | null,
+        include?: string[] | null,
+        exclude?: string[] | null
+      }[] | null
+    } | null,
+    id?: string | null,
+    created_at?: string | null,
+    current_status?: string | null,
+    error_message?: string | null | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null,
+    node_count?: number | null,
+    updated_at?: string | null,
+    training_project_id?: string | null,
+    training_project?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null | null,
+    checkpoint_sync_status?: string | null | null,
+    priority?: number | null,
+    availability_model?: string | null,
+    user?: {
+      email?: string | null | null
+    } | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCapacity
+
+`training.setCapacity`
+
+Sets a team's training GPU quota. Sets a team's GPU quota for a given type. It counts the team's on-demand jobs, plus its spot jobs when the organization has no separate on-demand quota, and on-demand jobs can borrow past it from the organization's shared pool when one exists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.training.setCapacity({ team_id: 'team1234', gpu_type: 'example', max_gpus: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team identifier |
+| `gpu_type` | `string` | Yes | GPU type identifier (e.g. H100, A100-40GB) |
+| `max_gpus` | `number` | Yes | The team's GPU quota for this type. It counts the team's on-demand jobs, plus its spot jobs when the organization has no separate on-demand quota. On-demand jobs can run past it by borrowing from the organization's shared pool, when one exists. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_gpu_capacity` | `object \| null` | No | Per-team GPU capacity and current usage for one GPU type. |
+
+<AccordionGroup>
+<Accordion title="team_gpu_capacity full type">
+
+```text
+{
+  team_id?: string | null,
+  team_name?: string | null,
+  gpu_type?: string | null,
+  baseline?: number | null,
+  limit?: number | null,
+  usage_count?: number | null,
+  dedicated_usage_count?: number | null,
+  spot_usage_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

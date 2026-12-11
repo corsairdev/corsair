@@ -1,0 +1,403 @@
+---
+title: "CleverReach API: Flows"
+sidebarTitle: "Flows"
+description: "CleverReach API reference for Flows: 11 `cleverreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CleverReach API reference](/plugins/cleverreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`flows.create`
+
+Creates a flow (a signup or unsubscribe form with its pages and double opt-in mail) from a `playbook` such as subscribe_embedded; `setup` takes `groupid` (the group signups join), `sender_email`, `sender_name`, `domain` (flow.cleverreach.com) and `source`. Its public signup page is live at once, without auth.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.flows.create({
+	name: 'subscribe for Batnews',
+	description: 'This flow subscribes users to the Batnews newsletter.',
+	playbook: 'subscribe_embedded',
+	setup: {
+		domain: 'flow.cleverreach.com',
+		groupid: '1939',
+		sender_email: 'info@example.com',
+		sender_name: 'Jane Doe <Example GmbH>',
+		source: 'from flow',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+| `name` | `string` | No | — |
+| `playbook` | `string` | No | — |
+| `setup` | `any` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `any \| null` | No | — |
+| `description` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `last_update` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `playbook` | `any \| null` | No | — |
+| `settings` | `any \| null` | No | — |
+| `setup` | `any \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`flows.delete`
+
+Deletes a flow; its form stops accepting signups. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.flows.delete({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the Flow |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## get
+
+`flows.get`
+
+Returns one flow: name, description, playbook, setup (group, sender, domain, language) and the settings of each step (form, confirmation email and pages).
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.flows.get({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the Flow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `any \| null` | No | — |
+| `description` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `last_update` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `playbook` | `any \| null` | No | — |
+| `settings` | `any \| null` | No | — |
+| `setup` | `any \| null` | No | — |
+
+
+
+---
+
+## getCaptchaDifficulty
+
+`flows.getCaptchaDifficulty`
+
+Returns the captcha difficulty a flow's form uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.flows.getCaptchaDifficulty({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the Flow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `difficulty` | `any \| null` | No | — |
+
+
+
+---
+
+## getEmbedCode
+
+`flows.getEmbedCode`
+
+Returns the HTML code that embeds a flow's form on a website.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.flows.getEmbedCode({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the Flow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `string \| null \| null` | No | The signup form HTML to place on a page. |
+| `script` | `string \| null \| null` | No | The script tag the form needs. |
+| `styles` | `string \| null \| null` | No | The form's CSS. |
+
+
+
+---
+
+## getSettings
+
+`flows.getSettings`
+
+Returns the settings of one step of a flow (a form, page or email in its playbook).
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.flows.getSettings({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07', step: 'form' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the Flow |
+| `step` | `string` | Yes | step |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  html?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`flows.list`
+
+Lists the account's flows: signup and unsubscribe forms with their landing pages and double opt-in emails, which replace the old forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.flows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playbook` | `string` | No | filter for specific playbooks |
+| `order` | `string` | No | order by: name, playbook, lastupdate (default:lastupdate) |
+| `dir` | `string` | No | order direction: asc, desc (default: desc) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  client_id?: any | null,
+  description?: any | null,
+  id?: any | null,
+  last_update?: any | null,
+  name?: any | null,
+  playbook?: any | null,
+  setup?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHistory
+
+`flows.listHistory`
+
+Lists a flow's saved earlier versions, with the IDs flows.restoreVersion takes.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.flows.listHistory({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the Flow |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## resetCaptchaDifficulty
+
+`flows.resetCaptchaDifficulty`
+
+Removes a flow's custom captcha difficulty, so the form goes back to the default.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.flows.resetCaptchaDifficulty({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the Flow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `difficulty` | `any \| null` | No | — |
+
+
+
+---
+
+## restoreVersion
+
+`flows.restoreVersion`
+
+Restores a flow to one of its earlier versions from flows.listHistory, replacing its current settings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.flows.restoreVersion({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07', restoreid: '648d4dae-db77-59f1-a64e-16d26845ba81' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the Flow |
+| `restoreid` | `string` | Yes | id flowhistory to restore |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  client_id?: string | null,
+  description?: string | null,
+  id?: any | null,
+  language?: string | null,
+  last_update?: string | null,
+  name?: string | null,
+  playbook?: string | null,
+  settings?: any | null,
+  setup?: any | null,
+  status?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setCaptchaDifficulty
+
+`flows.setCaptchaDifficulty`
+
+Sets a custom captcha difficulty for a flow's public signup form. A lower difficulty lets more automated signups through, and each one gets a double opt-in email from the account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.flows.setCaptchaDifficulty({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07', difficulty: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the Flow |
+| `difficulty` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `difficulty` | `any \| null` | No | — |
+
+
+
+---
+

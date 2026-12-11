@@ -1,0 +1,250 @@
+---
+title: "Clover API: Checkout Customers"
+sidebarTitle: "Checkout Customers"
+description: "Clover API reference for Checkout Customers: 3 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checkoutCustomers.create`
+
+Create a card-on-file customer. Clover POST /v1/customers.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.checkoutCustomers.create({ email: 'ada@example.com', source: 'northwind-source' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ecomind` | `ecom \| moto` | No | Indicates who entered the card data used for a charge - customer (ecom) or merchant (moto). |
+| `email` | `string` | Yes | Customer's email address. |
+| `firstName` | `string` | No | Customer's first name. |
+| `lastName` | `string` | No | Customer's last name. |
+| `name` | `string` | No | Customer's full name. |
+| `source` | `string` | Yes | Payment source to charge, such as `token` or `ACH`. |
+| `phone` | `string` | No | Customer's phone number. |
+| `shipping` | `object \| null` | No | Shipping information of the customer. |
+
+<AccordionGroup>
+<Accordion title="shipping full type">
+
+```text
+{
+  address: {
+    city?: string | null,
+    country?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    postal_code?: string | null,
+    state?: string | null
+  },
+  carrier?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  tracking_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Displays results based on the object's created field. Values: String with a Unix timestamp (in milliseconds). Dictionary of multiple options describing a time range. |
+| `currency` | `string \| null` | No | Three-letter [ISO 4217 currency code](https://www.iso.org/iso-4217-currency-codes.html). |
+| `default_source` | `string \| null \| null` | No | Universally unique identifier (UUID) of the customer's default payment source. |
+| `delinquent` | `boolean \| null \| null` | No | For an invoice charged automatically, `delinquent` is `true` if the invoice's charge fails. For an invoice that is sent to the customer, `delinquent` is `true` if the invoice is not paid by its due date. |
+| `description` | `string \| null \| null` | No | Description about the customer. |
+| `email` | `string \| null \| null` | No | Customer email address. |
+| `id` | `string \| null` | No | Unique identifier of the customer. |
+| `metadata` | `Record<string, string> \| null` | No | Set of key-value pairs that you can attach to the object. This parameter is useful for storing additional information about the object in a structured format. Length: Maximum 500 characters |
+| `object` | `string \| null` | No | Object type. Objects with the same type have the same value. |
+| `shipping` | `object \| null` | No | Customer mailing and shipping address. This information appears on invoices emailed to the customer. |
+| `sources` | `object \| null` | No | Customer's payment `source`s if available |
+
+<AccordionGroup>
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null,
+  carrier?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null,
+  tracking_number?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  data?: string[] | null,
+  has_more?: boolean | null,
+  object?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSource
+
+`checkoutCustomers.deleteSource`
+
+Revoke a payment source. Clover DELETE /v1/customers/&#123;customerId&#125;/sources/&#123;sourceId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.checkoutCustomers.deleteSource({ customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6', sourceId: 'ff094a21-41b8-57fa-86a7-b196a0ce9034' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | Unique identifier (ID) of the customer. |
+| `sourceId` | `string` | Yes | Universally unique identifier (UUID) of the card data associated with a customer record. Use [Create a card-on-file customer](https://docs.clover.com/reference/createcustomer) endpoint to generate the card data identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | Indicates whether the payment source associated with customer has been deleted. |
+| `id` | `string \| null` | No | Identifier of the payment source associated with a customer record. |
+| `object` | `string \| null` | No | Indicates the type of payment source associated with the customer record. |
+
+
+
+---
+
+## update
+
+`checkoutCustomers.update`
+
+Update a customer. Clover PUT /v1/customers/&#123;customerId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.checkoutCustomers.update({ customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6', email: 'ada@example.com', source: 'northwind-source' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | Unique identifier (ID) of the customer. |
+| `ecomind` | `ecom \| moto` | No | Indicates who entered the card data used for a charge - customer (ecom) or merchant (moto). |
+| `email` | `string` | Yes | Customer's email address. |
+| `firstName` | `string` | No | Customer's first name. |
+| `lastName` | `string` | No | Customer's last name. |
+| `name` | `string` | No | Customer's full name. |
+| `source` | `string` | Yes | Payment source to charge, such as `token` or `ACH`. |
+| `phone` | `string` | No | Customer's phone number. |
+| `shipping` | `object \| null` | No | Shipping information of the customer. |
+
+<AccordionGroup>
+<Accordion title="shipping full type">
+
+```text
+{
+  address: {
+    city?: string | null,
+    country?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    postal_code?: string | null,
+    state?: string | null
+  },
+  carrier?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  tracking_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Displays results based on the object's created field. Values: String with a Unix timestamp (in milliseconds). Dictionary of multiple options describing a time range. |
+| `currency` | `string \| null` | No | Three-letter [ISO 4217 currency code](https://www.iso.org/iso-4217-currency-codes.html). |
+| `default_source` | `string \| null \| null` | No | Universally unique identifier (UUID) of the customer's default payment source. |
+| `delinquent` | `boolean \| null \| null` | No | For an invoice charged automatically, `delinquent` is `true` if the invoice's charge fails. For an invoice that is sent to the customer, `delinquent` is `true` if the invoice is not paid by its due date. |
+| `description` | `string \| null \| null` | No | Description about the customer. |
+| `email` | `string \| null \| null` | No | Customer email address. |
+| `id` | `string \| null` | No | Unique identifier of the customer. |
+| `metadata` | `Record<string, string> \| null` | No | Set of key-value pairs that you can attach to the object. This parameter is useful for storing additional information about the object in a structured format. Length: Maximum 500 characters |
+| `object` | `string \| null` | No | Object type. Objects with the same type have the same value. |
+| `shipping` | `object \| null` | No | Customer mailing and shipping address. This information appears on invoices emailed to the customer. |
+| `sources` | `object \| null` | No | Customer's payment `source`s if available |
+
+<AccordionGroup>
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null,
+  carrier?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null,
+  tracking_number?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  data?: string[] | null,
+  has_more?: boolean | null,
+  object?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

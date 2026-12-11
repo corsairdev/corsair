@@ -1,0 +1,107 @@
+---
+title: "Dialpad API: Stats"
+sidebarTitle: "Stats"
+description: "Dialpad API reference for Stats: 2 `dialpad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dialpad API reference](/plugins/dialpad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export.create
+
+`stats.export.create`
+
+Stats -- Initiate Processing. Begins processing statistics asynchronously, returning a request id to get the status and retrieve the results by calling GET /stats/&#123;request_id&#125;. Stats for the whole company will be processed by default. An office_id can be provided to limit stats to a single office. A target_id and target_type can be provided to limit stats to a single target. Rate limit: 200 per hour.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.stats.export.create({ body: {"export_type":"records","stat_type":"calls"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  coaching_group?: boolean | null,
+  coaching_team?: boolean | null,
+  days_ago_end?: number | string | null,
+  days_ago_start?: number | string | null,
+  export_type: records | stats,
+  group_by?: date | group | user | null,
+  is_today?: boolean | null,
+  office_id?: number | string | null,
+  stat_type: calls | csat | dispositions | onduty | recordings | screenshare | texts | voicemails,
+  target_id?: number | string | null,
+  target_type?: callcenter | coachinggroup | coachingteam | department | office | room | staffgroup | unknown | user | null,
+  timezone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `already_started` | `boolean \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+## export.get
+
+`stats.export.get`
+
+Stats -- Get Result. Gets the progress and result of a statistics request. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.stats.export.get({ path: {"id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_url` | `string \| null` | No | — |
+| `file_type` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `status` | `complete \| failed \| processing \| string \| null` | No | — |
+
+
+
+---
+

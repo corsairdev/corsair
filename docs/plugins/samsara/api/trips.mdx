@@ -1,0 +1,195 @@
+---
+title: "Samsara API: Trips"
+sidebarTitle: "Trips"
+description: "Samsara API reference for Trips: 2 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`trips.get`
+
+Get Trips Stream. This endpoint will return trips that have been collected for your organization based on the time parameters passed in. Results are paginated. Rate limit: 5 requests/sec. Token scope: Read Trips (Trips).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.trips.get({
+	startTime: 'Trip startTime',
+	ids: ['495335'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeAsset` | `boolean` | No | Indicates whether or not to return expanded “asset” data |
+| `completionStatus` | `inProgress \| completed \| all` | No | Filters trips based on a specific completion status Valid values: `inProgress`, `completed`, `all` |
+| `startTime` | `string` | Yes | RFC 3339 timestamp that indicates when to begin receiving data. Value is compared against `updatedAtTime` or `tripStartTime` depending on the queryBy parameter. |
+| `endTime` | `string` | No | RFC 3339 timestamp which is compared against `updatedAtTime` or `tripStartTime` depending on the queryBy parameter. If not provided then the endpoint behaves as an unending feed of changes. |
+| `queryBy` | `updatedAtTime \| tripStartTime` | No | Decide which timestamp the `startTime` and `endTime` are compared to. Valid values: `updatedAtTime`, `tripStartTime` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `ids` | `string[]` | Yes | Comma-separated list of asset IDs. Include up to 50 asset IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of trips |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    vin?: string | number | null
+  } | null,
+  completionStatus?: string | null,
+  createdAtTime?: string | number | null,
+  endLocation?: {
+    accuracyMeters?: number | string | null,
+    address?: {
+      city?: string | number | null,
+      country?: string | number | null,
+      neighborhood?: string | number | null,
+      pointOfInterest?: string | number | null,
+      postalCode?: string | number | null,
+      state?: string | number | null,
+      street?: string | number | null,
+      streetNumber?: string | number | null
+    } | null,
+    geofence?: {
+      externalIds?: Record<string, string | number> | null,
+      id?: string | number | null
+    } | null,
+    headingDegrees?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  finalDistanceMeters?: number | string | null,
+  startLocation?: {
+    accuracyMeters?: number | string | null,
+    address?: {
+      city?: string | number | null,
+      country?: string | number | null,
+      neighborhood?: string | number | null,
+      pointOfInterest?: string | number | null,
+      postalCode?: string | number | null,
+      state?: string | number | null,
+      street?: string | number | null,
+      streetNumber?: string | number | null
+    } | null,
+    geofence?: {
+      externalIds?: Record<string, string | number> | null,
+      id?: string | number | null
+    } | null,
+    headingDegrees?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  tripEndTime?: string | number | null,
+  tripPurpose?: string | null,
+  tripStartTime?: string | number | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFleet
+
+`trips.getFleet`
+
+Get vehicle trips. Get historical trips data for specified vehicle. This method returns a set of historical trips data for the specified vehicle in the specified time range. Token scope: Read Vehicle Trips (Vehicles).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.trips.getFleet({ vehicleId: 1, startMs: 1, endMs: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicleId` | `number` | Yes | Vehicle ID to query. |
+| `startMs` | `number` | Yes | Beginning of the time range, specified in milliseconds UNIX time. Limited to a 90 day window with respect to startMs and endMs |
+| `endMs` | `number` | Yes | End of the time range, specified in milliseconds UNIX time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trips` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trips full type">
+
+```text
+{
+  assetIds?: (number | string)[] | null,
+  codriverIds?: (number | string)[] | null,
+  distanceMeters?: number | string | null,
+  driverId?: number | string | null,
+  endAddress?: {
+    address?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  endCoordinates?: {
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  endLocation?: string | number | null,
+  endMs?: number | string | null,
+  endOdometer?: number | string | null,
+  fuelConsumedMl?: number | string | null,
+  startAddress?: {
+    address?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  startCoordinates?: {
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  startLocation?: string | number | null,
+  startMs?: number | string | null,
+  startOdometer?: number | string | null,
+  tollMeters?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

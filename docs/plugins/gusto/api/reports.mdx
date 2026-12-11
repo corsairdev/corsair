@@ -1,0 +1,77 @@
+---
+title: "Gusto API: Reports"
+sidebarTitle: "Reports"
+description: "Gusto API reference for Reports: 2 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createGeneralLedger
+
+`reports.createGeneralLedger`
+
+Create a general ledger report for a payroll. The report can be aggregated by different dimensions such as job or department. Use the `request_uuid` in the response with the report GET endpoint to poll for the status and report URL upon completion. The retrieved report will be generated in a JSON format. Gusto scope: company_reports:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.reports.createGeneralLedger({ payroll_uuid: '4428f108-e46e-4ab6-ba20-03cea031cfc0', aggregation: 'default' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_uuid` | `string` | Yes | The UUID of the payroll |
+| `aggregation` | `default \| job \| department \| integration` | Yes | The breakdown of the report. Use 'default' for no split. |
+| `integration_type` | `xero \| qbo \| null` | No | The kind of integration set up for the company. Required when `aggregation` is 'integration'. Must be null if `aggregation` is not 'integration'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_uuid` | `string \| null` | No | The UUID of the payroll record for which the report was generated. |
+| `aggregation` | `string \| null` | No | The breakdown level used for the report. |
+| `integration_type` | `string \| null \| null` | No | The `integration_type` used for the report when `aggregation` is 'integration' (e.g., `xero`, `qbo`). Otherwise, this will be null or an empty string. |
+| `request_uuid` | `string \| null` | No | UUID to use for polling the report status. |
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Get a company's report given the `request_uuid`. The response will include the report request's status and, if complete, the report URL. Reports containing PHI are inaccessible with `company_reports:read:tier_2_only` data scope. `report_urls` are download links to the finished report (payroll and pay data); Gusto doesn't document whether a link needs a sign-in or expires, so this read is rated destructive. Gusto scope: company_reports:read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.reports.get({ request_uuid: 'a83d0bd0-4ae8-4f3c-9f2d-9a5a7a3c1e66' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_uuid` | `string` | Yes | The UUID of the request to generate a document. Generate document endpoints return request_uuids to be used with the GET generated document endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_uuid` | `string \| null` | No | A unique identifier of the report request |
+| `status` | `string \| null` | No | Current status of the report, possible values are 'succeeded', 'pending', or 'failed' |
+| `report_urls` | `string[] \| null` | No | The array of urls to access the report |
+
+
+
+---
+

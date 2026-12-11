@@ -1,0 +1,91 @@
+---
+title: "Greenhouse API: Pay Inputs"
+sidebarTitle: "Pay Inputs"
+description: "Greenhouse API reference for Pay Inputs: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`payInputs.list`
+
+Lists the pay components, such as base salary or bonus, that make up pay transparency rules. For the amounts per job post, use `GET /v3/pay_input_ranges`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:pay_inputs:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.payInputs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `linked_custom_field_ids` | `number[]` | No | Return only pay inputs whose source custom field id matches one of these values. A pay input's `linked_custom_field` is the custom field configured to feed this pay-input row (exposed as `linked_custom_field_id` on the response). |
+| `fields` | `(blurb \| created_at \| id \| linked_custom_field_id \| locked \| priority \| title \| updated_at)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  title?: string | null,
+  blurb?: string | null | null,
+  priority?: number | null,
+  linked_custom_field_id?: number | null | null,
+  locked?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

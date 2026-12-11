@@ -1,0 +1,330 @@
+---
+title: "Podio API: Flows"
+sidebarTitle: "Flows"
+description: "Podio API reference for Flows: 8 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`flows.create`
+
+Add new flow. Creates a new flow on the given reference. Only valid reference is "app". It adds an automation that runs on every matching item (it can create items or tasks and send messages).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.flows.create({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `name` | `string` | No | The name of the flow |
+| `type` | `string` | No | The type of the flow, currently only supports "item.create" and "item.update" |
+| `config` | `any` | No | The configuration for the cause of the flow (see below) |
+| `effects` | `object[]` | No | The list of effects to add |
+
+<AccordionGroup>
+<Accordion title="effects full type">
+
+```text
+{
+  type?: string,
+  attributes?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`flows.delete`
+
+Delete flow. Delete the flow with the given id. Podio's API has no way to restore it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.flows.delete({ flow_id: 9214583 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`flows.get`
+
+Get flow by id. Returns the flow with the given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.flows.get({ flow_id: 9214583 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContext
+
+`flows.getContext`
+
+Get flow context. Returns the possible attributes on the given flow.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.flows.getContext({ flow_id: 9214583 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`flows.list`
+
+Get flows. Get all the flows on the given ref.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.flows.list({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAttributes
+
+`flows.listAttributes`
+
+Get possible attributes. Get's the possible attributes to use as variables for a given effect attribute.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.flows.listAttributes({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `cause` | `object` | No | Details about the cause |
+| `effect` | `object` | No | Details about the effect |
+
+<AccordionGroup>
+<Accordion title="cause full type">
+
+```text
+{
+  type?: string,
+  config?: any
+}
+```
+</Accordion>
+
+<Accordion title="effect full type">
+
+```text
+{
+  type?: string,
+  config?: any,
+  attribute_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listEffectAttributes
+
+`flows.listEffectAttributes`
+
+Get effect attributes. Get's the effect attributes for the effect.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.flows.listEffectAttributes({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `type` | `string` | No | The type of the effect |
+| `config` | `any` | No | The configuration of the effect, if any |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## update
+
+`flows.update`
+
+Update flow. Updates the flow. The type cannot be changed. It changes an automation that runs on every matching item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.flows.update({ flow_id: 9214583 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `number` | Yes | — |
+| `name` | `string` | No | The new name of the flow |
+| `config` | `any` | No | The configuration for the cause of the flow |
+| `effects` | `object[]` | No | The list of effects to add |
+
+<AccordionGroup>
+<Accordion title="effects full type">
+
+```text
+{
+  effect_id?: number,
+  type?: string,
+  values?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

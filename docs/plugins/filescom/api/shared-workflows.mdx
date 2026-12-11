@@ -1,0 +1,360 @@
+---
+title: "Files.com API: Shared Workflows"
+sidebarTitle: "Shared Workflows"
+description: "Files.com API reference for Shared Workflows: 4 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sharedWorkflows.get`
+
+Show Shared Workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.sharedWorkflows.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Shared Workflow ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Shared Workflow ID. |
+| `name` | `string \| null` | No | Name displayed to recipients. |
+| `description` | `string \| null` | No | Description displayed to recipients. |
+| `submission_revision` | `string \| null` | No | Revision required when submitting a Shared Workflow run. |
+| `form_fields` | `object[] \| null` | No | Current custom questions in display order. |
+
+<AccordionGroup>
+<Accordion title="form_fields full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  required?: boolean | null,
+  help_text?: string | null,
+  field_type?: string | null,
+  options_for_select?: string[] | null,
+  default_option?: string | null,
+  form_field_set_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sharedWorkflows.list`
+
+List Shared Workflows.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.sharedWorkflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are . |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  submission_revision?: string | null,
+  form_fields?: {
+    id?: number | null,
+    label?: string | null,
+    required?: boolean | null,
+    help_text?: string | null,
+    field_type?: string | null,
+    options_for_select?: string[] | null,
+    default_option?: string | null,
+    form_field_set_id?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.get
+
+`sharedWorkflows.runs.get`
+
+Show a Shared Workflow run started by the recipient.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.sharedWorkflows.runs.get({ id: 1, run_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Shared Workflow ID. |
+| `run_id` | `number` | Yes | ID of the run returned by the Shared Workflow submission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID. |
+| `completed_at` | `string \| null` | No | Automation run completion/failure date/time. |
+| `created_at` | `string \| null` | No | Automation run start date/time. |
+| `status` | `string \| null` | No | The status of the AutomationRun. One of `queued`, `running`, `success`, `partial_failure`, `failure`, `skipped`, or `canceled`. |
+| `automation_id` | `number \| null` | No | ID of the associated Automation. |
+| `automation_version_id` | `number \| null` | No | ID of the immutable Automation version pinned by this run. |
+| `version` | `number \| null` | No | Pinned Automation v2 definition version. |
+| `workspace_id` | `number \| null` | No | Workspace ID. |
+| `initiating_user_id` | `number \| null` | No | User who initiated a Shared Workflow run. |
+| `initiating_interface` | `string \| null` | No | Interface from which the Shared Workflow was started. |
+| `cancel_requested_at` | `string \| null` | No | Date/time at which cancellation was requested. |
+| `retry_at` | `string \| null` | No | If set, this automation will be retried at this date/time due to `failure` or `partial_failure`. |
+| `retried_at` | `string \| null` | No | If set, this Automation run was retried due to `failure` or `partial_failure`. |
+| `retried_in_run_id` | `number \| null` | No | ID of the run that is or will be retrying this run. |
+| `retry_of_run_id` | `number \| null` | No | ID of the original run that this run is retrying. |
+| `rerun_of_run_id` | `number \| null` | No | ID of the run whose persisted node outputs this run reused. |
+| `rerun_from_node_id` | `string \| null` | No | Node at which this run resumed execution. |
+| `runtime` | `number \| null` | No | Automation run runtime. |
+| `successful_operations` | `number \| null` | No | Count of successful operations. |
+| `failed_operations` | `number \| null` | No | Count of failed operations. |
+| `definition` | `object \| null` | No | Automation definition snapshot pinned by this run. For performance reasons, this is not provided when listing Automation runs. |
+| `application_actions` | `object \| null` | No | Normalized application action metadata keyed by pinned action fingerprint. |
+| `node_states` | `object \| null` | No | Status and execution stage for each node in this run. For performance reasons, this is not provided when listing Automation runs. |
+| `execution_nodes` | `object[] \| null` | No | Execution status, timing, and bounded output summaries for each node. For performance reasons, this is not provided when listing Automation runs. |
+| `journal_url` | `string \| null` | No | Link to the run journal artifact. |
+| `status_messages_url` | `string \| null` | No | Link to status messages log file. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="application_actions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="node_states full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="execution_nodes full type">
+
+```text
+{
+  node_id?: string | null,
+  node_type?: string | null,
+  status?: string | null,
+  run_stage?: string | null,
+  reused?: boolean | null,
+  successful_operations?: number | null,
+  failed_operations?: number | null,
+  started_at?: string | null,
+  completed_at?: string | null,
+  duration_ms?: number | null,
+  inputs?: {
+  }[] | null,
+  outputs?: {
+  } | null,
+  input_items?: {
+  } | null,
+  output_items?: {
+  } | null,
+  item_refs?: {
+  }[] | null,
+  item_values?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runWorkflow.create
+
+`sharedWorkflows.runWorkflow.create`
+
+Run a Shared Workflow.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.sharedWorkflows.runWorkflow.create({
+	id: 1,
+	submission_revision: 'Quarterly planning',
+	submission_id: '328caaff-08d6-4461-bd52-bb2fbd556420',
+	file_path: 'Quarterly planning',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Shared Workflow ID. |
+| `submission_revision` | `string` | Yes | Revision returned when opening the Shared Workflow. |
+| `submission_id` | `string` | Yes | Client-generated UUID used to retry the same submission without starting another run. |
+| `file_path` | `string` | Yes | Path of a file the recipient can read, including a file uploaded to a Snapshot created for this workflow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID. |
+| `completed_at` | `string \| null` | No | Automation run completion/failure date/time. |
+| `created_at` | `string \| null` | No | Automation run start date/time. |
+| `status` | `string \| null` | No | The status of the AutomationRun. One of `queued`, `running`, `success`, `partial_failure`, `failure`, `skipped`, or `canceled`. |
+| `automation_id` | `number \| null` | No | ID of the associated Automation. |
+| `automation_version_id` | `number \| null` | No | ID of the immutable Automation version pinned by this run. |
+| `version` | `number \| null` | No | Pinned Automation v2 definition version. |
+| `workspace_id` | `number \| null` | No | Workspace ID. |
+| `initiating_user_id` | `number \| null` | No | User who initiated a Shared Workflow run. |
+| `initiating_interface` | `string \| null` | No | Interface from which the Shared Workflow was started. |
+| `cancel_requested_at` | `string \| null` | No | Date/time at which cancellation was requested. |
+| `retry_at` | `string \| null` | No | If set, this automation will be retried at this date/time due to `failure` or `partial_failure`. |
+| `retried_at` | `string \| null` | No | If set, this Automation run was retried due to `failure` or `partial_failure`. |
+| `retried_in_run_id` | `number \| null` | No | ID of the run that is or will be retrying this run. |
+| `retry_of_run_id` | `number \| null` | No | ID of the original run that this run is retrying. |
+| `rerun_of_run_id` | `number \| null` | No | ID of the run whose persisted node outputs this run reused. |
+| `rerun_from_node_id` | `string \| null` | No | Node at which this run resumed execution. |
+| `runtime` | `number \| null` | No | Automation run runtime. |
+| `successful_operations` | `number \| null` | No | Count of successful operations. |
+| `failed_operations` | `number \| null` | No | Count of failed operations. |
+| `definition` | `object \| null` | No | Automation definition snapshot pinned by this run. For performance reasons, this is not provided when listing Automation runs. |
+| `application_actions` | `object \| null` | No | Normalized application action metadata keyed by pinned action fingerprint. |
+| `node_states` | `object \| null` | No | Status and execution stage for each node in this run. For performance reasons, this is not provided when listing Automation runs. |
+| `execution_nodes` | `object[] \| null` | No | Execution status, timing, and bounded output summaries for each node. For performance reasons, this is not provided when listing Automation runs. |
+| `journal_url` | `string \| null` | No | Link to the run journal artifact. |
+| `status_messages_url` | `string \| null` | No | Link to status messages log file. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="application_actions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="node_states full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="execution_nodes full type">
+
+```text
+{
+  node_id?: string | null,
+  node_type?: string | null,
+  status?: string | null,
+  run_stage?: string | null,
+  reused?: boolean | null,
+  successful_operations?: number | null,
+  failed_operations?: number | null,
+  started_at?: string | null,
+  completed_at?: string | null,
+  duration_ms?: number | null,
+  inputs?: {
+  }[] | null,
+  outputs?: {
+  } | null,
+  input_items?: {
+  } | null,
+  output_items?: {
+  } | null,
+  item_refs?: {
+  }[] | null,
+  item_values?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

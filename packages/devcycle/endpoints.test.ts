@@ -1,0 +1,392 @@
+import { ApiError } from 'corsair/http';
+import { devcycleErrorMessage, withoutRequestData } from './client';
+import { devcycleEndpointsNested } from './endpoints/catalog';
+import { devcycleDefinitions, devcycleOperations } from './endpoints/manifest';
+import { customerMapKeys } from './endpoints/openapi-schema';
+import { queryValue } from './endpoints/operations';
+import type { DevCycleContext } from './index';
+
+// Every call goes through the real client and core transport; only fetch is fake.
+
+type Captured = {
+	url: string;
+	method: string;
+	headers: Record<string, string>;
+	// `unknown` because the sent body is a JSON string.
+	body: unknown;
+};
+
+let calls: Captured[] = [];
+
+function reply(
+	status: number,
+	// `unknown` because each case answers its own JSON body.
+	body: unknown,
+	contentType = 'application/json',
+) {
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		// The client-credentials exchange in auth.ts is not the call under test.
+		if (String(input) === 'https://auth.devcycle.com/oauth/token') {
+			return Response.json({
+				access_token: 'fixture-access-token',
+				expires_in: 86400,
+				token_type: 'Bearer',
+			});
+		}
+		const headers: Record<string, string> = {};
+		new Headers(init?.headers).forEach((value, key) => {
+			headers[key] = value;
+		});
+		calls.push({
+			url: String(input),
+			method: init?.method ?? 'GET',
+			headers,
+			body: init?.body,
+		});
+		const payload =
+			body instanceof Uint8Array
+				? body
+				: body === undefined
+					? null
+					: typeof body === 'string' && contentType !== 'application/json'
+						? body
+						: JSON.stringify(body);
+		return new Response(payload, {
+			status,
+			headers: body === undefined ? {} : { 'content-type': contentType },
+		});
+	});
+}
+
+// jest-yaml-transform turns the yaml into a plain object.
+const docs = require('./plugin-docs.yaml') as {
+	// `unknown` because example args are free-form YAML values.
+	apiExamples: Record<string, { args: Record<string, unknown> }>;
+};
+
+const KEY = 'fixture-client-id:fixture-client-secret';
+/** The plugin options every case runs with. */
+const OPTIONS = {};
+/** Where those options send calls. */
+const BASE = 'https://api.devcycle.com';
+
+function ctx(options: Record<string, string> = OPTIONS): DevCycleContext {
+	return {
+		endpoints: {},
+		$getAccountId: () => Promise.resolve('test-account'),
+		key: KEY,
+		options,
+		keys: { get_api_key: () => Promise.resolve(KEY) },
+		db: {},
+		// `unknown` because a test context fills only the fields the endpoints read.
+	} as unknown as DevCycleContext;
+}
+
+// `unknown` because the endpoint tree holds functions of many input types.
+type AnyEndpoint = (ctx: DevCycleContext, input: unknown) => Promise<unknown>;
+
+function endpointFor(id: string): AnyEndpoint {
+	// `unknown` because the walk goes through nested groups of endpoints.
+	let node: unknown = devcycleEndpointsNested;
+	for (const part of id.split('.')) {
+		node = (node as Record<string, unknown>)[part];
+	}
+	if (typeof node !== 'function') throw new Error(`no endpoint ${id}`);
+	return node as AnyEndpoint;
+}
+
+// `unknown` because the schema is raw JSON Schema from the manifest.
+function resolveSchema(schema: unknown): Record<string, unknown> {
+	let current = schema as Record<string, unknown> | undefined;
+	for (let i = 0; i < 10 && typeof current?.$ref === 'string'; i++) {
+		current = devcycleDefinitions[current.$ref];
+	}
+	return current ?? {};
+}
+
+beforeEach(() => {
+	calls = [];
+});
+
+afterEach(() => {
+	jest.restoreAllMocks();
+});
+
+/** A test's subject from the manifest: the test fails when there is none. */
+function subject<T>(value: T | undefined): T {
+	if (value === undefined)
+		throw new Error('The manifest has no subject for this test.');
+	return value;
+}
+
+describe('every operation', () => {
+	it.each(devcycleOperations.map((o) => [o.id, o] as const))(
+		'%s sends its documented method, route and auth',
+		async (id, operation) => {
+			const documented = resolveSchema(operation.output);
+			// A union answer (a count or the rows): the mock answers its first shape.
+			const output = Array.isArray(documented.anyOf)
+				? resolveSchema(documented.anyOf[0])
+				: documented;
+			if (operation.response === 'empty') {
+				reply(204, undefined);
+			} else {
+				reply(
+					200,
+					output.type === 'array'
+						? []
+						: output.type === 'string'
+							? 'ok'
+							: output.type === 'integer' || output.type === 'number'
+								? 1
+								: output.type === 'boolean'
+									? true
+									: {},
+				);
+			}
+			const args = docs.apiExamples[id]?.args ?? {};
+			const result = await endpointFor(id)(ctx(), args);
+			expect(calls).toHaveLength(1);
+			if (operation.response === 'empty') {
+				expect(result).toEqual({ success: true });
+			}
+			const url = new URL(String(calls[0]?.url));
+			const base = new URL(operation.host ? `https://${operation.host}` : BASE);
+			const properties = (operation.input.properties ?? {}) as Record<
+				string,
+				// `unknown` because property schemas are raw JSON Schema documents.
+				Record<string, unknown>
+			>;
+			const byWire = new Map(
+				Object.entries(properties)
+					// A body field may share a path parameter's wire name (a folder's new path).
+					.filter(([, schema]) => schema['x-corsair-in'] === 'path')
+					.map(([name, schema]) => [
+						(schema['x-corsair-name'] as string | undefined) ?? name,
+						name,
+					]),
+			);
+			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
+				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
+			);
+			expect(url.host).toBe(base.host);
+			expect(decodeURIComponent(url.pathname)).toBe(
+				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
+			);
+			expect(calls[0]?.method).toBe(operation.method);
+			expect(calls[0]?.headers['authorization']).toBe(
+				'Bearer fixture-access-token',
+			);
+			if (operation.request === 'json' && !operation.bodyField) {
+				const sent = JSON.parse(String(calls[0]?.body ?? '{}'));
+				const body = sent;
+				for (const [name, value] of Object.entries(args)) {
+					const where = properties[name]?.['x-corsair-in'] ?? 'body';
+					const wire =
+						(properties[name]?.['x-corsair-name'] as string | undefined) ??
+						name;
+					if (where === 'body') {
+						// Every body field of the example goes out as sent.
+						expect([wire, body[wire]]).toEqual([wire, value]);
+					} else {
+						expect(body).not.toHaveProperty(name);
+					}
+				}
+			}
+			if (operation.request === 'json' && operation.bodyField) {
+				const sent = calls[0]?.body;
+				const body = sent === undefined ? sent : JSON.parse(String(sent));
+				expect(body).toEqual(args[operation.bodyField]);
+			}
+			// Every query field of the example reaches the URL.
+			for (const [name, value] of Object.entries(args)) {
+				if (properties[name]?.['x-corsair-in'] !== 'query') continue;
+				// Maps go out as name[key]=value; vendor tests check those.
+				if (
+					typeof value === 'object' &&
+					value !== null &&
+					!Array.isArray(value)
+				)
+					continue;
+				const wire =
+					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
+				const join = properties[name]?.['x-corsair-join'] as string | undefined;
+				const sent = queryValue(value, join);
+				expect([wire, url.searchParams.getAll(wire)]).toEqual([
+					wire,
+					(Array.isArray(sent) ? sent : [sent]).map(String),
+				]);
+			}
+		},
+	);
+});
+
+describe('requests', () => {
+	it('encodes path values so they stay one segment', async () => {
+		// A GET whose path field takes free text (no pattern or format).
+		let found: [string, string] | undefined;
+		for (const o of devcycleOperations) {
+			if (o.method !== 'GET') continue;
+			const free = Object.entries(
+				(o.input.properties ?? {}) as Record<
+					string,
+					// `unknown` because property schemas are raw JSON Schema documents.
+					Record<string, unknown>
+				>,
+			).find(
+				([, schema]) =>
+					schema['x-corsair-in'] === 'path' &&
+					schema.type === 'string' &&
+					!schema.pattern &&
+					!schema.format &&
+					!schema.enum,
+			);
+			if (free) {
+				found = [o.id, free[0]];
+				break;
+			}
+		}
+		const [id, field] = subject(found);
+		reply(200, {});
+		const args = { ...(docs.apiExamples[id]?.args ?? {}) };
+		args[field] = 'a/../b c';
+		await endpointFor(id)(ctx(), args).catch(() => undefined);
+		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
+	});
+
+	it('rejects bad input before sending anything', async () => {
+		const operation = subject(
+			devcycleOperations.find(
+				(o) => (o.input.required as string[] | undefined)?.length,
+			),
+		);
+		reply(200, {});
+		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
+			/Invalid input/,
+		);
+		expect(calls).toHaveLength(0);
+	});
+});
+
+describe('responses', () => {
+	it('refuses an object route that answers a list', async () => {
+		const operation = subject(
+			devcycleOperations.find(
+				(o) =>
+					o.response === 'json' && resolveSchema(o.output).type === 'object',
+			),
+		);
+		reply(200, [1, 2]);
+		await expect(
+			endpointFor(operation.id)(
+				ctx(),
+				docs.apiExamples[operation.id]?.args ?? {},
+			),
+		).rejects.toThrow(/did not match its documented schema/);
+	});
+});
+
+describe('errors', () => {
+	it('keeps the status and reason and drops the request data', async () => {
+		const operation = subject(
+			devcycleOperations.find((o) => o.request === 'json'),
+		);
+		reply(400, { message: 'bad thing', input: 'echoed secret' });
+		const error = await endpointFor(operation.id)(
+			ctx(),
+			docs.apiExamples[operation.id]?.args ?? {},
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		const api = error as ApiError;
+		expect(api.status).toBe(400);
+		expect(api.message).toBe('DevCycle 400: bad thing');
+		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
+		expect(api.request.headers).toBeUndefined();
+		expect(JSON.stringify(api.request)).not.toContain(KEY);
+	});
+
+	it('scrubs sent strings and the key from the error body', () => {
+		const error = new ApiError(
+			{
+				method: 'PATCH',
+				url: '/v1/projects/{project}/variables/{key}',
+				path: { project: 'checkout-web' },
+				body: { description: 'Shows saved cards on the payment step' },
+			},
+			{
+				url: `${BASE}/v1/projects/checkout-web/variables/show-saved-cards`,
+				ok: false,
+				status: 422,
+				statusText: 'Unprocessable',
+				body: {
+					detail: `bad description Shows saved cards on the payment step for checkout-web with ${KEY}`,
+				},
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY, BASE);
+		const text = JSON.stringify(clean.body);
+		expect(text).not.toContain('Shows saved cards on the payment step');
+		expect(text).not.toContain('checkout-web');
+		expect(text).not.toContain(KEY);
+		expect(clean.url).toBe(`${BASE}/v1/projects/{project}/variables/{key}`);
+		expect(clean.status).toBe(422);
+	});
+
+	it('scrubs map keys the caller chose', () => {
+		const error = new ApiError(
+			{
+				method: 'PATCH',
+				url: '/v1/projects/{project}/variables/{key}',
+				body: { description: 'quarterly plan' },
+			},
+			{
+				url: `${BASE}/v1/projects/checkout-web/variables/show-saved-cards`,
+				ok: false,
+				status: 400,
+				statusText: 'Bad',
+				body: { message: 'key bob@example.test unknown; quarterly plan' },
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY, BASE, ['bob@example.test']);
+		expect(clean.message).not.toContain('bob@example.test');
+		expect(clean.message).not.toContain('quarterly plan');
+	});
+
+	it('finds the keys a caller chose inside map fields', () => {
+		const schema = {
+			type: 'object',
+			properties: {
+				name: { type: 'string' },
+				metadata: { type: 'object', additionalProperties: { type: 'string' } },
+			},
+		};
+		expect(
+			customerMapKeys(schema, {
+				name: 'x',
+				metadata: { 'carol@example.test': 'y' },
+			}),
+		).toEqual(['carol@example.test']);
+	});
+
+	it('reads the common error body shapes', () => {
+		expect(devcycleErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(
+			'DevCycle 404: gone',
+		);
+		expect(devcycleErrorMessage(400, 'Bad', { error: 'nope' })).toBe(
+			'DevCycle 400: nope',
+		);
+		expect(
+			devcycleErrorMessage(400, 'Bad', { error: { message: 'nested' } }),
+		).toBe('DevCycle 400: nested');
+		expect(
+			devcycleErrorMessage(422, 'Bad', {
+				detail: [{ loc: ['body', 'name'], msg: 'field required' }],
+			}),
+		).toBe('DevCycle 422: name: field required');
+		expect(devcycleErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
+			'DevCycle 502: Bad Gateway',
+		);
+	});
+});

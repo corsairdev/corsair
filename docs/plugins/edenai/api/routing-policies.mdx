@@ -1,0 +1,443 @@
+---
+title: "Eden AI API: Routing Policies"
+sidebarTitle: "Routing Policies"
+description: "Eden AI API reference for Routing Policies: 4 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`routingPolicies.delete`
+
+Deletes the policy in the scope of your credential (the organization's with a management key, your personal one otherwise). Requests naming it as `policy/{name}` are refused from then on, or fall through to the organization's policy of that name when a personal one shadowed it. With a management key, the organization's policies are managed (`manage:read` to read, `manage:write` to write). With your own API key or session token, your personal policies are managed, and the organization's can be read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.routingPolicies.delete({ name: 'support-chat' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The policy's handle, as called with `policy/{name}`. |
+| `scope` | `organization \| user` | No | Optional, and only ever the scope your credential writes: `organization` with a management key, `user` with your own API key or session token. Naming the other one is refused (403) rather than silently written elsewhere. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Eden AI accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`routingPolicies.get`
+
+Returns one routing policy: your personal one of that name if you have one, else the organization's (`scope=organization` reads the organization's even when a personal one shadows it). The `ETag` header carries its version, to send back as `If-Match` on a conditional replace. With a management key, the organization's policies are managed (`manage:read` to read, `manage:write` to write). With your own API key or session token, your personal policies are managed, and the organization's can be read.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.routingPolicies.get({ name: 'support-chat' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The policy's handle, as called with `policy/{name}`. |
+| `scope` | `organization \| user` | No | Only policies of this scope: `user` for your personal ones, `organization` for the organization's. Without it, both. A management key only ever sees the organization's. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | `organization` for a shared policy, `user` for a personal one. * `organization` - Organization * `user` - User |
+| `description` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `strategy` | `string \| null \| null` | No | * `fallback` - Fallback * `load_balance` - Load balance * `cheapest` - Cheapest * `fastest` - Fastest |
+| `targets` | `object[] \| null` | No | — |
+| `defaults` | `object \| null` | No | — |
+| `lock` | `string[] \| null` | No | — |
+| `fallbacks` | `string[] \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `etag` | `string \| null` | No | The version, as the `If-Match` header expects it. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | Email of the creator, or null for an API write. |
+| `updated_by` | `string \| null \| null` | No | Email of the last editor, or null for an API write. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  model?: string | null,
+  weight?: number | null,
+  retries?: number | null,
+  routing?: {
+    sort?: string | null | null,
+    sticky?: boolean | null | null,
+    allow_fallbacks?: boolean | null | null,
+    allowed_providers?: string[] | null | null,
+    ignored_providers?: string[] | null | null,
+    order?: string[] | null | null,
+    quantizations?: string[] | null | null,
+    max_price?: {
+      input?: number | null | null,
+      output?: number | null | null
+    } | null | null,
+    zero_data_retention?: boolean | null | null
+  } | null,
+  region?: string | null,
+  params?: {
+    reasoning_effort?: string | null | null,
+    max_output_tokens?: number | null | null,
+    temperature?: number | null | null,
+    top_p?: number | null | null
+  } | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="defaults full type">
+
+```text
+{
+  routing?: {
+    sort?: string | null | null,
+    sticky?: boolean | null | null,
+    allow_fallbacks?: boolean | null | null,
+    allowed_providers?: string[] | null | null,
+    ignored_providers?: string[] | null | null,
+    order?: string[] | null | null,
+    quantizations?: string[] | null | null,
+    max_price?: {
+      input?: number | null | null,
+      output?: number | null | null
+    } | null | null,
+    zero_data_retention?: boolean | null | null
+  } | null,
+  retries?: number | null,
+  params?: {
+    reasoning_effort?: string | null | null,
+    max_output_tokens?: number | null | null,
+    temperature?: number | null | null,
+    top_p?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`routingPolicies.list`
+
+Lists the routing policies you may use, ordered by name. A policy names the models to try for a request and how to pick among them, and is called from an inference request as `policy/{name}`. Each entry's `scope` says whose it is. With a management key, the organization's policies are managed (`manage:read` to read, `manage:write` to write). With your own API key or session token, your personal policies are managed, and the organization's can be read.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.routingPolicies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. |
+| `offset` | `number` | No | The initial index from which to return the results. |
+| `scope` | `organization \| user` | No | Only policies of this scope: `user` for your personal ones, `organization` for the organization's. Without it, both. A management key only ever sees the organization's. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | Page size applied to this response (max 100). |
+| `offset` | `number \| null` | No | Index of the first item in this page. |
+| `total_count` | `number \| null` | No | Total number of items across all pages. |
+| `next` | `string \| null \| null` | No | Absolute URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | Absolute URL of the previous page, or null on the first page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name?: string | null,
+  scope?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  strategy?: string | null | null,
+  targets?: {
+    model?: string | null,
+    weight?: number | null,
+    retries?: number | null,
+    routing?: {
+      sort?: string | null | null,
+      sticky?: boolean | null | null,
+      allow_fallbacks?: boolean | null | null,
+      allowed_providers?: string[] | null | null,
+      ignored_providers?: string[] | null | null,
+      order?: string[] | null | null,
+      quantizations?: string[] | null | null,
+      max_price?: {
+        input?: number | null | null,
+        output?: number | null | null
+      } | null | null,
+      zero_data_retention?: boolean | null | null
+    } | null,
+    region?: string | null,
+    params?: {
+      reasoning_effort?: string | null | null,
+      max_output_tokens?: number | null | null,
+      temperature?: number | null | null,
+      top_p?: number | null | null
+    } | null
+  }[] | null | null,
+  defaults?: {
+    routing?: {
+      sort?: string | null | null,
+      sticky?: boolean | null | null,
+      allow_fallbacks?: boolean | null | null,
+      allowed_providers?: string[] | null | null,
+      ignored_providers?: string[] | null | null,
+      order?: string[] | null | null,
+      quantizations?: string[] | null | null,
+      max_price?: {
+        input?: number | null | null,
+        output?: number | null | null
+      } | null | null,
+      zero_data_retention?: boolean | null | null
+    } | null,
+    retries?: number | null,
+    params?: {
+      reasoning_effort?: string | null | null,
+      max_output_tokens?: number | null | null,
+      temperature?: number | null | null,
+      top_p?: number | null | null
+    } | null
+  } | null,
+  lock?: string[] | null,
+  fallbacks?: string[] | null,
+  version?: number | null,
+  etag?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by?: string | null | null,
+  updated_by?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## put
+
+`routingPolicies.put`
+
+Creates the policy (201) or replaces it whole (200), incrementing `version`, in the scope of your credential: the organization's with a management key, your personal one otherwise (a personal policy may share a name with the organization's and then wins on your keys). Send `If-Match: "<version>"` to replace only the version you read; a mismatch is a 412 carrying the current version (0 when nothing is stored, and `If-Match: "0"` creates only when nothing is stored yet). A body that breaks a rule is a 422 whose `error.fields` names each offending field by path. Targets must be models the catalogue serves, canonical names, or aliases, or another policy of yours as `policy/{name}`, one level deep, with only a `weight`; it runs as if the request had named it. A policy that others name cannot name another policy. `params`, on `defaults` or a target, saves request params that run in place of the caller's own: to let the caller decide a param, don't save it. With a management key, the organization's policies are managed (`manage:read` to read, `manage:write` to write). With your own API key or session token, your personal policies are managed, and the organization's can be read.
+
+**Risk:** `write`
+
+```ts
+await corsair.edenai.api.routingPolicies.put({
+	name: 'support-chat',
+	description: 'Cheapest of two small chat models, then a fallback',
+	strategy: 'cheapest',
+	targets: [{ model: 'openai/gpt-4o-mini' }, { model: 'mistral/mistral-small-latest' }],
+	fallbacks: ['anthropic/claude-haiku-4-5'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The policy's handle, as called with `policy/{name}`. |
+| `scope` | `organization \| user` | No | Optional, and only ever the scope your credential writes: `organization` with a management key, `user` with your own API key or session token. Naming the other one is refused (403) rather than silently written elsewhere. |
+| `ifMatch` | `string` | No | The policy `version` you read, in double quotes (`"3"`): the replace happens only if that version is still current, else 412 with the current version. `"0"` creates the policy only when none is stored yet. |
+| `description` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+| `strategy` | `fallback \| load_balance \| cheapest \| fastest` | Yes | * `fallback` - Fallback * `load_balance` - Load balance * `cheapest` - Cheapest * `fastest` - Fastest |
+| `targets` | `object[]` | Yes | A model id, a canonical name, an alias, or another policy as `policy/{name}` (one level deep; it takes only a `weight`). |
+| `defaults` | `object` | No | Settings applied to every target unless the target overrides them. |
+| `lock` | `(sort \| sticky \| allow_fallbacks \| allowed_providers \| ignored_providers \| order \| quantizations \| max_price \| zero_data_retention \| region)[]` | No | — |
+| `fallbacks` | `string[]` | No | A model id, a canonical name, an alias, or another policy as `policy/{name}` (one level deep; it takes only a `weight`). |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  model: string,
+  weight?: number,
+  retries?: number,
+  routing?: {
+    sort?: cost | speed | latency | exact | null,
+    sticky?: boolean | null,
+    allow_fallbacks?: boolean | null,
+    allowed_providers?: string[] | null,
+    ignored_providers?: string[] | null,
+    order?: string[] | null,
+    quantizations?: (bf16 | fp16 | fp32 | fp4 | fp6 | fp8 | int4 | int8 | unknown)[] | null,
+    max_price?: {
+      input?: number | null,
+      output?: number | null
+    } | null,
+    zero_data_retention?: boolean | null
+  },
+  region?: string,
+  params?: {
+    reasoning_effort?: none | minimal | low | medium | high | xhigh | max | null,
+    max_output_tokens?: number | null,
+    temperature?: number | null,
+    top_p?: number | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="defaults full type">
+
+```text
+{
+  routing?: {
+    sort?: cost | speed | latency | exact | null,
+    sticky?: boolean | null,
+    allow_fallbacks?: boolean | null,
+    allowed_providers?: string[] | null,
+    ignored_providers?: string[] | null,
+    order?: string[] | null,
+    quantizations?: (bf16 | fp16 | fp32 | fp4 | fp6 | fp8 | int4 | int8 | unknown)[] | null,
+    max_price?: {
+      input?: number | null,
+      output?: number | null
+    } | null,
+    zero_data_retention?: boolean | null
+  },
+  retries?: number,
+  params?: {
+    reasoning_effort?: none | minimal | low | medium | high | xhigh | max | null,
+    max_output_tokens?: number | null,
+    temperature?: number | null,
+    top_p?: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | `organization` for a shared policy, `user` for a personal one. * `organization` - Organization * `user` - User |
+| `description` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `strategy` | `string \| null \| null` | No | * `fallback` - Fallback * `load_balance` - Load balance * `cheapest` - Cheapest * `fastest` - Fastest |
+| `targets` | `object[] \| null` | No | — |
+| `defaults` | `object \| null` | No | — |
+| `lock` | `string[] \| null` | No | — |
+| `fallbacks` | `string[] \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `etag` | `string \| null` | No | The version, as the `If-Match` header expects it. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | Email of the creator, or null for an API write. |
+| `updated_by` | `string \| null \| null` | No | Email of the last editor, or null for an API write. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  model?: string | null,
+  weight?: number | null,
+  retries?: number | null,
+  routing?: {
+    sort?: string | null | null,
+    sticky?: boolean | null | null,
+    allow_fallbacks?: boolean | null | null,
+    allowed_providers?: string[] | null | null,
+    ignored_providers?: string[] | null | null,
+    order?: string[] | null | null,
+    quantizations?: string[] | null | null,
+    max_price?: {
+      input?: number | null | null,
+      output?: number | null | null
+    } | null | null,
+    zero_data_retention?: boolean | null | null
+  } | null,
+  region?: string | null,
+  params?: {
+    reasoning_effort?: string | null | null,
+    max_output_tokens?: number | null | null,
+    temperature?: number | null | null,
+    top_p?: number | null | null
+  } | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="defaults full type">
+
+```text
+{
+  routing?: {
+    sort?: string | null | null,
+    sticky?: boolean | null | null,
+    allow_fallbacks?: boolean | null | null,
+    allowed_providers?: string[] | null | null,
+    ignored_providers?: string[] | null | null,
+    order?: string[] | null | null,
+    quantizations?: string[] | null | null,
+    max_price?: {
+      input?: number | null | null,
+      output?: number | null | null
+    } | null | null,
+    zero_data_retention?: boolean | null | null
+  } | null,
+  retries?: number | null,
+  params?: {
+    reasoning_effort?: string | null | null,
+    max_output_tokens?: number | null | null,
+    temperature?: number | null | null,
+    top_p?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

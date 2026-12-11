@@ -1,0 +1,405 @@
+---
+title: "TikTok Ads API: Blocked Words"
+sidebarTitle: "Blocked Words"
+description: "TikTok Ads API reference for Blocked Words: 8 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`blockedWords.check`
+
+Use this endpoint to check if a list of words are blocked. Permission scope: Ad Comments &gt; Blocked Word Management &gt; Read Blocked Words.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.blockedWords.check({
+	advertiser_id: '7012345678901234567',
+	blocked_words: ['free giveaway'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `blocked_words` | `string[]` | Yes | List of words that you want to check. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: (
+    {
+      word?: any | null,
+      blocked?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkTask
+
+`blockedWords.checkTask`
+
+Use this endpoint to check the status of a blocked word export task. When the task completes, you can call /blockedword/task/download/ to download the exported data. Permission scope: Ad Comments &gt; Blocked Word Management &gt; Read Blocked Words.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.blockedWords.checkTask({ advertiser_id: '7012345678901234567', task_id: '1a69fcf3-9d1f-5885-8e6b-1f5b62840205' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `task_id` | `string` | Yes | Task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: any | null,
+  status?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`blockedWords.create`
+
+Use this endpoint to add words to the blocked word list. Each ad account can have up to 500 blocked words. Permission scope: Ad Comments &gt; Blocked Word Management &gt; Write Blocked Words.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.blockedWords.create({
+	advertiser_id: '7012345678901234567',
+	blocked_words: ['bad TikTok', 'hell'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | The Advertiser ID. |
+| `blocked_words` | `string[]` | Yes | List of words that you want to block. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTask
+
+`blockedWords.createTask`
+
+Use this endpoint to create a blocked word export task. After the task is created, you can use /blockedword/task/check/ to check the status of the task. When the task completes, you can call /blockedword/task/download/ to download the exported data. Permission scope: Ad Comments &gt; Blocked Word Management &gt; Read Blocked Words.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.blockedWords.createTask({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `blocked_words` | `string[]` | No | List of blocked words that you want to export. If not specified, all blocked words will be exported. Note : Unblocked words specified via this field will be ignored. |
+| `lang` | `string` | No | Language of the headers of the exported data. Enum values: `EN`, `JA`, `ZH`. Default value: `EN`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`blockedWords.delete`
+
+Use this endpoint to delete one or more blocked words from the blocked word list. When a blocked word is deleted, comments that contain this word will become public instead of being visible only to the commentor. Permission scope: Ad Comments &gt; Blocked Word Management &gt; Write Blocked Words.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.blockedWords.delete({
+	advertiser_id: '7012345678901234567',
+	blocked_words: ['hell'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `blocked_words` | `string[]` | Yes | List of blocked words that you want to delete. Note : If you attempt to delete a word that is not on the blocked word list, no errors will occur. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadTask
+
+`blockedWords.downloadTask`
+
+Use this endpoint to download the exported blocked words when an export task completes. The downloaded file is in CSV format. Permission scope: Ad Comments &gt; Blocked Word Management &gt; Read Blocked Words.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.blockedWords.downloadTask({ advertiser_id: '7012345678901234567', task_id: '1a69fcf3-9d1f-5885-8e6b-1f5b62840205' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `task_id` | `string` | Yes | Task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`blockedWords.list`
+
+Use this endpoint to get the list of blocked words for an ad account. Permission scope: Ad Comments &gt; Blocked Word Management &gt; Read Blocked Words.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.blockedWords.list({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `page_info` | `object` | No | Pagination information. |
+
+<AccordionGroup>
+<Accordion title="page_info full type">
+
+```text
+{
+  page_size?: number,
+  page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      bw_content?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`blockedWords.update`
+
+Use this endpoint to replace a blocked word with another word. Permission scope: Ad Comments &gt; Blocked Word Management &gt; Write Blocked Words.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.blockedWords.update({ advertiser_id: '7012345678901234567', old_word: 'hell', new_word: 'death' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `old_word` | `string` | Yes | Old blocked word. |
+| `new_word` | `string` | Yes | New blocked word. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

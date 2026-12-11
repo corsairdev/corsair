@@ -1,0 +1,1728 @@
+---
+title: "HaloPSA API: Quotations"
+sidebarTitle: "Quotations"
+description: "HaloPSA API reference for Quotations: 4 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`quotations.createOrUpdate`
+
+Create new or update existing Quotations. To create a Quotation, send a POST request without an id in the request body. To update an existing Quotation, include its id. The request body is always an array, even for a single Quotation. Note: Sending lines replaces every existing line. A line left out of the array is deleted, and a value left out of a line is cleared. To update a line, send all lines of the Quotation with all of their values, including id on existing lines. To add a line, include it with "id": 0 or without id. Every line must include isgroupdesc, even where the line is not a group; send false unless the line is a group. Omitting isgroupdesc returns 500 Internal Server Error. Pass the array as `records`. Starting an approval process emails the approvers (new_approvalprocess_email and the other new_approvalprocess_* fields), and the body can record the customer's approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.halopsa.api.quotations.createOrUpdate({
+	records: [{
+		title: 'Laptop refresh',
+		client_id: 12,
+		ticket_id: 2155,
+		note: 'Prices valid for 30 days.',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  customfields?: {
+  }[] | null,
+  id?: number,
+  use?: string | null,
+  table?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 980 | 981 | 986 | 987 | 988 | 989 | 990 | 991 | 992 | 993 | 995 | 996 | 997 | 998 | 999 | 1001 | 1002 | 1003 | 1005 | 1006 | 1007 | 1008 | 1009 | 1010 | 1011 | 1012 | 1013 | 1014 | 1015 | 1016 | 1017 | 1018 | 1019 | 1020 | 1021 | 1022 | 1023 | 1024 | 1025 | 1026 | 1027 | 1029 | 1030 | 1031 | 1032 | 1033 | 1034 | 1035 | 1036 | 1037 | 1038 | 1039 | 1040 | 1041 | 1042 | -1,
+  title?: string | null,
+  ticket_id?: number | null,
+  status?: number | null,
+  po_ref?: string | null,
+  date?: string | null,
+  expiry_date?: string | null,
+  total?: number | null,
+  carriage_desc?: string | null,
+  carriage_price?: number | null,
+  tax_total_estimate?: number | null,
+  auth_by?: string | null,
+  note?: string | null,
+  user?: {
+  },
+  user_id?: number | null,
+  user_name?: string | null,
+  site_id?: number | null,
+  site_name?: string | null,
+  client_id?: number | null,
+  client_name?: string | null,
+  scope?: string | null,
+  risk?: string | null,
+  qr2filename?: string | null,
+  agent_id?: number | null,
+  assigned_agent?: number | null,
+  assigned_agent_name?: string | null,
+  includegroupeditemprice?: boolean | null,
+  includegroupeditemqty?: boolean | null,
+  daystodeliver?: number | null,
+  currency?: string | null,
+  currency_code?: number | null,
+  currency_code_name?: string | null,
+  currency_conversion_rate?: number | null,
+  includequotationlinenotes?: boolean | null,
+  includegrouppriceandqty?: boolean | null,
+  approvalname?: string | null,
+  approvalemailaddress?: string | null,
+  approvaldatetime?: string | null,
+  approvalnote?: string | null,
+  approvalstate?: number | null,
+  lines?: {
+  }[] | null,
+  _validateonly?: boolean | null,
+  _print_preview?: boolean | null,
+  _print_generate?: boolean | null,
+  printhtml?: string | null,
+  pdf_attachment_id?: number | null,
+  ponumber?: string | null,
+  pdftemplate_id?: number | null,
+  pdftemplate_name?: string | null,
+  portal_display_type?: number | null,
+  _create_so?: boolean | null,
+  salesorder_id?: number | null,
+  salesorder?: {
+  },
+  signature?: string | null,
+  createdbyagentname?: string | null,
+  quote_viewed?: boolean | null,
+  canned_text_id?: number | null,
+  canned_text_name?: string | null,
+  canned_text?: string | null,
+  last_update_time?: string | null,
+  images?: {
+  }[] | null,
+  internal_approval_status?: number | null,
+  approval_start?: boolean | null,
+  internal_approvalagent?: number | null,
+  internal_approvalemailaddress?: string | null,
+  internal_approvalnote?: string | null,
+  internal_approvalagentid?: number | null,
+  internal_approvaldatetime?: string | null,
+  requires_approval?: boolean | null,
+  approval_seq?: number | null,
+  ticket_summary?: string | null,
+  ticket_note?: string | null,
+  new_ticket_status?: number | null,
+  _isimport?: boolean | null,
+  datto_commerce_id?: number | null,
+  datto_commerce_url?: string | null,
+  third_party_url?: string | null,
+  dattocommerce_clientid?: number | null,
+  dattocommerce_contactname?: string | null,
+  dattocommerce_contactemail?: string | null,
+  deliveryamount?: number | null,
+  dattocommerce_tenantid?: number | null,
+  deliverytax?: number | null,
+  dontupdateporef?: boolean | null,
+  can_approve?: boolean | null,
+  linked_pdf_list_append?: {
+  }[] | null,
+  linked_pdf_list_prepend?: {
+  }[] | null,
+  automatic_sales_tax?: boolean | null,
+  contactuser?: number | null,
+  contactusername?: string | null,
+  third_party_number?: string | null,
+  intacct_class?: string | null,
+  intacct_class_name?: string | null,
+  intacct_save_location?: string | null,
+  is_leased?: boolean | null,
+  term_limit?: number | null,
+  margin?: number | null,
+  _warning?: string | null,
+  billingcontactname?: string | null,
+  billingcontactemailaddress?: string | null,
+  billingcontactphonenumber?: string | null,
+  so_number?: string | null,
+  use_ticket_approval?: boolean | null,
+  approval_process_id?: number | null,
+  new_approvalprocess_agent_id?: number | null,
+  new_approvalprocess_user_id?: number | null,
+  new_approvalprocess_users?: {
+  }[] | null,
+  new_approvalprocess_email?: string | null,
+  new_approvalprocess_cab_id?: number | null,
+  new_approvalprocess_cab?: {
+  }[] | null,
+  site_delivery_override?: number | null,
+  address1?: string | null,
+  address2?: string | null,
+  address3?: string | null,
+  address4?: string | null,
+  address5?: string | null,
+  deladdress1?: string | null,
+  deladdress2?: string | null,
+  deladdress3?: string | null,
+  deladdress4?: string | null,
+  deladdress5?: string | null,
+  vorboss_order_ids?: string | null,
+  address?: {
+  },
+  delivery_address?: {
+  },
+  workflow_history?: {
+  }[] | null,
+  workflow_step?: number | null,
+  workflow_id?: number | null,
+  _isclone?: boolean | null,
+  _revision_from_id?: number | null,
+  _originalid?: number | null,
+  _customisepdf?: boolean | null,
+  is_customised_pdf?: boolean | null,
+  customisedpdf?: {
+  },
+  new_approvalprocess_role_id?: number | null,
+  is_quote_screen?: boolean | null,
+  _novalidate?: boolean | null,
+  avalara_details_id?: number | null,
+  adobe_details_id?: number | null,
+  avalara_details_name?: string | null,
+  _startthirdpartysign?: boolean | null,
+  _hasadobesignopen?: boolean | null,
+  user_approval_unavailable?: boolean | null,
+  top_level_purchase_currency_code?: number | null,
+  tree_purchase_currency?: {
+  },
+  _updatepurchasecurrency?: boolean | null,
+  _remove_zero_quantity_lines?: boolean | null,
+  site?: {
+  },
+  originaddress?: {
+  },
+  originaddress1?: string | null,
+  originaddress2?: string | null,
+  originaddress3?: string | null,
+  originaddress4?: string | null,
+  originaddress5?: string | null,
+  original_revised_from_id?: number | null,
+  quoteapprovalfields?: {
+  }[] | null,
+  custombuttons?: {
+  }[] | null,
+  extratabs?: {
+  }[] | null,
+  status_name?: string | null,
+  note_count?: number | null,
+  _dont_fire_automations?: boolean | null,
+  message?: string | null,
+  quotation_totals?: {
+  },
+  countersignature?: string | null,
+  countersiguseagentsig?: boolean | null,
+  countersigagentid?: number | null,
+  countersigattachmentid?: number | null,
+  countersigdatetime?: string | null,
+  enable_quote_countersigning?: boolean | null,
+  countersign_reject_successful?: number | null,
+  countersign_reject_actionid?: number | null,
+  hide_send_quote?: boolean | null,
+  toplevel_name?: string | null,
+  quote_approval_signature_content?: string | null,
+  conversionRate?: number | null,
+  compositeTaxOverride?: number | null,
+  change_seq?: number | null,
+  last_change_agent?: number | null,
+  sales_orders?: {
+  }[] | null,
+  project_setup_lines?: {
+  }[] | null,
+  last_change_seq?: number | null,
+  ignore_change_seq?: boolean | null,
+  runbook_button_id?: number | null,
+  countersignreqagentid?: number | null,
+  linked_item_pdfs?: {
+  }[] | null,
+  _dotaxsync?: boolean | null,
+  tax_total?: number | null,
+  revenue?: number | null,
+  external_links?: {
+  }[] | null,
+  decimalplaces?: number | null,
+  convertedcurrencyroundingbehaviour?: number | null,
+  _importtypeid?: number | null,
+  _importthirdpartyid?: string | null,
+  _importtype?: string | null,
+  new_external_link?: {
+  },
+  import_details_id?: number | null,
+  _isupdateimport?: boolean | null,
+  _match_thirdparty_id?: string | null,
+  _match_integration_id?: number | null,
+  _match_integration_name?: string | null,
+  _match_additional_id?: string | null,
+  _match_integration_button_caption?: string | null,
+  _match_integration_button_url?: string | null,
+  _match_integration_button_icon?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customfields` | `object[] \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `table` | `number \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `ticket_id` | `number \| null \| null` | No | — |
+| `status` | `number \| null \| null` | No | — |
+| `po_ref` | `string \| null \| null` | No | — |
+| `date` | `string \| null \| null` | No | — |
+| `expiry_date` | `string \| null \| null` | No | — |
+| `total` | `number \| null \| null` | No | — |
+| `carriage_desc` | `string \| null \| null` | No | — |
+| `carriage_price` | `number \| null \| null` | No | — |
+| `tax_total_estimate` | `number \| null \| null` | No | — |
+| `auth_by` | `string \| null \| null` | No | — |
+| `note` | `string \| null \| null` | No | — |
+| `user` | `object \| null` | No | A nested Users record. |
+| `user_id` | `number \| null \| null` | No | — |
+| `user_name` | `string \| null \| null` | No | — |
+| `site_id` | `number \| null \| null` | No | — |
+| `site_name` | `string \| null \| null` | No | — |
+| `client_id` | `number \| null \| null` | No | — |
+| `client_name` | `string \| null \| null` | No | — |
+| `scope` | `string \| null \| null` | No | — |
+| `risk` | `string \| null \| null` | No | — |
+| `qr2filename` | `string \| null \| null` | No | — |
+| `agent_id` | `number \| null \| null` | No | — |
+| `assigned_agent` | `number \| null \| null` | No | — |
+| `assigned_agent_name` | `string \| null \| null` | No | — |
+| `includegroupeditemprice` | `boolean \| null \| null` | No | — |
+| `includegroupeditemqty` | `boolean \| null \| null` | No | — |
+| `daystodeliver` | `number \| null \| null` | No | — |
+| `currency` | `string \| null \| null` | No | — |
+| `currency_code` | `number \| null \| null` | No | — |
+| `currency_code_name` | `string \| null \| null` | No | — |
+| `currency_conversion_rate` | `number \| null \| null` | No | — |
+| `includequotationlinenotes` | `boolean \| null \| null` | No | — |
+| `includegrouppriceandqty` | `boolean \| null \| null` | No | — |
+| `approvalname` | `string \| null \| null` | No | — |
+| `approvalemailaddress` | `string \| null \| null` | No | — |
+| `approvaldatetime` | `string \| null \| null` | No | — |
+| `approvalnote` | `string \| null \| null` | No | — |
+| `approvalstate` | `number \| null \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+| `_validateonly` | `boolean \| null \| null` | No | — |
+| `_print_preview` | `boolean \| null \| null` | No | — |
+| `_print_generate` | `boolean \| null \| null` | No | — |
+| `printhtml` | `string \| null \| null` | No | — |
+| `pdf_attachment_id` | `number \| null \| null` | No | — |
+| `ponumber` | `string \| null \| null` | No | — |
+| `pdftemplate_id` | `number \| null \| null` | No | — |
+| `pdftemplate_name` | `string \| null \| null` | No | — |
+| `portal_display_type` | `number \| null \| null` | No | — |
+| `_create_so` | `boolean \| null \| null` | No | — |
+| `salesorder_id` | `number \| null \| null` | No | — |
+| `salesorder` | `object \| null` | No | A nested OrderHead record. |
+| `signature` | `string \| null \| null` | No | — |
+| `createdbyagentname` | `string \| null \| null` | No | — |
+| `quote_viewed` | `boolean \| null \| null` | No | — |
+| `canned_text_id` | `number \| null \| null` | No | — |
+| `canned_text_name` | `string \| null \| null` | No | — |
+| `canned_text` | `string \| null \| null` | No | — |
+| `last_update_time` | `string \| null \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `internal_approval_status` | `number \| null \| null` | No | — |
+| `approval_start` | `boolean \| null \| null` | No | — |
+| `internal_approvalagent` | `number \| null \| null` | No | — |
+| `internal_approvalemailaddress` | `string \| null \| null` | No | — |
+| `internal_approvalnote` | `string \| null \| null` | No | — |
+| `internal_approvalagentid` | `number \| null \| null` | No | — |
+| `internal_approvaldatetime` | `string \| null \| null` | No | — |
+| `requires_approval` | `boolean \| null \| null` | No | — |
+| `approval_seq` | `number \| null \| null` | No | — |
+| `ticket_summary` | `string \| null \| null` | No | — |
+| `ticket_note` | `string \| null \| null` | No | — |
+| `new_ticket_status` | `number \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `datto_commerce_id` | `number \| null \| null` | No | — |
+| `datto_commerce_url` | `string \| null \| null` | No | — |
+| `third_party_url` | `string \| null \| null` | No | — |
+| `dattocommerce_clientid` | `number \| null \| null` | No | — |
+| `dattocommerce_contactname` | `string \| null \| null` | No | — |
+| `dattocommerce_contactemail` | `string \| null \| null` | No | — |
+| `deliveryamount` | `number \| null \| null` | No | — |
+| `dattocommerce_tenantid` | `number \| null \| null` | No | — |
+| `deliverytax` | `number \| null \| null` | No | — |
+| `dontupdateporef` | `boolean \| null \| null` | No | — |
+| `can_approve` | `boolean \| null \| null` | No | — |
+| `linked_pdf_list_append` | `object[] \| null` | No | — |
+| `linked_pdf_list_prepend` | `object[] \| null` | No | — |
+| `automatic_sales_tax` | `boolean \| null \| null` | No | — |
+| `contactuser` | `number \| null \| null` | No | — |
+| `contactusername` | `string \| null \| null` | No | — |
+| `third_party_number` | `string \| null \| null` | No | — |
+| `intacct_class` | `string \| null \| null` | No | — |
+| `intacct_class_name` | `string \| null \| null` | No | — |
+| `intacct_save_location` | `string \| null \| null` | No | — |
+| `is_leased` | `boolean \| null \| null` | No | — |
+| `term_limit` | `number \| null \| null` | No | — |
+| `margin` | `number \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `billingcontactname` | `string \| null \| null` | No | — |
+| `billingcontactemailaddress` | `string \| null \| null` | No | — |
+| `billingcontactphonenumber` | `string \| null \| null` | No | — |
+| `so_number` | `string \| null \| null` | No | — |
+| `use_ticket_approval` | `boolean \| null \| null` | No | — |
+| `approval_process_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_agent_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_user_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_users` | `object[] \| null` | No | — |
+| `new_approvalprocess_email` | `string \| null \| null` | No | — |
+| `new_approvalprocess_cab_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_cab` | `object[] \| null` | No | — |
+| `site_delivery_override` | `number \| null \| null` | No | — |
+| `address1` | `string \| null \| null` | No | — |
+| `address2` | `string \| null \| null` | No | — |
+| `address3` | `string \| null \| null` | No | — |
+| `address4` | `string \| null \| null` | No | — |
+| `address5` | `string \| null \| null` | No | — |
+| `deladdress1` | `string \| null \| null` | No | — |
+| `deladdress2` | `string \| null \| null` | No | — |
+| `deladdress3` | `string \| null \| null` | No | — |
+| `deladdress4` | `string \| null \| null` | No | — |
+| `deladdress5` | `string \| null \| null` | No | — |
+| `vorboss_order_ids` | `string \| null \| null` | No | — |
+| `address` | `object \| null` | No | A nested AddressStore record. |
+| `delivery_address` | `object \| null` | No | A nested AddressStore record. |
+| `workflow_history` | `object[] \| null` | No | — |
+| `workflow_step` | `number \| null \| null` | No | — |
+| `workflow_id` | `number \| null \| null` | No | — |
+| `_isclone` | `boolean \| null \| null` | No | — |
+| `_revision_from_id` | `number \| null \| null` | No | — |
+| `_originalid` | `number \| null \| null` | No | — |
+| `_customisepdf` | `boolean \| null \| null` | No | — |
+| `is_customised_pdf` | `boolean \| null \| null` | No | — |
+| `customisedpdf` | `object \| null` | No | A nested PdfTemplate record. |
+| `new_approvalprocess_role_id` | `number \| null \| null` | No | — |
+| `is_quote_screen` | `boolean \| null \| null` | No | — |
+| `_novalidate` | `boolean \| null \| null` | No | — |
+| `avalara_details_id` | `number \| null \| null` | No | — |
+| `adobe_details_id` | `number \| null \| null` | No | — |
+| `avalara_details_name` | `string \| null \| null` | No | — |
+| `_startthirdpartysign` | `boolean \| null \| null` | No | — |
+| `_hasadobesignopen` | `boolean \| null \| null` | No | — |
+| `user_approval_unavailable` | `boolean \| null \| null` | No | — |
+| `top_level_purchase_currency_code` | `number \| null \| null` | No | — |
+| `tree_purchase_currency` | `object \| null` | No | A nested Currency record. |
+| `_updatepurchasecurrency` | `boolean \| null \| null` | No | — |
+| `_remove_zero_quantity_lines` | `boolean \| null \| null` | No | — |
+| `site` | `object \| null` | No | A nested Site record. |
+| `originaddress` | `object \| null` | No | A nested AddressStore record. |
+| `originaddress1` | `string \| null \| null` | No | — |
+| `originaddress2` | `string \| null \| null` | No | — |
+| `originaddress3` | `string \| null \| null` | No | — |
+| `originaddress4` | `string \| null \| null` | No | — |
+| `originaddress5` | `string \| null \| null` | No | — |
+| `original_revised_from_id` | `number \| null \| null` | No | — |
+| `quoteapprovalfields` | `object[] \| null` | No | — |
+| `custombuttons` | `object[] \| null` | No | — |
+| `extratabs` | `object[] \| null` | No | — |
+| `status_name` | `string \| null \| null` | No | — |
+| `note_count` | `number \| null \| null` | No | — |
+| `_dont_fire_automations` | `boolean \| null \| null` | No | — |
+| `message` | `string \| null \| null` | No | — |
+| `quotation_totals` | `object \| null` | No | A nested QuotationTotals record. |
+| `countersignature` | `string \| null \| null` | No | — |
+| `countersiguseagentsig` | `boolean \| null \| null` | No | — |
+| `countersigagentid` | `number \| null \| null` | No | — |
+| `countersigattachmentid` | `number \| null \| null` | No | — |
+| `countersigdatetime` | `string \| null \| null` | No | — |
+| `enable_quote_countersigning` | `boolean \| null \| null` | No | — |
+| `countersign_reject_successful` | `number \| null \| null` | No | — |
+| `countersign_reject_actionid` | `number \| null \| null` | No | — |
+| `hide_send_quote` | `boolean \| null \| null` | No | — |
+| `toplevel_name` | `string \| null \| null` | No | — |
+| `quote_approval_signature_content` | `string \| null \| null` | No | — |
+| `conversionRate` | `number \| null \| null` | No | — |
+| `compositeTaxOverride` | `number \| null \| null` | No | — |
+| `change_seq` | `number \| null \| null` | No | — |
+| `last_change_agent` | `number \| null \| null` | No | — |
+| `sales_orders` | `object[] \| null` | No | — |
+| `project_setup_lines` | `object[] \| null` | No | — |
+| `last_change_seq` | `number \| null \| null` | No | — |
+| `ignore_change_seq` | `boolean \| null \| null` | No | — |
+| `runbook_button_id` | `number \| null \| null` | No | — |
+| `countersignreqagentid` | `number \| null \| null` | No | — |
+| `linked_item_pdfs` | `object[] \| null` | No | — |
+| `_dotaxsync` | `boolean \| null \| null` | No | — |
+| `tax_total` | `number \| null \| null` | No | — |
+| `revenue` | `number \| null \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `decimalplaces` | `number \| null \| null` | No | — |
+| `convertedcurrencyroundingbehaviour` | `number \| null \| null` | No | — |
+| `_importtypeid` | `number \| null \| null` | No | — |
+| `_importthirdpartyid` | `string \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `_isupdateimport` | `boolean \| null \| null` | No | — |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_button_caption` | `string \| null \| null` | No | — |
+| `_match_integration_button_url` | `string \| null \| null` | No | — |
+| `_match_integration_button_icon` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="salesorder full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="linked_pdf_list_append full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="linked_pdf_list_prepend full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_approvalprocess_users full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_approvalprocess_cab full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow_history full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="customisedpdf full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tree_purchase_currency full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="originaddress full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="quoteapprovalfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="custombuttons full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="extratabs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="quotation_totals full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="sales_orders full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="project_setup_lines full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="linked_item_pdfs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`quotations.delete`
+
+Delete a specific Quotation in Halo. Use this endpoint to delete one specific Quotation from Halo by appending that Quotation’s ID to the request URL. Note: Deleting a Quotation permanently deletes its PDF attachment. This cannot be undone. Linked Sales Orders and Tickets are not deleted. If successful, returns 200 OK and the deleted Quotation, in the same format as GET /api/Quotation/&#123;id&#125;. No field confirms the deletion; a subsequent GET for the Quotation returns 404 Not Found. Note: Deletion fails with 400 Bad Request if the Quotation does not exist (not 404).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.halopsa.api.quotations.delete({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Quotation being deleted |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customfields?: {
+  }[] | null | null,
+  id?: number | null,
+  use?: string | null | null,
+  table?: number | null,
+  title?: string | null | null,
+  ticket_id?: number | null | null,
+  status?: number | null | null,
+  po_ref?: string | null | null,
+  date?: string | null | null,
+  expiry_date?: string | null | null,
+  total?: number | null | null,
+  carriage_desc?: string | null | null,
+  carriage_price?: number | null | null,
+  tax_total_estimate?: number | null | null,
+  auth_by?: string | null | null,
+  note?: string | null | null,
+  user?: {
+  } | null,
+  user_id?: number | null | null,
+  user_name?: string | null | null,
+  site_id?: number | null | null,
+  site_name?: string | null | null,
+  client_id?: number | null | null,
+  client_name?: string | null | null,
+  scope?: string | null | null,
+  risk?: string | null | null,
+  qr2filename?: string | null | null,
+  agent_id?: number | null | null,
+  assigned_agent?: number | null | null,
+  assigned_agent_name?: string | null | null,
+  includegroupeditemprice?: boolean | null | null,
+  includegroupeditemqty?: boolean | null | null,
+  daystodeliver?: number | null | null,
+  currency?: string | null | null,
+  currency_code?: number | null | null,
+  currency_code_name?: string | null | null,
+  currency_conversion_rate?: number | null | null,
+  includequotationlinenotes?: boolean | null | null,
+  includegrouppriceandqty?: boolean | null | null,
+  approvalname?: string | null | null,
+  approvalemailaddress?: string | null | null,
+  approvaldatetime?: string | null | null,
+  approvalnote?: string | null | null,
+  approvalstate?: number | null | null,
+  lines?: {
+  }[] | null | null,
+  _validateonly?: boolean | null | null,
+  _print_preview?: boolean | null | null,
+  _print_generate?: boolean | null | null,
+  printhtml?: string | null | null,
+  pdf_attachment_id?: number | null | null,
+  ponumber?: string | null | null,
+  pdftemplate_id?: number | null | null,
+  pdftemplate_name?: string | null | null,
+  portal_display_type?: number | null | null,
+  _create_so?: boolean | null | null,
+  salesorder_id?: number | null | null,
+  salesorder?: {
+  } | null,
+  signature?: string | null | null,
+  createdbyagentname?: string | null | null,
+  quote_viewed?: boolean | null | null,
+  canned_text_id?: number | null | null,
+  canned_text_name?: string | null | null,
+  canned_text?: string | null | null,
+  last_update_time?: string | null | null,
+  images?: {
+  }[] | null | null,
+  internal_approval_status?: number | null | null,
+  approval_start?: boolean | null | null,
+  internal_approvalagent?: number | null | null,
+  internal_approvalemailaddress?: string | null | null,
+  internal_approvalnote?: string | null | null,
+  internal_approvalagentid?: number | null | null,
+  internal_approvaldatetime?: string | null | null,
+  requires_approval?: boolean | null | null,
+  approval_seq?: number | null | null,
+  ticket_summary?: string | null | null,
+  ticket_note?: string | null | null,
+  new_ticket_status?: number | null | null,
+  _isimport?: boolean | null | null,
+  datto_commerce_id?: number | null | null,
+  datto_commerce_url?: string | null | null,
+  third_party_url?: string | null | null,
+  dattocommerce_clientid?: number | null | null,
+  dattocommerce_contactname?: string | null | null,
+  dattocommerce_contactemail?: string | null | null,
+  deliveryamount?: number | null | null,
+  dattocommerce_tenantid?: number | null | null,
+  deliverytax?: number | null | null,
+  dontupdateporef?: boolean | null | null,
+  can_approve?: boolean | null | null,
+  linked_pdf_list_append?: {
+  }[] | null | null,
+  linked_pdf_list_prepend?: {
+  }[] | null | null,
+  automatic_sales_tax?: boolean | null | null,
+  contactuser?: number | null | null,
+  contactusername?: string | null | null,
+  third_party_number?: string | null | null,
+  intacct_class?: string | null | null,
+  intacct_class_name?: string | null | null,
+  intacct_save_location?: string | null | null,
+  is_leased?: boolean | null | null,
+  term_limit?: number | null | null,
+  margin?: number | null | null,
+  _warning?: string | null | null,
+  billingcontactname?: string | null | null,
+  billingcontactemailaddress?: string | null | null,
+  billingcontactphonenumber?: string | null | null,
+  so_number?: string | null | null,
+  use_ticket_approval?: boolean | null | null,
+  approval_process_id?: number | null | null,
+  new_approvalprocess_agent_id?: number | null | null,
+  new_approvalprocess_user_id?: number | null | null,
+  new_approvalprocess_users?: {
+  }[] | null | null,
+  new_approvalprocess_email?: string | null | null,
+  new_approvalprocess_cab_id?: number | null | null,
+  new_approvalprocess_cab?: {
+  }[] | null | null,
+  site_delivery_override?: number | null | null,
+  address1?: string | null | null,
+  address2?: string | null | null,
+  address3?: string | null | null,
+  address4?: string | null | null,
+  address5?: string | null | null,
+  deladdress1?: string | null | null,
+  deladdress2?: string | null | null,
+  deladdress3?: string | null | null,
+  deladdress4?: string | null | null,
+  deladdress5?: string | null | null,
+  vorboss_order_ids?: string | null | null,
+  address?: {
+  } | null,
+  delivery_address?: {
+  } | null,
+  workflow_history?: {
+  }[] | null | null,
+  workflow_step?: number | null | null,
+  workflow_id?: number | null | null,
+  _isclone?: boolean | null | null,
+  _revision_from_id?: number | null | null,
+  _originalid?: number | null | null,
+  _customisepdf?: boolean | null | null,
+  is_customised_pdf?: boolean | null | null,
+  customisedpdf?: {
+  } | null,
+  new_approvalprocess_role_id?: number | null | null,
+  is_quote_screen?: boolean | null | null,
+  _novalidate?: boolean | null | null,
+  avalara_details_id?: number | null | null,
+  adobe_details_id?: number | null | null,
+  avalara_details_name?: string | null | null,
+  _startthirdpartysign?: boolean | null | null,
+  _hasadobesignopen?: boolean | null | null,
+  user_approval_unavailable?: boolean | null | null,
+  top_level_purchase_currency_code?: number | null | null,
+  tree_purchase_currency?: {
+  } | null,
+  _updatepurchasecurrency?: boolean | null | null,
+  _remove_zero_quantity_lines?: boolean | null | null,
+  site?: {
+  } | null,
+  originaddress?: {
+  } | null,
+  originaddress1?: string | null | null,
+  originaddress2?: string | null | null,
+  originaddress3?: string | null | null,
+  originaddress4?: string | null | null,
+  originaddress5?: string | null | null,
+  original_revised_from_id?: number | null | null,
+  quoteapprovalfields?: {
+  }[] | null | null,
+  custombuttons?: {
+  }[] | null | null,
+  extratabs?: {
+  }[] | null | null,
+  status_name?: string | null | null,
+  note_count?: number | null | null,
+  _dont_fire_automations?: boolean | null | null,
+  message?: string | null | null,
+  quotation_totals?: {
+  } | null,
+  countersignature?: string | null | null,
+  countersiguseagentsig?: boolean | null | null,
+  countersigagentid?: number | null | null,
+  countersigattachmentid?: number | null | null,
+  countersigdatetime?: string | null | null,
+  enable_quote_countersigning?: boolean | null | null,
+  countersign_reject_successful?: number | null | null,
+  countersign_reject_actionid?: number | null | null,
+  hide_send_quote?: boolean | null | null,
+  toplevel_name?: string | null | null,
+  quote_approval_signature_content?: string | null | null,
+  conversionRate?: number | null | null,
+  compositeTaxOverride?: number | null | null,
+  change_seq?: number | null | null,
+  last_change_agent?: number | null | null,
+  sales_orders?: {
+  }[] | null | null,
+  project_setup_lines?: {
+  }[] | null | null,
+  last_change_seq?: number | null | null,
+  ignore_change_seq?: boolean | null | null,
+  runbook_button_id?: number | null | null,
+  countersignreqagentid?: number | null | null,
+  linked_item_pdfs?: {
+  }[] | null | null,
+  _dotaxsync?: boolean | null | null,
+  tax_total?: number | null | null,
+  revenue?: number | null | null,
+  external_links?: {
+  }[] | null | null,
+  decimalplaces?: number | null | null,
+  convertedcurrencyroundingbehaviour?: number | null | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  new_external_link?: {
+  } | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`quotations.get`
+
+Retrieve all information on a Quotation in Halo. Use this endpoint to retrieve all information on one specific Quotation in Halo by appending that Quotation’s ID to the request URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.quotations.get({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Quotation being retrieved |
+| `includedetails` | `boolean` | No | Includes the full linked Sales Order and Site objects, names for the currency and PDF template, and other PDF information |
+| `isportalview` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customfields` | `object[] \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `table` | `number \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `ticket_id` | `number \| null \| null` | No | — |
+| `status` | `number \| null \| null` | No | — |
+| `po_ref` | `string \| null \| null` | No | — |
+| `date` | `string \| null \| null` | No | — |
+| `expiry_date` | `string \| null \| null` | No | — |
+| `total` | `number \| null \| null` | No | — |
+| `carriage_desc` | `string \| null \| null` | No | — |
+| `carriage_price` | `number \| null \| null` | No | — |
+| `tax_total_estimate` | `number \| null \| null` | No | — |
+| `auth_by` | `string \| null \| null` | No | — |
+| `note` | `string \| null \| null` | No | — |
+| `user` | `object \| null` | No | A nested Users record. |
+| `user_id` | `number \| null \| null` | No | — |
+| `user_name` | `string \| null \| null` | No | — |
+| `site_id` | `number \| null \| null` | No | — |
+| `site_name` | `string \| null \| null` | No | — |
+| `client_id` | `number \| null \| null` | No | — |
+| `client_name` | `string \| null \| null` | No | — |
+| `scope` | `string \| null \| null` | No | — |
+| `risk` | `string \| null \| null` | No | — |
+| `qr2filename` | `string \| null \| null` | No | — |
+| `agent_id` | `number \| null \| null` | No | — |
+| `assigned_agent` | `number \| null \| null` | No | — |
+| `assigned_agent_name` | `string \| null \| null` | No | — |
+| `includegroupeditemprice` | `boolean \| null \| null` | No | — |
+| `includegroupeditemqty` | `boolean \| null \| null` | No | — |
+| `daystodeliver` | `number \| null \| null` | No | — |
+| `currency` | `string \| null \| null` | No | — |
+| `currency_code` | `number \| null \| null` | No | — |
+| `currency_code_name` | `string \| null \| null` | No | — |
+| `currency_conversion_rate` | `number \| null \| null` | No | — |
+| `includequotationlinenotes` | `boolean \| null \| null` | No | — |
+| `includegrouppriceandqty` | `boolean \| null \| null` | No | — |
+| `approvalname` | `string \| null \| null` | No | — |
+| `approvalemailaddress` | `string \| null \| null` | No | — |
+| `approvaldatetime` | `string \| null \| null` | No | — |
+| `approvalnote` | `string \| null \| null` | No | — |
+| `approvalstate` | `number \| null \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+| `_validateonly` | `boolean \| null \| null` | No | — |
+| `_print_preview` | `boolean \| null \| null` | No | — |
+| `_print_generate` | `boolean \| null \| null` | No | — |
+| `printhtml` | `string \| null \| null` | No | — |
+| `pdf_attachment_id` | `number \| null \| null` | No | — |
+| `ponumber` | `string \| null \| null` | No | — |
+| `pdftemplate_id` | `number \| null \| null` | No | — |
+| `pdftemplate_name` | `string \| null \| null` | No | — |
+| `portal_display_type` | `number \| null \| null` | No | — |
+| `_create_so` | `boolean \| null \| null` | No | — |
+| `salesorder_id` | `number \| null \| null` | No | — |
+| `salesorder` | `object \| null` | No | A nested OrderHead record. |
+| `signature` | `string \| null \| null` | No | — |
+| `createdbyagentname` | `string \| null \| null` | No | — |
+| `quote_viewed` | `boolean \| null \| null` | No | — |
+| `canned_text_id` | `number \| null \| null` | No | — |
+| `canned_text_name` | `string \| null \| null` | No | — |
+| `canned_text` | `string \| null \| null` | No | — |
+| `last_update_time` | `string \| null \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `internal_approval_status` | `number \| null \| null` | No | — |
+| `approval_start` | `boolean \| null \| null` | No | — |
+| `internal_approvalagent` | `number \| null \| null` | No | — |
+| `internal_approvalemailaddress` | `string \| null \| null` | No | — |
+| `internal_approvalnote` | `string \| null \| null` | No | — |
+| `internal_approvalagentid` | `number \| null \| null` | No | — |
+| `internal_approvaldatetime` | `string \| null \| null` | No | — |
+| `requires_approval` | `boolean \| null \| null` | No | — |
+| `approval_seq` | `number \| null \| null` | No | — |
+| `ticket_summary` | `string \| null \| null` | No | — |
+| `ticket_note` | `string \| null \| null` | No | — |
+| `new_ticket_status` | `number \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `datto_commerce_id` | `number \| null \| null` | No | — |
+| `datto_commerce_url` | `string \| null \| null` | No | — |
+| `third_party_url` | `string \| null \| null` | No | — |
+| `dattocommerce_clientid` | `number \| null \| null` | No | — |
+| `dattocommerce_contactname` | `string \| null \| null` | No | — |
+| `dattocommerce_contactemail` | `string \| null \| null` | No | — |
+| `deliveryamount` | `number \| null \| null` | No | — |
+| `dattocommerce_tenantid` | `number \| null \| null` | No | — |
+| `deliverytax` | `number \| null \| null` | No | — |
+| `dontupdateporef` | `boolean \| null \| null` | No | — |
+| `can_approve` | `boolean \| null \| null` | No | — |
+| `linked_pdf_list_append` | `object[] \| null` | No | — |
+| `linked_pdf_list_prepend` | `object[] \| null` | No | — |
+| `automatic_sales_tax` | `boolean \| null \| null` | No | — |
+| `contactuser` | `number \| null \| null` | No | — |
+| `contactusername` | `string \| null \| null` | No | — |
+| `third_party_number` | `string \| null \| null` | No | — |
+| `intacct_class` | `string \| null \| null` | No | — |
+| `intacct_class_name` | `string \| null \| null` | No | — |
+| `intacct_save_location` | `string \| null \| null` | No | — |
+| `is_leased` | `boolean \| null \| null` | No | — |
+| `term_limit` | `number \| null \| null` | No | — |
+| `margin` | `number \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `billingcontactname` | `string \| null \| null` | No | — |
+| `billingcontactemailaddress` | `string \| null \| null` | No | — |
+| `billingcontactphonenumber` | `string \| null \| null` | No | — |
+| `so_number` | `string \| null \| null` | No | — |
+| `use_ticket_approval` | `boolean \| null \| null` | No | — |
+| `approval_process_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_agent_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_user_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_users` | `object[] \| null` | No | — |
+| `new_approvalprocess_email` | `string \| null \| null` | No | — |
+| `new_approvalprocess_cab_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_cab` | `object[] \| null` | No | — |
+| `site_delivery_override` | `number \| null \| null` | No | — |
+| `address1` | `string \| null \| null` | No | — |
+| `address2` | `string \| null \| null` | No | — |
+| `address3` | `string \| null \| null` | No | — |
+| `address4` | `string \| null \| null` | No | — |
+| `address5` | `string \| null \| null` | No | — |
+| `deladdress1` | `string \| null \| null` | No | — |
+| `deladdress2` | `string \| null \| null` | No | — |
+| `deladdress3` | `string \| null \| null` | No | — |
+| `deladdress4` | `string \| null \| null` | No | — |
+| `deladdress5` | `string \| null \| null` | No | — |
+| `vorboss_order_ids` | `string \| null \| null` | No | — |
+| `address` | `object \| null` | No | A nested AddressStore record. |
+| `delivery_address` | `object \| null` | No | A nested AddressStore record. |
+| `workflow_history` | `object[] \| null` | No | — |
+| `workflow_step` | `number \| null \| null` | No | — |
+| `workflow_id` | `number \| null \| null` | No | — |
+| `_isclone` | `boolean \| null \| null` | No | — |
+| `_revision_from_id` | `number \| null \| null` | No | — |
+| `_originalid` | `number \| null \| null` | No | — |
+| `_customisepdf` | `boolean \| null \| null` | No | — |
+| `is_customised_pdf` | `boolean \| null \| null` | No | — |
+| `customisedpdf` | `object \| null` | No | A nested PdfTemplate record. |
+| `new_approvalprocess_role_id` | `number \| null \| null` | No | — |
+| `is_quote_screen` | `boolean \| null \| null` | No | — |
+| `_novalidate` | `boolean \| null \| null` | No | — |
+| `avalara_details_id` | `number \| null \| null` | No | — |
+| `adobe_details_id` | `number \| null \| null` | No | — |
+| `avalara_details_name` | `string \| null \| null` | No | — |
+| `_startthirdpartysign` | `boolean \| null \| null` | No | — |
+| `_hasadobesignopen` | `boolean \| null \| null` | No | — |
+| `user_approval_unavailable` | `boolean \| null \| null` | No | — |
+| `top_level_purchase_currency_code` | `number \| null \| null` | No | — |
+| `tree_purchase_currency` | `object \| null` | No | A nested Currency record. |
+| `_updatepurchasecurrency` | `boolean \| null \| null` | No | — |
+| `_remove_zero_quantity_lines` | `boolean \| null \| null` | No | — |
+| `site` | `object \| null` | No | A nested Site record. |
+| `originaddress` | `object \| null` | No | A nested AddressStore record. |
+| `originaddress1` | `string \| null \| null` | No | — |
+| `originaddress2` | `string \| null \| null` | No | — |
+| `originaddress3` | `string \| null \| null` | No | — |
+| `originaddress4` | `string \| null \| null` | No | — |
+| `originaddress5` | `string \| null \| null` | No | — |
+| `original_revised_from_id` | `number \| null \| null` | No | — |
+| `quoteapprovalfields` | `object[] \| null` | No | — |
+| `custombuttons` | `object[] \| null` | No | — |
+| `extratabs` | `object[] \| null` | No | — |
+| `status_name` | `string \| null \| null` | No | — |
+| `note_count` | `number \| null \| null` | No | — |
+| `_dont_fire_automations` | `boolean \| null \| null` | No | — |
+| `message` | `string \| null \| null` | No | — |
+| `quotation_totals` | `object \| null` | No | A nested QuotationTotals record. |
+| `countersignature` | `string \| null \| null` | No | — |
+| `countersiguseagentsig` | `boolean \| null \| null` | No | — |
+| `countersigagentid` | `number \| null \| null` | No | — |
+| `countersigattachmentid` | `number \| null \| null` | No | — |
+| `countersigdatetime` | `string \| null \| null` | No | — |
+| `enable_quote_countersigning` | `boolean \| null \| null` | No | — |
+| `countersign_reject_successful` | `number \| null \| null` | No | — |
+| `countersign_reject_actionid` | `number \| null \| null` | No | — |
+| `hide_send_quote` | `boolean \| null \| null` | No | — |
+| `toplevel_name` | `string \| null \| null` | No | — |
+| `quote_approval_signature_content` | `string \| null \| null` | No | — |
+| `conversionRate` | `number \| null \| null` | No | — |
+| `compositeTaxOverride` | `number \| null \| null` | No | — |
+| `change_seq` | `number \| null \| null` | No | — |
+| `last_change_agent` | `number \| null \| null` | No | — |
+| `sales_orders` | `object[] \| null` | No | — |
+| `project_setup_lines` | `object[] \| null` | No | — |
+| `last_change_seq` | `number \| null \| null` | No | — |
+| `ignore_change_seq` | `boolean \| null \| null` | No | — |
+| `runbook_button_id` | `number \| null \| null` | No | — |
+| `countersignreqagentid` | `number \| null \| null` | No | — |
+| `linked_item_pdfs` | `object[] \| null` | No | — |
+| `_dotaxsync` | `boolean \| null \| null` | No | — |
+| `tax_total` | `number \| null \| null` | No | — |
+| `revenue` | `number \| null \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `decimalplaces` | `number \| null \| null` | No | — |
+| `convertedcurrencyroundingbehaviour` | `number \| null \| null` | No | — |
+| `_importtypeid` | `number \| null \| null` | No | — |
+| `_importthirdpartyid` | `string \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `_isupdateimport` | `boolean \| null \| null` | No | — |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_button_caption` | `string \| null \| null` | No | — |
+| `_match_integration_button_url` | `string \| null \| null` | No | — |
+| `_match_integration_button_icon` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="salesorder full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="linked_pdf_list_append full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="linked_pdf_list_prepend full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_approvalprocess_users full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_approvalprocess_cab full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow_history full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="customisedpdf full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tree_purchase_currency full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="originaddress full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="quoteapprovalfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="custombuttons full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="extratabs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="quotation_totals full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="sales_orders full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="project_setup_lines full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="linked_item_pdfs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`quotations.list`
+
+Retrieve a list of Quotations in Halo. Use this endpoint to retrieve a list of Quotations in Halo. Note: By default, the list is sorted by date, newest first. count limits the number returned. To paginate, send pageinate, page_size and page_no together; paginated results are sorted by id. record_count shows the number returned, or the total number of matching Quotations when paginating.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.quotations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `awaiting_approval` | `boolean` | No | — |
+| `client_id` | `number` | No | Filter the response by Client ID |
+| `closed` | `boolean` | No | — |
+| `count` | `number` | No | Set the maximum number of records to return; Use when not paginating the response |
+| `currentclientorall` | `number` | No | — |
+| `includelines` | `boolean` | No | Includes each Quotation's line items in `lines`; Lines are not returned by default |
+| `my_approvals` | `boolean` | No | — |
+| `needsprocessing` | `boolean` | No | — |
+| `open` | `boolean` | No | — |
+| `order` | `string` | No | Field to sort the response by; Sorted in ascending order unless `orderdesc` is `true` |
+| `order2` | `string` | No | — |
+| `order3` | `string` | No | — |
+| `order4` | `string` | No | — |
+| `order5` | `string` | No | — |
+| `orderdesc` | `boolean` | No | Set to `true` to sort in descending order; Used with `order` |
+| `orderdesc2` | `boolean` | No | — |
+| `orderdesc3` | `boolean` | No | — |
+| `orderdesc4` | `boolean` | No | — |
+| `orderdesc5` | `boolean` | No | — |
+| `page_no` | `number` | No | Set the page number to be returned when using pagination; Must be used with `pageinate` and `page_size` |
+| `page_size` | `number` | No | Set the number of records per page when using pagination; Must be used with `pageinate` and `page_no` |
+| `pageinate` | `boolean` | No | Set to `true` to paginate the response |
+| `processed` | `boolean` | No | — |
+| `quote_status` | `string` | No | — |
+| `search` | `string` | No | Returns Quotations matching the search text |
+| `site_id` | `number` | No | — |
+| `ticket_id` | `number` | No | Filter the response by linked Ticket ID |
+| `user_id` | `number` | No | — |
+| `filetype_filter` | `string` | No | Use this to filter Quotations that contain an attachment with the specified attachment file type |
+| `advanced_search` | `string` | No | See the Advanced Search guide |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_no` | `number \| null \| null` | No | — |
+| `page_size` | `number \| null \| null` | No | — |
+| `record_count` | `number \| null` | No | — |
+| `quotes` | `object[] \| null` | No | — |
+| `columns_id` | `number \| null \| null` | No | — |
+| `columns_tilehtml` | `string \| null \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+{
+  customfields?: {
+  }[] | null | null,
+  id?: number | null,
+  use?: string | null | null,
+  table?: number | null,
+  title?: string | null | null,
+  ticket_id?: number | null | null,
+  status?: number | null | null,
+  po_ref?: string | null | null,
+  date?: string | null | null,
+  expiry_date?: string | null | null,
+  total?: number | null | null,
+  carriage_desc?: string | null | null,
+  carriage_price?: number | null | null,
+  tax_total_estimate?: number | null | null,
+  auth_by?: string | null | null,
+  note?: string | null | null,
+  user?: {
+  } | null,
+  user_id?: number | null | null,
+  user_name?: string | null | null,
+  site_id?: number | null | null,
+  site_name?: string | null | null,
+  client_id?: number | null | null,
+  client_name?: string | null | null,
+  scope?: string | null | null,
+  risk?: string | null | null,
+  qr2filename?: string | null | null,
+  agent_id?: number | null | null,
+  assigned_agent?: number | null | null,
+  assigned_agent_name?: string | null | null,
+  includegroupeditemprice?: boolean | null | null,
+  includegroupeditemqty?: boolean | null | null,
+  daystodeliver?: number | null | null,
+  currency?: string | null | null,
+  currency_code?: number | null | null,
+  currency_code_name?: string | null | null,
+  currency_conversion_rate?: number | null | null,
+  includequotationlinenotes?: boolean | null | null,
+  includegrouppriceandqty?: boolean | null | null,
+  approvalname?: string | null | null,
+  approvalemailaddress?: string | null | null,
+  approvaldatetime?: string | null | null,
+  approvalnote?: string | null | null,
+  approvalstate?: number | null | null,
+  lines?: {
+  }[] | null | null,
+  _validateonly?: boolean | null | null,
+  _print_preview?: boolean | null | null,
+  _print_generate?: boolean | null | null,
+  printhtml?: string | null | null,
+  pdf_attachment_id?: number | null | null,
+  ponumber?: string | null | null,
+  pdftemplate_id?: number | null | null,
+  pdftemplate_name?: string | null | null,
+  portal_display_type?: number | null | null,
+  _create_so?: boolean | null | null,
+  salesorder_id?: number | null | null,
+  salesorder?: {
+  } | null,
+  signature?: string | null | null,
+  createdbyagentname?: string | null | null,
+  quote_viewed?: boolean | null | null,
+  canned_text_id?: number | null | null,
+  canned_text_name?: string | null | null,
+  canned_text?: string | null | null,
+  last_update_time?: string | null | null,
+  images?: {
+  }[] | null | null,
+  internal_approval_status?: number | null | null,
+  approval_start?: boolean | null | null,
+  internal_approvalagent?: number | null | null,
+  internal_approvalemailaddress?: string | null | null,
+  internal_approvalnote?: string | null | null,
+  internal_approvalagentid?: number | null | null,
+  internal_approvaldatetime?: string | null | null,
+  requires_approval?: boolean | null | null,
+  approval_seq?: number | null | null,
+  ticket_summary?: string | null | null,
+  ticket_note?: string | null | null,
+  new_ticket_status?: number | null | null,
+  _isimport?: boolean | null | null,
+  datto_commerce_id?: number | null | null,
+  datto_commerce_url?: string | null | null,
+  third_party_url?: string | null | null,
+  dattocommerce_clientid?: number | null | null,
+  dattocommerce_contactname?: string | null | null,
+  dattocommerce_contactemail?: string | null | null,
+  deliveryamount?: number | null | null,
+  dattocommerce_tenantid?: number | null | null,
+  deliverytax?: number | null | null,
+  dontupdateporef?: boolean | null | null,
+  can_approve?: boolean | null | null,
+  linked_pdf_list_append?: {
+  }[] | null | null,
+  linked_pdf_list_prepend?: {
+  }[] | null | null,
+  automatic_sales_tax?: boolean | null | null,
+  contactuser?: number | null | null,
+  contactusername?: string | null | null,
+  third_party_number?: string | null | null,
+  intacct_class?: string | null | null,
+  intacct_class_name?: string | null | null,
+  intacct_save_location?: string | null | null,
+  is_leased?: boolean | null | null,
+  term_limit?: number | null | null,
+  margin?: number | null | null,
+  _warning?: string | null | null,
+  billingcontactname?: string | null | null,
+  billingcontactemailaddress?: string | null | null,
+  billingcontactphonenumber?: string | null | null,
+  so_number?: string | null | null,
+  use_ticket_approval?: boolean | null | null,
+  approval_process_id?: number | null | null,
+  new_approvalprocess_agent_id?: number | null | null,
+  new_approvalprocess_user_id?: number | null | null,
+  new_approvalprocess_users?: {
+  }[] | null | null,
+  new_approvalprocess_email?: string | null | null,
+  new_approvalprocess_cab_id?: number | null | null,
+  new_approvalprocess_cab?: {
+  }[] | null | null,
+  site_delivery_override?: number | null | null,
+  address1?: string | null | null,
+  address2?: string | null | null,
+  address3?: string | null | null,
+  address4?: string | null | null,
+  address5?: string | null | null,
+  deladdress1?: string | null | null,
+  deladdress2?: string | null | null,
+  deladdress3?: string | null | null,
+  deladdress4?: string | null | null,
+  deladdress5?: string | null | null,
+  vorboss_order_ids?: string | null | null,
+  address?: {
+  } | null,
+  delivery_address?: {
+  } | null,
+  workflow_history?: {
+  }[] | null | null,
+  workflow_step?: number | null | null,
+  workflow_id?: number | null | null,
+  _isclone?: boolean | null | null,
+  _revision_from_id?: number | null | null,
+  _originalid?: number | null | null,
+  _customisepdf?: boolean | null | null,
+  is_customised_pdf?: boolean | null | null,
+  customisedpdf?: {
+  } | null,
+  new_approvalprocess_role_id?: number | null | null,
+  is_quote_screen?: boolean | null | null,
+  _novalidate?: boolean | null | null,
+  avalara_details_id?: number | null | null,
+  adobe_details_id?: number | null | null,
+  avalara_details_name?: string | null | null,
+  _startthirdpartysign?: boolean | null | null,
+  _hasadobesignopen?: boolean | null | null,
+  user_approval_unavailable?: boolean | null | null,
+  top_level_purchase_currency_code?: number | null | null,
+  tree_purchase_currency?: {
+  } | null,
+  _updatepurchasecurrency?: boolean | null | null,
+  _remove_zero_quantity_lines?: boolean | null | null,
+  site?: {
+  } | null,
+  originaddress?: {
+  } | null,
+  originaddress1?: string | null | null,
+  originaddress2?: string | null | null,
+  originaddress3?: string | null | null,
+  originaddress4?: string | null | null,
+  originaddress5?: string | null | null,
+  original_revised_from_id?: number | null | null,
+  quoteapprovalfields?: {
+  }[] | null | null,
+  custombuttons?: {
+  }[] | null | null,
+  extratabs?: {
+  }[] | null | null,
+  status_name?: string | null | null,
+  note_count?: number | null | null,
+  _dont_fire_automations?: boolean | null | null,
+  message?: string | null | null,
+  quotation_totals?: {
+  } | null,
+  countersignature?: string | null | null,
+  countersiguseagentsig?: boolean | null | null,
+  countersigagentid?: number | null | null,
+  countersigattachmentid?: number | null | null,
+  countersigdatetime?: string | null | null,
+  enable_quote_countersigning?: boolean | null | null,
+  countersign_reject_successful?: number | null | null,
+  countersign_reject_actionid?: number | null | null,
+  hide_send_quote?: boolean | null | null,
+  toplevel_name?: string | null | null,
+  quote_approval_signature_content?: string | null | null,
+  conversionRate?: number | null | null,
+  compositeTaxOverride?: number | null | null,
+  change_seq?: number | null | null,
+  last_change_agent?: number | null | null,
+  sales_orders?: {
+  }[] | null | null,
+  project_setup_lines?: {
+  }[] | null | null,
+  last_change_seq?: number | null | null,
+  ignore_change_seq?: boolean | null | null,
+  runbook_button_id?: number | null | null,
+  countersignreqagentid?: number | null | null,
+  linked_item_pdfs?: {
+  }[] | null | null,
+  _dotaxsync?: boolean | null | null,
+  tax_total?: number | null | null,
+  revenue?: number | null | null,
+  external_links?: {
+  }[] | null | null,
+  decimalplaces?: number | null | null,
+  convertedcurrencyroundingbehaviour?: number | null | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  new_external_link?: {
+  } | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  id?: number | null,
+  columns_id?: number | null | null,
+  column_seq?: number | null | null,
+  column_name?: string | null | null,
+  width?: number | null | null,
+  order_seq?: number | null | null,
+  order_desc?: boolean | null | null,
+  column_title_override?: string | null | null,
+  groupbystatus?: number | null | null,
+  column_default_width?: number | null | null,
+  aggregation_type?: string | null | null,
+  columns_guid?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1432 @@
+---
+title: "Cal.com API: Org Team Event Type Sequences"
+sidebarTitle: "Org Team Event Type Sequences"
+description: "Cal.com API reference for Org Team Event Type Sequences: 5 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orgTeamEventTypeSequences.create`
+
+Create an event type sequence of an organization team. Lets a booker book the team's event types back to back, as one loop.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgTeamEventTypeSequences.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+| `title` | `string` | Yes | — |
+| `slug` | `string` | Yes | Slugified like an event type slug. Must not be the slug of another sequence or event type of the team. |
+| `description` | `string` | No | — |
+| `segments` | `object[]` | Yes | The event types in booking order; they run back to back, at most 8 hours in total. The same round-robin event type can be used for two segments, but a person can be a fixed host of only one segment. |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  eventTypeId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  teamId?: number | null,
+  title?: string | null,
+  slug?: string | null,
+  bookingUrl?: string | null | null,
+  description?: string | null | null,
+  status?: valid | invalid | string | null,
+  totalLengthMinutes?: number | null,
+  segments?: (
+    {
+      position?: number | null,
+      eventTypeId?: number | null,
+      title?: string | null | null,
+      lengthMinutes?: number | null | null,
+      schedulingType?: collective | roundRobin | managed | string | null | null,
+      fixedHosts?: (
+        {
+          name?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null
+      )[] | null,
+      invalidReason?: not_found | managed_parent | unsupported_scheduling_type | seated | recurring | paid | multiple_host_groups | no_hosts | location_needs_booker_input | fixed_host_in_several_segments | question_conflict | block_too_long | string | null | null
+    } | null
+  )[] | null,
+  bookingFields?: (
+    {
+      field?: string | null,
+      slug?: string | null,
+      variant?: fullName | string | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      variant?: splitName | string | null,
+      firstNameLabel?: string | null,
+      firstNamePlaceholder?: string | null,
+      lastNameLabel?: string | null,
+      lastNamePlaceholder?: string | null,
+      lastNameRequired?: boolean | null,
+      disableOnPrefill?: boolean | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null,
+      excludeEmails?: (string | null)[] | null,
+      requireEmails?: (string | null)[] | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: email | string | null,
+      excludeEmails?: (string | null)[] | null,
+      requireEmails?: (string | null)[] | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: phone | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: address | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: shortText | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: number | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: longText | string | null,
+      minLength?: number | null,
+      maxLength?: number | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: select | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: multiSelect | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: multiEmail | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: checkboxGroup | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: radioGroup | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: checkbox | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: url | string | null
+    } | {
+      field?: unknown | string | null,
+      slug?: unknown | string | null,
+      bookingField?: string | null
+    } | null
+  )[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orgTeamEventTypeSequences.delete`
+
+Delete an event type sequence of an organization team. Loops already booked stay: each of their segments is a normal booking of its event type.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.orgTeamEventTypeSequences.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | The sequence's `uid`. |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`orgTeamEventTypeSequences.get`
+
+Get an event type sequence of an organization team. Includes whether the sequence can be booked right now and, for each segment that can't, why.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgTeamEventTypeSequences.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | The sequence's `uid`. |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  teamId?: number | null,
+  title?: string | null,
+  slug?: string | null,
+  bookingUrl?: string | null | null,
+  description?: string | null | null,
+  status?: valid | invalid | string | null,
+  totalLengthMinutes?: number | null,
+  segments?: (
+    {
+      position?: number | null,
+      eventTypeId?: number | null,
+      title?: string | null | null,
+      lengthMinutes?: number | null | null,
+      schedulingType?: collective | roundRobin | managed | string | null | null,
+      fixedHosts?: (
+        {
+          name?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null
+      )[] | null,
+      invalidReason?: not_found | managed_parent | unsupported_scheduling_type | seated | recurring | paid | multiple_host_groups | no_hosts | location_needs_booker_input | fixed_host_in_several_segments | question_conflict | block_too_long | string | null | null
+    } | null
+  )[] | null,
+  bookingFields?: (
+    {
+      field?: string | null,
+      slug?: string | null,
+      variant?: fullName | string | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      variant?: splitName | string | null,
+      firstNameLabel?: string | null,
+      firstNamePlaceholder?: string | null,
+      lastNameLabel?: string | null,
+      lastNamePlaceholder?: string | null,
+      lastNameRequired?: boolean | null,
+      disableOnPrefill?: boolean | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null,
+      excludeEmails?: (string | null)[] | null,
+      requireEmails?: (string | null)[] | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: email | string | null,
+      excludeEmails?: (string | null)[] | null,
+      requireEmails?: (string | null)[] | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: phone | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: address | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: shortText | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: number | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: longText | string | null,
+      minLength?: number | null,
+      maxLength?: number | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: select | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: multiSelect | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: multiEmail | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: checkboxGroup | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: radioGroup | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: checkbox | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: url | string | null
+    } | {
+      field?: unknown | string | null,
+      slug?: unknown | string | null,
+      bookingField?: string | null
+    } | null
+  )[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orgTeamEventTypeSequences.list`
+
+List event type sequences of an organization team. Returns the team's sequences in creation order, each checked against its segments' event types as they are now.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgTeamEventTypeSequences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The `nextCursor` of the previous page. |
+| `take` | `number` | No | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sequences?: (
+    {
+      uid?: string | null,
+      teamId?: number | null,
+      title?: string | null,
+      slug?: string | null,
+      bookingUrl?: string | null | null,
+      description?: string | null | null,
+      status?: valid | invalid | string | null,
+      totalLengthMinutes?: number | null,
+      segments?: (
+        {
+          position?: number | null,
+          eventTypeId?: number | null,
+          title?: string | null | null,
+          lengthMinutes?: number | null | null,
+          schedulingType?: collective | roundRobin | managed | string | null | null,
+          fixedHosts?: (
+            {
+              name?: string | null | null,
+              avatarUrl?: string | null | null
+            } | null
+          )[] | null,
+          invalidReason?: not_found | managed_parent | unsupported_scheduling_type | seated | recurring | paid | multiple_host_groups | no_hosts | location_needs_booker_input | fixed_host_in_several_segments | question_conflict | block_too_long | string | null | null
+        } | null
+      )[] | null,
+      bookingFields?: (
+        {
+          field?: string | null,
+          slug?: string | null,
+          variant?: fullName | string | null,
+          label?: string | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          variant?: splitName | string | null,
+          firstNameLabel?: string | null,
+          firstNamePlaceholder?: string | null,
+          lastNameLabel?: string | null,
+          lastNamePlaceholder?: string | null,
+          lastNameRequired?: boolean | null,
+          disableOnPrefill?: boolean | null
+        } | {
+          required?: boolean | null,
+          hidden?: boolean | null,
+          label?: string | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          field?: string | null,
+          slug?: string | null,
+          excludeEmails?: (string | null)[] | null,
+          requireEmails?: (string | null)[] | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null
+        } | {
+          required?: boolean | null,
+          hidden?: boolean | null,
+          label?: string | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          field?: string | null,
+          slug?: string | null
+        } | {
+          required?: boolean | null,
+          hidden?: boolean | null,
+          label?: string | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          field?: string | null,
+          slug?: string | null
+        } | {
+          required?: boolean | null,
+          hidden?: boolean | null,
+          label?: string | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          field?: string | null,
+          slug?: string | null
+        } | {
+          required?: boolean | null,
+          hidden?: boolean | null,
+          label?: string | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          field?: string | null,
+          slug?: string | null
+        } | {
+          required?: boolean | null,
+          hidden?: boolean | null,
+          label?: string | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          field?: string | null,
+          slug?: string | null
+        } | {
+          required?: boolean | null,
+          hidden?: boolean | null,
+          label?: string | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          field?: string | null,
+          slug?: string | null
+        } | {
+          required?: boolean | null,
+          hidden?: boolean | null,
+          label?: string | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          field?: string | null,
+          slug?: string | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null,
+          required?: boolean | null,
+          hidden?: boolean | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          showWhen?: {
+            fieldSlug?: string | null,
+            anyOf?: (string | null)[] | null
+          } | null,
+          type?: email | string | null,
+          excludeEmails?: (string | null)[] | null,
+          requireEmails?: (string | null)[] | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null,
+          required?: boolean | null,
+          hidden?: boolean | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          showWhen?: {
+            fieldSlug?: string | null,
+            anyOf?: (string | null)[] | null
+          } | null,
+          type?: phone | string | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null,
+          required?: boolean | null,
+          hidden?: boolean | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          showWhen?: {
+            fieldSlug?: string | null,
+            anyOf?: (string | null)[] | null
+          } | null,
+          type?: address | string | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null,
+          required?: boolean | null,
+          hidden?: boolean | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          showWhen?: {
+            fieldSlug?: string | null,
+            anyOf?: (string | null)[] | null
+          } | null,
+          type?: shortText | string | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null,
+          required?: boolean | null,
+          hidden?: boolean | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          showWhen?: {
+            fieldSlug?: string | null,
+            anyOf?: (string | null)[] | null
+          } | null,
+          type?: number | string | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null,
+          required?: boolean | null,
+          hidden?: boolean | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          showWhen?: {
+            fieldSlug?: string | null,
+            anyOf?: (string | null)[] | null
+          } | null,
+          type?: longText | string | null,
+          minLength?: number | null,
+          maxLength?: number | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null,
+          required?: boolean | null,
+          hidden?: boolean | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          showWhen?: {
+            fieldSlug?: string | null,
+            anyOf?: (string | null)[] | null
+          } | null,
+          options?: (string | null)[] | null,
+          type?: select | string | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null,
+          required?: boolean | null,
+          hidden?: boolean | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          showWhen?: {
+            fieldSlug?: string | null,
+            anyOf?: (string | null)[] | null
+          } | null,
+          options?: (string | null)[] | null,
+          type?: multiSelect | string | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null,
+          required?: boolean | null,
+          hidden?: boolean | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          showWhen?: {
+            fieldSlug?: string | null,
+            anyOf?: (string | null)[] | null
+          } | null,
+          type?: multiEmail | string | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null,
+          required?: boolean | null,
+          hidden?: boolean | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          showWhen?: {
+            fieldSlug?: string | null,
+            anyOf?: (string | null)[] | null
+          } | null,
+          options?: (string | null)[] | null,
+          type?: checkboxGroup | string | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null,
+          required?: boolean | null,
+          hidden?: boolean | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          showWhen?: {
+            fieldSlug?: string | null,
+            anyOf?: (string | null)[] | null
+          } | null,
+          options?: (string | null)[] | null,
+          type?: radioGroup | string | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null,
+          required?: boolean | null,
+          hidden?: boolean | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          showWhen?: {
+            fieldSlug?: string | null,
+            anyOf?: (string | null)[] | null
+          } | null,
+          type?: checkbox | string | null
+        } | {
+          field?: string | null,
+          slug?: string | null,
+          label?: string | null,
+          required?: boolean | null,
+          hidden?: boolean | null,
+          placeholder?: string | null,
+          disableOnPrefill?: boolean | null,
+          showWhen?: {
+            fieldSlug?: string | null,
+            anyOf?: (string | null)[] | null
+          } | null,
+          type?: url | string | null
+        } | {
+          field?: unknown | string | null,
+          slug?: unknown | string | null,
+          bookingField?: string | null
+        } | null
+      )[] | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null
+  )[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orgTeamEventTypeSequences.update`
+
+Update an event type sequence of an organization team. Changes only the fields sent; `segments` replaces every segment and is checked like a new sequence.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgTeamEventTypeSequences.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | The sequence's `uid`. |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+| `title` | `string` | No | — |
+| `slug` | `string` | No | Must not be the slug of another sequence or event type of the team. |
+| `description` | `string \| null` | No | Null removes the description. |
+| `segments` | `object[]` | No | Replaces every segment, in booking order. Loops already booked keep their bookings. When left out, the segments are not checked again, so a sequence that reads as invalid can still be renamed. |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  eventTypeId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  teamId?: number | null,
+  title?: string | null,
+  slug?: string | null,
+  bookingUrl?: string | null | null,
+  description?: string | null | null,
+  status?: valid | invalid | string | null,
+  totalLengthMinutes?: number | null,
+  segments?: (
+    {
+      position?: number | null,
+      eventTypeId?: number | null,
+      title?: string | null | null,
+      lengthMinutes?: number | null | null,
+      schedulingType?: collective | roundRobin | managed | string | null | null,
+      fixedHosts?: (
+        {
+          name?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null
+      )[] | null,
+      invalidReason?: not_found | managed_parent | unsupported_scheduling_type | seated | recurring | paid | multiple_host_groups | no_hosts | location_needs_booker_input | fixed_host_in_several_segments | question_conflict | block_too_long | string | null | null
+    } | null
+  )[] | null,
+  bookingFields?: (
+    {
+      field?: string | null,
+      slug?: string | null,
+      variant?: fullName | string | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      variant?: splitName | string | null,
+      firstNameLabel?: string | null,
+      firstNamePlaceholder?: string | null,
+      lastNameLabel?: string | null,
+      lastNamePlaceholder?: string | null,
+      lastNameRequired?: boolean | null,
+      disableOnPrefill?: boolean | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null,
+      excludeEmails?: (string | null)[] | null,
+      requireEmails?: (string | null)[] | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: email | string | null,
+      excludeEmails?: (string | null)[] | null,
+      requireEmails?: (string | null)[] | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: phone | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: address | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: shortText | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: number | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: longText | string | null,
+      minLength?: number | null,
+      maxLength?: number | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: select | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: multiSelect | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: multiEmail | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: checkboxGroup | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: radioGroup | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: checkbox | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: url | string | null
+    } | {
+      field?: unknown | string | null,
+      slug?: unknown | string | null,
+      bookingField?: string | null
+    } | null
+  )[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

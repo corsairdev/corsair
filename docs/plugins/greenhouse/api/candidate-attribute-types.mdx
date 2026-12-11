@@ -1,0 +1,92 @@
+---
+title: "Greenhouse API: Candidate Attribute Types"
+sidebarTitle: "Candidate Attribute Types"
+description: "Greenhouse API reference for Candidate Attribute Types: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`candidateAttributeTypes.list`
+
+Lists candidate attribute types, a job's scorecard categories such as Skills or Qualifications that group its attributes. To list the attributes configured on a job, use `GET /v3/job_candidate_attributes`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:candidate_attribute_types:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.candidateAttributeTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `fields` | `(active \| created_at \| id \| is_draft \| job_id \| name \| sort_order \| updated_at)[]` | No | Comma separated list of fields to return |
+| `active` | `boolean` | No | When `true`, return only active attribute types; when `false`, only archived ones. Omit to include both. |
+| `is_draft` | `boolean` | No | When `true`, return only attribute types on draft jobs (not yet published); when `false`, only published attribute types. Omit to include both. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  job_id?: number | null,
+  sort_order?: number | null,
+  active?: boolean | null,
+  is_draft?: boolean | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

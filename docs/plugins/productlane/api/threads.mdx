@@ -1,0 +1,1669 @@
+---
+title: "Productlane API: Threads"
+sidebarTitle: "Threads"
+description: "Productlane API reference for Threads: 17 `productlane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Productlane API reference](/plugins/productlane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createATimelineEvent
+
+`threads.createATimelineEvent`
+
+Record a timeline event on a thread, optionally backdated, such as a routine run that tagged it and created an issue. Only records history: it changes no tag, issue or assignee itself, and events cannot be deleted through the API. Requires the threads:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.threads.createATimelineEvent({ thread_id: 'sample-id', event_type: 'routine_run' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `event_type` | `routine_run \| routine_note \| tag_linked \| tag_unlinked \| priority_changed \| assignee_changed \| self_assigned \| issue_created \| issue_linked \| issue_unlinked \| project_linked \| project_unlinked \| status_changed \| thread_marked_done \| thread_reopened \| thread_snoozed \| thread_unsnoozed \| contact_changed \| company_changed` | Yes | — |
+| `payload` | `any` | No | — |
+| `actor_id` | `string \| null` | No | — |
+| `created_at` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `payload` | `any` | No | — |
+| `actor_id` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+
+
+
+---
+
+## createThread
+
+`threads.createThread`
+
+Create a thread and upsert its contact by email, or import a full conversation with `messages`. Requires the threads:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.threads.createThread({ pain_level: 'UNKNOWN', text: 'Imported support request', contact_email: 'agent@acme.invalid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_ids` | `string[]` | No | — |
+| `title` | `string` | No | — |
+| `text` | `string` | No | — |
+| `messages` | `object[]` | No | — |
+| `pain_level` | `UNKNOWN \| LOW \| MEDIUM \| HIGH \| URGENT` | Yes | — |
+| `status` | `open \| snoozed \| done` | No | — |
+| `origin` | `in_app \| portal \| support_portal \| email \| slack \| slack_connect \| intercom \| intercom_attachment \| zendesk \| zendesk_attachment \| front_attachment \| zapier \| hubspot \| plain \| api \| live_chat \| ai_chat \| calendar \| widget \| teams \| linear \| upvote \| custom` | No | — |
+| `custom_channel` | `string` | No | — |
+| `contact_email` | `string` | No | — |
+| `contact_external_id` | `string` | No | — |
+| `contact_name` | `string` | No | — |
+| `assignee_id` | `string` | No | — |
+| `company_id` | `string` | No | — |
+| `project_id` | `string` | No | — |
+| `issue_id` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+| `notify` | `object` | No | — |
+
+Provide text unless messages is sent; provide exactly one of contact_email or contact_external_id. custom_channel is required when origin is custom.
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  from: contact | {
+    user_id: string
+  },
+  text: string,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="notify full type">
+
+```text
+{
+  slack?: boolean,
+  email?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `number` | `number \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `text` | `string` | Yes | — |
+| `attachments` | `any[]` | Yes | — |
+| `pain_level` | `UNKNOWN \| LOW \| MEDIUM \| HIGH \| URGENT` | Yes | — |
+| `origin` | `string` | Yes | — |
+| `custom_channel` | `string \| null` | Yes | — |
+| `status` | `open \| snoozed \| done` | Yes | — |
+| `tab` | `open \| new \| needs-response \| my \| snoozed \| done` | Yes | — |
+| `snoozed_until` | `string \| null` | Yes | — |
+| `last_inbound_message_at` | `string \| null` | Yes | — |
+| `last_outbound_message_at` | `string \| null` | Yes | — |
+| `last_state_change_at` | `string \| null` | Yes | — |
+| `is_read` | `boolean` | Yes | — |
+| `contact` | `object \| null` | Yes | — |
+| `company` | `object \| null` | Yes | — |
+| `assignee` | `object \| null` | Yes | — |
+| `reporter` | `object \| null` | Yes | — |
+| `tags` | `object[]` | Yes | — |
+| `customer_needs` | `object[]` | Yes | — |
+| `external_ids` | `string[]` | Yes | — |
+| `integration_ids` | `object` | Yes | — |
+| `ai_draft_html` | `string \| null` | Yes | — |
+| `ai_draft_sources` | `string \| null` | Yes | — |
+| `ai_draft_generated_at` | `string \| null` | Yes | — |
+| `ai_draft_started_at` | `string \| null` | Yes | — |
+| `ai_draft_error_at` | `string \| null` | Yes | — |
+| `sla_deadline_at` | `string \| null` | Yes | — |
+| `sla_breached` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: string,
+  email: string | null,
+  name: string | null,
+  image_url: string | null,
+  company_id: string | null,
+  is_subscribed: boolean,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id: string,
+  name: string,
+  logo_url: string | null,
+  domains: string[],
+  size: number | null,
+  revenue: number | null,
+  status_id: string | null,
+  status_name: string | null,
+  tier_id: string | null,
+  tier_name: string | null,
+  owner: {
+    id: string,
+    name: string | null,
+    avatar_url: string | null
+  } | null,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  email: string,
+  image_url: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reporter full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  email: string,
+  image_url: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  name: string,
+  color: string,
+  icon: string | null,
+  tag_group_id: string | null,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customer_needs full type">
+
+```text
+{
+  id: string,
+  thread_id: string,
+  project_id: string | null,
+  issue_id: string | null,
+  priority: number,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="integration_ids full type">
+
+```text
+{
+  intercom?: string,
+  front?: string,
+  zendesk?: string,
+  hubspot?: string,
+  plain?: string,
+  productboard?: string,
+  slack_channel?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAnInternalComment
+
+`threads.deleteAnInternalComment`
+
+Soft-delete an internal comment. Requires the comments:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.threads.deleteAnInternalComment({ thread_id: 'sample-id', comment_id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `comment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## deleteThread
+
+`threads.deleteThread`
+
+Soft-delete a thread. To remove many threads, call `/threads/bulk-delete` once instead of looping here. Requires the threads:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.threads.deleteThread({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## deleteThreadsInBulk
+
+`threads.deleteThreadsInBulk`
+
+Soft-delete up to 100 threads. The batch counts as a single write against the rate limit and reports per-thread rejects in `failed`. Requires the threads:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.threads.deleteThreadsInBulk({
+	ids: ['sample-id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+ids contains at most 100 thread ids.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `string[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  id: string,
+  code: string,
+  message: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getThread
+
+`threads.getThread`
+
+Fetch a thread by id. Use `expand` to inline messages and/or comments. Requires the threads:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.threads.getThread({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `expand` | `string` | No | — |
+
+expand is a comma-separated string containing messages, comments, or both.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `number` | `number \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `text` | `string` | Yes | — |
+| `attachments` | `any[]` | Yes | — |
+| `pain_level` | `UNKNOWN \| LOW \| MEDIUM \| HIGH \| URGENT` | Yes | — |
+| `origin` | `string` | Yes | — |
+| `custom_channel` | `string \| null` | Yes | — |
+| `status` | `open \| snoozed \| done` | Yes | — |
+| `tab` | `open \| new \| needs-response \| my \| snoozed \| done` | Yes | — |
+| `snoozed_until` | `string \| null` | Yes | — |
+| `last_inbound_message_at` | `string \| null` | Yes | — |
+| `last_outbound_message_at` | `string \| null` | Yes | — |
+| `last_state_change_at` | `string \| null` | Yes | — |
+| `is_read` | `boolean` | Yes | — |
+| `contact` | `object \| null` | Yes | — |
+| `company` | `object \| null` | Yes | — |
+| `assignee` | `object \| null` | Yes | — |
+| `reporter` | `object \| null` | Yes | — |
+| `tags` | `object[]` | Yes | — |
+| `customer_needs` | `object[]` | Yes | — |
+| `external_ids` | `string[]` | Yes | — |
+| `integration_ids` | `object` | Yes | — |
+| `ai_draft_html` | `string \| null` | Yes | — |
+| `ai_draft_sources` | `string \| null` | Yes | — |
+| `ai_draft_generated_at` | `string \| null` | Yes | — |
+| `ai_draft_started_at` | `string \| null` | Yes | — |
+| `ai_draft_error_at` | `string \| null` | Yes | — |
+| `sla_deadline_at` | `string \| null` | Yes | — |
+| `sla_breached` | `boolean` | Yes | — |
+| `messages` | `any[]` | No | — |
+| `comments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: string,
+  email: string | null,
+  name: string | null,
+  image_url: string | null,
+  company_id: string | null,
+  is_subscribed: boolean,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id: string,
+  name: string,
+  logo_url: string | null,
+  domains: string[],
+  size: number | null,
+  revenue: number | null,
+  status_id: string | null,
+  status_name: string | null,
+  tier_id: string | null,
+  tier_name: string | null,
+  owner: {
+    id: string,
+    name: string | null,
+    avatar_url: string | null
+  } | null,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  email: string,
+  image_url: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reporter full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  email: string,
+  image_url: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  name: string,
+  color: string,
+  icon: string | null,
+  tag_group_id: string | null,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customer_needs full type">
+
+```text
+{
+  id: string,
+  thread_id: string,
+  project_id: string | null,
+  issue_id: string | null,
+  priority: number,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="integration_ids full type">
+
+```text
+{
+  intercom?: string,
+  front?: string,
+  zendesk?: string,
+  hubspot?: string,
+  plain?: string,
+  productboard?: string,
+  slack_channel?: string
+}
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id: string,
+  created_at: string,
+  updated_at: string,
+  content: string,
+  attachments: any[],
+  thread_id: string,
+  user_id: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getThreadContext
+
+`threads.getThreadContext`
+
+Everything needed to answer a thread in one call: the conversation across channels (the AI agent's chat included), the contact, the company with its tier and status, linked issues and projects with status, internal notes, similar past threads with how they were answered, and matching help articles. Requires the threads:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.threads.getThreadContext({ thread_id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `origin` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `note` | `string` | Yes | — |
+| `contact` | `object \| null` | Yes | — |
+| `company` | `object \| null` | Yes | — |
+| `assignee` | `object \| null` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `linked_issues` | `object[]` | Yes | — |
+| `linked_projects` | `object[]` | Yes | — |
+| `messages` | `object[]` | Yes | — |
+| `agent` | `object \| null` | Yes | — |
+| `internal_notes` | `object[]` | Yes | — |
+| `similar_threads` | `object[]` | Yes | — |
+| `articles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  name: string | null,
+  email: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name: string,
+  domain: string | null,
+  tier: string | null,
+  status: string | null,
+  revenue: number | null,
+  size: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  name: string | null,
+  email: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_issues full type">
+
+```text
+{
+  identifier: string,
+  public_title: string | null,
+  status: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="linked_projects full type">
+
+```text
+{
+  public_title: string | null,
+  status: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  created_at: string,
+  channel: email | slack | live_chat | agent_chat | portal,
+  from: customer | team | agent,
+  author: string | null,
+  text: string,
+  attachments: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="agent full type">
+
+```text
+{
+  handed_off: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="internal_notes full type">
+
+```text
+{
+  author: string | null,
+  text: string,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="similar_threads full type">
+
+```text
+{
+  id: string,
+  title: string,
+  state: string,
+  resolution: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="articles full type">
+
+```text
+{
+  id: string,
+  title: string,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkThreadToIssuesOrProjects
+
+`threads.linkThreadToIssuesOrProjects`
+
+Link a thread to one or more issues and/or projects via Linear's customer-need pipeline. Requires Linear to be connected and the threads:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.threads.linkThreadToIssuesOrProjects({
+	thread_id: 'sample-id',
+	issue_ids: ['issue_sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `issue_ids` | `string[]` | No | — |
+| `project_ids` | `string[]` | No | — |
+| `priority` | `number` | No | — |
+
+Provide at least one id in issue_ids or project_ids.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_needs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer_needs full type">
+
+```text
+{
+  id: string,
+  thread_id: string,
+  project_id: string | null,
+  issue_id: string | null,
+  priority: number,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInternalComments
+
+`threads.listInternalComments`
+
+List internal comments on a thread. Comments are visible to teammates only. Requires the threads:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.threads.listInternalComments({ thread_id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  created_at: string,
+  updated_at: string,
+  content: string,
+  attachments: any[],
+  thread_id: string,
+  user_id: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listThreadMessages
+
+`threads.listThreadMessages`
+
+List the conversation on a thread, merged across all channels and sorted oldest-first by default. Requires the threads:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.threads.listThreadMessages({ thread_id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `type` | `email \| slack \| chat \| live_chat \| feedback \| portal` | No | — |
+| `direction` | `inbound \| outbound` | No | — |
+| `user_id` | `string` | No | — |
+| `q` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listThreads
+
+`threads.listThreads`
+
+List threads in the workspace. Cursor-paginated. Requires the threads:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.threads.listThreads({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `status` | `open \| snoozed \| done` | No | — |
+| `tab` | `open \| new \| needs-response \| my \| snoozed \| done` | No | — |
+| `assignee_id` | `string` | No | — |
+| `contact_id` | `string` | No | — |
+| `company_id` | `string` | No | — |
+| `tag_id` | `string` | No | — |
+| `pain_level` | `UNKNOWN \| LOW \| MEDIUM \| HIGH \| URGENT` | No | — |
+| `sla_breached` | `0 \| 1 \| true \| false \| yes \| no \| on \| off` | No | — |
+| `origin` | `in_app \| portal \| support_portal \| email \| slack \| slack_connect \| intercom \| intercom_attachment \| zendesk \| zendesk_attachment \| front_attachment \| zapier \| hubspot \| plain \| api \| live_chat \| ai_chat \| calendar \| widget \| teams \| linear \| upvote \| custom` | No | — |
+| `issue_id` | `string` | No | — |
+| `project_id` | `string` | No | — |
+| `external_id` | `string` | No | — |
+| `number` | `number` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  number: number | null,
+  created_at: string,
+  updated_at: string,
+  title: string | null,
+  text: string,
+  attachments: any[],
+  pain_level: UNKNOWN | LOW | MEDIUM | HIGH | URGENT,
+  origin: string,
+  custom_channel: string | null,
+  status: open | snoozed | done,
+  tab: open | new | needs-response | my | snoozed | done,
+  snoozed_until: string | null,
+  last_inbound_message_at: string | null,
+  last_outbound_message_at: string | null,
+  last_state_change_at: string | null,
+  is_read: boolean,
+  contact: {
+    id: string,
+    email: string | null,
+    name: string | null,
+    image_url: string | null,
+    company_id: string | null,
+    is_subscribed: boolean,
+    external_ids: string[],
+    integration_ids: {
+      intercom?: string,
+      front?: string,
+      zendesk?: string,
+      hubspot?: string,
+      plain?: string,
+      productboard?: string,
+      slack_channel?: string
+    },
+    created_at: string,
+    updated_at: string
+  } | null,
+  company: {
+    id: string,
+    name: string,
+    logo_url: string | null,
+    domains: string[],
+    size: number | null,
+    revenue: number | null,
+    status_id: string | null,
+    status_name: string | null,
+    tier_id: string | null,
+    tier_name: string | null,
+    owner: {
+      id: string,
+      name: string | null,
+      avatar_url: string | null
+    } | null,
+    external_ids: string[],
+    integration_ids: {
+      intercom?: string,
+      front?: string,
+      zendesk?: string,
+      hubspot?: string,
+      plain?: string,
+      productboard?: string,
+      slack_channel?: string
+    },
+    created_at: string,
+    updated_at: string
+  } | null,
+  assignee: {
+    id: string,
+    name: string | null,
+    email: string,
+    image_url: string | null
+  } | null,
+  reporter: {
+    id: string,
+    name: string | null,
+    email: string,
+    image_url: string | null
+  } | null,
+  tags: {
+    id: string,
+    name: string,
+    color: string,
+    icon: string | null,
+    tag_group_id: string | null,
+    created_at: string,
+    updated_at: string
+  }[],
+  customer_needs: {
+    id: string,
+    thread_id: string,
+    project_id: string | null,
+    issue_id: string | null,
+    priority: number,
+    created_at: string,
+    updated_at: string
+  }[],
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  ai_draft_html: string | null,
+  ai_draft_sources: string | null,
+  ai_draft_generated_at: string | null,
+  ai_draft_started_at: string | null,
+  ai_draft_error_at: string | null,
+  sla_deadline_at: string | null,
+  sla_breached: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimelineEvents
+
+`threads.listTimelineEvents`
+
+List the timeline events on a thread, newest first: tags, importance, assignees, linked issues and routine runs. Cursor-paginated. Requires the threads:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.threads.listTimelineEvents({ thread_id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  thread_id: string,
+  event_type: string,
+  payload?: any,
+  actor_id: string | null,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postAnInternalComment
+
+`threads.postAnInternalComment`
+
+Post an internal comment on a thread. Visible to teammates only. Requires the comments:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.threads.postAnInternalComment({ thread_id: 'sample-id', content: 'content' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `attachments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  Content?: string,
+  ContentLength?: string | number | null,
+  Name: string,
+  ContentType: string,
+  ContentID?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `attachments` | `any[]` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `user_id` | `string \| null` | Yes | — |
+
+
+
+---
+
+## sendAMessage
+
+`threads.sendAMessage`
+
+Send a message on a thread. The channel (email, Slack, live chat, Microsoft Teams) is auto-detected from the thread's origin and the response includes the channel that was used. Returns 400 with code `validation_failed` when the matching integration is not configured for the workspace. Requires the messages:write scope; Slack replies need the Pro plan and Teams replies the Scale plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.threads.sendAMessage({ thread_id: 'sample-id', content: 'content' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `cc` | `object[]` | No | — |
+| `bcc` | `object[]` | No | — |
+| `attachments` | `object[]` | No | — |
+| `channel_id` | `string` | No | — |
+| `author` | `user \| contact` | No | — |
+| `external_message_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="cc full type">
+
+```text
+{
+  name?: string,
+  email: string,
+  mailboxHash?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  name?: string,
+  email: string,
+  mailboxHash?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  Name: string,
+  ContentType: string,
+  Content: string,
+  ContentLength?: number | null,
+  ContentID?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `channel` | `email \| slack \| live_chat \| teams \| custom` | Yes | — |
+| `custom_channel` | `string \| null` | No | — |
+| `deduplicated` | `boolean` | No | — |
+
+
+
+---
+
+## updateAnInternalComment
+
+`threads.updateAnInternalComment`
+
+Edit an internal comment. Requires the comments:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.threads.updateAnInternalComment({ thread_id: 'sample-id', comment_id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `comment_id` | `string` | Yes | — |
+| `content` | `string` | No | — |
+| `attachments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  Content?: string,
+  ContentLength?: string | number | null,
+  Name: string,
+  ContentType: string,
+  ContentID?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `attachments` | `any[]` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `user_id` | `string \| null` | Yes | — |
+
+
+
+---
+
+## updateThread
+
+`threads.updateThread`
+
+Update a thread. To patch many threads, call `/threads/bulk-update` once instead of looping here. Requires the threads:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.threads.updateThread({ id: 'sample-id', status: 'open' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `external_ids` | `string[]` | No | — |
+| `text` | `string` | No | — |
+| `title` | `string \| null` | No | — |
+| `pain_level` | `UNKNOWN \| LOW \| MEDIUM \| HIGH \| URGENT` | No | — |
+| `assignee_id` | `string \| null` | No | — |
+| `contact_id` | `string` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `tag_ids` | `string[]` | No | — |
+| `project_id` | `string \| null` | No | — |
+| `status` | `open \| snoozed \| done` | Yes | — |
+| `snoozed_until` | `string` | No | — |
+| `closed_loop` | `boolean` | No | — |
+| `ai_draft_html` | `string \| null` | No | — |
+| `ai_draft_sources` | `string \| null` | No | — |
+| `clear_ai_draft_error` | `boolean` | No | — |
+| `notify` | `object` | No | — |
+
+A snoozed status requires snoozed_until.
+
+<AccordionGroup>
+<Accordion title="notify full type">
+
+```text
+{
+  slack?: boolean,
+  email?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `number` | `number \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `text` | `string` | Yes | — |
+| `attachments` | `any[]` | Yes | — |
+| `pain_level` | `UNKNOWN \| LOW \| MEDIUM \| HIGH \| URGENT` | Yes | — |
+| `origin` | `string` | Yes | — |
+| `custom_channel` | `string \| null` | Yes | — |
+| `status` | `open \| snoozed \| done` | Yes | — |
+| `tab` | `open \| new \| needs-response \| my \| snoozed \| done` | Yes | — |
+| `snoozed_until` | `string \| null` | Yes | — |
+| `last_inbound_message_at` | `string \| null` | Yes | — |
+| `last_outbound_message_at` | `string \| null` | Yes | — |
+| `last_state_change_at` | `string \| null` | Yes | — |
+| `is_read` | `boolean` | Yes | — |
+| `contact` | `object \| null` | Yes | — |
+| `company` | `object \| null` | Yes | — |
+| `assignee` | `object \| null` | Yes | — |
+| `reporter` | `object \| null` | Yes | — |
+| `tags` | `object[]` | Yes | — |
+| `customer_needs` | `object[]` | Yes | — |
+| `external_ids` | `string[]` | Yes | — |
+| `integration_ids` | `object` | Yes | — |
+| `ai_draft_html` | `string \| null` | Yes | — |
+| `ai_draft_sources` | `string \| null` | Yes | — |
+| `ai_draft_generated_at` | `string \| null` | Yes | — |
+| `ai_draft_started_at` | `string \| null` | Yes | — |
+| `ai_draft_error_at` | `string \| null` | Yes | — |
+| `sla_deadline_at` | `string \| null` | Yes | — |
+| `sla_breached` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: string,
+  email: string | null,
+  name: string | null,
+  image_url: string | null,
+  company_id: string | null,
+  is_subscribed: boolean,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id: string,
+  name: string,
+  logo_url: string | null,
+  domains: string[],
+  size: number | null,
+  revenue: number | null,
+  status_id: string | null,
+  status_name: string | null,
+  tier_id: string | null,
+  tier_name: string | null,
+  owner: {
+    id: string,
+    name: string | null,
+    avatar_url: string | null
+  } | null,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  email: string,
+  image_url: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reporter full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  email: string,
+  image_url: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  name: string,
+  color: string,
+  icon: string | null,
+  tag_group_id: string | null,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customer_needs full type">
+
+```text
+{
+  id: string,
+  thread_id: string,
+  project_id: string | null,
+  issue_id: string | null,
+  priority: number,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="integration_ids full type">
+
+```text
+{
+  intercom?: string,
+  front?: string,
+  zendesk?: string,
+  hubspot?: string,
+  plain?: string,
+  productboard?: string,
+  slack_channel?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateThreadsInBulk
+
+`threads.updateThreadsInBulk`
+
+Apply one patch to up to 100 threads. The batch counts as a single write against the rate limit and reports per-thread rejects in `failed`. Requires the threads:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.threads.updateThreadsInBulk({
+	status: 'open',
+	ids: ['sample-id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_ids` | `string[]` | No | — |
+| `text` | `string` | No | — |
+| `title` | `string \| null` | No | — |
+| `pain_level` | `UNKNOWN \| LOW \| MEDIUM \| HIGH \| URGENT` | No | — |
+| `assignee_id` | `string \| null` | No | — |
+| `contact_id` | `string` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `tag_ids` | `string[]` | No | — |
+| `project_id` | `string \| null` | No | — |
+| `status` | `open \| snoozed \| done` | Yes | — |
+| `snoozed_until` | `string` | No | — |
+| `closed_loop` | `boolean` | No | — |
+| `ai_draft_html` | `string \| null` | No | — |
+| `ai_draft_sources` | `string \| null` | No | — |
+| `clear_ai_draft_error` | `boolean` | No | — |
+| `notify` | `object` | No | — |
+| `ids` | `string[]` | Yes | — |
+
+ids contains at most 100 thread ids. A snoozed status requires snoozed_until.
+
+<AccordionGroup>
+<Accordion title="notify full type">
+
+```text
+{
+  slack?: boolean,
+  email?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated` | `string[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  id: string,
+  code: string,
+  message: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

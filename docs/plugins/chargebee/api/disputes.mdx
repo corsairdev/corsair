@@ -1,0 +1,223 @@
+---
+title: "Chargebee API: Disputes"
+sidebarTitle: "Disputes"
+description: "Chargebee API reference for Disputes: 2 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`disputes.get`
+
+Retrieve A Dispute. Retrieves a dispute identified by its unique id. Use this operation to check the current status of a dispute, the amount under dispute, and the transaction and customer it relates to. To find disputes when you don't have the dispute id, use the List disputes operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.disputes.get({ disputeId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `disputeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute` | `object \| null` | No | This resource represents a [dispute](https://www.chargebee.com/docs/payments/2.0/others/chargeback) raised against a payment collected on your site. A dispute is created when a cardholder questions a payment with their card issuer, either as a formal `chargeback` or as a pre-chargeback `inquiry`. Chargebee records each dispute against the [transaction](/docs/api/transactions/transaction-object) that was disputed, the [customer](/docs/api/customers/customer-object) who made the payment, and the gateway account that processed it. As the payment gateway moves the dispute toward a resolution, Chargebee updates the dispute [`status`](/docs/api/disputes/dispute-object#status). Disputes are read-only through the API. Chargebee creates and updates them from the notifications it receives from the payment gateway, so there are no operations to create, update, or delete a dispute. |
+
+<AccordionGroup>
+<Accordion title="dispute full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  transaction_id?: string | null,
+  gateway_account_id?: string | null,
+  id_at_gateway?: string | null,
+  currency_code?: string | null,
+  amount?: number | null,
+  reason?: string | null,
+  status?: string | null,
+  type?: string | null,
+  is_partial_dispute?: boolean | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`disputes.list`
+
+List Disputes. Lists the disputes raised against the transactions on your site, with the most recently created dispute first. Use the filter parameters to narrow the list to the disputes you want to act on.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.disputes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `id` | `object` | No | optional, string filter Uniquely identifies the dispute. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id\\[is\\] = "dspt_16BdDXSlbu4uV1Ee6"* |
+| `status` | `object` | No | optional, enumerated string filter The current state of the dispute. Possible values are : initiated, funds_withdrawn, in_review, cancelled, lost, won. **Supported operators :** is, is_not, in, not_in **Example →** *status\\[is\\] = "initiated"* |
+| `type` | `object` | No | optional, enumerated string filter The nature of the dispute raised against the payment. Possible values are : chargeback, inquiry. **Supported operators :** is, is_not, in, not_in **Example →** *type\\[is\\] = "chargeback"* |
+| `customer_id` | `object` | No | optional, string filter Identifier of the customer whose payment was disputed. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *customer_id\\[is\\] = "4gmiXbsjdm"* |
+| `transaction_id` | `object` | No | optional, string filter Identifier of the transaction that was disputed. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *transaction_id\\[is\\] = "txn_16BdDXSlbu4uV1Ee6"* |
+| `amount` | `object` | No | optional, in cents filter To filter based on the amount under dispute. **Supported operators :** is, is_not, lt, lte, gt, gte, between **Example →** *amount\\[gt\\] = "1200"* |
+| `created_at` | `object` | No | optional, timestamp(UTC) in seconds filter To filter based on the time at which the dispute was created. Use this filter when listing disputes for better query performance. **Supported operators :** after, before, on, between **Example →** *created_at\\[after\\] = "1435054328"* |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  is?: initiated | funds_withdrawn | in_review | cancelled | lost | won,
+  is_not?: initiated | funds_withdrawn | in_review | cancelled | lost | won,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  is?: chargeback | inquiry,
+  is_not?: chargeback | inquiry,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="transaction_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  lt?: string,
+  lte?: string,
+  gt?: string,
+  gte?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="created_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  dispute?: {
+    id?: string | null,
+    customer_id?: string | null,
+    transaction_id?: string | null,
+    gateway_account_id?: string | null,
+    id_at_gateway?: string | null,
+    currency_code?: string | null,
+    amount?: number | null,
+    reason?: string | null,
+    status?: string | null,
+    type?: string | null,
+    is_partial_dispute?: boolean | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    updated_at?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

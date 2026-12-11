@@ -1,0 +1,373 @@
+---
+title: "Samsara API: Users"
+sidebarTitle: "Users"
+description: "Samsara API reference for Users: 6 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create a user. Add a user to the organization. Token scope: Write Users (Setup & Administration). Needs approval: it changes who can see or do what (authType, email, roleId).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.users.create({
+	authType: 'default',
+	email: 'user@company.com',
+	name: 'Bob Smith',
+	roles: [{ roleId: '8a9371af-82d1-4158-bf91-4ecc8d3a114c' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authType` | `default \| saml` | Yes | The authentication type the user uses to authenticate. To use SAML this organization must have a configured SAML integration. Valid values: `default`, `saml`. |
+| `email` | `string` | Yes | The email address of this user. |
+| `expireAt` | `string` | No | For users with temporary access, this is the expiration datetime in RFC3339 format |
+| `name` | `string` | Yes | The first and last name of the user. |
+| `roles` | `object[]` | Yes | The list of roles that applies to this user. A user may have "organizational" roles, which apply to the user at the organizational level, and "tag-specific" roles, which apply to the user for a given tag. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  roleId: string,
+  tagId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A user object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  authType?: string | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  roles?: {
+    expireAt?: string | number | null,
+    role?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    tag?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      parentTagId?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a user. Delete the given user. Token scope: Write Users (Setup & Administration).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.users.delete({ id: '771238' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the user. |
+
+
+
+**Output:** `string \| number \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | number | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`users.get`
+
+Retrieve a user. Get a specific user's information. Users that have expired access will not be returned. Token scope: Read Users (Setup & Administration).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.users.get({ id: '771238' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A user object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  authType?: string | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  roles?: {
+    expireAt?: string | number | null,
+    role?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    tag?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      parentTagId?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List all users. Returns a list of all users in an organization. Users that have expired access will not be returned. Token scope: Read Users (Setup & Administration).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A list of users. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  authType?: string | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  roles?: {
+    expireAt?: string | number | null,
+    role?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    tag?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      parentTagId?: string | number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoles
+
+`users.listRoles`
+
+List all user roles. Returns a list of all user roles in an organization. Token scope: Read Users (Setup & Administration).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.users.listRoles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A list of user roles |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update a user. Update a specific user's information. Token scope: Write Users (Setup & Administration). Needs approval: it changes who can see or do what (authType, roleId, roles).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.users.update({ id: '771238', expireAt: '2025-08-13T19:08:25Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the user. |
+| `authType` | `default \| saml` | No | The authentication type the user uses to authenticate. To use SAML this organization must have a configured SAML integration. Valid values: `default`, `saml`. |
+| `expireAt` | `string` | No | For users with temporary access, this is the expiration datetime in RFC3339 format |
+| `name` | `string` | No | The first and last name of the user. |
+| `roles` | `object[]` | No | The list of roles that applies to this user. A user may have "organizational" roles, which apply to the user at the organizational level, and "tag-specific" roles, which apply to the user for a given tag. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  roleId: string,
+  tagId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A user object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  authType?: string | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  roles?: {
+    expireAt?: string | number | null,
+    role?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    tag?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      parentTagId?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

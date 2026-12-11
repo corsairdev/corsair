@@ -1,0 +1,189 @@
+---
+title: "Snyk API: Repository Aliases"
+sidebarTitle: "Repository Aliases"
+description: "Snyk API reference for Repository Aliases: 3 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`repositoryAliases.create`
+
+Link one or more alternate repository URLs to a canonical repository asset within an organisation, enabling alias-aware asset lookup. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.repositoryAliases.create({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: [{
+		type: 'asset_aliases',
+		attributes: { url: 'https://github.com/acme/payments-ledger.git', new_url: 'https://github.com/org/repo-renamed.git' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    new_url: string,
+    url: string
+  },
+  type: asset_aliases
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`repositoryAliases.deleteMany`
+
+Detach one or more aliased URLs from their canonical repository assets within an organisation. Each removed URL gets a new standalone asset document. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.repositoryAliases.deleteMany({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: [{
+		type: 'asset_aliases',
+		id: 'ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9',
+		attributes: { url: 'https://github.com/acme/payments-ledger.git', new_url: 'https://github.com/org/repo-renamed.git' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    new_url: string,
+    url: string
+  },
+  id: string,
+  type: asset_aliases
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`repositoryAliases.list`
+
+Returns a paginated list of alias URL entries for repository assets within an organisation. Use the optional url filter to restrict results to a specific canonical document. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.repositoryAliases.list({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `url` | `string` | No | Optional repository URL filter — restricts results to the canonical document containing this URL |
+| `limit` | `number` | No | Maximum number of alias items to return per page. A single canonical document with multiple aliases may span more than one page. |
+| `starting_after` | `string` | No | Return records after the record identified by this cursor |
+| `ending_before` | `string` | No | Return records before the record identified by this cursor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | Cursor-based pagination links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    new_url?: string | null,
+    url?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,102 @@
+---
+title: "Trigger.dev API: Queries"
+sidebarTitle: "Queries"
+description: "Trigger.dev API reference for Queries: 2 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## execute
+
+`queries.execute`
+
+Execute a TRQL query.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.queries.execute({ query: 'SELECT run_id, status FROM runs LIMIT 10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The TRQL query to execute |
+| `scope` | `environment \| project \| organization` | No | The scope of data to query. With an API key, every scope reads the key's own environment. Project and organization wide queries are available on the dashboard's Query page. |
+| `period` | `string \| null` | No | Time period shorthand (e.g., "7d", "30d", "1h"). Cannot be used with from/to. |
+| `from` | `string \| null` | No | Start of time range as ISO 8601 timestamp. Must be used with 'to'. |
+| `to` | `string \| null` | No | End of time range as ISO 8601 timestamp. Must be used with 'from'. |
+| `format` | `json \| csv` | No | Response format - "json" returns structured data (default), "csv" returns CSV string |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  format?: string | null,
+  results?: {
+  }[] | null
+} | {
+  format?: string | null,
+  results?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSchema
+
+`queries.getSchema`
+
+Get query schema in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.queries.getSchema({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tables full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  timeColumn?: string | null,
+  columns?: {
+    name?: string | null,
+    type?: string | null,
+    description?: string | null,
+    example?: string | null,
+    allowedValues?: string[] | null,
+    coreColumn?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

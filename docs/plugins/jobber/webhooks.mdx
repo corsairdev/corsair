@@ -1,0 +1,1760 @@
+---
+title: "Jobber webhooks"
+sidebarTitle: "Webhooks"
+description: "Jobber incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Jobber plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/jobber/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `appConnect` (`appConnect`)
+- `appDisconnect` (`appDisconnect`)
+- `clientCreate` (`clientCreate`)
+- `clientDestroy` (`clientDestroy`)
+- `clientUpdate` (`clientUpdate`)
+- `invoiceCreate` (`invoiceCreate`)
+- `invoiceDestroy` (`invoiceDestroy`)
+- `invoiceUpdate` (`invoiceUpdate`)
+- `jobCreate` (`jobCreate`)
+- `jobDestroy` (`jobDestroy`)
+- `jobUpdate` (`jobUpdate`)
+- `paymentCreate` (`paymentCreate`)
+- `paymentDestroy` (`paymentDestroy`)
+- `paymentUpdate` (`paymentUpdate`)
+- `payoutCreate` (`payoutCreate`)
+- `payoutDestroy` (`payoutDestroy`)
+- `payoutUpdate` (`payoutUpdate`)
+- `productOrServiceCreate` (`productOrServiceCreate`)
+- `productOrServiceDestroy` (`productOrServiceDestroy`)
+- `productOrServiceUpdate` (`productOrServiceUpdate`)
+- `propertyCreate` (`propertyCreate`)
+- `propertyDestroy` (`propertyDestroy`)
+- `propertyUpdate` (`propertyUpdate`)
+- `quoteCreate` (`quoteCreate`)
+- `quoteDestroy` (`quoteDestroy`)
+- `quoteUpdate` (`quoteUpdate`)
+- `requestCreate` (`requestCreate`)
+- `requestDestroy` (`requestDestroy`)
+- `requestUpdate` (`requestUpdate`)
+- `visitComplete` (`visitComplete`)
+- `visitCreate` (`visitCreate`)
+- `visitDestroy` (`visitDestroy`)
+- `visitUpdate` (`visitUpdate`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## App Connect
+
+### App Connect
+
+`appConnect`
+
+Jobber APP_CONNECT events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: APP_CONNECT,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        appConnect: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## App Disconnect
+
+### App Disconnect
+
+`appDisconnect`
+
+Jobber APP_DISCONNECT events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: APP_DISCONNECT,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        appDisconnect: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Client Create
+
+### Client Create
+
+`clientCreate`
+
+Jobber CLIENT_CREATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: CLIENT_CREATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        clientCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Client Destroy
+
+### Client Destroy
+
+`clientDestroy`
+
+Jobber CLIENT_DESTROY events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: CLIENT_DESTROY,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        clientDestroy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Client Update
+
+### Client Update
+
+`clientUpdate`
+
+Jobber CLIENT_UPDATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: CLIENT_UPDATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        clientUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Invoice Create
+
+### Invoice Create
+
+`invoiceCreate`
+
+Jobber INVOICE_CREATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: INVOICE_CREATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        invoiceCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Invoice Destroy
+
+### Invoice Destroy
+
+`invoiceDestroy`
+
+Jobber INVOICE_DESTROY events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: INVOICE_DESTROY,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        invoiceDestroy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Invoice Update
+
+### Invoice Update
+
+`invoiceUpdate`
+
+Jobber INVOICE_UPDATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: INVOICE_UPDATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        invoiceUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Job Create
+
+### Job Create
+
+`jobCreate`
+
+Jobber JOB_CREATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: JOB_CREATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        jobCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Job Destroy
+
+### Job Destroy
+
+`jobDestroy`
+
+Jobber JOB_DESTROY events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: JOB_DESTROY,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        jobDestroy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Job Update
+
+### Job Update
+
+`jobUpdate`
+
+Jobber JOB_UPDATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: JOB_UPDATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        jobUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payment Create
+
+### Payment Create
+
+`paymentCreate`
+
+Jobber PAYMENT_CREATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: PAYMENT_CREATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        paymentCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payment Destroy
+
+### Payment Destroy
+
+`paymentDestroy`
+
+Jobber PAYMENT_DESTROY events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: PAYMENT_DESTROY,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        paymentDestroy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payment Update
+
+### Payment Update
+
+`paymentUpdate`
+
+Jobber PAYMENT_UPDATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: PAYMENT_UPDATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        paymentUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payout Create
+
+### Payout Create
+
+`payoutCreate`
+
+Jobber PAYOUT_CREATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: PAYOUT_CREATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        payoutCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payout Destroy
+
+### Payout Destroy
+
+`payoutDestroy`
+
+Jobber PAYOUT_DESTROY events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: PAYOUT_DESTROY,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        payoutDestroy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payout Update
+
+### Payout Update
+
+`payoutUpdate`
+
+Jobber PAYOUT_UPDATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: PAYOUT_UPDATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        payoutUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Product Or Service Create
+
+### Product Or Service Create
+
+`productOrServiceCreate`
+
+Jobber PRODUCT_OR_SERVICE_CREATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: PRODUCT_OR_SERVICE_CREATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        productOrServiceCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Product Or Service Destroy
+
+### Product Or Service Destroy
+
+`productOrServiceDestroy`
+
+Jobber PRODUCT_OR_SERVICE_DESTROY events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: PRODUCT_OR_SERVICE_DESTROY,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        productOrServiceDestroy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Product Or Service Update
+
+### Product Or Service Update
+
+`productOrServiceUpdate`
+
+Jobber PRODUCT_OR_SERVICE_UPDATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: PRODUCT_OR_SERVICE_UPDATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        productOrServiceUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Property Create
+
+### Property Create
+
+`propertyCreate`
+
+Jobber PROPERTY_CREATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: PROPERTY_CREATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        propertyCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Property Destroy
+
+### Property Destroy
+
+`propertyDestroy`
+
+Jobber PROPERTY_DESTROY events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: PROPERTY_DESTROY,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        propertyDestroy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Property Update
+
+### Property Update
+
+`propertyUpdate`
+
+Jobber PROPERTY_UPDATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: PROPERTY_UPDATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        propertyUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Quote Create
+
+### Quote Create
+
+`quoteCreate`
+
+Jobber QUOTE_CREATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: QUOTE_CREATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        quoteCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Quote Destroy
+
+### Quote Destroy
+
+`quoteDestroy`
+
+Jobber QUOTE_DESTROY events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: QUOTE_DESTROY,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        quoteDestroy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Quote Update
+
+### Quote Update
+
+`quoteUpdate`
+
+Jobber QUOTE_UPDATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: QUOTE_UPDATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        quoteUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Request Create
+
+### Request Create
+
+`requestCreate`
+
+Jobber REQUEST_CREATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: REQUEST_CREATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        requestCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Request Destroy
+
+### Request Destroy
+
+`requestDestroy`
+
+Jobber REQUEST_DESTROY events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: REQUEST_DESTROY,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        requestDestroy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Request Update
+
+### Request Update
+
+`requestUpdate`
+
+Jobber REQUEST_UPDATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: REQUEST_UPDATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        requestUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Visit Complete
+
+### Visit Complete
+
+`visitComplete`
+
+Jobber VISIT_COMPLETE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: VISIT_COMPLETE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        visitComplete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Visit Create
+
+### Visit Create
+
+`visitCreate`
+
+Jobber VISIT_CREATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: VISIT_CREATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        visitCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Visit Destroy
+
+### Visit Destroy
+
+`visitDestroy`
+
+Jobber VISIT_DESTROY events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: VISIT_DESTROY,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        visitDestroy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Visit Update
+
+### Visit Update
+
+`visitUpdate`
+
+Jobber VISIT_UPDATE events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webHookEvent: {
+    topic: VISIT_UPDATE,
+    appId?: string | null,
+    accountId: string,
+    itemId?: string | null,
+    occurredAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+jobber({
+    webhookHooks: {
+        visitUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---

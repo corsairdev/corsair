@@ -1,0 +1,1728 @@
+---
+title: "Bird API: Amb Messages"
+sidebarTitle: "Amb Messages"
+description: "Bird API reference for Amb Messages: 8 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ambMessages.create`
+
+Send a message using the Bird API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.ambMessages.create({ from: 'agent@northwind.test', to: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `from` | `string` | Yes | Apple business identifier of the brand sending the message. Read it from the business’s apple_business_id. The customer must have opened the conversation with this business. |
+| `to` | `string` | Yes | Apple’s opaque customer identifier for this business, available as the conversation’s recipient.opaque_user_id. The conversation must exist and its native status must be open. |
+| `source` | `operator \| automation \| api` | No | Who sent an outbound message: - `operator`: A person, through a signed-in dashboard session. - `automation`: A workflow or bot acting on the workspace's behalf, through a signed-in session. - `api`: A direct API call, authenticated with an API key. A credential can send only the sources it is permitted; naming one outside that set is refused with a `422` `AMBMessageSourceNotPermitted`. This is not `from`, which a send carries alongside it. That names the brand the message goes out as; this names who composed it. |
+| `text` | `any \| object` | No | A text message. Alongside `interactive`, it is sent first as its own text bubble, in the same message. Alongside `rich_link`, the card takes the place of the first copy of its URL in `body`, splitting the text around it, or follows the text when `body` does not contain that URL. Later copies of that URL are removed. |
+| `rich_link` | `object` | No | A link with a preview card. |
+| `interactive` | `object` | No | Something for the customer to tap, such as quick replies, a list picker, a time picker, a form or a custom iMessage app. |
+| `template` | `object` | No | Send using a stored template instead of `text`, `rich_link` or `interactive`. The category is derived from the template, so `category` is rejected alongside it. |
+| `category` | `string` | No | Free-form reporting label; it does not change sending or suppression policy, for example `order_update`. Omit it to send with the default empty category. Rejected alongside `template`, where the category is derived from the template. |
+| `metadata` | `object` | No | Arbitrary JSON object for per-message context. Maximum 2 KB serialized. Top-level keys beginning with `__bird` are reserved. Returned in the send response, message reads and customer message webhooks. |
+| `tags` | `object[]` | No | Structured `{name, value}` labels for filtering. Maximum 20 tags per send. |
+| `reference` | `string` | No | An identifier you want to find this message by, such as an order or ticket number, matched exactly by the message list's `reference` filter. Set it only when you need to search on it, and put any other data in `metadata`. Stored on the message, returned on reads and echoed in webhook payloads. Several messages can share one. |
+| `group` | `string` | No | Department identifier for this message. |
+| `intent` | `string` | No | Purpose of this conversation. |
+| `locale` | `string` | No | Apple locale identifier, for example en_US. Defaults to the conversation locale. |
+| `skip_typing` | `boolean` | No | Send the first part without the typing indicator and one-second pause Bird otherwise shows before it. Set it only after you sent `typing_start` with the conversation typing operation, so the customer already sees typing. A first part that Apple accepts clears that indicator when it arrives. If Bird accepts the message but it fails before then, such as a failed send or a rejection during processing, Bird sends `typing_end` instead. If the request itself returns an error, nothing is sent, so send `typing_end` yourself. When Bird splits the message into several parts, such as text around a link, the parts after the first keep their typing indicator. |
+
+<AccordionGroup>
+<Accordion title="text full type">
+
+```text
+any | {
+  attachments: any
+}
+```
+</Accordion>
+
+<Accordion title="rich_link full type">
+
+```text
+{
+  rich_link_data?: {
+    url: string,
+    title: string,
+    assets: {
+      image: {
+        source_url: string,
+        mime_type?: image/png,
+        layout?: icon | square | large
+      },
+      video?: {
+        url: string,
+        mime_type?: string
+      }
+    }
+  },
+  rich_link_construct?: {
+    url: string,
+    store_region?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="interactive full type">
+
+```text
+{
+  received_message?: {
+    title: string,
+    subtitle?: string,
+    style?: icon | small | large,
+    image_identifier?: string,
+    image_title?: string,
+    image_subtitle?: string,
+    secondary_subtitle?: string,
+    tertiary_subtitle?: string
+  },
+  reply_message?: {
+    title: string,
+    subtitle?: string,
+    style?: icon | small | large,
+    image_identifier?: string,
+    image_title?: string,
+    image_subtitle?: string,
+    secondary_subtitle?: string,
+    tertiary_subtitle?: string
+  },
+  session_identifier?: string,
+  request_identifier?: string,
+  images?: {
+    identifier: string,
+    source_url: string,
+    description?: string
+  }[],
+  quick_reply?: {
+    summary_text: string,
+    items: {
+      identifier: string,
+      title: string
+    }[]
+  },
+  list_picker?: {
+    sections: {
+      title: string,
+      order?: number | null,
+      items: {
+        identifier: string,
+        title: string,
+        subtitle?: string | null,
+        image_identifier?: string | null,
+        order?: number
+      }[],
+      multiple_selection?: boolean
+    }[]
+  },
+  event?: {
+    identifier?: string,
+    location?: {
+      title?: string,
+      latitude?: number,
+      longitude?: number,
+      coordinates?: string,
+      radius?: number
+    },
+    timezone_offset?: number,
+    timezone?: string,
+    timeslots: {
+      identifier: string,
+      start_at: string,
+      duration_seconds: number
+    }[],
+    image_identifier?: string,
+    title?: string
+  },
+  dynamic?: {
+    data: {
+      start_page_identifier: string,
+      private?: boolean,
+      show_summary?: boolean,
+      splash?: {
+        header?: string,
+        splash_text?: string,
+        button_title: string,
+        image_identifier?: string
+      },
+      pages: (
+        {
+          page_identifier: string,
+          type: string & select,
+          title?: string,
+          subtitle: string,
+          next_page_identifier?: string,
+          submit_form?: boolean,
+          multiple_selection?: boolean,
+          items: {
+            identifier: string,
+            title: string,
+            value: string,
+            image_identifier?: string,
+            next_page_identifier?: string
+          }[]
+        } | {
+          page_identifier: string,
+          type: string & picker,
+          title?: string,
+          subtitle: string,
+          next_page_identifier?: string,
+          submit_form?: boolean,
+          picker_title?: string,
+          selected_item_index?: number,
+          items: {
+            identifier: string,
+            title: string,
+            value: string
+          }[]
+        } | {
+          page_identifier: string,
+          type: string & date_picker,
+          title?: string,
+          subtitle: string,
+          next_page_identifier?: string,
+          submit_form?: boolean,
+          hint_text?: string,
+          options?: {
+            date_format?: string,
+            start_date?: string,
+            maximum_date?: string,
+            minimum_date?: string,
+            label_text?: string
+          }
+        } | {
+          page_identifier: string,
+          type: string & input,
+          title?: string,
+          subtitle: string,
+          next_page_identifier?: string,
+          submit_form?: boolean,
+          hint_text?: string,
+          options?: {
+            regex?: string,
+            placeholder?: string,
+            required?: boolean,
+            input_type?: singleline | multiline,
+            label_text?: string,
+            prefix_text?: string,
+            maximum_character_count?: number,
+            keyboard_type?: string,
+            text_content_type?: string
+          }
+        }
+      )[]
+    }
+  },
+  imessage_app?: {
+    app_id: string,
+    app_name: string,
+    bid: string,
+    url: string,
+    app_icon_source_url: string,
+    use_live_layout: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: string,
+  slug?: string,
+  language?: string,
+  parameters?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `business_account_id` | `string \| null` | No | — |
+| `from` | `string \| null` | No | Apple business identifier on outbound messages, or the customer's opaque Apple identifier on inbound messages. Omitted when that address is unavailable on a historical record. |
+| `to` | `string \| null` | No | Customer's opaque Apple identifier on outbound messages, or the Apple business identifier on inbound messages. Omitted when that address is unavailable on a historical record. |
+| `direction` | `string \| null` | No | Whether a message was sent by the business or received from the customer: - `outbound`: A reply the business sent into the conversation. - `inbound`: A message the customer sent. |
+| `status` | `string \| null` | No | Send status: - `accepted`: Accepted and queued for delivery to Apple. - `sent`: Handed to Apple. There is no delivery or read receipt on this channel, so `sent` is the furthest an outbound message's status advances. - `send_failed`: Sending stopped because of a business or conversation restriction, a recipient opt-out, an Apple refusal, a workspace suspension, or exhausted attempts. A message stopped after it was charged keeps its charge. An earlier attempt may have reached Apple if its response or the local record of success was lost. See `last_error` for why sending stopped. - `rejected`: Refused by Bird before any send attempt and never charged: the destination has no price, the wallet could not fund the send, the workspace is suspended, or the content cannot be sent yet. See `last_error`. - `received`: Received as an inbound message. |
+| `kind` | `string \| null` | No | Derived message classification for filtering and statistics. Send requests use the `text`, `rich_link` and `interactive` keys. `apple_pay` and `authenticate` appear on existing messages. Sends do not accept them. A sign-in message template has the kind `authenticate`, and an Apple Pay message template has the kind `apple_pay`. - text: Text, optionally with a subject. - attachment: One or more files, images, audio clips, or videos. - rich_link: A link with a preview card. - quick_reply: Two to five reply choices. - list_picker: A grouped menu of choices. - time_picker: Appointment time slots; a reply may contain only a selected label. - form: A multi-page form. - imessage_app: A custom iMessage app interaction on a compatible device. - interactive: An opaque interactive reference whose subtype is unknown. - apple_pay: An Apple Pay request, the customer's response to one, or an Apple Pay message template. Apple Pay requests are in preview. - authenticate: A sign-in request, the customer's response to one, or a sign-in message template. |
+| `source` | `string \| null` | No | Who sent an outbound message: - `operator`: A person, through a signed-in dashboard session. - `automation`: A workflow or bot acting on the workspace's behalf, through a signed-in session. - `api`: A direct API call, authenticated with an API key. A credential can send only the sources it is permitted; naming one outside that set is refused with a `422` `AMBMessageSourceNotPermitted`. This is not `from`, which a send carries alongside it. That names the brand the message goes out as; this names who composed it. |
+| `text` | `any \| object \| null` | No | The message's text and files. Next to `rich_link`, `interactive` or `interactive_reply`, it is the text that came with them. |
+| `rich_link` | `object \| null` | No | The link preview an outbound message carried. |
+| `interactive` | `object \| null` | No | What an outbound message offered the customer to tap. |
+| `interactive_reply` | `object \| null` | No | What the customer answered, on an inbound message replying to an interactive message. |
+| `parts` | `object[] \| null` | No | The parts an outbound message was sent as, in the order Bird sent them, so one message can arrive as several. Each link in the text goes as its own preview. A `rich_link` takes the place of the first copy of its URL in the text, which splits the text around it, and goes last when the text does not contain it. An `interactive` goes after the text. A card part also says what it showed, when Bird still has that when the send finishes. A message can also go out as one `rich_link` or `interactive` part that has its text. Set when the send finishes as `sent` or `send_failed`. Absent on inbound messages, when the text could not be split so nothing was sent, such as a text with more than 20 links, and on older messages, so treat a missing `parts` as unknown. |
+| `in_reply_to_message_id` | `string \| null` | No | — |
+| `reply_message_id` | `string \| null` | No | — |
+| `replied_at` | `string \| null` | No | When Apple delivered the reply in `reply_message_id` to Bird. This can be slightly earlier than that reply's `created_at`, which records when Bird processed it. Omitted until a reply is matched, and in webhook payloads. |
+| `locale` | `string \| null \| null` | No | Locale for this message, preserved in Apple’s format, for example en_US. Outbound messages use the request override, then the conversation locale, then the business default. Inbound messages preserve the locale in Apple’s callback. Null when unknown. |
+| `category` | `string \| null` | No | The category this message was sent with, for reporting only. It does not affect sending or suppression policy, or select an Apple department or purpose. Defaults to an empty string when a send names no category. Absent on an inbound message, which has no category to report. |
+| `metadata` | `object \| null` | No | Arbitrary JSON object for per-message context. Maximum 2 KB serialized. Top-level keys beginning with `__bird` are reserved. Returned in the send response, message reads and customer message webhooks. |
+| `tags` | `object[] \| null` | No | Structured `{name, value}` filter labels applied to this message. Absent on an inbound message. |
+| `reference` | `string \| null` | No | The `reference` from the send request. Absent when the send set none, and on inbound messages. |
+| `cost` | `object \| null` | No | Recorded charge breakdown for a message, split into its priced components. `null` when no recorded cost breakdown is available, such as before pricing completes, when nothing was billed, or when price detail is unavailable (including when a base charge currency is unavailable even if a third-party surcharge was charged separately). A `null` cost does not prove there was no wallet debit, and an amount may not appear later; organization billing users can check posted wallet debits in **Billing and payments** &gt; **Spend** (though that view does not recover a missing per-message price). |
+| `last_error` | `object \| null` | No | Failure detail for a message or invitation that could not be sent or was rejected. |
+| `created_at` | `string \| null` | No | The moment this message was accepted (outbound), or recorded by Bird after Apple delivered it (inbound). This is the timestamp the outbound statistics families bucket and attribute on; there is no separate `accepted_at` field. |
+| `sent_at` | `string \| null \| null` | No | When the selected sending outcome occurred. Null unless the current status is `sent` and the message is outbound. For older messages without a retained sending event, the stored record time is used. |
+| `group` | `string \| null` | No | Apple department identifier carried by this message. Omitted when absent from the message or unavailable on a historical record. |
+| `intent` | `string \| null` | No | Apple purpose identifier carried by this message. Omitted when absent from the message or unavailable on a historical record. |
+| `requested_language` | `string \| null \| null` | No | The template language requested by the send, in canonical form. Null when the send named no language or used no template. |
+| `resolved_language` | `string \| null \| null` | No | The template language whose text was rendered, in canonical form. Null when the send used no template. This can differ from `requested_language` when the template's fallback policy selects another language. |
+| `template_id` | `string \| null \| null` | No | The template rendered for this message, or null for a message sent with native content. |
+| `template_version_id` | `string \| null \| null` | No | The workspace published version or synthetic built-in version rendered at acceptance, or null for a message sent with native content. For a built-in template, `template_content_hash` identifies the exact catalogue source. |
+| `template_content_hash` | `string \| null \| null` | No | The rendered language's source fingerprint, or null for a message sent with native content. |
+
+<AccordionGroup>
+<Accordion title="text full type">
+
+```text
+any | {
+  attachments?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rich_link full type">
+
+```text
+{
+  rich_link_data?: {
+    url?: string | null,
+    title?: string | null,
+    assets?: {
+      image?: {
+        source_url?: string | null,
+        mime_type?: string | null,
+        layout?: string | null
+      } | null,
+      video?: {
+        url?: string | null,
+        mime_type?: string | null
+      } | null
+    } | null
+  } | null,
+  rich_link_construct?: {
+    url?: string | null,
+    store_region?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interactive full type">
+
+```text
+{
+  received_message?: {
+    title?: string | null,
+    subtitle?: string | null,
+    style?: string | null,
+    image_identifier?: string | null,
+    image_title?: string | null,
+    image_subtitle?: string | null,
+    secondary_subtitle?: string | null,
+    tertiary_subtitle?: string | null
+  } | null,
+  reply_message?: {
+    title?: string | null,
+    subtitle?: string | null,
+    style?: string | null,
+    image_identifier?: string | null,
+    image_title?: string | null,
+    image_subtitle?: string | null,
+    secondary_subtitle?: string | null,
+    tertiary_subtitle?: string | null
+  } | null,
+  session_identifier?: string | null,
+  request_identifier?: string | null,
+  images?: {
+    identifier?: string | null,
+    source_url?: string | null,
+    description?: string | null
+  }[] | null,
+  quick_reply?: {
+    summary_text?: string | null,
+    items?: {
+      identifier?: string | null,
+      title?: string | null
+    }[] | null
+  } | null,
+  list_picker?: {
+    sections?: {
+      title?: string | null,
+      order?: number | null | null,
+      items?: {
+        identifier?: string | null,
+        title?: string | null,
+        subtitle?: string | null | null,
+        image_identifier?: string | null | null,
+        order?: number | null
+      }[] | null,
+      multiple_selection?: boolean | null
+    }[] | null
+  } | null,
+  event?: {
+    identifier?: string | null,
+    location?: {
+      title?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      coordinates?: string | null,
+      radius?: number | null
+    } | null,
+    timezone_offset?: number | null,
+    timezone?: string | null,
+    timeslots?: {
+      identifier?: string | null,
+      start_at?: string | null,
+      duration_seconds?: number | null
+    }[] | null,
+    image_identifier?: string | null,
+    title?: string | null
+  } | null,
+  dynamic?: {
+    data?: {
+      start_page_identifier?: string | null,
+      private?: boolean | null,
+      show_summary?: boolean | null,
+      splash?: {
+        header?: string | null,
+        splash_text?: string | null,
+        button_title?: string | null,
+        image_identifier?: string | null
+      } | null,
+      pages?: (
+        {
+          page_identifier?: string | null,
+          type?: string & string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          next_page_identifier?: string | null,
+          submit_form?: boolean | null,
+          multiple_selection?: boolean | null,
+          items?: {
+            identifier?: string | null,
+            title?: string | null,
+            value?: string | null,
+            image_identifier?: string | null,
+            next_page_identifier?: string | null
+          }[] | null
+        } | {
+          page_identifier?: string | null,
+          type?: string & string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          next_page_identifier?: string | null,
+          submit_form?: boolean | null,
+          picker_title?: string | null,
+          selected_item_index?: number | null,
+          items?: {
+            identifier?: string | null,
+            title?: string | null,
+            value?: string | null
+          }[] | null
+        } | {
+          page_identifier?: string | null,
+          type?: string & string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          next_page_identifier?: string | null,
+          submit_form?: boolean | null,
+          hint_text?: string | null,
+          options?: {
+            date_format?: string | null,
+            start_date?: string | null,
+            maximum_date?: string | null,
+            minimum_date?: string | null,
+            label_text?: string | null
+          } | null
+        } | {
+          page_identifier?: string | null,
+          type?: string & string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          next_page_identifier?: string | null,
+          submit_form?: boolean | null,
+          hint_text?: string | null,
+          options?: {
+            regex?: string | null,
+            placeholder?: string | null,
+            required?: boolean | null,
+            input_type?: string | null,
+            label_text?: string | null,
+            prefix_text?: string | null,
+            maximum_character_count?: number | null,
+            keyboard_type?: string | null,
+            text_content_type?: string | null
+          } | null
+        }
+      )[] | null
+    } | null
+  } | null,
+  imessage_app?: {
+    app_id?: string | null,
+    app_name?: string | null,
+    bid?: string | null,
+    url?: string | null,
+    app_icon_source_url?: string | null,
+    use_live_layout?: boolean | null
+  } | null,
+  payment?: {
+    payment_id?: string | null
+  } | null,
+  authenticate?: {
+    authentication_id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interactive_reply full type">
+
+```text
+{
+  received_message?: {
+    title?: string | null,
+    subtitle?: string | null,
+    style?: string | null,
+    image_identifier?: string | null,
+    image_title?: string | null,
+    image_subtitle?: string | null,
+    secondary_subtitle?: string | null,
+    tertiary_subtitle?: string | null
+  } | null,
+  reply_message?: {
+    title?: string | null,
+    subtitle?: string | null,
+    style?: string | null,
+    image_identifier?: string | null,
+    image_title?: string | null,
+    image_subtitle?: string | null,
+    secondary_subtitle?: string | null,
+    tertiary_subtitle?: string | null
+  } | null,
+  session_identifier?: string | null,
+  request_identifier?: string | null,
+  images?: {
+    identifier?: string | null,
+    description?: string | null,
+    download_url?: string | null
+  }[] | null,
+  quick_reply?: {
+    selected_identifier?: string | null,
+    selected_index?: number | null,
+    items?: {
+      identifier?: string | null,
+      title?: string | null
+    }[] | null
+  } | null,
+  list_picker?: {
+    sections?: {
+      title?: string | null,
+      order?: number | null | null,
+      items?: {
+        identifier?: string | null,
+        title?: string | null,
+        subtitle?: string | null | null,
+        image_identifier?: string | null | null,
+        order?: number | null
+      }[] | null,
+      multiple_selection?: boolean | null
+    }[] | null
+  } | null,
+  event?: {
+    identifier?: string | null,
+    location?: {
+      title?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      coordinates?: string | null,
+      radius?: number | null
+    } | null,
+    timezone_offset?: number | null,
+    timeslots?: {
+      identifier?: string | null,
+      start_at?: string | null,
+      duration_seconds?: number | null
+    }[] | null,
+    image_identifier?: string | null,
+    title?: string | null
+  } | null,
+  dynamic?: {
+    data?: {
+      private?: boolean | null,
+      selections?: {
+        page_identifier?: string | null,
+        title?: string | null,
+        subtitle?: string | null,
+        items?: {
+          identifier?: string | null,
+          type?: string | null,
+          title?: string | null,
+          value?: string | null
+        }[] | null
+      }[] | null
+    } | null
+  } | null,
+  payment?: {
+    state?: string | null
+  } | null,
+  authenticate?: {
+    status?: string | null
+  } | null,
+  imessage_app?: {
+    app_id?: string | null,
+    app_name?: string | null,
+    bid?: string | null,
+    url?: string | null,
+    use_live_layout?: boolean | null,
+    app_icon_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parts full type">
+
+```text
+{
+  kind?: string | null,
+  body?: string | null,
+  subject?: string | null,
+  attachments?: number[] | null,
+  url?: string | null,
+  title?: string | null,
+  image_url?: string | null,
+  layout?: string | null,
+  sent?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  amount?: string | null,
+  currency_code?: string | null,
+  transaction_amount?: string | null | null,
+  passthrough_amount?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_error full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null,
+  occurred_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAttachment
+
+`ambMessages.createAttachment`
+
+Upload an attachment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.ambMessages.createAttachment({ idempotencyKey: 'send-customer-kickoff-20250115', from: 'agent@northwind.test', source_url: 'https://northwind.test/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `idempotencyKey` | `string` | Yes | Required client-supplied deduplication key for this write. Reuse it for retries of the same intent. Successful results replay within the configured idempotency window (three hours by default); selected connected-app writes also replay uncertain-write conflicts. Use a new key only after confirming the prior result and beginning a different action. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `from` | `string` | Yes | Apple business identifier of the business account that sends the attachment. Read it from the business account's apple_business_id. Only this business account can send the attachment. |
+| `source_url` | `string` | Yes | HTTPS URL of the file, at most 99,999,999 bytes. Bird downloads it and uploads it to Apple. A non-HTTPS URL is refused with a `422` `AMBEndpointNotHTTPS`. |
+| `name` | `string` | No | Display filename. Defaults to the last segment of the source_url path. |
+| `mime_type` | `string` | No | Media type of the file. Defaults to the type Bird detects from the contents. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `business_account_id` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | How Bird obtained an attachment: - `received`: A customer sent it in a message. - `sent`: You sent it in a message by `source_url`. - `uploaded`: You uploaded it with createAMBAttachment. |
+| `message_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Display filename. May be empty for an attachment stored before this release. |
+| `mime_type` | `string \| null` | No | Media type of the attachment. May be empty for an attachment stored before this release. |
+| `size` | `number \| null` | No | Attachment size in bytes. May be 0 for an attachment stored before this release. |
+| `expires_at` | `string \| null` | No | Bird's estimate of when Apple stops holding the attachment, 30 days after it was received, uploaded or last sent. It governs sending only. A send within 24 hours of this time is refused, and reusing the attachment moves it 30 days on. It does not govern downloading; `getAMBMessageAttachment` and `getAMBAttachmentContent` describe when, and from where, an attachment can still be downloaded. |
+| `created_at` | `string \| null` | No | When Bird stored the attachment. |
+
+
+
+---
+
+## get
+
+`ambMessages.get`
+
+Get a message using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambMessages.get({ message_id: 'amb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `business_account_id` | `string \| null` | No | — |
+| `from` | `string \| null` | No | Apple business identifier on outbound messages, or the customer's opaque Apple identifier on inbound messages. Omitted when that address is unavailable on a historical record. |
+| `to` | `string \| null` | No | Customer's opaque Apple identifier on outbound messages, or the Apple business identifier on inbound messages. Omitted when that address is unavailable on a historical record. |
+| `direction` | `string \| null` | No | Whether a message was sent by the business or received from the customer: - `outbound`: A reply the business sent into the conversation. - `inbound`: A message the customer sent. |
+| `status` | `string \| null` | No | Send status: - `accepted`: Accepted and queued for delivery to Apple. - `sent`: Handed to Apple. There is no delivery or read receipt on this channel, so `sent` is the furthest an outbound message's status advances. - `send_failed`: Sending stopped because of a business or conversation restriction, a recipient opt-out, an Apple refusal, a workspace suspension, or exhausted attempts. A message stopped after it was charged keeps its charge. An earlier attempt may have reached Apple if its response or the local record of success was lost. See `last_error` for why sending stopped. - `rejected`: Refused by Bird before any send attempt and never charged: the destination has no price, the wallet could not fund the send, the workspace is suspended, or the content cannot be sent yet. See `last_error`. - `received`: Received as an inbound message. |
+| `kind` | `string \| null` | No | Derived message classification for filtering and statistics. Send requests use the `text`, `rich_link` and `interactive` keys. `apple_pay` and `authenticate` appear on existing messages. Sends do not accept them. A sign-in message template has the kind `authenticate`, and an Apple Pay message template has the kind `apple_pay`. - text: Text, optionally with a subject. - attachment: One or more files, images, audio clips, or videos. - rich_link: A link with a preview card. - quick_reply: Two to five reply choices. - list_picker: A grouped menu of choices. - time_picker: Appointment time slots; a reply may contain only a selected label. - form: A multi-page form. - imessage_app: A custom iMessage app interaction on a compatible device. - interactive: An opaque interactive reference whose subtype is unknown. - apple_pay: An Apple Pay request, the customer's response to one, or an Apple Pay message template. Apple Pay requests are in preview. - authenticate: A sign-in request, the customer's response to one, or a sign-in message template. |
+| `source` | `string \| null` | No | Who sent an outbound message: - `operator`: A person, through a signed-in dashboard session. - `automation`: A workflow or bot acting on the workspace's behalf, through a signed-in session. - `api`: A direct API call, authenticated with an API key. A credential can send only the sources it is permitted; naming one outside that set is refused with a `422` `AMBMessageSourceNotPermitted`. This is not `from`, which a send carries alongside it. That names the brand the message goes out as; this names who composed it. |
+| `text` | `any \| object \| null` | No | The message's text and files. Next to `rich_link`, `interactive` or `interactive_reply`, it is the text that came with them. |
+| `rich_link` | `object \| null` | No | The link preview an outbound message carried. |
+| `interactive` | `object \| null` | No | What an outbound message offered the customer to tap. |
+| `interactive_reply` | `object \| null` | No | What the customer answered, on an inbound message replying to an interactive message. |
+| `parts` | `object[] \| null` | No | The parts an outbound message was sent as, in the order Bird sent them, so one message can arrive as several. Each link in the text goes as its own preview. A `rich_link` takes the place of the first copy of its URL in the text, which splits the text around it, and goes last when the text does not contain it. An `interactive` goes after the text. A card part also says what it showed, when Bird still has that when the send finishes. A message can also go out as one `rich_link` or `interactive` part that has its text. Set when the send finishes as `sent` or `send_failed`. Absent on inbound messages, when the text could not be split so nothing was sent, such as a text with more than 20 links, and on older messages, so treat a missing `parts` as unknown. |
+| `in_reply_to_message_id` | `string \| null` | No | — |
+| `reply_message_id` | `string \| null` | No | — |
+| `replied_at` | `string \| null` | No | When Apple delivered the reply in `reply_message_id` to Bird. This can be slightly earlier than that reply's `created_at`, which records when Bird processed it. Omitted until a reply is matched, and in webhook payloads. |
+| `locale` | `string \| null \| null` | No | Locale for this message, preserved in Apple’s format, for example en_US. Outbound messages use the request override, then the conversation locale, then the business default. Inbound messages preserve the locale in Apple’s callback. Null when unknown. |
+| `category` | `string \| null` | No | The category this message was sent with, for reporting only. It does not affect sending or suppression policy, or select an Apple department or purpose. Defaults to an empty string when a send names no category. Absent on an inbound message, which has no category to report. |
+| `metadata` | `object \| null` | No | Arbitrary JSON object for per-message context. Maximum 2 KB serialized. Top-level keys beginning with `__bird` are reserved. Returned in the send response, message reads and customer message webhooks. |
+| `tags` | `object[] \| null` | No | Structured `{name, value}` filter labels applied to this message. Absent on an inbound message. |
+| `reference` | `string \| null` | No | The `reference` from the send request. Absent when the send set none, and on inbound messages. |
+| `cost` | `object \| null` | No | Recorded charge breakdown for a message, split into its priced components. `null` when no recorded cost breakdown is available, such as before pricing completes, when nothing was billed, or when price detail is unavailable (including when a base charge currency is unavailable even if a third-party surcharge was charged separately). A `null` cost does not prove there was no wallet debit, and an amount may not appear later; organization billing users can check posted wallet debits in **Billing and payments** &gt; **Spend** (though that view does not recover a missing per-message price). |
+| `last_error` | `object \| null` | No | Failure detail for a message or invitation that could not be sent or was rejected. |
+| `created_at` | `string \| null` | No | The moment this message was accepted (outbound), or recorded by Bird after Apple delivered it (inbound). This is the timestamp the outbound statistics families bucket and attribute on; there is no separate `accepted_at` field. |
+| `sent_at` | `string \| null \| null` | No | When the selected sending outcome occurred. Null unless the current status is `sent` and the message is outbound. For older messages without a retained sending event, the stored record time is used. |
+| `group` | `string \| null` | No | Apple department identifier carried by this message. Omitted when absent from the message or unavailable on a historical record. |
+| `intent` | `string \| null` | No | Apple purpose identifier carried by this message. Omitted when absent from the message or unavailable on a historical record. |
+| `requested_language` | `string \| null \| null` | No | The template language requested by the send, in canonical form. Null when the send named no language or used no template. |
+| `resolved_language` | `string \| null \| null` | No | The template language whose text was rendered, in canonical form. Null when the send used no template. This can differ from `requested_language` when the template's fallback policy selects another language. |
+| `template_id` | `string \| null \| null` | No | The template rendered for this message, or null for a message sent with native content. |
+| `template_version_id` | `string \| null \| null` | No | The workspace published version or synthetic built-in version rendered at acceptance, or null for a message sent with native content. For a built-in template, `template_content_hash` identifies the exact catalogue source. |
+| `template_content_hash` | `string \| null \| null` | No | The rendered language's source fingerprint, or null for a message sent with native content. |
+
+<AccordionGroup>
+<Accordion title="text full type">
+
+```text
+any | {
+  attachments?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rich_link full type">
+
+```text
+{
+  rich_link_data?: {
+    url?: string | null,
+    title?: string | null,
+    assets?: {
+      image?: {
+        source_url?: string | null,
+        mime_type?: string | null,
+        layout?: string | null
+      } | null,
+      video?: {
+        url?: string | null,
+        mime_type?: string | null
+      } | null
+    } | null
+  } | null,
+  rich_link_construct?: {
+    url?: string | null,
+    store_region?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interactive full type">
+
+```text
+{
+  received_message?: {
+    title?: string | null,
+    subtitle?: string | null,
+    style?: string | null,
+    image_identifier?: string | null,
+    image_title?: string | null,
+    image_subtitle?: string | null,
+    secondary_subtitle?: string | null,
+    tertiary_subtitle?: string | null
+  } | null,
+  reply_message?: {
+    title?: string | null,
+    subtitle?: string | null,
+    style?: string | null,
+    image_identifier?: string | null,
+    image_title?: string | null,
+    image_subtitle?: string | null,
+    secondary_subtitle?: string | null,
+    tertiary_subtitle?: string | null
+  } | null,
+  session_identifier?: string | null,
+  request_identifier?: string | null,
+  images?: {
+    identifier?: string | null,
+    source_url?: string | null,
+    description?: string | null
+  }[] | null,
+  quick_reply?: {
+    summary_text?: string | null,
+    items?: {
+      identifier?: string | null,
+      title?: string | null
+    }[] | null
+  } | null,
+  list_picker?: {
+    sections?: {
+      title?: string | null,
+      order?: number | null | null,
+      items?: {
+        identifier?: string | null,
+        title?: string | null,
+        subtitle?: string | null | null,
+        image_identifier?: string | null | null,
+        order?: number | null
+      }[] | null,
+      multiple_selection?: boolean | null
+    }[] | null
+  } | null,
+  event?: {
+    identifier?: string | null,
+    location?: {
+      title?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      coordinates?: string | null,
+      radius?: number | null
+    } | null,
+    timezone_offset?: number | null,
+    timezone?: string | null,
+    timeslots?: {
+      identifier?: string | null,
+      start_at?: string | null,
+      duration_seconds?: number | null
+    }[] | null,
+    image_identifier?: string | null,
+    title?: string | null
+  } | null,
+  dynamic?: {
+    data?: {
+      start_page_identifier?: string | null,
+      private?: boolean | null,
+      show_summary?: boolean | null,
+      splash?: {
+        header?: string | null,
+        splash_text?: string | null,
+        button_title?: string | null,
+        image_identifier?: string | null
+      } | null,
+      pages?: (
+        {
+          page_identifier?: string | null,
+          type?: string & string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          next_page_identifier?: string | null,
+          submit_form?: boolean | null,
+          multiple_selection?: boolean | null,
+          items?: {
+            identifier?: string | null,
+            title?: string | null,
+            value?: string | null,
+            image_identifier?: string | null,
+            next_page_identifier?: string | null
+          }[] | null
+        } | {
+          page_identifier?: string | null,
+          type?: string & string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          next_page_identifier?: string | null,
+          submit_form?: boolean | null,
+          picker_title?: string | null,
+          selected_item_index?: number | null,
+          items?: {
+            identifier?: string | null,
+            title?: string | null,
+            value?: string | null
+          }[] | null
+        } | {
+          page_identifier?: string | null,
+          type?: string & string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          next_page_identifier?: string | null,
+          submit_form?: boolean | null,
+          hint_text?: string | null,
+          options?: {
+            date_format?: string | null,
+            start_date?: string | null,
+            maximum_date?: string | null,
+            minimum_date?: string | null,
+            label_text?: string | null
+          } | null
+        } | {
+          page_identifier?: string | null,
+          type?: string & string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          next_page_identifier?: string | null,
+          submit_form?: boolean | null,
+          hint_text?: string | null,
+          options?: {
+            regex?: string | null,
+            placeholder?: string | null,
+            required?: boolean | null,
+            input_type?: string | null,
+            label_text?: string | null,
+            prefix_text?: string | null,
+            maximum_character_count?: number | null,
+            keyboard_type?: string | null,
+            text_content_type?: string | null
+          } | null
+        }
+      )[] | null
+    } | null
+  } | null,
+  imessage_app?: {
+    app_id?: string | null,
+    app_name?: string | null,
+    bid?: string | null,
+    url?: string | null,
+    app_icon_source_url?: string | null,
+    use_live_layout?: boolean | null
+  } | null,
+  payment?: {
+    payment_id?: string | null
+  } | null,
+  authenticate?: {
+    authentication_id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interactive_reply full type">
+
+```text
+{
+  received_message?: {
+    title?: string | null,
+    subtitle?: string | null,
+    style?: string | null,
+    image_identifier?: string | null,
+    image_title?: string | null,
+    image_subtitle?: string | null,
+    secondary_subtitle?: string | null,
+    tertiary_subtitle?: string | null
+  } | null,
+  reply_message?: {
+    title?: string | null,
+    subtitle?: string | null,
+    style?: string | null,
+    image_identifier?: string | null,
+    image_title?: string | null,
+    image_subtitle?: string | null,
+    secondary_subtitle?: string | null,
+    tertiary_subtitle?: string | null
+  } | null,
+  session_identifier?: string | null,
+  request_identifier?: string | null,
+  images?: {
+    identifier?: string | null,
+    description?: string | null,
+    download_url?: string | null
+  }[] | null,
+  quick_reply?: {
+    selected_identifier?: string | null,
+    selected_index?: number | null,
+    items?: {
+      identifier?: string | null,
+      title?: string | null
+    }[] | null
+  } | null,
+  list_picker?: {
+    sections?: {
+      title?: string | null,
+      order?: number | null | null,
+      items?: {
+        identifier?: string | null,
+        title?: string | null,
+        subtitle?: string | null | null,
+        image_identifier?: string | null | null,
+        order?: number | null
+      }[] | null,
+      multiple_selection?: boolean | null
+    }[] | null
+  } | null,
+  event?: {
+    identifier?: string | null,
+    location?: {
+      title?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      coordinates?: string | null,
+      radius?: number | null
+    } | null,
+    timezone_offset?: number | null,
+    timeslots?: {
+      identifier?: string | null,
+      start_at?: string | null,
+      duration_seconds?: number | null
+    }[] | null,
+    image_identifier?: string | null,
+    title?: string | null
+  } | null,
+  dynamic?: {
+    data?: {
+      private?: boolean | null,
+      selections?: {
+        page_identifier?: string | null,
+        title?: string | null,
+        subtitle?: string | null,
+        items?: {
+          identifier?: string | null,
+          type?: string | null,
+          title?: string | null,
+          value?: string | null
+        }[] | null
+      }[] | null
+    } | null
+  } | null,
+  payment?: {
+    state?: string | null
+  } | null,
+  authenticate?: {
+    status?: string | null
+  } | null,
+  imessage_app?: {
+    app_id?: string | null,
+    app_name?: string | null,
+    bid?: string | null,
+    url?: string | null,
+    use_live_layout?: boolean | null,
+    app_icon_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parts full type">
+
+```text
+{
+  kind?: string | null,
+  body?: string | null,
+  subject?: string | null,
+  attachments?: number[] | null,
+  url?: string | null,
+  title?: string | null,
+  image_url?: string | null,
+  layout?: string | null,
+  sent?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  amount?: string | null,
+  currency_code?: string | null,
+  transaction_amount?: string | null | null,
+  passthrough_amount?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_error full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null,
+  occurred_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAMBMessageAttachment
+
+`ambMessages.getAMBMessageAttachment`
+
+Get a message attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambMessages.getAMBMessageAttachment({ message_id: 'amb_01krdgeqcxet5s7t44vh8rt9mg', index: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `index` | `number` | Yes | Zero-based position in the message's `text.attachments` array. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getAttachment
+
+`ambMessages.getAttachment`
+
+Get an attachment using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambMessages.getAttachment({ attachment_id: 'aat_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `attachment_id` | `string` | Yes | — |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `business_account_id` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | How Bird obtained an attachment: - `received`: A customer sent it in a message. - `sent`: You sent it in a message by `source_url`. - `uploaded`: You uploaded it with createAMBAttachment. |
+| `message_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Display filename. May be empty for an attachment stored before this release. |
+| `mime_type` | `string \| null` | No | Media type of the attachment. May be empty for an attachment stored before this release. |
+| `size` | `number \| null` | No | Attachment size in bytes. May be 0 for an attachment stored before this release. |
+| `expires_at` | `string \| null` | No | Bird's estimate of when Apple stops holding the attachment, 30 days after it was received, uploaded or last sent. It governs sending only. A send within 24 hours of this time is refused, and reusing the attachment moves it 30 days on. It does not govern downloading; `getAMBMessageAttachment` and `getAMBAttachmentContent` describe when, and from where, an attachment can still be downloaded. |
+| `created_at` | `string \| null` | No | When Bird stored the attachment. |
+
+
+
+---
+
+## getAttachmentContent
+
+`ambMessages.getAttachmentContent`
+
+Download an attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambMessages.getAttachmentContent({ attachment_id: 'aat_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `attachment_id` | `string` | Yes | — |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`ambMessages.list`
+
+List messages using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambMessages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `conversation_id` | `string` | No | — |
+| `business_account_id` | `string` | No | — |
+| `direction` | `outbound \| inbound` | No | Whether a message was sent by the business or received from the customer: - `outbound`: A reply the business sent into the conversation. - `inbound`: A message the customer sent. |
+| `status` | `accepted \| sent \| send_failed \| rejected \| received` | No | Send status: - `accepted`: Accepted and queued for delivery to Apple. - `sent`: Handed to Apple. There is no delivery or read receipt on this channel, so `sent` is the furthest an outbound message's status advances. - `send_failed`: Sending stopped because of a business or conversation restriction, a recipient opt-out, an Apple refusal, a workspace suspension, or exhausted attempts. A message stopped after it was charged keeps its charge. An earlier attempt may have reached Apple if its response or the local record of success was lost. See `last_error` for why sending stopped. - `rejected`: Refused by Bird before any send attempt and never charged: the destination has no price, the wallet could not fund the send, the workspace is suspended, or the content cannot be sent yet. See `last_error`. - `received`: Received as an inbound message. |
+| `kind` | `text \| attachment \| rich_link \| quick_reply \| list_picker \| time_picker \| form \| apple_pay \| authenticate \| imessage_app \| interactive` | No | Derived message classification for filtering and statistics. Send requests use the `text`, `rich_link` and `interactive` keys. `apple_pay` and `authenticate` appear on existing messages. Sends do not accept them. A sign-in message template has the kind `authenticate`, and an Apple Pay message template has the kind `apple_pay`. - text: Text, optionally with a subject. - attachment: One or more files, images, audio clips, or videos. - rich_link: A link with a preview card. - quick_reply: Two to five reply choices. - list_picker: A grouped menu of choices. - time_picker: Appointment time slots; a reply may contain only a selected label. - form: A multi-page form. - imessage_app: A custom iMessage app interaction on a compatible device. - interactive: An opaque interactive reference whose subtype is unknown. - apple_pay: An Apple Pay request, the customer's response to one, or an Apple Pay message template. Apple Pay requests are in preview. - authenticate: A sign-in request, the customer's response to one, or a sign-in message template. |
+| `category` | `string` | No | Filter to outbound messages sent with this category, exact match. |
+| `tag` | `string[]` | No | Filter by tag. Accepts `name` to match any record carrying that tag name, or `name:value` to match a specific tag pair (for example `category:welcome`). Repeat the parameter to add more tags. A record must match every tag listed to be returned. |
+| `reference` | `string` | No | Your own reference for a message, such as an order or ticket identifier. Several messages can share one. |
+| `created_after` | `string` | No | Limits the response to resources created at or after this timestamp. Combine it with `created_before` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `created_before` | `string` | No | Limits the response to resources created before this timestamp. Combine it with `created_after` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of Apple Messages for Business messages, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  conversation_id?: string | null,
+  business_account_id?: string | null,
+  from?: string | null,
+  to?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  kind?: string | null,
+  source?: string | null,
+  text?: any | {
+    attachments?: any | null
+  } | null,
+  rich_link?: {
+    rich_link_data?: {
+      url?: string | null,
+      title?: string | null,
+      assets?: {
+        image?: {
+          source_url?: string | null,
+          mime_type?: string | null,
+          layout?: string | null
+        } | null,
+        video?: {
+          url?: string | null,
+          mime_type?: string | null
+        } | null
+      } | null
+    } | null,
+    rich_link_construct?: {
+      url?: string | null,
+      store_region?: string | null
+    } | null
+  } | null,
+  interactive?: {
+    received_message?: {
+      title?: string | null,
+      subtitle?: string | null,
+      style?: string | null,
+      image_identifier?: string | null,
+      image_title?: string | null,
+      image_subtitle?: string | null,
+      secondary_subtitle?: string | null,
+      tertiary_subtitle?: string | null
+    } | null,
+    reply_message?: {
+      title?: string | null,
+      subtitle?: string | null,
+      style?: string | null,
+      image_identifier?: string | null,
+      image_title?: string | null,
+      image_subtitle?: string | null,
+      secondary_subtitle?: string | null,
+      tertiary_subtitle?: string | null
+    } | null,
+    session_identifier?: string | null,
+    request_identifier?: string | null,
+    images?: {
+      identifier?: string | null,
+      source_url?: string | null,
+      description?: string | null
+    }[] | null,
+    quick_reply?: {
+      summary_text?: string | null,
+      items?: {
+        identifier?: string | null,
+        title?: string | null
+      }[] | null
+    } | null,
+    list_picker?: {
+      sections?: {
+        title?: string | null,
+        order?: number | null | null,
+        items?: {
+          identifier?: string | null,
+          title?: string | null,
+          subtitle?: string | null | null,
+          image_identifier?: string | null | null,
+          order?: number | null
+        }[] | null,
+        multiple_selection?: boolean | null
+      }[] | null
+    } | null,
+    event?: {
+      identifier?: string | null,
+      location?: {
+        title?: string | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        coordinates?: string | null,
+        radius?: number | null
+      } | null,
+      timezone_offset?: number | null,
+      timezone?: string | null,
+      timeslots?: {
+        identifier?: string | null,
+        start_at?: string | null,
+        duration_seconds?: number | null
+      }[] | null,
+      image_identifier?: string | null,
+      title?: string | null
+    } | null,
+    dynamic?: {
+      data?: {
+        start_page_identifier?: string | null,
+        private?: boolean | null,
+        show_summary?: boolean | null,
+        splash?: {
+          header?: string | null,
+          splash_text?: string | null,
+          button_title?: string | null,
+          image_identifier?: string | null
+        } | null,
+        pages?: (
+          {
+            page_identifier?: string | null,
+            type?: string & string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            next_page_identifier?: string | null,
+            submit_form?: boolean | null,
+            multiple_selection?: boolean | null,
+            items?: {
+              identifier?: string | null,
+              title?: string | null,
+              value?: string | null,
+              image_identifier?: string | null,
+              next_page_identifier?: string | null
+            }[] | null
+          } | {
+            page_identifier?: string | null,
+            type?: string & string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            next_page_identifier?: string | null,
+            submit_form?: boolean | null,
+            picker_title?: string | null,
+            selected_item_index?: number | null,
+            items?: {
+              identifier?: string | null,
+              title?: string | null,
+              value?: string | null
+            }[] | null
+          } | {
+            page_identifier?: string | null,
+            type?: string & string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            next_page_identifier?: string | null,
+            submit_form?: boolean | null,
+            hint_text?: string | null,
+            options?: {
+              date_format?: string | null,
+              start_date?: string | null,
+              maximum_date?: string | null,
+              minimum_date?: string | null,
+              label_text?: string | null
+            } | null
+          } | {
+            page_identifier?: string | null,
+            type?: string & string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            next_page_identifier?: string | null,
+            submit_form?: boolean | null,
+            hint_text?: string | null,
+            options?: {
+              regex?: string | null,
+              placeholder?: string | null,
+              required?: boolean | null,
+              input_type?: string | null,
+              label_text?: string | null,
+              prefix_text?: string | null,
+              maximum_character_count?: number | null,
+              keyboard_type?: string | null,
+              text_content_type?: string | null
+            } | null
+          }
+        )[] | null
+      } | null
+    } | null,
+    imessage_app?: {
+      app_id?: string | null,
+      app_name?: string | null,
+      bid?: string | null,
+      url?: string | null,
+      app_icon_source_url?: string | null,
+      use_live_layout?: boolean | null
+    } | null,
+    payment?: {
+      payment_id?: string | null
+    } | null,
+    authenticate?: {
+      authentication_id?: string | null
+    } | null
+  } | null,
+  interactive_reply?: {
+    received_message?: {
+      title?: string | null,
+      subtitle?: string | null,
+      style?: string | null,
+      image_identifier?: string | null,
+      image_title?: string | null,
+      image_subtitle?: string | null,
+      secondary_subtitle?: string | null,
+      tertiary_subtitle?: string | null
+    } | null,
+    reply_message?: {
+      title?: string | null,
+      subtitle?: string | null,
+      style?: string | null,
+      image_identifier?: string | null,
+      image_title?: string | null,
+      image_subtitle?: string | null,
+      secondary_subtitle?: string | null,
+      tertiary_subtitle?: string | null
+    } | null,
+    session_identifier?: string | null,
+    request_identifier?: string | null,
+    images?: {
+      identifier?: string | null,
+      description?: string | null,
+      download_url?: string | null
+    }[] | null,
+    quick_reply?: {
+      selected_identifier?: string | null,
+      selected_index?: number | null,
+      items?: {
+        identifier?: string | null,
+        title?: string | null
+      }[] | null
+    } | null,
+    list_picker?: {
+      sections?: {
+        title?: string | null,
+        order?: number | null | null,
+        items?: {
+          identifier?: string | null,
+          title?: string | null,
+          subtitle?: string | null | null,
+          image_identifier?: string | null | null,
+          order?: number | null
+        }[] | null,
+        multiple_selection?: boolean | null
+      }[] | null
+    } | null,
+    event?: {
+      identifier?: string | null,
+      location?: {
+        title?: string | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        coordinates?: string | null,
+        radius?: number | null
+      } | null,
+      timezone_offset?: number | null,
+      timeslots?: {
+        identifier?: string | null,
+        start_at?: string | null,
+        duration_seconds?: number | null
+      }[] | null,
+      image_identifier?: string | null,
+      title?: string | null
+    } | null,
+    dynamic?: {
+      data?: {
+        private?: boolean | null,
+        selections?: {
+          page_identifier?: string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          items?: {
+            identifier?: string | null,
+            type?: string | null,
+            title?: string | null,
+            value?: string | null
+          }[] | null
+        }[] | null
+      } | null
+    } | null,
+    payment?: {
+      state?: string | null
+    } | null,
+    authenticate?: {
+      status?: string | null
+    } | null,
+    imessage_app?: {
+      app_id?: string | null,
+      app_name?: string | null,
+      bid?: string | null,
+      url?: string | null,
+      use_live_layout?: boolean | null,
+      app_icon_url?: string | null
+    } | null
+  } | null,
+  parts?: {
+    kind?: string | null,
+    body?: string | null,
+    subject?: string | null,
+    attachments?: number[] | null,
+    url?: string | null,
+    title?: string | null,
+    image_url?: string | null,
+    layout?: string | null,
+    sent?: boolean | null
+  }[] | null,
+  in_reply_to_message_id?: string | null,
+  reply_message_id?: string | null,
+  replied_at?: string | null,
+  locale?: string | null | null,
+  category?: string | null,
+  metadata?: {
+  } | null,
+  tags?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  reference?: string | null,
+  cost?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null | null,
+    passthrough_amount?: string | null | null
+  } | null | null,
+  last_error?: {
+    code?: string | null,
+    description?: string | null,
+    occurred_at?: string | null
+  } | null | null,
+  created_at?: string | null,
+  sent_at?: string | null | null,
+  group?: string | null,
+  intent?: string | null,
+  requested_language?: string | null | null,
+  resolved_language?: string | null | null,
+  template_id?: string | null | null,
+  template_version_id?: string | null | null,
+  template_content_hash?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`ambMessages.listEvents`
+
+List events for a message.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambMessages.listEvents({ message_id: 'amb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `type` | `string` | No | Message timeline event type: - `amb.accepted`: The API accepted the request. - `amb.sent`: The message was handed to Apple. - `amb.send_failed`: Apple refused the message, or its send attempts were exhausted. - `amb.rejected`: Bird refused the message before any send attempt. - `amb.received`: An inbound message arrived from the customer. This is an open enum. Accept unrecognized values. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The message's events, oldest first. Not paginated: a message's timeline is bounded and returned in full. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  occurred_at?: string | null,
+  error?: {
+    code?: string | null,
+    description?: string | null,
+    occurred_at?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

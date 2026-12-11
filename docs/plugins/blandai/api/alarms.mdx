@@ -1,0 +1,511 @@
+---
+title: "Bland AI API: Alarms"
+sidebarTitle: "Alarms"
+description: "Bland AI API reference for Alarms: 9 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alarms.create`
+
+Create an alarm configuration for your organization. Marked destructive (X63): when the alarm fires it posts to `webhook_config.url` (with its `headers`) and texts or emails everyone in `sms_numbers` and `email_addresses`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.alarms.create({ metric_type: 'api_errors', threshold: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric_type` | `string` | Yes | Metric to monitor. Allowed values: `latency`, `api_errors`, `call_length`. |
+| `threshold` | `number` | Yes | Positive numeric threshold used for alarm trigger evaluation. Notes: - `threshold` is a sensitivity scalar (higher values are less sensitive; lower values are more sensitive). - The Dashboard may display an approximate "% change" visualization for this value. Treat that UI percentage as a directional aid, not an exact conversion. Dashboard sensitivity presets map to these threshold values: - `Sensitive` → `0.5` - `Normal` → `1.0` - `Relaxed` → `2.0` - `Critical` → `2.5` |
+| `webhook_config` | `object` | No | Optional webhook destination for alarm notifications. `webhook_config` should be a JSON object with: - `url` (string, required) - `headers` (object, optional) Example: |
+| `email_addresses` | `string[]` | No | Optional email recipients for notifications. |
+| `sms_numbers` | `string[]` | No | Optional SMS recipients for notifications. |
+
+<AccordionGroup>
+<Accordion title="webhook_config full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, otherwise an array of error objects. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  alarm?: {
+    id?: string | null,
+    metric_type?: string | null,
+    threshold?: number | null,
+    enabled?: boolean | null,
+    webhook_config?: {
+      url?: string | null,
+      headers?: {
+        Content-Type?: string | null
+      } | null
+    } | null,
+    email_addresses?: string[] | null,
+    sms_numbers?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`alarms.delete`
+
+Delete an alarm configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.alarms.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Alarm configuration ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bland accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`alarms.get`
+
+Get a single alarm configuration by ID. Marked destructive (X6): `webhook_config.headers` is returned as set, and can carry a token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.alarms.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Alarm configuration ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  alarm?: {
+    id?: string | null,
+    metric_type?: string | null,
+    threshold?: number | null,
+    enabled?: boolean | null,
+    webhook_config?: {
+      url?: string | null,
+      headers?: {
+        Content-Type?: string | null
+      } | null
+    } | null | null,
+    email_addresses?: string[] | null,
+    sms_numbers?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`alarms.list`
+
+List alarm configurations for your organization. Marked destructive (X6): each alarm's `webhook_config.headers` is returned as set, and can carry a token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.alarms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric_type` | `string` | No | Optional metric filter. Allowed values: `latency`, `api_errors`, `call_length`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, otherwise an array of error objects. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  alarms?: {
+    id?: string | null,
+    metric_type?: string | null,
+    threshold?: number | null,
+    enabled?: boolean | null,
+    webhook_config?: {
+      url?: string | null,
+      headers?: {
+        Content-Type?: string | null
+      } | null
+    } | null | null,
+    email_addresses?: string[] | null,
+    sms_numbers?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`alarms.listEvents`
+
+Get recent alarm events across all alarms in your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.alarms.listEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric_type` | `string` | No | Optional metric filter. Allowed values: `latency`, `api_errors`, `call_length`. |
+| `limit` | `number` | No | Number of events to return. Must be between `1` and `200`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  events?: {
+    id?: string | null,
+    metric_type?: string | null,
+    previous_state?: string | null,
+    new_state?: string | null,
+    deviation?: number | null,
+    threshold?: number | null,
+    alarm_id?: string | null | null,
+    event_type?: string | null | null,
+    created_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testNotifications
+
+`alarms.testNotifications`
+
+Send a test alarm or recovery notification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.alarms.testNotifications({ id: 'doc_8f2k1x9q', type: 'alarm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Alarm configuration ID. |
+| `type` | `string` | Yes | Notification type to test. Allowed values: `alarm`, `recovery`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success response, or an array with `NOTIFICATION_TEST_FAILED`. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  results?: {
+    webhook?: {
+      success?: boolean | null,
+      statusCode?: number | null
+    } | null,
+    email?: {
+      success?: boolean | null,
+      sentTo?: string[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## toggle
+
+`alarms.toggle`
+
+Enable or disable an alarm.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.alarms.toggle({ id: 'doc_8f2k1x9q', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Alarm configuration ID. |
+| `enabled` | `boolean` | Yes | - `true`: Alarm is active. The system will evaluate this metric on scheduled runs and can generate alarm/recovery events and notifications. - `false`: Alarm is paused. The config is retained, but scheduled evaluation and notifications for this alarm are disabled until re-enabled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, otherwise an array of error objects. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  alarm?: {
+    enabled?: boolean | null,
+    id?: string | null,
+    metric_type?: string | null,
+    threshold?: number | null,
+    webhook_config?: {
+      url?: string | null,
+      headers?: {
+        Content-Type?: string | null
+      } | null
+    } | null | null,
+    email_addresses?: string[] | null,
+    sms_numbers?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trigger
+
+`alarms.trigger`
+
+Manually trigger alarm evaluation with current data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.alarms.trigger({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Alarm configuration ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  currentMetrics?: {
+    value?: number | null,
+    sampleCount?: number | null,
+    deviation?: number | null | null,
+    threshold?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`alarms.update`
+
+Update an alarm configuration. Marked destructive (X63): changes who the alarm texts, emails or posts to when it fires.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.alarms.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Alarm configuration ID. |
+| `threshold` | `number` | No | Updated positive numeric threshold. Notes: - `threshold` is a sensitivity scalar (higher values are less sensitive; lower values are more sensitive). - The Dashboard may display an approximate "% change" visualization for this value. Treat that UI percentage as a directional aid, not an exact conversion. Dashboard sensitivity presets map to these threshold values: - `Sensitive` → `0.5` - `Normal` → `1.0` - `Relaxed` → `2.0` - `Critical` → `2.5` |
+| `enabled` | `boolean` | No | Controls whether this alarm is actively evaluated. - `true`: Alarm is active. The system will evaluate this metric on scheduled runs and can generate alarm/recovery events and notifications. - `false`: Alarm is paused. The config is retained, but scheduled evaluation and notifications for this alarm are disabled until re-enabled. |
+| `webhook_config` | `object \| null` | No | Updated webhook settings. Set to `null` to clear. `webhook_config` should be a JSON object with: - `url` (string, required when object is provided) - `headers` (object, optional) Example: |
+| `email_addresses` | `string[]` | No | Updated email recipients. |
+| `sms_numbers` | `string[]` | No | Updated SMS recipients. |
+
+<AccordionGroup>
+<Accordion title="webhook_config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, otherwise an array of error objects. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  alarm?: {
+    webhook_config?: {
+      url?: string | null,
+      headers?: {
+        Content-Type?: string | null
+      } | null
+    } | null | null,
+    email_addresses?: string[] | null,
+    sms_numbers?: string[] | null,
+    id?: string | null,
+    metric_type?: string | null,
+    enabled?: boolean | null,
+    threshold?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,224 @@
+---
+title: "Bland AI API: Migration Splits"
+sidebarTitle: "Migration Splits"
+description: "Bland AI API reference for Migration Splits: 4 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`migrationSplits.delete`
+
+Remove a pathway's migration split so all its traffic runs on the pathway. Removes the migration split from a V1 pathway. From the next call, all of the pathway's traffic runs on the pathway. A rollout over the split never blocks this request, and the rollout ends. The request succeeds even when the pathway has no split. Delete the split before you attach the pathway's numbers to an agent or a persona: while a split exists, even at `0%`, Attach Numbers to Agent (https://docs.bland.ai/api-v2/post/agents-id-inbound-attach) and Attach Phone Numbers to Persona (https://docs.bland.ai/api-v1/post/personas-id-inbound-attach) return `409 MIGRATION_EXPERIMENT_NUMBER` for those numbers. To keep the split but send no traffic, use Set Migration Split (https://docs.bland.ai/api-v1/put/convo-pathway-id-migration-split) with `v2_percentage` set to `0`. Requires an admin, owner, or operator role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.migrationSplits.delete({ pathway_id: 'pathway_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The V1 pathway. Must be a UUID of a pathway in your organization. Returns `400 BAD_REQUEST` for an invalid UUID, `404 NOT_FOUND` for a pathway outside your organization, and `400 BAD_REQUEST` for a pathway that Bland compiled from a V2 agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`migrationSplits.get`
+
+Check how much of a V1 pathway's traffic goes to a V2 agent. Returns the migration split on a V1 pathway, or `null` when the pathway has none. A split sends a share of the pathway's inbound calls, Send Call (https://docs.bland.ai/api-v1/post/calls) requests, and new text conversations to a V2 agent. Set Migration Split (https://docs.bland.ai/api-v1/put/convo-pathway-id-migration-split) describes exactly which traffic it routes. A split at `0%` still exists and is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.migrationSplits.get({ pathway_id: 'pathway_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The V1 pathway. Must be a UUID of a pathway in your organization. Returns `400 BAD_REQUEST` for an invalid UUID, `404 NOT_FOUND` for a pathway outside your organization, and `400 BAD_REQUEST` for a pathway that Bland compiled from a V2 agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  migration_split?: {
+    agent_id?: string | null,
+    v2_percentage?: number | null,
+    request_policy?: string | null,
+    updated_at?: string | null,
+    rollout_id?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`migrationSplits.set`
+
+Send a share of a V1 pathway's calls and texts to a V2 agent. Creates or replaces the migration split on a V1 pathway. A split sends `v2_percentage` percent of the pathway's traffic to a V2 agent, which runs its `production` version. The rest runs on the pathway exactly as before. Your requests and phone numbers keep naming the pathway. A pathway has at most one split, so a `PUT` to a pathway that already has one replaces its agent and share. Changes apply from the next call. Set `v2_percentage` to `0` to roll back. A rollback skips every agent check below and is accepted while a rollout is running. To remove the split entirely, use Delete Migration Split (https://docs.bland.ai/api-v1/delete/convo-pathway-id-migration-split). For a walkthrough, see Migrate an API integration without changing its request (https://docs.bland.ai/platform/migrate-api-integrations).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.migrationSplits.set({ pathway_id: 'pathway_123', agent_id: '6f2c8a41-3b7e-4d19-9c55-0e8a1f3b7d24', v2_percentage: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The V1 pathway to split. Must be a UUID of a pathway in your organization. Returns `400 BAD_REQUEST` for an invalid UUID, `404 NOT_FOUND` for a pathway outside your organization, and `400 BAD_REQUEST` for a pathway that Bland compiled from a V2 agent. |
+| `agent_id` | `string` | Yes | The V2 agent that receives the split traffic. Must be a UUID. When `v2_percentage` is above `0`, the request also checks the following: - `404 NOT_FOUND` if the agent isn't in your organization. - `409 FLEET_NOT_ELIGIBLE` if your organization runs on dedicated infrastructure that can't run V2 agents yet. Organizations on Bland's shared infrastructure always pass this check. - `400 BAD_REQUEST` if the agent can't serve calls on its `production` version. The message names the cause, such as `AGENT_ENV_UNPINNED` when nothing is promoted to `production`. |
+| `v2_percentage` | `number` | Yes | Percentage of the pathway's traffic sent to the agent, `0` to `100`. Returns `400 BAD_REQUEST` for any other value. While a rollout is moving this pathway's share (`rollout_id` is set on [Get Migration Split](https://docs.bland.ai/api-v1/get/convo-pathway-id-migration-split)), a value above `0` returns `409 ROLLOUT_IN_PROGRESS`. Change the share from the rollout, or set `0` to roll back, which ends the rollout. A `409 CONFLICT` means a rollout change to the agent was in progress and nothing was written. Retry it. |
+| `request_policy` | `string` | No | Which values win on a Send Call request that the split sends to the agent: `honor` or `agent_owned`. Omit it to keep an existing split's policy. A new split without it starts on `honor`. Any other value returns `400 BAD_REQUEST`. The policy also decides whether a Send SMS Message request that sets `pathway_version` or `start_node_id` can be routed (only under `agent_owned`). Inbound calls aren't affected by this setting. - `honor`: The request's values win. The agent fills in only the settings that the request leaves out. A request with `pathway_version` stays on the pathway. - `agent_owned`: Bland removes these request fields so the agent's settings apply: `voice`, `interruption_threshold`, `language`, `keywords`, `pronunciation_guide`, `agent_backchannel_level`, `agent_backchannel_config`, `wait_for_greeting`, `max_duration`, `noise_cancellation`, `ignore_button_press`, `record`, `background_track`, `interruptibility`, `block_interruptions`, `voicemail`, `voicemail_action`, `voicemail_message`, `voicemail_sms`, `sensitive_voicemail_detection`, `amd`, `ivr_mode`, `pathway_version`, `start_node_id`, `citation_schema_id`, `citation_schema_ids`, and `disposition_ids`. Fields such as `phone_number`, `from`, `timezone`, `webhook`, `metadata`, and `request_data` still come from the request. To change only the policy, use [Update Migration Split Request Policy](https://docs.bland.ai/api-v1/patch/convo-pathway-id-migration-split). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. Returns `409 SOURCE_CHANGED` and writes nothing if a number bound to the pathway changed while the request ran, for example because another request attached it to an agent. Retry it. |
+| `data` | `object \| null` | No | — |
+| `agent_id` | `string \| null` | No | — |
+| `v2_percentage` | `number \| null` | No | — |
+| `request_policy` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  migration_split?: {
+    agent_id?: string | null,
+    v2_percentage?: number | null,
+    request_policy?: string | null,
+    updated_at?: string | null,
+    rollout_id?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePolicy
+
+`migrationSplits.updatePolicy`
+
+Change whether the request's call settings or the agent's win on traffic a migration split sends to an agent. Changes only the `request_policy` of an existing migration split. The share of traffic and the agent stay as they are, so this request is accepted while a rollout is moving the pathway's share. The new policy applies from the next call. Set Migration Split (https://docs.bland.ai/api-v1/put/convo-pathway-id-migration-split) describes what each policy does. Requires an admin, owner, or operator role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.migrationSplits.updatePolicy({ pathway_id: 'pathway_123', request_policy: 'agent_owned' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The V1 pathway. Must be a UUID of a pathway in your organization. Returns `400 BAD_REQUEST` for an invalid UUID, `404 NOT_FOUND` for a pathway outside your organization, and `400 BAD_REQUEST` for a pathway that Bland compiled from a V2 agent. |
+| `request_policy` | `string` | Yes | `honor` (the request's call settings win) or `agent_owned` (the agent's settings win). Any other value, or a missing value, returns `400 BAD_REQUEST`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. Returns `404 NOT_FOUND` when the pathway has no split. Create one with [Set Migration Split](https://docs.bland.ai/api-v1/put/convo-pathway-id-migration-split). |
+| `data` | `object \| null` | No | — |
+| `request_policy` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  migration_split?: {
+    agent_id?: string | null,
+    v2_percentage?: number | null,
+    request_policy?: string | null,
+    updated_at?: string | null,
+    rollout_id?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

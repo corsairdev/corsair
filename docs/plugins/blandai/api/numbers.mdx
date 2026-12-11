@@ -1,0 +1,447 @@
+---
+title: "Bland AI API: Numbers"
+sidebarTitle: "Numbers"
+description: "Bland AI API reference for Numbers: 10 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createInboundSession
+
+`numbers.createInboundSession`
+
+Create a session token that can be used to pass variables to inbound calls via SIP headers. This allows you to tie specific data to a call session before the call is initiated. This endpoint creates a session token that can be used to pass variables to inbound calls when connecting via SIP. When you create a session using this endpoint, you receive a token that can be passed as the `x-bland-session-id` SIP header. Any call made to your inbound number with this header will automatically include the variables you specified when creating the session. Use Case: This is particularly useful when you need to pass context or variables to an inbound call before the caller connects. For example, you might want to include customer information, campaign data, or other relevant context that your pathway can access during the call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.numbers.createInboundSession({ phone_number: '+14155550104' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | The inbound phone number that this session will be associated with. This should be a phone number you own and have configured for inbound calls. Example format: `"+12223334444"` |
+| `request_data` | `Record<string, any>` | No | Optional variables that will be available in your pathway when a call is made using this session token. These variables can include any data you want to pass to the call context. Example: |
+| `voice` | `string` | No | The voice of the agent to use for the call. This can be the name, or the ID of the voice. Example: |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | The session token that should be passed as the `x-bland-session-id` SIP header when making the inbound call. |
+| `expires_at` | `string \| null` | No | ISO 8601 timestamp indicating when this session token expires. Sessions have a limited lifetime for security purposes. The default is 1 hour. |
+
+
+
+---
+
+## delete
+
+`numbers.delete`
+
+Remove an inbound number that was uploaded through your own Twilio account. See Custom Twilio Integration for more information.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.numbers.delete({ phone_number: '+14155550105' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `encrypted_key` | `string` | No | The `encrypted_key` for the Twilio account that owns the phone number you want to delete. Learn more about BYOT [here](https://docs.bland.ai/tutorials/custom-twilio). |
+| `phone_number` | `string` | Yes | The phone number you want to remove from Bland's system. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `message` | `string \| null` | No | A message saying whether the deletion succeeded, or a helpful message describing why it failed. |
+
+
+
+---
+
+## get
+
+`numbers.get`
+
+Retrieve settings for your inbound phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.numbers.get({ phone_number: '+14155550105' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | The inbound phone number to update. Formatting notes: - The `'+'` or `'%2B'` prefix is optional. - Will assume a US country code if no country code is provided. Valid Examples for `+13334445555`: - `%2B13334445555` - `13334445555` - `3334445555` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The timestamp when the inbound number was configured. |
+| `phone_number` | `string \| null` | No | The specific inbound phone number. |
+| `prompt` | `string \| null` | No | The prompt your agent is using. |
+| `webhook` | `string \| null` | No | The webhook URL, if any, where transcripts are sent after each call to the number completes. |
+| `voice` | `number \| null` | No | The `voice` your agent is currently using. For more information, see [List Voices](https://docs.bland.ai/api-v1/get/voices). |
+| `background_track` | `string \| null` | No | The background track your agent is using. Will be `null` by default, until an option such as `office`, `cafe`, `restaurant`, or `none` is applied. |
+| `pathway_id` | `string \| null` | No | The `pathway_id` your agent is using. |
+| `dynamic_data` | `string \| null \| null` | No | Any dynamic data associated with the inbound number, if applicable. |
+| `max_duration` | `number \| null` | No | The maximum duration of a call to the inbound number, in minutes. |
+| `fallback_number` | `string \| null` | No | A pre-configured phone number used as a forwarding destination during Bland maintenance windows. Does not affect normal call routing. Returns `null` if no fallback is configured. |
+| `voice_id` | `number \| null` | No | — |
+
+
+
+---
+
+## getVoicePool
+
+`numbers.getVoicePool`
+
+List the voices in an inbound number's voice pool.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.numbers.getVoicePool({ phone_number: '+14155550105' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | The inbound number to read, in E.164 format (for example `+15551234567`). SIP DIDs are matched in the form they are stored, so a numeric DID such as `9994221001` also resolves. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voice_pool?: {
+    id?: string | null,
+    voice?: {
+      id?: string | null,
+      name?: string | null,
+      voice_id?: string | null,
+      service?: string | null | null
+    } | null,
+    created_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`numbers.import`
+
+Add inbound numbers to Bland from your own Twilio account. See Custom Twilio Integration for more information.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.numbers.import({
+	numbers: ['+14155550123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `encrypted_key` | `string` | No | The encrypted_key of the Twilio account you want to upload numbers from. Learn more about BYOT [here](https://docs.bland.ai/tutorials/custom-twilio). |
+| `numbers` | `string[]` | Yes | An array of phone numbers you want to upload to Bland. Include the leading `'+'`, country code and the phone number without any special characters. Example: `["+12223334444", "+13334445555"]` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `message` | `string \| null` | No | A message saying whether the insertion succeeded, or a helpful message describing why it failed. |
+| `inserted` | `string[] \| null` | No | An array of phone numbers that were successfully inserted. Any phone numbers that failed to be inserted will not be included in this array - for example if they are already in your account or not associated with the sepcified Twilio account. |
+
+
+
+---
+
+## list
+
+`numbers.list`
+
+Retrieves a list of all inbound phone numbers configured for your account, along with their associated settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.numbers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `encrypted_key` | `string` | No | Use your own Twilio account and only return inbound numbers associated with that account sid (optional). Learn more about BYOT [here](https://docs.bland.ai/tutorials/custom-twilio). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_numbers` | `any[] \| null` | No | An array of objects, each representing an inbound phone number and its configuration. |
+
+
+
+---
+
+## purchase
+
+`numbers.purchase`
+
+Purchase a new phone number (inbound/outbound). ($15/mo. subscription using your stored payment method). Buys a phone number, billed to the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.numbers.purchase({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `area_code` | `string` | No | Choose a three-digit area code for your phone number. If set as a parameter, a number will only be purchased by exact match if available. Default: 415. |
+| `country_code` | `string` | No | Choose a country code for your phone number. Options: `"US"` or `"CA"` for Canada. For others, please contact support. Default: US. |
+| `phone_number` | `string` | No | Specify an exact phone number you'd like to use. If provided, will override the `area_code` parameter and does not fall back to any other number. Example of the correct format (Note the `"+1"` is mandatory): `"+12223334444"` |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setVoicePool
+
+`numbers.setVoicePool`
+
+Replace the voice pool on an inbound number. Marked destructive: changes the voices live callers on the number hear.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.numbers.setVoicePool({
+	phone_number: '+14155550105',
+	voice_ids: ['bad67584-9418-4c30-acf2-eb07d4f4fac7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | The inbound number to configure, in E.164 format (for example `+15551234567`). SIP DIDs are matched in the form they are stored, so a numeric DID such as `9994221001` also resolves. |
+| `voice_ids` | `any[]` | Yes | The voices to put in the pool. At most 20, or the request is rejected with a 400. Each must be a voice `id` from [List Voices](https://docs.bland.ai/api-v1/get/voices), which is a UUID, not the provider-facing `voice_id` string on the same object. You can use any public voice, plus the cloned voices your organization owns. An ID that is a well-formed UUID but does not match a voice you can use is dropped without an error. Compare `count` in the response against the number you sent to catch this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`numbers.update`
+
+Update your inbound agent's settings, prompt and other details. Marked destructive (X63): `webhook` sends every inbound call's transcript and details on this number to that URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.numbers.update({ phone_number: '+14155550105', prompt: 'You\'re Blandie, the helpful AI assistant. Greet the caller, find out why they are calling and help them book an appointment.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `encrypted_key` | `string` | No | The `encrypted_key` for the Twilio account that owns the phone number you want to modify. Not required if you are using a Bland phone number. Learn more about BYOT [here](https://docs.bland.ai/tutorials/custom-twilio). |
+| `phone_number` | `string` | Yes | The inbound phone number you wish to update. Formatting Notes: - The `'+'` or `'%2B'` prefix is optional. - Will assume a US country code if no country code is provided. Valid Examples for `+13334445555`: - `%2B13334445555` - `13334445555` - `3334445555` |
+| `prompt` | `string` | Yes | Provide instructions, relevant information, and examples of the ideal conversation flow. For inbound numbers, consider including additional context about the purpose of the call, and what types of callers to expect. #### Out-of-the-Box Behaviors (Summarized): - Speech pattern: Direct, concise, casual - Spells out symbols, acronyms, abbreviations, percentages, etc. ($4,000,000 -&gt; "four million dollars") - Asks clarifying questions #### Prompting Tips: - Want to easily test out exactly how your agent will behave? - [Try out Agent Testing!](https://app.bland.ai/home?page=testing) - Aim for less than &gt;2,000 characters where possible. - Simple, direct prompts are the most predictable and reliable. - Frame instructions positively: - `"Do this"` rather than `"Don't do this"`. - Ex. "Keep the conversation casual" rather than "Don't be too formal". - This gives concrete examples of what to do, instead of leaving expected behavior open to interpretation. |
+| `pathway_id` | `string` | No | Set the pathway that your agent will follow. This will override the `prompt` field, so there is no need to pass the 'prompt' field if you are setting a pathway. Warning: Setting a pathway will set the following fields to `null` / their default value - `prompt`, `first_sentence`, `model`, `dynamic_data`, `tools`, `transfer_list` Set to `null` or an empty string to clear the pathway. |
+| `pathway_version` | `number` | No | The version number of the pathway to use for the call. Defaults to the production version. |
+| `voice` | `string` | No | Set your agent's voice - all available voices can be found with the [List Voices](https://docs.bland.ai/api-v1/get/voices) endpoint. |
+| `background_track` | `string` | No | Select an audio track that you'd like to play in the background during the call. The audio will play continuously when the agent isn't speaking, and is incorporated into it's speech as well. Use this to provide a more natural, seamless, engaging experience for the conversation. We've found this creates a significantly smoother call experience by minimizing the stark differences between total silence and the agent's speech. Options: - `null` - Default, will play audible but quiet phone static. - `office` - Office-style soundscape. Includes faint typing, chatter, clicks, and other office sounds. - `cafe` - Cafe-like soundscape. Includes faint talking, clinking, and other cafe sounds. - `restaurant` - Similar to `cafe`, but more subtle. - `none` - Minimizes background noise |
+| `first_sentence` | `string` | No | Makes your agent say a specific phrase or sentence for its first response. |
+| `summary_prompt` | `string` | No | (Optional) Custom instructions for how the call summary should be generated after the call completes. Use this to provide specific guidance or context for the AI when writing the post-call summary. Maximum length: 2000 characters. Example: |
+| `block_interruptions` | `boolean` | No | When set to `true`, the AI will not respond or process interruptions from the user. Default: false. |
+| `model` | `string` | No | Select a model to use for your call. Options: `base` or `turbo`. In nearly all cases, `base` is the best choice for now. There are two different ways to use Bland: - `model: base` - The original, follows scripts/procedures most effectively. - Supports all features and capabilities. - Best for Custom Tools - `model: turbo` - The absolute fastest latency possible, can be verbose at times - Limited capabilities currently (excludes Transferring, IVR navigation, Custom Tools) - Extremely realistic conversation capabilities |
+| `request_data` | `Record<string, any>` | No | Request data fields are available to the AI agent during the call when referenced in the associated pathway or task. This data is accessible in variables if the call is answered. For example, let's say in your app you want to programmatically set the name of the person you're calling. You could set `request_data` to: |
+| `tools` | `any[]` | No | Interact with the real world through API calls. Detailed tutorial here: [Custom Tools](https://docs.bland.ai/tutorials/custom-tools) |
+| `language` | `string` | No | Select a supported language of your choice. Optimizes every part of our API for that language - transcription, speech, and other inner workings. The available language options are as follows: - `auto` - Auto Detect - `en` - English - `en-US` - English (US) - `en-GB` - English (UK) - `en-AU` - English (Australia) - `en-NZ` - English (New Zealand) - `en-IN` - English (India) - `zh` - Chinese (Mandarin, Simplified) - `zh-CN` - Chinese (Mandarin, Simplified, China) - `zh-Hans` - Chinese (Mandarin, Simplified, Hans) - `zh-TW` - Chinese (Mandarin, Traditional) - `zh-Hant` - Chinese (Mandarin, Traditional, Hant) - `es` - Spanish - `es-419` - Spanish (Latin America) - `fr` - French - `fr-CA` - French (Canada) - `de` - German - `el` - Greek - `hi` - Hindi - `hi-Latn` - Hindi (Latin script) - `ja` - Japanese - `ko` - Korean - `ko-KR` - Korean (Korea) - `pt` - Portuguese - `pt-BR` - Portuguese (Brazil) - `pt-PT` - Portuguese (Portugal) - `it` - Italian - `nl` - Dutch - `pl` - Polish - `ru` - Russian - `sv` - Swedish - `sv-SE` - Swedish (Sweden) - `da` - Danish - `da-DK` - Danish (Denmark) - `fi` - Finnish - `id` - Indonesian - `ms` - Malay - `tr` - Turkish - `uk` - Ukrainian - `bg` - Bulgarian - `cs` - Czech - `ro` - Romanian - `sk` - Slovak - `hu` - Hungarian - `no` - Norwegian - `vi` - Vietnamese - `babel` - Babel (Experimental) |
+| `timezone` | `string` | No | Set the timezone for the call. Handled automatically for calls in the US. This helps significantly with use cases that rely on appointment setting, scheduling, or behaving differently based on the time of day. Timezone options are [here](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) in the TZ identifier column. |
+| `transfer_phone_number` | `string` | No | A phone number that the agent can transfer to under specific conditions - such as being asked to speak to a human or supervisor. Set to `null` to remove. For best results: - Specify conditions that the agent should transfer to a human under (examples are great!) - In the `task`, refer to the action solely as "transfer" or "transferring". - Alternate phrasing such as "swap" or "switch" can mislead the agent, causing the action to be ignored. |
+| `fallback_number` | `string` | No | A phone number to forward inbound calls to during Bland maintenance windows. Configure this ahead of any announced maintenance period. Setting this field does not affect normal call routing, your agent will continue to handle calls as usual. Bland activates the redirect only during maintenance, at which point calls are immediately forwarded to this number instead of reaching the agent. Set to `null` or an empty string to remove the configured fallback. |
+| `memory_id` | `string` | No | Attach a [memory store](https://docs.bland.ai/api-v1/post/memory-create) to the inbound agent so calls to this number share context across sessions. Pass the `memory_id` returned by [Create Memory](https://docs.bland.ai/api-v1/post/memory-create). Set to `null` or an empty string to detach. |
+| `pronunciation_guide` | `any[]` | No | Array of objects that guides the agent on how to say specific words. Use this to improve clarity for acronyms, names, brand terms, or jargon. - `word`: the word you want to guide the LLM on how to pronounce - `pronunciation`: how the AI should pronounce the word, using syllables or space-separated characters. For example, `"A P I"` ensures each letter is spoken clearly rather than read as a word. - `case_sensitive`: whether or not to consider case. Particularly useful with names. EG: 'Max' the name versus 'max' the word. Defaults to false. `Not required`. - `spaced`: whether to match whole words only. When true, "high" will match "high" but not "hightop". When false, it will match any word that contains "high". Defaults to true. `Not required`. |
+| `transfer_list` | `Record<string, any>` | No | Give your agent the ability to transfer calls to a set of phone numbers. Overrides `transfer_phone_number` if a `transfer_list.default` is specified. Will default to `transfer_list.default`, or the chosen phone number. Example usage to route calls to different departments: |
+| `dynamic_data` | `Record<string, any>[] \| string \| null` | No | Integrate data from external APIs into your agent's knowledge. Set to `null` or an empty string to clear dynamic data settings. Detailed usage in the [Send Call](https://docs.bland.ai/api-v1/post/calls#param-dynamic-data) endpoint. |
+| `keywords` | `string[]` | No | These words will be boosted in the transcription engine - recommended for proper nouns or words that are frequently mis-transcribed. For example, if the word "Reece" is frequently transcribed as a homonym like "Reese" you could do this: For stronger keyword boosts, you can place a colon then a boost factor after the word. The default boost factor is 2. |
+| `noise_cancellation` | `boolean` | No | Toggles noise filtering or suppression in the audio stream to filter out background noise. Default: false. |
+| `ignore_button_press` | `boolean` | No | When `true`, DTMF (digit) presses are ignored, disabling menu navigation or call transfers triggered by keypad input. Default: false. |
+| `max_duration` | `number` | No | When the call starts, a timer is set for the `max_duration` minutes. At the end of that timer, if the call is still active it will be automatically ended. Example Values: Default: 30. |
+| `webhook` | `string` | No | When the call ends, we'll send the call details in a POST request to the URL you specify here. The request body will match the response from the [GET /v1/calls/:call_id](https://docs.bland.ai/api-v1/get/calls-id) endpoint. |
+| `webhook_events` | `any[]` | No | Specify which events you want to stream to the webhook, during the call. Options: - `queue` - `call` - `latency` - `webhook` - `tool` - `dynamic_data` - `citations` (Sent separately, Enterprise only) Example payloads: |
+| `metadata` | `Record<string, any>` | No | Add any additional information you want to associate with the call. This can be useful for tracking or categorizing calls. |
+| `record` | `boolean` | No | Controls whether inbound calls to this number are recorded. New phone numbers have recording enabled by default. Set `record` to `false` to turn recording off for this number. When a call completes, you can access the recording through the `recording_url` field in the call details or your webhook. |
+| `citation_schema_ids` | `string[]` | No | The citation schema is an incredibly powerful tool for running **_post call analysis_**, including specific variable extractions, conditional logic, and more. You can build a citation schema [here](https://app.bland.ai/dashboard/analytics?tab=citations). &gt; Note: Citation schemas are very powerful and accurate, but also are more resource intensive to run. As such, for the time being, they are an enterprise-only feature. |
+| `interruption_threshold` | `number` | No | Adjusts how patient the AI is when waiting for the user to finish speaking. Lower values mean the AI will respond more quickly, while higher values mean the AI will wait longer before responding. Default: 500. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Whether the update was successful or not - will be `success` or `error`. |
+| `message` | `string \| null` | No | A message describing the status of the update. |
+| `updates` | `object \| null` | No | An object containing the updated settings for the inbound number. |
+| `failed_updates` | `object \| null` | No | If the update was unsuccessful, this will contain the settings that failed to update. Useful to determine how your request is being interpreted on our end. |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  prompt?: string | null,
+  voice?: string | null,
+  webhook?: any | null | null,
+  first_sentence?: string | null,
+  record?: boolean | null,
+  max_duration?: number | null,
+  model?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failed_updates full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLabel
+
+`numbers.updateLabel`
+
+Update the label shown for one of your inbound phone numbers.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.numbers.updateLabel({ phoneNumber: '+14155550106', newLabel: 'Front desk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | The inbound phone number whose label you want to update. Required format: E.164 (for example, `+12223334444`). |
+| `newLabel` | `string` | Yes | The new label to assign to this inbound number. Constraints: - Max length: `150` characters - Set to an empty string (`""`) to clear the label |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Success response data. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  phone_number?: string | null,
+  label?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

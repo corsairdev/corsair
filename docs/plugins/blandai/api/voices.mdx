@@ -1,0 +1,926 @@
+---
+title: "Bland AI API: Voices"
+sidebarTitle: "Voices"
+description: "Bland AI API reference for Voices: 17 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFromLibrary
+
+`voices.addFromLibrary`
+
+Add a shared library voice to your org so it can be used in your calls and TTS.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.voices.addFromLibrary({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the shared voice to add. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | `success` on success. |
+| `message` | `string \| null` | No | Human-readable confirmation. |
+| `voice` | `object \| null` | No | The newly added voice in your org. See [Get Voice](https://docs.bland.ai/api-v1/get/voices-id#response) for the field list. The `id` is unique to your org, the `voice_id` field points at the underlying model. |
+
+<AccordionGroup>
+<Accordion title="voice full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: any | null | null,
+  public?: boolean | null,
+  ratings?: number | null,
+  tags?: string[] | null,
+  user_id?: string | null,
+  voice_id?: string | null,
+  service?: string | null,
+  finetuned?: boolean | null,
+  consistency?: any | null | null,
+  expressiveness?: any | null | null,
+  voice_meta?: any | null | null,
+  is_creator_voice?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addSample
+
+`voices.addSample`
+
+Append training samples to an existing voice clone you own. Marked destructive (X70): uploads a recording of a person's voice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.voices.addSample({
+	voice_id: '73d4c04b-1e15-4272-9c7f-8d2955914ba9',
+	audio_samples: [{ base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | UUID of the voice to add samples to. Must be a voice your org owns. |
+| `audio_samples` | `object[]` | Yes | WAV files to append. Each file 1-60 seconds, max 10 MB. The combined sample count after this call cannot exceed 5 for a V1 voice. |
+
+<AccordionGroup>
+<Accordion title="audio_samples full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | `success` on success. |
+| `samples` | `object[] \| null` | No | The samples currently attached to the voice after the update. See [List Voice Samples](https://docs.bland.ai/api-v1/get/voices-id-samples#response) for field shape. |
+| `data` | `any \| null \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="samples full type">
+
+```text
+{
+  id?: string | null,
+  voice_id?: string | null,
+  transcription?: any | null | null,
+  duration_seconds?: number | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkNameAvailability
+
+`voices.checkNameAvailability`
+
+Check whether a voice name is available before cloning.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.voices.checkNameAvailability({ name: 'Front desk voice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Voice name to check. 1-30 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | `success` on success. |
+| `result` | `boolean \| null` | No | `true` if the name is available, `false` if it is already in use. |
+| `message` | `string \| null` | No | Human-readable confirmation. |
+
+
+
+---
+
+## clone
+
+`voices.clone`
+
+Create a custom voice clone from audio samples. Marked destructive (X70): uploads recordings of a person's voice and makes a voice from them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.voices.clone({
+	name: 'DocTestClone',
+	audio_samples: [{ base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the voice clone. 1-30 characters. Must be unique in your library. |
+| `audio_samples` | `object[]` | Yes | Audio file or files. Constraints depend on the engine flag (see below). WAV format recommended. |
+| `gender` | `string` | No | `male` or `female`. Optional but recommended; helps the underlying model. |
+| `description` | `string` | No | Free-text description. Surfaced as additional context to the model for tone and style. |
+| `isBTTS_V3` | `boolean` | No | Use the V3 engine. Default if no engine flag is set. Pass `"true"` as a multipart string. |
+| `isBTTS_V2` | `boolean` | No | Use the V2 engine instead of V3. Pass `"true"` as a multipart string. |
+
+<AccordionGroup>
+<Accordion title="audio_samples full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success. |
+| `data` | `object \| null` | No | — |
+| `status` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voice_id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`voices.delete`
+
+Permanently delete a voice you own.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.voices.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the voice to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Confirmation that the voice was deleted. |
+| `errors` | `any[] \| null \| null` | No | `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSamples
+
+`voices.deleteSamples`
+
+Remove one or more training samples from a voice clone you own.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.voices.deleteSamples({
+	id: 'doc_8f2k1x9q',
+	sample_ids: ['d15b199a-1b79-4664-9a9a-b149ee3b136a'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the parent voice. |
+| `sample_ids` | `string[]` | Yes | Array of sample UUIDs to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | `success` on success. |
+| `samples` | `any[] \| null` | No | The samples remaining on the voice after the deletion. |
+
+
+
+---
+
+## get
+
+`voices.get`
+
+Get details on a single voice.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.voices.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Voice UUID or curated voice name. For example: - `GET /v1/voices/d4610ec1-933d-44c9-a05f-53df2437808d` - `GET /v1/voices/Karen` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice` | `object \| null` | No | The voice record. See [List Voices](https://docs.bland.ai/api-v1/get/voices#response) for the full field list. |
+
+<AccordionGroup>
+<Accordion title="voice full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  public?: boolean | null,
+  tags?: string[] | null,
+  user_id?: any | null | null,
+  voice_id?: string | null,
+  service?: string | null,
+  finetuned?: boolean | null,
+  is_creator_voice?: boolean | null,
+  ratings?: number | null,
+  total_ratings?: number | null,
+  average_rating?: number | null,
+  my_rating?: any | null | null,
+  creator_display_name?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSample
+
+`voices.getSample`
+
+Download a single training sample as audio or JSON metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.voices.getSample({ id: 'doc_8f2k1x9q', sample_id: 'a3f8c2d1-4b5e-6789-0abc-def012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the parent voice. |
+| `sample_id` | `string` | Yes | UUID of the sample to fetch. |
+| `format` | `string` | No | Response format. `audio` returns the raw WAV binary, `json` returns sample metadata with base64-encoded audio under `data`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sample` | `object \| null` | No | Only present in JSON mode. |
+
+<AccordionGroup>
+<Accordion title="sample full type">
+
+```text
+{
+  id?: string | null,
+  voice_id?: string | null,
+  transcription?: string | null | null,
+  duration_seconds?: number | null,
+  audio_data?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`voices.getSettings`
+
+Get the current consistency/expressiveness defaults on a voice you own.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.voices.getSettings({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the voice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistency` | `object \| number \| null` | No | — |
+| `expressiveness` | `object \| number \| null` | No | — |
+| `service` | `string \| null` | No | The engine identifier, e.g. `BTTS_V2`. |
+| `limits` | `object \| null` | No | Valid ranges for the tunables. |
+| `boost_language_consistency` | `boolean \| null` | No | — |
+| `data` | `any \| null \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="consistency full type">
+
+```text
+{
+  min?: number | null,
+  max?: number | null
+} | number | null
+```
+</Accordion>
+
+<Accordion title="expressiveness full type">
+
+```text
+{
+  min?: number | null,
+  max?: number | null
+} | number | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  consistency?: {
+    min?: number | null,
+    max?: number | null
+  } | null,
+  expressiveness?: {
+    min?: number | null,
+    max?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`voices.list`
+
+List all voices available to your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.voices.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voices` | `object[] \| null` | No | Array of voices. |
+
+<AccordionGroup>
+<Accordion title="voices full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  public?: boolean | null,
+  tags?: string[] | null,
+  user_id?: string | null | null,
+  voice_id?: string | null,
+  service?: string | null,
+  finetuned?: boolean | null,
+  is_creator_voice?: boolean | null,
+  ratings?: number | null,
+  total_ratings?: number | null,
+  average_rating?: number | null,
+  my_rating?: number | null | null,
+  creator_display_name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSamples
+
+`voices.listSamples`
+
+List the training samples attached to a voice clone you own.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.voices.listSamples({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the voice. |
+| `include_audio` | `boolean` | No | When `true`, includes base64-encoded audio data with each sample. Increases response size significantly. Use [Get Voice Sample](https://docs.bland.ai/api-v1/get/voices-id-samples-sample-id) for a single sample with audio instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `samples` | `object[] \| null` | No | Array of training sample records. Empty array for V3 voices. |
+| `data` | `any \| null \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="samples full type">
+
+```text
+{
+  id?: string | null,
+  voice_id?: string | null,
+  transcription?: string | null | null,
+  duration_seconds?: number | null,
+  audio_data?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShared
+
+`voices.listShared`
+
+Browse the public Bland voice library.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.voices.listShared({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of voices to return. |
+| `offset` | `number` | No | Pagination offset. |
+| `search` | `string` | No | Free-text search across voice name, description, and tags. |
+| `language` | `string` | No | Filter to voices tagged for a specific language (for example `en`, `es`, `ja`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voices` | `object[] \| null` | No | Array of shared voices. |
+
+<AccordionGroup>
+<Accordion title="voices full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  service?: string | null,
+  is_creator_voice?: boolean | null,
+  ratings?: number | null,
+  rating_count?: number | null,
+  rating_avg?: number | null,
+  trending_score?: number | null,
+  tags?: string[] | null,
+  created_at?: string | null,
+  public?: boolean | null,
+  creator_display_name?: string | null | null,
+  creator_fee_cents_per_1k?: number | null | null,
+  creator_fee_cents_per_10k?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rate
+
+`voices.rate`
+
+Give a public library voice a 1-5 star rating.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.voices.rate({ id: 'doc_8f2k1x9q', rating: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the voice to rate. |
+| `rating` | `number` | Yes | Rating value, 1 to 5. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | `success` on success. |
+| `total_ratings` | `number \| null` | No | The voice's new total rating count. |
+| `average_rating` | `number \| null` | No | The voice's new average rating. |
+
+
+
+---
+
+## rename
+
+`voices.rename`
+
+Change the display name of a cloned voice you own.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.voices.rename({ id: 'doc_8f2k1x9q', name: 'DocTestRename' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the voice to rename. |
+| `name` | `string` | Yes | New display name. 1-30 characters. Must be unique within your library. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  voice_id?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConfig
+
+`voices.updateConfig`
+
+Update default synthesis settings on a voice you own.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.voices.updateConfig({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the voice to configure. |
+| `consistency` | `number` | No | Default consistency for this voice. Float 0.0-1.0 for V1 voices; integer 1-32 for V2/V3 voices (lower is more consistent). |
+| `expressiveness` | `number` | No | Default expressiveness for V1 voices only. Float 0.0-1.0. |
+| `boost` | `number` | No | Expressiveness boost for V2 and V3 voices only. `0` or `1`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | `success` on success. |
+| `message` | `string \| null` | No | Human-readable confirmation, for example `"Voice configuration updated successfully"`. |
+| `voice` | `object \| null` | No | The updated voice. See [Get Voice](https://docs.bland.ai/api-v1/get/voices-id#response) for the full field list. |
+
+<AccordionGroup>
+<Accordion title="voice full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: any | null | null,
+  public?: boolean | null,
+  ratings?: number | null,
+  tags?: string[] | null,
+  user_id?: string | null,
+  voice_id?: string | null,
+  service?: string | null,
+  finetuned?: boolean | null,
+  consistency?: number | null,
+  expressiveness?: any | null | null,
+  voice_meta?: {
+    per_decode?: number | null
+  } | null,
+  is_creator_voice?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSamples
+
+`voices.updateSamples`
+
+Update the transcription text on one or more training samples.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.voices.updateSamples({
+	id: 'doc_8f2k1x9q',
+	samples: [{ id: 'd15b199a-1b79-4664-9a9a-b149ee3b136a', transcription: 'Hello and welcome to Bland.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the parent voice. |
+| `samples` | `any[]` | Yes | Array of sample updates. Each entry must include `id` and `transcription`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | `success` on success. |
+| `samples` | `object[] \| null` | No | The updated samples. See [List Voice Samples](https://docs.bland.ai/api-v1/get/voices-id-samples#response) for field shape. |
+
+<AccordionGroup>
+<Accordion title="samples full type">
+
+```text
+{
+  id?: string | null,
+  voice_id?: string | null,
+  transcription?: string | null,
+  duration_seconds?: number | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`voices.updateSettings`
+
+Update the consistency/expressiveness defaults on a voice you own.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.voices.updateSettings({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the voice. |
+| `consistency` | `number` | No | Default consistency for V1 and V2 voices. V1: 0-1 float (higher is more consistent). V2: 0-64 integer (lower is more consistent). Reject values outside that range. |
+| `expressiveness` | `number` | No | Default expressiveness for V1 and V2 voices. 0-1 float. |
+| `boost_language_consistency` | `boolean` | No | Boost flag for V3 voices only. `true` adds language-consistency prompting at the cost of some flexibility for code-switching. Disable if your agent needs to speak languages outside the source sample. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistency` | `number \| null` | No | — |
+| `expressiveness` | `number \| null` | No | — |
+| `service` | `string \| null` | No | The engine identifier of the voice. |
+| `boost_language_consistency` | `boolean \| null` | No | — |
+| `data` | `any \| null \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,303 @@
+---
+title: "Celigo API: Errors"
+sidebarTitle: "Errors"
+description: "Celigo API reference for Errors: 7 `celigo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Celigo API reference](/plugins/celigo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`errors.assign`
+
+Assign flow step errors to a user by email
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.errors.assign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `stepId` | `string` | Yes | _id of the export or import step in the flow |
+| `errorIds` | `string[]` | Yes | — |
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorsToReturn` | `string[]` | No | — |
+
+
+
+---
+
+## deleteResolved
+
+`errors.deleteResolved`
+
+Purge resolved errors from a flow step
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.celigo.api.errors.deleteResolved({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `stepId` | `string` | Yes | _id of the export or import step in the flow |
+| `errors` | `string[]` | No | errorIds to act on |
+| `selectAll` | `boolean` | No | — |
+| `lastErrorAt` | `string` | No | With selectAll, only errors at or before this timestamp |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## list
+
+`errors.list`
+
+List open errors for one export or import step of a flow
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.errors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `stepId` | `string` | Yes | _id of the export or import step in the flow |
+| `_flowJobId` | `string` | No | — |
+| `occurredAt_gte` | `string` | No | — |
+| `occurredAt_lte` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `nextPageURL` | `string` | No | nextPageURL from the previous response; when set, it replaces the filters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[]` | Yes | — |
+| `nextPageURL` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  errorId: string,
+  occurredAt?: string,
+  source?: string,
+  code?: string,
+  message?: string,
+  _flowJobId?: string,
+  traceKey?: string,
+  retryDataKey?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResolved
+
+`errors.listResolved`
+
+List resolved errors for one step of a flow
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.errors.listResolved({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `stepId` | `string` | Yes | _id of the export or import step in the flow |
+| `_flowJobId` | `string` | No | — |
+| `occurredAt_gte` | `string` | No | — |
+| `occurredAt_lte` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `nextPageURL` | `string` | No | nextPageURL from the previous response; when set, it replaces the filters |
+| `resolvedAt_gte` | `string` | No | — |
+| `resolvedAt_lte` | `string` | No | — |
+| `resolvedBy` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resolved` | `object[]` | Yes | — |
+| `nextPageURL` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="resolved full type">
+
+```text
+{
+  errorId: string,
+  occurredAt?: string,
+  source?: string,
+  code?: string,
+  message?: string,
+  _flowJobId?: string,
+  traceKey?: string,
+  retryDataKey?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`errors.resolve`
+
+Mark errors on a flow step as resolved
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.errors.resolve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `stepId` | `string` | Yes | _id of the export or import step in the flow |
+| `errors` | `string[]` | No | errorIds to act on |
+| `selectAll` | `boolean` | No | — |
+| `lastErrorAt` | `string` | No | With selectAll, only errors at or before this timestamp |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## retry
+
+`errors.retry`
+
+Retry failed records on a flow step
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.errors.retry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `stepId` | `string` | Yes | _id of the export or import step in the flow |
+| `retryDataKeys` | `string[]` | No | — |
+| `selectAll` | `boolean` | No | — |
+| `lastErrorAt` | `string` | No | With selectAll, only errors at or before this timestamp |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retryErrorCount` | `number` | No | — |
+
+
+
+---
+
+## updateTags
+
+`errors.updateTags`
+
+Set tags on flow step errors
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.errors.updateTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `stepId` | `string` | Yes | _id of the export or import step in the flow |
+| `errors` | `object[]` | Yes | — |
+| `tagIds` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string,
+  rdk?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorsToReturn` | `Record<string, any>` | No | — |
+
+
+
+---
+

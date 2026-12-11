@@ -1,0 +1,1182 @@
+---
+title: "Rippling API: Workflows"
+sidebarTitle: "Workflows"
+description: "Rippling API reference for Workflows: 5 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflows.create`
+
+Create a workflow. The code or automation runs with the company's data, so the call is rated destructive. Rippling scope: workflows.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.workflows.create({
+	actions: [{ id: 'send_welcome', kind: 'run_agent', prompt: 'Send the new hire a welcome message with their first-week schedule.' }],
+	name: 'Welcome new hires',
+	trigger: { kind: 'manual' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name of the workflow, containing 1 to 150 characters. |
+| `description` | `string \| null` | No | Optional description, up to 3000 characters. |
+| `status` | `draft \| published` | No | Initial publication state: draft saves an unpublished configuration; published makes the version available for execution when enabled. |
+| `enabled` | `boolean` | No | Whether the workflow's trigger is active. Draft workflows cannot be enabled. |
+| `trigger` | `object` | Yes | The event or schedule that starts the workflow. The kind field selects the trigger configuration. |
+| `actions` | `object[]` | Yes | Actions to execute in order when the workflow is triggered. Each action's kind selects its configuration; action IDs must be unique. |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  timezone: string,
+  hour: number,
+  minute?: number,
+  kind: daily_schedule
+} | {
+  kind: business_event,
+  event_name: string
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  kind: weekday_schedule
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  days_of_week: number[],
+  kind: weekly_schedule
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  days_of_week: number[],
+  kind: biweekly_schedule
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  kind: monthly_schedule,
+  day_of_month: number
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  kind: monthly_on_day_of_week_schedule,
+  day_of_week: number,
+  week_of_month: number
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  month_of_year: number,
+  day_of_month: number,
+  kind: quarterly_schedule
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  month_of_year: number,
+  day_of_month: number,
+  kind: annual_schedule
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  kind: one_time_schedule,
+  year: number,
+  month_of_year: number,
+  day_of_month: number
+} | {
+  timezone: string,
+  hour?: number,
+  minute?: number,
+  kind: custom_schedule,
+  unit: minutes | hours | days | weeks | months | years,
+  interval: number,
+  days_of_week?: number[] | null,
+  day_of_month?: number | null,
+  month_of_year?: number | null,
+  start_month?: number | null
+} | {
+  timezone: string,
+  kind: cron_schedule,
+  expression: string
+} | {
+  kind: manual
+} | {
+  kind: slack,
+  event_type: message_posted | reaction_added,
+  channel_ids: string[],
+  allowed_sender_group_id?: string | null,
+  message_text_regex?: string | null,
+  reaction_names?: string[],
+  include_thread_replies?: boolean
+} | {
+  kind: inbound_email,
+  recipient_email: string,
+  subject_contains?: string | null,
+  body_contains?: string | null,
+  has_attachment?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    kind: run_agent,
+    id: string,
+    agent_type?: REGISTERED_AGENT | RIPPLING_AI,
+    agent_id?: string | null,
+    role_id?: string | null,
+    mode?: NEW_SESSION | EXISTING_SESSION,
+    session_id?: string | null,
+    prompt: string
+  } | {
+    kind: send_email,
+    id: string,
+    mode: individual | group,
+    to: {
+      recipient_group_id?: string | null,
+      external_emails?: string[],
+      email_type?: work_or_personal_email | work_email_only | personal_email_only | work_and_personal_email | null
+    },
+    subject: string,
+    body: string,
+    cc?: {
+      recipient_group_id?: string | null,
+      external_emails?: string[],
+      email_type?: work_or_personal_email | work_email_only | personal_email_only | work_and_personal_email | null
+    } | null,
+    bcc?: {
+      recipient_group_id?: string | null,
+      external_emails?: string[],
+      email_type?: work_or_personal_email | work_email_only | personal_email_only | work_and_personal_email | null
+    } | null
+  } | {
+    kind: send_sms,
+    id: string,
+    recipient_group_id: string,
+    message: string
+  } | {
+    kind: send_push_notification,
+    id: string,
+    recipient_group_id: string,
+    header: string,
+    message: string
+  } | {
+    kind: create_app_notification,
+    id: string,
+    recipient_group_id: string,
+    task_mode?: separate | shared,
+    due_date?: {
+      kind: date | relative,
+      value: string | number
+    } | null,
+    subject: string,
+    description: string
+  } | {
+    kind: send_slack,
+    id: string,
+    mode: direct | group_direct | public_channel | private_channel,
+    body: string,
+    recipient_group_id?: string | null,
+    channel_id?: string | null
+  } | {
+    kind: send_teams,
+    id: string,
+    mode: direct | channel,
+    message: string,
+    recipient_group_id?: string | null,
+    team_id?: string | null,
+    channel_id?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable workflow definition ID. Use this ID in /workflows/&#123;id&#125;/ and its nested execution routes. |
+| `version_id` | `string \| null` | No | ID of the represented version. Pass the current version ID when updating this workflow. |
+| `name` | `string \| null` | No | Name used to identify the workflow in the builder and API results. API-authored names contain 1 to 150 characters. |
+| `description` | `string \| null \| null` | No | Human-readable description of the workflow, or null when none is set. |
+| `status` | `string \| null` | No | Publication state of this version: draft is an unpublished configuration; published is available for execution when its trigger is enabled. unknown means the state could not be mapped; retrieve again and contact support if it persists. |
+| `enabled` | `boolean \| null` | No | Whether the workflow's trigger is active. A published workflow may still be disabled. |
+| `owner_id` | `string \| null` | No | Rippling role ID of the workflow's owner, set to the calling role on creation. Ownership cannot be changed through this API. |
+| `has_draft` | `boolean \| null` | No | Whether a draft version of this workflow exists. |
+| `created_at` | `string \| null` | No | When the workflow was created, in UTC (ISO 8601). |
+| `updated_at` | `string \| null` | No | When the workflow was last updated, in UTC (ISO 8601). List results are ordered newest first. |
+| `definition` | `object \| null` | No | Editable trigger/actions or a read-only graph summary, selected by kind. |
+| `authoring` | `object \| null` | No | Allowed updates for this caller and version. Consult patchable_fields before updating. |
+| `deletable` | `boolean \| null` | No | Whether this caller may delete the workflow in its current state. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  kind?: string | null,
+  trigger?: {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null
+  } | {
+    kind?: string | null,
+    event_name?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    days_of_week?: number[] | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    days_of_week?: number[] | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null,
+    day_of_month?: number | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null,
+    day_of_week?: number | null,
+    week_of_month?: number | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    month_of_year?: number | null,
+    day_of_month?: number | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    month_of_year?: number | null,
+    day_of_month?: number | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null,
+    year?: number | null,
+    month_of_year?: number | null,
+    day_of_month?: number | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null,
+    unit?: string | null,
+    interval?: number | null,
+    days_of_week?: number[] | null | null,
+    day_of_month?: number | null | null,
+    month_of_year?: number | null | null,
+    start_month?: number | null | null
+  } | {
+    timezone?: string | null,
+    kind?: string | null,
+    expression?: string | null
+  } | {
+    kind?: string | null
+  } | {
+    kind?: string | null,
+    event_type?: string | null,
+    channel_ids?: string[] | null,
+    allowed_sender_group_id?: string | null | null,
+    message_text_regex?: string | null | null,
+    reaction_names?: string[] | null,
+    include_thread_replies?: boolean | null
+  } | {
+    kind?: string | null,
+    recipient_email?: string | null,
+    subject_contains?: string | null | null,
+    body_contains?: string | null | null,
+    has_attachment?: boolean | null
+  } | null,
+  actions?: (
+    {
+      kind?: string | null,
+      id?: string | null,
+      agent_type?: string | null,
+      agent_id?: string | null | null,
+      role_id?: string | null | null,
+      mode?: string | null,
+      session_id?: string | null | null,
+      prompt?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      to?: {
+        recipient_group_id?: string | null | null,
+        external_emails?: string[] | null,
+        email_type?: string | null | null
+      } | null,
+      subject?: string | null,
+      body?: string | null,
+      cc?: {
+        recipient_group_id?: string | null | null,
+        external_emails?: string[] | null,
+        email_type?: string | null | null
+      } | null | null,
+      bcc?: {
+        recipient_group_id?: string | null | null,
+        external_emails?: string[] | null,
+        email_type?: string | null | null
+      } | null | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      recipient_group_id?: string | null,
+      message?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      recipient_group_id?: string | null,
+      header?: string | null,
+      message?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      recipient_group_id?: string | null,
+      task_mode?: string | null,
+      due_date?: {
+        kind?: string | null,
+        value?: string | number | null
+      } | null | null,
+      subject?: string | null,
+      description?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      body?: string | null,
+      recipient_group_id?: string | null | null,
+      channel_id?: string | null | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      message?: string | null,
+      recipient_group_id?: string | null | null,
+      team_id?: string | null | null,
+      channel_id?: string | null | null
+    }
+  )[] | null
+} | {
+  kind?: string | null,
+  trigger?: {
+    kind?: string | null,
+    source_type?: string | null,
+    summary?: string | null
+  } | null,
+  steps?: {
+    kind?: string | null,
+    id?: string | null,
+    source_type?: string | null,
+    name?: string | null,
+    next_ids?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authoring full type">
+
+```text
+{
+  mode?: string | null,
+  patchable_fields?: string[] | null,
+  reason_codes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Delete a workflow. Rippling scope: workflows.read-write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rippling.api.workflows.delete({ id: 'a5a3470a977c7549e0c60eab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Rippling accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`workflows.get`
+
+Retrieve a workflow. Rippling scope: workflows.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.workflows.get({ id: 'a5a3470a977c7549e0c60eab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable workflow definition ID. Use this ID in /workflows/&#123;id&#125;/ and its nested execution routes. |
+| `version_id` | `string \| null` | No | ID of the represented version. Pass the current version ID when updating this workflow. |
+| `name` | `string \| null` | No | Name used to identify the workflow in the builder and API results. API-authored names contain 1 to 150 characters. |
+| `description` | `string \| null \| null` | No | Human-readable description of the workflow, or null when none is set. |
+| `status` | `string \| null` | No | Publication state of this version: draft is an unpublished configuration; published is available for execution when its trigger is enabled. unknown means the state could not be mapped; retrieve again and contact support if it persists. |
+| `enabled` | `boolean \| null` | No | Whether the workflow's trigger is active. A published workflow may still be disabled. |
+| `owner_id` | `string \| null` | No | Rippling role ID of the workflow's owner, set to the calling role on creation. Ownership cannot be changed through this API. |
+| `has_draft` | `boolean \| null` | No | Whether a draft version of this workflow exists. |
+| `created_at` | `string \| null` | No | When the workflow was created, in UTC (ISO 8601). |
+| `updated_at` | `string \| null` | No | When the workflow was last updated, in UTC (ISO 8601). List results are ordered newest first. |
+| `definition` | `object \| null` | No | Editable trigger/actions or a read-only graph summary, selected by kind. |
+| `authoring` | `object \| null` | No | Allowed updates for this caller and version. Consult patchable_fields before updating. |
+| `deletable` | `boolean \| null` | No | Whether this caller may delete the workflow in its current state. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  kind?: string | null,
+  trigger?: {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null
+  } | {
+    kind?: string | null,
+    event_name?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    days_of_week?: number[] | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    days_of_week?: number[] | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null,
+    day_of_month?: number | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null,
+    day_of_week?: number | null,
+    week_of_month?: number | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    month_of_year?: number | null,
+    day_of_month?: number | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    month_of_year?: number | null,
+    day_of_month?: number | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null,
+    year?: number | null,
+    month_of_year?: number | null,
+    day_of_month?: number | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null,
+    unit?: string | null,
+    interval?: number | null,
+    days_of_week?: number[] | null | null,
+    day_of_month?: number | null | null,
+    month_of_year?: number | null | null,
+    start_month?: number | null | null
+  } | {
+    timezone?: string | null,
+    kind?: string | null,
+    expression?: string | null
+  } | {
+    kind?: string | null
+  } | {
+    kind?: string | null,
+    event_type?: string | null,
+    channel_ids?: string[] | null,
+    allowed_sender_group_id?: string | null | null,
+    message_text_regex?: string | null | null,
+    reaction_names?: string[] | null,
+    include_thread_replies?: boolean | null
+  } | {
+    kind?: string | null,
+    recipient_email?: string | null,
+    subject_contains?: string | null | null,
+    body_contains?: string | null | null,
+    has_attachment?: boolean | null
+  } | null,
+  actions?: (
+    {
+      kind?: string | null,
+      id?: string | null,
+      agent_type?: string | null,
+      agent_id?: string | null | null,
+      role_id?: string | null | null,
+      mode?: string | null,
+      session_id?: string | null | null,
+      prompt?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      to?: {
+        recipient_group_id?: string | null | null,
+        external_emails?: string[] | null,
+        email_type?: string | null | null
+      } | null,
+      subject?: string | null,
+      body?: string | null,
+      cc?: {
+        recipient_group_id?: string | null | null,
+        external_emails?: string[] | null,
+        email_type?: string | null | null
+      } | null | null,
+      bcc?: {
+        recipient_group_id?: string | null | null,
+        external_emails?: string[] | null,
+        email_type?: string | null | null
+      } | null | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      recipient_group_id?: string | null,
+      message?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      recipient_group_id?: string | null,
+      header?: string | null,
+      message?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      recipient_group_id?: string | null,
+      task_mode?: string | null,
+      due_date?: {
+        kind?: string | null,
+        value?: string | number | null
+      } | null | null,
+      subject?: string | null,
+      description?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      body?: string | null,
+      recipient_group_id?: string | null | null,
+      channel_id?: string | null | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      message?: string | null,
+      recipient_group_id?: string | null | null,
+      team_id?: string | null | null,
+      channel_id?: string | null | null
+    }
+  )[] | null
+} | {
+  kind?: string | null,
+  trigger?: {
+    kind?: string | null,
+    source_type?: string | null,
+    summary?: string | null
+  } | null,
+  steps?: {
+    kind?: string | null,
+    id?: string | null,
+    source_type?: string | null,
+    name?: string | null,
+    next_ids?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authoring full type">
+
+```text
+{
+  mode?: string | null,
+  patchable_fields?: string[] | null,
+  reason_codes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+List workflows. Rippling scope: workflows.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.workflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Workflow summaries ordered by last update descending. |
+| `next_link` | `string \| null \| null` | No | URL for the next page, or null when no further results remain. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  version_id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  status?: string | null,
+  enabled?: boolean | null,
+  owner_id?: string | null,
+  has_draft?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workflows.update`
+
+Update a workflow. The code or automation runs with the company's data, so the call is rated destructive. Rippling scope: workflows.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.workflows.update({ id: 'a5a3470a977c7549e0c60eab', version_id: 'a999182122d7892ef0fb8aaa', name: 'Welcome new hires and managers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version_id` | `string` | Yes | Current version ID returned by GET /workflows/&#123;id&#125;/. A stale ID produces WORKFLOW_VERSION_CONFLICT; retrieve the current resource and reconcile your changes before submitting an update with the new version ID. |
+| `name` | `string` | No | Replacement display name, containing 1 to 150 characters. Omit to leave unchanged; null is rejected. |
+| `description` | `string \| null` | No | Replacement description, up to 3000 characters. Set null to clear it, or omit to leave unchanged. |
+| `status` | `draft \| published` | No | Replacement publication state: draft saves an unpublished configuration; published makes the version available for execution when enabled. Omit to leave unchanged; null is rejected. |
+| `enabled` | `boolean` | No | Whether the workflow's trigger should be active. Draft workflows cannot be enabled. Omit to leave unchanged; null is rejected. |
+| `trigger` | `object` | No | Replacement trigger configuration, if trigger is listed in authoring.patchable_fields. Omit to leave unchanged; null is rejected. |
+| `actions` | `object[]` | No | Replacement ordered actions, if actions is listed in authoring.patchable_fields. Omit to leave unchanged; null is rejected. |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  timezone: string,
+  hour: number,
+  minute?: number,
+  kind: daily_schedule
+} | {
+  kind: business_event,
+  event_name: string
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  kind: weekday_schedule
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  days_of_week: number[],
+  kind: weekly_schedule
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  days_of_week: number[],
+  kind: biweekly_schedule
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  kind: monthly_schedule,
+  day_of_month: number
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  kind: monthly_on_day_of_week_schedule,
+  day_of_week: number,
+  week_of_month: number
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  month_of_year: number,
+  day_of_month: number,
+  kind: quarterly_schedule
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  month_of_year: number,
+  day_of_month: number,
+  kind: annual_schedule
+} | {
+  timezone: string,
+  hour: number,
+  minute?: number,
+  kind: one_time_schedule,
+  year: number,
+  month_of_year: number,
+  day_of_month: number
+} | {
+  timezone: string,
+  hour?: number,
+  minute?: number,
+  kind: custom_schedule,
+  unit: minutes | hours | days | weeks | months | years,
+  interval: number,
+  days_of_week?: number[] | null,
+  day_of_month?: number | null,
+  month_of_year?: number | null,
+  start_month?: number | null
+} | {
+  timezone: string,
+  kind: cron_schedule,
+  expression: string
+} | {
+  kind: manual
+} | {
+  kind: slack,
+  event_type: message_posted | reaction_added,
+  channel_ids: string[],
+  allowed_sender_group_id?: string | null,
+  message_text_regex?: string | null,
+  reaction_names?: string[],
+  include_thread_replies?: boolean
+} | {
+  kind: inbound_email,
+  recipient_email: string,
+  subject_contains?: string | null,
+  body_contains?: string | null,
+  has_attachment?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    kind: run_agent,
+    id: string,
+    agent_type?: REGISTERED_AGENT | RIPPLING_AI,
+    agent_id?: string | null,
+    role_id?: string | null,
+    mode?: NEW_SESSION | EXISTING_SESSION,
+    session_id?: string | null,
+    prompt: string
+  } | {
+    kind: send_email,
+    id: string,
+    mode: individual | group,
+    to: {
+      recipient_group_id?: string | null,
+      external_emails?: string[],
+      email_type?: work_or_personal_email | work_email_only | personal_email_only | work_and_personal_email | null
+    },
+    subject: string,
+    body: string,
+    cc?: {
+      recipient_group_id?: string | null,
+      external_emails?: string[],
+      email_type?: work_or_personal_email | work_email_only | personal_email_only | work_and_personal_email | null
+    } | null,
+    bcc?: {
+      recipient_group_id?: string | null,
+      external_emails?: string[],
+      email_type?: work_or_personal_email | work_email_only | personal_email_only | work_and_personal_email | null
+    } | null
+  } | {
+    kind: send_sms,
+    id: string,
+    recipient_group_id: string,
+    message: string
+  } | {
+    kind: send_push_notification,
+    id: string,
+    recipient_group_id: string,
+    header: string,
+    message: string
+  } | {
+    kind: create_app_notification,
+    id: string,
+    recipient_group_id: string,
+    task_mode?: separate | shared,
+    due_date?: {
+      kind: date | relative,
+      value: string | number
+    } | null,
+    subject: string,
+    description: string
+  } | {
+    kind: send_slack,
+    id: string,
+    mode: direct | group_direct | public_channel | private_channel,
+    body: string,
+    recipient_group_id?: string | null,
+    channel_id?: string | null
+  } | {
+    kind: send_teams,
+    id: string,
+    mode: direct | channel,
+    message: string,
+    recipient_group_id?: string | null,
+    team_id?: string | null,
+    channel_id?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable workflow definition ID. Use this ID in /workflows/&#123;id&#125;/ and its nested execution routes. |
+| `version_id` | `string \| null` | No | ID of the represented version. Pass the current version ID when updating this workflow. |
+| `name` | `string \| null` | No | Name used to identify the workflow in the builder and API results. API-authored names contain 1 to 150 characters. |
+| `description` | `string \| null \| null` | No | Human-readable description of the workflow, or null when none is set. |
+| `status` | `string \| null` | No | Publication state of this version: draft is an unpublished configuration; published is available for execution when its trigger is enabled. unknown means the state could not be mapped; retrieve again and contact support if it persists. |
+| `enabled` | `boolean \| null` | No | Whether the workflow's trigger is active. A published workflow may still be disabled. |
+| `owner_id` | `string \| null` | No | Rippling role ID of the workflow's owner, set to the calling role on creation. Ownership cannot be changed through this API. |
+| `has_draft` | `boolean \| null` | No | Whether a draft version of this workflow exists. |
+| `created_at` | `string \| null` | No | When the workflow was created, in UTC (ISO 8601). |
+| `updated_at` | `string \| null` | No | When the workflow was last updated, in UTC (ISO 8601). List results are ordered newest first. |
+| `definition` | `object \| null` | No | Editable trigger/actions or a read-only graph summary, selected by kind. |
+| `authoring` | `object \| null` | No | Allowed updates for this caller and version. Consult patchable_fields before updating. |
+| `deletable` | `boolean \| null` | No | Whether this caller may delete the workflow in its current state. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  kind?: string | null,
+  trigger?: {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null
+  } | {
+    kind?: string | null,
+    event_name?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    days_of_week?: number[] | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    days_of_week?: number[] | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null,
+    day_of_month?: number | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null,
+    day_of_week?: number | null,
+    week_of_month?: number | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    month_of_year?: number | null,
+    day_of_month?: number | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    month_of_year?: number | null,
+    day_of_month?: number | null,
+    kind?: string | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null,
+    year?: number | null,
+    month_of_year?: number | null,
+    day_of_month?: number | null
+  } | {
+    timezone?: string | null,
+    hour?: number | null,
+    minute?: number | null,
+    kind?: string | null,
+    unit?: string | null,
+    interval?: number | null,
+    days_of_week?: number[] | null | null,
+    day_of_month?: number | null | null,
+    month_of_year?: number | null | null,
+    start_month?: number | null | null
+  } | {
+    timezone?: string | null,
+    kind?: string | null,
+    expression?: string | null
+  } | {
+    kind?: string | null
+  } | {
+    kind?: string | null,
+    event_type?: string | null,
+    channel_ids?: string[] | null,
+    allowed_sender_group_id?: string | null | null,
+    message_text_regex?: string | null | null,
+    reaction_names?: string[] | null,
+    include_thread_replies?: boolean | null
+  } | {
+    kind?: string | null,
+    recipient_email?: string | null,
+    subject_contains?: string | null | null,
+    body_contains?: string | null | null,
+    has_attachment?: boolean | null
+  } | null,
+  actions?: (
+    {
+      kind?: string | null,
+      id?: string | null,
+      agent_type?: string | null,
+      agent_id?: string | null | null,
+      role_id?: string | null | null,
+      mode?: string | null,
+      session_id?: string | null | null,
+      prompt?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      to?: {
+        recipient_group_id?: string | null | null,
+        external_emails?: string[] | null,
+        email_type?: string | null | null
+      } | null,
+      subject?: string | null,
+      body?: string | null,
+      cc?: {
+        recipient_group_id?: string | null | null,
+        external_emails?: string[] | null,
+        email_type?: string | null | null
+      } | null | null,
+      bcc?: {
+        recipient_group_id?: string | null | null,
+        external_emails?: string[] | null,
+        email_type?: string | null | null
+      } | null | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      recipient_group_id?: string | null,
+      message?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      recipient_group_id?: string | null,
+      header?: string | null,
+      message?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      recipient_group_id?: string | null,
+      task_mode?: string | null,
+      due_date?: {
+        kind?: string | null,
+        value?: string | number | null
+      } | null | null,
+      subject?: string | null,
+      description?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      body?: string | null,
+      recipient_group_id?: string | null | null,
+      channel_id?: string | null | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      message?: string | null,
+      recipient_group_id?: string | null | null,
+      team_id?: string | null | null,
+      channel_id?: string | null | null
+    }
+  )[] | null
+} | {
+  kind?: string | null,
+  trigger?: {
+    kind?: string | null,
+    source_type?: string | null,
+    summary?: string | null
+  } | null,
+  steps?: {
+    kind?: string | null,
+    id?: string | null,
+    source_type?: string | null,
+    name?: string | null,
+    next_ids?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authoring full type">
+
+```text
+{
+  mode?: string | null,
+  patchable_fields?: string[] | null,
+  reason_codes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

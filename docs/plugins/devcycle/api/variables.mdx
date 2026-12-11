@@ -1,0 +1,417 @@
+---
+title: "DevCycle API: Variables"
+sidebarTitle: "Variables"
+description: "DevCycle API reference for Variables: 6 `devcycle.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DevCycle API reference](/plugins/devcycle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variables.create`
+
+Creates a variable (the value an SDK reads) in a project: key, type (String, Boolean, Number or JSON), optional name, description, tags, JSON validation schema and the feature it belongs to. Returns the variable.
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.variables.create({ project: 'checkout-web', key: 'new-checkout-flow', type: 'String' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A Project key or ID |
+| `name` | `string` | No | Variable name |
+| `description` | `string` | No | A description of the Variable |
+| `key` | `string` | Yes | Unique Variable identifier, can be used in the SDK / API to reference by key rather then ID. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `_feature` | `string` | No | The ID of the Feature this Variable belongs to |
+| `type` | `String \| Boolean \| Number \| JSON` | Yes | The type of Variable. Must be one of [String \| Boolean \| Number \| JSON] |
+| `validationSchema` | `object` | No | Validation schema for variable values |
+| `tags` | `string[]` | No | Feature tags. |
+
+<AccordionGroup>
+<Accordion title="validationSchema full type">
+
+```text
+{
+  schemaType: {
+  },
+  enumValues?: {
+  },
+  regexPattern?: string,
+  jsonSchema?: string,
+  description: string,
+  exampleValue: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Variable name |
+| `description` | `string \| null` | No | A description of the Variable |
+| `key` | `string \| null` | No | Unique Variable identifier, can be used in the SDK / API to reference by key rather then ID. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `_id` | `string \| null` | No | A unique Variable ID |
+| `_project` | `string \| null` | No | The ID of the Project this Variable belongs to |
+| `_feature` | `string \| null` | No | The ID of the Feature this Variable belongs to |
+| `type` | `string \| null` | No | The type of Variable. Must be one of [String \| Boolean \| Number \| JSON] |
+| `status` | `string \| null` | No | The status of a Variable. Must be one of [active \| archived] |
+| `source` | `string \| null` | No | The system that was used for the creation of the Variable. |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Variable. |
+| `createdAt` | `string \| null` | No | The date the Variable was created |
+| `updatedAt` | `string \| null` | No | The date the Variable was last updated |
+| `validationSchema` | `object \| null` | No | Validation schema for variable values |
+| `persistent` | `boolean \| null` | No | Boolean indicating if the variable is intended to be long-lived within a feature |
+| `tags` | `string[] \| null` | No | Tags to organize Variables on the dashboard |
+
+<AccordionGroup>
+<Accordion title="validationSchema full type">
+
+```text
+{
+  schemaType?: {
+  } | null,
+  enumValues?: {
+  } | null,
+  regexPattern?: string | null,
+  jsonSchema?: string | null,
+  description?: string | null,
+  exampleValue?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`variables.delete`
+
+Deletes a variable by key or ID. A variable still attached to a feature cannot be deleted (412): remove it from the feature or archive it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.devcycle.api.variables.delete({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Variable key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`variables.get`
+
+Returns a variable by key or ID: type, status, feature, validation schema, tags and where it came from (API, dashboard, code usages, CLI and others).
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.variables.get({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Variable key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Variable name |
+| `description` | `string \| null` | No | A description of the Variable |
+| `key` | `string \| null` | No | Unique Variable identifier, can be used in the SDK / API to reference by key rather then ID. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `_id` | `string \| null` | No | A unique Variable ID |
+| `_project` | `string \| null` | No | The ID of the Project this Variable belongs to |
+| `_feature` | `string \| null` | No | The ID of the Feature this Variable belongs to |
+| `type` | `string \| null` | No | The type of Variable. Must be one of [String \| Boolean \| Number \| JSON] |
+| `status` | `string \| null` | No | The status of a Variable. Must be one of [active \| archived] |
+| `source` | `string \| null` | No | The system that was used for the creation of the Variable. |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Variable. |
+| `createdAt` | `string \| null` | No | The date the Variable was created |
+| `updatedAt` | `string \| null` | No | The date the Variable was last updated |
+| `validationSchema` | `object \| null` | No | Validation schema for variable values |
+| `persistent` | `boolean \| null` | No | Boolean indicating if the variable is intended to be long-lived within a feature |
+| `tags` | `string[] \| null` | No | Tags to organize Variables on the dashboard |
+
+<AccordionGroup>
+<Accordion title="validationSchema full type">
+
+```text
+{
+  schemaType?: {
+  } | null,
+  enumValues?: {
+  } | null,
+  regexPattern?: string | null,
+  jsonSchema?: string | null,
+  description?: string | null,
+  exampleValue?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`variables.list`
+
+Lists a project's variables, filtered by search, feature, type or status (active or archived). Paged with page (from 1) and perPage, sorted with sortBy and sortOrder.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.variables.list({ project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sortBy` | `createdAt \| updatedAt \| name \| key \| propertyKey` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `search` | `string` | No | — |
+| `feature` | `string` | No | — |
+| `type` | `String \| Boolean \| Number \| JSON` | No | — |
+| `status` | `active \| archived` | No | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  key?: string | null,
+  _id?: string | null,
+  _project?: string | null,
+  _feature?: string | null,
+  type?: string | null,
+  status?: string | null,
+  source?: string | null,
+  _createdBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  validationSchema?: {
+    schemaType?: {
+    } | null,
+    enumValues?: {
+    } | null,
+    regexPattern?: string | null,
+    jsonSchema?: string | null,
+    description?: string | null,
+    exampleValue?: {
+    } | null
+  } | null,
+  persistent?: boolean | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`variables.update`
+
+Updates a variable's name, description, type, validation schema, persistence or tags by key or ID (key), and renames it with newKey.
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.variables.update({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Variable key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `name` | `string` | No | Variable name |
+| `description` | `string` | No | A description of the Variable |
+| `newKey` | `string` | No | A new key for the variable (renames it); key names the variable to update. |
+| `type` | `String \| Boolean \| Number \| JSON` | No | The type of Variable. Must be one of [String \| Boolean \| Number \| JSON] |
+| `validationSchema` | `object` | No | Validation schema for variable values |
+| `persistent` | `boolean` | No | Boolean indicating if the variable is intended to be long-lived within a feature |
+| `tags` | `string[]` | No | Tags to organize Variables on the dashboard |
+
+<AccordionGroup>
+<Accordion title="validationSchema full type">
+
+```text
+{
+  schemaType: {
+  },
+  enumValues?: {
+  },
+  regexPattern?: string,
+  jsonSchema?: string,
+  description: string,
+  exampleValue: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Variable name |
+| `description` | `string \| null` | No | A description of the Variable |
+| `key` | `string \| null` | No | Unique Variable identifier, can be used in the SDK / API to reference by key rather then ID. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `_id` | `string \| null` | No | A unique Variable ID |
+| `_project` | `string \| null` | No | The ID of the Project this Variable belongs to |
+| `_feature` | `string \| null` | No | The ID of the Feature this Variable belongs to |
+| `type` | `string \| null` | No | The type of Variable. Must be one of [String \| Boolean \| Number \| JSON] |
+| `status` | `string \| null` | No | The status of a Variable. Must be one of [active \| archived] |
+| `source` | `string \| null` | No | The system that was used for the creation of the Variable. |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Variable. |
+| `createdAt` | `string \| null` | No | The date the Variable was created |
+| `updatedAt` | `string \| null` | No | The date the Variable was last updated |
+| `validationSchema` | `object \| null` | No | Validation schema for variable values |
+| `persistent` | `boolean \| null` | No | Boolean indicating if the variable is intended to be long-lived within a feature |
+| `tags` | `string[] \| null` | No | Tags to organize Variables on the dashboard |
+
+<AccordionGroup>
+<Accordion title="validationSchema full type">
+
+```text
+{
+  schemaType?: {
+  } | null,
+  enumValues?: {
+  } | null,
+  regexPattern?: string | null,
+  jsonSchema?: string | null,
+  description?: string | null,
+  exampleValue?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`variables.updateStatus`
+
+Sets a variable's status to archived or active. Only variables not attached to an active feature can be archived (412).
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.variables.updateStatus({ key: 'new-checkout-flow', project: 'checkout-web', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Variable key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `status` | `active \| archived` | Yes | Status field indicating whether a variable is actively being used, or is archived. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Variable name |
+| `description` | `string \| null` | No | A description of the Variable |
+| `key` | `string \| null` | No | Unique Variable identifier, can be used in the SDK / API to reference by key rather then ID. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `_id` | `string \| null` | No | A unique Variable ID |
+| `_project` | `string \| null` | No | The ID of the Project this Variable belongs to |
+| `_feature` | `string \| null` | No | The ID of the Feature this Variable belongs to |
+| `type` | `string \| null` | No | The type of Variable. Must be one of [String \| Boolean \| Number \| JSON] |
+| `status` | `string \| null` | No | The status of a Variable. Must be one of [active \| archived] |
+| `source` | `string \| null` | No | The system that was used for the creation of the Variable. |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Variable. |
+| `createdAt` | `string \| null` | No | The date the Variable was created |
+| `updatedAt` | `string \| null` | No | The date the Variable was last updated |
+| `validationSchema` | `object \| null` | No | Validation schema for variable values |
+| `persistent` | `boolean \| null` | No | Boolean indicating if the variable is intended to be long-lived within a feature |
+| `tags` | `string[] \| null` | No | Tags to organize Variables on the dashboard |
+
+<AccordionGroup>
+<Accordion title="validationSchema full type">
+
+```text
+{
+  schemaType?: {
+  } | null,
+  enumValues?: {
+  } | null,
+  regexPattern?: string | null,
+  jsonSchema?: string | null,
+  description?: string | null,
+  exampleValue?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

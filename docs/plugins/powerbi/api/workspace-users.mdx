@@ -1,0 +1,206 @@
+---
+title: "Power BI API: Workspace Users"
+sidebarTitle: "Workspace Users"
+description: "Power BI API reference for Workspace Users: 4 `powerbi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Power BI API reference](/plugins/powerbi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`workspaceUsers.add`
+
+Grants the specified user the specified permissions to the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.workspaceUsers.add({
+	groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a',
+	principalType: 'None',
+	identifier: 'Launch checklist',
+	groupUserAccessRight: 'None',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `emailAddress` | `string` | No | Email address of the user |
+| `displayName` | `string` | No | Display name of the principal |
+| `identifier` | `string` | Yes | Identifier of the principal |
+| `graphId` | `string` | No | Identifier of the principal in Microsoft Graph. Only available for admin APIs. |
+| `userType` | `string` | No | Type of the user. |
+| `principalType` | `None \| User \| Group \| App` | Yes | The principal type |
+| `profile` | `object` | No | A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](https://learn.microsoft.com/power-bi/developer/embedded/embed-multi-tenancy). |
+| `groupUserAccessRight` | `None \| Member \| Admin \| Contributor \| Viewer` | Yes | The access right (permission level) that a user has on the workspace |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  id: string,
+  displayName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`workspaceUsers.list`
+
+Returns a list of users that have access to the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceUsers.list({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `top` | `number` | No | Returns only the first n results |
+| `skip` | `number` | No | Skips the first n results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `value` | `object[] \| null` | No | The list of users with access to a workspace |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  groupUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`workspaceUsers.remove`
+
+Deletes the specified user permissions from the specified workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.workspaceUsers.remove({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', user: 'Launch checklist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `user` | `string` | Yes | The email address of the user or object ID of the service principal to delete |
+| `profileId` | `string` | No | The service principal profile ID to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`workspaceUsers.update`
+
+Updates the specified user permissions to the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.workspaceUsers.update({
+	groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a',
+	principalType: 'None',
+	identifier: 'Launch checklist',
+	groupUserAccessRight: 'None',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `emailAddress` | `string` | No | Email address of the user |
+| `displayName` | `string` | No | Display name of the principal |
+| `identifier` | `string` | Yes | Identifier of the principal |
+| `graphId` | `string` | No | Identifier of the principal in Microsoft Graph. Only available for admin APIs. |
+| `userType` | `string` | No | Type of the user. |
+| `principalType` | `None \| User \| Group \| App` | Yes | The principal type |
+| `profile` | `object` | No | A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](https://learn.microsoft.com/power-bi/developer/embedded/embed-multi-tenancy). |
+| `groupUserAccessRight` | `None \| Member \| Admin \| Contributor \| Viewer` | Yes | The access right (permission level) that a user has on the workspace |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  id: string,
+  displayName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,305 @@
+---
+title: "Loops API: Transactional Emails"
+sidebarTitle: "Transactional Emails"
+description: "Loops API reference for Transactional Emails: 7 `loops.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Loops API reference](/plugins/loops/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transactionalEmails.create`
+
+Create a new transactional email. An empty draft email message is created automatically and its `draftEmailMessageId` is returned.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.transactionalEmails.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the transactional email. |
+| `transactionalGroupId` | `string` | No | The ID of the group to add this transactional email to. Defaults to the team's Unsorted group when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `draftEmailMessageId` | `string \| null \| null` | No | — |
+| `draftEmailMessageContentRevisionId` | `string \| null \| null` | No | — |
+| `publishedEmailMessageId` | `string \| null \| null` | No | — |
+| `transactionalGroupId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `dataVariables` | `string[] \| null` | No | — |
+
+
+
+---
+
+## ensureDraft
+
+`transactionalEmails.ensureDraft`
+
+Ensure the transactional email has a draft email message. If a draft already exists it is returned unchanged; otherwise a new empty draft is created (seeded from the most recent published version when present).
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.transactionalEmails.ensureDraft({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionalId` | `string` | Yes | The ID of the transactional email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `draftEmailMessageId` | `string \| null \| null` | No | — |
+| `draftEmailMessageContentRevisionId` | `string \| null \| null` | No | — |
+| `publishedEmailMessageId` | `string \| null \| null` | No | — |
+| `transactionalGroupId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `dataVariables` | `string[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`transactionalEmails.get`
+
+Retrieve a single transactional email by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.transactionalEmails.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionalId` | `string` | Yes | The ID of the transactional email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `draftEmailMessageId` | `string \| null \| null` | No | — |
+| `publishedEmailMessageId` | `string \| null \| null` | No | — |
+| `transactionalGroupId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `dataVariables` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getMetrics
+
+`transactionalEmails.getMetrics`
+
+Retrieve all-time delivery metrics for a transactional email, totalled across every published version.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.transactionalEmails.getMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionalId` | `string` | Yes | The ID of the transactional email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sends` | `number \| null` | No | — |
+| `deliveries` | `number \| null` | No | — |
+| `spamReports` | `number \| null` | No | — |
+| `hardBounces` | `number \| null` | No | — |
+| `softBounces` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`transactionalEmails.list`
+
+Retrieve a paginated list of transactional emails, most recently created first.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.transactionalEmails.list({ perPage: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `perPage` | `number` | No | How many results to return in each request. Must be between 10 and 50. Default is 20. |
+| `cursor` | `string` | No | A cursor to return a specific page of results. Cursors can be found from the `pagination.nextCursor` value in each response. |
+| `transactionalGroupId` | `string` | No | Only return transactional emails in this transactional group. An ID that matches no group returns an empty list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  totalResults?: number | null,
+  returnedResults?: number | null,
+  perPage?: number | null,
+  totalPages?: number | null,
+  nextCursor?: string | null | null,
+  nextPage?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  name?: string | null,
+  draftEmailMessageId?: string | null | null,
+  publishedEmailMessageId?: string | null | null,
+  transactionalGroupId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  dataVariables?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`transactionalEmails.publish`
+
+Publish the transactional email's current draft email message. The draft becomes the published version and the draft is cleared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loops.api.transactionalEmails.publish({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionalId` | `string` | Yes | The ID of the transactional email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `draftEmailMessageId` | `string \| null \| null` | No | — |
+| `publishedEmailMessageId` | `string \| null \| null` | No | — |
+| `transactionalGroupId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `dataVariables` | `string[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`transactionalEmails.update`
+
+Update a transactional email's name or group. At least one field must be provided.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.transactionalEmails.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionalId` | `string` | Yes | The ID of the transactional email. |
+| `name` | `string` | No | — |
+| `transactionalGroupId` | `string` | No | The ID of the group to move this transactional email to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `draftEmailMessageId` | `string \| null \| null` | No | — |
+| `publishedEmailMessageId` | `string \| null \| null` | No | — |
+| `transactionalGroupId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `dataVariables` | `string[] \| null` | No | — |
+
+
+
+---
+

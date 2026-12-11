@@ -1,0 +1,261 @@
+---
+title: "Smartsheet API: Automation Rules"
+sidebarTitle: "Automation Rules"
+description: "Smartsheet API reference for Automation Rules: 4 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`automationRules.delete`
+
+Delete an automation rule. Deletes an automation rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.automationRules.delete({ sheetId: 4583173393803140, automationRuleId: 789994550205316 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `automationRuleId` | `number \| string` | Yes | ID of the automation rule being accessed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `version` | `number \| null \| null` | No | New version of the sheet. Applicable only for operations which update sheet data. |
+
+
+
+---
+
+## get
+
+`automationRules.get`
+
+Get an automation rule. Returns the specified automation rule, including any action values.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.automationRules.get({ sheetId: 4583173393803140, automationRuleId: 789994550205316 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `automationRuleId` | `number \| string` | Yes | ID of the automation rule being accessed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | AutomationRule ID. |
+| `action` | `any \| null` | No | An [AutomationAction object](/api/smartsheet/openapi/automationrules/automationaction) containing information for this rule, such as type, recipients, and frequency. |
+| `createdAt` | `string \| number \| null` | No | A timestamp of when the rule was originally added. |
+| `createdBy` | `object \| null` | No | `User` object containing `name` and `email` of the creator of this rule. |
+| `disabledReason` | `string \| null` | No | Machine-readable reason a rule is disabled: * `APPROVAL_COLUMN_MISSING` This rule's approval status column has been deleted. * `APPROVAL_COLUMN_WRONG_TYPE` The approval column must be a dropdown column. * `AUTOMATION_NOT_ENABLED_FOR_ORG` To create or edit automated actions, you need to upgrade your organization account to a Business or Enterprise plan. * `COLUMN_MISSING` A column referenced by this rule has been deleted. * `COLUMN_TYPE_INCOMPATIBLE` A column referenced by this rule has been changed to an incompatible column type. * `NO_POTENTIAL_RECIPIENTS` This rule has no recipients that will be able to receive notifications based on this sheet's permission settings or this account's approved domain sharing list. * `NO_VALID_SELECTED_COLUMNS` All selected columns for this rule have been deleted. |
+| `disabledReasonText` | `string \| null` | No | Descriptive reason a rule is disabled. |
+| `enabled` | `boolean \| null` | No | If true, indicates that the rule is active. |
+| `modifiedAt` | `string \| number \| null` | No | The datetime for when the change was made to the rule. |
+| `modifiedBy` | `object \| null` | No | `User` object containing the `name` and `email` of the user that made the change. |
+| `name` | `string \| null` | No | Rule name as shown in the UI. |
+| `userCanModify` | `boolean \| null` | No | If true, indicates that the current user can modify the rule. |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="modifiedBy full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`automationRules.list`
+
+List all automation rules. Returns all automation rules associated with the specified sheet. Multistep workflows are not returned via the API.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.automationRules.list({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `includeAll` | `boolean` | No | If true, include all results, that is, do not paginate. Mutually exclusive with page and pageSize (they are ignored if includeAll=true is specified). |
+| `page` | `number` | No | Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. |
+| `pageSize` | `number` | No | The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number \| null` | No | The current page in the full result set that the data array represents. NOTE when a page number greater than totalPages is requested, the last page is instead returned. |
+| `pageSize` | `number \| null \| null` | No | The number of items in a page. Omitted if there is no limit to page size (and hence, all results are included). Unless otherwise specified, this defaults to 100 for most endpoints. |
+| `totalPages` | `number \| null` | No | The total number of pages in the full result set. |
+| `totalCount` | `number \| null` | No | The total number of items in the full result set. |
+| `data` | `object[] \| null` | No | list of Automation Rules |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  action?: any | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  disabledReason?: string | null,
+  disabledReasonText?: string | null,
+  enabled?: boolean | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  userCanModify?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`automationRules.update`
+
+Update an automation rule. Setting `enabled` turns the rule on, and it starts sending its alerts, approval or update requests to people. Updates an existing automation rule. When sending an AutomationRule, you must always specify **action.type** and it must match the existing rule type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.automationRules.update({ sheetId: 4583173393803140, automationRuleId: 789994550205316 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `automationRuleId` | `number \| string` | Yes | ID of the automation rule being accessed |
+| `id` | `number` | No | AutomationRule ID. |
+| `action` | `any` | No | An [AutomationAction object](/api/smartsheet/openapi/automationrules/automationaction) containing information for this rule, such as type, recipients, and frequency. |
+| `createdAt` | `string \| number` | No | A timestamp of when the rule was originally added. |
+| `createdBy` | `object` | No | `User` object containing `name` and `email` of the creator of this rule. |
+| `disabledReason` | `APPROVAL_COLUMN_MISSING \| APPROVAL_COLUMN_WRONG_TYPE \| AUTOMATION_NOT_ENABLED_FOR_ORG \| COLUMN_MISSING \| COLUMN_TYPE_INCOMPATIBLE \| NO_POTENTIAL_RECIPIENTS \| NO_VALID_SELECTED_COLUMNS` | No | Machine-readable reason a rule is disabled: * `APPROVAL_COLUMN_MISSING` This rule's approval status column has been deleted. * `APPROVAL_COLUMN_WRONG_TYPE` The approval column must be a dropdown column. * `AUTOMATION_NOT_ENABLED_FOR_ORG` To create or edit automated actions, you need to upgrade your organization account to a Business or Enterprise plan. * `COLUMN_MISSING` A column referenced by this rule has been deleted. * `COLUMN_TYPE_INCOMPATIBLE` A column referenced by this rule has been changed to an incompatible column type. * `NO_POTENTIAL_RECIPIENTS` This rule has no recipients that will be able to receive notifications based on this sheet's permission settings or this account's approved domain sharing list. * `NO_VALID_SELECTED_COLUMNS` All selected columns for this rule have been deleted. |
+| `disabledReasonText` | `string` | No | Descriptive reason a rule is disabled. |
+| `enabled` | `boolean` | No | If true, indicates that the rule is active. |
+| `modifiedAt` | `string \| number` | No | The datetime for when the change was made to the rule. |
+| `modifiedBy` | `object` | No | `User` object containing the `name` and `email` of the user that made the change. |
+| `name` | `string` | No | Rule name as shown in the UI. |
+| `userCanModify` | `boolean` | No | If true, indicates that the current user can modify the rule. |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  email?: string
+}
+```
+</Accordion>
+
+<Accordion title="modifiedBy full type">
+
+```text
+{
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  action?: any | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  disabledReason?: string | null,
+  disabledReasonText?: string | null,
+  enabled?: boolean | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  userCanModify?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

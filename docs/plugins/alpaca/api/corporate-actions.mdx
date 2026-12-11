@@ -1,0 +1,292 @@
+---
+title: "Alpaca API: Corporate Actions"
+sidebarTitle: "Corporate Actions"
+description: "Alpaca API reference for Corporate Actions: 1 `alpaca.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`corporateActions.list`
+
+This endpoint provides data about the corporate actions for each given symbol over a specified time period. By default (`data_quality=complete`), corporate actions that are still incomplete (for example, missing required fields such as ex-date or CUSIP/ISIN) and have not yet been processed are excluded from the response. Pass `data_quality=all` to also receive those early, incomplete records. Already-processed corporate actions are always returned when `data_quality=complete`, even if they would otherwise be considered incomplete. ⚠️ Warning Currently Alpaca has no guarantees on the creation time of corporate actions. There may be delays in receiving corporate actions from our data providers, and there may be delays in processing and making them available via this API. As a result, corporate actions may not be available immediately after they are announced.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.corporateActions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | No | A comma-separated list of symbols. |
+| `cusips` | `string` | No | A comma-separated list of CUSIPs. |
+| `types` | `string` | No | A comma-separated list of types. If not provided, search all types. The following types are supported: reverse_split; forward_split; unit_split; cash_dividend; stock_dividend; spin_off; cash_merger; stock_merger; stock_and_cash_merger; redemption; name_change; worthless_removal; rights_distribution; partial_call; reorganization; capital_gains_distribution. |
+| `region` | `us \| non_us \| all` | No | The region to filter corporate actions by. `us`: only US corporate actions; `non_us`: only non-US corporate actions; `all`: both US and non-US corporate actions. |
+| `start` | `string` | No | The inclusive start of the interval. The corporate actions are sorted by their `process_date`. Format: YYYY-MM-DD. Default: current day. |
+| `end` | `string` | No | The inclusive end of the interval. The corporate actions are sorted by their `process_date`. Format: YYYY-MM-DD. Default: current day. |
+| `ids` | `string` | No | A comma-separated list of corporate action IDs. This parameter is mutually exclusive with all other filters (symbols, types, start, end, region, data_quality). |
+| `limit` | `number` | No | Maximum number of corporate actions to return in a response. The limit applies to the total number of data points, not the count per symbol! Use `next_page_token` to fetch the next set of corporate actions. |
+| `data_quality` | `complete \| all` | No | Controls which corporate actions are returned based on data quality. `complete` (default): exclude corporate actions that are still missing required; fields (for example, ex-date or CUSIP/ISIN) and have not yet been processed. Already-processed corporate actions are always included, even if they would otherwise be considered incomplete. `all`: return matching corporate actions regardless of field completeness. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `corporate_actions` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+
+<AccordionGroup>
+<Accordion title="corporate_actions full type">
+
+```text
+{
+  capital_gains_distributions?: {
+    currency?: string | null,
+    cusip?: string | null,
+    ex_date?: string | null,
+    id?: string | null,
+    isin?: string | null,
+    long_term_rate?: number | null,
+    payable_date?: string | null,
+    process_date?: string | null,
+    record_date?: string | null,
+    short_term_rate?: number | null,
+    symbol?: string | null
+  }[] | null,
+  cash_dividends?: {
+    currency?: string | null,
+    cusip?: string | null,
+    due_bill_off_date?: string | null,
+    due_bill_on_date?: string | null,
+    ex_date?: string | null,
+    foreign?: boolean | null,
+    id?: string | null,
+    isin?: string | null,
+    payable_date?: string | null,
+    process_date?: string | null,
+    rate?: number | null,
+    record_date?: string | null,
+    special?: boolean | null,
+    sub_type?: string | null,
+    symbol?: string | null
+  }[] | null,
+  cash_mergers?: {
+    acquiree_cusip?: string | null,
+    acquiree_isin?: string | null,
+    acquiree_symbol?: string | null,
+    acquirer_cusip?: string | null,
+    acquirer_isin?: string | null,
+    acquirer_symbol?: string | null,
+    currency?: string | null,
+    effective_date?: string | null,
+    id?: string | null,
+    payable_date?: string | null,
+    process_date?: string | null,
+    rate?: number | null
+  }[] | null,
+  forward_splits?: {
+    currency?: string | null,
+    cusip?: string | null,
+    due_bill_redemption_date?: string | null,
+    ex_date?: string | null,
+    id?: string | null,
+    isin?: string | null,
+    new_rate?: number | null,
+    old_rate?: number | null,
+    payable_date?: string | null,
+    process_date?: string | null,
+    record_date?: string | null,
+    symbol?: string | null
+  }[] | null,
+  name_changes?: {
+    currency?: string | null,
+    id?: string | null,
+    new_cusip?: string | null,
+    new_isin?: string | null,
+    new_symbol?: string | null,
+    old_cusip?: string | null,
+    old_isin?: string | null,
+    old_symbol?: string | null,
+    process_date?: string | null
+  }[] | null,
+  partial_calls?: {
+    currency?: string | null,
+    cusip?: string | null,
+    dividend_rate?: number | null,
+    id?: string | null,
+    isin?: string | null,
+    lottery_date?: string | null,
+    lottery_type?: string | null,
+    payable_date?: string | null,
+    price?: number | null,
+    process_date?: string | null,
+    record_date?: string | null,
+    results_publication_date?: string | null,
+    symbol?: string | null
+  }[] | null,
+  redemptions?: {
+    currency?: string | null,
+    cusip?: string | null,
+    id?: string | null,
+    isin?: string | null,
+    payable_date?: string | null,
+    process_date?: string | null,
+    rate?: number | null,
+    symbol?: string | null
+  }[] | null,
+  reorganizations?: {
+    cash_rate?: number | null,
+    currency?: string | null,
+    cusip?: string | null,
+    effective_date?: string | null,
+    id?: string | null,
+    isin?: string | null,
+    payable_date?: string | null,
+    process_date?: string | null,
+    stock_movements?: {
+      cusip?: string | null,
+      isin?: string | null,
+      new_rate?: number | null,
+      source_rate?: number | null,
+      symbol?: string | null
+    }[] | null,
+    symbol?: string | null
+  }[] | null,
+  reverse_splits?: {
+    currency?: string | null,
+    ex_date?: string | null,
+    id?: string | null,
+    new_cusip?: string | null,
+    new_isin?: string | null,
+    new_rate?: number | null,
+    new_symbol?: string | null,
+    old_cusip?: string | null,
+    old_isin?: string | null,
+    old_rate?: number | null,
+    payable_date?: string | null,
+    process_date?: string | null,
+    record_date?: string | null,
+    symbol?: string | null
+  }[] | null,
+  rights_distributions?: {
+    currency?: string | null,
+    ex_date?: string | null,
+    expiration_date?: string | null,
+    id?: string | null,
+    new_cusip?: string | null,
+    new_isin?: string | null,
+    new_symbol?: string | null,
+    payable_date?: string | null,
+    process_date?: string | null,
+    rate?: number | null,
+    record_date?: string | null,
+    source_cusip?: string | null,
+    source_isin?: string | null,
+    source_symbol?: string | null
+  }[] | null,
+  spin_offs?: {
+    currency?: string | null,
+    due_bill_redemption_date?: string | null,
+    ex_date?: string | null,
+    id?: string | null,
+    new_cusip?: string | null,
+    new_isin?: string | null,
+    new_rate?: number | null,
+    new_symbol?: string | null,
+    payable_date?: string | null,
+    process_date?: string | null,
+    record_date?: string | null,
+    source_cusip?: string | null,
+    source_isin?: string | null,
+    source_rate?: number | null,
+    source_symbol?: string | null
+  }[] | null,
+  stock_and_cash_mergers?: {
+    acquiree_cusip?: string | null,
+    acquiree_isin?: string | null,
+    acquiree_rate?: number | null,
+    acquiree_symbol?: string | null,
+    acquirer_cusip?: string | null,
+    acquirer_isin?: string | null,
+    acquirer_rate?: number | null,
+    acquirer_symbol?: string | null,
+    cash_rate?: number | null,
+    currency?: string | null,
+    effective_date?: string | null,
+    id?: string | null,
+    payable_date?: string | null,
+    process_date?: string | null
+  }[] | null,
+  stock_dividends?: {
+    currency?: string | null,
+    cusip?: string | null,
+    ex_date?: string | null,
+    id?: string | null,
+    isin?: string | null,
+    payable_date?: string | null,
+    process_date?: string | null,
+    rate?: number | null,
+    record_date?: string | null,
+    symbol?: string | null
+  }[] | null,
+  stock_mergers?: {
+    acquiree_cusip?: string | null,
+    acquiree_isin?: string | null,
+    acquiree_rate?: number | null,
+    acquiree_symbol?: string | null,
+    acquirer_cusip?: string | null,
+    acquirer_isin?: string | null,
+    acquirer_rate?: number | null,
+    acquirer_symbol?: string | null,
+    currency?: string | null,
+    effective_date?: string | null,
+    id?: string | null,
+    payable_date?: string | null,
+    process_date?: string | null
+  }[] | null,
+  unit_splits?: {
+    alternate_cusip?: string | null,
+    alternate_isin?: string | null,
+    alternate_rate?: number | null,
+    alternate_symbol?: string | null,
+    currency?: string | null,
+    effective_date?: string | null,
+    id?: string | null,
+    new_cusip?: string | null,
+    new_isin?: string | null,
+    new_rate?: number | null,
+    new_symbol?: string | null,
+    old_cusip?: string | null,
+    old_isin?: string | null,
+    old_rate?: number | null,
+    old_symbol?: string | null,
+    payable_date?: string | null,
+    process_date?: string | null
+  }[] | null,
+  worthless_removals?: {
+    currency?: string | null,
+    cusip?: string | null,
+    id?: string | null,
+    isin?: string | null,
+    process_date?: string | null,
+    symbol?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

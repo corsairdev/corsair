@@ -1,0 +1,1345 @@
+---
+title: "Okta API: Agent Pools"
+sidebarTitle: "Agent Pools"
+description: "Okta API reference for Agent Pools: 14 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`agentPools.list`
+
+List all agent pools.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.agentPools.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limitPerPoolType` | `number` | No | Maximum number of agent pools returned |
+| `poolType` | `AD \| IWA \| LDAP \| MFA \| OPP \| RUM \| Radius` | No | Agent types that are being monitored |
+| `after` | `string` | No | The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as after to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  agents?: {
+    id?: string | null,
+    isHidden?: boolean | null,
+    isLatestGAedVersion?: boolean | null,
+    lastConnection?: number | null,
+    name?: string | null,
+    operationalStatus?: string | null,
+    poolId?: string | null,
+    type?: string | null,
+    updateMessage?: string | null,
+    updateStatus?: string | null,
+    version?: string | null,
+    _links?: {
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null
+    } | null
+  }[] | null,
+  disruptedAgents?: number | null,
+  id?: string | null,
+  inactiveAgents?: number | null,
+  name?: string | null,
+  operationalStatus?: string | null,
+  type?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updates.activate
+
+`agentPools.updates.activate`
+
+Activate an agent pool update.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.agentPools.updates.activate({ poolId: '0oa3eu7ekG8tjbD9J5s6', updateId: 'idu2z9Y7NuELQYf0k0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `string` | Yes | ID of the agent pool for which the settings apply to |
+| `updateId` | `string` | Yes | ID of the update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `agentType` | `string \| null` | No | Agent types that are being monitored |
+| `enabled` | `boolean \| null` | No | Indicates if auto-update is enabled for the agent pool |
+| `id` | `string \| null` | No | ID of the agent pool update |
+| `name` | `string \| null` | No | Name of the agent pool update |
+| `notifyAdmin` | `boolean \| null` | No | Indicates if the admin is notified about the update |
+| `reason` | `string \| null` | No | Reason for the update |
+| `schedule` | `object \| null` | No | The schedule of auto-update configured by the admin |
+| `sortOrder` | `number \| null` | No | Specifies the sort order |
+| `status` | `string \| null` | No | Overall state for the auto-update job from the admin perspective |
+| `targetVersion` | `string \| null` | No | The agent version to update to |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  id?: string | null,
+  isHidden?: boolean | null,
+  isLatestGAedVersion?: boolean | null,
+  lastConnection?: number | null,
+  name?: string | null,
+  operationalStatus?: string | null,
+  poolId?: string | null,
+  type?: string | null,
+  updateMessage?: string | null,
+  updateStatus?: string | null,
+  version?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  cron?: string | null,
+  delay?: number | null,
+  duration?: number | null,
+  lastUpdated?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updates.create
+
+`agentPools.updates.create`
+
+Create an agent pool update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.agentPools.updates.create({ poolId: '0oa3eu7ekG8tjbD9J5s6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `string` | Yes | ID of the agent pool for which the settings apply to |
+| `agents` | `object[]` | No | — |
+| `agentType` | `AD \| IWA \| LDAP \| MFA \| OPP \| RUM \| Radius` | No | Agent types that are being monitored |
+| `enabled` | `boolean` | No | Indicates if auto-update is enabled for the agent pool |
+| `name` | `string` | No | Name of the agent pool update |
+| `notifyAdmin` | `boolean` | No | Indicates if the admin is notified about the update |
+| `reason` | `string` | No | Reason for the update |
+| `schedule` | `object` | No | The schedule of auto-update configured by the admin |
+| `sortOrder` | `number` | No | Specifies the sort order |
+| `status` | `Cancelled \| Failed \| InProgress \| Paused \| Scheduled \| Success` | No | Overall state for the auto-update job from the admin perspective |
+| `targetVersion` | `string` | No | The agent version to update to |
+| `_links` | `object` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  isHidden?: boolean,
+  isLatestGAedVersion?: boolean,
+  lastConnection?: number,
+  name?: string,
+  operationalStatus?: DEGRADED | DISRUPTED | INACTIVE | OPERATIONAL,
+  poolId?: string,
+  type?: AD | IWA | LDAP | MFA | OPP | RUM | Radius,
+  updateMessage?: string,
+  updateStatus?: Cancelled | Failed | InProgress | PendingCompletion | Scheduled | Success,
+  version?: string,
+  _links?: {
+    self?: {
+      href: string
+    }& any
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  cron?: string,
+  delay?: number,
+  duration?: number,
+  lastUpdated?: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  }& any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `agentType` | `string \| null` | No | Agent types that are being monitored |
+| `enabled` | `boolean \| null` | No | Indicates if auto-update is enabled for the agent pool |
+| `id` | `string \| null` | No | ID of the agent pool update |
+| `name` | `string \| null` | No | Name of the agent pool update |
+| `notifyAdmin` | `boolean \| null` | No | Indicates if the admin is notified about the update |
+| `reason` | `string \| null` | No | Reason for the update |
+| `schedule` | `object \| null` | No | The schedule of auto-update configured by the admin |
+| `sortOrder` | `number \| null` | No | Specifies the sort order |
+| `status` | `string \| null` | No | Overall state for the auto-update job from the admin perspective |
+| `targetVersion` | `string \| null` | No | The agent version to update to |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  id?: string | null,
+  isHidden?: boolean | null,
+  isLatestGAedVersion?: boolean | null,
+  lastConnection?: number | null,
+  name?: string | null,
+  operationalStatus?: string | null,
+  poolId?: string | null,
+  type?: string | null,
+  updateMessage?: string | null,
+  updateStatus?: string | null,
+  version?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  cron?: string | null,
+  delay?: number | null,
+  duration?: number | null,
+  lastUpdated?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updates.deactivate
+
+`agentPools.updates.deactivate`
+
+Deactivate an agent pool update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.agentPools.updates.deactivate({ poolId: '0oa3eu7ekG8tjbD9J5s6', updateId: 'idu2z9Y7NuELQYf0k0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `string` | Yes | ID of the agent pool for which the settings apply to |
+| `updateId` | `string` | Yes | ID of the update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `agentType` | `string \| null` | No | Agent types that are being monitored |
+| `enabled` | `boolean \| null` | No | Indicates if auto-update is enabled for the agent pool |
+| `id` | `string \| null` | No | ID of the agent pool update |
+| `name` | `string \| null` | No | Name of the agent pool update |
+| `notifyAdmin` | `boolean \| null` | No | Indicates if the admin is notified about the update |
+| `reason` | `string \| null` | No | Reason for the update |
+| `schedule` | `object \| null` | No | The schedule of auto-update configured by the admin |
+| `sortOrder` | `number \| null` | No | Specifies the sort order |
+| `status` | `string \| null` | No | Overall state for the auto-update job from the admin perspective |
+| `targetVersion` | `string \| null` | No | The agent version to update to |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  id?: string | null,
+  isHidden?: boolean | null,
+  isLatestGAedVersion?: boolean | null,
+  lastConnection?: number | null,
+  name?: string | null,
+  operationalStatus?: string | null,
+  poolId?: string | null,
+  type?: string | null,
+  updateMessage?: string | null,
+  updateStatus?: string | null,
+  version?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  cron?: string | null,
+  delay?: number | null,
+  duration?: number | null,
+  lastUpdated?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updates.delete
+
+`agentPools.updates.delete`
+
+Delete an agent pool update.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.agentPools.updates.delete({ poolId: '0oa3eu7ekG8tjbD9J5s6', updateId: 'idu2z9Y7NuELQYf0k0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `string` | Yes | ID of the agent pool for which the settings apply to |
+| `updateId` | `string` | Yes | ID of the update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## updates.get
+
+`agentPools.updates.get`
+
+Retrieve an agent pool update by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.agentPools.updates.get({ poolId: '0oa3eu7ekG8tjbD9J5s6', updateId: 'idu2z9Y7NuELQYf0k0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `string` | Yes | ID of the agent pool for which the settings apply to |
+| `updateId` | `string` | Yes | ID of the update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `agentType` | `string \| null` | No | Agent types that are being monitored |
+| `enabled` | `boolean \| null` | No | Indicates if auto-update is enabled for the agent pool |
+| `id` | `string \| null` | No | ID of the agent pool update |
+| `name` | `string \| null` | No | Name of the agent pool update |
+| `notifyAdmin` | `boolean \| null` | No | Indicates if the admin is notified about the update |
+| `reason` | `string \| null` | No | Reason for the update |
+| `schedule` | `object \| null` | No | The schedule of auto-update configured by the admin |
+| `sortOrder` | `number \| null` | No | Specifies the sort order |
+| `status` | `string \| null` | No | Overall state for the auto-update job from the admin perspective |
+| `targetVersion` | `string \| null` | No | The agent version to update to |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  id?: string | null,
+  isHidden?: boolean | null,
+  isLatestGAedVersion?: boolean | null,
+  lastConnection?: number | null,
+  name?: string | null,
+  operationalStatus?: string | null,
+  poolId?: string | null,
+  type?: string | null,
+  updateMessage?: string | null,
+  updateStatus?: string | null,
+  version?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  cron?: string | null,
+  delay?: number | null,
+  duration?: number | null,
+  lastUpdated?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updates.list
+
+`agentPools.updates.list`
+
+List all agent pool updates.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.agentPools.updates.list({ poolId: '0oa3eu7ekG8tjbD9J5s6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `string` | Yes | ID of the agent pool for which the settings apply to |
+| `scheduled` | `boolean` | No | Return only scheduled or ad-hoc updates. If this parameter isn't provided, Okta returns the entire list of updates. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agents?: {
+    id?: string | null,
+    isHidden?: boolean | null,
+    isLatestGAedVersion?: boolean | null,
+    lastConnection?: number | null,
+    name?: string | null,
+    operationalStatus?: string | null,
+    poolId?: string | null,
+    type?: string | null,
+    updateMessage?: string | null,
+    updateStatus?: string | null,
+    version?: string | null,
+    _links?: {
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null
+    } | null
+  }[] | null,
+  agentType?: string | null,
+  enabled?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  notifyAdmin?: boolean | null,
+  reason?: string | null,
+  schedule?: {
+    cron?: string | null,
+    delay?: number | null,
+    duration?: number | null,
+    lastUpdated?: string | null,
+    timezone?: string | null
+  } | null,
+  sortOrder?: number | null,
+  status?: string | null,
+  targetVersion?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updates.pause
+
+`agentPools.updates.pause`
+
+Pause an agent pool update.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.agentPools.updates.pause({ poolId: '0oa3eu7ekG8tjbD9J5s6', updateId: 'idu2z9Y7NuELQYf0k0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `string` | Yes | ID of the agent pool for which the settings apply to |
+| `updateId` | `string` | Yes | ID of the update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `agentType` | `string \| null` | No | Agent types that are being monitored |
+| `enabled` | `boolean \| null` | No | Indicates if auto-update is enabled for the agent pool |
+| `id` | `string \| null` | No | ID of the agent pool update |
+| `name` | `string \| null` | No | Name of the agent pool update |
+| `notifyAdmin` | `boolean \| null` | No | Indicates if the admin is notified about the update |
+| `reason` | `string \| null` | No | Reason for the update |
+| `schedule` | `object \| null` | No | The schedule of auto-update configured by the admin |
+| `sortOrder` | `number \| null` | No | Specifies the sort order |
+| `status` | `string \| null` | No | Overall state for the auto-update job from the admin perspective |
+| `targetVersion` | `string \| null` | No | The agent version to update to |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  id?: string | null,
+  isHidden?: boolean | null,
+  isLatestGAedVersion?: boolean | null,
+  lastConnection?: number | null,
+  name?: string | null,
+  operationalStatus?: string | null,
+  poolId?: string | null,
+  type?: string | null,
+  updateMessage?: string | null,
+  updateStatus?: string | null,
+  version?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  cron?: string | null,
+  delay?: number | null,
+  duration?: number | null,
+  lastUpdated?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updates.resume
+
+`agentPools.updates.resume`
+
+Resume an agent pool update.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.agentPools.updates.resume({ poolId: '0oa3eu7ekG8tjbD9J5s6', updateId: 'idu2z9Y7NuELQYf0k0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `string` | Yes | ID of the agent pool for which the settings apply to |
+| `updateId` | `string` | Yes | ID of the update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `agentType` | `string \| null` | No | Agent types that are being monitored |
+| `enabled` | `boolean \| null` | No | Indicates if auto-update is enabled for the agent pool |
+| `id` | `string \| null` | No | ID of the agent pool update |
+| `name` | `string \| null` | No | Name of the agent pool update |
+| `notifyAdmin` | `boolean \| null` | No | Indicates if the admin is notified about the update |
+| `reason` | `string \| null` | No | Reason for the update |
+| `schedule` | `object \| null` | No | The schedule of auto-update configured by the admin |
+| `sortOrder` | `number \| null` | No | Specifies the sort order |
+| `status` | `string \| null` | No | Overall state for the auto-update job from the admin perspective |
+| `targetVersion` | `string \| null` | No | The agent version to update to |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  id?: string | null,
+  isHidden?: boolean | null,
+  isLatestGAedVersion?: boolean | null,
+  lastConnection?: number | null,
+  name?: string | null,
+  operationalStatus?: string | null,
+  poolId?: string | null,
+  type?: string | null,
+  updateMessage?: string | null,
+  updateStatus?: string | null,
+  version?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  cron?: string | null,
+  delay?: number | null,
+  duration?: number | null,
+  lastUpdated?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updates.retry
+
+`agentPools.updates.retry`
+
+Retry an agent pool update.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.agentPools.updates.retry({ poolId: '0oa3eu7ekG8tjbD9J5s6', updateId: 'idu2z9Y7NuELQYf0k0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `string` | Yes | ID of the agent pool for which the settings apply to |
+| `updateId` | `string` | Yes | ID of the update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `agentType` | `string \| null` | No | Agent types that are being monitored |
+| `enabled` | `boolean \| null` | No | Indicates if auto-update is enabled for the agent pool |
+| `id` | `string \| null` | No | ID of the agent pool update |
+| `name` | `string \| null` | No | Name of the agent pool update |
+| `notifyAdmin` | `boolean \| null` | No | Indicates if the admin is notified about the update |
+| `reason` | `string \| null` | No | Reason for the update |
+| `schedule` | `object \| null` | No | The schedule of auto-update configured by the admin |
+| `sortOrder` | `number \| null` | No | Specifies the sort order |
+| `status` | `string \| null` | No | Overall state for the auto-update job from the admin perspective |
+| `targetVersion` | `string \| null` | No | The agent version to update to |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  id?: string | null,
+  isHidden?: boolean | null,
+  isLatestGAedVersion?: boolean | null,
+  lastConnection?: number | null,
+  name?: string | null,
+  operationalStatus?: string | null,
+  poolId?: string | null,
+  type?: string | null,
+  updateMessage?: string | null,
+  updateStatus?: string | null,
+  version?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  cron?: string | null,
+  delay?: number | null,
+  duration?: number | null,
+  lastUpdated?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updates.stop
+
+`agentPools.updates.stop`
+
+Stop an agent pool update.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.agentPools.updates.stop({ poolId: '0oa3eu7ekG8tjbD9J5s6', updateId: 'idu2z9Y7NuELQYf0k0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `string` | Yes | ID of the agent pool for which the settings apply to |
+| `updateId` | `string` | Yes | ID of the update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `agentType` | `string \| null` | No | Agent types that are being monitored |
+| `enabled` | `boolean \| null` | No | Indicates if auto-update is enabled for the agent pool |
+| `id` | `string \| null` | No | ID of the agent pool update |
+| `name` | `string \| null` | No | Name of the agent pool update |
+| `notifyAdmin` | `boolean \| null` | No | Indicates if the admin is notified about the update |
+| `reason` | `string \| null` | No | Reason for the update |
+| `schedule` | `object \| null` | No | The schedule of auto-update configured by the admin |
+| `sortOrder` | `number \| null` | No | Specifies the sort order |
+| `status` | `string \| null` | No | Overall state for the auto-update job from the admin perspective |
+| `targetVersion` | `string \| null` | No | The agent version to update to |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  id?: string | null,
+  isHidden?: boolean | null,
+  isLatestGAedVersion?: boolean | null,
+  lastConnection?: number | null,
+  name?: string | null,
+  operationalStatus?: string | null,
+  poolId?: string | null,
+  type?: string | null,
+  updateMessage?: string | null,
+  updateStatus?: string | null,
+  version?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  cron?: string | null,
+  delay?: number | null,
+  duration?: number | null,
+  lastUpdated?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updates.update
+
+`agentPools.updates.update`
+
+Update an agent pool update by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.agentPools.updates.update({ poolId: '0oa3eu7ekG8tjbD9J5s6', updateId: 'idu2z9Y7NuELQYf0k0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `string` | Yes | ID of the agent pool for which the settings apply to |
+| `updateId` | `string` | Yes | ID of the update |
+| `agents` | `object[]` | No | — |
+| `agentType` | `AD \| IWA \| LDAP \| MFA \| OPP \| RUM \| Radius` | No | Agent types that are being monitored |
+| `enabled` | `boolean` | No | Indicates if auto-update is enabled for the agent pool |
+| `name` | `string` | No | Name of the agent pool update |
+| `notifyAdmin` | `boolean` | No | Indicates if the admin is notified about the update |
+| `reason` | `string` | No | Reason for the update |
+| `schedule` | `object` | No | The schedule of auto-update configured by the admin |
+| `sortOrder` | `number` | No | Specifies the sort order |
+| `status` | `Cancelled \| Failed \| InProgress \| Paused \| Scheduled \| Success` | No | Overall state for the auto-update job from the admin perspective |
+| `targetVersion` | `string` | No | The agent version to update to |
+| `_links` | `object` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  isHidden?: boolean,
+  isLatestGAedVersion?: boolean,
+  lastConnection?: number,
+  name?: string,
+  operationalStatus?: DEGRADED | DISRUPTED | INACTIVE | OPERATIONAL,
+  poolId?: string,
+  type?: AD | IWA | LDAP | MFA | OPP | RUM | Radius,
+  updateMessage?: string,
+  updateStatus?: Cancelled | Failed | InProgress | PendingCompletion | Scheduled | Success,
+  version?: string,
+  _links?: {
+    self?: {
+      href: string
+    }& any
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  cron?: string,
+  delay?: number,
+  duration?: number,
+  lastUpdated?: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  }& any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `agentType` | `string \| null` | No | Agent types that are being monitored |
+| `enabled` | `boolean \| null` | No | Indicates if auto-update is enabled for the agent pool |
+| `id` | `string \| null` | No | ID of the agent pool update |
+| `name` | `string \| null` | No | Name of the agent pool update |
+| `notifyAdmin` | `boolean \| null` | No | Indicates if the admin is notified about the update |
+| `reason` | `string \| null` | No | Reason for the update |
+| `schedule` | `object \| null` | No | The schedule of auto-update configured by the admin |
+| `sortOrder` | `number \| null` | No | Specifies the sort order |
+| `status` | `string \| null` | No | Overall state for the auto-update job from the admin perspective |
+| `targetVersion` | `string \| null` | No | The agent version to update to |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  id?: string | null,
+  isHidden?: boolean | null,
+  isLatestGAedVersion?: boolean | null,
+  lastConnection?: number | null,
+  name?: string | null,
+  operationalStatus?: string | null,
+  poolId?: string | null,
+  type?: string | null,
+  updateMessage?: string | null,
+  updateStatus?: string | null,
+  version?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  cron?: string | null,
+  delay?: number | null,
+  duration?: number | null,
+  lastUpdated?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatesSettings.get
+
+`agentPools.updatesSettings.get`
+
+Retrieve an agent pool update's settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.agentPools.updatesSettings.get({ poolId: '0oa3eu7ekG8tjbD9J5s6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `string` | Yes | ID of the agent pool for which the settings apply to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentType` | `string \| null` | No | Agent types that are being monitored |
+| `continueOnError` | `boolean \| null` | No | Continues the update even if some agents fail to update |
+| `latestVersion` | `string \| null` | No | Latest version of the agent |
+| `minimalSupportedVersion` | `string \| null` | No | Minimal version of the agent |
+| `poolId` | `string \| null` | No | ID of the agent pool that the settings apply to |
+| `poolName` | `string \| null` | No | Pool name |
+| `releaseChannel` | `string \| null` | No | Release channel for auto-update |
+
+
+
+---
+
+## updatesSettings.update
+
+`agentPools.updatesSettings.update`
+
+Update an agent pool update settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.agentPools.updatesSettings.update({ poolId: '0oa3eu7ekG8tjbD9J5s6', agentType: 'AD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `string` | Yes | ID of the agent pool for which the settings apply to |
+| `agentType` | `AD \| IWA \| LDAP \| MFA \| OPP \| RUM \| Radius` | Yes | Agent types that are being monitored |
+| `continueOnError` | `boolean` | No | Continues the update even if some agents fail to update |
+| `latestVersion` | `string` | No | Latest version of the agent |
+| `minimalSupportedVersion` | `string` | No | Minimal version of the agent |
+| `poolName` | `string` | No | Pool name |
+| `releaseChannel` | `BETA \| EA \| GA \| TEST` | No | Release channel for auto-update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentType` | `string \| null` | No | Agent types that are being monitored |
+| `continueOnError` | `boolean \| null` | No | Continues the update even if some agents fail to update |
+| `latestVersion` | `string \| null` | No | Latest version of the agent |
+| `minimalSupportedVersion` | `string \| null` | No | Minimal version of the agent |
+| `poolId` | `string \| null` | No | ID of the agent pool that the settings apply to |
+| `poolName` | `string \| null` | No | Pool name |
+| `releaseChannel` | `string \| null` | No | Release channel for auto-update |
+
+
+
+---
+

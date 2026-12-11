@@ -1,0 +1,910 @@
+---
+title: "Plaid API: Sandbox"
+sidebarTitle: "Sandbox"
+description: "Plaid API reference for Sandbox: 22 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## craCashflowUpdates.update
+
+`sandbox.craCashflowUpdates.update`
+
+Trigger an update for Cash Flow Updates.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.sandbox.craCashflowUpdates.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_token` | `string` | No | The user token associated with the user for which data is being requested. This field is used only by customers with pre-existing integrations that already use the `user_token` field. All other customers should use the `user_id` instead. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `webhook_codes` | `(LARGE_DEPOSIT_DETECTED \| LOW_BALANCE_DETECTED \| NEW_LOAN_PAYMENT_DETECTED \| NSF_OVERDRAFT_DETECTED)[] \| null` | No | Webhook codes corresponding to the Cash Flow Updates events to be simulated. |
+| `user_id` | `string` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## craServicing.simulate
+
+`sandbox.craServicing.simulate`
+
+Simulate a CRA Servicing report.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.sandbox.craServicing.simulate({ subscription_id: 'f17efbdd-caab-4278-8ece-963511cd3d51' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The Servicing subscription to simulate an update for. Upon calling this endpoint, Plaid will simulate a report creation for all products referenced by this subscription ID. |
+| `user_id` | `string` | No | The user to simulate an update for, in place of a `subscription_id`. |
+| `options` | `object \| null` | No | Optional parameters controlling the simulated report. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  transactions_end_date?: string | null,
+  error_webhook_code?: USER_NOT_FOUND | PRODUCT_GENERATION_FAILED | UNMATCH | DATA_UNAVAILABLE | NO_ELIGIBLE_ITEMS_ON_PROFILE | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string \| null \| null` | No | The `cra-report` token for the seeded snapshot. Pin as `report_id` on `/cra/check_report/base_report/get` or `/cra/check_report/income_insights/get`. Omitted when `error_webhook_code` was used. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## income.fireWebhook
+
+`sandbox.income.fireWebhook`
+
+Manually fire an Income webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.sandbox.income.fireWebhook({
+	item_id: 'eVBnVMp7zdTJLkRNr33Rs6zr7KNJqBFL9DrE6',
+	webhook: 'https://portal.northwind.test/plaid/events',
+	webhook_code: 'INCOME_VERIFICATION',
+	verification_status: 'VERIFICATION_STATUS_PROCESSING_COMPLETE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string` | Yes | The Item ID associated with the verification. |
+| `user_id` | `string` | No | The user identifier to include in the test webhook. For `USER_INCOME_VERIFICATION` and `USER_INCOME_VERIFICATION_RISK_SIGNALS`, use the `user_id` returned by `/user/create`, which begins with `usr_`. For `INCOME_VERIFICATION` and `INCOME_VERIFICATION_RISK_SIGNALS`, use the legacy webhook `user_id` associated with the user token. |
+| `webhook` | `string` | Yes | The URL to which the webhook should be sent. |
+| `verification_status` | `VERIFICATION_STATUS_PROCESSING_COMPLETE \| VERIFICATION_STATUS_PROCESSING_FAILED \| VERIFICATION_STATUS_DOCUMENT_REJECTED` | No | Required when `webhook_code` is `INCOME_VERIFICATION` or `USER_INCOME_VERIFICATION`. `VERIFICATION_STATUS_PROCESSING_COMPLETE`: The income verification status processing has completed. If the user uploaded multiple documents, this webhook will fire when all documents have finished processing. Call the `/income/verification/paystubs/get` endpoint and check the document metadata to see which documents were successfully parsed. `VERIFICATION_STATUS_PROCESSING_FAILED`: A failure occurred when attempting to process the verification documentation. `VERIFICATION_STATUS_DOCUMENT_REJECTED`: The documentation was rejected. |
+| `webhook_code` | `INCOME_VERIFICATION \| USER_INCOME_VERIFICATION \| INCOME_VERIFICATION_RISK_SIGNALS \| USER_INCOME_VERIFICATION_RISK_SIGNALS` | Yes | The webhook codes that can be fired by this test endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## item.fireWebhook
+
+`sandbox.item.fireWebhook`
+
+Fire a test webhook (POST /sandbox/item/fire_webhook).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.sandbox.item.fireWebhook({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', webhook_code: 'DEFAULT_UPDATE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `webhook_type` | `AUTH \| HOLDINGS \| INVESTMENTS_TRANSACTIONS \| ITEM \| LIABILITIES \| TRANSACTIONS \| ASSETS \| IDENTITY` | No | The webhook types that can be fired by this test endpoint. |
+| `webhook_code` | `DEFAULT_UPDATE \| NEW_ACCOUNTS_AVAILABLE \| SMS_MICRODEPOSITS_VERIFICATION \| AUTHORIZATION_GRANTED \| USER_PERMISSION_REVOKED \| USER_ACCOUNT_REVOKED \| PENDING_DISCONNECT \| CONSENT_UPDATED \| RECURRING_TRANSACTIONS_UPDATE \| LOGIN_REPAIRED \| SYNC_UPDATES_AVAILABLE \| PRODUCT_READY \| ERROR` | Yes | The webhook codes that can be fired by this test endpoint. |
+| `options` | `object` | No | Values to set on the fired webhook's payload. Each field is named after the webhook field it sets. If specified, must not be `null`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  new_transactions?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_fired` | `boolean \| null` | No | Value is `true` if the test `webhook_code` was successfully fired. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## item.resetLogin
+
+`sandbox.item.resetLogin`
+
+Force a Sandbox Item into an error state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.sandbox.item.resetLogin({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reset_login` | `boolean \| null` | No | `true` if the call succeeded |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## item.setVerificationStatus
+
+`sandbox.item.setVerificationStatus`
+
+Set verification status for Sandbox account.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.sandbox.item.setVerificationStatus({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', account_id: 'zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN', verification_status: 'automatically_verified' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `account_id` | `string` | Yes | The `account_id` of the account whose verification status is to be modified |
+| `verification_status` | `automatically_verified \| verification_expired` | Yes | The verification status to set the account to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## payment.simulate
+
+`sandbox.payment.simulate`
+
+Simulate a payment event in Sandbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.sandbox.payment.simulate({ payment_id: 'payment-id-sandbox-feca8a7a-5591-4aef-9297-f3062bb735d3', webhook: 'https://portal.northwind.test/plaid/events', status: 'PAYMENT_STATUS_INITIATED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string` | Yes | The ID of the payment to simulate |
+| `webhook` | `string` | Yes | The webhook URL to use for any payment events triggered by the simulated status change. Used only if the payment is not yet associated with an Item; otherwise, events are sent to the Item's webhook. |
+| `status` | `string` | Yes | The status to set the payment to. Valid statuses include: - `PAYMENT_STATUS_INITIATED` - `PAYMENT_STATUS_INSUFFICIENT_FUNDS` - `PAYMENT_STATUS_FAILED` - `PAYMENT_STATUS_EXECUTED` - `PAYMENT_STATUS_SETTLED` - `PAYMENT_STATUS_CANCELLED` - `PAYMENT_STATUS_REJECTED` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `old_status` | `string \| null` | No | The status of the payment. Core lifecycle statuses: **`PAYMENT_STATUS_INPUT_NEEDED`**: Transitional. The payment is awaiting user input to continue processing. It may re-enter this state if additional input is required. **`PAYMENT_STATUS_AUTHORISING`:** Transitional. The payment is being authorised by the financial institution. It will automatically move on once authorisation completes. **`PAYMENT_STATUS_INITIATED`:** The payment has been authorised and accepted by the financial institution. In many EU markets, `PAYMENT_STATUS_EXECUTED` is not supported, and a payment will remain in `PAYMENT_STATUS_INITIATED` until the funds settle, making this a terminal success state in those cases. A payment in `PAYMENT_STATUS_INITIATED` should be treated as a successfully submitted payment; do not gate downstream processing on reaching `PAYMENT_STATUS_EXECUTED`. For a full explanation of payment statuses and how to handle each, see the [Payment Status guide](https://plaid.com/docs/payment-initiation/payment-status/). **`PAYMENT_STATUS_EXECUTED`: Terminal.** The funds have left the payer's account and the payment is en route to settlement. Note that this status does not confirm that funds have arrived in the recipient's account; do not use it as proof of fund receipt. Support is more common in the UK than in the EU; where unsupported, a successful payment remains in `PAYMENT_STATUS_INITIATED` before settling. When using Plaid Virtual Accounts, `PAYMENT_STATUS_EXECUTED` is not terminal -- the payment will continue to `PAYMENT_STATUS_SETTLED` once funds are available. **`PAYMENT_STATUS_SETTLED`: Terminal.** The funds are available in the recipient's account. Only available to customers using [Plaid Virtual Accounts](https://plaid.com/docs/payment-initiation/virtual-accounts/). Failure statuses: **`PAYMENT_STATUS_INSUFFICIENT_FUNDS`: Terminal.** The payment failed due to insufficient funds. No further retries will succeed until the payer's balance is replenished. **`PAYMENT_STATUS_FAILED`: Terminal (retryable).** The payment could not be initiated due to a system error or outage. Retry once the root cause is resolved. **`PAYMENT_STATUS_BLOCKED`: Terminal (retryable).** The payment was blocked by Plaid (e.g., flagged as risky). Resolve any compliance or risk issues and retry. **`PAYMENT_STATUS_REJECTED`: Terminal.** The payment was rejected by the financial institution. No automatic retry is possible. **`PAYMENT_STATUS_CANCELLED`: Terminal.** The end user cancelled the payment during authorisation. Standing-order statuses: **`PAYMENT_STATUS_ESTABLISHED`: Terminal.** A recurring/standing order has been successfully created. Deprecated (to be removed in a future release): `PAYMENT_STATUS_UNKNOWN`: The payment status is unknown. `PAYMENT_STATUS_PROCESSING`: The payment is currently being processed. `PAYMENT_STATUS_COMPLETED`: Indicates that the standing order has been successfully established. |
+| `new_status` | `string \| null` | No | The status of the payment. Core lifecycle statuses: **`PAYMENT_STATUS_INPUT_NEEDED`**: Transitional. The payment is awaiting user input to continue processing. It may re-enter this state if additional input is required. **`PAYMENT_STATUS_AUTHORISING`:** Transitional. The payment is being authorised by the financial institution. It will automatically move on once authorisation completes. **`PAYMENT_STATUS_INITIATED`:** The payment has been authorised and accepted by the financial institution. In many EU markets, `PAYMENT_STATUS_EXECUTED` is not supported, and a payment will remain in `PAYMENT_STATUS_INITIATED` until the funds settle, making this a terminal success state in those cases. A payment in `PAYMENT_STATUS_INITIATED` should be treated as a successfully submitted payment; do not gate downstream processing on reaching `PAYMENT_STATUS_EXECUTED`. For a full explanation of payment statuses and how to handle each, see the [Payment Status guide](https://plaid.com/docs/payment-initiation/payment-status/). **`PAYMENT_STATUS_EXECUTED`: Terminal.** The funds have left the payer's account and the payment is en route to settlement. Note that this status does not confirm that funds have arrived in the recipient's account; do not use it as proof of fund receipt. Support is more common in the UK than in the EU; where unsupported, a successful payment remains in `PAYMENT_STATUS_INITIATED` before settling. When using Plaid Virtual Accounts, `PAYMENT_STATUS_EXECUTED` is not terminal -- the payment will continue to `PAYMENT_STATUS_SETTLED` once funds are available. **`PAYMENT_STATUS_SETTLED`: Terminal.** The funds are available in the recipient's account. Only available to customers using [Plaid Virtual Accounts](https://plaid.com/docs/payment-initiation/virtual-accounts/). Failure statuses: **`PAYMENT_STATUS_INSUFFICIENT_FUNDS`: Terminal.** The payment failed due to insufficient funds. No further retries will succeed until the payer's balance is replenished. **`PAYMENT_STATUS_FAILED`: Terminal (retryable).** The payment could not be initiated due to a system error or outage. Retry once the root cause is resolved. **`PAYMENT_STATUS_BLOCKED`: Terminal (retryable).** The payment was blocked by Plaid (e.g., flagged as risky). Resolve any compliance or risk issues and retry. **`PAYMENT_STATUS_REJECTED`: Terminal.** The payment was rejected by the financial institution. No automatic retry is possible. **`PAYMENT_STATUS_CANCELLED`: Terminal.** The end user cancelled the payment during authorisation. Standing-order statuses: **`PAYMENT_STATUS_ESTABLISHED`: Terminal.** A recurring/standing order has been successfully created. Deprecated (to be removed in a future release): `PAYMENT_STATUS_UNKNOWN`: The payment status is unknown. `PAYMENT_STATUS_PROCESSING`: The payment is currently being processed. `PAYMENT_STATUS_COMPLETED`: Indicates that the standing order has been successfully established. |
+
+
+
+---
+
+## processorToken.create
+
+`sandbox.processorToken.create`
+
+Create a test Item and processor token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.sandbox.processorToken.create({ institution_id: 'ins_56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `institution_id` | `string` | Yes | The ID of the institution the Item will be associated with |
+| `options` | `object` | No | An optional set of options to be used when configuring the Item. If specified, must not be `null`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  override_username?: string | null,
+  override_password?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processor_token` | `string \| null` | No | A processor token that can be used to call the `/processor/` endpoints. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## publicToken.create
+
+`sandbox.publicToken.create`
+
+Create a test Item (POST /sandbox/public_token/create).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.sandbox.publicToken.create({
+	institution_id: 'ins_109508',
+	initial_products: ['transactions'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `institution_id` | `string` | Yes | The ID of the institution the Item will be associated with |
+| `initial_products` | `(assets \| auth \| balance \| balance_plus \| beacon \| identity \| identity_match \| investments \| investments_auth \| liabilities \| payment_initiation \| identity_verification \| transactions \| credit_details \| income \| income_verification \| standing_orders \| transfer \| employment \| recurring_transactions \| transactions_refresh \| signal \| statements \| processor_payments \| processor_identity \| profile \| cra_base_report \| cra_income_insights \| cra_partner_insights \| cra_network_insights \| cra_cashflow_insights \| cra_monitoring \| cra_lend_score \| cra_plaid_credit_score \| cra_qualify \| cra_home_lending \| cra_lend_score_complete \| cra_income_complete \| cra_home_lending_voa \| layer \| pay_by_bank \| protect_linked_bank \| protect_transactions)[]` | Yes | The products to initially pull for the Item. May be any products that the specified `institution_id` supports. This array may not be empty. |
+| `options` | `object` | No | An optional set of options to be used when configuring the Item. If specified, must not be `null`. |
+| `user_token` | `string` | No | The user token associated with the user for which data is being requested. This field is used only by customers with pre-existing integrations that already use the `user_token` field. All other customers should use the `user_id` instead. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `user_id` | `string` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  webhook?: string,
+  override_username?: string | null,
+  override_password?: string | null,
+  transactions?: {
+    start_date?: string,
+    end_date?: string,
+    days_requested?: number
+  } | null,
+  statements?: {
+    start_date: string,
+    end_date: string
+  } | null,
+  income_verification?: {
+    income_source_types?: (bank | payroll)[],
+    bank_income?: {
+      days_requested?: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_token` | `string \| null` | No | A public token that can be exchanged for an access token using `/item/public_token/exchange` |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## transactions.create
+
+`sandbox.transactions.create`
+
+Create sandbox transactions.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.sandbox.transactions.create({
+	access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==',
+	transactions: [{
+		date_transacted: '2026-03-14',
+		date_posted: '2026-03-16',
+		amount: 1,
+		description: 'New connections are temporarily unavailable.',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `transactions` | `object[]` | Yes | List of transactions to be added |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  date_transacted: string,
+  date_posted: string,
+  amount: number,
+  description: string,
+  iso_currency_code?: string,
+  account_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## transfer.fireWebhook
+
+`sandbox.transfer.fireWebhook`
+
+Manually fire a Transfer webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.sandbox.transfer.fireWebhook({ webhook: 'https://portal.northwind.test/plaid/events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string` | Yes | The URL to which the webhook should be sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## transfer.simulate
+
+`sandbox.transfer.simulate`
+
+Simulate a transfer event in Sandbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.sandbox.transfer.simulate({ transfer_id: '4f564531-52a7-417d-a658-55d2a531104b', event_type: 'posted' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_id` | `string` | Yes | Plaid's unique identifier for a transfer. |
+| `test_clock_id` | `string \| null` | No | Plaid's unique identifier for a test clock. If provided, the event to be simulated is created at the `virtual_time` on the provided `test_clock`. |
+| `event_type` | `string` | Yes | The asynchronous event to be simulated. May be: `posted`, `settled`, `failed`, `funds_available`, or `returned`. An error will be returned if the event type is incompatible with the current transfer status. Compatible status --&gt; event type transitions include: `pending` --&gt; `failed` `pending` --&gt; `posted` `posted` --&gt; `returned` `posted` --&gt; `settled` `settled` --&gt; `funds_available` (only applicable to ACH debits.) |
+| `failure_reason` | `object \| null` | No | The failure reason if the event type for a transfer is `"failed"` or `"returned"`, or the adjustment reason if the event type is `"adjustment"`. Null value otherwise. |
+| `webhook` | `string` | No | The webhook URL to which a `TRANSFER_EVENTS_UPDATE` webhook should be sent. |
+
+<AccordionGroup>
+<Accordion title="failure_reason full type">
+
+```text
+{
+  failure_code?: string | null,
+  ach_return_code?: string | null,
+  description?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## transferLedger.simulateAvailable
+
+`sandbox.transferLedger.simulateAvailable`
+
+Simulate converting pending balance to available balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.sandbox.transferLedger.simulateAvailable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_id` | `string \| null` | No | Specify which ledger balance to simulate converting pending balance to available balance. If this field is left blank, pending balance is converted to available balance for all of your ledgers (or all of the given originator's ledgers). |
+| `originator_client_id` | `string \| null` | No | Client ID of the end customer (i.e. the originator). Only applicable to Transfer for Platforms customers. |
+| `test_clock_id` | `string \| null` | No | Plaid's unique identifier for a test clock. If provided, only the pending balance that is due before the `virtual_time` on the test clock will be converted. |
+| `webhook` | `string` | No | The webhook URL to which a `TRANSFER_EVENTS_UPDATE` webhook should be sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## transferLedgerDeposit.simulate
+
+`sandbox.transferLedgerDeposit.simulate`
+
+Simulate a ledger deposit event in Sandbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.sandbox.transferLedgerDeposit.simulate({ sweep_id: '4f564531-52a7-417d-a658-55d2a531104b', event_type: 'sweep.posted' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sweep_id` | `string` | Yes | Plaid's unique identifier for a sweep. |
+| `event_type` | `sweep.posted \| sweep.settled \| sweep.returned \| sweep.failed \| sweep.funds_available` | Yes | The asynchronous event to be simulated. May be: `sweep.posted`, `sweep.settled`, `sweep.failed`, `sweep.returned`, or `sweep.funds_available` (deposits only). An error will be returned if the event type is incompatible with the current ledger sweep status. Compatible status --&gt; event type transitions include: `sweep.pending` --&gt; `sweep.posted` `sweep.pending` --&gt; `sweep.failed` `sweep.posted` --&gt; `sweep.settled` `sweep.posted` --&gt; `sweep.returned` `sweep.settled` --&gt; `sweep.returned` |
+| `failure_reason` | `object \| null` | No | The failure reason if the event type for a transfer is `"failed"` or `"returned"`, or the adjustment reason if the event type is `"adjustment"`. Null value otherwise. |
+
+<AccordionGroup>
+<Accordion title="failure_reason full type">
+
+```text
+{
+  failure_code?: string | null,
+  ach_return_code?: string | null,
+  description?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## transferLedgerWithdraw.simulate
+
+`sandbox.transferLedgerWithdraw.simulate`
+
+Simulate a ledger withdraw event in Sandbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.sandbox.transferLedgerWithdraw.simulate({ sweep_id: '4f564531-52a7-417d-a658-55d2a531104b', event_type: 'sweep.posted' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sweep_id` | `string` | Yes | Plaid's unique identifier for a sweep. |
+| `event_type` | `sweep.posted \| sweep.settled \| sweep.returned \| sweep.failed \| sweep.funds_available` | Yes | The asynchronous event to be simulated. May be: `sweep.posted`, `sweep.settled`, `sweep.failed`, `sweep.returned`, or `sweep.funds_available` (deposits only). An error will be returned if the event type is incompatible with the current ledger sweep status. Compatible status --&gt; event type transitions include: `sweep.pending` --&gt; `sweep.posted` `sweep.pending` --&gt; `sweep.failed` `sweep.posted` --&gt; `sweep.settled` `sweep.posted` --&gt; `sweep.returned` `sweep.settled` --&gt; `sweep.returned` |
+| `failure_reason` | `object \| null` | No | The failure reason if the event type for a transfer is `"failed"` or `"returned"`, or the adjustment reason if the event type is `"adjustment"`. Null value otherwise. |
+
+<AccordionGroup>
+<Accordion title="failure_reason full type">
+
+```text
+{
+  failure_code?: string | null,
+  ach_return_code?: string | null,
+  description?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## transferRefund.simulate
+
+`sandbox.transferRefund.simulate`
+
+Simulate a refund event in Sandbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.sandbox.transferRefund.simulate({ refund_id: '4f564531-52a7-417d-a658-55d2a531104b', event_type: 'refund.failed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_id` | `string` | Yes | Plaid's unique identifier for a refund. |
+| `test_clock_id` | `string \| null` | No | Plaid's unique identifier for a test clock. If provided, the event to be simulated is created at the `virtual_time` on the provided `test_clock`. |
+| `event_type` | `string` | Yes | The asynchronous event to be simulated. May be: `refund.posted`, `refund.settled`, `refund.failed`, or `refund.returned`. An error will be returned if the event type is incompatible with the current refund status. Compatible status --&gt; event type transitions include: `refund.pending` --&gt; `refund.failed` `refund.pending` --&gt; `refund.posted` `refund.posted` --&gt; `refund.returned` `refund.posted` --&gt; `refund.settled` `refund.posted` events can only be simulated if the refunded transfer has been transitioned to settled. This mimics the ordering of events in Production. |
+| `failure_reason` | `object \| null` | No | The failure reason if the event type for a transfer is `"failed"` or `"returned"`, or the adjustment reason if the event type is `"adjustment"`. Null value otherwise. |
+| `webhook` | `string` | No | The webhook URL to which a `TRANSFER_EVENTS_UPDATE` webhook should be sent. |
+
+<AccordionGroup>
+<Accordion title="failure_reason full type">
+
+```text
+{
+  failure_code?: string | null,
+  ach_return_code?: string | null,
+  description?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## transferTestClock.advance
+
+`sandbox.transferTestClock.advance`
+
+Advance a test clock.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.sandbox.transferTestClock.advance({ test_clock_id: '4f564531-52a7-417d-a658-55d2a531104b', new_virtual_time: '2026-03-31T15:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_clock_id` | `string` | Yes | Plaid's unique identifier for a test clock. For more details, see [Simulating recurring transfers](https://plaid.com/docs/transfer/sandbox/#simulating-recurring-transfers). |
+| `new_virtual_time` | `string` | Yes | The virtual timestamp on the test clock. This will be of the form `2006-01-02T15:04:05Z`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## transferTestClock.create
+
+`sandbox.transferTestClock.create`
+
+Create a test clock (POST /sandbox/transfer/test_clock/create).
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.sandbox.transferTestClock.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtual_time` | `string \| null` | No | The virtual timestamp on the test clock. If not provided, the current timestamp will be used. This will be of the form `2006-01-02T15:04:05Z`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_clock` | `object \| null` | No | Defines the test clock for a transfer. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="test_clock full type">
+
+```text
+{
+  test_clock_id?: string | null,
+  virtual_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transferTestClock.get
+
+`sandbox.transferTestClock.get`
+
+Get a test clock (POST /sandbox/transfer/test_clock/get).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.sandbox.transferTestClock.get({ test_clock_id: '4f564531-52a7-417d-a658-55d2a531104b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_clock_id` | `string` | Yes | Plaid's unique identifier for a test clock. For more details, see [Simulating recurring transfers](https://plaid.com/docs/transfer/sandbox/#simulating-recurring-transfers). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_clock` | `object \| null` | No | Defines the test clock for a transfer. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="test_clock full type">
+
+```text
+{
+  test_clock_id?: string | null,
+  virtual_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transferTestClock.list
+
+`sandbox.transferTestClock.list`
+
+List test clocks (POST /sandbox/transfer/test_clock/list).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.sandbox.transferTestClock.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_virtual_time` | `string \| null` | No | The start virtual timestamp of test clocks to return. This should be in RFC 3339 format (i.e. `2019-12-06T22:35:49Z`) |
+| `end_virtual_time` | `string \| null` | No | The end virtual timestamp of test clocks to return. This should be in RFC 3339 format (i.e. `2019-12-06T22:35:49Z`) |
+| `count` | `number \| null` | No | The maximum number of test clocks to return. |
+| `offset` | `number` | No | The number of test clocks to skip before returning results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_clocks` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="test_clocks full type">
+
+```text
+{
+  test_clock_id?: string | null,
+  virtual_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## user.fireWebhook
+
+`sandbox.user.fireWebhook`
+
+Fire a test user webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.sandbox.user.fireWebhook({ webhook_type: 'CHECK_REPORT', webhook_code: 'USER_CHECK_REPORT_READY', webhook: 'https://portal.northwind.test/plaid/events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `user_token` | `string` | No | The user token associated with the user for which data is being requested. This field is used only by customers with pre-existing integrations that already use the `user_token` field. All other customers should use the `user_id` instead. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `webhook_type` | `CHECK_REPORT` | Yes | The webhook types that can be fired by this test endpoint. |
+| `webhook_code` | `USER_CHECK_REPORT_READY \| USER_CHECK_REPORT_FAILED \| CHECK_REPORT_READY \| CHECK_REPORT_FAILED` | Yes | The webhook codes that can be fired by this test endpoint. |
+| `webhook` | `string` | Yes | The destination URL that the test webhook will be sent to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_fired` | `boolean \| null` | No | Value is `true` if the test `webhook_code` was successfully fired. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## user.resetLogin
+
+`sandbox.user.resetLogin`
+
+Force item(s) for a Sandbox User into an error state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.sandbox.user.resetLogin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_token` | `string` | No | The user token associated with the user for which data is being requested. This field is used only by customers with pre-existing integrations that already use the `user_token` field. All other customers should use the `user_id` instead. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `item_ids` | `string[] \| null` | No | An array of `item_id`s associated with the User to be reset. If empty or `null`, this field will default to resetting all Items associated with the User. |
+| `user_id` | `string` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+

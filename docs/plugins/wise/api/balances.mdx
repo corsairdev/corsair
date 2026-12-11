@@ -1,0 +1,860 @@
+---
+title: "Wise API: Balances"
+sidebarTitle: "Balances"
+description: "Wise API reference for Balances: 11 `wise.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wise API reference](/plugins/wise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addExcessMoneyAccount
+
+`balances.addExcessMoneyAccount`
+
+Add an Excess Money Account. Wise POST /profiles/&#123;profileId&#125;/excess-money-account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wise.api.balances.addExcessMoneyAccount({ profileId: 1, recipientId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The profile ID. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+| `recipientId` | `number` | Yes | ID of the recipient for excess money transfers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userProfileId` | `number \| null` | No | ID of the profile. |
+| `recipientId` | `number \| null` | No | ID of the recipient for excess money transfers. |
+
+
+
+---
+
+## closeHoldLimitBreach
+
+`balances.closeHoldLimitBreach`
+
+Close a hold limit breach. Wise POST /profiles/&#123;profileId&#125;/balances/hold-limit-breach/&#123;holdLimitBreachId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wise.api.balances.closeHoldLimitBreach({
+	profileId: 1,
+	holdLimitBreachId: 1,
+	targetRecipientId: 1,
+	state: 'COMPLETED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The profile ID. |
+| `holdLimitBreachId` | `number` | Yes | The hold limit breach ID. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+| `targetRecipientId` | `number` | Yes | ID of the recipient to receive the refund of the excess funds. |
+| `state` | `string` | Yes | Must be `CLOSED`. This is the only supported value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Wise accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`balances.create`
+
+Create a Balance Account. Wise POST /profiles/&#123;profileId&#125;/balances.
+
+**Risk:** `write`
+
+```ts
+await corsair.wise.api.balances.create({ profileId: 1, currency: 'EUR', type: 'STANDARD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The profile ID. |
+| `idempotencyKey` | `string` | No | Unique identifier assigned by you. Used for idempotency check purposes. Should your call fail for technical reasons then you can use the same value again for making a retry call. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+| `currency` | `string` | Yes | Currency code (ISO 4217 Alphabetic Code). |
+| `type` | `STANDARD \| SAVINGS` | Yes | Type of balance account. - `STANDARD` - Standard balance account. Only one per currency per profile. - `SAVINGS` - Savings balance (Jar). Multiple allowed per currency. |
+| `name` | `string` | No | Name of the balance. Required for SAVINGS type balances. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Balance ID. |
+| `currency` | `string \| null` | No | Currency code (ISO 4217 Alphabetic Code). |
+| `type` | `string \| null` | No | Type of balance account. - `STANDARD` - Standard balance account. Only one per currency per profile. - `SAVINGS` - Savings balance (Jar). Multiple allowed per currency. |
+| `name` | `string \| null \| null` | No | Name of the balance. Required for SAVINGS balances. |
+| `icon` | `object \| null` | No | Icon for the balance. |
+| `investmentState` | `string \| null` | No | Investment state of the balance. - `NOT_INVESTED` - Balance is not invested. - `INVESTED` - Balance is invested in assets. - `INVESTING` - Balance is being invested into assets. - `DIVESTING` - Balance is being divested from assets. - `UNKNOWN` - Investment state is unknown. |
+| `amount` | `object \| null` | No | Available balance that can be used to fund transfers. |
+| `reservedAmount` | `object \| null` | No | Amount reserved for transactions. |
+| `cashAmount` | `object \| null` | No | Cash amount in the account. |
+| `totalWorth` | `object \| null` | No | Current total worth. |
+| `creationTime` | `string \| null` | No | Date when the balance was created. |
+| `modificationTime` | `string \| null` | No | Date when the balance was last modified. |
+| `visible` | `boolean \| null` | No | Whether the balance is visible to the user. |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reservedAmount full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cashAmount full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalWorth full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`balances.delete`
+
+Remove a Balance Account. Wise DELETE /profiles/&#123;profileId&#125;/balances/&#123;balanceId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wise.api.balances.delete({ profileId: 1, balanceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The profile ID. |
+| `balanceId` | `number` | Yes | The balance ID. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Wise accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`balances.get`
+
+Retrieve a Balance by ID. Wise GET /profiles/&#123;profileId&#125;/balances/&#123;balanceId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.balances.get({ profileId: 1, balanceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The profile ID. |
+| `balanceId` | `number` | Yes | The balance ID. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Balance ID. |
+| `currency` | `string \| null` | No | Currency code (ISO 4217 Alphabetic Code). |
+| `type` | `string \| null` | No | Type of balance account. - `STANDARD` - Standard balance account. Only one per currency per profile. - `SAVINGS` - Savings balance (Jar). Multiple allowed per currency. |
+| `name` | `string \| null \| null` | No | Name of the balance. Required for SAVINGS balances. |
+| `icon` | `object \| null` | No | Icon for the balance. |
+| `investmentState` | `string \| null` | No | Investment state of the balance. - `NOT_INVESTED` - Balance is not invested. - `INVESTED` - Balance is invested in assets. - `INVESTING` - Balance is being invested into assets. - `DIVESTING` - Balance is being divested from assets. - `UNKNOWN` - Investment state is unknown. |
+| `amount` | `object \| null` | No | Available balance that can be used to fund transfers. |
+| `reservedAmount` | `object \| null` | No | Amount reserved for transactions. |
+| `cashAmount` | `object \| null` | No | Cash amount in the account. |
+| `totalWorth` | `object \| null` | No | Current total worth. |
+| `creationTime` | `string \| null` | No | Date when the balance was created. |
+| `modificationTime` | `string \| null` | No | Date when the balance was last modified. |
+| `visible` | `boolean \| null` | No | Whether the balance is visible to the user. |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reservedAmount full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cashAmount full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalWorth full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDepositLimits
+
+`balances.getDepositLimits`
+
+Retrieve Deposit Limits. Wise GET /profiles/&#123;profileId&#125;/balance-capacity.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.balances.getDepositLimits({ profileId: 1, currency: 'EUR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The profile ID. |
+| `currency` | `string` | Yes | Currency code (ISO 4217 Alphabetic Code). The deposit limit will be returned in this currency. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasLimit` | `boolean \| null` | No | True if there is a regulatory hold limit for the profile's country. |
+| `depositLimit` | `object \| null` | No | Amount of money that can be added to the account. |
+
+<AccordionGroup>
+<Accordion title="depositLimit full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatement
+
+`balances.getStatement`
+
+Get Balance Statement. Wise GET /profiles/&#123;profileId&#125;/balance-statements/&#123;balanceId&#125;/statement.json.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.balances.getStatement({
+	profileId: 1,
+	balanceId: 1,
+	currency: 'EUR',
+	intervalStart: '2018-03-01T00:00:00Z',
+	intervalEnd: '2018-04-30T23:59:59.999Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The profile ID. |
+| `balanceId` | `number` | Yes | The balance ID to get the statement for. |
+| `currency` | `string` | Yes | Currency of the balance statement requested (ISO 4217 Alphabetic Code). |
+| `intervalStart` | `string` | Yes | Statement start time in UTC. |
+| `intervalEnd` | `string` | Yes | Statement end time in UTC. |
+| `type` | `COMPACT \| FLAT` | No | Statement type: - `COMPACT` - Single statement line per transaction - `FLAT` - Accounting statements where transaction fees are on a separate line |
+| `statementLocale` | `string` | No | Language for the statement. Supports 2 character language codes. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountHolder` | `object \| null` | No | Account holder information. |
+| `issuer` | `object \| null` | No | Account issuer information. |
+| `bankDetails` | `object \| null` | No | Local bank details for the account. |
+| `transactions` | `object[] \| null` | No | List of transactions in the statement period. |
+| `endOfStatementBalance` | `object \| null` | No | Closing balance for the specified time period. |
+| `query` | `object \| null` | No | Query parameters used for the request. |
+
+<AccordionGroup>
+<Accordion title="accountHolder full type">
+
+```text
+{
+  type?: string | null,
+  address?: {
+    addressFirstLine?: string | null,
+    city?: string | null,
+    postCode?: string | null,
+    stateCode?: string | null,
+    countryName?: string | null
+  } | null,
+  firstName?: string | null,
+  lastName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issuer full type">
+
+```text
+{
+  name?: string | null,
+  firstLine?: string | null,
+  city?: string | null,
+  postCode?: string | null,
+  stateCode?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bankDetails full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  type?: string | null,
+  date?: string | null,
+  amount?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  totalFees?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  details?: {
+    type?: string | null,
+    description?: string | null,
+    amount?: {
+      value?: number | null,
+      currency?: string | null
+    } | null,
+    senderName?: string | null,
+    senderAccount?: string | null,
+    paymentReference?: string | null,
+    category?: string | null,
+    merchant?: {
+      name?: string | null,
+      firstLine?: string | null | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      category?: string | null
+    } | null,
+    sourceAmount?: {
+      value?: number | null,
+      currency?: string | null
+    } | null,
+    targetAmount?: {
+      value?: number | null,
+      currency?: string | null
+    } | null,
+    fee?: {
+      value?: number | null,
+      currency?: string | null
+    } | null,
+    rate?: number | null
+  } | null,
+  exchangeDetails?: {
+    forAmount?: {
+      value?: number | null,
+      currency?: string | null
+    } | null,
+    rate?: number | null | null
+  } | null | null,
+  runningBalance?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  referenceNumber?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="endOfStatementBalance full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  intervalStart?: string | null,
+  intervalEnd?: string | null,
+  currency?: string | null,
+  accountId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTotalFunds
+
+`balances.getTotalFunds`
+
+Get Total Funds. Wise GET /profiles/&#123;profileId&#125;/total-funds/&#123;currency&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.balances.getTotalFunds({ profileId: 1, currency: 'EUR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The profile ID. |
+| `currency` | `string` | Yes | Currency code (ISO 4217 Alphabetic Code). All values will be converted to this currency. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalWorth` | `object \| null` | No | Total worth of the account, including cash ledger balance and valuation of any asset portfolio if invested. |
+| `totalAvailable` | `object \| null` | No | Total available balance, which is the sum of cash ledger balance and any approved overdraft limit. |
+| `totalCash` | `object \| null` | No | Total cash balance across all balances, including group balances but excluding asset portfolios. |
+| `overdraft` | `object \| null` | No | Overdraft details for the account. |
+
+<AccordionGroup>
+<Accordion title="totalWorth full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalAvailable full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalCash full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overdraft full type">
+
+```text
+{
+  limit?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  used?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  available?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  availableByCurrency?: {
+    value?: number | null,
+    currency?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`balances.list`
+
+List Balances for a Profile. Wise GET /profiles/&#123;profileId&#125;/balances.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.balances.list({ profileId: 1, types: 'northwind-types' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The profile ID. |
+| `types` | `string` | Yes | Comma-separated list of balance types to return. Acceptable values are `STANDARD` and `SAVINGS`. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  currency?: string | null,
+  type?: string | null,
+  name?: string | null | null,
+  icon?: {
+    type?: string | null,
+    value?: string | null
+  } | null | null,
+  investmentState?: string | null,
+  amount?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  reservedAmount?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  cashAmount?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  totalWorth?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  creationTime?: string | null,
+  modificationTime?: string | null,
+  visible?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHoldLimitBreaches
+
+`balances.listHoldLimitBreaches`
+
+List hold limit breaches. Wise GET /profiles/&#123;profileId&#125;/balances/hold-limit-breach.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.balances.listHoldLimitBreaches({ profileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The profile ID. |
+| `state` | `string` | No | Filter by breach state. One of `OPEN`, `CLOSED` |
+| `closingReason` | `string` | No | Filter by closing reason. One of `AUTOMATICALLY_RESOLVED`, `MANUALLY_RESOLVED` |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  profileId?: number | null,
+  amount?: number | null,
+  currency?: string | null,
+  state?: string | null,
+  closingReason?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`balances.move`
+
+Convert or Move Money Between Balances. Wise POST /profiles/&#123;profileId&#125;/balance-movements.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wise.api.balances.move({ profileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The profile ID. |
+| `idempotencyKey` | `string` | No | Unique identifier assigned by you. Used for idempotency check purposes. Should your call fail for technical reasons then you can use the same value again for making a retry call. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+| `quoteId` | `string` | No | Quote ID. Required for cross-currency movements. Quote must be created with `payOut: BALANCE`. |
+| `sourceBalanceId` | `number` | No | Source balance ID. Required when moving between balances (with targetBalanceId). |
+| `targetBalanceId` | `number` | No | Target balance ID. Required when moving between balances (with sourceBalanceId). |
+| `amount` | `object` | No | Amount to move. Required for same-currency movements. Either `amount` or `quoteId` must be provided. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  value?: number,
+  currency?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Movement transaction ID. |
+| `type` | `string \| null` | No | Type of movement. |
+| `state` | `string \| null` | No | State of the movement. |
+| `balancesAfter` | `object[] \| null` | No | Balance states after the movement. |
+| `creationTime` | `string \| null` | No | When the movement was created. |
+| `sourceAmount` | `object \| null` | No | Source amount of the movement. |
+| `targetAmount` | `object \| null` | No | Target amount of the movement. |
+| `rate` | `number \| null` | No | Exchange rate applied to the conversion. |
+| `feeAmounts` | `object[] \| null` | No | Fee amounts charged for the movement. |
+| `steps` | `object[] \| null` | No | Steps involved in the movement. |
+
+<AccordionGroup>
+<Accordion title="balancesAfter full type">
+
+```text
+{
+  id?: number | null,
+  value?: number | null,
+  currency?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sourceAmount full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetAmount full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="feeAmounts full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  creationTime?: string | null,
+  balancesAfter?: {
+    value?: number | null,
+    currency?: string | null
+  }[] | null,
+  sourceAmount?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  targetAmount?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  fee?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
