@@ -13,7 +13,7 @@ const payloadSchema = z.looseObject({
 	eventName: z.string(),
 	workspaceId: z.uuid(),
 	webhookId: z.uuid(),
-	eventId: z.uuid(),
+	eventId: z.uuid().optional(),
 	eventDate: z.iso.datetime({ offset: true }),
 	objectMetadata: z.looseObject({ id: z.uuid(), nameSingular: z.string() }),
 	record: z.looseObject({ id: z.uuid() }),

@@ -114,7 +114,9 @@ export function createTwentyCrmOperation<Id extends TwentyCrmOperationId>(
 
 		const pathParameters: Record<string, string> = {};
 		// `unknown` because query values are validated scalars or lists.
-		const query: Record<string, unknown> = {};
+		// Twenty permanently deletes records unless this parameter is explicitly true.
+		const query: Record<string, unknown> =
+			operation.method === 'DELETE' ? { soft_delete: true } : {};
 		const headers: Record<string, string> = {};
 		// `unknown` because a raw body is a validated JSON value or a file.
 		let rawBody: unknown;

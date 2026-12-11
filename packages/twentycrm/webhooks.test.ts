@@ -14,7 +14,6 @@ function payload(workspaceId: string) {
 		eventName: 'person.created',
 		workspaceId,
 		webhookId,
-		eventId: '0c60d507-903d-4eab-b176-4ff266aa4a43',
 		eventDate: '2025-02-10T15:30:50Z',
 		objectMetadata: {
 			id: 'fb354810-dc08-48ee-8fef-53f29b284757',
