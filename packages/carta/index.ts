@@ -128,9 +128,6 @@ export function carta<const T extends CartaPluginOptions>(
 		authConfig: cartaAuthConfig,
 		oauthConfig: {
 			providerName: 'Carta',
-			// Carta's code exchange wants the grant type in capitals; refresh
-			// takes the usual `refresh_token` (guides: authorization code flow).
-			codeExchangeParams: { grant_type: 'AUTHORIZATION_CODE' },
 			authUrl: CARTA_AUTHORIZE_URL,
 			tokenUrl: CARTA_TOKEN_URL,
 			scopes: CARTA_SCOPES,
