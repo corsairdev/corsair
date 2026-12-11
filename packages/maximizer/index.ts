@@ -31,6 +31,12 @@ import {
 	readWebhookSettings,
 } from './webhooks';
 
+type AfterHooks<T> = {
+	[K in keyof T]?: 'after' extends keyof NonNullable<T[K]>
+		? Pick<NonNullable<T[K]>, 'after'>
+		: AfterHooks<NonNullable<T[K]>>;
+};
+
 export type MaximizerPluginOptions = {
 	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	/** Generate a personal access token from your Maximizer profile or connect a registered OAuth app. */
@@ -40,7 +46,9 @@ export type MaximizerPluginOptions = {
 	/** Default-tenant workspace ID and secret for webhook verification. */
 	webhookWorkspaceId?: string;
 	webhookSecret?: string;
-	webhookHooks?: InternalMaximizerPlugin['webhookHooks'];
+	webhookHooks?: AfterHooks<
+		NonNullable<InternalMaximizerPlugin['webhookHooks']>
+	>;
 	/**
 	 * Override the Maximizer API base URL for the default tenant, for example to use a proxy.
 	 */
@@ -123,7 +131,19 @@ export function maximizer<const T extends MaximizerPluginOptions>(
 		hooks: options.hooks,
 		endpoints: maximizerEndpointsNested,
 		webhooks: maximizerWebhooks,
-		webhookHooks: options.webhookHooks,
+		// Invoke caller hooks only after the handler authenticates a delivery.
+		webhookHooks: {
+			leads: {
+				changed: { after: options.webhookHooks?.leads?.changed?.after },
+			},
+			opportunities: {
+				changed: { after: options.webhookHooks?.opportunities?.changed?.after },
+			},
+			addressBook: {
+				changed: { after: options.webhookHooks?.addressBook?.changed?.after },
+				exported: { after: options.webhookHooks?.addressBook?.exported?.after },
+			},
+		},
 		webhookSchemas: maximizerWebhookSchemas,
 		oauthConfig: {
 			providerName: 'Maximizer',
