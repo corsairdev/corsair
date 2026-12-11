@@ -198,12 +198,12 @@ export function factorial<const T extends FactorialPluginOptions>(
 					throw new AuthMissingError('factorial', 'oauth_2');
 				}
 				if (local?.key?.trim()) {
-					const [stored, refreshToken] = await Promise.all([
+					const [stored, refreshToken, expiresAt] = await Promise.all([
 						storedKey(() => keys.get_access_token()),
 						storedKey(() => keys.get_refresh_token()),
+						storedKey(() => keys.get_expires_at()),
 					]);
 					const canRefresh =
-						stored &&
 						refreshToken &&
 						(ctx.hub ||
 							(await storedKey(
@@ -212,7 +212,12 @@ export function factorial<const T extends FactorialPluginOptions>(
 										await keys.get_integration_credentials()
 									).client_secret,
 							)));
-					if (!canRefresh) return pack(stored || local.key);
+					if (!canRefresh)
+						return pack(
+							stored && (!expiresAt || Number(expiresAt) > Date.now() / 1000)
+								? stored
+								: local.key,
+						);
 				}
 				const settings = ctx as typeof ctx & {
 					_refreshAuth?: () => Promise<string>;
@@ -228,7 +233,7 @@ export function factorial<const T extends FactorialPluginOptions>(
 				const refreshAuth = settings._refreshAuth;
 				if (refreshAuth)
 					settings._refreshAuth = async () => pack(await refreshAuth());
-				return pack(token);
+				return pack(token.trim() || local?.key || token);
 			}
 			const stored =
 				keys && 'get_api_key' in keys

@@ -2613,7 +2613,7 @@ export const factorialEndpointMeta = {
 		description: 'Save an evaluation form as a template.',
 	},
 	'expensables.bulkSetToPaid': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Bulk set to paids an Expensable.',
 	},
 	'expensables.get': {
@@ -3479,7 +3479,8 @@ export const factorialEndpointMeta = {
 		description: 'Reads all Processes. Follow the next cursor using after_id.',
 	},
 	'projectTasks.bulkDestroy': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'###### **What does it do?** This will delete the project tasks with the ids passed as an argument. ###### **What params does it accept?** - `ids`: Project task ids ###### **Who can use it?** Only companies who have enabled the `projects_management` feature and users with the permission of read projects.',
 	},
@@ -3750,7 +3751,8 @@ export const factorialEndpointMeta = {
 			'Retrieves the participants of active review processes. Follow the next cursor using after_id.',
 	},
 	'reviewProcessTargets.removePeerEvaluations': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Remove peers and their evaluations from a specific participant.',
 	},
@@ -3782,7 +3784,7 @@ export const factorialEndpointMeta = {
 			'Reads all Review processes. Follow the next cursor using after_id.',
 	},
 	'reviewProcesses.remindInBulk': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Send bulk reminders to the reviewers that haven't answered their evaluations in a review process.",
 	},

@@ -260,7 +260,7 @@ it('uses configured credentials with an empty database and prefers saved credent
 	try {
 		await createIntegrationAndAccount(db.db, 'factorial');
 		const account = createCorsair({
-			plugins: [factorial({ key: KEY })],
+			plugins: [factorial({ key: KEY, environment: 'demo' })],
 			database: db.db,
 			kek: '0123456789abcdef0123456789abcdef',
 		}).factorial;
@@ -276,6 +276,12 @@ it('uses configured credentials with an empty database and prefers saved credent
 		await account.keys.set_api_key('mock-stored-credential');
 		await account.api.employees.get({ id: '2' });
 		expect(fetch).toHaveBeenCalledTimes(4);
+		const origins = fetch.mock.calls.map(
+			([url]) => new URL(String(url)).origin,
+		);
+		expect(origins).toEqual(
+			Array(4).fill('https://api.eu2.demo.factorial.dev'),
+		);
 		const [uninitialized, fallback, blank, saved] = fetch.mock.calls.map(
 			([, init]) => new Headers(init?.headers),
 		);
