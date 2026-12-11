@@ -13,7 +13,8 @@ pnpm add @corsair-dev/ordinal
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `amplifyEngagers.list` | `ordinal.api.amplifyEngagers.list` | `read` | List people who completed likes, comments, reposts, or posts on a published Amplify link, with links to each action and stats for reposts and posts. Returns 400 for a link that is not published yet. |
-| `amplifyLinks.get` | `ordinal.api.amplifyLinks.get` | `read` | Get an Amplify link by ID, with its actions, target posts, and variant copy and media. Asset URLs are signed and expire after 24 hours. |
+| `amplifyLinks.downloadAsset` | `ordinal.api.amplifyLinks.downloadAsset` | `read` | Download one media asset attached to an Amplify link. Use the asset ID from amplifyLinks.get. |
+| `amplifyLinks.get` | `ordinal.api.amplifyLinks.get` | `read` | Get an Amplify link with its actions, target posts, variant copy, and media IDs. Use amplifyLinks.downloadAsset to retrieve media. |
 | `amplifyLinks.list` | `ordinal.api.amplifyLinks.list` | `read` | List Amplify links in the workspace, newest first. Returns summaries; get a link by ID for its actions, post copy, and media. |
 | `analytics.getCpm` | `ordinal.api.analytics.getCpm` | `read` | Retrieve the current CPM (Cost Per Mille) values used for EMV (Earned Media Value) calculations across all platforms. CPM values represent the cost per 1,000 impressions for each social media platform. |
 | `analytics.updateCpm` | `ordinal.api.analytics.updateCpm` | `destructive` | Update the CPM (Cost Per Mille) values used for EMV (Earned Media Value) calculations. You can update one or more platform CPM values in a single request. Only provide the platforms you want to update. |
@@ -30,7 +31,7 @@ pnpm add @corsair-dev/ordinal
 | `engagements.list` | `ordinal.api.engagements.list` | `read` | List all engagements (likes, comments, reposts) configured for a specific post |
 | `engagements.update` | `ordinal.api.engagements.update` | `destructive` | Update an existing engagement's copy, delay, profile, or reaction type. |
 | `ideas.addToCalendar` | `ordinal.api.ideas.addToCalendar` | `destructive` | Convert an idea to a calendar post by assigning it a publish date. The idea becomes a regular post that can be scheduled. |
-| `ideas.archive` | `ordinal.api.ideas.archive` | `write` | Archive an idea by ID. The idea is moved to Trash and will be permanently deleted after 30 days. Use the unarchive endpoint to restore it. |
+| `ideas.archive` | `ordinal.api.ideas.archive` | `destructive` | Archive an idea by ID. The idea is moved to Trash and will be permanently deleted after 30 days. Use the unarchive endpoint to restore it. |
 | `ideas.create` | `ordinal.api.ideas.create` | `write` | Create a new idea in the workspace. At least one channel (linkedIn, x, or tikTok) is required. |
 | `ideas.get` | `ordinal.api.ideas.get` | `read` | Get a single idea by ID. |
 | `ideas.list` | `ordinal.api.ideas.list` | `read` | List all ideas in the workspace with pagination and filtering. Archived ideas are excluded from results. |

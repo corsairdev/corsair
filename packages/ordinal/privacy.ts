@@ -87,14 +87,24 @@ export function errorRedactor(
 export function maskOrdinalOutput(
 	value: unknown,
 	credentials: readonly string[],
+	stripActorNames = false,
 ): unknown {
 	if (Array.isArray(value))
-		return value.map((item) => maskOrdinalOutput(item, credentials));
+		return value.map((item) =>
+			maskOrdinalOutput(item, credentials, stripActorNames),
+		);
 	if (value !== null && typeof value === 'object') {
 		return Object.fromEntries(
 			Object.entries(value)
-				.filter(([key]) => !secretField.test(key))
-				.map(([key, item]) => [key, maskOrdinalOutput(item, credentials)]),
+				.filter(
+					([key]) =>
+						!secretField.test(key) &&
+						!(stripActorNames && /^(?:first|last|full)[_-]?name$/i.test(key)),
+				)
+				.map(([key, item]) => [
+					key,
+					maskOrdinalOutput(item, credentials, stripActorNames),
+				]),
 		);
 	}
 	if (typeof value !== 'string') return value;

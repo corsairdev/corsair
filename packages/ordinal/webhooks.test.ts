@@ -158,3 +158,42 @@ it('routes a signed delivery using stored secrets for each tenant and rejects a 
 		database.cleanup();
 	}
 });
+
+it('omits actor names and emails from the authenticated approval hook', async () => {
+	const event = events.find(
+		(item) => item.type === 'campaign.approval.approved',
+	);
+	expect(event).toBeDefined();
+	const observed: unknown[] = [];
+	const app = createCorsair({
+		plugins: [
+			ordinal({
+				webhookHooks: {
+					campaign: {
+						approvalApproved: {
+							after: async (_ctx, response) => {
+								observed.push(response.data);
+							},
+						},
+					},
+				},
+			}),
+		],
+	});
+	await expect(
+		processWebhook(
+			app,
+			{ 'webhook-id': messageId },
+			JSON.stringify(event),
+			undefined,
+			{
+				plugin: 'ordinal',
+				hubVerified: true,
+			},
+		),
+	).resolves.toMatchObject({ response: { success: true } });
+	expect(observed[0]).toHaveProperty('data.approval.approvedBy.id');
+	expect(observed[0]).not.toHaveProperty('data.approval.approvedBy.firstName');
+	expect(observed[0]).not.toHaveProperty('data.approval.approvedBy.lastName');
+	expect(observed[0]).not.toHaveProperty('data.approval.approvedBy.email');
+});

@@ -1,5 +1,6 @@
 // Wire routes and schemas from the vendor API reference.
 import type { RequiredPluginEndpointSchemas } from 'corsair/core';
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import { define } from './define';
 
@@ -817,103 +818,113 @@ const operations = {
 		'POST',
 		'/ideas',
 		{
-			body: z.strictObject({
-				title: z.string(),
-				labelIds: z.array(z.uuid()).optional(),
-				campaignId: z.uuid().optional(),
-				linkedIn: z
-					.strictObject({
-						profileId: z.uuid().optional(),
-						copy: z.string().optional(),
-						documentTitle: z.string().min(1).optional(),
-						assets: z
-							.array(z.strictObject({ assetId: z.uuid() }))
-							.max(20)
-							.optional(),
-						poll: z
-							.strictObject({
-								question: z.string().optional(),
-								duration: z
-									.enum(['ONE_DAY', 'THREE_DAYS', 'ONE_WEEK', 'TWO_WEEKS'])
-									.optional(),
-								options: z
-									.array(
-										z.strictObject({
-											id: z.string().optional(),
-											text: z.string().optional(),
-										}),
-									)
-									.optional(),
-							})
-							.optional(),
-						linkPreview: z
-							.strictObject({
-								url: z.url({ protocol: /^https?$/ }).optional(),
-								title: z.string().optional(),
-								description: z.string().optional(),
-								thumbnailId: z.string().optional(),
-							})
-							.optional(),
-					})
-					.optional(),
-				x: z
-					.strictObject({
-						profileId: z.uuid(),
-						tweets: z
-							.array(
-								z.strictObject({
-									copy: z.string().min(1),
-									assets: z
-										.array(z.strictObject({ assetId: z.uuid() }))
-										.max(20)
+			body: z
+				.strictObject({
+					title: z.string(),
+					labelIds: z.array(z.uuid()).optional(),
+					campaignId: z.uuid().optional(),
+					linkedIn: z
+						.strictObject({
+							profileId: z.uuid().optional(),
+							copy: z.string().optional(),
+							documentTitle: z.string().min(1).optional(),
+							assets: z
+								.array(z.strictObject({ assetId: z.uuid() }))
+								.max(20)
+								.optional(),
+							poll: z
+								.strictObject({
+									question: z.string().optional(),
+									duration: z
+										.enum(['ONE_DAY', 'THREE_DAYS', 'ONE_WEEK', 'TWO_WEEKS'])
 										.optional(),
-								}),
-							)
-							.min(1),
-					})
-					.optional(),
-				tikTok: z
-					.strictObject({
-						profileId: z.uuid(),
-						copy: z.string().max(2200),
-						assets: z
-							.array(z.strictObject({ assetId: z.uuid() }))
-							.min(1)
-							.max(1),
-						privacyLevel: z
-							.enum([
-								'PUBLIC_TO_EVERYONE',
-								'FOLLOWER_OF_CREATOR',
-								'MUTUAL_FOLLOW_FRIENDS',
-								'SELF_ONLY',
-							])
-							.optional(),
-						isCommentDisabled: z.boolean().optional(),
-						isDuetDisabled: z.boolean().optional(),
-						isStitchDisabled: z.boolean().optional(),
-						isPromotingBusiness: z.boolean().optional(),
-						isPaidPartnership: z.boolean().optional(),
-						videoCoverTimestampMs: z.union([z.json(), z.null()]).optional(),
-					})
-					.optional(),
-				youTubeShorts: z
-					.strictObject({
-						profileId: z.uuid(),
-						title: z.string().max(100),
-						description: z.string().max(5000).optional(),
-						assets: z
-							.array(z.strictObject({ assetId: z.uuid() }))
-							.min(1)
-							.max(1),
-						privacyStatus: z.enum(['public', 'private', 'unlisted']).optional(),
-						categoryId: z.string().optional(),
-						notifySubscribers: z.boolean().optional(),
-						isEmbeddable: z.boolean().optional(),
-						isSelfDeclaredMadeForKids: z.boolean().optional(),
-					})
-					.optional(),
-				notes: z.string().optional(),
-			}),
+									options: z
+										.array(
+											z.strictObject({
+												id: z.string().optional(),
+												text: z.string().optional(),
+											}),
+										)
+										.optional(),
+								})
+								.optional(),
+							linkPreview: z
+								.strictObject({
+									url: z.url({ protocol: /^https?$/ }).optional(),
+									title: z.string().optional(),
+									description: z.string().optional(),
+									thumbnailId: z.string().optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					x: z
+						.strictObject({
+							profileId: z.uuid(),
+							tweets: z
+								.array(
+									z.strictObject({
+										copy: z.string().min(1),
+										assets: z
+											.array(z.strictObject({ assetId: z.uuid() }))
+											.max(20)
+											.optional(),
+									}),
+								)
+								.min(1),
+						})
+						.optional(),
+					tikTok: z
+						.strictObject({
+							profileId: z.uuid(),
+							copy: z.string().max(2200),
+							assets: z
+								.array(z.strictObject({ assetId: z.uuid() }))
+								.min(1)
+								.max(1),
+							privacyLevel: z
+								.enum([
+									'PUBLIC_TO_EVERYONE',
+									'FOLLOWER_OF_CREATOR',
+									'MUTUAL_FOLLOW_FRIENDS',
+									'SELF_ONLY',
+								])
+								.optional(),
+							isCommentDisabled: z.boolean().optional(),
+							isDuetDisabled: z.boolean().optional(),
+							isStitchDisabled: z.boolean().optional(),
+							isPromotingBusiness: z.boolean().optional(),
+							isPaidPartnership: z.boolean().optional(),
+							videoCoverTimestampMs: z.union([z.json(), z.null()]).optional(),
+						})
+						.optional(),
+					youTubeShorts: z
+						.strictObject({
+							profileId: z.uuid(),
+							title: z.string().max(100),
+							description: z.string().max(5000).optional(),
+							assets: z
+								.array(z.strictObject({ assetId: z.uuid() }))
+								.min(1)
+								.max(1),
+							privacyStatus: z
+								.enum(['public', 'private', 'unlisted'])
+								.optional(),
+							categoryId: z.string().optional(),
+							notifySubscribers: z.boolean().optional(),
+							isEmbeddable: z.boolean().optional(),
+							isSelfDeclaredMadeForKids: z.boolean().optional(),
+						})
+						.optional(),
+					notes: z.string().optional(),
+				})
+				.refine(
+					(post) =>
+						Boolean(
+							post.linkedIn || post.x || post.tikTok || post.youTubeShorts,
+						),
+					{ message: 'Select at least one social channel.' },
+				),
 		},
 		z.looseObject({
 			id: z.string().nullish(),
@@ -2635,11 +2646,19 @@ const operations = {
 		}),
 		{},
 	),
+	'amplifyLinks.downloadAsset': define(
+		'GET',
+		'/amplify-links/{id}',
+		{ id: z.uuid(), assetId: z.uuid() },
+		FileOutputSchema,
+		{ asset: true },
+	),
 } as const;
 export const endpoints = {
 	amplifyLinks: {
 		get: operations['amplifyLinks.get'].endpoint,
 		list: operations['amplifyLinks.list'].endpoint,
+		downloadAsset: operations['amplifyLinks.downloadAsset'].endpoint,
 	},
 	amplifyEngagers: {
 		list: operations['amplifyEngagers.list'].endpoint,
@@ -3038,12 +3057,16 @@ export const endpointSchemas = {
 		input: operations['workspace.get'].input,
 		output: operations['workspace.get'].output,
 	},
+	'amplifyLinks.downloadAsset': {
+		input: operations['amplifyLinks.downloadAsset'].input,
+		output: operations['amplifyLinks.downloadAsset'].output,
+	},
 } satisfies RequiredPluginEndpointSchemas<typeof endpoints>;
 export const meta = {
 	'amplifyLinks.get': {
 		riskLevel: 'read',
 		description:
-			'Get an Amplify link by ID, with its actions, target posts, and variant copy and media. Asset URLs are signed and expire after 24 hours.',
+			'Get an Amplify link with its actions, target posts, variant copy, and media IDs. Use amplifyLinks.downloadAsset to retrieve media.',
 	},
 	'amplifyEngagers.list': {
 		riskLevel: 'read',
@@ -3150,7 +3173,7 @@ export const meta = {
 			'Convert an idea to a calendar post by assigning it a publish date. The idea becomes a regular post that can be scheduled.',
 	},
 	'ideas.archive': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Archive an idea by ID. The idea is moved to Trash and will be permanently deleted after 30 days. Use the unarchive endpoint to restore it.',
 	},
@@ -3358,5 +3381,10 @@ export const meta = {
 	'workspace.get': {
 		riskLevel: 'read',
 		description: 'Get details about the current workspace',
+	},
+	'amplifyLinks.downloadAsset': {
+		riskLevel: 'read',
+		description:
+			'Download one media asset attached to an Amplify link. Use the asset ID from amplifyLinks.get.',
 	},
 } as const;

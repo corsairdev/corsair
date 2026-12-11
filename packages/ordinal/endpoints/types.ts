@@ -73,6 +73,8 @@ export const EndpointInputSchemas = {
 	'webhooks.list': endpointSchemas['webhooks.list'].input,
 	'webhooks.update': endpointSchemas['webhooks.update'].input,
 	'workspace.get': endpointSchemas['workspace.get'].input,
+	'amplifyLinks.downloadAsset':
+		endpointSchemas['amplifyLinks.downloadAsset'].input,
 };
 export const EndpointOutputSchemas = {
 	'amplifyLinks.get': endpointSchemas['amplifyLinks.get'].output,
@@ -149,6 +151,8 @@ export const EndpointOutputSchemas = {
 	'webhooks.list': endpointSchemas['webhooks.list'].output,
 	'webhooks.update': endpointSchemas['webhooks.update'].output,
 	'workspace.get': endpointSchemas['workspace.get'].output,
+	'amplifyLinks.downloadAsset':
+		endpointSchemas['amplifyLinks.downloadAsset'].output,
 };
 export type OrdinalOperationId = keyof typeof EndpointInputSchemas;
 export type OrdinalEndpointInputs = {

@@ -259,3 +259,132 @@ it('uses the default option when the keys API is present and prefers a stored ke
 		db.cleanup();
 	}
 });
+
+it('does not expose an echoed credential in a validation field or across the diagnostic cutoff', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	fetch.mockResolvedValueOnce(
+		Response.json(
+			{
+				code: 'BAD_REQUEST',
+				message: `${'a'.repeat(4092)} ${key}`,
+				data: {
+					errors: {
+						[key]: ['Invalid input'],
+						publishAt: ['Invalid date format'],
+					},
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		client().posts.schedule({
+			id: postId,
+			body: { publishAt: '2026-01-15T14:00:00.000Z' },
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		body: {
+			data: {
+				errors: {
+					'[REDACTED]': ['Invalid input'],
+					publishAt: ['Invalid date format'],
+				},
+			},
+		},
+		message: expect.not.stringContaining('ordinal'),
+	});
+});
+
+it('rejects an empty-channel idea before sending and requires approval to archive one', async () => {
+	const app = ordinal({ key });
+	const fetch = jest.mocked(globalThis.fetch);
+	await expect(
+		client().ideas.create({ body: { title: 'Launch draft' } }),
+	).rejects.toThrow('Select at least one social channel.');
+	expect(fetch).not.toHaveBeenCalled();
+	expect(app.endpointMeta?.['ideas.archive']?.riskLevel).toBe('destructive');
+});
+
+it('retrieves signed Amplify media on the server and returns file content without its URL', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	const id = '497f6eca-6276-4993-bfeb-53cbbbba6f08';
+	const assetId = '550e8400-e29b-41d4-a716-446655441210';
+	const assetUrl =
+		'https://storage.tryordinal.com/signed/launch-graphic.png?token=unit-signature';
+	const body = {
+		id,
+		actions: [
+			{
+				targetPost: {
+					linkedInContent: {
+						assets: [
+							{ id: assetId, name: 'launch-graphic.png', url: assetUrl },
+						],
+					},
+				},
+			},
+		],
+	};
+	fetch
+		.mockResolvedValueOnce(Response.json(body))
+		.mockResolvedValueOnce(Response.json(body))
+		.mockResolvedValueOnce(
+			new Response(new Uint8Array([137, 80, 78, 71]), {
+				headers: { 'Content-Type': 'image/png' },
+			}),
+		);
+	const api = client();
+	const details = await api.amplifyLinks.get({ id });
+	expect(details).toMatchObject({
+		actions: [
+			{ targetPost: { linkedInContent: { assets: [{ id: assetId }] } } },
+		],
+	});
+	expect(JSON.stringify(details)).not.toContain('storage.tryordinal.com');
+	await expect(
+		api.amplifyLinks.downloadAsset({ id, assetId }),
+	).resolves.toMatchObject({
+		filename: 'launch-graphic.png',
+		contentType: 'image/png',
+		byteLength: 4,
+		contentBase64: 'iVBORw==',
+	});
+	expect(String(fetch.mock.calls[1]?.[0])).toBe(
+		'https://app.tryordinal.com/api/v1/amplify-links/497f6eca-6276-4993-bfeb-53cbbbba6f08',
+	);
+	expect(String(fetch.mock.calls[2]?.[0])).toBe(assetUrl);
+	expect(
+		new Headers(fetch.mock.calls[2]?.[1]?.headers).get('Authorization'),
+	).toBeNull();
+});
+
+it('surfaces an expired Amplify URL as a storage error', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	const id = '497f6eca-6276-4993-bfeb-53cbbbba6f08';
+	const assetId = '550e8400-e29b-41d4-a716-446655441210';
+	fetch
+		.mockResolvedValueOnce(
+			Response.json({
+				id,
+				actions: [
+					{
+						targetPost: {
+							linkedInContent: {
+								assets: [
+									{
+										id: assetId,
+										url: 'https://storage.tryordinal.com/signed/launch-graphic.png?token=unit-expired',
+									},
+								],
+							},
+						},
+					},
+				],
+			}),
+		)
+		.mockResolvedValueOnce(new Response('Forbidden', { status: 403 }));
+	await expect(
+		client().amplifyLinks.downloadAsset({ id, assetId }),
+	).rejects.toThrow('Ordinal asset storage returned HTTP 403.');
+});

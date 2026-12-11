@@ -126,7 +126,9 @@ export function event<T extends string, K extends string, S extends z.ZodType>(
 					};
 				}
 			}
-			const parsed = schema.safeParse(maskOrdinalOutput(checked.data, []));
+			const parsed = schema.safeParse(
+				maskOrdinalOutput(checked.data, [], true),
+			);
 			if (!parsed.success)
 				return {
 					success: false,

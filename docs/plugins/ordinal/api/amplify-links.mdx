@@ -1,18 +1,68 @@
 ---
 title: "Ordinal API: Amplify Links"
 sidebarTitle: "Amplify Links"
-description: "Ordinal API reference for Amplify Links: 2 `ordinal.api.*` operations with input and output types."
+description: "Ordinal API reference for Amplify Links: 3 `ordinal.api.*` operations with input and output types."
 ---
 
 <Info>
 Part of the [Ordinal API reference](/plugins/ordinal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## downloadAsset
+
+`amplifyLinks.downloadAsset`
+
+Download one media asset attached to an Amplify link. Use the asset ID from amplifyLinks.get.
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.amplifyLinks.downloadAsset({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08', assetId: '550e8400-e29b-41d4-a716-446655441210' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `assetId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## get
 
 `amplifyLinks.get`
 
-Get an Amplify link by ID, with its actions, target posts, and variant copy and media. Asset URLs are signed and expire after 24 hours.
+Get an Amplify link with its actions, target posts, variant copy, and media IDs. Use amplifyLinks.downloadAsset to retrieve media.
 
 **Risk:** `read`
 

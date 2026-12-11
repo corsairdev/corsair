@@ -1,5 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { ApiError } from 'corsair/http';
+import { downloadAmplifyAsset, maskAmplifyMediaLinks } from './assets';
 import { errorRedactor, maskOrdinalOutput } from './privacy';
 
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -39,6 +40,7 @@ export async function requestOrdinal(
 	body: unknown,
 	sent: Record<string, unknown>,
 	replayable: boolean,
+	assetId?: string,
 ) {
 	if (!/^[\x21-\x7e]+$/.test(key)) throw new Error('Invalid Ordinal API key.');
 	const url = new URL(base + path);
@@ -73,7 +75,16 @@ export async function requestOrdinal(
 		if (response.ok) {
 			if (raw === undefined && replayable)
 				throw new Error('Could not read the Ordinal response.');
-			return { status: response.status, value: maskOrdinalOutput(data, [key]) };
+			const isAmplifyLink = /^\/amplify-links\/[^/]+$/.test(path);
+			return {
+				status: response.status,
+				value: assetId
+					? await downloadAmplifyAsset(data, assetId)
+					: maskOrdinalOutput(
+							isAmplifyLink ? maskAmplifyMediaLinks(data) : data,
+							[key],
+						),
+			};
 		}
 
 		const info = record(data);
@@ -96,23 +107,21 @@ export async function requestOrdinal(
 		const scrub = errorRedactor([key], sent);
 		const code =
 			typeof info.code === 'string'
-				? scrub(info.code.slice(0, 256))
+				? scrub(info.code).slice(0, 256)
 				: undefined;
 		const message =
 			typeof info.message === 'string'
-				? scrub(info.message.slice(0, 4096))
+				? scrub(info.message).slice(0, 4096)
 				: undefined;
 		const errors = Object.fromEntries(
 			Object.entries(record(record(info.data).errors))
 				.slice(0, 20)
 				.map(([field, reasons]) => [
-					/^[a-zA-Z_][\w.[\]-]{0,100}$/.test(field)
-						? field
-						: scrub(field).slice(0, 100),
+					scrub(field).slice(0, 100),
 					(Array.isArray(reasons) ? reasons : [reasons])
 						.slice(0, 10)
 						.filter((detail): detail is string => typeof detail === 'string')
-						.map((detail) => scrub(detail.slice(0, 1024))),
+						.map((detail) => scrub(detail).slice(0, 1024)),
 				]),
 		);
 		const issues = Object.entries(errors).flatMap(([field, reasons]) =>

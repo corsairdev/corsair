@@ -8,6 +8,7 @@ type Options = {
 	query?: readonly string[];
 	repeatQuery?: readonly string[];
 	body?: 'body';
+	asset?: true;
 };
 const empty = z.object({ ok: z.literal(true), status: z.number() });
 const fallback = empty.extend({ body: z.unknown() });
@@ -82,6 +83,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			options.body ? values.body : undefined,
 			values,
 			method === 'GET',
+			options.asset ? String(values.assetId) : undefined,
 		);
 		if (answer.value === undefined) return { ok: true, status: answer.status };
 		const checked = output.safeParse(answer.value);
