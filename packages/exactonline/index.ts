@@ -88,7 +88,7 @@ export type BaseExactOnlinePlugin<T extends ExactOnlinePluginOptions> =
 		'exactonline',
 		typeof ExactOnlineSchema,
 		typeof exactonlineEndpointsNested,
-		{},
+		typeof exactOnlineWebhooks,
 		T,
 		typeof defaultAuthType,
 		typeof exactonlineAuthConfig

@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
+import { tryGetStoredKey } from '../client';
 import type { ExactOnlineContext } from '../index';
 import { protectExactOnlineOutput } from '../privacy';
 
@@ -92,11 +93,19 @@ function register(topic: string) {
 						error: 'Invalid Exact Online signature',
 					};
 				}
+				const division = await tryGetStoredKey(() =>
+					ctx.keys?.get_webhook_division?.(),
+				);
 				if (
-					String(parsed.data.Content.Division) !==
-					(await ctx.keys.get_webhook_division())
+					division
+						? division !== String(parsed.data.Content.Division)
+						: (ctx.tenantId ?? 'default') !== 'default'
 				)
-					return { success: true };
+					return {
+						success: false,
+						statusCode: 403,
+						error: 'Webhook does not match this account',
+					};
 			}
 			const safe = content.parse(protectExactOnlineOutput(parsed.data.Content));
 			return { success: true, data: safe };

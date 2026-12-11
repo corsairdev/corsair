@@ -98,3 +98,69 @@ it('uses the configured webhook secret for the default tenant when storage is em
 		db.cleanup();
 	}
 });
+
+it.each([
+	'without a database',
+	'before creating a DEK',
+	'with an empty stored link',
+] as const)(
+	'delivers a signed event for the default tenant %s',
+	async (state) => {
+		const db =
+			state === 'without a database' ? undefined : createTestDatabase();
+		try {
+			if (db) await createIntegrationAndAccount(db.db, 'exactonline');
+			const corsair = createCorsair({
+				plugins: [exactonline({ webhookSecret: secret })],
+				...(db
+					? { database: db.db, kek: '0123456789abcdef0123456789abcdef' }
+					: {}),
+			});
+			if (state === 'with an empty stored link')
+				await corsair.exactonline.keys.issue_new_dek();
+
+			const body = envelope(123456);
+			await expect(
+				corsair.exactonline.webhooks.accounts.changed.handler({
+					payload: JSON.parse(body),
+					rawBody: body,
+					headers: {},
+				}),
+			).resolves.toMatchObject({ success: true, data: { Division: 123456 } });
+		} finally {
+			db?.cleanup();
+		}
+	},
+);
+
+it('refuses a signed event when a stored webhook link differs', async () => {
+	const db = createTestDatabase();
+	const after = jest.fn();
+	try {
+		await createIntegrationAndAccount(db.db, 'exactonline');
+		const corsair = createCorsair({
+			plugins: [
+				exactonline({
+					webhookSecret: secret,
+					webhookHooks: { accounts: { changed: { after } } },
+				}),
+			],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		await corsair.exactonline.keys.issue_new_dek();
+		await corsair.exactonline.keys.set_webhook_division('123457');
+
+		const body = envelope(123456);
+		await expect(
+			corsair.exactonline.webhooks.accounts.changed.handler({
+				payload: JSON.parse(body),
+				rawBody: body,
+				headers: {},
+			}),
+		).resolves.toMatchObject({ success: false, statusCode: 403 });
+		expect(after).not.toHaveBeenCalled();
+	} finally {
+		db.cleanup();
+	}
+});
