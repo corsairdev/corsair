@@ -180,9 +180,10 @@ export function factorial<const T extends FactorialPluginOptions>(
 			const operation = ctx.meteredOperationId ?? '';
 			const subscription =
 				/(?:^|\.)webhookSubscriptions\.(?:create|update)$/.test(operation);
-			const challenge = subscription
-				? await storedKey(() => ctx.keys.get_webhook_signature())
-				: undefined;
+			const challenge =
+				subscription && ctx.keys
+					? await storedKey(() => ctx.keys.get_webhook_signature())
+					: undefined;
 			const pack = (token: string) =>
 				JSON.stringify([
 					environment,
@@ -190,10 +191,16 @@ export function factorial<const T extends FactorialPluginOptions>(
 					token,
 					challenge ?? null,
 				]);
-			if (local?.key) return pack(local.key);
+			const keys = ctx.keys;
 			if (options.authType === 'oauth_2') {
-				const keys = ctx.keys;
-				if (!('get_integration_credentials' in keys))
+				if (local?.key) {
+					const stored =
+						keys && 'get_access_token' in keys
+							? await storedKey(() => keys.get_access_token())
+							: undefined;
+					return pack(stored || local.key);
+				}
+				if (!keys || !('get_integration_credentials' in keys))
 					throw new AuthMissingError('factorial', 'oauth_2');
 				const settings = ctx as typeof ctx & {
 					_refreshAuth?: () => Promise<string>;
@@ -211,9 +218,11 @@ export function factorial<const T extends FactorialPluginOptions>(
 					settings._refreshAuth = async () => pack(await refreshAuth());
 				return pack(token);
 			}
-			if (!('get_api_key' in ctx.keys))
-				throw new AuthMissingError('factorial', 'api_key');
-			const token = await ctx.keys.get_api_key();
+			const stored =
+				keys && 'get_api_key' in keys
+					? await storedKey(() => keys.get_api_key())
+					: undefined;
+			const token = stored || local?.key;
 			if (!token) throw new AuthMissingError('factorial', 'api_key');
 			return pack(token);
 		},

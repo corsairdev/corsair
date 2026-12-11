@@ -195,7 +195,9 @@ export async function storedKey(get: () => Promise<string | null | undefined>) {
 	} catch (error) {
 		if (
 			error instanceof Error &&
-			/(?:missing|not found|not configured|not set)/i.test(error.message)
+			/(?:missing|not found|not configured|not set|no DEK found)/i.test(
+				error.message,
+			)
 		)
 			return undefined;
 		throw error;

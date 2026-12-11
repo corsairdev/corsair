@@ -1,5 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { createFactorialOperation } from './endpoints';
 import {
 	FactorialManifestSchema,
@@ -252,4 +253,34 @@ it('propagates a successful response stream interruption', async () => {
 	await expect(client().factorial.api.employees.list({})).rejects.toThrow(
 		'Mock body read failure',
 	);
+});
+
+it('uses configured credentials with an empty database and prefers saved credentials', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'factorial');
+		const account = createCorsair({
+			plugins: [factorial({ key: KEY })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		}).factorial;
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => new Response(null, { status: 204 }));
+		await account.api.employees.get({ id: '2' });
+		await account.keys.issue_new_dek();
+		await expect(account.keys.get_api_key()).resolves.toBeNull();
+		await account.api.employees.get({ id: '2' });
+		await account.keys.set_api_key('mock-stored-credential');
+		await account.api.employees.get({ id: '2' });
+		expect(fetch).toHaveBeenCalledTimes(3);
+		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+			([, init]) => new Headers(init?.headers),
+		);
+		expect(uninitialized?.get('x-api-key')).toBe(KEY);
+		expect(fallback?.get('x-api-key')).toBe(KEY);
+		expect(saved?.get('x-api-key')).toBe('mock-stored-credential');
+	} finally {
+		db.cleanup();
+	}
 });
