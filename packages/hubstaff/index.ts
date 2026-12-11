@@ -149,18 +149,20 @@ export function hubstaff<const T extends HubstaffPluginOptions>(
 			const activate = /(?:^|\.)webhooks\.activate$/.test(
 				ctx.meteredOperationId ?? '',
 			);
-			const hooks = activate
-				? parseWebhookSecrets(
-						await storedKey(() => ctx.keys.get_webhook_signature()),
-					)
-				: undefined;
-			if (local) return JSON.stringify([local, hooks ?? null]);
-			const refreshToken = await storedKey(() => ctx.keys.get_refresh_token());
+			const hooks =
+				activate && ctx.keys
+					? parseWebhookSecrets(
+							await storedKey(() => ctx.keys.get_webhook_signature()),
+						)
+					: undefined;
+			const refreshToken =
+				ctx.keys && (await storedKey(() => ctx.keys.get_refresh_token()));
 			const token = refreshToken
 				? await resolveToken(ctx.tenantId, refreshToken, async (next) => {
 						await ctx.keys.set_refresh_token(next);
 					})
-				: await storedKey(() => ctx.keys.get_api_key());
+				: (ctx.keys && (await storedKey(() => ctx.keys.get_api_key()))) ||
+					local;
 			if (!token) throw new AuthMissingError('hubstaff', 'api_key');
 			return JSON.stringify([token, hooks ?? null]);
 		},
