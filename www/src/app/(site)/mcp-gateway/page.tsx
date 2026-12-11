@@ -235,8 +235,8 @@ export default function McpGatewayPage() {
 							<div className="mg-board">
 								<pre className="mg-config" aria-label="MCP server config">
 									{'{\n  "mcpServers": {\n    "corsair": {\n'}
-									<mark>{`      "url": "${URL_EXAMPLE}"`}</mark>
-									{'\n    }\n  }\n}'}
+									<mark>{`      "url": "${URL_EXAMPLE}"\n`}</mark>
+									{'    }\n  }\n}'}
 								</pre>
 								<p className="mg-reach">It reaches</p>
 								<ul className="mg-logos">
