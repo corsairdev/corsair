@@ -709,6 +709,7 @@ export const BaseProviders = [
 	'nanonets',
 	'nasa',
 	'nasdaq',
+	'nationbuilder',
 	'needle',
 	'neo4j',
 	'neon',
@@ -1883,6 +1884,7 @@ export const ProviderDisplayNames = {
 	nanonets: 'Nanonets',
 	nasa: 'NASA',
 	nasdaq: 'Nasdaq Data Link',
+	nationbuilder: 'NationBuilder',
 	needle: 'Needle',
 	neo4j: 'Neo4j',
 	neon: 'Neon',
@@ -3064,6 +3066,7 @@ export type AllProviders =
 	| 'nanonets'
 	| 'nasa'
 	| 'nasdaq'
+	| 'nationbuilder'
 	| 'needle'
 	| 'neo4j'
 	| 'neon'

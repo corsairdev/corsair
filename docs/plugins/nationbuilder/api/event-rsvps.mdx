@@ -1,0 +1,498 @@
+---
+title: "NationBuilder API: Event Rsvps"
+sidebarTitle: "Event Rsvps"
+description: "NationBuilder API reference for Event Rsvps: 5 `nationbuilder.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [NationBuilder API reference](/plugins/nationbuilder/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`eventRsvps.create`
+
+Creates an event RSVP. Event RSVPs must contain enough signup data to find an existing signup in the nation, or create a new one. This means callers must provide a first name, last name, and email as part of the Event RSVP payload, which will be matched to an existing signup or will create a new signup with that data. Alternatively, callers may sidepost a signup resource as part of the payload. See sideposting documentation for details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.eventRsvps.create({
+	data: {
+		type: 'event_rsvps',
+		attributes: { amount_in_cents: 350, email: 'lucille.ball@example.com', first_name: 'Lucille' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(author \| event \| event_ticket_level \| recruiter \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the event rsvp index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[event_rsvps]` | `(amount_in_cents \| attendee \| canceled \| created_at \| email \| event_id \| first_name \| guests_count \| last_name \| page_id \| prepaid \| private \| tickets_count \| updated_at \| volunteer)[]` | No | Comma-delimited list of event rsvp attributes to only return in the response |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: event_rsvps,
+  attributes?: {
+    amount_in_cents?: number | null,
+    attendee?: boolean | null,
+    canceled?: boolean | null,
+    email?: string | null,
+    event_id?: string | null,
+    first_name?: string | null,
+    guests_count?: number | null,
+    last_name?: string | null,
+    page_id?: string | null,
+    prepaid?: boolean | null,
+    private?: boolean | null,
+    tickets_count?: number | null,
+    volunteer?: boolean | null,
+    billing_address_attributes?: {
+    } | null,
+    home_address_attributes?: {
+    } | null,
+    mailing_address_attributes?: {
+    } | null,
+    phone_number?: string | null,
+    registered_address_attributes?: {
+    } | null,
+    user_submitted_address_attributes?: {
+    } | null,
+    work_address_attributes?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    amount_in_cents?: number | null | null,
+    attendee?: boolean | null | null,
+    canceled?: boolean | null | null,
+    email?: string | null | null,
+    event_id?: string | null | null,
+    first_name?: string | null | null,
+    guests_count?: number | null | null,
+    last_name?: string | null | null,
+    page_id?: string | null | null,
+    prepaid?: boolean | null | null,
+    private?: boolean | null | null,
+    tickets_count?: number | null | null,
+    volunteer?: boolean | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`eventRsvps.delete`
+
+Delete the event RSVP matching the provided ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.eventRsvps.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(author \| event \| event_ticket_level \| recruiter \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the event rsvp response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[event_rsvps]` | `(amount_in_cents \| attendee \| canceled \| created_at \| email \| event_id \| first_name \| guests_count \| last_name \| page_id \| prepaid \| private \| tickets_count \| updated_at \| volunteer)[]` | No | Comma-delimited list of event rsvp attributes to only return in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`eventRsvps.get`
+
+Show the event RSVP matching the provided ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.eventRsvps.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(author \| event \| event_ticket_level \| recruiter \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the event rsvp response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[event_rsvps]` | `(amount_in_cents \| attendee \| canceled \| created_at \| email \| event_id \| first_name \| guests_count \| last_name \| page_id \| prepaid \| private \| tickets_count \| updated_at \| volunteer)[]` | No | Comma-delimited list of event rsvp attributes to only return in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    amount_in_cents?: number | null | null,
+    attendee?: boolean | null | null,
+    canceled?: boolean | null | null,
+    email?: string | null | null,
+    event_id?: string | null | null,
+    first_name?: string | null | null,
+    guests_count?: number | null | null,
+    last_name?: string | null | null,
+    page_id?: string | null | null,
+    prepaid?: boolean | null | null,
+    private?: boolean | null | null,
+    tickets_count?: number | null | null,
+    volunteer?: boolean | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`eventRsvps.list`
+
+Lists all event RSVPs in a nation.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.eventRsvps.list({ 'page[number]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(author \| event \| event_ticket_level \| recruiter \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the event rsvp index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[event_rsvps]` | `(amount_in_cents \| attendee \| canceled \| created_at \| email \| event_id \| first_name \| guests_count \| last_name \| page_id \| prepaid \| private \| tickets_count \| updated_at \| volunteer)[]` | No | Comma-delimited list of event rsvp attributes to only return in the response |
+| `page[number]` | `string` | No | Page number to list (starting at 1) |
+| `page[size]` | `string` | No | Number of results to display per page (default: 20, max: 100, min: 1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of resource objects for this collection; each resource binds its concrete item schema here via allOf composition. |
+| `links` | `object \| null` | No | JSON:API pagination links for the pages of a collection. A key whose page is unavailable, or that the server's pagination strategy does not provide, is omitted or null. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document, such as requested statistics. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    amount_in_cents?: number | null | null,
+    attendee?: boolean | null | null,
+    canceled?: boolean | null | null,
+    email?: string | null | null,
+    event_id?: string | null | null,
+    first_name?: string | null | null,
+    guests_count?: number | null | null,
+    last_name?: string | null | null,
+    page_id?: string | null | null,
+    prepaid?: boolean | null | null,
+    private?: boolean | null | null,
+    tickets_count?: number | null | null,
+    volunteer?: boolean | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  first?: string | null | null,
+  last?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`eventRsvps.update`
+
+Updates an existing event RSVP. Note that first name, last name, and email are NOT propagated to the event RSVP's signup. You must update the signup via a sidepost payload, or update the signup directly via the signup resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.eventRsvps.update({
+	id: '1',
+	data: {
+		id: '1',
+		type: 'event_rsvps',
+		attributes: { amount_in_cents: 350, email: 'lucille.ball@example.com', first_name: 'Lucille' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(author \| event \| event_ticket_level \| recruiter \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the event rsvp response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[event_rsvps]` | `(amount_in_cents \| attendee \| canceled \| created_at \| email \| event_id \| first_name \| guests_count \| last_name \| page_id \| prepaid \| private \| tickets_count \| updated_at \| volunteer)[]` | No | Comma-delimited list of event rsvp attributes to only return in the response |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: event_rsvps,
+  attributes?: {
+    amount_in_cents?: number | null,
+    attendee?: boolean | null,
+    canceled?: boolean | null,
+    email?: string | null,
+    event_id?: string | null,
+    first_name?: string | null,
+    guests_count?: number | null,
+    last_name?: string | null,
+    page_id?: string | null,
+    prepaid?: boolean | null,
+    private?: boolean | null,
+    tickets_count?: number | null,
+    volunteer?: boolean | null,
+    billing_address_attributes?: {
+    } | null,
+    home_address_attributes?: {
+    } | null,
+    mailing_address_attributes?: {
+    } | null,
+    phone_number?: string | null,
+    registered_address_attributes?: {
+    } | null,
+    user_submitted_address_attributes?: {
+    } | null,
+    work_address_attributes?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    amount_in_cents?: number | null | null,
+    attendee?: boolean | null | null,
+    canceled?: boolean | null | null,
+    email?: string | null | null,
+    event_id?: string | null | null,
+    first_name?: string | null | null,
+    guests_count?: number | null | null,
+    last_name?: string | null | null,
+    page_id?: string | null | null,
+    prepaid?: boolean | null | null,
+    private?: boolean | null | null,
+    tickets_count?: number | null | null,
+    volunteer?: boolean | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
