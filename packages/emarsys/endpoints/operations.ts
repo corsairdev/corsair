@@ -239,6 +239,14 @@ export function createEmarsysOperation<Id extends EmarsysOperationId>(
 				'Emarsys events require either one contact or the batch list',
 			);
 		}
+		if (
+			id === 'emailCampaigns.create' &&
+			body.template !== undefined &&
+			(body.html_source !== undefined || body.text_source !== undefined)
+		)
+			throw new Error(
+				'Emarsys template campaigns cannot include HTML or text sources',
+			);
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		}

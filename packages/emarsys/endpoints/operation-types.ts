@@ -580,10 +580,6 @@ export type EmarsysOperationInputs = {
 		subject: string;
 		/** The category identifier that the email is assigned to. Provide the value *0* if the email campaign does not have a category. For details, see [Get Email Campaign Categories](https://dev.emarsys.com/docs/core-api-reference/bu4dpp9za0832-get-email-campaign-categories). */
 		email_category: string;
-		/** The HTML body of the email. **Note:** Not available for template-based campaigns. */
-		html_source?: string;
-		/** The plain text source of the email. **Note:** Not available for template-based campaigns. */
-		text_source?: string;
 		/** The identifier of the external event for the email. If provided, creates an email campaign with an *External Event* as the recipient source. */
 		external_event_id?: number;
 		/** The segment identifier for the email. If provided, creates an email campaign with a *Segment* as the recipient source. */
@@ -592,8 +588,6 @@ export type EmarsysOperationInputs = {
 		combined_segment_id?: number;
 		/** The identifier of the contact list for the email. If provided, creates an email campaign with a *Contact list* as the recipient source. */
 		contactlist?: number;
-		/** The identifier of the template for creating a template-based campaign. */
-		template?: number;
 		/** If provided, the email contains an unsubscribe link. */
 		unsubscribe?: 0 | 1;
 		/** If provided, the email contains a link to an online version. */
@@ -610,7 +604,10 @@ export type EmarsysOperationInputs = {
 		exclude_contact_list_id?: number;
 		/** The identifier of the link domain for the email. */
 		link_domain_id?: number;
-	};
+	} & (
+		| { template: number; html_source?: never; text_source?: never }
+		| { template?: never; html_source: string; text_source: string }
+	);
 	'emailCampaigns.deleteEmailCampaign': {
 		/** The identifier of the email campaign. */
 		emailId: number;
@@ -680,7 +677,8 @@ export type EmarsysOperationInputs = {
 			| 'onevent'
 			| 'testmail'
 			| 'multilanguage'
-			| 'broadcast';
+			| 'broadcast'
+			| `${string},${string}`;
 		/** The type of the content. **Note:** Multiple values are allowed, separated by a comma without whitespace. */
 		content_type?: 'html' | 'template' | 'block' | `${string},${string}`;
 		/** The identifier of the template. Set to *0* if there is no template. */
@@ -843,25 +841,31 @@ export type EmarsysOperationInputs = {
 		eventId: number;
 		/** Identifies the contact by their `id`, `uid`, or the name/integer id of a custom field, such as `email`. When `id` or `uid` is used as identifier, provide value in this parameter and specify the the actual `id` or `uid` in the `external_id` parameter. */
 		key_id: string | number;
-		external_id?: string;
-		trigger_id?: string;
-		data?: Record<string, EmarsysJsonValue>;
-		attachment?: string | Array<{ filename: string; data: string }>;
-		event_time?: string;
-		/** The contacts to trigger in a batch call. */
-		contacts?: Array<{
-			/** The external identifier of the field specified in the `key_id` parameter. **Tip:** Get the contact identifier at the [Get Contact Data](/reference/openapi.json/paths/~1v3~1contact~1getdata/post) endpoint. */
-			external_id: string;
-			/** An **optional** unique identifier for each trigger, used for deduplication in Interactions. If an event is sent multiple times with the same `trigger_id` in Interactions, only the first one will be processed. If these IDs differ or are missing, the triggers are considered different, and all of… */
-			trigger_id?: string;
-			/** The external data used for the trigger. The example payload shows the following scenario. If the email template is prepared properly, the `itemName`and `itemPrice` placeholders is replaced by the values in the email campaign, which is sent to the specified contacts. */
-			data?: Record<string, EmarsysJsonValue>;
-			/** The email attachment. **Note:** For details and limitations, see [Using Attachments](https://help.sap.com/docs/SAP_EMARSYS/f8e2fafeea804018a954a8857d9dfff3/40362d6f01ef4317b377d4a2af6e6885.html). */
-			attachment?: string | Array<{ filename: string; data: string }>;
-			/** If the format matches one of these: 2007-03-01T13:00:00Z or 2007-03-01T13:00:00.000Z, we will use that as event time in Interactions. If event time is not provided, we will continue to use the time when the event was processed by us. If invalid event time is provided (it is set, but not matching… */
-			event_time?: string;
-		}>;
-	};
+	} & (
+		| {
+				external_id: string;
+				trigger_id?: string;
+				data?: Record<string, EmarsysJsonValue>;
+				attachment?: string | Array<{ filename: string; data: string }>;
+				event_time?: string;
+				contacts?: never;
+		  }
+		| {
+				external_id?: never;
+				contacts: Array<{
+					/** The external identifier of the field specified in the `key_id` parameter. **Tip:** Get the contact identifier at the [Get Contact Data](/reference/openapi.json/paths/~1v3~1contact~1getdata/post) endpoint. */
+					external_id: string;
+					/** An **optional** unique identifier for each trigger, used for deduplication in Interactions. If an event is sent multiple times with the same `trigger_id` in Interactions, only the first one will be processed. If these IDs differ or are missing, the triggers are considered different, and all of… */
+					trigger_id?: string;
+					/** The external data used for the trigger. The example payload shows the following scenario. If the email template is prepared properly, the `itemName`and `itemPrice` placeholders is replaced by the values in the email campaign, which is sent to the specified contacts. */
+					data?: Record<string, EmarsysJsonValue>;
+					/** The email attachment. **Note:** For details and limitations, see [Using Attachments](https://help.sap.com/docs/SAP_EMARSYS/f8e2fafeea804018a954a8857d9dfff3/40362d6f01ef4317b377d4a2af6e6885.html). */
+					attachment?: string | Array<{ filename: string; data: string }>;
+					/** If the format matches one of these: 2007-03-01T13:00:00Z or 2007-03-01T13:00:00.000Z, we will use that as event time in Interactions. If event time is not provided, we will continue to use the time when the event was processed by us. If invalid event time is provided (it is set, but not matching… */
+					event_time?: string;
+				}>;
+		  }
+	);
 	'events.triggerWishlistUpdate': {
 		/** Identifies the contact by their `id`, `uid`, or the name/integer id of a custom field, such as `email`. When `id` or `uid` is used as identifier, provide value in this parameter and specify the the actual `id` or `uid` in the `external_id` parameter. */
 		key_id: string | number;
@@ -1285,9 +1289,6 @@ export type EmarsysOperationInputs = {
 			time_restriction?: string;
 			/** Defines the function of each node. - The grouping operator that defines the relationship between filter nodes. - The value `critera` indicates that the node is a contact criteria. */
 			type?: 'and' | 'or' | 'criteria';
-			children?: NonNullable<
-				EmarsysOperationInputs['segments.createSegment']['contactCriteria']
-			>[];
 		};
 	};
 	'segments.deleteSegment': {
@@ -2684,7 +2685,7 @@ export type EmarsysOperationOutputs = {
 			/** Additional information about the segment. | Value | Description | | --- | --- | | `ai` | The segment is an AI segment, or it contains an AI segment (if combined) | */
 			tags?: Array<string> | null;
 			/** The criteria types used in the segment. **Notes:** - Applies to standard segments only. - Not returned when a single segment is requested. */
-			criteriaTypes?: string | null;
+			criteriaTypes?: string[] | null;
 			/** The identifier of contact list the segment is based on. The value *0* means that it is based on all contacts. **Notes:** - Applies to standard segments only. - Not returned when a single segment is requested. */
 			baseContactListId?: number | null;
 			/** The identifier of the predefined segment. **Note:** Not returned when a single segment is requested. */

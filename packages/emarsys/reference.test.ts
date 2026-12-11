@@ -307,9 +307,11 @@ it('lists segments and tracked links without a detail identifier', async () => {
 	const mock = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(token())
-		.mockResolvedValueOnce(ok([]))
+		.mockResolvedValueOnce(ok([{ id: 42, criteriaTypes: ['contact'] }]))
 		.mockResolvedValueOnce(ok([]));
-	await corsair.emarsys.api.segments.listSegments({});
+	await expect(
+		corsair.emarsys.api.segments.listSegments({}),
+	).resolves.toMatchObject({ data: [{ criteriaTypes: ['contact'] }] });
 	await corsair.emarsys.api.trackedLinks.listTrackedLinksInEmailCampaign({
 		emailId: 42,
 	});

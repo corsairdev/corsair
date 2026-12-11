@@ -332,9 +332,10 @@ export function withoutRequestData(
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = maskEmarsysOutput(
-		scrubContacts(scrubSent(withoutEchoedValues(error.body), sent)),
+	const body = scrubContacts(
+		scrubSent(withoutEchoedValues(maskEmarsysOutput(error.body)), sent),
 	);
+
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
 	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
 	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';

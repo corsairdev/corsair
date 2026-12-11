@@ -25,6 +25,9 @@ const READ_ROUTES = new Set(
 		.map((operation) => `${operation.method} ${operation.path}`),
 );
 
+READ_ROUTES.add('GET /v3/filter');
+READ_ROUTES.add('GET /v3/email/{emailId}/trackedlinks');
+
 function isRead(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
 	const method = error.request?.method;
