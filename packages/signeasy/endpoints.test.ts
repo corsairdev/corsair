@@ -251,3 +251,82 @@ it.each(
 	if (definition.response === 'file')
 		expect(result).toMatchObject({ contentType, byteLength: pdf.length });
 });
+
+it('uses a configured credential with an empty vault and the stored credential after connection', async () => {
+	const { createCorsair } = await import('corsair/core');
+	const { createIntegrationAndAccount, createTestDatabase } = await import(
+		'corsair/tests'
+	);
+	const { signeasy } = await import('./index');
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'signeasy', 'default');
+		const corsair = createCorsair({
+			plugins: [signeasy({ key: 'mock-options-credential' })],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const response = () =>
+			new Response(JSON.stringify({ id: 1 }), {
+				headers: { 'content-type': 'application/json' },
+			});
+		const outgoing = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response());
+		await corsair.signeasy.api.users.me({});
+		const keys = corsair.signeasy.keys;
+		await keys.issue_new_dek();
+
+		await keys.set_api_key('mock-stored-credential');
+		await corsair.signeasy.api.users.me({});
+		const expected = (kind: 'options' | 'stored') =>
+			'Bearer mock-' + kind + '-credential';
+		expect(
+			outgoing.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual([expected('options'), expected('stored')]);
+	} finally {
+		testDb.cleanup();
+	}
+});
+
+it('sends documented numeric page and radio selection values unchanged', async () => {
+	const fields = [
+		{
+			recipient_id: 1,
+			source_id: 1,
+			type: 'radio' as const,
+			required: true,
+			page_number: 1,
+			radio_positions: [
+				{
+					mode: 'fixed',
+					x: 10,
+					y: 20,
+					width: 15,
+					height: 15,
+					selected: 1 as const,
+				},
+			],
+		},
+	];
+	const sent = reply({ pending_file: { id: 10000348 } }, 201);
+	await api.envelopes.create({
+		embedded_signing: true,
+		is_ordered: false,
+		sources: [{ id: 10001, type: 'original', source_id: 1 }],
+		recipients: [
+			{
+				email: 'reviewer@example.com',
+				first_name: 'Reviewer',
+				recipient_id: 1,
+			},
+		],
+		fields_payload: fields,
+	});
+	expect(
+		JSON.parse(String(sent.mock.calls[0]?.[1]?.body)).fields_payload,
+	).toEqual(fields);
+});

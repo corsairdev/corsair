@@ -137,18 +137,16 @@ export function signeasy<const T extends SigneasyPluginOptions>(
 		keyBuilder: async (ctx: SigneasyKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				const [owner, token] = await Promise.all([
-					tryGetStoredKey(() => ctx.keys.get_owner_user_id()),
-					tryGetStoredKey(() => ctx.keys.get_webhook_signature()),
+					tryGetStoredKey(() => ctx.keys?.get_owner_user_id?.()),
+					tryGetStoredKey(() => ctx.keys?.get_webhook_signature?.()),
 				]);
 				return owner && token ? JSON.stringify({ owner, token }) : '';
 			}
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
+			if (storedKey) return storedKey;
 			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
 				return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('signeasy', 'api_key');
-			return storedKey;
+			throw new AuthMissingError('signeasy', 'api_key');
 		},
 	} satisfies InternalSigneasyPlugin;
 }

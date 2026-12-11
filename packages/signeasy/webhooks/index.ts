@@ -2,7 +2,6 @@ import { timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
 import type { SigneasyContext } from '../index';
-import { maskSigneasyOutput } from '../privacy';
 
 const providerId = z.union([
 	z.number().int().positive(),
@@ -66,11 +65,7 @@ function event<const Type extends string>(type: Type, description: string) {
 	const schema = payload.extend({
 		metadata: metadata.extend({ event_type: z.literal(type) }),
 	});
-	const webhook: CorsairWebhook<
-		SigneasyContext,
-		unknown,
-		z.output<typeof schema>
-	> = {
+	const webhook: CorsairWebhook<SigneasyContext> = {
 		match: (request) => schema.safeParse(parse(request.body)).success,
 		handler: async (ctx, request) => {
 			const raw = parse(request.rawBody ?? request.payload);
@@ -99,7 +94,20 @@ function event<const Type extends string>(type: Type, description: string) {
 			}
 			return {
 				success: true,
-				data: maskSigneasyOutput(event.data) as z.output<typeof schema>,
+				data: {
+					data: {
+						id: event.data.data.id,
+						owner_user_id: event.data.data.owner_user_id,
+						user_id: event.data.data.user_id,
+					},
+					metadata: {
+						event_type: event.data.metadata.event_type,
+						event_user_id: event.data.metadata.event_user_id,
+					},
+					...(event.data.request_info?.id !== undefined
+						? { request_info: { id: event.data.request_info.id } }
+						: {}),
+				},
 			};
 		},
 	};

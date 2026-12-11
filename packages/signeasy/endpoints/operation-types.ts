@@ -288,7 +288,7 @@ export type SigneasyOperationInputs = {
 			/** If set to `true`, the field will be mandatory. Set `false` to make it optional. */
 			required: boolean;
 			/** The page to place the field on. Send a page number, or a string to place the field on more than one page.<br />`1` or `"1"` places it on page 1. `"-1"` places it on the last page.<br />`"all"` places it on every page.<br />`"2:4"` places it on pages 2 to 4.<br />`"1,3"` places it on pages 1 and… */
-			page_number: string;
+			page_number: string | number;
 			/** Extra settings for some field types. Use `format` for `date` fields and `options` for `combobox` fields. */
 			additional_info?: {
 				/** Date format, if the field is of type `date`. */
@@ -334,7 +334,7 @@ export type SigneasyOperationInputs = {
 				/** The value by which original y coordinates have to be shifted. Only available when **mode** is set to `referenceText`. */
 				yOffset?: number;
 				/** You can either pass `true` or `1` to pre-select the default option. */
-				selected?: boolean;
+				selected?: boolean | 1;
 			}>;
 			/** Applies only for `date`, `name`, and `email` fields. For `radio` fields please use the the `selected` property inside the `radio_positions` object. */
 			editable?: boolean;

@@ -59,6 +59,17 @@ it('routes envelope completion and self-signing to the stored owner and rejects 
 			action: 'envelopes.completed',
 			response: { success: true },
 		});
+		const delivered = await client
+			.withTenant('first')
+			.signeasy.webhooks.envelopes.completed.handler({
+				headers,
+				payload: event,
+			});
+		expect(delivered.data).toMatchObject({
+			data: { id: event.data.id },
+			metadata: { event_type: 'rs.completed' },
+		});
+		expect(JSON.stringify(delivered.data)).not.toContain('owner_first_name');
 		const selfSigned = {
 			data: { id: 110565575, user_id: 1234568 },
 			metadata: {
