@@ -972,6 +972,7 @@ export const BaseProviders = [
 	'sendlane',
 	'sensibo',
 	'sentry',
+	'seqera',
 	'seranking',
 	'serpapi',
 	'serper',
@@ -2205,6 +2206,7 @@ export const ProviderDisplayNames = {
 	sendlane: 'Sendlane',
 	sensibo: 'Sensibo',
 	sentry: 'Sentry',
+	seqera: 'Seqera',
 	seranking: 'SE Ranking',
 	serpapi: 'Serpapi',
 	serper: 'Serper',
@@ -3445,6 +3447,7 @@ export type AllProviders =
 	| 'sendlane'
 	| 'sensibo'
 	| 'sentry'
+	| 'seqera'
 	| 'seranking'
 	| 'serpapi'
 	| 'serper'
