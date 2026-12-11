@@ -24,14 +24,14 @@ pnpm add @corsair-dev/cardly
 | `contactLists.delete` | `cardly.api.contactLists.delete` | `destructive` | Delete a contact list, disabling any automations linked to it. |
 | `contactLists.get` | `cardly.api.contactLists.get` | `read` | Retrieve information on a specific contact list. |
 | `contactLists.list` | `cardly.api.contactLists.list` | `read` | Retrieve active contact lists for your organisation. |
-| `contacts.create` | `cardly.api.contacts.create` | `write` | Add a new contact to a given list. |
+| `contacts.create` | `cardly.api.contacts.create` | `destructive` | Add a contact to a list. Contact fields can trigger automated card sends. |
 | `contacts.delete` | `cardly.api.contacts.delete` | `destructive` | Delete a contact, disabling any automations linked to it. |
 | `contacts.deleteByIdentifier` | `cardly.api.contacts.deleteByIdentifier` | `destructive` | Delete a contact, disabling any automations linked to it. |
 | `contacts.get` | `cardly.api.contacts.get` | `read` | Retrieve information on a specific contact from a given list, identified by Cardly's unique identifier for the record. |
 | `contacts.list` | `cardly.api.contacts.list` | `read` | Retrieve active contacts in a given list. |
 | `contacts.search` | `cardly.api.contacts.search` | `read` | Retrieve information on a specific contact from a given list, searching for the contact by an email address or previously supplied external identifier. |
-| `contacts.sync` | `cardly.api.contacts.sync` | `write` | Sync a contact based on an external ID or email address. |
-| `contacts.update` | `cardly.api.contacts.update` | `write` | Edit an existing contact, providing updated information for the contact record. |
+| `contacts.sync` | `cardly.api.contacts.sync` | `destructive` | Sync a contact by external ID or email. Contact fields can trigger automated card sends. |
+| `contacts.update` | `cardly.api.contacts.update` | `destructive` | Edit a contact. Updated contact fields can trigger automated card sends. |
 | `doodles.list` | `cardly.api.doodles.list` | `read` | Retrieve your currently available doodles. |
 | `fonts.list` | `cardly.api.fonts.list` | `read` | Retrieve your currently available fonts. |
 | `invitations.create` | `cardly.api.invitations.create` | `destructive` | Invite a user to the business account with the specified permissions. |

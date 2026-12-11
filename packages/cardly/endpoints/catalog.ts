@@ -2972,8 +2972,9 @@ export const meta = {
 		description: 'Retrieve active contacts in a given list.',
 	},
 	'contacts.create': {
-		riskLevel: 'write',
-		description: 'Add a new contact to a given list.',
+		riskLevel: 'destructive',
+		description:
+			'Add a contact to a list. Contact fields can trigger automated card sends.',
 	},
 	'contacts.deleteByIdentifier': {
 		riskLevel: 'destructive',
@@ -2985,9 +2986,9 @@ export const meta = {
 			"Retrieve information on a specific contact from a given list, identified by Cardly's unique identifier for the record.",
 	},
 	'contacts.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Edit an existing contact, providing updated information for the contact record.',
+			'Edit a contact. Updated contact fields can trigger automated card sends.',
 	},
 	'contacts.delete': {
 		riskLevel: 'destructive',
@@ -2999,8 +3000,9 @@ export const meta = {
 			'Retrieve information on a specific contact from a given list, searching for the contact by an email address or previously supplied external identifier.',
 	},
 	'contacts.sync': {
-		riskLevel: 'write',
-		description: 'Sync a contact based on an external ID or email address.',
+		riskLevel: 'destructive',
+		description:
+			'Sync a contact by external ID or email. Contact fields can trigger automated card sends.',
 	},
 	'doodles.list': {
 		riskLevel: 'read',
