@@ -386,7 +386,12 @@ export function createSalesmsgOperation<Id extends SalesmsgOperationId>(
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
 		const masked =
-			operation.response === 'file' ? response : maskSalesmsgOutput(response);
+			operation.response === 'file'
+				? response
+				: maskSalesmsgOutput(
+						response,
+						operation.path === '/users/message-signature',
+					);
 		const parsedOutput = getSalesmsgOutputSchema(id).safeParse(masked);
 		if (!parsedOutput.success && !isWrite) {
 			throw new Error(

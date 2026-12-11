@@ -128,3 +128,56 @@ it('keeps the vendor reason when both a credential-named field and normal field 
 		'Salesmsg 422: Please supply a message.',
 	);
 });
+
+it('does not retry a Salesmsg GET that initiates a queued call', async () => {
+	const corsair = createCorsair({ plugins: [salesmsg({ key: 'unit-pat' })] });
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ message: 'Unavailable' }, { status: 503 }),
+		);
+	await expect(
+		corsair.salesmsg.api.teams.getByTeamQueueByCallSid({
+			team: 1,
+			callSid: 'CA111',
+		}),
+	).rejects.toMatchObject({ status: 503 });
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('preserves the documented message footer while scrubbing unrelated credentials', async () => {
+	const corsair = createCorsair({ plugins: [salesmsg({ key: 'unit-pat' })] });
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json([
+			{
+				signature: 'Taylor',
+				access_token: 'secret',
+				nested: { signature: 'hidden' },
+			},
+		]),
+	);
+	await expect(
+		corsair.salesmsg.api.users.getMessageSignature({}),
+	).resolves.toEqual([{ signature: 'Taylor', nested: {} }]);
+});
+
+it('masks submitted contact names used as object keys in upstream errors', async () => {
+	const corsair = createCorsair({ plugins: [salesmsg({ key: 'unit-pat' })] });
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				message: 'Rejected contact',
+				details: { 'Taylor Example': 'invalid' },
+			},
+			{ status: 422 },
+		),
+	);
+	const error = await corsair.salesmsg.api.contacts
+		.create({ number: '+12025550123', first_name: 'Taylor Example' })
+		.catch((err: unknown) => err);
+	expect(error).toBeInstanceOf(ApiError);
+	expect((error as ApiError).message).toBe('Salesmsg 422: Rejected contact');
+	expect(JSON.stringify((error as ApiError).body)).not.toContain(
+		'Taylor Example',
+	);
+});

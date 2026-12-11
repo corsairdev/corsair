@@ -2666,7 +2666,7 @@ export const salesmsgEndpointMeta = {
 		description: "REQUIRED SCOPES ['teams:read'] Get team numbers.",
 	},
 	'teams.getByTeamQueueByCallSid': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			"REQUIRED SCOPES ['teams:read'] Get a call queue participant and initiate a call.",
 	},

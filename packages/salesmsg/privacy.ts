@@ -3,7 +3,10 @@ const credential =
 const signedParameter =
 	/^(?:sig|signature|token|x-amz-signature|x-goog-signature)$/i;
 
-export function maskSalesmsgOutput(value: unknown): unknown {
+export function maskSalesmsgOutput(
+	value: unknown,
+	isMessageSignature = false,
+): unknown {
 	if (typeof value === 'string') {
 		if (/^\s*[[{]/.test(value)) {
 			try {
@@ -27,11 +30,16 @@ export function maskSalesmsgOutput(value: unknown): unknown {
 			}
 		}
 	}
-	if (Array.isArray(value)) return value.map(maskSalesmsgOutput);
+	if (Array.isArray(value))
+		return value.map((entry) => maskSalesmsgOutput(entry, isMessageSignature));
 	if (value === null || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([name]) => !credential.test(name))
+			.filter(
+				([name]) =>
+					!credential.test(name) ||
+					(isMessageSignature && name === 'signature'),
+			)
 			.map(([name, item]) => [name, maskSalesmsgOutput(item)]),
 	);
 }
