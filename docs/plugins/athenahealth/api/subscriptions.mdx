@@ -1,0 +1,495 @@
+---
+title: "athenahealth API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "athenahealth API reference for Subscriptions: 6 `athenahealth.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [athenahealth API reference](/plugins/athenahealth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subscriptions.create`
+
+Create an authenticated, ID-only FHIR event subscription for a topic.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.subscriptions.create({
+	resourceType: 'Subscription',
+	status: 'requested',
+	reason: 'Track appointment changes',
+	criteria: 'https://api.preview.platform.athenahealth.com/fhir/r4/SubscriptionTopic/Appointment.schedule',
+	_criteria: {
+		extension: [{ url: 'http://hl7.org/fhir/uv/subscriptions-backport/StructureDefinition/backport-filter-criteria', valueString: 'ah-practice=Organization/a-1.Practice-195900' }],
+	},
+	channel: {
+		type: 'rest-hook',
+		endpoint: 'https://example.com/events?athenahealth=fhir&tenantId=default',
+		payload: 'application/fhir+json',
+		_payload: {
+			extension: [{ url: 'http://hl7.org/fhir/uv/subscriptions-backport/StructureDefinition/backport-payload-content', valueCode: 'id-only' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `Subscription` | Yes | Subscription |
+| `meta` | `object` | No | Metadata about the resource |
+| `status` | `requested \| active \| error \| off` | Yes | Subscription status |
+| `reason` | `string` | Yes | Brief description of the business purpose for which the subscription was created |
+| `criteria` | `string` | Yes | URL of the SubscriptionTopic (e.g., https://api.platform.athenahealth.com/fhir/r4/SubscriptionTopic/Patient.update) |
+| `_criteria` | `object` | Yes | Extensions for subscription filter criteria |
+| `channel` | `object` | Yes | The channel on which to send notifications |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  profile?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="_criteria full type">
+
+```text
+{
+  extension: {
+    url: string,
+    valueString: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  type: rest-hook,
+  endpoint: string,
+  header?: string[],
+  payload?: application/fhir+json,
+  _payload: {
+    extension: {
+      url: string,
+      valueCode: id-only
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  meta?: {
+    profile?: string[] | null,
+    versionId?: string | null,
+    lastUpdated?: string | null
+  } | null,
+  reason?: string | null,
+  status?: string | null,
+  channel?: {
+    type?: string | null,
+    payload?: string | null,
+    _payload?: {
+      extension?: {
+        url?: string | null,
+        valueCode?: string | null
+      }[] | null
+    } | null
+  } | null,
+  criteria?: string | null,
+  _criteria?: {
+    extension?: {
+      url?: string | null,
+      valueString?: string | null
+    }[] | null
+  } | null,
+  resourceType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Deactivate a FHIR event subscription by ID using Athenahealth’s soft-delete endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.subscriptions.delete({ id: '1f19a07d-fb61-48da-8d4a-02cc645f21dc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the subscription to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Read a subscription by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.subscriptions.get({ id: '1f19a07d-fb61-48da-8d4a-02cc645f21dc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the subscription to retrieve |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  meta?: {
+    profile?: string[] | null
+  } | null,
+  reason?: string | null,
+  status?: string | null,
+  channel?: {
+    type?: string | null,
+    payload?: string | null,
+    _payload?: {
+      extension?: {
+        url?: string | null,
+        valueCode?: string | null
+      }[] | null
+    } | null
+  } | null,
+  criteria?: string | null,
+  _criteria?: {
+    extension?: {
+      url?: string | null,
+      valueString?: string | null
+    }[] | null
+  } | null,
+  resourceType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List all subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `requested \| active \| error \| off` | No | The current state of the subscription |
+| `criteria` | `string` | No | The topic that was subscribed to |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  type?: string | null,
+  entry?: {
+    fullUrl?: string | null,
+    resource?: {
+      id?: string | null,
+      meta?: {
+        profile?: string[] | null,
+        versionId?: string | null,
+        lastUpdated?: string | null
+      } | null,
+      reason?: string | null,
+      status?: string | null,
+      channel?: {
+        type?: string | null,
+        payload?: string | null,
+        _payload?: {
+          extension?: {
+            url?: string | null,
+            valueCode?: string | null
+          }[] | null
+        } | null
+      } | null,
+      criteria?: string | null,
+      _criteria?: {
+        extension?: {
+          url?: string | null,
+          valueString?: string | null
+        }[] | null
+      } | null,
+      resourceType?: string | null
+    } | null
+  }[] | null,
+  total?: number | null,
+  resourceType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTopics
+
+`subscriptions.listTopics`
+
+Discover available subscription topics.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.subscriptions.listTopics({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  type?: string | null,
+  entry?: {
+    fullUrl?: string | null,
+    resource?: {
+      id?: string | null,
+      url?: string | null,
+      status?: string | null,
+      canFilterBy?: {
+        modifier?: string[] | null,
+        resource?: string | null,
+        description?: string | null,
+        filterParameter?: string | null
+      }[] | null,
+      description?: string | null,
+      experimental?: boolean | null,
+      resourceType?: string | null
+    } | null
+  }[] | null,
+  resourceType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Update filters and configuration for a FHIR event subscription. To change the callback URL, delete the subscription and create a replacement.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.subscriptions.update({
+	id: '1f19a07d-fb61-48da-8d4a-02cc645f21dc',
+	resourceType: 'Subscription',
+	status: 'requested',
+	reason: 'Track appointment changes',
+	criteria: 'https://api.preview.platform.athenahealth.com/fhir/r4/SubscriptionTopic/Appointment.schedule',
+	_criteria: {
+		extension: [{ url: 'http://hl7.org/fhir/uv/subscriptions-backport/StructureDefinition/backport-filter-criteria', valueString: 'ah-practice=Organization/a-1.Practice-195900' }],
+	},
+	channel: {
+		type: 'rest-hook',
+		endpoint: 'https://example.com/events?athenahealth=fhir&tenantId=default',
+		payload: 'application/fhir+json',
+		_payload: {
+			extension: [{ url: 'http://hl7.org/fhir/uv/subscriptions-backport/StructureDefinition/backport-payload-content', valueCode: 'id-only' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the subscription to update |
+| `resourceType` | `Subscription` | Yes | Subscription |
+| `meta` | `object` | No | Metadata about the resource |
+| `status` | `requested \| active \| error \| off` | Yes | Subscription status |
+| `reason` | `string` | Yes | Brief description of the business purpose for which the subscription was created |
+| `criteria` | `string` | Yes | URL of the SubscriptionTopic (e.g., https://api.platform.athenahealth.com/fhir/r4/SubscriptionTopic/Patient.update) |
+| `_criteria` | `object` | Yes | Extensions for subscription filter criteria |
+| `channel` | `object` | Yes | The channel on which to send notifications |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  profile?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="_criteria full type">
+
+```text
+{
+  extension: {
+    url: string,
+    valueString: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  type: rest-hook,
+  endpoint: string,
+  header?: string[],
+  payload?: application/fhir+json,
+  _payload: {
+    extension: {
+      url: string,
+      valueCode: id-only
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  meta?: {
+    profile?: string[] | null
+  } | null,
+  reason?: string | null,
+  status?: string | null,
+  channel?: {
+    type?: string | null,
+    payload?: string | null,
+    _payload?: {
+      extension?: {
+        url?: string | null,
+        valueCode?: string | null
+      }[] | null
+    } | null
+  } | null,
+  criteria?: string | null,
+  _criteria?: {
+    extension?: {
+      url?: string | null,
+      valueString?: string | null
+    }[] | null
+  } | null,
+  resourceType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

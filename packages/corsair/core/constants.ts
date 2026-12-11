@@ -85,6 +85,7 @@ export const BaseProviders = [
 	'assemblyai',
 	'asticaai',
 	'asyncinterview',
+	'athenahealth',
 	'attentive',
 	'attio',
 	'auth0',
@@ -1318,6 +1319,7 @@ export const ProviderDisplayNames = {
 	assemblyai: 'AssemblyAI',
 	asticaai: 'Astica AI',
 	asyncinterview: 'Async Interview',
+	athenahealth: 'athenahealth',
 	attentive: 'Attentive',
 	attio: 'Attio',
 	auth0: 'Auth0',
@@ -2558,6 +2560,7 @@ export type AllProviders =
 	| 'assemblyai'
 	| 'asticaai'
 	| 'asyncinterview'
+	| 'athenahealth'
 	| 'attentive'
 	| 'attio'
 	| 'auth0'
