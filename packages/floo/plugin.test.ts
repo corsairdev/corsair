@@ -6,7 +6,7 @@ describe('Floo plugin', () => {
 	it('registers as floo with api_key auth', () => {
 		const plugin = floo({ key: 'test-key' });
 		expect(plugin.id).toBe('floo');
-		expect(plugin.options.authType).toBe('api_key');
+		expect(plugin.options).toMatchObject({ authType: 'api_key' });
 		expect(flooAuthConfig.api_key.account).toEqual(['tenant_external_id']);
 	});
 
@@ -30,7 +30,9 @@ describe('Floo plugin', () => {
 		expect(schemas.apps_createInput.parse({ name: 'my-app' })).toEqual({
 			name: 'my-app',
 		});
-		expect(schemas.envs_setInput.parse({ appId: 'a1', key: 'K', value: 'v' })).toEqual({
+		expect(
+			schemas.envs_setInput.parse({ appId: 'a1', key: 'K', value: 'v' }),
+		).toEqual({
 			appId: 'a1',
 			key: 'K',
 			value: 'v',
