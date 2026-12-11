@@ -266,3 +266,52 @@ it('invalidates a session rejected on a write without replaying that write', asy
 		'unit-new',
 	);
 });
+
+it('uses the inline token for an empty default account and prefers stored OAuth', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'bullhorn', 'default');
+		const corsair = createCorsair({
+			plugins: [bullhorn({ key: 'mock-inline', dataCenter: 'east' })],
+			database: db.db,
+			kek: Buffer.alloc(32, 51).toString('base64'),
+		});
+		const app = corsair.keys.bullhorn;
+		await app.issue_new_dek();
+		await app.set_client_id('mock-app');
+		await app.set_client_secret('mock-secret');
+		const account = corsair.bullhorn;
+		await account.keys.issue_new_dek();
+		expect(await account.keys.get_access_token()).toBeNull();
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				response({ BhRestToken: 'mock-inline-session', restUrl: rest + '/' }),
+			)
+			.mockResolvedValueOnce(response({ data: { id: 1 } }))
+			.mockResolvedValueOnce(
+				response({ BhRestToken: 'mock-stored-session', restUrl: rest + '/' }),
+			)
+			.mockResolvedValueOnce(response({ data: { id: 1 } }));
+		const args = { id: 1, fields: ['id'] as const };
+		await expect(
+			account.api.candidates.get({ ...args, fields: [...args.fields] }),
+		).resolves.toHaveProperty('data.id', 1);
+		await account.keys.set_access_token('mock-stored');
+		await account.keys.set_expires_at(
+			String(Math.floor(Date.now() / 1000) + 3600),
+		);
+		await expect(
+			account.api.candidates.get({ ...args, fields: [...args.fields] }),
+		).resolves.toHaveProperty('data.id', 1);
+		const logins = mock.mock.calls
+			.map(([url]) => new URL(String(url)))
+			.filter((url) => url.pathname.endsWith('/login'));
+		expect(logins.map((url) => url.searchParams.get('access_token'))).toEqual([
+			'mock-inline',
+			'mock-stored',
+		]);
+	} finally {
+		db.cleanup();
+	}
+});

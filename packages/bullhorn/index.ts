@@ -142,8 +142,14 @@ export function bullhorn<const T extends BullhornPluginOptions>(
 			const dataCenter =
 				(await tryGetStoredKey(() => ctx.keys?.get_data_center())) ??
 				(tenantId === 'default' ? options.dataCenter : undefined);
-			const inlineAccess =
-				tenantId === 'default' && !ctx.keys ? options.key : undefined;
+			let inlineAccess: string | undefined;
+			if (tenantId === 'default' && options.key) {
+				const [access, refresh] = await Promise.all([
+					tryGetStoredKey(() => ctx.keys?.get_access_token()),
+					tryGetStoredKey(() => ctx.keys?.get_refresh_token()),
+				]);
+				if (!access && !refresh) inlineAccess = options.key;
+			}
 			if (!inlineAccess && !ctx.keys)
 				throw new AuthMissingError('bullhorn', 'oauth_2');
 			const access =
