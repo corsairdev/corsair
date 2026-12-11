@@ -8,7 +8,7 @@ export const transport = z.object({
 	token: z.string().regex(/^[\x21-\x7e]+$/),
 	subdomain: z.string().optional(),
 });
-const workspaceSubdomain = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+export const workspaceSubdomain = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
 
 function decode(text: string): unknown {
 	if (!text.trim()) return undefined;
@@ -86,10 +86,16 @@ export async function requestClickFunnels(
 			};
 		}
 		const hint = response.headers.get('Retry-After');
+		const absolute =
+			hint && !/^\d+$/.test(hint) ? Date.parse(hint) : Number.NaN;
 		const retry =
-			response.status === 429 && hint && /^\d+$/.test(hint)
-				? Number(hint) * 1_000
-				: undefined;
+			response.status !== 429 || !hint
+				? undefined
+				: /^\d+$/.test(hint)
+					? Number(hint) * 1000
+					: Number.isFinite(absolute)
+						? Math.max(0, absolute - Date.now())
+						: undefined;
 		const wait = retry ?? 1000 * 2 ** attempt;
 		if (
 			method === 'GET' &&

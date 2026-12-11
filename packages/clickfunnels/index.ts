@@ -9,6 +9,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { workspaceSubdomain } from './client';
 import { endpointSchemas, endpoints, meta } from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
 import { ClickFunnelsSchema } from './schema';
@@ -116,6 +117,29 @@ export function clickfunnels<const T extends ClickFunnelsOptions>(
 		webhookHooks,
 		pluginWebhookMatcher: matchClickFunnels,
 		pluginTenantWebhookMatcher: matchClickFunnelsTenant,
+		oauthWebhookTenantLinkResolver: (tokens) => {
+			if (typeof tokens.workspace_url !== 'string') return null;
+			try {
+				const url = new URL(tokens.workspace_url);
+				const suffix = '.myclickfunnels.com';
+				const prefix = url.hostname.slice(0, -suffix.length);
+				if (
+					url.protocol !== 'https:' ||
+					!url.hostname.endsWith(suffix) ||
+					!workspaceSubdomain.test(prefix) ||
+					url.username ||
+					url.password ||
+					url.port ||
+					url.pathname !== '/' ||
+					url.search ||
+					url.hash
+				)
+					return null;
+				return { linkType: 'subdomain', externalId: prefix };
+			} catch {
+				return null;
+			}
+		},
 		oauthConfig: {
 			providerName: 'ClickFunnels',
 			authUrl: 'https://accounts.myclickfunnels.com/oauth/authorize',

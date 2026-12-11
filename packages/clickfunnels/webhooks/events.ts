@@ -17,7 +17,10 @@ const data = z.object({
 });
 const input = z.object({
 	event_id: z.string().min(1),
-	event_type: z.string().regex(/^[\w/-]+\.[\w-]+$/),
+	event_type: z
+		.string()
+		.max(128)
+		.regex(/^[a-z0-9][a-z0-9_.\/-]*$/i),
 	subject_id: id,
 	subject_type: z.string(),
 	created_at: z.iso.datetime({ offset: true }),

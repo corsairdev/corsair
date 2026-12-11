@@ -67,3 +67,21 @@ it('matches the published signed event shape, isolates tenants, and omits custom
 		),
 	).resolves.toMatchObject({ success: true });
 });
+
+it.each([
+	'subscription.invoice.paid',
+	'subscription.line_items.changed',
+	'renewal-invoice-payment-declined',
+])('accepts the documented event identifier %s', async (event_type) => {
+	const event = { ...payload, event_type };
+	expect(
+		plugin.webhooks!.events.received.match({ headers: {}, body: event }),
+	).toBe(true);
+	await expect(
+		plugin.webhooks!.events.received.handler(ctx('42'), {
+			payload: event,
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({ success: true, data: { event_type } });
+});

@@ -27,6 +27,31 @@ function append(query: URLSearchParams, name: string, value: unknown) {
 const empty = z.object({ ok: z.literal(true), status: z.number() });
 const fallback = empty.extend({ body: z.unknown() });
 
+function schemaPath(schema: z.ZodType, path: readonly PropertyKey[]): string[] {
+	if (!path.length) return [];
+	if (schema instanceof z.ZodOptional || schema instanceof z.ZodNullable)
+		return schemaPath(schema.unwrap() as z.ZodType, path);
+	if (schema instanceof z.ZodUnion) {
+		return (
+			schema.options
+				.map((option) => schemaPath(option as z.ZodType, path))
+				.sort((left, right) => right.length - left.length)[0] ?? ['*']
+		);
+	}
+	const [field, ...rest] = path;
+	if (
+		schema instanceof z.ZodObject &&
+		typeof field === 'string' &&
+		Object.hasOwn(schema.shape, field)
+	) {
+		return [field, ...schemaPath(schema.shape[field] as z.ZodType, rest)];
+	}
+	if (schema instanceof z.ZodArray && typeof field === 'number') {
+		return [String(field), ...schemaPath(schema.element as z.ZodType, rest)];
+	}
+	return ['*'];
+}
+
 export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	method: Method,
 	route: string,
@@ -48,7 +73,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 						.flat()
 						.slice(0, 4)
 						.map((detail) => ({
-							path: [...issue.path, ...detail.path],
+							path: schemaPath(input, [...issue.path, ...detail.path]),
 							message:
 								detail.code === 'unrecognized_keys'
 									? 'Unknown fields.'
@@ -60,7 +85,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 					: ` Accepted fields: ${Object.keys(fields).join(', ')}.`;
 				return [
 					{
-						path: issue.path,
+						path: schemaPath(input, issue.path),
 						message:
 							issue.code === 'unrecognized_keys'
 								? `Unknown fields.${accepted}`

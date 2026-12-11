@@ -134,3 +134,52 @@ it('uses encrypted API keys and workspace settings before default options', asyn
 		db.cleanup();
 	}
 });
+
+it('redacts dynamic record keys in input validation and retains schema field names', async () => {
+	await expect(
+		client().contact.create({
+			workspace_id: '42',
+			body: { contact: { custom_attributes: { 'private-customer-key': 42 } } },
+		} as never),
+	).rejects.toThrow(/body\.contact\.custom_attributes\.\*.*expected string/);
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('preserves a date-based retry hint beyond the read retry budget', async () => {
+	const until = new Date(Date.now() + 120_000);
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{ message: 'Slow down' },
+			{ status: 429, headers: { 'Retry-After': until.toUTCString() } },
+		),
+	);
+	await expect(client().team.list({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: expect.any(Number),
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('selects the exact workspace host from a provider OAuth response', async () => {
+	const resolver = clickfunnels().oauthWebhookTenantLinkResolver!;
+	await expect(
+		Promise.resolve(
+			resolver({
+				access_token: key,
+				workspace_url: 'https://example-workspace.myclickfunnels.com',
+			}),
+		),
+	).resolves.toEqual({
+		linkType: 'subdomain',
+		externalId: 'example-workspace',
+	});
+	await expect(
+		Promise.resolve(
+			resolver({
+				access_token: key,
+				workspace_url:
+					'https://example-workspace.myclickfunnels.com.example.com',
+			}),
+		),
+	).resolves.toBeNull();
+});
