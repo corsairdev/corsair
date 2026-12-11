@@ -82,7 +82,9 @@ describe('Workday Adaptive Planning XML requests', () => {
 			),
 		);
 		expect(body).toEqual(
-			expect.stringContaining('<dimension name="Sales &lt;Operations&gt;"/>'),
+			expect.stringContaining(
+				'<dimension id="" name="Sales &lt;Operations&gt;"/>',
+			),
 		);
 	});
 
@@ -105,7 +107,7 @@ describe('Workday Adaptive Planning XML requests', () => {
 				'Workday Adaptive Planning 200: invalid-name: Expected a nonempty name.',
 			);
 			expect(fetchMock.mock.calls[0]?.[1]?.body).toEqual(
-				expect.stringContaining(`<dimension name="${name}"/>`),
+				expect.stringContaining(`<dimension id="" name="${name}"/>`),
 			);
 		},
 	);
@@ -135,11 +137,44 @@ describe('Workday Adaptive Planning XML requests', () => {
 			rowCountSent: 1,
 		});
 		const body = fetchMock.mock.calls[0]?.[1]?.body;
+		expect(body).toEqual(
+			expect.stringContaining('<format useInternalCodes="true"/>'),
+		);
 		expect(body).toEqual(expect.stringContaining('stream="true"'));
 		expect(body).toEqual(
 			expect.stringContaining(
 				'<accounts><account code="A100" includeDescendants="false"/></accounts>',
 			),
+		);
+	});
+
+	it.each([
+		[
+			'dimensions.createValue',
+			{
+				dimensionId: 10,
+				name: 'West',
+				attributes: [{ name: 'Territory', value: 'A' }],
+			},
+			'<dimension id="10"><dimensionValue id="" name="West"><attribute name="Territory" value="A"/></dimensionValue></dimension>',
+		],
+		[
+			'levels.create',
+			{ parentId: 2, name: 'Planning' },
+			'<levels retainExistingOrder="1"><level id="2"><level id="" name="Planning"/></level></levels>',
+		],
+		[
+			'data.exportModeledSheet',
+			{ versionName: 'Budget', sheetName: 'Planning' },
+			'<job jobNumber="0" pageNumber="1"/>',
+		],
+	])('%s sends the required v40 XML elements', async (id, input, xml) => {
+		const fetchMock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response('<response success="true"/>'));
+		await endpointFor(id)(context, input);
+		expect(fetchMock.mock.calls[0]?.[1]?.body).toEqual(
+			expect.stringContaining(xml),
 		);
 	});
 

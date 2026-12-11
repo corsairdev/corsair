@@ -24,7 +24,7 @@ describe('workdayadaptiveplanning-manifest.json', () => {
 		).toEqual([]);
 	});
 
-	it(`has ${OPERATION_COUNT} operations, one per id and XML method`, () => {
+	it(`has ${OPERATION_COUNT} operations, with unique IDs and a shared dimension method`, () => {
 		expect(ids).toHaveLength(OPERATION_COUNT);
 		expect(new Set(ids).size).toBe(OPERATION_COUNT);
 		expect([...WORKDAYADAPTIVEPLANNING_OPERATION_IDS].sort()).toEqual(
@@ -35,7 +35,10 @@ describe('workdayadaptiveplanning-manifest.json', () => {
 				(o) => `${o.method} ${o.path} ${methods[o.id as keyof typeof methods]}`,
 			),
 		);
-		expect(routes.size).toBe(OPERATION_COUNT);
+		expect(routes.size).toBe(OPERATION_COUNT - 1);
+		expect(methods['dimensions.create']).toBe(
+			methods['dimensions.createValue'],
+		);
 	});
 
 	it('resolves every schema reference', () => {

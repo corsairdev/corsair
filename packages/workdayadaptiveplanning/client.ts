@@ -1,10 +1,11 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
-import type { methods } from './endpoints/methods';
+import { methods } from './endpoints/methods';
 import type { WorkdayAdaptivePlanningJsonValue as JsonValue } from './endpoints/operation-types';
 
-type Method = (typeof methods)[keyof typeof methods];
+type Operation = keyof typeof methods;
+type Method = (typeof methods)[Operation];
 type Attributes = Record<string, string | boolean | number | undefined>;
 type Input = Record<string, unknown>;
 
@@ -93,6 +94,13 @@ function list(tag: string, child: string, values: unknown): string {
 	);
 }
 
+function attributes(input: Input): string {
+	if (!Array.isArray(input.attributes)) return '';
+	return input.attributes
+		.map((attribute: Input) => element('attribute', scalarFields(attribute)))
+		.join('');
+}
+
 function binaryFlag(
 	flag: boolean | string | number | undefined,
 ): number | undefined {
@@ -100,9 +108,10 @@ function binaryFlag(
 }
 
 export function methodDetails(
-	method: Method,
+	operation: Operation,
 	input: Input,
 ): { content: string; stream?: boolean } {
+	const method = methods[operation];
 	const fields = scalarFields(input);
 	const { versionName, versionId, sheetId, start, end } = fields;
 	let content: string;
@@ -152,23 +161,36 @@ export function methodDetails(
 				list('attributes', 'attribute', input.attributes),
 			);
 			break;
-		case 'createLevel':
+		case 'updateLevels': {
+			const { parentId, ...level } = fields;
 			content = element(
-				'level',
-				fields,
-				list('attributes', 'attribute', input.attributes),
+				'levels',
+				{ retainExistingOrder: 1 },
+				element(
+					'level',
+					{ id: parentId },
+					element('level', { id: '', ...level }, attributes(input)),
+				),
 			);
 			break;
-		case 'createDimension':
-			content = element('dimension', fields);
+		}
+		case 'updateDimensions': {
+			const { dimensionId, ...member } = fields;
+			const dimension =
+				operation === 'dimensions.createValue'
+					? element(
+							'dimension',
+							{ id: dimensionId },
+							element(
+								'dimensionValue',
+								{ id: '', ...member },
+								attributes(input),
+							),
+						)
+					: element('dimension', { id: '', ...member });
+			content = element('dimensions', { retainExistingOrder: 1 }, dimension);
 			break;
-		case 'createDimensionValue':
-			content = element(
-				'dimensionValue',
-				fields,
-				list('attributes', 'attribute', input.attributes),
-			);
-			break;
+		}
 		case 'exportData':
 		case 'exportConfigurableModelData': {
 			const filters =
@@ -179,13 +201,15 @@ export function methodDetails(
 				optionalElement('timeSpan', { start, end });
 			content = element('version', { name: versionName });
 			if (method === 'exportConfigurableModelData') {
-				content += optionalElement('job', {
-					jobNumber: fields.jobNumber,
-					pageNumber: fields.pageNumber,
+				content += element('job', {
+					jobNumber: fields.jobNumber ?? 0,
+					pageNumber: fields.pageNumber ?? 1,
 				});
 				content += element('modeled-sheet', { name: fields.sheetName });
 			}
 			if (filters) content += element('filters', {}, filters);
+			if (method === 'exportData')
+				content += element('format', { useInternalCodes: true });
 			break;
 		}
 		default:
@@ -385,7 +409,9 @@ export async function callAdaptivePlanning(
 		const success = result?.['@success'] ?? streamStatus?.['@success'];
 		const masks = (value: unknown) => scrubAnswer(value, secrets);
 		if (!response.ok || success === 'false' || success === '0') {
-			const reason = providerReason(masks(result?.messages));
+			const reason = providerReason(masks(result?.messages))
+				.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[REDACTED]')
+				.replace(/\+?\d[\d ().-]{7,}\d/g, '[REDACTED]');
 			throw new ApiError(
 				{ method: 'POST', url: endpointPath, query: { method } },
 				{

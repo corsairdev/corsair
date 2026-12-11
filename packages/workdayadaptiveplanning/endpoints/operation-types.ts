@@ -131,10 +131,10 @@ export type WorkdayAdaptivePlanningOperationInputs = {
 		/** The short label displayed in the model. */
 		shortName?: string;
 		attributes?: Array<{
-			/** A numeric Workday Adaptive Planning identifier. */
-			attributeId: number;
-			/** A numeric Workday Adaptive Planning identifier. */
-			valueId: number;
+			/** The configured name in Workday Adaptive Planning. */
+			name: string;
+			/** The configured attribute value. */
+			value: string;
 		}>;
 	};
 	'dimensions.list': {
@@ -153,10 +153,10 @@ export type WorkdayAdaptivePlanningOperationInputs = {
 		/** The short label displayed in the model. */
 		shortName?: string;
 		attributes?: Array<{
-			/** A numeric Workday Adaptive Planning identifier. */
-			attributeId: number;
-			/** A numeric Workday Adaptive Planning identifier. */
-			valueId: number;
+			/** The configured name in Workday Adaptive Planning. */
+			name: string;
+			/** The configured attribute value. */
+			value: string;
 		}>;
 	};
 	'levels.list': {

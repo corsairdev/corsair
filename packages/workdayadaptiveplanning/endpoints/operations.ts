@@ -36,7 +36,7 @@ export function createWorkdayAdaptivePlanningOperation<
 			);
 		}
 		const method = methods[id];
-		const request = methodDetails(method, validated.data);
+		const request = methodDetails(id, validated.data);
 		return callAdaptivePlanning(ctx, method, request);
 	};
 }
