@@ -112,7 +112,8 @@ export function maskOutput(value: unknown, token: string): unknown {
 export type Echo = { text: string; exact: boolean };
 const STRUCTURAL_SUFFIX =
 	/^(?:dettypes|codeResource|category)$|(?:Code|reason|status|gender|relationship|filingStatus|ratePer)$/i;
-const PERSON_NAME = /^(?:first|last|middle|preferred|priorlast)name$/i;
+const PERSON_NAME =
+	/^(?:(?:first|last|middle|preferred|priorlast)name|family|given)$/i;
 
 export function collectEcho(
 	value: unknown,
@@ -184,6 +185,8 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 	for (const match of message.matchAll(CONTACT_VALUE))
 		marks.fill(1, match.index, match.index + match[0].length);
 	for (const [start, end] of protectedSpans) marks.fill(0, start, end);
+	for (const match of message.matchAll(SIGNED_LINK))
+		marks.fill(1, match.index, match.index + match[0].length);
 	// Apply explicit echoes after the vendor exemption for contact matches.
 	for (const { text, exact } of echoes) {
 		if (!text.trim() || (exact && !HAS_TEXT.test(text))) continue;
@@ -207,5 +210,5 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		if (!marks[index]) output += message[index];
 		else if (index === 0 || !marks[index - 1]) output += REDACTED;
 	}
-	return output.replace(SIGNED_LINK, REDACTED);
+	return output;
 }
