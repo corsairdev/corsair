@@ -31,13 +31,25 @@ import {
 	webhookCredential,
 } from './webhooks';
 
+type CompanyCamEventHooks = NonNullable<
+	NonNullable<InternalCompanyCamPlugin['webhookHooks']>['events']
+>;
+
 export type CompanyCamPluginOptions = {
 	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	/** A CompanyCam access key. */
 	key?: string;
 	/** A signing secret for the default connection. */
 	webhookSecret?: string;
-	webhookHooks?: InternalCompanyCamPlugin['webhookHooks'];
+	/** Runs after the provider callback is authenticated. */
+	webhookHooks?: {
+		events?: {
+			[Name in keyof CompanyCamEventHooks]?: Pick<
+				NonNullable<CompanyCamEventHooks[Name]>,
+				'after'
+			>;
+		};
+	};
 	hooks?: InternalCompanyCamPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof companycamEndpointsNested>;
