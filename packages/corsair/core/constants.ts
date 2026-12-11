@@ -976,6 +976,7 @@ export const BaseProviders = [
 	'snapchat',
 	'snowflake',
 	'snyk',
+	'sophoscentral',
 	'sourcegraph',
 	'spider',
 	'splitwise',
@@ -2155,6 +2156,7 @@ export const ProviderDisplayNames = {
 	snapchat: 'Snapchat',
 	snowflake: 'Snowflake',
 	snyk: 'Snyk',
+	sophoscentral: 'Sophos Central',
 	sourcegraph: 'Sourcegraph',
 	spider: 'Spider',
 	splitwise: 'Splitwise',
@@ -3341,6 +3343,7 @@ export type AllProviders =
 	| 'snapchat'
 	| 'snowflake'
 	| 'snyk'
+	| 'sophoscentral'
 	| 'sourcegraph'
 	| 'spider'
 	| 'splitwise'
