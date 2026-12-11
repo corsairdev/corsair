@@ -73,7 +73,13 @@ it('falls back to option credentials with a database and prefers stored credenti
 	try {
 		await createIntegrationAndAccount(db.db, 'walmart');
 		const c = createCredentialTestClient({
-			plugins: [walmart({ accessToken: optionKey })],
+			plugins: [
+				walmart({
+					accessToken: optionKey,
+					sandbox: true,
+					channelType: 'mock-option-channel',
+				}),
+			],
 			database: db.db,
 			kek: '0123456789abcdef0123456789abcdef',
 		});
@@ -86,10 +92,13 @@ it('falls back to option credentials with a database and prefers stored credenti
 		await c.walmart.api.items.list({ limit: '1' });
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 		for (const [i, key] of [optionKey, storedKey].entries()) {
-			const init = fetchMock.mock.calls[i]?.[1];
-			expect(new Headers(init?.headers).get('WM_SEC.ACCESS_TOKEN')).toEqual(
-				key,
+			const [url, init] = fetchMock.mock.calls[i] ?? [];
+			const headers = new Headers(init?.headers);
+			expect(headers.get('WM_SEC.ACCESS_TOKEN')).toBe(key);
+			expect(headers.get('WM_CONSUMER.CHANNEL.TYPE')).toBe(
+				'mock-option-channel',
 			);
+			expect(new URL(String(url)).hostname).toBe('sandbox.walmartapis.com');
 		}
 	} finally {
 		fetchMock.mockRestore();
@@ -97,7 +106,7 @@ it('falls back to option credentials with a database and prefers stored credenti
 	}
 });
 
-it('uses the complete option credential pair when no stored pair exists', async () => {
+it('uses the option client ID with a stored secret until the client ID is stored', async () => {
 	const db = createTestDatabase();
 	const credentials: string[] = [];
 	const fetchMock = jest
@@ -130,11 +139,13 @@ it('uses the complete option credential pair when no stored pair exists', async 
 		const { keys } = c.walmart;
 		await keys.issue_new_dek();
 		await c.walmart.api.items.list({ limit: '1' });
-		await keys.set_client_id('mock-stored-app');
 		await keys.set_api_key('mock-stored-secret');
+		await c.walmart.api.items.list({ limit: '1' });
+		await keys.set_client_id('mock-stored-app');
 		await c.walmart.api.items.list({ limit: '1' });
 		expect(credentials).toEqual([
 			'mock-option-app:mock-option-secret',
+			'mock-option-app:mock-stored-secret',
 			'mock-stored-app:mock-stored-secret',
 		]);
 	} finally {

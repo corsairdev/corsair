@@ -166,7 +166,7 @@ export function walmart<const T extends WalmartPluginOptions>(
 					storedSecret || (useOptions ? options.webhookSecret : undefined) || ''
 				);
 			}
-			const [clientId, clientSecret, token, sandboxFlag, channelType] =
+			const [storedClientId, clientSecret, token, sandboxFlag, channelType] =
 				await Promise.all([
 					tryGetStoredKey(() => ctx.keys?.get_client_id?.()),
 					tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
@@ -181,9 +181,11 @@ export function walmart<const T extends WalmartPluginOptions>(
 						: undefined
 					: sandboxFlag === 'true';
 			const channel =
-				channelType || (useOptions ? options.channelType : undefined);
+				channelType ?? (useOptions ? options.channelType : undefined);
 			const credential = { sandbox, channelType: channel };
 			if (token) return encodeCredential({ accessToken: token, ...credential });
+			const clientId =
+				storedClientId ?? (useOptions ? options.clientId : undefined);
 			if (clientId && clientSecret) {
 				const accessToken = await getAccessToken(
 					ctx.tenantId,
@@ -199,10 +201,10 @@ export function walmart<const T extends WalmartPluginOptions>(
 					accessToken: options.accessToken,
 					...credential,
 				});
-			if (useOptions && options.clientId && options.clientSecret) {
+			if (useOptions && clientId && options.clientSecret) {
 				const accessToken = await getAccessToken(
 					ctx.tenantId,
-					options.clientId,
+					clientId,
 					options.clientSecret,
 					sandbox,
 					channel,

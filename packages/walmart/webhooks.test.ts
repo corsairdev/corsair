@@ -162,3 +162,43 @@ it('accepts a seller-signed ORDER_UPDATES purchase order without a partner field
 	);
 	expect(result?.action).not.toBe('orders.created');
 });
+
+it('uses the option partner ID with a stored webhook signing key', async () => {
+	const db = createTestDatabase();
+	const signingKey = 'mock-stored-webhook-key';
+	const after = jest.fn();
+	const partnerId = 'mock-option-partner';
+	try {
+		await createIntegrationAndAccount(db.db, 'walmart');
+		const corsair = createCorsair({
+			plugins: [
+				walmart({
+					webhookPartnerId: partnerId,
+					webhookHooks: { reports: { statusChanged: { after } } },
+				}),
+			],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		await corsair.walmart.keys.issue_new_dek();
+		await corsair.walmart.keys.set_webhook_signature(signingKey);
+		const body = event(partnerId);
+		await expect(
+			processWebhook(corsair, sign(body, signingKey), body),
+		).resolves.toMatchObject({
+			action: 'reports.statusChanged',
+			response: { success: true },
+		});
+		expect(after).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({
+				data: expect.objectContaining({
+					payload: expect.objectContaining({ partnerId }),
+				}),
+			}),
+			undefined,
+		);
+	} finally {
+		db.cleanup();
+	}
+});
