@@ -102,6 +102,114 @@ it('routes to two named workspace accounts and refuses the other tenant’s secr
 	}
 });
 
+const opportunityCreate = {
+	// Opportunity Create in the vendor's WebhooksPayloads.json Postman collection.
+	id: '6a92c6d2-3909-489e-bb11-2136879dd376',
+	workspaceid: '4fd85b1c-491c-49f2-8a83-1ede1d7ef34a',
+	timestamp: '2023-09-08T22:28:35.1672899Z',
+	entity: 'opportunity',
+	data: { op: 'create', version: 0.1, new: { Objective: null } },
+};
+
+const opportunityStageChange = [
+	{
+		// Opportunity Stage Change in https://developer.maximizer.com/docs/webhooks.
+		Id: 'd81f9d6e-8afc-4fa4-9052-2af207494e5d',
+		WorkspaceId: '108F314C-6787-4EE6-BE49-C0E0C651F039',
+		Timestamp: '2024-09-20T00:01:29.5149836Z',
+		Entity: 'Opportunity',
+		Data: {
+			Op: 'Update',
+			Original: { SalesStageSetupName: 'Qualified' },
+			New: { SalesStageSetupName: 'Presentation' },
+			Version: '1.1',
+		},
+	},
+];
+
+it.each([
+	{
+		payload: opportunityCreate,
+		workspace: opportunityCreate.workspaceid,
+		data: { op: 'create', version: '0.1', new: { Objective: null } },
+	},
+	{
+		payload: opportunityStageChange,
+		workspace: '108f314c-6787-4ee6-be49-c0e0c651f039',
+		data: {
+			op: 'Update',
+			version: '1.1',
+			new: { SalesStageSetupName: 'Presentation' },
+		},
+	},
+])(
+	'routes the vendor opportunity event $data.version to its workspace',
+	async ({ payload, workspace, data }) => {
+		const db = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db.db, 'maximizer', 'workspace');
+			const seen = jest.fn();
+			const corsair = createCorsair({
+				plugins: [
+					maximizer({
+						webhookHooks: {
+							opportunities: {
+								changed: {
+									after: async (ctx, result) => {
+										seen(ctx.tenantId, result.data);
+									},
+								},
+							},
+						},
+					}),
+				],
+				database: db.db,
+				kek: Buffer.alloc(32, 19).toString('base64'),
+				multiTenancy: true,
+			});
+			await corsair.keys.maximizer.issue_new_dek();
+			const keys = corsair.withTenant('workspace').maximizer.keys;
+			await keys.issue_new_dek();
+			await keys.set_workspace_id(workspace);
+			await keys.set_webhook_secret('fixture-secret');
+
+			const delivery = JSON.stringify(payload);
+			const header = 'X-Maximizer-Webhook-Secret';
+			await expect(
+				processWebhook(corsair, { [header]: 'wrong' }, delivery),
+			).resolves.toMatchObject({
+				response: { success: false, statusCode: 401 },
+			});
+			expect(seen).not.toHaveBeenCalled();
+			await expect(
+				processWebhook(corsair, { [header]: 'fixture-secret' }, delivery),
+			).resolves.toMatchObject({
+				plugin: 'maximizer',
+				action: 'opportunities.changed',
+				response: { success: true },
+			});
+			expect(seen).toHaveBeenCalledTimes(1);
+			expect(seen).toHaveBeenCalledWith(
+				'workspace',
+				expect.objectContaining({ data: expect.objectContaining(data) }),
+			);
+		} finally {
+			db.cleanup();
+		}
+	},
+);
+
+it('rejects ambiguous delivery arrays and envelope keys', async () => {
+	const corsair = corsairForTests();
+	const headers = { 'X-Maximizer-Webhook-Secret': 'fixture-secret' };
+	const event = lead(harbor);
+	for (const payload of [[event, event], { ...event, WorkspaceId: north }]) {
+		await expect(
+			processWebhook(corsair, headers, JSON.stringify(payload)),
+		).resolves.toMatchObject({ plugin: null });
+	}
+});
+
 it('matches a Hub-verified replay with only a workspace and event payload', async () => {
 	const corsair = createCorsair({ plugins: [maximizer()] });
 	await expect(

@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
-import { readBodyRecord } from 'corsair/core';
+import { asRecord } from 'corsair/core';
 import { z } from 'zod';
 import { tryGetStoredKey } from '../client';
 import type { MaximizerContext, MaximizerPluginOptions } from '../index';
@@ -39,12 +39,40 @@ const eventPayload = z.looseObject({
 	entity: z.string().min(1),
 	data: z.looseObject({
 		op: z.string().min(1),
-		version: z.string().min(1),
+		version: z.union([z.string().min(1), z.number()]).transform(String),
 		original: z.looseObject({}).nullish(),
 		new: z.looseObject({}).nullish(),
 	}),
 });
 type EventPayload = z.infer<typeof eventPayload>;
+
+const envelopeFields = ['id', 'workspaceid', 'timestamp', 'entity', 'data'];
+const dataFields = ['op', 'version', 'original', 'new'];
+
+function normalizeFields(value: unknown, fields: readonly string[]) {
+	const source = asRecord(value);
+	if (!source) return null;
+	const normalized = new Map<string, unknown>();
+	for (const [key, entry] of Object.entries(source)) {
+		const lower = key.toLowerCase();
+		const name = fields.includes(lower) ? lower : key;
+		if (normalized.has(name)) return null;
+		normalized.set(name, entry);
+	}
+	return Object.fromEntries(normalized);
+}
+
+function parseEvent(body: unknown) {
+	// Corsair routes one delivery to one tenant and event handler.
+	const value = Array.isArray(body) && body.length === 1 ? body[0] : body;
+	const envelope = normalizeFields(value, envelopeFields);
+	return eventPayload.safeParse(
+		envelope && {
+			...envelope,
+			data: normalizeFields(envelope.data, dataFields),
+		},
+	);
+}
 
 function credential(headers: RawWebhookRequest['headers']) {
 	const values = Object.entries(headers).filter(
@@ -56,14 +84,16 @@ function credential(headers: RawWebhookRequest['headers']) {
 
 export function matchMaximizer(request: RawWebhookRequest) {
 	return (
-		Boolean(credential(request.headers)) &&
-		eventPayload.safeParse(readBodyRecord(request)).success
+		Boolean(credential(request.headers)) && parseEvent(request.body).success
 	);
 }
 export function matchMaximizerTenant(request: RawWebhookRequest) {
-	const workspace = z.uuid().safeParse(readBodyRecord(request)?.workspaceid);
-	return workspace.success
-		? { linkType: 'workspace_id', externalId: workspace.data.toLowerCase() }
+	const event = parseEvent(request.body);
+	return event.success
+		? {
+				linkType: 'workspace_id',
+				externalId: event.data.workspaceid.toLowerCase(),
+			}
 		: null;
 }
 
@@ -86,11 +116,11 @@ function events(
 		operations.includes(data.data.op.toLowerCase());
 	return {
 		match: (request) => {
-			const parsed = eventPayload.safeParse(readBodyRecord(request));
+			const parsed = parseEvent(request.body);
 			return parsed.success && supports(parsed.data);
 		},
 		handler: async (ctx, request) => {
-			const parsed = eventPayload.safeParse(request.payload);
+			const parsed = parseEvent(request.payload);
 			if (!parsed.success || !supports(parsed.data))
 				return {
 					success: false,
