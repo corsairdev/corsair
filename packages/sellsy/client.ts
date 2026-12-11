@@ -297,7 +297,7 @@ export function withoutRequestData(
 	base: string = SELLSY_API_BASE,
 ): ApiError {
 	const sent = [
-		...(key ? [{ text: key, wholeWord: false }] : []),
+		...(key ? [{ text: key, wholeWord: false, credential: true }] : []),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
@@ -417,7 +417,7 @@ const WHOLE_WORD_BELOW = 6;
 const SECRET_KEY =
 	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
 
-type SentString = { text: string; wholeWord: boolean };
+type SentString = { text: string; wholeWord: boolean; credential?: boolean };
 
 type WireSchema = Record<string, unknown>;
 
@@ -630,7 +630,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {
-			if (!/[\p{L}\p{N}]/u.test(item.text)) continue;
+			if (!item.credential && !/[\p{L}\p{N}]/u.test(item.text)) continue;
 			text = item.wholeWord
 				? text.replace(
 						new RegExp(

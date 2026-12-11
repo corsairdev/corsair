@@ -312,6 +312,26 @@ it('exchanges a new token after the provider rejects a cached token on a read', 
 	).toBe('Bearer mock-renewed');
 });
 
+it('redacts an echoed punctuation-only OAuth token', async () => {
+	const secret = '!@#%+';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(token(secret))
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					message: `Invalid credential ${secret}`,
+				},
+				{ status: 403 },
+			),
+		);
+	await expect(api().quotas.get({})).rejects.toMatchObject({
+		status: 403,
+		message: expect.stringContaining('Invalid credential [REDACTED]'),
+		body: { message: 'Invalid credential [REDACTED]' },
+	});
+});
+
 it('sends bracketed opportunity selectors and marks a non-JSON write response as unconfirmed', async () => {
 	const client = api();
 	const fetch = jest
