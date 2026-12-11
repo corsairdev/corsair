@@ -1,0 +1,64 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Autodesk's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Autodesk Platform Services
+domain: autodesk.com
+description: "Browse APS hubs, projects, folders, items and file versions. Create folders and update names through the Data Management API."
+category: files
+recommendedAuth: oauth_2
+factory:
+  note: Register an APS web application to use OAuth. For direct calls, provide the Autodesk bearer token to the factory key field.
+overviewNote: |
+  Register an APS web application and authorize a user with access to your project. Autodesk Forma and BIM 360 require provisioning the app for the relevant hub. An existing access token can also be provided for direct API access.
+  The webhook receiver supports signed Data Management folder additions and version modifications. Set an APS webhook signing token and register both events on a folder. Set hookAttribute.corsairAccount to a unique account reference, store it as webhook_account on the Corsair account, and save the signing token as webhook_secret. Pass the original body bytes to the self-hosted webhook receiver. Hub delivery needs Autodesk support in Hub.
+
+  Folder and item writes send JSON:API. Folder rename updates only the name. Item rename applies to product hubs that allow updating display names.
+
+examples:
+  read:
+    path: hubs.list
+    title: List APS hubs
+    args: {}
+  write:
+    path: folders.create
+    title: Create a folder inside an APS project
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "jsonapi": {"version": "1.0"}, "data": {"type": "folders", "attributes": {"name": "Plans", "extension": {"type": "folders:autodesk.core:Folder", "version": "1.0"}}, "relationships": {"parent": {"data": {"type": "folders", "id": "urn:adsk.wipprod:dm.folder:sdfedf8wefl"}}}}}
+apiExamples:
+  folders.create:
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "jsonapi": {"version": "1.0"}, "data": {"type": "folders", "attributes": {"name": "Plans", "extension": {"type": "folders:autodesk.core:Folder", "version": "1.0"}}, "relationships": {"parent": {"data": {"type": "folders", "id": "urn:adsk.wipprod:dm.folder:sdfedf8wefl"}}}}}
+  folders.get:
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "folder_id": "urn:adsk.wipprod:dm.folder:hC6k4hndRWaeIVhIjvHu8w"}
+  folders.getParent:
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "folder_id": "urn:adsk.wipprod:dm.folder:hC6k4hndRWaeIVhIjvHu8w"}
+  folders.listContents:
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "folder_id": "urn:adsk.wipprod:dm.folder:hC6k4hndRWaeIVhIjvHu8w", "pageNumber": 0, "pageLimit": 20}
+  folders.listTopLevel:
+    args: {"hub_id": "a.ZXhhbXBsZTp3aXAxZnFhYXV0b2Rlc2sxNjE", "project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d"}
+  folders.rename:
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "folder_id": "urn:adsk.wipprod:fs.folder:co.mgS-lb-BThaTdHnhiN_mbA", "jsonapi": {"version": "1.0"}, "data": {"type": "folders", "id": "urn:adsk.wipprod:fs.folder:co.mgS-lb-BThaTdHnhiN_mbA", "attributes": {"name": "Drawings"}}}
+  folders.searchContents:
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "folder_id": "urn:adsk.wipprod:dm.folder:hC6k4hndRWaeIVhIjvHu8w", "pageNumber": 0}
+  hubs.get:
+    args: {"hub_id": "a.ZXhhbXBsZTp3aXAxZnFhYXV0b2Rlc2sxNjE"}
+  hubs.list:
+    args: {}
+  items.get:
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "item_id": "urn:adsk.wipprod:dm.lineage:hC6k4hndRWaeIVhIjvHu8w"}
+  items.getParent:
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "item_id": "urn:adsk.wipprod:dm.lineage:hC6k4hndRWaeIVhIjvHu8w"}
+  items.rename:
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "item_id": "urn:adsk.wipprod:dm.lineage:AeYgDtcTSuqYoyMweWFhhQ", "jsonapi": {"version": "1.0"}, "data": {"type": "items", "id": "urn:adsk.wipprod:dm.lineage:AeYgDtcTSuqYoyMweWFhhQ", "attributes": {"displayName": "new name for drawing.dwg"}}}
+  projects.get:
+    args: {"hub_id": "a.ZXhhbXBsZTp3aXAxZnFhYXV0b2Rlc2sxNjE", "project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d"}
+  projects.getHub:
+    args: {"hub_id": "a.ZXhhbXBsZTp3aXAxZnFhYXV0b2Rlc2sxNjE", "project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d"}
+  projects.list:
+    args: {"hub_id": "a.ZXhhbXBsZTp3aXAxZnFhYXV0b2Rlc2sxNjE", "pageNumber": 0, "pageLimit": 20}
+  versions.get:
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "version_id": "urn:adsk.wipprod:fs.file:vf.b909RzMKR4mhc3O7UBY_8g?version=2"}
+  versions.getItem:
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "version_id": "urn:adsk.wipprod:fs.file:vf.b909RzMKR4mhc3O7UBY_8g?version=2"}
+  versions.getTip:
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "item_id": "urn:adsk.wipprod:dm.lineage:hC6k4hndRWaeIVhIjvHu8w"}
+  versions.list:
+    args: {"project_id": "b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d", "item_id": "urn:adsk.wipprod:dm.lineage:hC6k4hndRWaeIVhIjvHu8w", "pageNumber": 0, "pageLimit": 20}

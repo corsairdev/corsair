@@ -86,6 +86,7 @@ export const BaseProviders = [
 	'attentive',
 	'attio',
 	'auth0',
+	'autodesk',
 	'autom',
 	'avalara',
 	'aviationstack',
@@ -1260,6 +1261,7 @@ export const ProviderDisplayNames = {
 	attentive: 'Attentive',
 	attio: 'Attio',
 	auth0: 'Auth0',
+	autodesk: 'Autodesk Platform Services',
 	autom: 'Autom',
 	avalara: 'Avalara',
 	aviationstack: 'Aviationstack',
@@ -2441,6 +2443,7 @@ export type AllProviders =
 	| 'attentive'
 	| 'attio'
 	| 'auth0'
+	| 'autodesk'
 	| 'autom'
 	| 'avalara'
 	| 'aviationstack'
