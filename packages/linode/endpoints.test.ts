@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { linodeApiError } from './client';
 import { createLinodeOperation, LINODE_OPERATION_IDS } from './endpoints';
 import { LinodeManifestSchema } from './endpoints/manifest';
@@ -283,3 +284,40 @@ it('redacts short labels and customer-owned subdomains from provider errors', as
 it('validates the bundled operation manifest', () => {
 	expect(LinodeManifestSchema.parse(manifest).operations).toHaveLength(24);
 });
+
+it.each([false, true])(
+	'uses the factory token with an empty database key store (initialized: %s)',
+	async (initialized) => {
+		const db = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db.db, 'linode', 'default');
+			const corsair = createCorsair({
+				plugins: [linode({ key: key })],
+				database: db.db,
+				kek: '0123456789abcdef0123456789abcdef',
+			});
+			const keys = corsair.linode.keys;
+			if (initialized) await keys.issue_new_dek();
+			const send = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					Response.json({ data: [], page: 1, pages: 1, results: 0 }),
+				);
+			await corsair.linode.api.instances.list({});
+			expect(
+				new Headers(send.mock.calls[0]?.[1]?.headers).get('authorization'),
+			).toBe(`Bearer ${key}`);
+			if (!initialized) await keys.issue_new_dek();
+			await keys.set_api_key('stored-token');
+			send.mockResolvedValueOnce(
+				Response.json({ data: [], page: 1, pages: 1, results: 0 }),
+			);
+			await corsair.linode.api.instances.list({});
+			expect(
+				new Headers(send.mock.calls[1]?.[1]?.headers).get('authorization'),
+			).toBe('Bearer stored-token');
+		} finally {
+			db.cleanup();
+		}
+	},
+);
