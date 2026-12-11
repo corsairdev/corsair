@@ -943,6 +943,7 @@ export const BaseProviders = [
 	'salesmsg',
 	'samsara',
 	'sanity',
+	'sapconcur',
 	'saperly',
 	'sapsuccessfactors',
 	'satismeter',
@@ -2176,6 +2177,7 @@ export const ProviderDisplayNames = {
 	salesmsg: 'Salesmsg',
 	samsara: 'Samsara',
 	sanity: 'Sanity',
+	sapconcur: 'SAP Concur',
 	saperly: 'Saperly',
 	sapsuccessfactors: 'SAP SuccessFactors',
 	satismeter: 'SatisMeter',
@@ -3416,6 +3418,7 @@ export type AllProviders =
 	| 'salesmsg'
 	| 'samsara'
 	| 'sanity'
+	| 'sapconcur'
 	| 'saperly'
 	| 'sapsuccessfactors'
 	| 'satismeter'

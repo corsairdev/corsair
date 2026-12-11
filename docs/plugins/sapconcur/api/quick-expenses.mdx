@@ -1,0 +1,184 @@
+---
+title: "SAP Concur API: Quick Expenses"
+sidebarTitle: "Quick Expenses"
+description: "SAP Concur API reference for Quick Expenses: 2 `sapconcur.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Concur API reference](/plugins/sapconcur/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`quickExpenses.create`
+
+This API creates a basic expense with minimal fields. Can be added to expense reports from within SAP Concur.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.quickExpenses.create({
+	userId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643',
+	contextType: 'TRAVELER',
+	location: {},
+	transactionAmount: { currencyCode: 'example', value: 1 },
+	transactionDate: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `concurCorrelationid` | `string` | No | A SAP Concur specific custom header used for technical support. |
+| `acceptLanguage` | `string` | No | The unique identifier of the user's locale that indicates the language in which the API response should be formulated. |
+| `userId` | `string` | Yes | The unique identifier of the SAP Concur user. |
+| `contextType` | `TRAVELER` | Yes | The access level of the SAP Concur user, which determines the form fields they can view/modify. Supported value: TRAVELER. |
+| `comment` | `string` | No | This is a comment attached to the quick expense. |
+| `entryDetails` | `string` | No | The quick expense entry details. |
+| `expenseTypeId` | `string` | No | This is the expense type id of the quick expense. |
+| `location` | `object` | Yes | This represents the location. |
+| `paymentTypeId` | `CASHX \| CPAID \| PENDC` | No | This is the payment type id of the quick expense. |
+| `transactionAmount` | `object` | Yes | — |
+| `transactionDate` | `string` | Yes | This is the transaction date of the quick expense. Format: YYYY-MM-DD |
+| `vendor` | `string` | No | The name of the vendor. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  city?: string,
+  countryCode?: string,
+  countrySubDivisionCode?: string,
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="transactionAmount full type">
+
+```text
+{
+  currencyCode: string,
+  value: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  quickExpenseIdUri?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createWithImage
+
+`quickExpenses.createWithImage`
+
+This API creates a new quick expense and attaches an image to it, which is provided with multipart/form-data request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.quickExpenses.createWithImage({
+	userId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643',
+	contextType: 'TRAVELER',
+	fileContent: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `concurCorrelationid` | `string` | No | A SAP Concur specific custom header used for technical support. |
+| `acceptLanguage` | `string` | No | The unique identifier of the user's locale that indicates the language in which the API response should be formulated. |
+| `userId` | `string` | Yes | The unique identifier of the SAP Concur user. |
+| `contextType` | `TRAVELER` | Yes | The access level of the SAP Concur user, which determines the form fields they can view/modify. Supported value: TRAVELER. |
+| `quickExpenseRequest` | `object` | No | — |
+| `fileContent` | `string \| object \| custom` | Yes | Image file. &lt;br&gt;Supported image file type ['PNG','GIF','PDF','TIFF','JPEG']. Max image size supported - 5MB |
+
+<AccordionGroup>
+<Accordion title="quickExpenseRequest full type">
+
+```text
+{
+  comment?: string,
+  entryDetails?: string,
+  expenseTypeId?: string,
+  location: {
+    city?: string,
+    countryCode?: string,
+    countrySubDivisionCode?: string,
+    id?: string,
+    name?: string
+  },
+  paymentTypeId?: CASHX | CPAID | PENDC,
+  transactionAmount: {
+    currencyCode: string,
+    value: number
+  },
+  transactionDate: string,
+  vendor?: string
+}
+```
+</Accordion>
+
+<Accordion title="fileContent full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  quickExpenseIdUri?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
