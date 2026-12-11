@@ -220,3 +220,34 @@ it.each([false, true])(
 		}
 	},
 );
+
+it('accepts and encodes Git branch names in paths, queries and request bodies', async () => {
+	const branch = 'feature/c++-café';
+	const project = { accountName: 'appvyr', projectSlug: 'simple-web' };
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(Response.json({ branch }));
+	await createAppVeyorOperation('builds.latestForBranch')(ctx, {
+		...project,
+		buildBranch: branch,
+	});
+	await createAppVeyorOperation('builds.list')(ctx, {
+		...project,
+		recordsNumber: 5,
+		branch,
+	});
+	await createAppVeyorOperation('builds.start')(ctx, { ...project, branch });
+
+	expect(String(send.mock.calls[0]?.[0])).toBe(
+		host + '/api/projects/appvyr/simple-web/branch/feature%2Fc%2B%2B-caf%C3%A9',
+	);
+	expect(
+		new URL(String(send.mock.calls[1]?.[0])).searchParams.get('branch'),
+	).toBe(branch);
+	expect(JSON.parse(String(send.mock.calls[2]?.[1]?.body))).toEqual({
+		...project,
+		branch,
+	});
+});

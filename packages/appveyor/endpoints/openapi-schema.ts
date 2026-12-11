@@ -94,7 +94,14 @@ function compile(node: AppVeyorOpenApiSchema, input: boolean): z.ZodType {
 			const choices = Array.isArray(node.enum)
 				? node.enum.filter((item): item is string => typeof item === 'string')
 				: [];
-			schema = input && choices.length ? z.enum(choices) : text;
+			schema = input
+				? choices.length
+					? z.enum(choices)
+					: text.refine(
+							(value) => value.isWellFormed(),
+							'Expected valid Unicode',
+						)
+				: text;
 			if (input && node.format === 'date') schema = z.iso.date();
 			if (input && node.format === 'date-time')
 				schema = z.iso.datetime({ offset: true });
