@@ -1,0 +1,122 @@
+---
+title: "RingCentral API: User Templates"
+sidebarTitle: "User Templates"
+description: "RingCentral API reference for User Templates: 2 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`userTemplates.get`
+
+Get User Template. Returns the user template by ID. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.userTemplates.get({ accountId: '~', templateId: '9b7e1f3c-5a2d-4c86-8e10-4f6b2d9a7c53' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `templateId` | `string` | Yes | Internal identifier of a template |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | Text of the message template. Maximum length is 1000 symbols (2-byte UTF-16 encoded). If a character is encoded in 4 bytes in UTF-16 it is treated as 2 characters, thus limiting the maximum message length up to 500 symbols |
+
+
+
+---
+
+## list
+
+`userTemplates.list`
+
+List User Templates. Returns the list of user templates for the current account. App permission: ReadAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.userTemplates.list({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `type` | `UserSettings \| CallHandling` | No | Type of template |
+| `page` | `number` | No | Indicates a page number to retrieve. Only positive number values are allowed. Default value is '1' |
+| `perPage` | `number` | No | Indicates a page size (number of items). If not specified, the value is '100' by default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to user templates resource |
+| `records` | `object[] \| null` | No | List of user templates |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

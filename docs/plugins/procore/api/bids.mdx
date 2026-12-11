@@ -1,0 +1,1485 @@
+---
+title: "Procore API: Bids"
+sidebarTitle: "Bids"
+description: "Procore API reference for Bids: 10 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bids.create`
+
+Create bid. Create a Bid within a Bid Package. To submit a bid in Bid Management 2.0, a bid form must exist since the bid will be submitted against the bid form. Needs approval: it can email the people named in recipient_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.bids.create({
+	project_id: 6778,
+	bid_package_id: 898712,
+	bid: { vendor_id: 3859014 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bid_package_id` | `number` | Yes | Bid Package ID |
+| `bid` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="bid full type">
+
+```text
+{
+  vendor_id: number,
+  bid_form_id?: number,
+  lump_sum_amount?: number,
+  bidder_comments?: string,
+  is_bidder_committed?: boolean,
+  submitted?: boolean,
+  recipient_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `bid_package_id` | `number \| string \| null` | No | — |
+| `bid_package_title` | `string \| number \| null` | No | — |
+| `bid_form_title` | `string \| number \| null` | No | — |
+| `awarded` | `boolean \| null \| null` | No | — |
+| `bidders_can_add_line_items` | `boolean \| null` | No | — |
+| `bid_status` | `string \| null` | No | — |
+| `company_id` | `number \| string \| null` | No | — |
+| `invitation_last_sent_at` | `string \| number \| null \| null` | No | — |
+| `is_bidder_committed` | `boolean \| null \| null` | No | — |
+| `lump_sum_amount` | `number \| string \| null` | No | — |
+| `lump_sum_enabled` | `boolean \| null` | No | — |
+| `submitted` | `boolean \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `bidder_comments` | `string \| number \| null \| null` | No | — |
+| `show_bid_in_estimating` | `boolean \| null` | No | — |
+| `bid_amount` | `string \| number \| null \| null` | No | — |
+| `bid_requester` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `bidder_notes` | `string \| number \| null` | No | — |
+| `attachments_count` | `number \| string \| null` | No | — |
+| `recipient_ids` | `(number \| string)[] \| null` | No | — |
+| `recipient_list` | `object[] \| null` | No | — |
+| `recipient_list_with_email_and_number` | `(string \| number)[] \| null` | No | — |
+| `mailto` | `string \| number \| null` | No | — |
+| `bidder_inclusion` | `string \| number \| null \| null` | No | — |
+| `bidder_exclusion` | `string \| number \| null \| null` | No | — |
+| `bid_convertible_to_subcontract` | `boolean \| null \| null` | No | — |
+| `bid_convertible_to_purchase_order` | `boolean \| null \| null` | No | — |
+| `contract_button_disabled_reason` | `string \| number \| null \| null` | No | — |
+| `po_button_disabled_reason` | `string \| number \| null \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `bid_items` | `object[] \| null` | No | — |
+| `cost_codes` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `attachments_zip_streaming_url` | `string \| number \| null` | No | — |
+| `values_converted_by_name` | `string \| number \| null \| null` | No | — |
+| `values_converted_at` | `string \| number \| null \| null` | No | — |
+| `values_modified_by_name` | `string \| number \| null \| null` | No | — |
+| `values_modified_at` | `string \| number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bid_requester full type">
+
+```text
+{
+  company?: string | number | null,
+  contact?: string | number | null,
+  company_address?: string | number | null,
+  company_phone?: string | number | null | null,
+  company_website?: string | number | null | null,
+  email_address?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  mobile_phone?: string | number | null | null,
+  vendor_address?: string | number | null,
+  business_phone?: string | number | null | null,
+  fax_number?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipient_list full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  email?: string | number | null,
+  numbers?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uploads?: string | number | null,
+  cost_codes?: string | number | null,
+  bid_pdf?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  avatar_url?: string | number | null,
+  trades?: string | number | null,
+  address?: string | number | null | null,
+  business_phone?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  name?: string | number | null,
+  address?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bid_items full type">
+
+```text
+{
+  amount?: number | string | null,
+  bid_form_item_id?: number | string | null,
+  cost_code_id?: number | string | null,
+  cost_code_name?: string | number | null,
+  cost_code_number?: string | number | null,
+  id?: number | string | null,
+  included?: boolean | null | null,
+  quantity?: string | number | null,
+  unit_cost?: string | number | null,
+  uom?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_codes full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  item_type?: string | number | null,
+  prostore_file_id?: number | string | null,
+  url?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWithinCompany
+
+`bids.getWithinCompany`
+
+Show a Bid within a Company. Return information on a Bid from a Company. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bids.getWithinCompany({ company_id: 8, id: 530179 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `bid_package_id` | `number \| string \| null` | No | — |
+| `bid_package_title` | `string \| number \| null` | No | — |
+| `awarded` | `boolean \| null` | No | — |
+| `company_id` | `number \| string \| null` | No | — |
+| `invitation_last_sent_at` | `string \| number \| null` | No | — |
+| `is_bidder_committed` | `boolean \| null` | No | — |
+| `lump_sum_amount` | `number \| string \| null` | No | — |
+| `lump_sum_enabled` | `boolean \| null` | No | — |
+| `submitted` | `boolean \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `bidder_comments` | `string \| number \| null` | No | — |
+| `bid_requester` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `bidder_notes` | `string \| number \| null` | No | — |
+| `attachments_count` | `number \| string \| null` | No | — |
+| `recipient_ids` | `(number \| string)[] \| null` | No | — |
+| `recipient_list` | `object[] \| null` | No | — |
+| `recipient_list_with_email_and_number` | `string \| number \| null` | No | — |
+| `mailto` | `string \| number \| null` | No | — |
+| `bidder_inclusion` | `string \| number \| null` | No | — |
+| `bidder_exclusion` | `string \| number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `bid_items` | `object[] \| null` | No | — |
+| `cost_codes` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bid_requester full type">
+
+```text
+{
+  company?: string | number | null,
+  contact?: string | number | null,
+  company_address?: string | number | null,
+  company_phone?: string | number | null,
+  company_website?: string | number | null,
+  email_address?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  mobile_phone?: string | number | null,
+  vendor_address?: string | number | null,
+  business_phone?: string | number | null,
+  fax_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipient_list full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  email?: string | number | null,
+  numbers?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uploads?: string | number | null,
+  cost_codes?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | string | null | null,
+  name?: string | number | null,
+  avatar_url?: string | number | null | null,
+  trades?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  name?: string | number | null,
+  address?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bid_items full type">
+
+```text
+{
+  amount?: number | string | null,
+  bid_form_item_id?: number | string | null | null,
+  cost_code_id?: number | string | null,
+  cost_code_name?: string | number | null,
+  cost_code_number?: string | number | null,
+  id?: number | string | null,
+  included?: boolean | null,
+  position?: number | string | null | null,
+  quantity?: string | number | null,
+  unit_cost?: string | number | null,
+  uom?: string | number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_codes full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  item_type?: string | number | null,
+  prostore_file_id?: number | string | null,
+  url?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWithinPackage
+
+`bids.getWithinPackage`
+
+Show Bid within a Bid Package. Return information on a Bid from a Bid Package. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bids.getWithinPackage({ project_id: 6778, bid_package_id: 898712, id: 530179 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bid_package_id` | `number` | Yes | Bid Package ID |
+| `id` | `number` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `bid_package_id` | `number \| string \| null` | No | — |
+| `bid_package_title` | `string \| number \| null` | No | — |
+| `awarded` | `boolean \| null` | No | — |
+| `company_id` | `number \| string \| null` | No | — |
+| `invitation_last_sent_at` | `string \| number \| null` | No | — |
+| `is_bidder_committed` | `boolean \| null` | No | — |
+| `lump_sum_amount` | `number \| string \| null` | No | — |
+| `lump_sum_enabled` | `boolean \| null` | No | — |
+| `submitted` | `boolean \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `bidder_comments` | `string \| number \| null` | No | — |
+| `bid_requester` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `bidder_notes` | `string \| number \| null` | No | — |
+| `attachments_count` | `number \| string \| null` | No | — |
+| `recipient_ids` | `(number \| string)[] \| null` | No | — |
+| `recipient_list` | `object[] \| null` | No | — |
+| `recipient_list_with_email_and_number` | `string \| number \| null` | No | — |
+| `mailto` | `string \| number \| null` | No | — |
+| `bidder_inclusion` | `string \| number \| null` | No | — |
+| `bidder_exclusion` | `string \| number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `bid_items` | `object[] \| null` | No | — |
+| `cost_codes` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bid_requester full type">
+
+```text
+{
+  company?: string | number | null,
+  contact?: string | number | null,
+  company_address?: string | number | null,
+  company_phone?: string | number | null,
+  company_website?: string | number | null,
+  email_address?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  mobile_phone?: string | number | null,
+  vendor_address?: string | number | null,
+  business_phone?: string | number | null,
+  fax_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipient_list full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  email?: string | number | null,
+  numbers?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uploads?: string | number | null,
+  cost_codes?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | string | null | null,
+  name?: string | number | null,
+  avatar_url?: string | number | null | null,
+  trades?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  name?: string | number | null,
+  address?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bid_items full type">
+
+```text
+{
+  amount?: number | string | null,
+  bid_form_item_id?: number | string | null | null,
+  cost_code_id?: number | string | null,
+  cost_code_name?: string | number | null,
+  cost_code_number?: string | number | null,
+  id?: number | string | null,
+  included?: boolean | null,
+  position?: number | string | null | null,
+  quantity?: string | number | null,
+  unit_cost?: string | number | null,
+  uom?: string | number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_codes full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  item_type?: string | number | null,
+  prostore_file_id?: number | string | null,
+  url?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWithinProject
+
+`bids.getWithinProject`
+
+Show a Bid within a Project. Return information on a Bid from a Project. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bids.getWithinProject({ project_id: 6778, id: 530179 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `bid_package_id` | `number \| string \| null` | No | — |
+| `bid_package_title` | `string \| number \| null` | No | — |
+| `awarded` | `boolean \| null` | No | — |
+| `company_id` | `number \| string \| null` | No | — |
+| `invitation_last_sent_at` | `string \| number \| null` | No | — |
+| `is_bidder_committed` | `boolean \| null` | No | — |
+| `lump_sum_amount` | `number \| string \| null` | No | — |
+| `lump_sum_enabled` | `boolean \| null` | No | — |
+| `submitted` | `boolean \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `bidder_comments` | `string \| number \| null` | No | — |
+| `bid_requester` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `bidder_notes` | `string \| number \| null` | No | — |
+| `attachments_count` | `number \| string \| null` | No | — |
+| `recipient_ids` | `(number \| string)[] \| null` | No | — |
+| `recipient_list` | `object[] \| null` | No | — |
+| `recipient_list_with_email_and_number` | `string \| number \| null` | No | — |
+| `mailto` | `string \| number \| null` | No | — |
+| `bidder_inclusion` | `string \| number \| null` | No | — |
+| `bidder_exclusion` | `string \| number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `bid_items` | `object[] \| null` | No | — |
+| `cost_codes` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bid_requester full type">
+
+```text
+{
+  company?: string | number | null,
+  contact?: string | number | null,
+  company_address?: string | number | null,
+  company_phone?: string | number | null,
+  company_website?: string | number | null,
+  email_address?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  mobile_phone?: string | number | null,
+  vendor_address?: string | number | null,
+  business_phone?: string | number | null,
+  fax_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipient_list full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  email?: string | number | null,
+  numbers?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uploads?: string | number | null,
+  cost_codes?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | string | null | null,
+  name?: string | number | null,
+  avatar_url?: string | number | null | null,
+  trades?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  name?: string | number | null,
+  address?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bid_items full type">
+
+```text
+{
+  amount?: number | string | null,
+  bid_form_item_id?: number | string | null | null,
+  cost_code_id?: number | string | null,
+  cost_code_name?: string | number | null,
+  cost_code_number?: string | number | null,
+  id?: number | string | null,
+  included?: boolean | null,
+  position?: number | string | null | null,
+  quantity?: string | number | null,
+  unit_cost?: string | number | null,
+  uom?: string | number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_codes full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  item_type?: string | number | null,
+  prostore_file_id?: number | string | null,
+  url?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUomCategoriesForProject
+
+`bids.listUomCategoriesForProject`
+
+List UOM Categories for Project Bids. Returns a list of unit of measures available for bids in the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bids.listUomCategoriesForProject({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group_by?: string | number | null,
+  label?: string | number | null,
+  value?: string | number | null,
+  identity?: string | number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWithinCompany
+
+`bids.listWithinCompany`
+
+List Bids within a Company. Return a list of your assigned Bids within a Company. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bids.listWithinCompany({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    bid_package_id?: string | number | null,
+    bid_package_title?: string | number | null,
+    bid_form_title?: string | number | null,
+    bid_form_id?: string | number | null | null,
+    bid_status?: string | null,
+    awarded?: boolean | null | null,
+    company_id?: string | number | null,
+    invitation_last_sent_at?: string | number | null | null,
+    is_bidder_committed?: boolean | null | null,
+    lump_sum_amount?: number | string | null,
+    lump_sum_enabled?: boolean | null,
+    submitted?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    due_date?: string | number | null,
+    bidder_comments?: string | number | null | null,
+    bid_requester?: {
+      company?: string | number | null,
+      contact?: string | number | null,
+      company_address?: string | number | null,
+      company_phone?: string | number | null | null,
+      company_website?: string | number | null | null,
+      email_address?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      mobile_phone?: string | number | null | null,
+      vendor_address?: string | number | null,
+      business_phone?: string | number | null | null,
+      fax_number?: string | number | null | null
+    } | null,
+    vendor?: {
+      id?: string | number | null | null,
+      name?: string | number | null,
+      avatar_url?: string | number | null,
+      trades?: string | number | null
+    } | null,
+    project?: {
+      name?: string | number | null,
+      address?: string | number | null
+    } | null,
+    nda_email_last_sent_at?: string | number | null | null,
+    display_project_name?: boolean | null | null,
+    nda_first_name?: string | number | null | null,
+    nda_last_name?: string | number | null | null,
+    nda_updated_at?: string | number | null | null,
+    nda_status?: string | null | null,
+    nda_signed_at?: string | number | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWithinPackage
+
+`bids.listWithinPackage`
+
+List Bids within a Bid Package. Return a list of your assigned Bids within a Bid Package. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bids.listWithinPackage({ project_id: 6778, bid_package_id: 898712 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bid_package_id` | `number` | Yes | Bid Package ID |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  bid_package_id?: number | string | null,
+  bid_package_title?: string | number | null,
+  bid_form_title?: string | number | null,
+  bid_form_id?: number | string | null | null,
+  bid_status?: string | null,
+  awarded?: boolean | null | null,
+  company_id?: number | string | null,
+  invitation_last_sent_at?: string | number | null | null,
+  is_bidder_committed?: boolean | null | null,
+  lump_sum_amount?: number | string | null,
+  lump_sum_enabled?: boolean | null,
+  submitted?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  due_date?: string | number | null,
+  bidder_comments?: string | number | null | null,
+  bid_requester?: {
+    company?: string | number | null,
+    contact?: string | number | null,
+    company_address?: string | number | null,
+    company_phone?: string | number | null | null,
+    company_website?: string | number | null | null,
+    email_address?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    mobile_phone?: string | number | null | null,
+    vendor_address?: string | number | null,
+    business_phone?: string | number | null | null,
+    fax_number?: string | number | null | null
+  } | null,
+  vendor?: {
+    id?: number | string | null | null,
+    name?: string | number | null,
+    avatar_url?: string | number | null | null,
+    trades?: string | number | null
+  } | null | null,
+  project?: {
+    name?: string | number | null,
+    address?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWithinProject
+
+`bids.listWithinProject`
+
+List Bids within a Project. Return the Bids within a Project that the user can see. Users who can view bid packages or set up bids see every bid in the project; other users see only the bids they are a recipient of.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bids.listWithinProject({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  bid_due_date?: string,
+  bid_package_id?: number[],
+  status?: open | closed | hidden,
+  created_at?: string,
+  has_bid_forms?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  bid_package_id?: number | string | null,
+  bid_package_title?: string | number | null,
+  bid_form_title?: string | number | null,
+  bid_form_id?: number | string | null | null,
+  bid_status?: string | null,
+  awarded?: boolean | null | null,
+  company_id?: number | string | null,
+  invitation_last_sent_at?: string | number | null | null,
+  is_bidder_committed?: boolean | null | null,
+  lump_sum_amount?: number | string | null,
+  lump_sum_enabled?: boolean | null,
+  submitted?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  due_date?: string | number | null,
+  bidder_comments?: string | number | null | null,
+  bid_requester?: {
+    company?: string | number | null,
+    contact?: string | number | null,
+    company_address?: string | number | null,
+    company_phone?: string | number | null | null,
+    company_website?: string | number | null | null,
+    email_address?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    mobile_phone?: string | number | null | null,
+    vendor_address?: string | number | null,
+    business_phone?: string | number | null | null,
+    fax_number?: string | number | null | null
+  } | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    avatar_url?: string | number | null,
+    trades?: string | number | null
+  } | null,
+  project?: {
+    name?: string | number | null,
+    address?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFromPackage
+
+`bids.updateFromPackage`
+
+Update a Bid from a Bid Package. Update a Bid within a Bid Package. This v1.2 endpoint supports nullable directory-related identifiers (e.g. vendor.id) to accommodate PCN-based bidders. Procore marks this endpoint beta. Needs approval: it can email the people named in recipient_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.bids.updateFromPackage({
+	project_id: 6778,
+	bid_package_id: 898712,
+	id: 530179,
+	bid: { lump_sum_amount: 10000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bid_package_id` | `number` | Yes | Bid Package ID |
+| `id` | `number` | Yes | ID |
+| `bid` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="bid full type">
+
+```text
+{
+  lump_sum_amount?: number,
+  bidder_comments?: string,
+  bidder_inclusion?: string,
+  bidder_exclusion?: string,
+  bid_status?: not_invited | undecided | will_not_bid | will_bid | submitted | awarded,
+  is_bidder_committed?: boolean,
+  submitted?: boolean,
+  show_bid_in_estimating?: boolean,
+  vendor_id?: number | null,
+  prostore_file_ids?: number[],
+  recipient_ids?: number[],
+  bid_items?: {
+    id?: number,
+    bid_form_item_id?: number,
+    cost_code_id?: number,
+    amount?: number,
+    unit_cost?: string,
+    quantity?: string,
+    uom?: string
+  }[],
+  bid_items_to_delete?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `bid_package_id` | `number \| string \| null` | No | — |
+| `bid_package_title` | `string \| number \| null` | No | — |
+| `bid_form_title` | `string \| number \| null` | No | — |
+| `awarded` | `boolean \| null \| null` | No | — |
+| `bidders_can_add_line_items` | `boolean \| null` | No | — |
+| `bid_status` | `string \| null` | No | — |
+| `company_id` | `number \| string \| null` | No | — |
+| `invitation_last_sent_at` | `string \| number \| null \| null` | No | — |
+| `is_bidder_committed` | `boolean \| null \| null` | No | — |
+| `lump_sum_amount` | `number \| string \| null` | No | — |
+| `lump_sum_enabled` | `boolean \| null` | No | — |
+| `submitted` | `boolean \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `bidder_comments` | `string \| number \| null \| null` | No | — |
+| `show_bid_in_estimating` | `boolean \| null` | No | — |
+| `bid_amount` | `string \| number \| null \| null` | No | — |
+| `bid_requester` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `bidder_notes` | `string \| number \| null` | No | — |
+| `attachments_count` | `number \| string \| null` | No | — |
+| `recipient_ids` | `(number \| string)[] \| null` | No | — |
+| `recipient_list` | `object[] \| null` | No | — |
+| `recipient_list_with_email_and_number` | `(string \| number)[] \| null` | No | — |
+| `mailto` | `string \| number \| null` | No | — |
+| `bidder_inclusion` | `string \| number \| null \| null` | No | — |
+| `bidder_exclusion` | `string \| number \| null \| null` | No | — |
+| `bid_convertible_to_subcontract` | `boolean \| null \| null` | No | — |
+| `bid_convertible_to_purchase_order` | `boolean \| null \| null` | No | — |
+| `contract_button_disabled_reason` | `string \| number \| null \| null` | No | — |
+| `po_button_disabled_reason` | `string \| number \| null \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `bid_items` | `object[] \| null` | No | — |
+| `cost_codes` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `attachments_zip_streaming_url` | `string \| number \| null` | No | — |
+| `values_converted_by_name` | `string \| number \| null \| null` | No | — |
+| `values_converted_at` | `string \| number \| null \| null` | No | — |
+| `values_modified_by_name` | `string \| number \| null \| null` | No | — |
+| `values_modified_at` | `string \| number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bid_requester full type">
+
+```text
+{
+  company?: string | number | null,
+  contact?: string | number | null,
+  company_address?: string | number | null,
+  company_phone?: string | number | null | null,
+  company_website?: string | number | null | null,
+  email_address?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  mobile_phone?: string | number | null | null,
+  vendor_address?: string | number | null,
+  business_phone?: string | number | null | null,
+  fax_number?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipient_list full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  email?: string | number | null,
+  numbers?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uploads?: string | number | null,
+  cost_codes?: string | number | null,
+  bid_pdf?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | string | null | null,
+  name?: string | number | null,
+  avatar_url?: string | number | null | null,
+  trades?: string | number | null,
+  address?: string | number | null | null,
+  business_phone?: string | number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  name?: string | number | null,
+  address?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bid_items full type">
+
+```text
+{
+  amount?: number | string | null,
+  bid_form_item_id?: number | string | null,
+  cost_code_id?: number | string | null,
+  cost_code_name?: string | number | null,
+  cost_code_number?: string | number | null,
+  id?: number | string | null,
+  included?: boolean | null | null,
+  quantity?: string | number | null,
+  unit_cost?: string | number | null,
+  uom?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_codes full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  item_type?: string | number | null,
+  prostore_file_id?: number | string | null,
+  url?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWithinCompany
+
+`bids.updateWithinCompany`
+
+Update a Bid within a Company. Update a Bid at a company level. Procore marks this endpoint beta. Needs approval: it can delete nested records (_destroy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.bids.updateWithinCompany({
+	company_id: 8,
+	id: 530179,
+	bid: { bidder_comments: 'Test Bid Comment' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | ID |
+| `bid` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="bid full type">
+
+```text
+{
+  attachments_attributes?: {
+    id?: number,
+    item_type?: string,
+    prostore_file_id?: number,
+    item_id?: number,
+    _destroy?: boolean
+  }[],
+  bidder_comments?: string,
+  bidder_exclusion?: string,
+  bidder_id?: number,
+  bidder_inclusion?: string,
+  bid_items_attributes?: {
+    amount_in_cents?: number,
+    bid_form_item_id?: number,
+    cost_code_id?: number,
+    id?: number,
+    included?: boolean,
+    quantity?: string,
+    unit_cost?: string,
+    uom?: string
+  }[],
+  is_bidder_committed?: boolean,
+  lump_sum_amount?: number,
+  submitted?: boolean,
+  uploads?: {
+    uuid?: string
+  }[],
+  bid_items_to_delete?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `bid_package_id` | `number \| string \| null` | No | — |
+| `bid_package_title` | `string \| number \| null` | No | — |
+| `awarded` | `boolean \| null` | No | — |
+| `company_id` | `number \| string \| null` | No | — |
+| `invitation_last_sent_at` | `string \| number \| null` | No | — |
+| `is_bidder_committed` | `boolean \| null` | No | — |
+| `lump_sum_amount` | `number \| string \| null` | No | — |
+| `lump_sum_enabled` | `boolean \| null` | No | — |
+| `submitted` | `boolean \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `bidder_comments` | `string \| number \| null` | No | — |
+| `bid_requester` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `bidder_notes` | `string \| number \| null` | No | — |
+| `attachments_count` | `number \| string \| null` | No | — |
+| `recipient_ids` | `(number \| string)[] \| null` | No | — |
+| `recipient_list` | `object[] \| null` | No | — |
+| `recipient_list_with_email_and_number` | `string \| number \| null` | No | — |
+| `mailto` | `string \| number \| null` | No | — |
+| `bidder_inclusion` | `string \| number \| null` | No | — |
+| `bidder_exclusion` | `string \| number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `bid_items` | `object[] \| null` | No | — |
+| `cost_codes` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bid_requester full type">
+
+```text
+{
+  company?: string | number | null,
+  contact?: string | number | null,
+  company_address?: string | number | null,
+  company_phone?: string | number | null,
+  company_website?: string | number | null,
+  email_address?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  mobile_phone?: string | number | null,
+  vendor_address?: string | number | null,
+  business_phone?: string | number | null,
+  fax_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipient_list full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  email?: string | number | null,
+  numbers?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  uploads?: string | number | null,
+  cost_codes?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | string | null | null,
+  name?: string | number | null,
+  avatar_url?: string | number | null | null,
+  trades?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  name?: string | number | null,
+  address?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bid_items full type">
+
+```text
+{
+  amount?: number | string | null,
+  bid_form_item_id?: number | string | null | null,
+  cost_code_id?: number | string | null,
+  cost_code_name?: string | number | null,
+  cost_code_number?: string | number | null,
+  id?: number | string | null,
+  included?: boolean | null,
+  position?: number | string | null | null,
+  quantity?: string | number | null,
+  unit_cost?: string | number | null,
+  uom?: string | number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_codes full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  item_type?: string | number | null,
+  prostore_file_id?: number | string | null,
+  url?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,73 @@
+---
+title: "Amazon Selling Partner API: Uploads"
+sidebarTitle: "Uploads"
+description: "Amazon Selling Partner API reference for Uploads: 1 `amazonsellingpartner.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createUploadDestinationForResource
+
+`uploads.createUploadDestinationForResource`
+
+Creates an upload destination, returning the information required to upload a file to the destination and to programmatically access the file. Query: marketplaceIds (required), contentMD5 (required), contentType. The answer holds a presigned upload URL that writes the file for whoever has it. Amazon allows createUploadDestinationForResource 10 calls a second (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.uploads.createUploadDestinationForResource({
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	contentMD5: '1B2M2Y8AsgTpgAmY7PhCfg==',
+	resource: 'aplus/2020-11-01/contentDocuments',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceIds` | `string[]` | Yes | The marketplace ID is the globally unique identifier of a marketplace. To find the ID for your marketplace, refer to Marketplace IDs. |
+| `contentMD5` | `string` | Yes | An MD5 hash of the content to be submitted to the upload destination. This value is used to determine if the data has been corrupted or tampered with during transit. |
+| `resource` | `string` | Yes | The upload destination for your resource. For example, if you create an upload destination for the `createLegalDisclosure` operation of the Messaging API, the `{resource}` would be `/messaging/v1/orders/{amazonOrderId}/messages/legalDisclosure`, and the entire path would be `/uploads/2020-11-01/uploadDestinations/messaging/v1/orders/{amazonOrderId}/messages/legalDisclosure`. If you create an upload destination for an Aplus content document, the `{resource}` would be `aplus/2020-11-01/contentDocuments` and the path would be `/uploads/2020-11-01/uploadDestinations/aplus/2020-11-01/contentDocuments`. |
+| `contentType` | `string` | No | The content type of the file you upload. This parameter is required for A+ content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | Information about an upload destination. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  uploadDestinationId?: string | null,
+  url?: string | null,
+  headers?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

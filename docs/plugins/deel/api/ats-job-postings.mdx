@@ -1,0 +1,351 @@
+---
+title: "Deel API: Ats Job Postings"
+sidebarTitle: "Ats Job Postings"
+description: "Deel API reference for Ats Job Postings: 3 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`atsJobPostings.get`
+
+Look up a specific job posting when you have its ID. Retrieves the complete posting details including publication status across all job boards, associated job information, and application form configuration. Use the list endpoint for discovery and filtering. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsJobPostings.get({ job_posting_id: '35b7f352-fbb0-55cf-97ef-89dc814463f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_posting_id` | `string` | Yes | Unique identifier of the job posting to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Job posting with nested job details and publication status. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  job?: {
+    id?: string | null,
+    job_teams?: {
+      id?: string | null,
+      team?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null | null,
+    compensation?: {
+      id?: string | null,
+      max_amount?: number | null | null,
+      min_amount?: number | null | null,
+      period_slug?: string | null | null,
+      currency_iso_code?: string | null
+    } | null | null,
+    job_locations?: {
+      id?: string | null,
+      location?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    job_departments?: {
+      id?: string | null,
+      department?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null
+    }[] | null | null,
+    job_employment_types?: {
+      id?: string | null,
+      employment_type?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    location_compensations?: {
+      max_amount?: number | null | null,
+      min_amount?: number | null | null,
+      location_id?: string | null,
+      period_slug?: string | null,
+      currency_iso_code?: string | null
+    }[] | null
+  } | null,
+  title?: string | null,
+  job_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  publications?: {
+    id?: string | null,
+    job_board?: {
+      id?: string | null
+    } | null,
+    current_state?: {
+      id?: string | null,
+      created_at?: string | null,
+      created_by?: string | null | null,
+      state_slug?: string | null,
+      error_message?: string | null | null
+    } | null,
+    job_location_id?: string | null | null
+  }[] | null,
+  application_form?: {
+    id?: string | null,
+    title?: string | null
+  } | null | null,
+  richtext_description?: string | null | null,
+  is_compensation_visible?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`atsJobPostings.list`
+
+List job postings across your organization, optionally filtered by job board or job ID. Omit filters to retrieve all postings; use the job-board-scoped endpoint instead for queries by board alone. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsJobPostings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_board_id` | `string` | No | Job board to list postings from (UUID). |
+| `job_id` | `string` | No | When set, only postings for this job are returned (UUID). |
+| `cursor` | `string` | No | Opaque cursor for pagination. Use the value from next_cursor of the previous response to fetch the next page. |
+| `limit` | `number` | No | Maximum number of job postings to return per page (min: 1, max: 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page of results |
+| `total_count` | `number \| null` | No | Total number of job postings |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  job?: {
+    id?: string | null,
+    job_teams?: {
+      id?: string | null,
+      team?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null | null,
+    compensation?: {
+      id?: string | null,
+      max_amount?: number | null | null,
+      min_amount?: number | null | null,
+      period_slug?: string | null | null,
+      currency_iso_code?: string | null
+    } | null | null,
+    job_locations?: {
+      id?: string | null,
+      location?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    job_departments?: {
+      id?: string | null,
+      department?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null
+    }[] | null | null,
+    job_employment_types?: {
+      id?: string | null,
+      employment_type?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    location_compensations?: {
+      max_amount?: number | null | null,
+      min_amount?: number | null | null,
+      location_id?: string | null,
+      period_slug?: string | null,
+      currency_iso_code?: string | null
+    }[] | null
+  } | null,
+  title?: string | null,
+  job_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  publications?: {
+    id?: string | null,
+    job_board?: {
+      id?: string | null
+    } | null,
+    current_state?: {
+      id?: string | null,
+      created_at?: string | null,
+      created_by?: string | null | null,
+      state_slug?: string | null,
+      error_message?: string | null | null
+    } | null,
+    job_location_id?: string | null | null
+  }[] | null,
+  application_form?: {
+    id?: string | null,
+    title?: string | null
+  } | null | null,
+  richtext_description?: string | null | null,
+  is_compensation_visible?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByJobBoard
+
+`atsJobPostings.listByJobBoard`
+
+Returns job postings for a specific job board, including publication status and nested job details, to monitor active postings on that board integration. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsJobPostings.listByJobBoard({ job_board_id: 'aa11c97f-b248-5b5c-8707-e311ae39bc75' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_board_id` | `string` | Yes | Job Board ID must be a valid UUID |
+| `cursor` | `string` | No | The cursor for pagination (optional) |
+| `limit` | `number` | No | Maximum number of records returned in one response (optional) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page of results |
+| `total_count` | `number \| null` | No | Total number of job postings |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  job?: {
+    id?: string | null,
+    job_teams?: {
+      id?: string | null,
+      team?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null | null,
+    compensation?: {
+      id?: string | null,
+      max_amount?: number | null | null,
+      min_amount?: number | null | null,
+      period_slug?: string | null | null,
+      currency_iso_code?: string | null
+    } | null | null,
+    job_locations?: {
+      id?: string | null,
+      location?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    job_departments?: {
+      id?: string | null,
+      department?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null
+    }[] | null | null,
+    job_employment_types?: {
+      id?: string | null,
+      employment_type?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    location_compensations?: {
+      max_amount?: number | null | null,
+      min_amount?: number | null | null,
+      location_id?: string | null,
+      period_slug?: string | null,
+      currency_iso_code?: string | null
+    }[] | null
+  } | null,
+  title?: string | null,
+  job_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  publications?: {
+    id?: string | null,
+    job_board?: {
+      id?: string | null
+    } | null,
+    current_state?: {
+      id?: string | null,
+      created_at?: string | null,
+      created_by?: string | null | null,
+      state_slug?: string | null,
+      error_message?: string | null | null
+    } | null,
+    job_location_id?: string | null | null
+  }[] | null,
+  application_form?: {
+    id?: string | null,
+    title?: string | null
+  } | null | null,
+  richtext_description?: string | null | null,
+  is_compensation_visible?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

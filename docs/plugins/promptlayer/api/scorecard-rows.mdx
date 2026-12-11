@@ -1,0 +1,140 @@
+---
+title: "PromptLayer API: Scorecard Rows"
+sidebarTitle: "Scorecard Rows"
+description: "PromptLayer API reference for Scorecard Rows: 2 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`scorecardRows.get`
+
+Get row-level scorecard breakdown for a single row index.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.scorecardRows.get({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452', row_index: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `row_index` | `number` | Yes | Zero-based row index. |
+| `calculation_id` | `string` | No | Calculation ID. Defaults to latest scorecard calculation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `calculation_id` | `string \| null` | No | — |
+| `scorecard_id` | `string \| null` | No | — |
+| `sheet_id` | `string \| null` | No | — |
+| `row_index` | `number \| null` | No | — |
+| `aggregate_score` | `number \| null \| null` | No | — |
+| `aggregate_verdict` | `string \| null \| null` | No | — |
+| `step_results` | `object \| null` | No | — |
+| `drift_summary` | `object \| null` | No | — |
+| `stale_state` | `object \| null` | No | — |
+| `error_summary` | `string \| null \| null` | No | — |
+| `config_hash` | `string \| null \| null` | No | — |
+| `input_hash` | `string \| null \| null` | No | — |
+| `computed_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="step_results full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="drift_summary full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="stale_state full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`scorecardRows.list`
+
+List row-level scorecard summaries for a calculation.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.scorecardRows.list({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `calculation_id` | `string` | No | Calculation ID. Defaults to latest scorecard calculation. |
+| `verdict` | `pass \| warn \| fail \| error \| skipped` | No | Filter rows by aggregate verdict. |
+| `cursor` | `number` | No | Row-index cursor. Returns rows where row_index is greater than this value. |
+| `limit` | `number` | No | Number of rows to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `calculation_id` | `string \| null \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `next_cursor` | `number \| null \| null` | No | — |
+| `verdict_counts` | `Record<string, number> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  row_index?: number | null,
+  aggregate_score?: number | null | null,
+  aggregate_verdict?: string | null | null,
+  drift_summary?: {
+  } | null | null,
+  stale_state?: {
+  } | null | null,
+  error_summary?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

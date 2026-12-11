@@ -1,0 +1,218 @@
+---
+title: "GetResponse API: Shops"
+sidebarTitle: "Shops"
+description: "GetResponse API reference for Shops: 5 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shops.create`
+
+This method makes it possible to create a new shop.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.shops.create({ name: 'Monster market', locale: 'PL', currency: 'PLN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The shop name |
+| `locale` | `string` | Yes | The language locale (ISO 639-1) |
+| `currency` | `string` | Yes | The currency code (ISO 4217) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string \| null` | No | The shop ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The shop name |
+| `locale` | `string \| null` | No | The language locale (ISO 639-1) |
+| `currency` | `string \| null` | No | The currency code (ISO 4217) |
+| `productCount` | `number \| null` | No | Amount of products in the shop |
+| `productRevenue` | `number \| null` | No | Total revenue from purchased products |
+| `revenueCurrency` | `string \| null` | No | The revenue currency code (ISO 4217) |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+
+## delete
+
+`shops.delete`
+
+This method deletes a shop.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.shops.delete({ shopId: 'pf3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`shops.get`
+
+This method returns the shop according to the given `shopId`
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.shops.get({ shopId: 'pf3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `shopId` | `string` | Yes | The shop ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string \| null` | No | The shop ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The shop name |
+| `locale` | `string \| null` | No | The language locale (ISO 639-1) |
+| `currency` | `string \| null` | No | The currency code (ISO 4217) |
+| `productCount` | `number \| null` | No | Amount of products in the shop |
+| `productRevenue` | `number \| null` | No | Total revenue from purchased products |
+| `revenueCurrency` | `string \| null` | No | The revenue currency code (ISO 4217) |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+
+## list
+
+`shops.list`
+
+Sending a GET request to this URL returns a collection of shop resources. You can basically search by: * name The `name` fields can be a pattern and we'll try to match this phrase.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.shops.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search shop by name |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  shopId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  locale?: string | null,
+  currency?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shops.update`
+
+This makes it possible to update shop preferences. You should send only those fields that need to be changed. The rest of the properties remain the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.shops.update({ shopId: 'pf3', name: 'Monster market outlet' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `name` | `string` | No | The shop name |
+| `locale` | `string` | No | The language locale (ISO 639-1) |
+| `currency` | `string` | No | The currency code (ISO 4217) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string \| null` | No | The shop ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The shop name |
+| `locale` | `string \| null` | No | The language locale (ISO 639-1) |
+| `currency` | `string \| null` | No | The currency code (ISO 4217) |
+| `productCount` | `number \| null` | No | Amount of products in the shop |
+| `productRevenue` | `number \| null` | No | Total revenue from purchased products |
+| `revenueCurrency` | `string \| null` | No | The revenue currency code (ISO 4217) |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+

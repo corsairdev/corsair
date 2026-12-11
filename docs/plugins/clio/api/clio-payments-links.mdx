@@ -1,0 +1,975 @@
+---
+title: "Clio API: Clio Payments Links"
+sidebarTitle: "Clio Payments Links"
+description: "Clio API reference for Clio Payments Links: 4 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clioPaymentsLinks.create`
+
+Create a new ClioPaymentsLink. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: active, amount, created_at, currency, description, email_address, etag, expires_at, id, is_allocated_as_revenue, redirect_url, url, bank_account, bill, clio_payments_payment, contact, destination_account, destination_contact. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.clioPaymentsLinks.create({
+	data: {
+		currency: 'Clio payments link currency',
+		description: 'Clio payments link: checked on site 2026-04-09',
+		destination_account: { id: 1 },
+		duration: 1,
+		subject: { id: 1, type: 'BankAccount' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number,
+  currency: string,
+  description: string,
+  destination_account: {
+    id: number
+  },
+  destination_contact?: {
+    id?: number
+  },
+  duration: number,
+  email_address?: string,
+  is_allocated_as_revenue?: boolean,
+  subject: {
+    id: number,
+    type: BankAccount | Bill | Contact
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | null,
+  amount?: number | string | null,
+  created_at?: string | number | null,
+  currency?: string | number | null,
+  description?: string | number | null,
+  email_address?: string | number | null,
+  etag?: string | number | null,
+  expires_at?: string | number | null,
+  id?: number | string | null,
+  is_allocated_as_revenue?: boolean | null,
+  redirect_url?: string | number | null,
+  url?: string | number | null,
+  bank_account?: {
+    account_number?: string | number | null,
+    balance?: number | string | null,
+    bank_transactions_count?: number | string | null,
+    clio_payment_page_link?: string | number | null,
+    clio_payment_page_qr_code?: string | number | null,
+    clio_payments_enabled?: boolean | null,
+    compliance_region?: string | null,
+    controlled_account?: boolean | null,
+    created_at?: string | number | null,
+    currency?: string | number | null,
+    currency_symbol?: string | number | null,
+    currency_id?: number | string | null,
+    default_account?: boolean | null,
+    domicile_branch?: string | number | null,
+    etag?: string | number | null,
+    general_ledger_number?: string | number | null,
+    holder?: string | number | null,
+    id?: number | string | null,
+    institution?: string | number | null,
+    name?: string | number | null,
+    swift?: string | number | null,
+    transit_number?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  bill?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: string | number | null,
+    issued_at?: string | number | null,
+    created_at?: string | number | null,
+    due_at?: string | number | null,
+    tax_rate?: number | string | null,
+    secondary_tax_rate?: number | string | null,
+    updated_at?: string | number | null,
+    subject?: string | number | null,
+    purchase_order?: string | number | null,
+    type?: string | null,
+    memo?: string | number | null,
+    start_at?: string | number | null,
+    end_at?: string | number | null,
+    balance?: number | string | null,
+    state?: string | null,
+    kind?: string | null,
+    total?: number | string | null,
+    paid?: number | string | null,
+    paid_at?: string | number | null,
+    pending?: number | string | null,
+    due?: number | string | null,
+    discount_services_only?: boolean | null,
+    can_update?: boolean | null,
+    credits_issued?: number | string | null,
+    shared?: boolean | null,
+    last_sent_at?: string | number | null,
+    services_secondary_tax?: number | string | null,
+    services_sub_total?: number | string | null,
+    services_tax?: number | string | null,
+    services_taxable_sub_total?: number | string | null,
+    services_secondary_taxable_sub_total?: number | string | null,
+    taxable_sub_total?: number | string | null,
+    secondary_taxable_sub_total?: number | string | null,
+    sub_total?: number | string | null,
+    tax_sum?: number | string | null,
+    secondary_tax_sum?: number | string | null,
+    total_tax?: number | string | null,
+    available_state_transitions?: string[] | null,
+    effective_bill_template_id?: number | string | null
+  } | null,
+  clio_payments_payment?: {
+    amount?: number | string | null,
+    confirmation_number?: string | number | null,
+    created_at?: string | number | null,
+    currency?: string | number | null,
+    deposit_as_revenue?: boolean | null,
+    description?: string | number | null,
+    email_address?: string | number | null,
+    id?: number | string | null,
+    state?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  destination_account?: {
+    account_number?: string | number | null,
+    balance?: number | string | null,
+    bank_transactions_count?: number | string | null,
+    clio_payment_page_link?: string | number | null,
+    clio_payment_page_qr_code?: string | number | null,
+    clio_payments_enabled?: boolean | null,
+    compliance_region?: string | null,
+    controlled_account?: boolean | null,
+    created_at?: string | number | null,
+    currency?: string | number | null,
+    currency_symbol?: string | number | null,
+    currency_id?: number | string | null,
+    default_account?: boolean | null,
+    domicile_branch?: string | number | null,
+    etag?: string | number | null,
+    general_ledger_number?: string | number | null,
+    holder?: string | number | null,
+    id?: number | string | null,
+    institution?: string | number | null,
+    name?: string | number | null,
+    swift?: string | number | null,
+    transit_number?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  destination_contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`clioPaymentsLinks.get`
+
+Return the data for a single ClioPaymentsLink. Clio returns only `id` and `etag` unless `fields` names more: active, amount, created_at, currency, description, email_address, etag, expires_at, id, is_allocated_as_revenue, redirect_url, url, bank_account, bill, clio_payments_payment, contact, destination_account, destination_contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.clioPaymentsLinks.get({ id: 597871, fields: 'active,amount,created_at,currency' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the ClioPaymentsLink. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | null,
+  amount?: number | string | null,
+  created_at?: string | number | null,
+  currency?: string | number | null,
+  description?: string | number | null,
+  email_address?: string | number | null,
+  etag?: string | number | null,
+  expires_at?: string | number | null,
+  id?: number | string | null,
+  is_allocated_as_revenue?: boolean | null,
+  redirect_url?: string | number | null,
+  url?: string | number | null,
+  bank_account?: {
+    account_number?: string | number | null,
+    balance?: number | string | null,
+    bank_transactions_count?: number | string | null,
+    clio_payment_page_link?: string | number | null,
+    clio_payment_page_qr_code?: string | number | null,
+    clio_payments_enabled?: boolean | null,
+    compliance_region?: string | null,
+    controlled_account?: boolean | null,
+    created_at?: string | number | null,
+    currency?: string | number | null,
+    currency_symbol?: string | number | null,
+    currency_id?: number | string | null,
+    default_account?: boolean | null,
+    domicile_branch?: string | number | null,
+    etag?: string | number | null,
+    general_ledger_number?: string | number | null,
+    holder?: string | number | null,
+    id?: number | string | null,
+    institution?: string | number | null,
+    name?: string | number | null,
+    swift?: string | number | null,
+    transit_number?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  bill?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: string | number | null,
+    issued_at?: string | number | null,
+    created_at?: string | number | null,
+    due_at?: string | number | null,
+    tax_rate?: number | string | null,
+    secondary_tax_rate?: number | string | null,
+    updated_at?: string | number | null,
+    subject?: string | number | null,
+    purchase_order?: string | number | null,
+    type?: string | null,
+    memo?: string | number | null,
+    start_at?: string | number | null,
+    end_at?: string | number | null,
+    balance?: number | string | null,
+    state?: string | null,
+    kind?: string | null,
+    total?: number | string | null,
+    paid?: number | string | null,
+    paid_at?: string | number | null,
+    pending?: number | string | null,
+    due?: number | string | null,
+    discount_services_only?: boolean | null,
+    can_update?: boolean | null,
+    credits_issued?: number | string | null,
+    shared?: boolean | null,
+    last_sent_at?: string | number | null,
+    services_secondary_tax?: number | string | null,
+    services_sub_total?: number | string | null,
+    services_tax?: number | string | null,
+    services_taxable_sub_total?: number | string | null,
+    services_secondary_taxable_sub_total?: number | string | null,
+    taxable_sub_total?: number | string | null,
+    secondary_taxable_sub_total?: number | string | null,
+    sub_total?: number | string | null,
+    tax_sum?: number | string | null,
+    secondary_tax_sum?: number | string | null,
+    total_tax?: number | string | null,
+    available_state_transitions?: string[] | null,
+    effective_bill_template_id?: number | string | null
+  } | null,
+  clio_payments_payment?: {
+    amount?: number | string | null,
+    confirmation_number?: string | number | null,
+    created_at?: string | number | null,
+    currency?: string | number | null,
+    deposit_as_revenue?: boolean | null,
+    description?: string | number | null,
+    email_address?: string | number | null,
+    id?: number | string | null,
+    state?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  destination_account?: {
+    account_number?: string | number | null,
+    balance?: number | string | null,
+    bank_transactions_count?: number | string | null,
+    clio_payment_page_link?: string | number | null,
+    clio_payment_page_qr_code?: string | number | null,
+    clio_payments_enabled?: boolean | null,
+    compliance_region?: string | null,
+    controlled_account?: boolean | null,
+    created_at?: string | number | null,
+    currency?: string | number | null,
+    currency_symbol?: string | number | null,
+    currency_id?: number | string | null,
+    default_account?: boolean | null,
+    domicile_branch?: string | number | null,
+    etag?: string | number | null,
+    general_ledger_number?: string | number | null,
+    holder?: string | number | null,
+    id?: number | string | null,
+    institution?: string | number | null,
+    name?: string | number | null,
+    swift?: string | number | null,
+    transit_number?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  destination_contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clioPaymentsLinks.list`
+
+Return the data for all ClioPaymentsLinks. Clio returns only `id` and `etag` unless `fields` names more: active, amount, created_at, currency, description, email_address, etag, expires_at, id, is_allocated_as_revenue, redirect_url, url, bank_account, bill, clio_payments_payment, contact, destination_account, destination_contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.clioPaymentsLinks.list({ fields: 'active,amount,created_at,currency' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | Filter ClioPaymentsLink records based on whether or not they have expired. |
+| `created_since` | `string` | No | Filter ClioPaymentsLink records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter ClioPaymentsLink records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of ClioPaymentsLink records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `updated_since` | `string` | No | Filter ClioPaymentsLink records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | ClioPaymentsLink List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | null,
+  amount?: number | string | null,
+  created_at?: string | number | null,
+  currency?: string | number | null,
+  description?: string | number | null,
+  email_address?: string | number | null,
+  etag?: string | number | null,
+  expires_at?: string | number | null,
+  id?: number | string | null,
+  is_allocated_as_revenue?: boolean | null,
+  redirect_url?: string | number | null,
+  url?: string | number | null,
+  bank_account?: {
+    account_number?: string | number | null,
+    balance?: number | string | null,
+    bank_transactions_count?: number | string | null,
+    clio_payment_page_link?: string | number | null,
+    clio_payment_page_qr_code?: string | number | null,
+    clio_payments_enabled?: boolean | null,
+    compliance_region?: string | null,
+    controlled_account?: boolean | null,
+    created_at?: string | number | null,
+    currency?: string | number | null,
+    currency_symbol?: string | number | null,
+    currency_id?: number | string | null,
+    default_account?: boolean | null,
+    domicile_branch?: string | number | null,
+    etag?: string | number | null,
+    general_ledger_number?: string | number | null,
+    holder?: string | number | null,
+    id?: number | string | null,
+    institution?: string | number | null,
+    name?: string | number | null,
+    swift?: string | number | null,
+    transit_number?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  bill?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: string | number | null,
+    issued_at?: string | number | null,
+    created_at?: string | number | null,
+    due_at?: string | number | null,
+    tax_rate?: number | string | null,
+    secondary_tax_rate?: number | string | null,
+    updated_at?: string | number | null,
+    subject?: string | number | null,
+    purchase_order?: string | number | null,
+    type?: string | null,
+    memo?: string | number | null,
+    start_at?: string | number | null,
+    end_at?: string | number | null,
+    balance?: number | string | null,
+    state?: string | null,
+    kind?: string | null,
+    total?: number | string | null,
+    paid?: number | string | null,
+    paid_at?: string | number | null,
+    pending?: number | string | null,
+    due?: number | string | null,
+    discount_services_only?: boolean | null,
+    can_update?: boolean | null,
+    credits_issued?: number | string | null,
+    shared?: boolean | null,
+    last_sent_at?: string | number | null,
+    services_secondary_tax?: number | string | null,
+    services_sub_total?: number | string | null,
+    services_tax?: number | string | null,
+    services_taxable_sub_total?: number | string | null,
+    services_secondary_taxable_sub_total?: number | string | null,
+    taxable_sub_total?: number | string | null,
+    secondary_taxable_sub_total?: number | string | null,
+    sub_total?: number | string | null,
+    tax_sum?: number | string | null,
+    secondary_tax_sum?: number | string | null,
+    total_tax?: number | string | null,
+    available_state_transitions?: string[] | null,
+    effective_bill_template_id?: number | string | null
+  } | null,
+  clio_payments_payment?: {
+    amount?: number | string | null,
+    confirmation_number?: string | number | null,
+    created_at?: string | number | null,
+    currency?: string | number | null,
+    deposit_as_revenue?: boolean | null,
+    description?: string | number | null,
+    email_address?: string | number | null,
+    id?: number | string | null,
+    state?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  destination_account?: {
+    account_number?: string | number | null,
+    balance?: number | string | null,
+    bank_transactions_count?: number | string | null,
+    clio_payment_page_link?: string | number | null,
+    clio_payment_page_qr_code?: string | number | null,
+    clio_payments_enabled?: boolean | null,
+    compliance_region?: string | null,
+    controlled_account?: boolean | null,
+    created_at?: string | number | null,
+    currency?: string | number | null,
+    currency_symbol?: string | number | null,
+    currency_id?: number | string | null,
+    default_account?: boolean | null,
+    domicile_branch?: string | number | null,
+    etag?: string | number | null,
+    general_ledger_number?: string | number | null,
+    holder?: string | number | null,
+    id?: number | string | null,
+    institution?: string | number | null,
+    name?: string | number | null,
+    swift?: string | number | null,
+    transit_number?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  destination_contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`clioPaymentsLinks.update`
+
+Update a single ClioPaymentsLink. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: active, amount, created_at, currency, description, email_address, etag, expires_at, id, is_allocated_as_revenue, redirect_url, url, bank_account, bill, clio_payments_payment, contact, destination_account, destination_contact. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.clioPaymentsLinks.update({
+	id: 597871,
+	data: { expired: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the ClioPaymentsLink. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  expired?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | null,
+  amount?: number | string | null,
+  created_at?: string | number | null,
+  currency?: string | number | null,
+  description?: string | number | null,
+  email_address?: string | number | null,
+  etag?: string | number | null,
+  expires_at?: string | number | null,
+  id?: number | string | null,
+  is_allocated_as_revenue?: boolean | null,
+  redirect_url?: string | number | null,
+  url?: string | number | null,
+  bank_account?: {
+    account_number?: string | number | null,
+    balance?: number | string | null,
+    bank_transactions_count?: number | string | null,
+    clio_payment_page_link?: string | number | null,
+    clio_payment_page_qr_code?: string | number | null,
+    clio_payments_enabled?: boolean | null,
+    compliance_region?: string | null,
+    controlled_account?: boolean | null,
+    created_at?: string | number | null,
+    currency?: string | number | null,
+    currency_symbol?: string | number | null,
+    currency_id?: number | string | null,
+    default_account?: boolean | null,
+    domicile_branch?: string | number | null,
+    etag?: string | number | null,
+    general_ledger_number?: string | number | null,
+    holder?: string | number | null,
+    id?: number | string | null,
+    institution?: string | number | null,
+    name?: string | number | null,
+    swift?: string | number | null,
+    transit_number?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  bill?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: string | number | null,
+    issued_at?: string | number | null,
+    created_at?: string | number | null,
+    due_at?: string | number | null,
+    tax_rate?: number | string | null,
+    secondary_tax_rate?: number | string | null,
+    updated_at?: string | number | null,
+    subject?: string | number | null,
+    purchase_order?: string | number | null,
+    type?: string | null,
+    memo?: string | number | null,
+    start_at?: string | number | null,
+    end_at?: string | number | null,
+    balance?: number | string | null,
+    state?: string | null,
+    kind?: string | null,
+    total?: number | string | null,
+    paid?: number | string | null,
+    paid_at?: string | number | null,
+    pending?: number | string | null,
+    due?: number | string | null,
+    discount_services_only?: boolean | null,
+    can_update?: boolean | null,
+    credits_issued?: number | string | null,
+    shared?: boolean | null,
+    last_sent_at?: string | number | null,
+    services_secondary_tax?: number | string | null,
+    services_sub_total?: number | string | null,
+    services_tax?: number | string | null,
+    services_taxable_sub_total?: number | string | null,
+    services_secondary_taxable_sub_total?: number | string | null,
+    taxable_sub_total?: number | string | null,
+    secondary_taxable_sub_total?: number | string | null,
+    sub_total?: number | string | null,
+    tax_sum?: number | string | null,
+    secondary_tax_sum?: number | string | null,
+    total_tax?: number | string | null,
+    available_state_transitions?: string[] | null,
+    effective_bill_template_id?: number | string | null
+  } | null,
+  clio_payments_payment?: {
+    amount?: number | string | null,
+    confirmation_number?: string | number | null,
+    created_at?: string | number | null,
+    currency?: string | number | null,
+    deposit_as_revenue?: boolean | null,
+    description?: string | number | null,
+    email_address?: string | number | null,
+    id?: number | string | null,
+    state?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  destination_account?: {
+    account_number?: string | number | null,
+    balance?: number | string | null,
+    bank_transactions_count?: number | string | null,
+    clio_payment_page_link?: string | number | null,
+    clio_payment_page_qr_code?: string | number | null,
+    clio_payments_enabled?: boolean | null,
+    compliance_region?: string | null,
+    controlled_account?: boolean | null,
+    created_at?: string | number | null,
+    currency?: string | number | null,
+    currency_symbol?: string | number | null,
+    currency_id?: number | string | null,
+    default_account?: boolean | null,
+    domicile_branch?: string | number | null,
+    etag?: string | number | null,
+    general_ledger_number?: string | number | null,
+    holder?: string | number | null,
+    id?: number | string | null,
+    institution?: string | number | null,
+    name?: string | number | null,
+    swift?: string | number | null,
+    transit_number?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  destination_contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

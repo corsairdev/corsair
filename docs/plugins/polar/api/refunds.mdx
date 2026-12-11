@@ -1,0 +1,179 @@
+---
+title: "Polar API: Refunds"
+sidebarTitle: "Refunds"
+description: "Polar API reference for Refunds: 2 `polar.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`refunds.create`
+
+Create a refund. Body: metadata, order_id (required), reason (required), amount (required), comment, revoke_benefits. Scope: refunds:write. Sends money back to the customer's payment method; revoke_benefits also removes their access.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.polar.api.refunds.create({
+	order_id: '3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41',
+	reason: 'customer_request',
+	amount: 1900,
+	comment: 'Charged twice after a card retry.',
+	revoke_benefits: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `order_id` | `string` | Yes | — |
+| `reason` | `duplicate \| fraudulent \| customer_request \| service_disruption \| satisfaction_guarantee \| other` | Yes | Reason for the refund. |
+| `amount` | `number` | Yes | Amount to refund in cents. Minimum is 1. |
+| `comment` | `string \| null` | No | An internal comment about the refund. |
+| `revoke_benefits` | `boolean` | No | Should this refund trigger the associated customer benefits to be revoked? **Note:** Only allowed in case the `order` is a one-time purchase. Subscriptions automatically revoke customer benefits once the subscription itself is revoked, i.e fully canceled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `id` | `string \| null` | No | The ID of the object. |
+| `metadata` | `Record<string, string \| number \| number \| boolean> \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `tax_amount` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `subscription_id` | `string \| null \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `revoke_benefits` | `boolean \| null` | No | — |
+| `dispute` | `object \| null` | No | Dispute associated with a refund, in case Polar prevented a dispute by issuing a refund. |
+
+<AccordionGroup>
+<Accordion title="dispute full type">
+
+```text
+{
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  status?: string | null,
+  resolved?: boolean | null,
+  closed?: boolean | null,
+  amount?: number | null,
+  tax_amount?: number | null,
+  currency?: string | null,
+  reason?: string | null | null,
+  evidence_due_by?: string | null | null,
+  past_due?: boolean | null,
+  order_id?: string | null,
+  payment_id?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`refunds.list`
+
+List refunds. Filters: id, organization_id, order_id, subscription_id, customer_id, external_customer_id, succeeded, sorting. Scope: refunds:read or refunds:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.refunds.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| string[] \| null` | No | Filter by refund ID. |
+| `organization_id` | `string \| string[] \| null` | No | Filter by organization ID. |
+| `order_id` | `string \| string[] \| null` | No | Filter by order ID. |
+| `subscription_id` | `string \| string[] \| null` | No | Filter by subscription ID. |
+| `customer_id` | `string \| string[] \| null` | No | Filter by customer ID. |
+| `external_customer_id` | `string \| string[] \| null` | No | Filter by customer external ID. |
+| `succeeded` | `boolean \| null` | No | Filter by `succeeded`. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+| `sorting` | `(created_at \| -created_at \| amount \| -amount)[] \| null` | No | Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  status?: string | null,
+  reason?: string | null,
+  amount?: number | null,
+  tax_amount?: number | null,
+  currency?: string | null,
+  organization_id?: string | null,
+  order_id?: string | null,
+  subscription_id?: string | null | null,
+  customer_id?: string | null,
+  revoke_benefits?: boolean | null,
+  dispute?: {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    status?: string | null,
+    resolved?: boolean | null,
+    closed?: boolean | null,
+    amount?: number | null,
+    tax_amount?: number | null,
+    currency?: string | null,
+    reason?: string | null | null,
+    evidence_due_by?: string | null | null,
+    past_due?: boolean | null,
+    order_id?: string | null,
+    payment_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

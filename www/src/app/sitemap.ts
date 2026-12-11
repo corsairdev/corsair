@@ -22,13 +22,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 			priority: 1.0,
 		},
 		// The MCP gateway pages, moved here from lug.dev.
-		...['/pricing', '/mcp-gateway', '/connect', '/skills', '/compare'].map(
-			(path) => ({
-				url: `https://corsair.dev${path}`,
-				changeFrequency: 'weekly' as const,
-				priority: 0.9,
-			}),
-		),
+		...['/pricing', '/connect', '/skills', '/compare'].map((path) => ({
+			url: `https://corsair.dev${path}`,
+			changeFrequency: 'weekly' as const,
+			priority: 0.9,
+		})),
 		...gateway.skills.map((skill) => ({
 			url: `https://corsair.dev/skills/${skill.slug}`,
 			changeFrequency: 'monthly' as const,

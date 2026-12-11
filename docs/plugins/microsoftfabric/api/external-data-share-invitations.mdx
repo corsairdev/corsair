@@ -1,0 +1,140 @@
+---
+title: "Microsoft Fabric API: External Data Share Invitations"
+sidebarTitle: "External Data Share Invitations"
+description: "Microsoft Fabric API reference for External Data Share Invitations: 2 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`externalDataShareInvitations.accept`
+
+Accepts an external data share invitation into a specified data item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.externalDataShareInvitations.accept({
+	invitationId: 'dccc162f-7a41-4720-83c3-5c7e81187959',
+	providerTenantId: '34f92457-fe9d-4c36-92a8-499fdfaf0f8f',
+	workspaceId: '7c7eb7fa-00e9-4614-8123-715c42497314',
+	itemId: 'a6549838-dfbc-4905-b1c0-67f2946f9cc4',
+	payload: {
+		payloadType: 'ShortcutCreation',
+		path: 'Files/DataFromContoso',
+		createShortcutRequests: [{ pathId: '5c95314c-ef86-4663-9f1e-dee186f38715', shortcutName: 'Shortcut_To_Contoso_Sales_2023' }, { pathId: '6c95314c-ef86-4663-9f1e-dee186f38716', shortcutName: 'Shortcut_To_Contoso_Sales_2024' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitationId` | `string` | Yes | The external data share invitation ID. |
+| `providerTenantId` | `string` | Yes | The provider tenant ID. |
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `payload` | `object` | Yes | Payload for the Accept External Data Share invitation request |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  payloadType: ShortcutCreation & ShortcutCreation,
+  path?: string,
+  createShortcutRequests?: {
+    pathId: string,
+    shortcutName: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: {
+    workspaceId?: string | null,
+    itemId?: string | null,
+    path?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`externalDataShareInvitations.get`
+
+Returns information about an external data share invitation.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.externalDataShareInvitations.get({ invitationId: 'dccc162f-7a41-4720-83c3-5c7e81187959', providerTenantId: '34f92457-fe9d-4c36-92a8-499fdfaf0f8f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitationId` | `string` | Yes | The external data share invitation ID. |
+| `providerTenantId` | `string` | Yes | The external data share provider tenant ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  providerTenantDetails?: {
+    tenantId?: string | null,
+    displayName?: string | null,
+    verifiedDomainName?: string | null
+  } | null,
+  pathsDetails?: {
+    pathId?: string | null,
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

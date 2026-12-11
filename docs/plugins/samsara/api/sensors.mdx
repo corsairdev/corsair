@@ -1,0 +1,314 @@
+---
+title: "Samsara API: Sensors"
+sidebarTitle: "Sensors"
+description: "Samsara API reference for Sensors: 6 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sensors.get`
+
+Get all sensors. Get sensor objects. This method returns a list of the sensor objects in the Samsara Cloud and information about them. Token scope: Write Sensors (Equipment).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.sensors.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sensors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sensors full type">
+
+```text
+{
+  activatedAtMs?: number | string | null,
+  healthStatus?: string | number | null,
+  id?: number | string | null,
+  lastTransmissionAtMs?: number | string | null,
+  macAddress?: string | number | null,
+  name?: string | number | null,
+  sensorType?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCargo
+
+`sensors.getCargo`
+
+Get cargo status. Get cargo monitor status (empty / full) for requested sensors. Token scope: Write Sensors (Equipment).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.sensors.getCargo({
+	sensors: [122],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sensors` | `number[]` | Yes | List of sensor IDs to query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string \| null` | No | Deprecated. |
+| `sensors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sensors full type">
+
+```text
+{
+  cargoEmpty?: boolean | null,
+  cargoStatusTime?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  redEyeDistance?: number | string | null,
+  trailerId?: number | string | null,
+  vehicleId?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDoor
+
+`sensors.getDoor`
+
+Get door status. Get door monitor status (closed / open) for requested sensors. Token scope: Write Sensors (Equipment).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.sensors.getDoor({
+	sensors: [122],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sensors` | `number[]` | Yes | List of sensor IDs to query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string \| null` | No | Deprecated. |
+| `sensors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sensors full type">
+
+```text
+{
+  doorClosed?: boolean | null,
+  doorStatusTime?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  trailerId?: number | string | null,
+  vehicleId?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`sensors.getHistory`
+
+Get sensor history. Get historical data for specified sensors. This method returns a set of historical data for the specified sensors in the specified time range and at the specified time resolution. Rate limit: 100 requests/min. Token scope: Write Sensors (Equipment).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.sensors.getHistory({
+	endMs: 1462881998034,
+	series: [{ field: 'ambientTemperature', widgetId: 1 }],
+	startMs: 1462878398034,
+	stepMs: 3600000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endMs` | `number` | Yes | End of the time range, specified in milliseconds UNIX time. |
+| `fillMissing` | `withNull \| withPrevious` | No | — |
+| `series` | `object[]` | Yes | — |
+| `startMs` | `number` | Yes | Beginning of the time range, specified in milliseconds UNIX time. |
+| `stepMs` | `number` | Yes | Time resolution for which data should be returned, in milliseconds. Specifying 3600000 will return data at hour intervals. |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  field: ambientTemperature | cargoPercent | currentLoop1Raw | currentLoop1Mapped | currentLoop2Raw | currentLoop2Mapped | doorClosed | humidity | pmPowerTotal | pmPhase1Power | pmPhase2Power | pmPhase3Power | pmPhase1PowerFactor | pmPhase2PowerFactor | pmPhase3PowerFactor | probeTemperature,
+  widgetId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  series?: (number | string)[] | null,
+  timeMs?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHumidity
+
+`sensors.getHumidity`
+
+Get humidity for requested sensors. This method returns the current relative humidity for the requested sensors. Token scope: Write Sensors (Equipment).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.sensors.getHumidity({
+	sensors: [122],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sensors` | `number[]` | Yes | List of sensor IDs to query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string \| null` | No | Deprecated. |
+| `sensors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sensors full type">
+
+```text
+{
+  humidity?: number | string | null,
+  humidityTime?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  trailerId?: number | string | null,
+  vehicleId?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTemperature
+
+`sensors.getTemperature`
+
+Get temperature for requested sensors. This method returns the current ambient temperature (and probe temperature if applicable) for the requested sensors. Token scope: Write Sensors (Equipment).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.sensors.getTemperature({
+	sensors: [122],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sensors` | `number[]` | Yes | List of sensor IDs to query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string \| null` | No | Deprecated. |
+| `sensors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sensors full type">
+
+```text
+{
+  ambientTemperature?: number | string | null,
+  ambientTemperatureTime?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  probeTemperature?: number | string | null,
+  probeTemperatureTime?: string | number | null,
+  trailerId?: number | string | null,
+  vehicleId?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,876 @@
+---
+title: "RingCentral API: Scim Users"
+sidebarTitle: "Scim Users"
+description: "RingCentral API reference for Scim Users: 7 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scimUsers.create`
+
+Create User. Creates a new user. It creates a licensed user through SCIM provisioning. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.scimUsers.create({
+	schemas: ['urn:ietf:params:scim:schemas:core:2.0:User'],
+	userName: 'maria.lopez@acme.com',
+	name: { givenName: 'Maria', familyName: 'Lopez' },
+	emails: [{ type: 'work', value: 'maria.lopez@acme.com' }],
+	active: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | User status |
+| `addresses` | `object[]` | No | — |
+| `emails` | `object[]` | Yes | — |
+| `externalId` | `string` | No | External unique resource ID defined by provisioning client |
+| `id` | `string` | No | Unique resource ID defined by RingCentral |
+| `name` | `object` | Yes | — |
+| `phoneNumbers` | `object[]` | No | — |
+| `photos` | `object[]` | No | — |
+| `schemas` | `urn:ietf:params:scim:schemas:core:2.0:User[]` | Yes | — |
+| `title` | `string` | No | User title |
+| `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User` | `object` | No | — |
+| `userName` | `string` | Yes | MUST be same as work type email address |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string,
+  locality?: string,
+  postalCode?: string,
+  region?: string,
+  streetAddress?: string,
+  type: work
+}[]
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  type: work,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  familyName: string,
+  givenName: string
+}
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  type: work | mobile | other,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="photos full type">
+
+```text
+{
+  type: photo,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:enterprise:2.0:User full type">
+
+```text
+{
+  department?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | User status |
+| `addresses` | `object[] \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `externalId` | `string \| null` | No | External unique resource ID defined by provisioning client |
+| `id` | `string \| null` | No | Unique resource ID defined by RingCentral |
+| `name` | `object \| null` | No | — |
+| `phoneNumbers` | `object[] \| null` | No | — |
+| `photos` | `object[] \| null` | No | — |
+| `schemas` | `string[] \| null` | No | — |
+| `title` | `string \| null` | No | User title |
+| `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User` | `object \| null` | No | — |
+| `userName` | `string \| null` | No | MUST be same as work type email address |
+| `meta` | `object \| null` | No | Resource metadata |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string | null,
+  locality?: string | null,
+  postalCode?: string | null,
+  region?: string | null,
+  streetAddress?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  familyName?: string | null,
+  givenName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="photos full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:enterprise:2.0:User full type">
+
+```text
+{
+  department?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  created?: string | null,
+  lastModified?: string | null,
+  location?: string | null,
+  resourceType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`scimUsers.delete`
+
+Delete User. Deletes a user. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ringcentral.api.scimUsers.delete({ scimUserId: '62264425016' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scimUserId` | `string` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`scimUsers.get`
+
+Get User. Returns a user by ID. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.scimUsers.get({ scimUserId: '62264425016' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scimUserId` | `string` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | User status |
+| `addresses` | `object[] \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `externalId` | `string \| null` | No | External unique resource ID defined by provisioning client |
+| `id` | `string \| null` | No | Unique resource ID defined by RingCentral |
+| `name` | `object \| null` | No | — |
+| `phoneNumbers` | `object[] \| null` | No | — |
+| `photos` | `object[] \| null` | No | — |
+| `schemas` | `string[] \| null` | No | — |
+| `title` | `string \| null` | No | User title |
+| `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User` | `object \| null` | No | — |
+| `userName` | `string \| null` | No | MUST be same as work type email address |
+| `meta` | `object \| null` | No | Resource metadata |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string | null,
+  locality?: string | null,
+  postalCode?: string | null,
+  region?: string | null,
+  streetAddress?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  familyName?: string | null,
+  givenName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="photos full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:enterprise:2.0:User full type">
+
+```text
+{
+  department?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  created?: string | null,
+  lastModified?: string | null,
+  location?: string | null,
+  resourceType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`scimUsers.list`
+
+Search/List Users. Returns the list of users satisfying search criteria. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.scimUsers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Only support 'userName' or 'email' filter expressions for now |
+| `startIndex` | `number` | No | Start index (1-based) |
+| `count` | `number` | No | Page size |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Resources` | `object[] \| null` | No | User list |
+| `itemsPerPage` | `number \| null` | No | — |
+| `schemas` | `string[] \| null` | No | — |
+| `startIndex` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+{
+  active?: boolean | null,
+  addresses?: {
+    country?: string | null,
+    locality?: string | null,
+    postalCode?: string | null,
+    region?: string | null,
+    streetAddress?: string | null,
+    type?: string | null
+  }[] | null,
+  emails?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  externalId?: string | null,
+  id?: string | null,
+  name?: {
+    familyName?: string | null,
+    givenName?: string | null
+  } | null,
+  phoneNumbers?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  photos?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  schemas?: string[] | null,
+  title?: string | null,
+  urn:ietf:params:scim:schemas:extension:enterprise:2.0:User?: {
+    department?: string | null
+  } | null,
+  userName?: string | null,
+  meta?: {
+    created?: string | null,
+    lastModified?: string | null,
+    location?: string | null,
+    resourceType?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patch
+
+`scimUsers.patch`
+
+Update/Patch User. Updates a user (partial update). It changes the user's profile, including `active` (sign-in access). App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.scimUsers.patch({
+	scimUserId: '62264425016',
+	schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'],
+	Operations: [{ op: 'replace', path: 'title', value: 'Office manager' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scimUserId` | `string` | Yes | User ID |
+| `Operations` | `object[]` | Yes | Patch operations list |
+| `schemas` | `urn:ietf:params:scim:api:messages:2.0:PatchOp[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Operations full type">
+
+```text
+{
+  op: add | replace | remove,
+  path?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | User status |
+| `addresses` | `object[] \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `externalId` | `string \| null` | No | External unique resource ID defined by provisioning client |
+| `id` | `string \| null` | No | Unique resource ID defined by RingCentral |
+| `name` | `object \| null` | No | — |
+| `phoneNumbers` | `object[] \| null` | No | — |
+| `photos` | `object[] \| null` | No | — |
+| `schemas` | `string[] \| null` | No | — |
+| `title` | `string \| null` | No | User title |
+| `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User` | `object \| null` | No | — |
+| `userName` | `string \| null` | No | MUST be same as work type email address |
+| `meta` | `object \| null` | No | Resource metadata |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string | null,
+  locality?: string | null,
+  postalCode?: string | null,
+  region?: string | null,
+  streetAddress?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  familyName?: string | null,
+  givenName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="photos full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:enterprise:2.0:User full type">
+
+```text
+{
+  department?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  created?: string | null,
+  lastModified?: string | null,
+  location?: string | null,
+  resourceType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`scimUsers.replace`
+
+Update/Replace User. Updates a user. It replaces the user's profile, including `active` (sign-in access). App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.scimUsers.replace({
+	scimUserId: '1724279001',
+	schemas: ['urn:ietf:params:scim:schemas:core:2.0:User'],
+	userName: 'maria.lopez@acme.com',
+	name: { givenName: 'Maria', familyName: 'Lopez' },
+	emails: [{ type: 'work', value: 'maria.lopez@acme.com' }],
+	active: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scimUserId` | `string` | Yes | User ID |
+| `active` | `boolean` | No | User status |
+| `addresses` | `object[]` | No | — |
+| `emails` | `object[]` | Yes | — |
+| `externalId` | `string` | No | External unique resource ID defined by provisioning client |
+| `id` | `string` | No | Unique resource ID defined by RingCentral |
+| `name` | `object` | Yes | — |
+| `phoneNumbers` | `object[]` | No | — |
+| `photos` | `object[]` | No | — |
+| `schemas` | `urn:ietf:params:scim:schemas:core:2.0:User[]` | Yes | — |
+| `title` | `string` | No | User title |
+| `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User` | `object` | No | — |
+| `userName` | `string` | Yes | MUST be same as work type email address |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string,
+  locality?: string,
+  postalCode?: string,
+  region?: string,
+  streetAddress?: string,
+  type: work
+}[]
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  type: work,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  familyName: string,
+  givenName: string
+}
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  type: work | mobile | other,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="photos full type">
+
+```text
+{
+  type: photo,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:enterprise:2.0:User full type">
+
+```text
+{
+  department?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | User status |
+| `addresses` | `object[] \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `externalId` | `string \| null` | No | External unique resource ID defined by provisioning client |
+| `id` | `string \| null` | No | Unique resource ID defined by RingCentral |
+| `name` | `object \| null` | No | — |
+| `phoneNumbers` | `object[] \| null` | No | — |
+| `photos` | `object[] \| null` | No | — |
+| `schemas` | `string[] \| null` | No | — |
+| `title` | `string \| null` | No | User title |
+| `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User` | `object \| null` | No | — |
+| `userName` | `string \| null` | No | MUST be same as work type email address |
+| `meta` | `object \| null` | No | Resource metadata |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string | null,
+  locality?: string | null,
+  postalCode?: string | null,
+  region?: string | null,
+  streetAddress?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  familyName?: string | null,
+  givenName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="photos full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:enterprise:2.0:User full type">
+
+```text
+{
+  department?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  created?: string | null,
+  lastModified?: string | null,
+  location?: string | null,
+  resourceType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`scimUsers.search`
+
+Search/List Users. Returns the list of users satisfying search criteria. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.scimUsers.search({
+	schemas: ['urn:ietf:params:scim:api:messages:2.0:SearchRequest'],
+	filter: 'userName eq "priya.natarajan@acme.com"',
+	count: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | Page size |
+| `filter` | `string` | No | Only support 'userName' or 'email' filter expressions for now |
+| `schemas` | `urn:ietf:params:scim:api:messages:2.0:SearchRequest[]` | No | — |
+| `startIndex` | `number` | No | Start index (1-based) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Resources` | `object[] \| null` | No | User list |
+| `itemsPerPage` | `number \| null` | No | — |
+| `schemas` | `string[] \| null` | No | — |
+| `startIndex` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+{
+  active?: boolean | null,
+  addresses?: {
+    country?: string | null,
+    locality?: string | null,
+    postalCode?: string | null,
+    region?: string | null,
+    streetAddress?: string | null,
+    type?: string | null
+  }[] | null,
+  emails?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  externalId?: string | null,
+  id?: string | null,
+  name?: {
+    familyName?: string | null,
+    givenName?: string | null
+  } | null,
+  phoneNumbers?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  photos?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  schemas?: string[] | null,
+  title?: string | null,
+  urn:ietf:params:scim:schemas:extension:enterprise:2.0:User?: {
+    department?: string | null
+  } | null,
+  userName?: string | null,
+  meta?: {
+    created?: string | null,
+    lastModified?: string | null,
+    location?: string | null,
+    resourceType?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
