@@ -218,6 +218,7 @@ export const BaseProviders = [
 	'chilipiper',
 	'chmeetings',
 	'cincopa',
+	'circleback',
 	'circleci',
 	'claidai',
 	'clarify',
@@ -1504,6 +1505,7 @@ export const ProviderDisplayNames = {
 	chilipiper: 'Chili Piper',
 	chmeetings: 'ChMeetings',
 	cincopa: 'Cincopa',
+	circleback: 'Circleback',
 	circleci: 'CircleCI',
 	claidai: 'Claid.ai',
 	clarify: 'Clarify',
@@ -2797,6 +2799,7 @@ export type AllProviders =
 	| 'chilipiper'
 	| 'chmeetings'
 	| 'cincopa'
+	| 'circleback'
 	| 'circleci'
 	| 'claidai'
 	| 'clarify'
