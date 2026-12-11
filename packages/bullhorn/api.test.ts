@@ -8,7 +8,7 @@ const configured = Boolean(
 );
 if (!configured)
 	process.stderr.write(
-		'Skipping Bullhorn live tests. Set BULLHORN_ACCESS_TOKEN and BULLHORN_CANDIDATE_ID to enable them.\\n',
+		'Skipping Bullhorn live tests. Set BULLHORN_ACCESS_TOKEN and BULLHORN_CANDIDATE_ID to enable them.\n',
 	);
 
 (configured ? describe : describe.skip)('Bullhorn REST API', () => {
